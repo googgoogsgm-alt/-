@@ -10541,7 +10541,7 @@
     }
     KARAOKE_RECOVER.tries = 0;
     if (MIC.analyser && !MIC.raf) karaokeLevelLoop();
-    karaokeMicNote('heal');
+    /* 정상 복귀(문제 없음)에는 안내를 띄우지 않는다 — 고쳤을 때만 알린다 */
     return true;
   }
 
@@ -10584,7 +10584,7 @@
   setInterval(function () {
     if (document.hidden || !KARAOKE_STATE.mic || !MIC.stream) return;
     var t = karaokeMicTrack();
-    if (!t || t.readyState !== 'live' || (MIC.ctx && MIC.ctx.state !== 'running')) karaokeMicHeal('watch');
+    if (!t || t.readyState !== 'live' || t.muted || (MIC.ctx && MIC.ctx.state !== 'running')) karaokeMicHeal('watch');
   }, 5000);
 
   /* 마이크 안내문 — 2층 회의실 음성이 함께 켜졌을 때는 노래가 상대에게 전달된다는 것까지 알린다 */
