@@ -10258,7 +10258,7 @@
        · 마이크 트랙을 ended 또는 muted 로 바꾼다.
      화면에는 '켜짐'으로 남아 있어도 MIC.dest 에서 무음이 나가 2층에는 아무것도 안 들린다.
      그래서 상태가 어긋날 때마다 스스로 다시 잇는다 — 사용자가 마이크를 껐다 켤 필요 없이. */
-  var KARAOKE_RECOVER = { at: 0, busy: false, tries: 0, noteAt: 0, reloaded: false, wakeTimer: 0 };
+  var KARAOKE_RECOVER = { at: 0, busy: false, tries: 0, noteAt: 0, reloaded: false, wakeTimer: 0, repairs: 0 };
   /* 브라우저가 새로 열려(탭이 버려져) 자동 복구로는 살릴 수 없는 경우를 화면에서 안내하기 위한 표시 */
   try { if (window.sessionStorage && sessionStorage.getItem('mg_karaoke_mic') === '1') KARAOKE_RECOVER.reloaded = true; } catch (e0) {}
 
@@ -10438,6 +10438,7 @@
     if (!karaokeMicBuild(stream, owned)) return false;
     KARAOKE_STATE.mic = true;
     KARAOKE_RECOVER.tries = 0;
+    KARAOKE_RECOVER.repairs = 0;
     KARAOKE_RECOVER.reloaded = false;
     try { if (window.sessionStorage) sessionStorage.setItem('mg_karaoke_mic', '1'); } catch (e4) {}
     karaokeMicUi();
@@ -10509,21 +10510,25 @@
       karaokeMicReopen(reason);
       return true;
     }
-    if (MIC.ctx && MIC.ctx.state !== 'running') {
-      try { if (MIC.ctx.resume) MIC.ctx.resume(); } catch (e) {}
+    /* 오디오 엔진이 멉췄거나(muted) 트랙이 잠시 막힌(muted) 경우도 같은 검사로 되살린다 */
+    var ctxStuck = !!(MIC.ctx && MIC.ctx.state && MIC.ctx.state !== 'running');
+    if (ctxStuck) { try { if (MIC.ctx.resume) MIC.ctx.resume(); } catch (e) {} }
+    if (ctxStuck || t.muted) {
       if (!KARAOKE_RECOVER.wakeTimer) {
         KARAOKE_RECOVER.wakeTimer = setTimeout(function () {
           KARAOKE_RECOVER.wakeTimer = 0;
           if (!KARAOKE_STATE.mic || document.hidden) return;
           var tr = karaokeMicTrack();
-          if (tr && tr.readyState === 'live' && MIC.ctx && MIC.ctx.state === 'running') {
+          if (!tr || tr.readyState !== 'live') { karaokeMicReopen('recheck'); return; }
+          if (MIC.ctx && MIC.ctx.state && MIC.ctx.state !== 'running') { try { MIC.ctx.resume(); } catch (e) {} }
+          if (!tr.muted && (!MIC.ctx || !MIC.ctx.state || MIC.ctx.state === 'running')) {
             KARAOKE_RECOVER.tries = 0;
             karaokeMicNote('heal');
             return;
           }
           KARAOKE_RECOVER.tries++;
-          if (KARAOKE_RECOVER.tries >= 2) karaokeMicReopen('ctx-stuck');   // 깨우기로 안 되면 새로 잇는다
-        }, 600);
+          if (KARAOKE_RECOVER.tries >= 2) karaokeMicReopen('stuck');   // 깨우기로 안 되면 새로 잇는다
+        }, 700);
       }
       if (MIC.analyser && !MIC.raf) karaokeLevelLoop();   // 화면 복귀 시 레벨 미터도 다시 돈다
       return true;
@@ -10538,6 +10543,12 @@
   function karaokeMicReopen(reason) {
     if (!KARAOKE_STATE.mic || KARAOKE_RECOVER.busy) return false;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+    /* 같은 마이크 세션에서 저절로 다시 잇는 회수 상한 — 폰이 계속 막으면 사용자에게 한 번 묻는다 */
+    if (KARAOKE_RECOVER.repairs >= 4) {
+      karaokeMicMsg('마이크가 계속 끊겨 자동 복구를 잠시 멈췄습니다. 🎤 마이크 끄기 → 켜기를 한 번 눌러 주세요.', 'warn');
+      return false;
+    }
+    KARAOKE_RECOVER.repairs++;
     KARAOKE_RECOVER.busy = true;
     var oldOwned = MIC.owned !== false;
     karaokeMicMsg('마이크를 다시 연결하는 중…', '');
@@ -10595,7 +10606,7 @@
     var borrowed = karaokeBorrowVoiceStream();
     if (borrowed) return Promise.resolve(karaokeMicAttach(borrowed, false));
     karaokeMicMsg('마이크 권한을 허용해 주세요…', '');
-    KARAOKE_RECOVER.tries = 0; KARAOKE_RECOVER.busy = false;
+    KARAOKE_RECOVER.tries = 0; KARAOKE_RECOVER.busy = false; KARAOKE_RECOVER.repairs = 0;
     /* 폰 스피커 소리가 마이크로 되돌아오는 하울링을 막는다: 에코 캔슬은 켜고 자동 게인은 끈다.
        잡음 억제(noiseSuppression)는 말소리용이라 노래를 깎아 먹어(숨소리·여운이 잘림)
        노래방 마이크에서는 끈다 — 대신 저역 필터·리미터·에코 상한으로 잡음을 잡는다. */
@@ -10631,7 +10642,7 @@
     karaokeMicTeardown();
     MIC.stream = null;
     MIC.owned = false;
-    KARAOKE_RECOVER.tries = 0; KARAOKE_RECOVER.busy = false; KARAOKE_RECOVER.reloaded = false;
+    KARAOKE_RECOVER.tries = 0; KARAOKE_RECOVER.busy = false; KARAOKE_RECOVER.reloaded = false; KARAOKE_RECOVER.repairs = 0;
     if (KARAOKE_RECOVER.wakeTimer) { clearTimeout(KARAOKE_RECOVER.wakeTimer); KARAOKE_RECOVER.wakeTimer = 0; }
     try { if (window.sessionStorage) sessionStorage.removeItem('mg_karaoke_mic'); } catch (e4) {}
     if (KARAOKE_STATE.mic) {
