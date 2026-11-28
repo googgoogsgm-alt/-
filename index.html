@@ -10516,7 +10516,7 @@
       karaokeMicReopen(reason);
       return true;
     }
-    /* 오디오 엔진이 멉췄거나(muted) 트랙이 잠시 막힌(muted) 경우도 같은 검사로 되살린다 */
+    /* 오디오 엔진이 멈췄거나 트랙이 잠시 막힌(muted) 경우도 같은 검사로 되살린다 */
     var ctxStuck = !!(MIC.ctx && MIC.ctx.state && MIC.ctx.state !== 'running');
     if (ctxStuck) { try { if (MIC.ctx.resume) MIC.ctx.resume(); } catch (e) {} }
     if (ctxStuck || t.muted) {
@@ -10556,7 +10556,6 @@
     }
     KARAOKE_RECOVER.repairs++;
     KARAOKE_RECOVER.busy = true;
-    var oldOwned = MIC.owned !== false;
     karaokeMicMsg('마이크를 다시 연결하는 중…', '');
     /* 음성 대화가 켜져 있고 그 마이크가 살아 있으면 그것을 그대로 빌려 쓴다(마이크를 두 번 열지 않게) */
     var borrowed = karaokeBorrowVoiceStream();
