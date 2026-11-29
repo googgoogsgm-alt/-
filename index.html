@@ -84,6 +84,13 @@
   #fabs{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
     z-index:12;display:flex;flex-direction:column;gap:9px;align-items:flex-end;
     pointer-events:none}   /* 넓은 빈 칸이 화면 아래 안내 알약(#near)의 탭을 가로채지 않게 */
+  /* 🎬 영화관 방 안(또는 감상 중)에서는 오른쪽 보물찾기·1인칭·메모판 단추를 감춘다 —
+     좌석 뒷모습을 가리지 않고, 문을 나와 통로·중앙홀로 나가면 JS가 in-cinema 를 풀어 다시 보인다.
+     의자에서 일어나고 싶을 때 쓰는 🪑 일어나기만 오른쪽 아래 구석에 작게 남긴다. */
+  body.in-cinema #btn-treasure,
+  body.in-cinema #btn-view,
+  body.in-cinema #btn-gb{display:none!important}
+  body.in-cinema #btn-sit{padding:6px 10px;min-height:32px;font-size:11px;border-radius:12px;opacity:.88;gap:5px}
   #fabs > .fab, #greet > .fab{pointer-events:auto}
   #greet{pointer-events:none}
   .fab{border:0;cursor:pointer;font-family:inherit;font-weight:700;color:var(--ink);
@@ -522,14 +529,18 @@
   body.cn-dock:not(.cn-fs) #cinemaModal .cn-player{position:fixed;left:10px;top:64px;width:calc(100% - 20px);
     height:auto;aspect-ratio:16/9;max-height:none;margin:0;border:0;border-radius:4px;overflow:hidden;
     background:#000;box-shadow:none;visibility:hidden;pointer-events:auto}
+  /* 🎬 감상 모드 — 단추 4개는 화면 맨 위 천장으로. 스크린 아래 의자와 앉아 있는
+     아바타 뒷모습을 100% 시원하게 보이도록, 천장 가운데에 슬림한 2×2 한 덩어리로 붙인다. */
   body.cn-dock:not(.cn-fs) #cinemaModal .cn-bar{pointer-events:auto;position:fixed;left:50%;transform:translateX(-50%);
-    top:auto;bottom:calc(120px + env(safe-area-inset-bottom));z-index:3;
-    display:inline-grid;grid-template-columns:1fr 1fr;justify-items:stretch;align-items:center;gap:6px;
-    margin:0;padding:6px;border-radius:18px;background:rgba(6,10,18,.72);backdrop-filter:blur(9px);
-    border:1px solid rgba(255,255,255,.14);max-width:calc(100vw - 12px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+    top:calc(6px + env(safe-area-inset-top));bottom:auto;z-index:4;
+    display:inline-grid;grid-template-columns:auto auto;justify-items:stretch;align-items:center;gap:5px;
+    margin:0;padding:5px;border-radius:16px;background:rgba(6,10,18,.6);backdrop-filter:blur(9px);
+    border:1px solid rgba(255,255,255,.12);max-width:calc(100vw - 10px);box-shadow:0 6px 18px rgba(0,0,0,.38)}
+  /* 감상 중에는 아래 통로·좌석을 가리는 안내 알약(#near·#hint)과 첫 방문 안내를 걷어 낸다 */
+  body.cn-dock #near,body.cn-dock #hint,body.cn-dock #first-visit{display:none!important}
   body.cn-dock #cn-openyt{display:none}
   body.cn-dock #cn-swap{display:inline-flex}
-  body.cn-dock #cinemaModal .cn-btn{min-height:40px;padding:8px 12px;font-size:11.5px;border-radius:999px}
+  body.cn-dock #cinemaModal .cn-btn{min-height:34px;padding:6px 10px;font-size:11px;border-radius:999px}
   body.cn-dock #cinemaModal .cn-btn.off{background:rgba(255,92,92,.18);border:1px solid rgba(255,124,124,.52);color:#ffdcdc}
   body.cn-dock #cinemaModal .cn-empty{display:none}
 
@@ -12354,6 +12365,7 @@
     cnSyncFsBtn();
     cnGroupToBar();                    // 👥 단체 상영 토글을 감상 모드 컨트롤 바에
     cnApplyDockRect();                 // 🎬 스크린 틀 안쪽에 영상 창을 바로 포갠다
+    updateSitHint();                   // 앉은 즉시 🪑 단추를 '일어나기'로 맞춘다
   }
   function cnExitDock() {
     document.body.classList.remove('cn-dock');
@@ -12397,16 +12409,14 @@
   function cnApplyDockRect() {
     var p = $('cn-player');
     if (!p) return;
-    var bar = document.querySelector('#cinemaModal .cn-bar');
     var W = window.innerWidth, H = window.innerHeight;
     var r = projectCinemaScreenRect();
     var onScreen = !!r && r.right > 24 && r.left < W - 24 && r.bottom > 60 && r.top < H - 60;
     if (!onScreen) {
-      /* 스크린이 시야 밖(반대로 돌았다) — 영상 창은 잠시 감추고 컨트롤 바만 남긴다 */
+      /* 스크린이 시야 밖(반대로 돌았다) — 영상 창은 잠시 감추고 컨트롤 바만 남긴다.
+         컨트롤 바는 천장 맨 위에 고정이라 좌석·아바타를 가리지 않는다(CSS). */
       if (CN_DOCK.vis !== false) { p.style.visibility = 'hidden'; CN_DOCK.vis = false; }
       CN_DOCK.rect = null;
-      if (bar) { bar.style.top = 'auto'; bar.style.bottom = 'calc(96px + env(safe-area-inset-bottom))'; }
-      CN_DOCK.barTop = null;
       return;
     }
     var last = CN_DOCK.rect;
@@ -12419,17 +12429,19 @@
       CN_DOCK.rect = r;
     }
     if (CN_DOCK.vis !== true) { p.style.visibility = 'visible'; CN_DOCK.vis = true; }
-    /* 컨트롤 바는 스크린 바로 아래 — 하단 HUD 단추들과 겹치지 않게 위쪽으로 당긴다 */
-    if (bar) {
-      if (CN_DOCK.barH == null) CN_DOCK.barH = bar.offsetHeight || 54;   // 매 프레임 레이아웃을 읽지 않게 캐시
-      var bh = CN_DOCK.barH;
-      var bt = Math.max(8, Math.min(r.bottom + 10, H - 24 - bh));
-      if (CN_DOCK.barTop == null || Math.abs(CN_DOCK.barTop - bt) > 0.5) {
-        bar.style.top = bt.toFixed(1) + 'px';
-        bar.style.bottom = 'auto';
-        CN_DOCK.barTop = bt;
-      }
-    }
+    /* 컨트롤 바 위치는 CSS(body.cn-dock:not(.cn-fs) #cinemaModal .cn-bar)가 화면 천장
+       맨 위에 고정한다 — 스크린 아래 의자·앉은 아바타 뒷모습을 가리지 않게. */
+  }
+
+  /* 🎬 영화관 방 안(또는 감상 모드)이면 body.in-cinema — 오른쪽 보물찾기·1인칭·메모판
+     단추를 감춰 좌석 뒷모습을 가리지 않는다. 통로·중앙홀로 나가면 바로 다시 보인다. */
+  var CN_HUD_IN = null;
+  function syncCinemaHud() {
+    var a = state.avatar && state.avatar.position;
+    var inRoom = document.body.classList.contains('cn-dock') || !!(a && inCinema(a.x, a.z));
+    if (CN_HUD_IN === inRoom) return;
+    CN_HUD_IN = inRoom;
+    document.body.classList.toggle('in-cinema', inRoom);
   }
 
   /* 감상 모드를 벗어날 때(전체화면·목록 복귀·종료) 인라인 좌표를 지워 원래 배치로 되돌린다 */
@@ -14721,6 +14733,8 @@
       updateSitHint();
       // 📌 메모판은 앞·뒤 양면이 각자의 방향을 향해 서 있는 물리 판이므로 돌리지 않는다
     }
+    /* 🎬 영화관 방 안·감상 중이면 오른쪽 보물찾기·1인칭·메모판 단추를 감춘다 */
+    syncCinemaHud();
     /* 🎬 극장 감상 모드 — 3D 스크린 금색 틀 안쪽에 영상 창을 매 프레임 맞춰 둔다 */
     if (document.body.classList.contains('cn-dock') && !document.body.classList.contains('cn-fs')) cnApplyDockRect();
     if (modalOpen && state.elapsed - state.lastRender < 0.2) return;
