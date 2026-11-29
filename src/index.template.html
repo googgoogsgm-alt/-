@@ -2003,7 +2003,7 @@
   var CORRIDOR = { x0: -8, x1: -3, z0: 13, z1: 56, h: 6.0, cx: -5.5 };
   var CINEMA = {
     x0: -3, x1: 17, z0: 15, z1: 35, h: 7.0,
-    hallDoor: { x: -5.5, w: 5.0, h: 4.4 },        // 중앙홀 남쪽 벽(z=13) → 통로 입구
+    hallDoor: { x: -5.5, w: 5.0, h: 3.8 },        // 중앙홀 남쪽 벽(z=13) → 통로 입구
     door: { at: 25.0, w: 4.0, h: 3.8 },           // 통로 동쪽 벽(x=-3) → 영화관 문
     screen: { x: 16.5, y: 3.60, z: 25.0, w: 10.8, h: 6.075 },   // 동쪽 벽 · 서쪽(-x)을 향한다
     stageX: 15.35,
@@ -4601,7 +4601,7 @@
     scene.add(bar);
     var arch = new THREE.Mesh(new THREE.TorusGeometry(d.w / 2, 0.12, 10, 46, Math.PI), gold);
     arch.position.set(d.x, d.h, faceZ + 0.02);
-    arch.scale.y = 0.2;
+    arch.scale.y = 0.16;
     scene.add(arch);
     // 문턱 금빛 띠
     var thr = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.2, 0.02, WALL_T + 0.6),
@@ -4609,9 +4609,9 @@
     thr.position.set(d.x, 0.015, zWall);
     scene.add(thr);
 
-    // 큰 간판 (중앙홀 쪽) — 문 위 벽면 한가운데, 금색 액자·네온 글로우
-    var signW = d.w + 0.4, signH = 1.22;
-    var sy = d.h + 1.12;
+    // 큰 간판 (중앙홀 쪽) — 문(3.8m) 바로 위 4.1~4.8m 높이에 금색 액자·네온 글로우
+    var signW = d.w + 0.4, signH = 1.16;
+    var sy = d.h + 0.95;
     var plate = new THREE.Mesh(new THREE.BoxGeometry(signW + 0.3, signH + 0.24, 0.24), deep);
     plate.position.set(d.x, sy, faceZ + 0.11);
     scene.add(plate);
