@@ -1486,6 +1486,7 @@
     color:#eef3ff;font-family:inherit;font-size:14px;font-weight:900;border-radius:12px;padding:12px 4px;
     cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;min-height:46px}
   #ar-pad .ar-key.wide{grid-column:span 2}
+  #ar-pad .ar-key.blank{visibility:hidden;pointer-events:none}
   #ar-pad .ar-key:active,#ar-pad .ar-key.on{background:linear-gradient(180deg,#7a4dff,#4a28c9);border-color:#a68bff;transform:scale(.97)}
   #arcadeModal .ar-note{margin:2px 0 8px;font-size:10.5px;font-weight:700;color:#8494b8;text-align:center;line-height:1.5}
   #arcadeModal .ar-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -12453,7 +12454,7 @@
       b.type = 'button';
       b.className = 'ar-key' + (p.wide ? ' wide' : '');
       b.textContent = p.t || '';
-      if (!p.k) { b.disabled = true; b.style.opacity = '0.35'; b.style.pointerEvents = 'none'; }
+      if (!p.k) { b.className += ' blank'; b.disabled = true; }
       else b.setAttribute('data-ar-key', p.k);
       box.appendChild(b);
       if (p.k) ARCADE.padEls[p.k] = b;
