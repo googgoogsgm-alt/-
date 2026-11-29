@@ -1432,6 +1432,92 @@
     #btn-treasure .tr-hud{font-size:12px}
     #btn-treasure .tr-today{font-size:9px}
   }
+
+  /* ── 🕹️ 1층 복합문화공간 오락실 (10종 게임 · 모달) ─────────────
+     어두운 네온 아케이드 시트 · 위쪽 점수/최고점 · 가운데 게임 화면 ·
+     아래 터치 조작 패드 · 게임 고르기 격자 */
+  #arcadeModal{z-index:35;background:rgba(4,6,14,.86);backdrop-filter:blur(12px)}
+  #arcadeModal .ar-sheet{max-width:560px;color:#e9efff;border-radius:20px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    background:radial-gradient(circle at 50% -10%,#1b2050 0%,#0a0c1c 55%,#05060e 100%);
+    border:1px solid rgba(120,110,255,.42);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 60px rgba(90,80,220,.12)}
+  #arcadeModal .ar-x{background:rgba(255,255,255,.12);color:#fff}
+  #arcadeModal .ar-head{padding-right:42px}
+  #arcadeModal .ar-chip{background:linear-gradient(90deg,#6b3bff,#ff3f8f);color:#fff}
+  #arcadeModal .ar-head h2{margin:8px 0 2px;font-size:21px;letter-spacing:-.4px;color:#fff}
+  #arcadeModal .ar-sub{margin:0 0 8px;font-size:11.5px;font-weight:600;color:#9aa8c8;line-height:1.45}
+  #arcadeModal .ar-hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #arcadeModal .ar-sc{font-size:11.5px;font-weight:800;color:#9fb0d6;background:rgba(255,255,255,.06);
+    border:1px solid rgba(140,150,220,.28);border-radius:999px;padding:4px 10px}
+  #arcadeModal .ar-sc b{color:#ffe066;font-size:14px;margin-left:3px;font-variant-numeric:tabular-nums}
+  #arcadeModal .ar-sc.best b{color:#7ef0d0}
+  #arcadeModal .ar-lv{font-size:11.5px;font-weight:900;color:#fff;border-radius:999px;padding:4px 11px;
+    background:linear-gradient(90deg,#7a4dff,#b06bff);box-shadow:0 0 12px rgba(140,110,255,.5)}
+  #arcadeModal .ar-lvrow{display:flex;align-items:center;gap:6px;margin:6px 0 2px}
+  #arcadeModal .ar-lvbtn{border:1px solid rgba(150,160,230,.4);background:rgba(255,255,255,.08);color:#dfe7ff;
+    font-family:inherit;font-size:12px;font-weight:900;border-radius:9px;padding:5px 9px;cursor:pointer}
+  #arcadeModal .ar-lvbtn:disabled,#arcadeModal .ar-lvbtn.off{opacity:.32;cursor:default}
+  #arcadeModal .ar-goal{flex:1 1 auto;min-width:0;text-align:center;font-size:11px;font-weight:800;color:#ffe066;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #arcadeModal .ar-tools{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
+  #arcadeModal .ar-btn{border:1px solid rgba(150,160,230,.36);background:rgba(255,255,255,.07);color:#dfe7ff;
+    font-family:inherit;font-size:11.5px;font-weight:800;border-radius:10px;padding:7px 11px;cursor:pointer}
+  #arcadeModal .ar-btn.go{background:linear-gradient(180deg,#7a4dff,#5a2fe0);border-color:#8f6bff;color:#fff}
+  #arcadeModal .ar-btn.quit{background:rgba(255,90,120,.14);border-color:rgba(255,110,140,.45);color:#ffb9c8}
+  #arcadeModal .ar-btn:active{transform:scale(.96)}
+  #arcadeModal .ar-stage{position:relative;width:100%;display:flex;justify-content:center;
+    background:#04060d;border-radius:16px;border:1px solid rgba(120,130,220,.3);overflow:hidden;
+    box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
+  #ar-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;margin:0 auto;touch-action:none;
+    image-rendering:auto;background:#05070f}
+  #arcadeModal .ar-over{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;
+    align-items:center;justify-content:center;background:rgba(4,6,14,.82);text-align:center;padding:18px}
+  #arcadeModal .ar-over.hidden{display:none}
+  #arcadeModal .ar-over.legend{background:transparent;justify-content:flex-end;padding:0 10px 12px}
+  #arcadeModal .ar-over b{font-size:22px;color:#fff;letter-spacing:-.4px}
+  #arcadeModal .ar-over span{font-size:13px;color:#b9c6e6;font-weight:700}
+  #arcadeModal .ar-over-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+  #arcadeModal .ar-over.legend .ar-over-btns{margin-top:0;background:rgba(6,10,22,.72);border:1px solid rgba(244,197,61,.35);
+    border-radius:14px;padding:7px 8px}
+  #arcadeModal .ar-over-btns button{border:0;border-radius:11px;padding:10px 14px;font-family:inherit;
+    font-size:12.5px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#7a4dff,#5a2fe0);color:#fff}
+  #arcadeModal .ar-over-btns button:last-child{background:rgba(255,255,255,.14);color:#e9efff}
+  #ar-pad{display:grid;gap:7px;margin:10px 0 4px;grid-template-columns:repeat(4,1fr);max-width:420px;margin-left:auto;margin-right:auto}
+  #ar-pad .ar-key{border:1px solid rgba(150,160,230,.34);background:linear-gradient(180deg,rgba(70,80,150,.55),rgba(24,28,52,.9));
+    color:#eef3ff;font-family:inherit;font-size:14px;font-weight:900;border-radius:12px;padding:12px 4px;
+    cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;min-height:46px}
+  #ar-pad .ar-key.wide{grid-column:span 2}
+  #ar-pad .ar-key:active,#ar-pad .ar-key.on{background:linear-gradient(180deg,#7a4dff,#4a28c9);border-color:#a68bff;transform:scale(.97)}
+  #arcadeModal .ar-note{margin:2px 0 8px;font-size:10.5px;font-weight:700;color:#8494b8;text-align:center;line-height:1.5}
+  #arcadeModal .ar-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #arcadeModal .ar-picks.hidden{display:none}
+  #arcadeModal .ar-card{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 10px;border-radius:12px;
+    border:1px solid rgba(130,140,220,.3);background:linear-gradient(180deg,rgba(46,52,100,.5),rgba(14,17,34,.9));
+    color:#e9efff;font-family:inherit;cursor:pointer}
+  #arcadeModal .ar-card:active{transform:scale(.98);border-color:#8f6bff}
+  #arcadeModal .ar-card .ic{font-size:20px;line-height:1}
+  #arcadeModal .ar-card .tx{display:flex;flex-direction:column;min-width:0}
+  #arcadeModal .ar-card .nm{font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #arcadeModal .ar-card .bs{font-size:10px;font-weight:800;color:#8ea0c8}
+  #arcadeModal .ar-card .bs b{color:#ffe066}
+  @media (max-width:420px){
+    #arcadeModal{padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
+    #arcadeModal .ar-sheet{padding:10px 10px calc(8px + env(safe-area-inset-bottom));border-radius:16px}
+    #arcadeModal .ar-chip{display:none}
+    #arcadeModal .ar-head{padding-right:38px}
+    #arcadeModal .ar-head h2{font-size:17px;margin:2px 0 0}
+    #arcadeModal .ar-sub{font-size:10px;margin:0 0 5px;line-height:1.35}
+    #arcadeModal .ar-sc{font-size:10px;padding:3px 8px}
+    #arcadeModal .ar-sc b{font-size:12px}
+    #arcadeModal .ar-lv{font-size:10px;padding:3px 9px}
+    #arcadeModal .ar-lvrow{margin:4px 0 0}
+    #arcadeModal .ar-goal{font-size:10px}
+    #arcadeModal .ar-tools{margin:6px 0 7px;gap:5px}
+    #arcadeModal .ar-btn{font-size:10.5px;padding:6px 8px}
+    #ar-canvas{max-height:48vh}
+    #ar-pad{gap:6px;margin:8px 0 2px}
+    #ar-pad .ar-key{padding:10px 2px;min-height:42px;font-size:13px}
+    #arcadeModal .ar-note{font-size:9.5px;margin:0 0 6px}
+  }
 </style>
 </head>
 <body>
@@ -1875,6 +1961,51 @@
   </div>
 </div>
 
+<!-- 🕹️ 1층 복합문화공간 「오락실」 — 10종 한국 인기 게임기 (실제 플레이) -->
+<div id="arcadeModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ar-title">
+  <div class="sheet ar-sheet" id="ar-sheet">
+    <button class="x ar-x" id="ar-close" aria-label="나가기">✕</button>
+    <div class="ar-head">
+      <span class="chip ar-chip">🕹️ 1F 복합문화공간 · 오락실</span>
+      <h2 id="ar-title">오락실</h2>
+      <p class="ar-sub" id="ar-sub">게임기를 고르면 바로 시작합니다 · 최고 점수는 이 브라우저에 저장됩니다</p>
+      <div class="ar-hud">
+        <span class="ar-lv" id="ar-level">Lv.1/10</span>
+        <span class="ar-sc">점수 <b id="ar-score">0</b></span>
+        <span class="ar-sc best">최고 <b id="ar-best">0</b></span>
+      </div>
+      <div class="ar-lvrow" id="ar-lvrow" style="display:none">
+        <button type="button" class="ar-lvbtn" id="ar-lv-prev" aria-label="이전 레벨">◀</button>
+        <span class="ar-goal" id="ar-goal">목표</span>
+        <button type="button" class="ar-lvbtn" id="ar-lv-next" aria-label="다음 레벨">▶</button>
+      </div>
+      <div class="ar-tools">
+        <button type="button" class="ar-btn go" id="ar-restart">🔄 다시하기</button>
+        <button type="button" class="ar-btn" id="ar-pick-btn">📋 게임 고르기</button>
+        <button type="button" class="ar-btn quit" id="ar-quit">🚪 나가기</button>
+      </div>
+    </div>
+
+    <div class="ar-stage" id="ar-stage">
+      <canvas id="ar-canvas" width="480" height="640" tabindex="0" aria-label="오락실 게임 화면"></canvas>
+      <div class="ar-over hidden" id="ar-over">
+        <b id="ar-over-t">게임 끝</b>
+        <span id="ar-over-s"></span>
+        <div class="ar-over-btns">
+          <button type="button" id="ar-over-next">➡️ 다음 레벨 도전</button>
+          <button type="button" id="ar-over-restart">🔄 다시 도전</button>
+          <button type="button" id="ar-over-pick">📋 게임 고르기</button>
+          <button type="button" id="ar-over-quit" style="display:none">🚪 나가기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ar-pad" id="ar-pad" aria-hidden="true"></div>
+    <p class="ar-note" id="ar-note">📱 화면을 터치하거나 · ⌨️ 방향키·스페이스로도 조작할 수 있습니다</p>
+    <div class="ar-picks" id="ar-picks"></div>
+  </div>
+</div>
+
 <!-- 🎬 1층 무료 영화관 · 문화홀 — 3D 스크린을 누르면 열린다 (자동 재생 없음) -->
 <div id="cinemaModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cn-title">
   <div class="sheet cn-sheet">
@@ -2077,16 +2208,32 @@
     x0: -3, x1: 11, z0: 36, z1: 50, h: 5.8,
     door: { at: 43.0, w: 4.0, h: 3.6 }
   };
+  /* 🕹️ 1층 남쪽 복합문화공간 「오락실」 — 긴 통로 서쪽 벽(x=-8) 너머 독립 방
+     · x -23~-8(15m) × z 15~39(24m) · 높이 5.6m · 문은 통로 서쪽 벽 z=25~29(4m)
+     · 문을 들어서면 곧바로 아케이드 통로 — 북쪽 5대(z=24.2)와 남쪽 5대(z=29.8)가
+       마주 보고 서서 서로의 화면·마키 간판이 통로 안쪽을 향한다. */
+  var ARCADE_ROOM = {
+    x0: -23, x1: -8, z0: 15, z1: 39, h: 5.6,
+    door: { at: 27.0, w: 4.0, h: 3.8 },
+    aisle: { z0: 24.2, z1: 29.8, cz: 27.0 },
+    rowA: { z: 24.2, ry: 0 },            // 북쪽 줄 — 남쪽(+z, 통로)을 바라본다
+    rowB: { z: 29.8, ry: Math.PI },      // 남쪽 줄 — 북쪽(-z, 통로)을 바라본다
+    rowX: [-21.4, -18.6, -15.8, -13.0, -10.2]
+  };
   function rectHas(x, z, r) {
     return x > r.x0 + 0.2 && x < r.x1 - 0.2 && z > r.z0 + 0.2 && z < r.z1 - 0.2;
   }
   function inCinema(x, z) { return rectHas(x, z, CINEMA); }
   function inKaraokeRoom(x, z) { return rectHas(x, z, KARAOKE_ROOM); }
   function inCorridor(x, z) { return rectHas(x, z, CORRIDOR); }
-  function inCulture(x, z) { return inCinema(x, z) || inKaraokeRoom(x, z) || inCorridor(x, z); }
-  /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50) 안에서만 열어 둔다 */
+  function inArcade(x, z) { return rectHas(x, z, ARCADE_ROOM); }
+  function inCulture(x, z) { return inCinema(x, z) || inKaraokeRoom(x, z) || inCorridor(x, z) || inArcade(x, z); }
+  /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50 · 오락실 39) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
     if (z != null && z > 13.2) {
+      if (x < ARCADE_ROOM.x1 - 0.05) {
+        return (x >= ARCADE_ROOM.x0 - 0.2) ? ARCADE_ROOM.z1 - 0.6 : WORLD.z1 - 0.6;
+      }
       if (x <= -3) return (x >= CORRIDOR.x0 - 0.2) ? CORRIDOR.z1 - 0.6 : WORLD.z1 - 0.6;
       if (z > 35.6) return (x <= KARAOKE_ROOM.x1 + 0.2) ? KARAOKE_ROOM.z1 - 0.6 : CINEMA.z1 - 0.6;
       return CINEMA.z1 - 0.6;
@@ -2184,7 +2331,7 @@
     seated: null, sitCandidate: null,
     // 층(1=중앙홀, 2=2층 회의실) · 회의실 입장 정보 · 포털 근접 · 음성 안내 상태
     floor: 1, floorY: 0, meeting: null, nearPortal: null, nearPortalText: '', nearTreasure: null,
-    nearCinema: false,
+    nearCinema: false, nearArcade: null,
     lastSpeech: null, lastGreet: null, voiceOn: true,
     // 두 손가락 확대·축소: FOV 를 baseFov/zoom 으로 나눈다(줌>1 확대, 줌<1 축소)
     zoom: 1, baseFov: 58, pinching: false
@@ -4728,8 +4875,9 @@
     });
 
     // ── 벽 ──
-    // 서쪽 벽(x=-8) 전체 · 남쪽 끝 벽(z=56)
-    buildWallRun({ axis: 'z', at: K.x0, from: K.z0, to: K.z1, h: K.h, mat: wallMat, baseMat: baseMat });
+    // 서쪽 벽(x=-8) 전체 · 남쪽 끝 벽(z=56) — 서쪽 벽에는 🕹️ 오락실 문(z 25~29)을 낸다
+    buildWallRun({ axis: 'z', at: K.x0, from: K.z0, to: K.z1, h: K.h, mat: wallMat, baseMat: baseMat,
+      doors: [{ at: ARCADE_ROOM.door.at, w: ARCADE_ROOM.door.w, h: ARCADE_ROOM.door.h }] });
     buildWallRun({ axis: 'x', at: K.z1, from: K.x0, to: K.x1, h: K.h, mat: wallMat, baseMat: baseMat });
     // 동쪽 벽(x=-3)에서 방과 방 사이 빈 구간만 막는다 (영화관·노래방 벽은 각자 세운다)
     buildWallRun({ axis: 'z', at: K.x1, from: K.z0, to: CINEMA.z0, h: K.h, mat: wallMat, baseMat: baseMat });
@@ -4741,20 +4889,23 @@
        살짝 내밀어야 보인다(벽 속에 묻히지 않게). 문 자리는 비워 둔다. */
     var doorSpans = [[CINEMA.door.at - CINEMA.door.w / 2, CINEMA.door.at + CINEMA.door.w / 2],
                      [KARAOKE_ROOM.door.at - KARAOKE_ROOM.door.w / 2, KARAOKE_ROOM.door.at + KARAOKE_ROOM.door.w / 2]];
+    // 서쪽 벽(x=-8)은 🕹️ 오락실 문까지 비운다(동쪽 벽 문 위치와 겹치지 않게 따로 둔다)
+    var westSpans = doorSpans.concat([[ARCADE_ROOM.door.at - ARCADE_ROOM.door.w / 2,
+                                       ARCADE_ROOM.door.at + ARCADE_ROOM.door.w / 2]]);
     function bandsAlongZ(depth, hgt, yCenter, mat, inset, skipDoors) {
-      var segs = [[K.z0, K.z1]];
-      if (skipDoors) {
-        doorSpans.forEach(function (ds) {
-          var next = [];
-          segs.forEach(function (sg) {
-            if (ds[1] <= sg[0] || ds[0] >= sg[1]) { next.push(sg); return; }
-            if (ds[0] > sg[0]) next.push([sg[0], ds[0]]);
-            if (ds[1] < sg[1]) next.push([ds[1], sg[1]]);
-          });
-          segs = next;
-        });
-      }
       [-1, 1].forEach(function (s) {
+        var segs = [[K.z0, K.z1]];
+        if (skipDoors) {
+          (s < 0 ? westSpans : doorSpans).forEach(function (ds) {
+            var next = [];
+            segs.forEach(function (sg) {
+              if (ds[1] <= sg[0] || ds[0] >= sg[1]) { next.push(sg); return; }
+              if (ds[0] > sg[0]) next.push([sg[0], ds[0]]);
+              if (ds[1] < sg[1]) next.push([ds[1], sg[1]]);
+            });
+            segs = next;
+          });
+        }
         var faceX2 = K.cx + s * ((K.x1 - K.x0) / 2 - WALL_T / 2);
         segs.forEach(function (sg) {
           var len = sg[1] - sg[0];
@@ -4778,8 +4929,8 @@
     var lampCup = new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.5, metalness: 0.5 });
     for (var lz = K.z0 + 3.2; lz <= K.z1 - 2.0; lz += 3.6) {
       var onDoor = false;
-      for (var di = 0; di < doorSpans.length; di++) {
-        if (lz > doorSpans[di][0] - 0.6 && lz < doorSpans[di][1] + 0.6) onDoor = true;
+      for (var di = 0; di < westSpans.length; di++) {
+        if (lz > westSpans[di][0] - 0.6 && lz < westSpans[di][1] + 0.6) onDoor = true;
       }
       if (onDoor) continue;
       [-1, 1].forEach(function (s) {
@@ -4805,7 +4956,8 @@
     var pilMat = new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 0.48, metalness: 0.42 });
     var bandGold = new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.8 });
     var doorEdges = [CINEMA.door.at - CINEMA.door.w / 2, CINEMA.door.at + CINEMA.door.w / 2,
-                     KARAOKE_ROOM.door.at - KARAOKE_ROOM.door.w / 2, KARAOKE_ROOM.door.at + KARAOKE_ROOM.door.w / 2];
+                     KARAOKE_ROOM.door.at - KARAOKE_ROOM.door.w / 2, KARAOKE_ROOM.door.at + KARAOKE_ROOM.door.w / 2,
+                     ARCADE_ROOM.door.at - ARCADE_ROOM.door.w / 2, ARCADE_ROOM.door.at + ARCADE_ROOM.door.w / 2];
     for (var pz2 = K.z0 + 4.0; pz2 <= K.z1 - 2.0; pz2 += 4.6) {
       var nearDoor = false;
       for (var de = 0; de < doorEdges.length; de++) if (Math.abs(pz2 - doorEdges[de]) < 1.0) nearDoor = true;
@@ -5924,6 +6076,696 @@
     if ((KARAOKE_STATE.playing || KARAOKE_STATE.mic) && t - KARAOKE.lastPaint > 0.12) {
       KARAOKE.lastPaint = t;
       paintKaraokeScreen(t);
+    }
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════════
+     🕹️ 1층 복합문화공간 「오락실」 — 10대 아케이드 캐비닛
+     ──────────────────────────────────────────────────────────────
+     · 긴 통로(x -8~-3 · z 13~56) 서쪽 벽(x=-8) z 25~29 문 너머의 독립 방
+       x -23~-8(15m) × z 15~39(24m) · 천장 5.6m · 네온 체크 바닥
+     · 문을 들어서면 곧바로 아케이드 통로(z 24.2~29.8) — 북쪽 5대·남쪽 5대가
+       마주 보고 서서 화면과 마키 간판이 통로 안쪽을 향한다.
+     · 캐비닛을 누르거나 2.8m 안에서 E → #arcadeModal 이 열려 실제로 플레이.
+     ══════════════════════════════════════════════════════════════════ */
+  var ARCADE_3D = { group: null, cabinets: [], screens: [], neons: [], marquees: [], built: false };
+  var ARCADE_NEON = [0xff3f8f, 0x35e0ff, 0xffc23a, 0xa46bff, 0x4dff9a];
+
+  function makeArcadeFloorTexture() {
+    var S = 512;
+    var cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0a0b14'; ctx.fillRect(0, 0, S, S);
+    for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) {
+      if ((x + y) % 2) continue;
+      ctx.fillStyle = 'rgba(52,64,108,.34)';
+      ctx.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+    }
+    ctx.strokeStyle = 'rgba(90,224,255,.16)'; ctx.lineWidth = 2;
+    for (var i = 0; i <= 8; i++) {
+      ctx.beginPath(); ctx.moveTo(i * 64, 0); ctx.lineTo(i * 64, S); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * 64); ctx.lineTo(S, i * 64); ctx.stroke();
+    }
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(5, 8);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* 캐비닛 상단 마키 간판 — 게임 이름 + 영문 + 전구 테두리 */
+  function makeArcadeMarqueeTexture(g, idx) {
+    var W = 512, H = 128;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var c1 = '#' + ('000000' + (ARCADE_NEON[idx % ARCADE_NEON.length] >>> 0).toString(16)).slice(-6);
+    var gr = ctx.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, '#0a0c18'); gr.addColorStop(0.5, c1); gr.addColorStop(1, '#0a0c18');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.fillRect(0, 0, W, H);
+    // 전구 테두리
+    for (var bx = 12; bx < W - 8; bx += 20) {
+      [10, H - 10].forEach(function (by, k) {
+        ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = (k ? 'rgba(255,240,200,.95)' : 'rgba(255,240,200,.75)');
+        ctx.fill();
+      });
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = c1; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffffff';
+    var fs = 62;
+    ctx.font = '900 ' + fs + 'px ' + fontOf();
+    while (fs > 26 && ctx.measureText(g.icon + ' ' + g.name).width > W - 60) {
+      fs -= 3; ctx.font = '900 ' + fs + 'px ' + fontOf();
+    }
+    ctx.fillText(g.icon + ' ' + g.name, W / 2, 58);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,.82)';
+    ctx.font = '700 20px ' + fontOf();
+    ctx.fillText(g.en || 'ARCADE GAME', W / 2, 100);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
+    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(tex);
+    return tex;
+  }
+
+  /* 캐비닛 화면 — 게임별 '어트랙트 모드' 그림(정지). 실제 플레이는 #arcadeModal 안에서. */
+  function makeArcadeArtTexture(g, idx) {
+    var W = 512, H = 352;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var c1 = '#' + ('000000' + (ARCADE_NEON[idx % ARCADE_NEON.length] >>> 0).toString(16)).slice(-6);
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#080b16'); bg.addColorStop(1, '#141b30');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W / 2, H * 0.45, 8, W / 2, H * 0.5, W * 0.7);
+    rg.addColorStop(0, c1 + '44'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    switch (g.id) {
+      case 'omok':
+        ctx.strokeStyle = 'rgba(231,205,119,.75)'; ctx.lineWidth = 2;
+        for (var i = 0; i < 9; i++) {
+          ctx.beginPath(); ctx.moveTo(96 + i * 32, 54); ctx.lineTo(96 + i * 32, 310); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(64, 86 + i * 28); ctx.lineTo(320, 86 + i * 28); ctx.stroke();
+        }
+        [[4, 4, '#111'], [5, 5, '#fff'], [4, 5, '#111'], [5, 4, '#fff'], [3, 5, '#111'], [6, 5, '#fff']].forEach(function (s) {
+          ctx.beginPath(); ctx.arc(96 + s[0] * 32, 86 + s[1] * 28, 12, 0, Math.PI * 2);
+          ctx.fillStyle = s[2]; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+        break;
+      case 'janggi':
+        ctx.strokeStyle = 'rgba(231,205,119,.8)'; ctx.lineWidth = 2;
+        for (var c = 0; c < 9; c++) { ctx.beginPath(); ctx.moveTo(120 + c * 34, 40); ctx.lineTo(120 + c * 34, 312); ctx.stroke(); }
+        for (var r = 0; r < 10; r++) { ctx.beginPath(); ctx.moveTo(120, 40 + r * 30); ctx.lineTo(392, 40 + r * 30); ctx.stroke(); }
+        [['車', 120, 40, '#e35b5b'], ['馬', 154, 40, '#e35b5b'], ['將', 256, 70, '#e35b5b'],
+         ['兵', 188, 160, '#e35b5b'], ['卒', 300, 220, '#5b8bff'], ['帥', 256, 250, '#5b8bff']].forEach(function (p) {
+          ctx.beginPath(); ctx.arc(p[1], p[2], 13, 0, Math.PI * 2);
+          ctx.fillStyle = '#f4ecd8'; ctx.fill(); ctx.strokeStyle = p[3]; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = p[3]; ctx.font = '900 15px ' + fontOf(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(p[0], p[1], p[2] + 1);
+        });
+        break;
+      case 'tetris':
+        var cols = ['#5df0ff', '#ffd93f', '#b06bff', '#4dff9a', '#ff6f6f'];
+        for (var b = 0; b < 26; b++) {
+          var bx2 = 60 + (b % 6) * 34, by2 = 250 - Math.floor(b / 6) * 34;
+          ctx.fillStyle = cols[b % cols.length]; ctx.fillRect(bx2, by2, 30, 30);
+          ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; ctx.strokeRect(bx2, by2, 30, 30);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(300, 60, 34, 34);
+        break;
+      case 'marble':
+        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+        ctx.strokeRect(70, 60, 372, 240);
+        for (var m = 0; m < 5; m++) {
+          ctx.beginPath(); ctx.arc(120 + m * 55, 110, 15, 0, Math.PI * 2); ctx.fillStyle = '#ff5b7f'; ctx.fill();
+          ctx.beginPath(); ctx.arc(140 + m * 50, 250, 15, 0, Math.PI * 2); ctx.fillStyle = '#4fc3ff'; ctx.fill();
+        }
+        break;
+      case 'breakout':
+        var bc = ['#ff5b7f', '#ffb03a', '#ffe066', '#4dff9a', '#4fc3ff', '#b06bff'];
+        for (var br = 0; br < 6; br++) for (var bcx = 0; bcx < 8; bcx++) {
+          ctx.fillStyle = bc[br]; ctx.fillRect(62 + bcx * 48, 50 + br * 26, 44, 20);
+        }
+        ctx.fillStyle = '#8ff0ff'; ctx.fillRect(190, 300, 132, 12);
+        ctx.beginPath(); ctx.arc(300, 240, 10, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        break;
+      case 'snake':
+        ctx.fillStyle = 'rgba(77,255,154,.9)';
+        for (var s = 0; s < 8; s++) ctx.fillRect(140 + s * 26, 190 - (s % 2) * 0, 24, 24);
+        ctx.beginPath(); ctx.arc(140 + 8 * 26, 202, 10, 0, Math.PI * 2); ctx.fillStyle = '#ff5b7f'; ctx.fill();
+        ctx.strokeStyle = 'rgba(120,160,255,.35)'; ctx.lineWidth = 2;
+        for (var gx2 = 100; gx2 <= 420; gx2 += 32) { ctx.beginPath(); ctx.moveTo(gx2, 70); ctx.lineTo(gx2, 300); ctx.stroke(); }
+        for (var gy2 = 70; gy2 <= 300; gy2 += 32) { ctx.beginPath(); ctx.moveTo(100, gy2); ctx.lineTo(420, gy2); ctx.stroke(); }
+        break;
+      case '2048':
+        var tv = [['2', '#3b4b6b'], ['4', '#3d6b8f'], ['8', '#c98b2a'], ['16', '#e2703a'],
+                  ['32', '#e55a5a'], ['64', '#c93b8f'], ['128', '#8a4bd0'], ['2048', '#e7cd77']];
+        for (var q = 0; q < 8; q++) {
+          var qx = 130 + (q % 2) * 130, qy = 120 + Math.floor(q / 2) * 56;
+          ctx.fillStyle = tv[q][1]; roundRect(ctx, qx, qy, 116, 48, 8); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '900 26px ' + fontOf();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tv[q][0], qx + 58, qy + 26);
+        }
+        break;
+      case 'minesweeper':
+        for (var mrow = 0; mrow < 4; mrow++) for (var mcol = 0; mcol < 9; mcol++) {
+          ctx.fillStyle = (mrow * 9 + mcol) % 7 === 3 ? '#4b5568' : '#232b3d';
+          ctx.fillRect(64 + mcol * 42, 90 + mrow * 42, 38, 38);
+          ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1; ctx.strokeRect(64 + mcol * 42, 90 + mrow * 42, 38, 38);
+        }
+        ctx.fillStyle = '#ff5b7f'; ctx.font = '900 30px ' + fontOf();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('💣', 64 + 3 * 42 + 19, 90 + 1 * 42 + 19);
+        break;
+      case 'mole':
+        for (var hrow = 0; hrow < 2; hrow++) for (var hcol = 0; hcol < 3; hcol++) {
+          var hx = 120 + hcol * 96, hy = 130 + hrow * 90;
+          ctx.beginPath(); ctx.ellipse(hx, hy, 42, 22, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#2b1c12'; ctx.fill();
+          if (hrow === 0) {
+            ctx.beginPath(); ctx.arc(hx, hy - 12, 24, 0, Math.PI * 2); ctx.fillStyle = '#8a5a34'; ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.beginPath(); ctx.arc(hx - 8, hy - 18, 3.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(hx + 8, hy - 18, 3.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(hx, hy - 6, 6, 0, Math.PI); ctx.fill();
+          }
+        }
+        break;
+      default: /* galaga */
+        ctx.fillStyle = '#ffe066';
+        for (var e = 0; e < 5; e++) for (var e2 = 0; e2 < 3; e2++) {
+          ctx.beginPath();
+          ctx.moveTo(120 + e * 62, 70 + e2 * 40); ctx.lineTo(140 + e * 62, 90 + e2 * 40);
+          ctx.lineTo(100 + e * 62, 90 + e2 * 40); ctx.closePath(); ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.moveTo(256, 290); ctx.lineTo(282, 330); ctx.lineTo(230, 330); ctx.closePath();
+        ctx.fillStyle = '#4fc3ff'; ctx.fill();
+        ctx.fillStyle = '#ff5b7f';
+        [200, 256, 312].forEach(function (bx3) { ctx.fillRect(bx3, 200, 5, 30); });
+        break;
+    }
+    ctx.restore();
+
+    // 하단 띠 — 'PRESS START' / 조작 안내
+    ctx.fillStyle = 'rgba(4,7,14,.78)'; ctx.fillRect(0, H - 46, W, 46);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe9a8'; ctx.font = '900 21px ' + fontOf();
+    ctx.fillText('PRESS  START', W / 2, H - 24);
+    ctx.strokeStyle = c1; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, H - 4);
+
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
+    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(tex);
+    return tex;
+  }
+
+  /* 게임기 모니터 텍스처 — Lv.10 클리어 기록이 있는 게임기는 '전설 화면' */
+  function arcadeScreenTexture(g, idx) {
+    try { arBestLoad(); } catch (e) {}
+    if (arClearedOf(g.id) >= 10) {
+      var cv = document.createElement('canvas'); cv.width = 512; cv.height = 352;
+      arDrawLegendScreen(cv.getContext('2d'), 512, 352);
+      var t = new THREE.CanvasTexture(cv);
+      t.encoding = THREE.sRGBEncoding; t.anisotropy = 1;
+      t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+      (state.canvasTex = state.canvasTex || []).push(t);
+      return t;
+    }
+    return makeArcadeArtTexture(g, idx);
+  }
+
+  /* 캐비닛 1대 — 받침·본체·조작대·화면·마키 */
+  function buildArcadeCabinet(g, idx, x, z, ry) {
+    var scene = state.scene;
+    var grp = new THREE.Group();
+    grp.position.set(x, 0, z);
+    grp.rotation.y = ry;
+    scene.add(grp);
+
+    var accent = ARCADE_NEON[idx % ARCADE_NEON.length];
+    var shell = new THREE.MeshStandardMaterial({ color: 0x111726, roughness: 0.5, metalness: 0.34 });
+    var shell2 = new THREE.MeshStandardMaterial({ color: 0x070b14, roughness: 0.62, metalness: 0.3 });
+    var accMat = new THREE.MeshBasicMaterial({ color: accent, toneMapped: false });
+    var steel = new THREE.MeshStandardMaterial({ color: 0x2c3648, roughness: 0.34, metalness: 0.75 });
+
+    var plinth = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.12, 0.94), shell2);
+    plinth.position.set(0, 0.06, 0); grp.add(plinth);
+
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.62, 0.86), shell);
+    body.position.set(0, 0.93, 0);
+    body.userData.hit = { kind: 'arcade', game: g.id };
+    grp.add(body); state.pickable.push(body);
+
+    // 앞면 무광 패널
+    var face = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0x0a0f1c, roughness: 0.7, metalness: 0.2 }));
+    face.position.set(0, 0.93, 0.435); grp.add(face);
+
+    // 좌우 액센트 띠
+    [-0.5, 0.5].forEach(function (sx) {
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.58, 0.05),
+        new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.85, toneMapped: false }));
+      strip.position.set(sx, 0.95, 0.4); grp.add(strip);
+      ARCADE_3D.neons.push({ mat: strip.material, base: 0.55, amp: 0.35, sp: 1.4 + idx * 0.21 });
+    });
+
+    // 화면 베젤 + 화면
+    var bezel = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.66, 0.06), shell2);
+    bezel.position.set(0, 1.34, 0.45); grp.add(bezel);
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.55),
+      new THREE.MeshBasicMaterial({ map: arcadeScreenTexture(g, idx), toneMapped: false }));
+    scr.userData.legend = (arClearedOf(g.id) >= 10);
+    scr.position.set(0, 1.34, 0.484);
+    scr.userData.hit = { kind: 'arcade', game: g.id };
+    grp.add(scr); state.pickable.push(scr);
+    ARCADE_3D.screens.push(scr);
+
+    // 조작대 + 조이스틱 + 단추 2개
+    var deck = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.42), shell);
+    deck.position.set(0, 1.0, 0.56); deck.rotation.x = -0.16; grp.add(deck);
+    var stickBase = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.05, 14), steel);
+    stickBase.position.set(-0.24, 1.06, 0.58); grp.add(stickBase);
+    var stick = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10),
+      new THREE.MeshStandardMaterial({ color: accent, roughness: 0.3, metalness: 0.4,
+        emissive: accent, emissiveIntensity: 0.35 }));
+    stick.position.set(-0.24, 1.12, 0.57); grp.add(stick);
+    [[0.1, 0xff4a4a], [0.3, 0xffd23a]].forEach(function (b) {
+      var btn = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.03, 14),
+        new THREE.MeshBasicMaterial({ color: b[1], toneMapped: false }));
+      btn.rotation.x = Math.PI / 2; btn.position.set(b[0], 1.06, 0.63); grp.add(btn);
+    });
+
+    // 동전 투입구
+    var coin = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.02), shell2);
+    coin.position.set(0, 0.5, 0.446); grp.add(coin);
+    var slot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, 0.01),
+      new THREE.MeshBasicMaterial({ color: 0xffc23a, toneMapped: false }));
+    slot.position.set(0, 0.52, 0.458); grp.add(slot);
+
+    // 상단 마키 간판
+    var mHouse = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.32, 0.16), shell2);
+    mHouse.position.set(0, 1.86, 0.36); grp.add(mHouse);
+    var marq = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.26),
+      new THREE.MeshBasicMaterial({ map: makeArcadeMarqueeTexture(g, idx), toneMapped: false }));
+    marq.position.set(0, 1.86, 0.443);
+    marq.userData.hit = { kind: 'arcade', game: g.id };
+    grp.add(marq); state.pickable.push(marq);
+    ARCADE_3D.marquees.push(marq);
+    var mTrim = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.04, 0.2), accMat);
+    mTrim.position.set(0, 2.04, 0.36); grp.add(mTrim);
+    var topCap = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.06, 0.9), shell);
+    topCap.position.set(0, 2.08, 0); grp.add(topCap);
+
+    // 화면 빛 번짐(캐비닛 앞 네온 웅덩이)
+    var glow = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9),
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.10,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    glow.position.set(0, 0.02, 0.9); glow.rotation.x = -Math.PI / 2; grp.add(glow);
+
+    // 충돌 — 몸통만(앞 조작대 쪽은 살짝 넓게)
+    state.colliders.push({ type: 'box', x: x, z: z, hw: 0.55, hd: 0.5 });
+    ARCADE_3D.cabinets.push({ id: g.id, idx: idx, x: x, z: z, ry: ry,
+      group: grp, screen: scr, marquee: marq });
+    return grp;
+  }
+
+  /* 통로 쪽(동쪽)에서 보이는 '🕹️ 오락실' 큰 간판 + 문틀 */
+  function buildArcadeDoor() {
+    var scene = state.scene, A = ARCADE_ROOM, d = A.door;
+    var xWall = A.x1;
+    var faceX = xWall + WALL_T / 2 + 0.03;            // 복도 쪽(동쪽) 면
+    var deep = new THREE.MeshStandardMaterial({ color: 0x0b1020, roughness: 0.6, metalness: 0.3 });
+    var neon = new THREE.MeshBasicMaterial({ color: 0xa46bff, toneMapped: false });
+    var gold = MAT.gold;
+
+    [-1, 1].forEach(function (s) {
+      var pz = d.at + s * (d.w / 2 + 0.17);
+      var post = new THREE.Mesh(new THREE.BoxGeometry(WALL_T + 0.4, d.h, 0.36), deep);
+      post.position.set(xWall, d.h / 2, pz); scene.add(post);
+      var ng = new THREE.Mesh(new THREE.BoxGeometry(0.1, d.h - 0.12, 0.07), neon);
+      ng.position.set(faceX, d.h / 2, pz + s * 0.2); scene.add(ng);
+      ARCADE_3D.neons.push({ mat: ng.material, base: 0.7, amp: 0.3, sp: 1.9 });
+    });
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, d.w + 0.46), neon);
+    bar.position.set(faceX, d.h + 0.05, d.at); scene.add(bar);
+    var thr = new THREE.Mesh(new THREE.BoxGeometry(WALL_T + 0.6, 0.02, d.w - 0.2),
+      new THREE.MeshBasicMaterial({ color: 0xa46bff, transparent: true, opacity: 0.6 }));
+    thr.position.set(xWall, 0.016, d.at); scene.add(thr);
+
+    // 문 위 큰 간판(복도 쪽을 바라본다 — +x)
+    var signW = 5.6, signH = 1.4, sy = d.h + 0.95;
+    var plate = new THREE.Mesh(new THREE.BoxGeometry(0.22, signH + 0.24, signW + 0.3), deep);
+    plate.position.set(faceX + 0.1, sy, d.at); scene.add(plate);
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH),
+      new THREE.MeshBasicMaterial({ map: makeCinemaSignTexture('🕹️ 오락실', 'ARCADE · 10 GAMES · FREE PLAY'), toneMapped: false }));
+    sign.position.set(faceX + 0.02, sy, d.at); sign.rotation.y = Math.PI / 2;
+    scene.add(sign);
+    [sy + signH / 2 + 0.15, sy - signH / 2 - 0.15].forEach(function (yy) {
+      var lb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, signW + 0.5), neon);
+      lb.position.set(faceX + 0.04, yy, d.at); scene.add(lb);
+    });
+
+    // 복도로 내미는 돌출 간판(발란스 사인) — 복도를 걸어오면 정면으로 읽힌다
+    var bz = d.at - d.w / 2 - 0.55;
+    var bw = 2.6, bh = 0.62, by = 3.4;
+    var btex = makeCinemaSignTexture('🕹️ 오락실', '10 GAMES · FREE PLAY');
+    var bframe = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.08, bh + 0.08, 0.1), deep);
+    bframe.position.set(faceX + bw / 2, by, bz); scene.add(bframe);
+    [1, -1].forEach(function (s) {
+      var f = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh),
+        new THREE.MeshBasicMaterial({ map: btex, toneMapped: false }));
+      f.position.set(faceX + bw / 2, by, bz + s * 0.056);
+      f.rotation.y = s > 0 ? 0 : Math.PI;
+      scene.add(f);
+    });
+    var bracket = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.06), gold);
+    bracket.position.set(faceX + 0.25, by + bh / 2 + 0.1, bz); scene.add(bracket);
+    [-0.8, 0.8].forEach(function (off) {
+      var rod = new THREE.Mesh(new THREE.BoxGeometry(0.04, CORRIDOR.h - (by + bh / 2 + 0.04), 0.04), gold);
+      rod.position.set(faceX + bw / 2 + off, (by + bh / 2 + 0.04 + CORRIDOR.h) / 2, bz);
+      scene.add(rod);
+    });
+
+    // 문 안쪽 — 나갈 때 '← 복도 · 중앙홀'
+    var back = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.68),
+      new THREE.MeshBasicMaterial({ map: makeCinemaSignTexture('← 복도 · 중앙홀', 'CORRIDOR · MAIN HALL'), toneMapped: false }));
+    back.position.set(xWall - WALL_T / 2 - 0.03, d.h + 0.55, d.at);
+    back.rotation.y = -Math.PI / 2;
+    scene.add(back);
+  }
+
+  function buildArcadeHall() {
+    if (ARCADE_3D.built) return;
+    var scene = state.scene, A = ARCADE_ROOM;
+
+    // ── 벽 3면(동쪽은 통로 벽과 같은 x=-8 벽을 그대로 쓴다) ──
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0x0b0e1a, roughness: 0.94, metalness: 0.06 });
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x05070d, roughness: 0.9, metalness: 0.1 });
+    [
+      { axis: 'x', at: A.z0, from: A.x0, to: A.x1, h: A.h, mat: wallMat, baseMat: baseMat },
+      { axis: 'x', at: A.z1, from: A.x0, to: A.x1, h: A.h, mat: wallMat, baseMat: baseMat },
+      { axis: 'z', at: A.x0, from: A.z0, to: A.z1, h: A.h, mat: wallMat, baseMat: baseMat }
+    ].forEach(buildWallRun);
+
+    // ── 바닥 — 네온 체크 ──
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(A.x1 - A.x0 - WALL_T, A.z1 - A.z0 - WALL_T),
+      new THREE.MeshStandardMaterial({ map: makeArcadeFloorTexture(), roughness: 0.42, metalness: 0.28 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set((A.x0 + A.x1) / 2, 0.008, (A.z0 + A.z1) / 2);
+    scene.add(floor);
+
+    // 아케이드 통로 러그 — 보라·시안 네온 라인
+    var runner = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.2),
+      new THREE.MeshBasicMaterial({ color: 0x2a1a4d, transparent: true, opacity: 0.55,
+        polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    runner.rotation.x = -Math.PI / 2;
+    runner.position.set(-15.8, 0.02, A.aisle.cz);
+    scene.add(runner);
+
+    // ── 천장 ──
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(A.x1 - A.x0, A.z1 - A.z0),
+      new THREE.MeshStandardMaterial({ color: 0x05070e, roughness: 0.98 }));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set((A.x0 + A.x1) / 2, A.h, (A.z0 + A.z1) / 2);
+    scene.add(ceil);
+    // 천장 네온 (시안·마젠타 두 줄)
+    [[0x35e0ff, 25.6], [0xff3f8f, 28.4]].forEach(function (n) {
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(A.x1 - A.x0 - 1.2, 0.05, 0.12),
+        new THREE.MeshBasicMaterial({ color: n[0], transparent: true, opacity: 0.75, toneMapped: false }));
+      strip.position.set((A.x0 + A.x1) / 2, A.h - 0.1, n[1]);
+      scene.add(strip);
+      ARCADE_3D.neons.push({ mat: strip.material, base: 0.62, amp: 0.26, sp: 1.2 });
+    });
+
+    // ── 서쪽 벽 큰 간판 '🕹️ 오락실 · FREE PLAY' ──
+    var bigSign = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 1.96),
+      new THREE.MeshBasicMaterial({ map: makeCinemaSignTexture('🕹️ 오락실', 'ARCADE · 10 GAMES · 누구나 무료로'), toneMapped: false }));
+    bigSign.position.set(A.x0 + WALL_T / 2 + 0.04, 3.55, A.aisle.cz);
+    bigSign.rotation.y = Math.PI / 2;
+    scene.add(bigSign);
+    [3.55 + 1.13, 3.55 - 1.13].forEach(function (yy) {
+      var lb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 9.5),
+        new THREE.MeshBasicMaterial({ color: 0xa46bff, transparent: true, opacity: 0.8, toneMapped: false }));
+      lb.position.set(A.x0 + WALL_T / 2 + 0.06, yy, A.aisle.cz);
+      scene.add(lb);
+    });
+
+    // ── 문 + 캐비닛 10대 ──
+    buildArcadeDoor();
+    var list = (typeof ARCADE_GAMES !== 'undefined') ? ARCADE_GAMES : [];
+    for (var i = 0; i < 10; i++) {
+      var g = list[i] || { id: 'game' + i, name: '게임 ' + (i + 1), icon: '🕹️', en: 'ARCADE' };
+      var cx = A.rowX[i % 5];
+      var north = i < 5;
+      buildArcadeCabinet(g, i, cx, north ? A.rowA.z : A.rowB.z, north ? A.rowA.ry : A.rowB.ry);
+    }
+
+    // ── 조명(폰에서도 가볍게 4개 · 보라/시안 톤) ──
+    [[-19.4, 21.0, 0x7a5bff, 0.42], [-12.6, 21.0, 0x35e0ff, 0.34],
+     [-19.4, 33.0, 0xff3f8f, 0.34], [-12.6, 33.0, 0xffc23a, 0.30]].forEach(function (p) {
+      var pl = new THREE.PointLight(p[2], p[3], 20, 2);
+      pl.position.set(p[0], A.h - 1.1, p[1]);
+      scene.add(pl);
+    });
+    var center = new THREE.PointLight(0xa46bff, 0.34, 16, 2);
+    center.position.set(-15.8, A.h - 1.0, A.aisle.cz);
+    scene.add(center);
+
+    ARCADE_3D.built = true;
+  }
+
+  /* 2.8m 안에서 가장 가까운 게임기 — 안내 알약·E 키가 쓴다 */
+  function arcadeNearest(p) {
+    var best = null, bestD = 2.9;
+    for (var i = 0; i < ARCADE_3D.cabinets.length; i++) {
+      var c = ARCADE_3D.cabinets[i];
+      var d = Math.hypot(p.x - c.x, p.z - c.z);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  }
+
+  /* 매 프레임 — 캐비닛 네온 숨쉬기(가볍게) */
+  function updateArcade(dt) {
+    if (!ARCADE_3D.built || state.floor !== 1) return;
+    var t = state.elapsed;
+    for (var i = 0; i < ARCADE_3D.neons.length; i++) {
+      var n = ARCADE_3D.neons[i];
+      n.mat.opacity = n.base + n.amp * (0.5 + 0.5 * Math.sin(t * n.sp + i * 0.9));
+    }
+    for (var k = 0; k < ARCADE_3D.marquees.length; k++) {
+      var m = ARCADE_3D.marquees[k].material;
+      if (m && m.opacity !== undefined) m.opacity = 1;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🪩 노래방 미러볼 + LED 사이키 조명 (반주가 돌 때만 작동)
+     ──────────────────────────────────────────────────────────────
+     · 노래방 방(x -3~11 · z 36~50) 천장 중앙(x=4 · z=43)에 매달린 은색 미러볼
+     · 반주(KARAOKE_STATE.playing)가 시작되면 볼이 빠르게 돌고, 5색 LED 사이키
+       스포트가 리듬에 맞춰 번쩍이며 바닥·벽에 컬러 빛 반사 점이 흩날린다.
+     · 반주를 끄거나 노래방 창을 닫으면(playing=false) 조용한 일반 조명으로 돌아간다.
+     ══════════════════════════════════════════════════════════════════ */
+  var MIRRORBALL = {
+    group: null, ball: null, rod: null, glints: [], spots: [], cones: [], lights: [],
+    spin: 0, on: false, level: 0, lastPaint: 0
+  };
+  var MIRROR_CENTER = { x: 4.0, z: 43.0, y: 4.15 };
+
+  function makeMirrorBallTexture() {
+    var S = 512;
+    var cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#8fa3bb'; ctx.fillRect(0, 0, S, S);
+    var n = 16, cell = S / n;
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var g = ctx.createLinearGradient(x * cell, y * cell, (x + 1) * cell, (y + 1) * cell);
+      var v = 150 + Math.floor(Math.random() * 105);
+      var tint = Math.random();
+      g.addColorStop(0, 'rgb(' + v + ',' + v + ',' + Math.min(255, v + 22) + ')');
+      g.addColorStop(0.55, 'rgb(' + Math.floor(v * 0.55) + ',' + Math.floor(v * 0.6) + ',' + Math.floor(v * 0.72) + ')');
+      g.addColorStop(1, tint > 0.82 ? 'rgb(255,240,190)' : 'rgb(' + Math.floor(v * 0.8) + ',' + Math.floor(v * 0.86) + ',' + v + ')');
+      ctx.fillStyle = g;
+      ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+    }
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  function buildKaraokeMirrorball() {
+    var scene = state.scene;
+    var grp = new THREE.Group();
+    grp.position.set(MIRROR_CENTER.x, 0, MIRROR_CENTER.z);
+    scene.add(grp);
+    MIRRORBALL.group = grp;
+
+    var steel = new THREE.MeshStandardMaterial({ color: 0x8a94a6, roughness: 0.3, metalness: 0.86 });
+    var dark = new THREE.MeshStandardMaterial({ color: 0x151a24, roughness: 0.55, metalness: 0.4 });
+
+    // 천장 고정판 + 모터 + 매다는 줄
+    var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.06, 20), dark);
+    plate.position.set(0, KARAOKE_ROOM.h - 0.05, 0); grp.add(plate);
+    var motor = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.26, 16), steel);
+    motor.position.set(0, KARAOKE_ROOM.h - 0.22, 0); grp.add(motor);
+    var rodH = (KARAOKE_ROOM.h - 0.36) - (MIRROR_CENTER.y + 0.55);
+    var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, Math.max(0.2, rodH), 8), steel);
+    rod.position.set(0, (KARAOKE_ROOM.h - 0.36 + MIRROR_CENTER.y + 0.55) / 2, 0);
+    grp.add(rod);
+    MIRRORBALL.rod = rod;
+
+    // 미러볼 본체 — 다면체 + 거울 조각 텍스처
+    var ballMat = new THREE.MeshStandardMaterial({
+      map: makeMirrorBallTexture(), color: 0xffffff, metalness: 0.92, roughness: 0.16,
+      emissive: 0x2a3346, emissiveIntensity: 0.55
+    });
+    var ball = new THREE.Mesh(new THREE.SphereGeometry(0.55, 26, 18), ballMat);
+    ball.position.set(0, MIRROR_CENTER.y, 0);
+    grp.add(ball);
+    MIRRORBALL.ball = ball;
+    // 볼을 감싸는 작은 반짝이(회전하며 반사광)
+    for (var i = 0; i < 18; i++) {
+      var gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: warmGlowTex(), color: 0xffffff,
+        transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+      var a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1);
+      gl.position.set(Math.sin(b) * Math.cos(a) * 0.57, MIRROR_CENTER.y + Math.cos(b) * 0.57, Math.sin(b) * Math.sin(a) * 0.57);
+      gl.scale.set(0.16, 0.16, 1);
+      gl.userData = { a: a, b: b, sp: 1.4 + Math.random() * 2.6 };
+      grp.add(gl);
+      MIRRORBALL.glints.push(gl);
+    }
+
+    // LED 사이키 스포트 5기 — 벽 상단에 매달아 방 가운데를 향한다
+    var fixtures = [
+      { x: -2.3, z: 39.2, c: 0xff3f8f }, { x: 10.3, z: 39.2, c: 0x35e0ff },
+      { x: -2.3, z: 46.8, c: 0xffc23a }, { x: 10.3, z: 46.8, c: 0xa46bff },
+      { x: 4.0, z: 37.2, c: 0x4dff9a }
+    ];
+    fixtures.forEach(function (f, k) {
+      var fx = new THREE.Group();
+      fx.position.set(f.x, KARAOKE_ROOM.h - 0.5, f.z);
+      grp.add(fx);                        // 위치는 그룹 로컬 좌표(그룹은 방 중심)
+      fx.position.set(f.x - MIRROR_CENTER.x, KARAOKE_ROOM.h - 0.5, f.z - MIRROR_CENTER.z);
+      var can = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.26, 16), dark);
+      fx.add(can);
+      var lens = new THREE.Mesh(new THREE.CircleGeometry(0.14, 20),
+        new THREE.MeshBasicMaterial({ color: f.c, transparent: true, opacity: 0.25, toneMapped: false }));
+      lens.rotation.x = Math.PI / 2; lens.position.y = -0.15; fx.add(lens);
+      // 방 가운데로 내려오는 빛기둥(작동할 때만 진해진다)
+      var dir = new THREE.Vector3(MIRROR_CENTER.x - f.x, 0.1 - (KARAOKE_ROOM.h - 0.5), MIRROR_CENTER.z - f.z);
+      var len = dir.length();
+      var cone = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.95, len, 18, 1, true),
+        new THREE.MeshBasicMaterial({ color: f.c, transparent: true, opacity: 0.0,
+          side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      var mid = new THREE.Vector3(0, 0, 0);
+      cone.position.copy(mid);
+      fx.add(cone);
+      // 원뿔 축을 목표 방향으로
+      var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      cone.quaternion.copy(q);
+      cone.position.copy(dir.clone().multiplyScalar(0.5));
+      MIRRORBALL.cones.push({ mesh: cone, mat: cone.material, idx: k });
+      MIRRORBALL.lights.push({ lens: lens.material, can: can, idx: k, c: f.c });
+    });
+
+    // 실제 조명 3개(핑크·시안·골드) — 작동할 때만 켠다(폰 부담 최소)
+    [0xff3f8f, 0x35e0ff, 0xffc23a].forEach(function (c, k) {
+      var pl = new THREE.PointLight(c, 0.0, 13, 2);
+      pl.position.set(MIRROR_CENTER.x + (k - 1) * 2.2, 3.4, MIRROR_CENTER.z + (k === 1 ? -1.6 : 1.6));
+      scene.add(pl);
+      MIRRORBALL.lights[k].point = pl;
+    });
+
+    // 바닥·벽에 흩날리는 컬러 빛 반사 점
+    var pal = [0xff3f8f, 0x35e0ff, 0xffc23a, 0xa46bff, 0x4dff9a, 0xffffff];
+    for (var s = 0; s < 26; s++) {
+      var mat = new THREE.MeshBasicMaterial({ color: pal[s % pal.length], transparent: true, opacity: 0,
+        depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+      var isWall = s >= 18;
+      var geo = isWall ? new THREE.CircleGeometry(0.22, 14) : new THREE.CircleGeometry(0.2, 14);
+      var m = new THREE.Mesh(geo, mat);
+      if (isWall) {
+        m.position.set(s % 2 ? -6.7 : 6.7, 1.4 + Math.random() * 2.2, -5 + Math.random() * 10);
+        m.rotation.y = (s % 2 ? 1 : -1) * Math.PI / 2;
+      } else {
+        m.rotation.x = -Math.PI / 2;
+      }
+      m.visible = false;
+      grp.add(m);
+      MIRRORBALL.spots.push({ mesh: m, mat: mat, ang: Math.random() * Math.PI * 2,
+        rad: 1.4 + Math.random() * 3.4, sp: 0.5 + Math.random() * 1.4, y: 0.024,
+        wall: isWall, wy: m.position.y, wz: m.position.z, sx: m.position.x });
+    }
+  }
+
+  /* 매 프레임 — 반주가 도는 동안만 볼 회전·LED 번쩍임·빛 반사 점 */
+  function updateMirrorball(dt) {
+    if (!MIRRORBALL.group || state.floor !== 1) return;
+    var t = state.elapsed;
+    var playing = !!KARAOKE_STATE.playing;
+    MIRRORBALL.on = playing;
+    // 부드럽게 켜고 끈다(0.9초쯤)
+    MIRRORBALL.level += ((playing ? 1 : 0) - MIRRORBALL.level) * Math.min(1, dt * 3.2);
+    var lv = MIRRORBALL.level;
+    var beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 2.0)), 2.2);   // 120 BPM 느낌
+
+    // 볼 회전 — 평소엔 아주 느리게, 반주가 돌면 빠르게
+    MIRRORBALL.spin += dt * (0.35 + lv * 4.6);
+    if (MIRRORBALL.ball) {
+      MIRRORBALL.ball.rotation.y = MIRRORBALL.spin;
+      MIRRORBALL.ball.rotation.x = Math.sin(t * 0.4) * 0.08;
+      MIRRORBALL.ball.material.emissiveIntensity = 0.35 + lv * (0.6 + beat * 1.1);
+    }
+    for (var i = 0; i < MIRRORBALL.glints.length; i++) {
+      var gl = MIRRORBALL.glints[i], u = gl.userData;
+      var a = u.a + MIRRORBALL.spin;
+      gl.position.set(Math.sin(u.b) * Math.cos(a) * 0.6, MIRROR_CENTER.y + Math.cos(u.b) * 0.6, Math.sin(u.b) * Math.sin(a) * 0.6);
+      gl.material.opacity = lv * (0.35 + 0.65 * Math.abs(Math.sin(t * u.sp + u.a * 3)));
+      gl.scale.setScalar(0.1 + lv * 0.12);
+    }
+
+    // 스포트 렌즈·빛기둥·실제 조명
+    var pal = [0xff3f8f, 0x35e0ff, 0xffc23a, 0xa46bff, 0x4dff9a];
+    for (var k = 0; k < MIRRORBALL.cones.length; k++) {
+      var cc = MIRRORBALL.cones[k];
+      var pulse = Math.max(0, Math.sin(t * 3.1 + k * 1.27));
+      cc.mat.opacity = lv * (0.006 + 0.018 * pulse);
+      var L = MIRRORBALL.lights[k];
+      L.lens.opacity = 0.18 + lv * (0.45 + 0.45 * pulse);
+      L.lens.color.setHex(pal[(k + Math.floor(t * 1.6)) % pal.length]);
+      if (L.point) {
+        L.point.intensity = lv * (0.30 + 0.55 * pulse);
+        L.point.color.setHex(pal[(k + Math.floor(t * 1.1)) % pal.length]);
+      }
+    }
+
+    // 바닥·벽 빛 반사 점 — 리듬에 맞춰 흩날린다
+    for (var s = 0; s < MIRRORBALL.spots.length; s++) {
+      var sp = MIRRORBALL.spots[s];
+      var on = lv > 0.03;
+      sp.mesh.visible = on;
+      if (!on) continue;
+      var ang = sp.ang + t * sp.sp * (0.4 + lv);
+      if (sp.wall) {
+        sp.mesh.position.set(sp.sx, sp.wy + Math.sin(t * sp.sp + sp.ang) * 0.5, sp.wz + Math.cos(ang) * 2.6);
+      } else {
+        sp.mesh.position.set(Math.cos(ang) * sp.rad, sp.y, Math.sin(ang) * sp.rad * 0.82);
+        sp.mesh.rotation.z = ang;
+      }
+      var sc = 0.55 + 0.75 * Math.abs(Math.sin(t * sp.sp * 1.6 + sp.ang));
+      sp.mesh.scale.setScalar(sc);
+      sp.mat.opacity = lv * (0.42 + 0.46 * Math.abs(Math.sin(t * 2.4 + sp.ang * 2)));
+      sp.mat.color.setHex(pal[(s + Math.floor(t * 2.2)) % pal.length]);
     }
   }
 
@@ -9054,6 +9896,14 @@
     tv.addEventListener('click', goNewsTV);
     bar.appendChild(tv);
 
+    // 🕹️ 오락실 — 누르면 문 안쪽 아케이드 통로로 들어간다
+    var arb = document.createElement('button');
+    arb.className = 'zone-btn ghost';
+    arb.id = 'btn-arcade';
+    arb.textContent = '🕹️ 오락실';
+    arb.addEventListener('click', goArcade);
+    bar.appendChild(arb);
+
     zones.forEach(function (z) {
       if (!z.name) return;
       var b = document.createElement('button');
@@ -9107,6 +9957,14 @@
     state.activeTicker = null;
     setActiveZone(null);
     toast('🎬 문화공간 — 긴 통로 왼쪽 첫 번째 방이 무료 영화관, 두 번째 방이 노래방', 3600);
+  }
+
+  /* 🕹️ 오락실 — 문 안쪽 아케이드 통로 시작점에서 서쪽(-x)을 바라본다 */
+  function goArcade() {
+    teleport({ x: ARCADE_ROOM.x1 - 1.6, z: ARCADE_ROOM.aisle.cz, yaw: -Math.PI / 2, pitch: 0.02 });
+    state.activeTicker = null;
+    setActiveZone(null);
+    toast('🕹️ 오락실 — 10대 게임기 · 게임기를 눌러 바로 플레이하세요', 3600);
   }
 
   /* 방 버튼: 그 방 문 안쪽으로 들어가 방을 마주 본다 */
@@ -9579,6 +10437,7 @@
     else if (hit.kind === 'news-tv') openNewsTV(hit.tv || 'hall');
     else if (hit.kind === 'guestbook') openGuestbook();
     else if (hit.kind === 'karaoke') openKaraoke();
+    else if (hit.kind === 'arcade') openArcade(hit.game || '');
     else if (hit.kind === 'cinema') openCinema();
     else if (hit.kind === 'treasure') trOpen(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
@@ -9616,12 +10475,32 @@
 
   function updateNearHint() {
     var el = $('near');
+    state.nearArcade = null;
     if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false; return; }
     var p = state.avatar.position;
-    // 🎬 1층 남쪽 문화공간 — 긴 통로 · 왼쪽 첫 방 영화관 · 두 번째 방 노래방
+    // 🎬 1층 남쪽 문화공간 — 긴 통로 · 왼쪽 첫 방 영화관 · 두 번째 방 노래방 · 서쪽 오락실
     if (state.floor !== 2 && inCulture(p.x, p.z)) {
       state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
       state.nearPickle = null; state.nearTreasure = null;
+      // 🕹️ 오락실 방 안 — 게임기 2.8m 안이면 그 게임 안내
+      if (inArcade(p.x, p.z)) {
+        state.nearKaraoke = false; state.nearCinema = false;
+        var cab = arcadeNearest(p);
+        if (cab) {
+          for (var gi = 0; gi < ARCADE_GAMES.length; gi++) {
+            if (ARCADE_GAMES[gi].id === cab.id) state.nearArcade = ARCADE_GAMES[gi];
+          }
+          var atxt = '🕹️ ' + (state.nearArcade ? state.nearArcade.name : '게임') + ' 하기';
+          if ($('near-text').textContent !== atxt) $('near-text').textContent = atxt;
+          el.classList.add('show');
+          return;
+        }
+        if ($('near-text').textContent !== '🕹️ 오락실 · 게임기를 눌러 고르세요') {
+          $('near-text').textContent = '🕹️ 오락실 · 게임기를 눌러 고르세요';
+        }
+        el.classList.add('show');
+        return;
+      }
       // 🎤 노래방 방 안 — 기기 3.4m 안이면 노래방 안내
       if (inKaraokeRoom(p.x, p.z)) {
         var dk = Math.hypot(p.x - KARAOKE.x, p.z - KARAOKE.z);
@@ -11356,6 +12235,2250 @@
         return true;
       });
   }
+
+
+
+  /* ══════════════════════════════════════════════════════════════════
+     🕹️ 1층 복합문화공간 「오락실」 — 10종 게임 (실제 플레이 · Lv.1~10)
+     ──────────────────────────────────────────────────────────────
+     · 3D 캐비닛을 누르거나 가까이 서서 E → #arcadeModal 이 열린다.
+     · 게임마다 480×640 논리 화면에 직접 그린다(캔버스는 CSS 로 화면 폭에 맞춤).
+     · 입력은 ① 캔버스 터치/마우스 ② 아래 터치 패드 ③ 키보드(방향키·스페이스·Z)
+     · 게임마다 Lv.1~Lv.10 — 한 판을 깨면 다음 레벨이 열린다(최고 해금 레벨 저장).
+     ══════════════════════════════════════════════════════════════════ */
+  var ARCADE_GAMES = [
+    { id: 'omok', icon: '⚫', name: '오목', en: 'GOMOKU 5', hint: '바둑판을 눌러 흑을 놓으세요 — 레벨이 오를수록 AI가 강해집니다' },
+    { id: 'janggi', icon: '🀄', name: '장기', en: 'JANGGI', hint: '내 기물(초·파랑)을 눌러 두세요 — 한의 將을 잡으면 클리어' },
+    { id: 'tetris', icon: '🧱', name: '테트리스', en: 'TETRIS', hint: '◀ ▶ 이동 · ↻ 회전 · ⤓ 바로 내리기 · 목표 줄을 채우세요' },
+    { id: 'marble', icon: '🔵', name: '알까기', en: 'MARBLE FLICK', hint: '내 알(파랑)을 끌어 상대 알을 밀어내세요' },
+    { id: 'breakout', icon: '🧨', name: '벽돌깨기', en: 'BREAKOUT', hint: '패들을 끌어 공을 받아 벽돌을 모두 깨세요' },
+    { id: 'snake', icon: '🐍', name: '스네이크', en: 'SNAKE', hint: '방향 버튼으로 먹이를 먹으며 목표만큼 자라세요' },
+    { id: 'g2048', icon: '🔢', name: '2048', en: '2048', hint: '밀어서 같은 숫자를 합쳐 목표 타일을 만드세요' },
+    { id: 'mine', icon: '💣', name: '지뢰찾기', en: 'MINESWEEPER', hint: '칸을 눌러 열고 · 🚩 를 켜면 깃발을 꽂습니다' },
+    { id: 'mole', icon: '🐹', name: '두더지 잡기', en: 'WHACK-A-MOLE', hint: '30초 안에 목표 점수를 넘기세요 · 황금두더지 +50' },
+    { id: 'galaga', icon: '🚀', name: '갤러그', en: 'GALAGA', hint: '좌우로 움직이며 자동 발사 — 목표 웨이브를 격추하세요' }
+  ];
+
+  var ARCADE = {
+    cv: null, ctx: null, game: null, id: '', score: 0, best: {}, over: false,
+    level: 1, cleared: {}, raf: 0, last: 0, open: false, drag: null, padEls: {}, padOn: {},
+    STORE: 'mg_arcade_best_v1', LV_KEY: 'mg_arcade_level_v1'
+  };
+  var AR_W = 480, AR_H = 640;
+
+  function arBestLoad() {
+    try {
+      var raw = localStorage.getItem(ARCADE.STORE);
+      ARCADE.best = raw ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { ARCADE.best = {}; }
+    if (!ARCADE.best || typeof ARCADE.best !== 'object') ARCADE.best = {};
+    try {
+      var raw2 = localStorage.getItem(ARCADE.LV_KEY);
+      ARCADE.cleared = raw2 ? (JSON.parse(raw2) || {}) : {};
+    } catch (e2) { ARCADE.cleared = {}; }
+    if (!ARCADE.cleared || typeof ARCADE.cleared !== 'object') ARCADE.cleared = {};
+  }
+  function arBestSave() {
+    try { localStorage.setItem(ARCADE.STORE, JSON.stringify(ARCADE.best)); } catch (e) {}
+  }
+  function arLevelSave() {
+    try { localStorage.setItem(ARCADE.LV_KEY, JSON.stringify(ARCADE.cleared)); } catch (e) {}
+  }
+  function arBestOf(id) { return +ARCADE.best[id] || 0; }
+  function arClearedOf(id) { return Math.max(0, Math.min(10, +ARCADE.cleared[id] || 0)); }
+  function arMaxLevel(id) { return Math.min(10, arClearedOf(id) + 1); }
+
+  function arSetScore(n) {
+    ARCADE.score = Math.max(0, Math.round(n));
+    var el = $('ar-score'); if (el) el.textContent = ARCADE.score.toLocaleString();
+    var b = $('ar-best');
+    if (b) b.textContent = Math.max(arBestOf(ARCADE.id), ARCADE.score).toLocaleString();
+  }
+  function arAddScore(n) { arSetScore(ARCADE.score + n); }
+
+  function arBestNote() {
+    if (ARCADE.score > arBestOf(ARCADE.id)) {
+      ARCADE.best[ARCADE.id] = ARCADE.score;
+      arBestSave();
+      var b = $('ar-best'); if (b) b.textContent = ARCADE.score.toLocaleString();
+      return true;
+    }
+    return false;
+  }
+
+  /* ── 레벨 UI ─────────────────────────────────── */
+  function arGoalText() {
+    var g = AR_GAMES[ARCADE.id];
+    if (!g || !g.goal) return '';
+    try { return g.goal(ARCADE.level) || ''; } catch (e) { return ''; }
+  }
+  function arSyncLevelUi() {
+    var lv = ARCADE.level || 1;
+    var badge = $('ar-level');
+    if (badge) badge.textContent = 'Lv.' + lv + '/10';
+    var goal = $('ar-goal');
+    if (goal) goal.textContent = ARCADE.id ? arGoalText() : '게임을 고르면 목표가 표시됩니다';
+    var prev = $('ar-lv-prev'), next = $('ar-lv-next');
+    var maxLv = ARCADE.id ? arMaxLevel(ARCADE.id) : 1;
+    if (prev) { prev.disabled = lv <= 1; prev.classList.toggle('off', lv <= 1); }
+    if (next) { next.disabled = lv >= maxLv; next.classList.toggle('off', lv >= maxLv); }
+    var wrap = $('ar-lvrow');
+    if (wrap) wrap.style.display = ARCADE.id ? '' : 'none';
+  }
+  function arChangeLevel(delta) {
+    if (!ARCADE.id) return;
+    var want = Math.max(1, Math.min(arMaxLevel(ARCADE.id), (ARCADE.level || 1) + delta));
+    if (want === ARCADE.level) return;
+    arcadeStart(ARCADE.id, want);
+  }
+
+  /* ── 게임 끝 / 레벨 클리어 ───────────────────── */
+  function arOverlay(title, sub, showNext) {
+    var ov = $('ar-over'), t = $('ar-over-t'), s = $('ar-over-s'), nb = $('ar-over-next');
+    if (t) { t.textContent = title || '게임 끝'; t.style.display = ''; }
+    if (s) { s.textContent = sub || ''; s.style.display = ''; }
+    if (nb) nb.style.display = showNext ? '' : 'none';
+    var pb = $('ar-over-pick'); if (pb) pb.style.display = '';
+    var qb = $('ar-over-quit'); if (qb) qb.style.display = 'none';
+    var rb = $('ar-over-restart'); if (rb) rb.textContent = '🔄 다시 도전';
+    if (ov) { ov.classList.remove('legend'); ov.classList.remove('hidden'); }
+  }
+  function arHideOver() {
+    var ov = $('ar-over');
+    if (ov) { ov.classList.add('hidden'); ov.classList.remove('legend'); }
+    ARCADE.legend = false;
+  }
+  /* 🏆 Lv.10 완전 정복 — 캔버스에 전설 화면을 깔고 아래에 단추만 남긴다 */
+  function arLegendOverlay() {
+    var ov = $('ar-over'); if (!ov) return;
+    var t = $('ar-over-t'), s = $('ar-over-s'), nb = $('ar-over-next'), pb = $('ar-over-pick');
+    if (t) t.style.display = 'none';
+    if (s) s.style.display = 'none';
+    if (nb) nb.style.display = 'none';
+    if (pb) pb.style.display = 'none';
+    var qb = $('ar-over-quit'); if (qb) qb.style.display = '';
+    var rb = $('ar-over-restart'); if (rb) rb.textContent = '🔄 다시 도전';
+    ov.classList.add('legend');
+    ov.classList.remove('hidden');
+  }
+
+  function arGameOver(title, sub) {
+    if (ARCADE.over) return;
+    ARCADE.over = true;
+    var isBest = arBestNote();
+    arOverlay(title || '게임 끝',
+      (sub ? sub + ' · ' : '') + '점수 ' + ARCADE.score.toLocaleString() +
+      (isBest ? ' · 🏆 최고 기록!' : ' · 최고 ' + arBestOf(ARCADE.id).toLocaleString()), false);
+  }
+
+  /* 한 판을 깼다 — 해금 레벨 저장 + 축하 화면 + 다음 레벨 도전 단추 */
+  function arLevelClear(sub) {
+    if (ARCADE.over) return;
+    var lv = ARCADE.level || 1;
+    if (lv > arClearedOf(ARCADE.id)) { ARCADE.cleared[ARCADE.id] = lv; arLevelSave(); }
+    var isBest = arBestNote();
+    ARCADE.over = true;
+    arSyncLevelUi();
+    arRefreshPickerBest();
+    if (lv >= 10) {
+      /* 🏆 Lv.10 완전 정복 — 전설 화면(모달 캔버스 + 3D 게임기 모니터) */
+      ARCADE.legend = true;
+      arLegendOverlay();
+      try { arPaintCabinetScreen(ARCADE.id); } catch (e) {}
+    } else {
+      arOverlay('🎉 레벨 ' + lv + ' 클리어!',
+        (sub ? sub + ' · ' : '') + '다음은 Lv.' + (lv + 1) + ' — 도전해 보세요!' +
+        (isBest ? ' · 🏆 최고 기록!' : ''), true);
+    }
+  }
+
+  /* ── 게임 고르기 격자 ───────────────────────────── */
+  function arBuildPicker() {
+    var box = $('ar-picks'); if (!box) return;
+    var html = '';
+    for (var i = 0; i < ARCADE_GAMES.length; i++) {
+      var g = ARCADE_GAMES[i];
+      html += '<button type="button" class="ar-card" data-ar-game="' + g.id + '">' +
+        '<span class="ic">' + g.icon + '</span>' +
+        '<span class="tx"><span class="nm">' + g.name + '</span>' +
+        '<span class="bs"><span data-ar-lv="' + g.id + '">Lv.1</span> · 최고 <b data-ar-best="' + g.id + '">0</b></span></span>' +
+        '</button>';
+    }
+    box.innerHTML = html;
+    arRefreshPickerBest();
+  }
+  function arRefreshPickerBest() {
+    var els = document.querySelectorAll('#ar-picks [data-ar-best]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = arBestOf(els[i].getAttribute('data-ar-best')).toLocaleString();
+    }
+    var lvs = document.querySelectorAll('#ar-picks [data-ar-lv]');
+    for (var j = 0; j < lvs.length; j++) {
+      var id = lvs[j].getAttribute('data-ar-lv');
+      lvs[j].textContent = '해금 Lv.' + arMaxLevel(id);
+    }
+  }
+
+  /* 조작 패드 — 게임마다 다른 단추 */
+  var AR_PADS = {
+    tetris: [ { k: 'left', t: '◀' }, { k: 'rot', t: '↻' }, { k: 'right', t: '▶' },
+              { k: 'drop', t: '⤓ 바로' }, { k: 'down', t: '▼ 내리기', wide: true }, { k: 'pause', t: '⏸ 멈춤' } ],
+    snake: [ { k: '', t: '' }, { k: 'up', t: '▲' }, { k: '', t: '' }, { k: '' , t: '' },
+             { k: 'left', t: '◀' }, { k: 'down', t: '▼' }, { k: 'right', t: '▶' } ],
+    g2048: [ { k: '', t: '' }, { k: 'up', t: '▲' }, { k: '', t: '' }, { k: 'left', t: '◀' },
+             { k: 'down', t: '▼' }, { k: 'right', t: '▶' } ],
+    galaga: [ { k: 'left', t: '◀ 왼쪽' }, { k: 'right', t: '▶ 오른쪽', wide: true }, { k: 'fire', t: '💥 발사' } ],
+    breakout: [ { k: 'left', t: '◀ 왼쪽' }, { k: 'right', t: '▶ 오른쪽', wide: true }, { k: 'pause', t: '⏸ 멈춤' } ],
+    mine: [ { k: 'flag', t: '🚩 깃발 모드 OFF', wide: true }, { k: 'reset', t: '🔄 새 판' } ],
+    mole: [ { k: 'reset', t: '▶ 시작 / 다시', wide: true } ],
+    marble: [ { k: 'reset', t: '🔄 새 판' }, { k: '', t: '내 알을 끌어 튕기세요', wide: true } ],
+    omok: [ { k: 'reset', t: '🔄 새 판', wide: true } ],
+    janggi: [ { k: 'reset', t: '🔄 새 판', wide: true } ]
+  };
+
+  function arBuildPad(id) {
+    var box = $('ar-pad'); if (!box) return;
+    box.innerHTML = '';
+    ARCADE.padEls = {}; ARCADE.padOn = {};
+    var list = AR_PADS[id] || [];
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ar-key' + (p.wide ? ' wide' : '');
+      b.textContent = p.t || '';
+      if (!p.k) { b.disabled = true; b.style.opacity = '0.35'; b.style.pointerEvents = 'none'; }
+      else b.setAttribute('data-ar-key', p.k);
+      box.appendChild(b);
+      if (p.k) ARCADE.padEls[p.k] = b;
+    }
+    box.style.display = list.length ? 'grid' : 'none';
+  }
+
+  function arPadPress(k) {
+    if (!k) return;
+    var g = ARCADE.game; if (!g || !g.key) return;
+    ARCADE.padOn[k] = 1;
+    var el = ARCADE.padEls[k];
+    if (el) el.classList.add('on');
+    try { g.key(k); } catch (e) { console.error(e); }
+  }
+  function arPadRelease(k) {
+    if (!k) return;
+    delete ARCADE.padOn[k];
+    var el = ARCADE.padEls[k];
+    if (el) el.classList.remove('on');
+  }
+
+  /* ── 캔버스 좌표 ─────────────────────────────── */
+  function arPoint(clientX, clientY) {
+    var cv = ARCADE.cv, r = cv.getBoundingClientRect();
+    return {
+      x: (clientX - r.left) * (AR_W / Math.max(1, r.width)),
+      y: (clientY - r.top) * (AR_H / Math.max(1, r.height))
+    };
+  }
+
+  /* ── 게임 고르기 / 시작 / 나가기 ──────────────── */
+  function arcadeShowPicker() {
+    var picks = $('ar-picks'); if (picks) picks.classList.remove('hidden');
+    var stage = $('ar-stage'); if (stage) stage.style.display = 'none';
+    var pad = $('ar-pad'); if (pad) pad.style.display = 'none';
+    var lvrow = $('ar-lvrow'); if (lvrow) lvrow.style.display = 'none';
+    var h2 = $('ar-title'); if (h2) h2.textContent = '오락실 · 게임 고르기';
+    var sub = $('ar-sub'); if (sub) sub.textContent = '10대 게임기 · 게임마다 Lv.1~10 — 한 판을 깨면 다음 레벨이 열립니다.';
+    arHideOver();
+    arRefreshPickerBest();
+    ARCADE.game = null; ARCADE.id = '';
+    arSetScore(0);
+    arSyncLevelUi();
+  }
+
+  function arcadeStart(id, level) {
+    var g = null;
+    for (var i = 0; i < ARCADE_GAMES.length; i++) if (ARCADE_GAMES[i].id === id) g = ARCADE_GAMES[i];
+    if (!g) g = ARCADE_GAMES[0];
+    var lv = Math.max(1, Math.min(10, +level || Math.min(10, arMaxLevel(g.id))));
+    ARCADE.level = lv;
+    var picks = $('ar-picks'); if (picks) picks.classList.add('hidden');
+    var stage = $('ar-stage'); if (stage) stage.style.display = '';
+    var lvrow = $('ar-lvrow'); if (lvrow) lvrow.style.display = '';
+    var h2 = $('ar-title'); if (h2) h2.textContent = g.icon + ' ' + g.name;
+    var sub = $('ar-sub'); if (sub) sub.textContent = g.hint;
+    var note = $('ar-note');
+    if (note) note.textContent = '📱 화면 터치 · ⌨️ 방향키·스페이스 · 한 판을 깨면 다음 레벨이 열립니다';
+    ARCADE.id = g.id;
+    ARCADE.score = 0; ARCADE.over = false; ARCADE.keys = {}; ARCADE.drag = null; ARCADE.legend = false;
+    arHideOver();
+    arBuildPad(g.id);
+    var impl = AR_GAMES[g.id];
+    ARCADE.game = impl || null;
+    arSetScore(0);
+    if (impl && impl.init) {
+      try { impl.init(lv); } catch (e) { console.error(e); }
+    }
+    arSyncLevelUi();
+    var cv = ARCADE.cv;
+    if (cv) { var c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); }
+    ARCADE.last = 0;
+  }
+
+  function arRestart() {
+    if (!ARCADE.id) { arcadeShowPicker(); return; }
+    arcadeStart(ARCADE.id, ARCADE.level);
+  }
+  function arNextLevel() {
+    if (!ARCADE.id) return;
+    var nxt = Math.min(10, (ARCADE.level || 1) + 1);
+    arcadeStart(ARCADE.id, nxt);
+  }
+
+  function openArcade(gameId) {
+    arBestLoad();
+    arBuildPicker();
+    showOverlay('arcadeModal');
+    ARCADE.open = true;
+    ARCADE.last = 0;
+    if (gameId) arcadeStart(gameId);
+    else arcadeShowPicker();
+    if (ARCADE.cv) { try { ARCADE.cv.focus({ preventScroll: true }); } catch (e) {} }
+    state.nearArcade = null;
+    if (!ARCADE.raf) ARCADE.raf = requestAnimationFrame(arLoop);
+  }
+
+  function closeArcade() {
+    ARCADE.open = false;
+    if (ARCADE.raf) { cancelAnimationFrame(ARCADE.raf); ARCADE.raf = 0; }
+    ARCADE.game = null; ARCADE.keys = {}; ARCADE.drag = null;
+    arHideOver();
+    var pad = $('ar-pad'); if (pad) pad.innerHTML = '';
+    hideOverlay('arcadeModal');
+  }
+
+  /* ── 매 프레임 ───────────────────────────────── */
+  function arLoop(ts) {
+    if (!ARCADE.open) { ARCADE.raf = 0; return; }
+    ARCADE.raf = requestAnimationFrame(arLoop);
+    var dt = ARCADE.last ? Math.min(0.05, (ts - ARCADE.last) / 1000) : 0.016;
+    ARCADE.last = ts;
+    var ctx = ARCADE.ctx; if (!ctx) return;
+    var g = ARCADE.game;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, AR_W, AR_H);
+    if (g) {
+      if (!ARCADE.over && g.step) { try { g.step(dt); } catch (e) { console.error(e); } }
+      if (ARCADE.legend) {
+        arDrawLegendScreen(ctx, AR_W, AR_H);
+      } else {
+        try { g.draw(ctx); } catch (e) { console.error(e); }
+      }
+    } else {
+      ctx.fillStyle = '#05070f'; ctx.fillRect(0, 0, AR_W, AR_H);
+    }
+  }
+
+  /* ── 키보드·터치 연결 ────────────────────────── */
+  var AR_KEYMAP = {
+    arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down',
+    a: 'left', d: 'right', w: 'up', s: 'down',
+    ' ': 'drop', spacebar: 'drop', z: 'rot', x: 'drop'
+  };
+
+  function bindArcade() {
+    var cv = $('ar-canvas');
+    if (!cv) return;
+    ARCADE.cv = cv;
+    ARCADE.ctx = cv.getContext('2d');
+    arBestLoad();
+
+    cv.addEventListener('pointerdown', function (e) {
+      if (!ARCADE.open) return;
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (e0) {}
+      var p = arPoint(e.clientX, e.clientY);
+      ARCADE.drag = { x0: p.x, y0: p.y, x: p.x, y: p.y, id: e.pointerId, moved: false };
+      var g = ARCADE.game;
+      if (g && !ARCADE.over && g.down) { try { g.down(p.x, p.y); } catch (e1) { console.error(e1); } }
+    }, { passive: false });
+
+    cv.addEventListener('pointermove', function (e) {
+      if (!ARCADE.open || !ARCADE.drag) return;
+      e.preventDefault();
+      var p = arPoint(e.clientX, e.clientY);
+      ARCADE.drag.x = p.x; ARCADE.drag.y = p.y;
+      var g = ARCADE.game;
+      if (g && !ARCADE.over && g.move) { try { g.move(p.x, p.y, ARCADE.drag); } catch (e1) { console.error(e1); } }
+    }, { passive: false });
+
+    function endPointer(e) {
+      if (!ARCADE.open) return;
+      var p = ARCADE.drag ? { x: ARCADE.drag.x, y: ARCADE.drag.y } : arPoint(e.clientX || 0, e.clientY || 0);
+      var d = ARCADE.drag;
+      ARCADE.drag = null;
+      var g = ARCADE.game;
+      if (g && !ARCADE.over && g.up) { try { g.up(p.x, p.y, d); } catch (e1) { console.error(e1); } }
+    }
+    cv.addEventListener('pointerup', endPointer);
+    cv.addEventListener('pointercancel', endPointer);
+    cv.addEventListener('contextmenu', function (e) { if (ARCADE.open) e.preventDefault(); });
+
+    var pad = $('ar-pad');
+    if (pad) {
+      pad.addEventListener('pointerdown', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-ar-key]') : null;
+        if (!b) return;
+        e.preventDefault();
+        try { b.setPointerCapture(e.pointerId); } catch (e0) {}
+        arPadPress(b.getAttribute('data-ar-key'));
+      }, { passive: false });
+      var rel = function (e) {
+        var b = e.target.closest ? e.target.closest('[data-ar-key]') : null;
+        if (b) arPadRelease(b.getAttribute('data-ar-key'));
+      };
+      pad.addEventListener('pointerup', rel);
+      pad.addEventListener('pointercancel', rel);
+      pad.addEventListener('pointerleave', rel);
+    }
+
+    var rbtn = $('ar-restart'); if (rbtn) rbtn.addEventListener('click', arRestart);
+    var pbtn = $('ar-pick-btn'); if (pbtn) pbtn.addEventListener('click', arcadeShowPicker);
+    var qbtn = $('ar-quit'); if (qbtn) qbtn.addEventListener('click', closeArcade);
+    var xbtn = $('ar-close'); if (xbtn) xbtn.addEventListener('click', closeArcade);
+    var ob = $('ar-over-restart'); if (ob) ob.addEventListener('click', arRestart);
+    var onb = $('ar-over-next'); if (onb) onb.addEventListener('click', arNextLevel);
+    var op = $('ar-over-pick'); if (op) op.addEventListener('click', arcadeShowPicker);
+    var lvp = $('ar-lv-prev'); if (lvp) lvp.addEventListener('click', function () { arChangeLevel(-1); });
+    var lvn = $('ar-lv-next'); if (lvn) lvn.addEventListener('click', function () { arChangeLevel(1); });
+    var picks = $('ar-picks');
+    if (picks) picks.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ar-game]') : null;
+      if (b) arcadeStart(b.getAttribute('data-ar-game'));
+    });
+    var ov = $('arcadeModal');
+    if (ov) ov.addEventListener('click', function (e) {
+      if (e.target === ov && performance.now() - state.modalOpenedAt > 400) closeArcade();
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (!ARCADE.open) return;
+      var t = (e.target && e.target.tagName) || '';
+      if (t === 'INPUT' || t === 'TEXTAREA') return;
+      var k = (e.key || '').toLowerCase();
+      if (k === 'escape') { closeArcade(); return; }
+      var intent = AR_KEYMAP[k];
+      if (!intent) return;
+      e.preventDefault();
+      ARCADE.keys[intent] = 1;
+      var g = ARCADE.game;
+      if (g && g.key && !ARCADE.over) { try { g.key(intent); } catch (e1) { console.error(e1); } }
+    });
+    window.addEventListener('keyup', function (e) {
+      var intent = AR_KEYMAP[(e.key || '').toLowerCase()];
+      if (intent) delete ARCADE.keys[intent];
+    });
+  }
+
+  /* ── 그리기 도우미 ───────────────────────────── */
+  function arBG(ctx, top, bottom) {
+    var g = ctx.createLinearGradient(0, 0, 0, AR_H);
+    g.addColorStop(0, top || '#0a1024'); g.addColorStop(1, bottom || '#04060e');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, AR_W, AR_H);
+  }
+  function arText(ctx, txt, x, y, size, color, align, weight) {
+    ctx.fillStyle = color || '#e9efff';
+    ctx.font = (weight || '900') + ' ' + size + 'px ' + fontOf();
+    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x, y);
+  }
+  function arFrame(ctx, x, y, w, h, color, r) {
+    ctx.strokeStyle = color || 'rgba(140,160,255,.5)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, x, y, w, h, r == null ? 12 : r); ctx.stroke();
+  }
+  function arChip(ctx, txt, x, y, bg, fg) {
+    ctx.font = '900 15px ' + fontOf();
+    var w = ctx.measureText(txt).width + 26;
+    ctx.fillStyle = bg || 'rgba(255,255,255,.12)';
+    roundRect(ctx, x, y - 15, w, 30, 15); ctx.fill();
+    arText(ctx, txt, x + w / 2, y + 1, 15, fg || '#fff');
+    return w;
+  }
+  /* 캔버스 안 레벨 배지 — 게임 상단 공통 */
+  function arDrawLevelBadge(ctx) {
+    var lv = ARCADE.level || 1;
+    arChip(ctx, 'Lv.' + lv + '/10', 12, 26, 'rgba(122,77,255,.55)', '#fff');
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🏆 전설 화면 — Lv.10 완전 정복 (모달 캔버스 + 3D 게임기 모니터 공용)
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_GOLD = '#f4c53d';
+  function arDrawLegendScreen(ctx, W, H) {
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#141d30'); g.addColorStop(0.55, '#121a2c'); g.addColorStop(1, '#0f172a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W / 2, H * 0.18, 8, W / 2, H * 0.3, Math.max(W, H) * 0.8);
+    rg.addColorStop(0, 'rgba(244,197,61,.14)'); rg.addColorStop(1, 'rgba(244,197,61,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(244,197,61,.32)'; ctx.lineWidth = Math.max(2, W * 0.005);
+    roundRect(ctx, W * 0.028, H * 0.028, W * 0.944, H * 0.944, Math.min(W, H) * 0.07); ctx.stroke();
+
+    ctx.textBaseline = 'middle';
+    if (W / H < 1.2) {
+      /* 세로형(모달 480×640) — 위에서 아래로 (아래 단추 자리를 비워 둔다) */
+      var tw = Math.min(W * 0.17, H * 0.13);
+      ctx.textAlign = 'center';
+      ctx.font = '900 ' + Math.round(tw) + 'px ' + fontOf();
+      ctx.fillText('🏆', W / 2, H * 0.13);
+      ctx.fillStyle = AR_GOLD;
+      var h1 = Math.min(W * 0.135, H * 0.077);
+      ctx.font = '900 ' + Math.round(h1) + 'px ' + fontOf();
+      ctx.fillText('YOU ARE THE', W / 2, H * 0.235);
+      ctx.font = '900 ' + Math.round(h1 * 1.2) + 'px ' + fontOf();
+      ctx.fillText('LEGEND!', W / 2, H * 0.235 + h1 * 1.45);
+      arText(ctx, '최종 미션 성공!', W / 2, H * 0.475, Math.min(W * 0.11, H * 0.065), '#ffffff');
+      arText(ctx, '당신은 전설이 되었습니다!', W / 2, H * 0.585, Math.min(W * 0.06, H * 0.036), '#eaf0ff');
+      arText(ctx, 'GAME OVER · YOU WIN!', W / 2, H * 0.70, Math.min(W * 0.068, H * 0.041), AR_GOLD);
+    } else {
+      /* 가로형(3D 게임기 모니터 512×352 · 첨부 이미지 1080×750) */
+      var pad = W * 0.06;
+      var hh = H * 0.155;
+      ctx.textAlign = 'left';
+      ctx.font = '900 ' + Math.round(hh * 0.92) + 'px ' + fontOf();
+      ctx.fillText('🏆', pad, H * 0.21);
+      ctx.fillStyle = AR_GOLD;
+      ctx.font = '900 ' + Math.round(hh) + 'px ' + fontOf();
+      ctx.fillText('YOU ARE THE', pad + hh * 1.28, H * 0.2);
+      ctx.fillText('LEGEND!', pad, H * 0.2 + hh * 1.06);
+      arText(ctx, '최종 미션 성공!', W / 2, H * 0.585, H * 0.115, '#ffffff');
+      arText(ctx, '당신은 전설이 되었습니다!', W / 2, H * 0.715, H * 0.072, '#eaf0ff');
+      arText(ctx, 'GAME OVER · YOU WIN!', W / 2, H * 0.865, H * 0.088, AR_GOLD);
+    }
+    ctx.textAlign = 'center';
+  }
+
+  /* 3D 오락실 게임기 모니터 — Lv.10 클리어 기록이 있으면 전설 화면으로 */
+  function arPaintCabinetScreen(gameId) {
+    if (!ARCADE_3D || !ARCADE_3D.cabinets) return false;
+    var cab = null, idx = 0, g = null;
+    for (var i = 0; i < ARCADE_3D.cabinets.length; i++) {
+      if (ARCADE_3D.cabinets[i].id === gameId) { cab = ARCADE_3D.cabinets[i]; idx = i; break; }
+    }
+    for (var j = 0; j < ARCADE_GAMES.length; j++) if (ARCADE_GAMES[j].id === gameId) g = ARCADE_GAMES[j];
+    if (!cab || !cab.screen) return false;
+    if (!g) g = { id: gameId, name: '게임', icon: '🕹️', en: 'ARCADE' };
+    var tex = arcadeScreenTexture(g, idx);
+    if (tex && cab.screen.material) {
+      cab.screen.material.map = tex;
+      cab.screen.material.needsUpdate = true;
+      cab.screen.userData.legend = (arClearedOf(gameId) >= 10);
+    }
+    return true;
+  }
+  function arRefreshAllCabinets() {
+    for (var i = 0; i < ARCADE_GAMES.length; i++) arPaintCabinetScreen(ARCADE_GAMES[i].id);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     1) ⚫ 오목 — 15×15 · 흑(나) vs 백(AI) · 레벨마다 AI가 강해진다
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_OMOK = {
+    N: 15, cell: 29, ox: 37, oy: 130, cells: null, turn: 1, over: false, lv: 1,
+    winLine: null, last: null, aiT: 0, aiThinking: false, msg: '',
+    /* 레벨별 AI: miss(실수 확률) · deep(한 수 더 내다보기) · cand(후보 수) */
+    LV: [
+      { miss: 0.60, deep: 0, cand: 6 }, { miss: 0.48, deep: 0, cand: 6 }, { miss: 0.38, deep: 0, cand: 5 },
+      { miss: 0.28, deep: 0, cand: 5 }, { miss: 0.20, deep: 1, cand: 8 }, { miss: 0.14, deep: 1, cand: 8 },
+      { miss: 0.09, deep: 1, cand: 10 }, { miss: 0.05, deep: 1, cand: 10 }, { miss: 0.02, deep: 1, cand: 12 },
+      { miss: 0.00, deep: 1, cand: 14 }
+    ],
+    goal: function (lv) { return 'AI를 이기면 클리어 · AI 난이도 ' + lv + '/10'; },
+    cfg: function () { return this.LV[Math.max(0, Math.min(9, this.lv - 1))]; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.cells = new Array(this.N * this.N);
+      for (var i = 0; i < this.cells.length; i++) this.cells[i] = 0;
+      this.turn = 1; this.over = false; this.winLine = null; this.last = null;
+      this.aiT = 0; this.aiThinking = false;
+      this.msg = '내 차례 — 바둑판을 눌러 흑을 놓으세요';
+      arSetScore(0);
+    },
+    idx: function (x, y) { return x + y * this.N; },
+    cellAt: function (px, py) {
+      var c = Math.round((px - this.ox) / this.cell), r = Math.round((py - this.oy) / this.cell);
+      if (c < 0 || c >= this.N || r < 0 || r >= this.N) return null;
+      var dx = px - (this.ox + c * this.cell), dy = py - (this.oy + r * this.cell);
+      if (Math.hypot(dx, dy) > this.cell * 0.62) return null;
+      return { x: c, y: r };
+    },
+    down: function (px, py) {
+      if (this.over || this.turn !== 1) return;
+      var p = this.cellAt(px, py); if (!p) return;
+      if (this.cells[this.idx(p.x, p.y)]) return;
+      this.place(p.x, p.y, 1);
+      if (this.over) return;
+      this.turn = 2; this.aiT = 0.26; this.aiThinking = true;
+      this.msg = 'AI가 생각 중…';
+    },
+    place: function (x, y, who) {
+      this.cells[this.idx(x, y)] = who;
+      this.last = { x: x, y: y };
+      var line = this.findWin(x, y, who);
+      if (line) {
+        this.over = true; this.winLine = line;
+        if (who === 1) {
+          arSetScore(1000 + (11 - this.lv) * 100);
+          this.msg = '🎉 5목 완성 — 승리!';
+          arLevelClear('5목 완성');
+        } else {
+          arSetScore(0);
+          arGameOver('😢 졌습니다', 'AI가 5목을 완성했습니다 — 다시 도전해 보세요');
+          this.msg = '😢 AI 승리';
+        }
+      }
+    },
+    findWin: function (x, y, who) {
+      var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+      for (var d = 0; d < 4; d++) {
+        var dx = dirs[d][0], dy = dirs[d][1], pts = [{ x: x, y: y }];
+        for (var s = 1; s < 5; s++) {
+          var nx = x + dx * s, ny = y + dy * s;
+          if (nx < 0 || nx >= this.N || ny < 0 || ny >= this.N) break;
+          if (this.cells[this.idx(nx, ny)] !== who) break;
+          pts.push({ x: nx, y: ny });
+        }
+        for (var s2 = 1; s2 < 5; s2++) {
+          var px = x - dx * s2, py = y - dy * s2;
+          if (px < 0 || px >= this.N || py < 0 || py >= this.N) break;
+          if (this.cells[this.idx(px, py)] !== who) break;
+          pts.push({ x: px, y: py });
+        }
+        if (pts.length >= 5) return pts;
+      }
+      return null;
+    },
+    scoreAt: function (x, y, who) {
+      var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]], total = 0;
+      for (var d = 0; d < 4; d++) {
+        var dx = dirs[d][0], dy = dirs[d][1];
+        var run = 1, open = 0;
+        var nx = x + dx, ny = y + dy;
+        while (nx >= 0 && nx < this.N && ny >= 0 && ny < this.N && this.cells[this.idx(nx, ny)] === who) {
+          run++; nx += dx; ny += dy;
+        }
+        if (nx >= 0 && nx < this.N && ny >= 0 && ny < this.N && this.cells[this.idx(nx, ny)] === 0) open++;
+        var px = x - dx, py = y - dy;
+        while (px >= 0 && px < this.N && py >= 0 && py < this.N && this.cells[this.idx(px, py)] === who) {
+          run++; px -= dx; py -= dy;
+        }
+        if (px >= 0 && px < this.N && py >= 0 && py < this.N && this.cells[this.idx(px, py)] === 0) open++;
+        if (run >= 5) total += 10000000;
+        else if (run === 4) total += open === 2 ? 900000 : (open === 1 ? 22000 : 0);
+        else if (run === 3) total += open === 2 ? 12000 : (open === 1 ? 900 : 0);
+        else if (run === 2) total += open === 2 ? 700 : (open === 1 ? 90 : 0);
+        else if (run === 1) total += open * 8;
+      }
+      return total;
+    },
+    candidates: function (limit) {
+      var list = [], center = 7;
+      for (var y = 0; y < this.N; y++) for (var x = 0; x < this.N; x++) {
+        if (this.cells[this.idx(x, y)]) continue;
+        var near = false;
+        for (var dy = -2; dy <= 2 && !near; dy++) for (var dx = -2; dx <= 2; dx++) {
+          var nx = x + dx, ny = y + dy;
+          if (nx < 0 || nx >= this.N || ny < 0 || ny >= this.N) continue;
+          if (this.cells[this.idx(nx, ny)]) { near = true; break; }
+        }
+        if (!near) continue;
+        var s = this.scoreAt(x, y, 2) * 1.08 + this.scoreAt(x, y, 1) * 1.0 +
+          (14 - Math.abs(x - center) - Math.abs(y - center)) * 1.5;
+        list.push({ x: x, y: y, s: s });
+      }
+      if (!list.length) {
+        return [{ x: center, y: center, s: 1 }];
+      }
+      list.sort(function (a, b) { return b.s - a.s; });
+      return list.slice(0, limit || 8);
+    },
+    /* 상대(흑)가 둘 수 있는 최고 위협 — 한 수 내다보기용 */
+    worstReply: function () {
+      var best = 0;
+      for (var y = 0; y < this.N; y++) for (var x = 0; x < this.N; x++) {
+        if (this.cells[this.idx(x, y)]) continue;
+        var v = this.scoreAt(x, y, 1);
+        if (v > best) best = v;
+      }
+      return best;
+    },
+    aiMove: function () {
+      var cfg = this.cfg();
+      var cand = this.candidates(cfg.cand);
+      if (!cand.length) { this.turn = 1; this.aiThinking = false; return; }
+      var pick;
+      if (Math.random() < cfg.miss) {
+        pick = cand[Math.floor(Math.random() * Math.min(cand.length, 4))];
+      } else if (cfg.deep) {
+        var best = null, bestV = -1e18;
+        var lim = Math.min(cand.length, 8);
+        for (var i = 0; i < lim; i++) {
+          var c = cand[i];
+          this.cells[this.idx(c.x, c.y)] = 2;
+          var reply = this.worstReply();
+          this.cells[this.idx(c.x, c.y)] = 0;
+          var v = c.s - reply * 0.82;
+          if (v > bestV) { bestV = v; best = c; }
+        }
+        pick = best || cand[0];
+      } else {
+        pick = cand[0];
+      }
+      this.place(pick.x, pick.y, 2);
+      this.aiThinking = false;
+      if (!this.over) {
+        this.turn = 1;
+        this.msg = '내 차례 — 바둑판을 눌러 흑을 놓으세요';
+      }
+    },
+    step: function (dt) {
+      if (this.over) return;
+      if (this.aiThinking && this.turn === 2) {
+        this.aiT -= dt;
+        if (this.aiT <= 0) this.aiMove();
+      }
+    },
+    key: function (k) { if (k === 'reset') this.init(this.lv); },
+    draw: function (ctx) {
+      arBG(ctx, '#120d08', '#07060a');
+      var x0 = this.ox - 22, y0 = this.oy - 22, w = (this.N - 1) * this.cell + 44, h = (this.N - 1) * this.cell + 44;
+      var g = ctx.createLinearGradient(x0, y0, x0, y0 + h);
+      g.addColorStop(0, '#c9924c'); g.addColorStop(1, '#9a6b31');
+      ctx.fillStyle = g; roundRect(ctx, x0, y0, w, h, 14); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,34,12,.8)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = 'rgba(52,28,8,.65)'; ctx.lineWidth = 1.4;
+      for (var i = 0; i < this.N; i++) {
+        ctx.beginPath(); ctx.moveTo(this.ox + i * this.cell, this.oy);
+        ctx.lineTo(this.ox + i * this.cell, this.oy + (this.N - 1) * this.cell); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(this.ox, this.oy + i * this.cell);
+        ctx.lineTo(this.ox + (this.N - 1) * this.cell, this.oy + i * this.cell); ctx.stroke();
+      }
+      [[3, 3], [11, 3], [3, 11], [11, 11], [7, 7]].forEach(function (s) {
+        ctx.beginPath();
+        ctx.arc(AR_OMOK.ox + s[0] * AR_OMOK.cell, AR_OMOK.oy + s[1] * AR_OMOK.cell, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(52,28,8,.85)'; ctx.fill();
+      });
+      for (var y = 0; y < this.N; y++) for (var x = 0; x < this.N; x++) {
+        var v = this.cells[this.idx(x, y)];
+        if (!v) continue;
+        var cx = this.ox + x * this.cell, cy = this.oy + y * this.cell, r = this.cell * 0.44;
+        var rg = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.2, cx, cy, r);
+        if (v === 1) { rg.addColorStop(0, '#6b6b6b'); rg.addColorStop(1, '#050505'); }
+        else { rg.addColorStop(0, '#ffffff'); rg.addColorStop(1, '#c8ccd4'); }
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
+        ctx.strokeStyle = v === 1 ? 'rgba(0,0,0,.7)' : 'rgba(120,126,140,.7)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      if (this.last) {
+        ctx.strokeStyle = '#ff3f8f'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(this.ox + this.last.x * this.cell, this.oy + this.last.y * this.cell, this.cell * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (this.winLine) {
+        ctx.strokeStyle = 'rgba(255,80,150,.95)'; ctx.lineWidth = 5;
+        var a = this.winLine[0], b = this.winLine[this.winLine.length - 1];
+        ctx.beginPath();
+        ctx.moveTo(this.ox + a.x * this.cell, this.oy + a.y * this.cell);
+        ctx.lineTo(this.ox + b.x * this.cell, this.oy + b.y * this.cell);
+        ctx.stroke();
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '⚫ 나(흑)  vs  ⚪ AI(백)', AR_W / 2, 28, 18, '#f3e7c8');
+      arText(ctx, this.msg, AR_W / 2, 62, 14.5, this.over ? '#ffd166' : '#9fb4dd', 'center', '800');
+      arText(ctx, '15×15 · 5목을 먼저 완성하면 클리어 · 오른쪽 위 = 다음 레벨', AR_W / 2, 92, 11.5, '#7f8fb4', 'center', '700');
+      arText(ctx, '점수 ' + ARCADE.score.toLocaleString() + ' · 최고 ' + Math.max(arBestOf('omok'), ARCADE.score).toLocaleString(),
+        AR_W / 2, 600, 14, '#ffd166');
+      arText(ctx, '바둑판을 눌러 두세요', AR_W / 2, 620, 11.5, '#7f8fb4', 'center', '700');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     2) 🀄 장기 — 9×10 · 초(파랑) vs 한(빨강 AI) · 레벨마다 AI 정확도 상승
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_JG = {
+    cell: 46, ox: 56, oy: 128, board: null, sel: null, legal: [], turn: 'cho',
+    over: false, aiT: 0, aiOn: false, msg: '', last: null, capture: 0, lv: 1,
+    LV: [ { noise: 1.0, risk: 0 }, { noise: 0.75, risk: 0 }, { noise: 0.55, risk: 0 },
+          { noise: 0.40, risk: 0 }, { noise: 0.28, risk: 1 }, { noise: 0.18, risk: 1 },
+          { noise: 0.11, risk: 1 }, { noise: 0.06, risk: 1 }, { noise: 0.03, risk: 1 },
+          { noise: 0.00, risk: 1 } ],
+    goal: function (lv) { return '한의 將을 잡으면 클리어 · AI 난이도 ' + lv + '/10'; },
+    cfg: function () { return this.LV[Math.max(0, Math.min(9, this.lv - 1))]; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.board = new Array(90);
+      for (var i = 0; i < 90; i++) this.board[i] = null;
+      var b = this.board;
+      function put(x, y, s, t) { b[x + y * 9] = { s: s, t: t }; }
+      put(0, 0, 'han', '車'); put(8, 0, 'han', '車');
+      put(1, 0, 'han', '馬'); put(7, 0, 'han', '馬');
+      put(2, 0, 'han', '象'); put(6, 0, 'han', '象');
+      put(3, 0, 'han', '士'); put(5, 0, 'han', '士');
+      put(4, 1, 'han', '將');
+      put(1, 2, 'han', '包'); put(7, 2, 'han', '包');
+      [0, 2, 4, 6, 8].forEach(function (x) { put(x, 3, 'han', '卒'); });
+      put(0, 9, 'cho', '車'); put(8, 9, 'cho', '車');
+      put(1, 9, 'cho', '馬'); put(7, 9, 'cho', '馬');
+      put(2, 9, 'cho', '象'); put(6, 9, 'cho', '象');
+      put(3, 9, 'cho', '士'); put(5, 9, 'cho', '士');
+      put(4, 8, 'cho', '將');
+      put(1, 7, 'cho', '包'); put(7, 7, 'cho', '包');
+      [0, 2, 4, 6, 8].forEach(function (x) { put(x, 6, 'cho', '兵'); });
+      this.sel = null; this.legal = []; this.turn = 'cho'; this.over = false;
+      this.aiT = 0; this.aiOn = false; this.last = null; this.capture = 0;
+      this.msg = '내 차례 — 초(파랑) 기물을 누르세요';
+      arSetScore(0);
+    },
+    at: function (x, y) { return (x < 0 || x > 8 || y < 0 || y > 9) ? null : this.board[x + y * 9]; },
+    palace: function (side, x, y) {
+      if (x < 3 || x > 5) return false;
+      return side === 'han' ? (y >= 0 && y <= 2) : (y >= 7 && y <= 9);
+    },
+    moves: function (x, y) {
+      var p = this.at(x, y); if (!p) return [];
+      var out = [], self = this, side = p.s;
+      function add(nx, ny) {
+        if (nx < 0 || nx > 8 || ny < 0 || ny > 9) return false;
+        var o = self.at(nx, ny);
+        if (o && o.s === side) return false;
+        out.push({ x: nx, y: ny });
+        return !o;
+      }
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      if (p.t === '車') {
+        for (var d = 0; d < 4; d++) {
+          for (var s = 1; s <= 8; s++) {
+            if (!add(x + dirs[d][0] * s, y + dirs[d][1] * s)) break;
+          }
+        }
+      } else if (p.t === '包') {
+        for (var d2 = 0; d2 < 4; d2++) {
+          var screen = 0, sx = x, sy = y;
+          for (var s2 = 1; s2 <= 9; s2++) {
+            sx = x + dirs[d2][0] * s2; sy = y + dirs[d2][1] * s2;
+            if (sx < 0 || sx > 8 || sy < 0 || sy > 9) break;
+            var o = this.at(sx, sy);
+            if (!screen) { if (o) { if (o.t === '包') break; screen = 1; } continue; }
+            if (!o) { out.push({ x: sx, y: sy }); break; }
+            if (o.t !== '包' && o.s !== side) out.push({ x: sx, y: sy });
+            break;
+          }
+        }
+      } else if (p.t === '馬') {
+        [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].forEach(function (m) {
+          var legX = x + (Math.abs(m[0]) === 2 ? (m[0] > 0 ? 1 : -1) : 0);
+          var legY = y + (Math.abs(m[1]) === 2 ? (m[1] > 0 ? 1 : -1) : 0);
+          if (self.at(legX, legY)) return;
+          add(x + m[0], y + m[1]);
+        });
+      } else if (p.t === '象') {
+        [[2, 3], [3, 2], [-2, 3], [-3, 2], [2, -3], [3, -2], [-2, -3], [-3, -2]].forEach(function (m) {
+          var l1x = x + (Math.abs(m[0]) === 3 ? (m[0] > 0 ? 1 : -1) : 0);
+          var l1y = y + (Math.abs(m[1]) === 3 ? (m[1] > 0 ? 1 : -1) : 0);
+          var l2x = x + (Math.abs(m[0]) === 3 ? (m[0] > 0 ? 2 : -2) : (m[0] > 0 ? 1 : -1));
+          var l2y = y + (Math.abs(m[1]) === 3 ? (m[1] > 0 ? 2 : -2) : (m[1] > 0 ? 1 : -1));
+          if (self.at(l1x, l1y) || self.at(l2x, l2y)) return;
+          add(x + m[0], y + m[1]);
+        });
+      } else if (p.t === '士' || p.t === '將') {
+        [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (m) {
+          var nx = x + m[0], ny = y + m[1];
+          if (!self.palace(side, nx, ny)) return;
+          add(nx, ny);
+        });
+      } else {
+        var fwd = (side === 'han') ? 1 : -1;
+        add(x, y + fwd);
+        add(x - 1, y); add(x + 1, y);
+        if (this.palace(side === 'han' ? 'cho' : 'han', x, y)) {
+          add(x - 1, y + fwd); add(x + 1, y + fwd);
+        }
+      }
+      return out;
+    },
+    attackedBy: function (side, tx, ty) {
+      for (var y = 0; y < 10; y++) for (var x = 0; x < 9; x++) {
+        var p = this.at(x, y);
+        if (!p || p.s !== side) continue;
+        var mv = this.moves(x, y);
+        for (var i = 0; i < mv.length; i++) if (mv[i].x === tx && mv[i].y === ty) return true;
+      }
+      return false;
+    },
+    down: function (px, py) {
+      if (this.over || this.turn !== 'cho') return;
+      var c = Math.round((px - this.ox) / this.cell), r = Math.round((py - this.oy) / this.cell);
+      if (c < 0 || c > 8 || r < 0 || r > 9) return;
+      for (var i = 0; i < this.legal.length; i++) {
+        if (this.legal[i].x === c && this.legal[i].y === r) { this.move(this.sel.x, this.sel.y, c, r); return; }
+      }
+      var p = this.at(c, r);
+      if (p && p.s === 'cho') {
+        this.sel = { x: c, y: r };
+        this.legal = this.moves(c, r);
+      } else {
+        this.sel = null; this.legal = [];
+      }
+    },
+    value: function (t) {
+      return t === '將' ? 4000 : t === '車' ? 130 : t === '包' ? 70 : t === '馬' ? 55 :
+             t === '象' ? 40 : t === '士' ? 25 : 12;
+    },
+    move: function (fx, fy, tx, ty) {
+      var p = this.at(fx, fy); if (!p) return;
+      var target = this.at(tx, ty);
+      this.board[tx + ty * 9] = p;
+      this.board[fx + fy * 9] = null;
+      this.last = { x: tx, y: ty };
+      this.sel = null; this.legal = [];
+      if (target) {
+        this.capture += this.value(target.t);
+        if (target.t === '將') {
+          this.over = true;
+          if (p.s === 'cho') {
+            arSetScore(this.capture + (11 - this.lv) * 200);
+            this.msg = '승리!';
+            arLevelClear('한의 將을 잡았습니다');
+          } else {
+            arSetScore(0);
+            arGameOver('😢 장기 패배', '초의 將을 잡혔습니다 — 다시 도전해 보세요');
+            this.msg = '패배';
+          }
+          return;
+        }
+      }
+      this.turn = (p.s === 'cho') ? 'han' : 'cho';
+      if (this.turn === 'han') {
+        this.aiT = 0.4; this.aiOn = true;
+        this.msg = '한(AI)이 두는 중…';
+      } else {
+        this.msg = '내 차례 — 초(파랑) 기물을 누르세요';
+        arSetScore(this.capture);
+      }
+    },
+    aiMove: function () {
+      var cfg = this.cfg();
+      var all = [];
+      for (var y = 0; y < 10; y++) for (var x = 0; x < 9; x++) {
+        var p = this.at(x, y);
+        if (!p || p.s !== 'han') continue;
+        var mv = this.moves(x, y);
+        for (var i = 0; i < mv.length; i++) {
+          var t = this.at(mv[i].x, mv[i].y);
+          var s = (t ? this.value(t.t) * 10 : 0) + (4 - Math.abs(mv[i].x - 4)) * 1.5;
+          if (t && t.t === '將') s += 100000;
+          if (cfg.risk) {
+            // 내가 그 자리로 가면 초에게 잡히는가 — 잡히면 손해로 본다
+            if (this.attackedBy('cho', mv[i].x, mv[i].y)) s -= this.value(p.t) * 9;
+            if (p.t === '將' && this.attackedBy('cho', mv[i].x, mv[i].y)) s -= 50000;
+          }
+          all.push({ fx: x, fy: y, tx: mv[i].x, ty: mv[i].y, s: s });
+        }
+      }
+      this.aiOn = false;
+      if (!all.length) { this.turn = 'cho'; this.msg = '내 차례 — 초(파랑) 기물을 누르세요'; return; }
+      all.sort(function (a, b) { return b.s - a.s; });
+      var pick;
+      if (Math.random() < cfg.noise) {
+        var pool = Math.min(all.length, Math.max(2, Math.round(all.length * 0.5)));
+        pick = all[Math.floor(Math.random() * pool)];
+      } else pick = all[0];
+      this.move(pick.fx, pick.fy, pick.tx, pick.ty);
+    },
+    step: function (dt) {
+      if (this.over) return;
+      if (this.aiOn && this.turn === 'han') {
+        this.aiT -= dt;
+        if (this.aiT <= 0) this.aiMove();
+      }
+    },
+    key: function (k) { if (k === 'reset') this.init(this.lv); },
+    draw: function (ctx) {
+      arBG(ctx, '#120f08', '#07070a');
+      var c = this.cell, ox = this.ox, oy = this.oy;
+      var bw = 8 * c, bh = 9 * c;
+      var g = ctx.createLinearGradient(ox, oy, ox, oy + bh);
+      g.addColorStop(0, '#e2c289'); g.addColorStop(1, '#c8a464');
+      ctx.fillStyle = g; roundRect(ctx, ox - 18, oy - 18, bw + 36, bh + 36, 12); ctx.fill();
+      ctx.strokeStyle = 'rgba(80,52,20,.85)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = 'rgba(92,62,24,.75)'; ctx.lineWidth = 1.5;
+      for (var i = 0; i < 9; i++) {
+        ctx.beginPath(); ctx.moveTo(ox + i * c, oy); ctx.lineTo(ox + i * c, oy + bh); ctx.stroke();
+      }
+      for (var j = 0; j < 10; j++) {
+        ctx.beginPath(); ctx.moveTo(ox, oy + j * c); ctx.lineTo(ox + bw, oy + j * c); ctx.stroke();
+      }
+      [[3, 0], [3, 7]].forEach(function (pz) {
+        ctx.beginPath();
+        ctx.moveTo(ox + pz[0] * c, oy + pz[1] * c);
+        ctx.lineTo(ox + (pz[0] + 2) * c, oy + (pz[1] + 2) * c); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ox + (pz[0] + 2) * c, oy + pz[1] * c);
+        ctx.lineTo(ox + pz[0] * c, oy + (pz[1] + 2) * c); ctx.stroke();
+      });
+      this.legal.forEach(function (m) {
+        ctx.beginPath(); ctx.arc(ox + m.x * c, oy + m.y * c, c * 0.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(40,120,255,.45)'; ctx.fill();
+      });
+      for (var y = 0; y < 10; y++) for (var x = 0; x < 9; x++) {
+        var p = this.at(x, y); if (!p) continue;
+        var cx = ox + x * c, cy = oy + y * c, r = c * 0.42;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        var rg = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.2, cx, cy, r);
+        rg.addColorStop(0, '#fffdf3'); rg.addColorStop(1, '#e4d8bd');
+        ctx.fillStyle = rg; ctx.fill();
+        ctx.strokeStyle = p.s === 'cho' ? '#2f6fd0' : '#cf3b3b';
+        ctx.lineWidth = p.s === 'cho' ? 3 : 2.5; ctx.stroke();
+        ctx.fillStyle = p.s === 'cho' ? '#1d4fa0' : '#b02c2c';
+        ctx.font = '900 ' + Math.round(c * 0.52) + 'px ' + fontOf();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.t, cx, cy + 1);
+      }
+      if (this.sel) {
+        ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ox + this.sel.x * c, oy + this.sel.y * c, c * 0.46, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (this.last) {
+        ctx.strokeStyle = 'rgba(255,60,120,.9)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ox + this.last.x * c, oy + this.last.y * c, c * 0.5, 0, Math.PI * 2); ctx.stroke();
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '초(파랑 · 나)  vs  한(빨강 · AI)', AR_W / 2, 28, 17, '#f3e7c8');
+      arText(ctx, this.msg, AR_W / 2, 60, 13.5, this.over ? '#ffd166' : '#9fb4dd', 'center', '800');
+      arText(ctx, '잡은 점수 ' + this.capture + ' · 최고 ' + Math.max(arBestOf('janggi'), ARCADE.score).toLocaleString(),
+        AR_W / 2, 600, 13, '#ffd166');
+      arText(ctx, '기물을 누르면 갈 수 있는 자리가 파랗게 보입니다', AR_W / 2, 620, 11.5, '#7f8fb4', 'center', '700');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     3) 🧱 테트리스 — 레벨마다 낙하 속도·목표 줄 수 상승
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_TS_PIECES = {
+    I: [[1, 1, 1, 1]],
+    O: [[1, 1], [1, 1]],
+    T: [[0, 1, 0], [1, 1, 1]],
+    S: [[0, 1, 1], [1, 1, 0]],
+    Z: [[1, 1, 0], [0, 1, 1]],
+    J: [[1, 0, 0], [1, 1, 1]],
+    L: [[0, 0, 1], [1, 1, 1]]
+  };
+  var AR_TS_KEYS = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+  var AR_TS_COLORS = { I: '#4fe3ff', O: '#ffd93f', T: '#b06bff', S: '#4dff9a', Z: '#ff6f6f', J: '#5b8bff', L: '#ffa64d' };
+  function arRotCW(m) {
+    var h = m.length, w = m[0].length, out = [];
+    for (var x = 0; x < w; x++) {
+      var row = [];
+      for (var y = h - 1; y >= 0; y--) row.push(m[y][x]);
+      out.push(row);
+    }
+    return out;
+  }
+
+  var AR_TETRIS = {
+    cols: 10, rows: 20, cell: 21, ox: 135, oy: 122,
+    grid: null, mat: null, key: 'T', px: 3, py: 0, dropT: 0,
+    lines: 0, level: 1, nxt: 'I', over: false, paused: false, lv: 1, target: 5,
+    LV_LINES: [5, 8, 12, 16, 20, 24, 28, 32, 36, 40],
+    goal: function (lv) { return '목표 ' + this.LV_LINES[Math.max(0, Math.min(9, lv - 1))] + '줄 지우기 (Lv.' + lv + ' 속도)'; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.target = this.LV_LINES[this.lv - 1];
+      this.grid = [];
+      for (var y = 0; y < this.rows; y++) {
+        var row = [];
+        for (var x = 0; x < this.cols; x++) row.push('');
+        this.grid.push(row);
+      }
+      this.lines = 0; this.level = 1; this.over = false; this.paused = false;
+      this.dropT = 0; this.nxt = AR_TS_KEYS[Math.floor(Math.random() * 7)];
+      arSetScore(0);
+      this.spawn();
+    },
+    shape: function (key) { return AR_TS_PIECES[key].map(function (r) { return r.slice(); }); },
+    spawn: function () {
+      this.pkey = this.nxt;
+      this.nxt = AR_TS_KEYS[Math.floor(Math.random() * 7)];
+      this.mat = this.shape(this.pkey);
+      this.px = Math.floor((this.cols - this.mat[0].length) / 2);
+      this.py = 0;
+      if (this.hit(this.mat, this.px, this.py)) {
+        this.over = true;
+        arGameOver('🧱 게임 끝', '블록이 천장까지 쌓였습니다 — 다시 도전해 보세요');
+      }
+    },
+    hit: function (mat, px, py) {
+      for (var y = 0; y < mat.length; y++) for (var x = 0; x < mat[y].length; x++) {
+        if (!mat[y][x]) continue;
+        var gx = px + x, gy = py + y;
+        if (gx < 0 || gx >= this.cols || gy >= this.rows) return true;
+        if (gy >= 0 && this.grid[gy][gx]) return true;
+      }
+      return false;
+    },
+    lock: function () {
+      for (var y = 0; y < this.mat.length; y++) for (var x = 0; x < this.mat[y].length; x++) {
+        if (!this.mat[y][x]) continue;
+        var gx = this.px + x, gy = this.py + y;
+        if (gy >= 0 && gy < this.rows && gx >= 0 && gx < this.cols) this.grid[gy][gx] = this.pkey;
+      }
+      this.clearLines();
+      if (this.lines >= this.target) return;
+      this.spawn();
+    },
+    clearLines: function () {
+      var n = 0;
+      for (var y = this.rows - 1; y >= 0; y--) {
+        var full = true;
+        for (var x = 0; x < this.cols; x++) if (!this.grid[y][x]) { full = false; break; }
+        if (!full) continue;
+        this.grid.splice(y, 1);
+        var row = [];
+        for (var x2 = 0; x2 < this.cols; x2++) row.push('');
+        this.grid.unshift(row);
+        n++; y++;
+      }
+      if (n) {
+        var pts = [0, 100, 300, 600, 1000][Math.min(4, n)] * this.level;
+        arAddScore(pts);
+        this.lines += n;
+        this.level = 1 + Math.floor(this.lines / 10);
+        if (this.lines >= this.target) {
+          this.over = true;
+          arLevelClear(this.lines + '줄을 지웠습니다');
+        }
+      }
+    },
+    move: function (dx, dy) {
+      if (this.over) return;
+      if (!this.hit(this.mat, this.px + dx, this.py + dy)) { this.px += dx; this.py += dy; }
+      else if (dy > 0) this.lock();
+    },
+    rotate: function () {
+      if (this.over) return;
+      var m = arRotCW(this.mat);
+      var kicks = [0, -1, 1, -2, 2];
+      for (var i = 0; i < kicks.length; i++) {
+        if (!this.hit(m, this.px + kicks[i], this.py)) { this.mat = m; this.px += kicks[i]; return; }
+      }
+    },
+    hardDrop: function () {
+      if (this.over) return;
+      var n = 0;
+      while (!this.hit(this.mat, this.px, this.py + 1)) { this.py++; n++; }
+      if (n) arAddScore(n * 2);
+      this.lock();
+    },
+    key: function (k) {
+      if (k === 'reset') { this.init(this.lv); return; }
+      if (k === 'pause') { this.paused = !this.paused; return; }
+      if (this.over || this.paused) return;
+      if (k === 'left') this.move(-1, 0);
+      else if (k === 'right') this.move(1, 0);
+      else if (k === 'down') { this.move(0, 1); arAddScore(1); }
+      else if (k === 'rot' || k === 'up') this.rotate();
+      else if (k === 'drop') this.hardDrop();
+    },
+    step: function (dt) {
+      if (this.over || this.paused) return;
+      if (ARCADE.keys.left) { this.repL = (this.repL || 0) + dt; if (this.repL > 0.14) { this.repL = 0; this.move(-1, 0); } }
+      else this.repL = 0;
+      if (ARCADE.keys.right) { this.repR = (this.repR || 0) + dt; if (this.repR > 0.14) { this.repR = 0; this.move(1, 0); } }
+      else this.repR = 0;
+      if (ARCADE.keys.down) { this.repD = (this.repD || 0) + dt; if (this.repD > 0.06) { this.repD = 0; this.move(0, 1); arAddScore(1); } }
+      else this.repD = 0;
+      this.dropT += dt;
+      var iv = Math.max(0.07, 0.66 - (this.lv - 1) * 0.05 - (this.level - 1) * 0.035);
+      if (this.dropT >= iv) { this.dropT = 0; this.move(0, 1); }
+    },
+    draw: function (ctx) {
+      arBG(ctx, '#0a0e1e', '#04060d');
+      var c = this.cell, ox = this.ox, oy = this.oy;
+      ctx.fillStyle = 'rgba(8,12,24,.9)';
+      roundRect(ctx, ox - 6, oy - 6, this.cols * c + 12, this.rows * c + 12, 10); ctx.fill();
+      arFrame(ctx, ox - 6, oy - 6, this.cols * c + 12, this.rows * c + 12, 'rgba(120,150,255,.45)', 10);
+      ctx.strokeStyle = 'rgba(120,150,255,.10)'; ctx.lineWidth = 1;
+      for (var i = 1; i < this.cols; i++) { ctx.beginPath(); ctx.moveTo(ox + i * c, oy); ctx.lineTo(ox + i * c, oy + this.rows * c); ctx.stroke(); }
+      for (var j = 1; j < this.rows; j++) { ctx.beginPath(); ctx.moveTo(ox, oy + j * c); ctx.lineTo(ox + this.cols * c, oy + j * c); ctx.stroke(); }
+      function block(x, y, key) {
+        var col = AR_TS_COLORS[key] || '#8fa3c8';
+        ctx.fillStyle = col;
+        ctx.fillRect(ox + x * c + 1, oy + y * c + 1, c - 2, c - 2);
+        ctx.fillStyle = 'rgba(255,255,255,.34)';
+        ctx.fillRect(ox + x * c + 1, oy + y * c + 1, c - 2, 4);
+        ctx.fillStyle = 'rgba(0,0,0,.24)';
+        ctx.fillRect(ox + x * c + 1, oy + y * c + c - 5, c - 2, 4);
+      }
+      for (var y2 = 0; y2 < this.rows; y2++) for (var x2 = 0; x2 < this.cols; x2++) {
+        if (this.grid[y2][x2]) block(x2, y2, this.grid[y2][x2]);
+      }
+      if (this.mat && !this.over) {
+        for (var y3 = 0; y3 < this.mat.length; y3++) for (var x3 = 0; x3 < this.mat[y3].length; x3++) {
+          if (this.mat[y3][x3]) block(this.px + x3, this.py + y3, this.pkey);
+        }
+      }
+      arText(ctx, 'NEXT', 405, 150, 13, '#8ea0c8');
+      var nm = AR_TS_PIECES[this.nxt];
+      for (var yy = 0; yy < nm.length; yy++) for (var xx = 0; xx < nm[yy].length; xx++) {
+        if (!nm[yy][xx]) continue;
+        ctx.fillStyle = AR_TS_COLORS[this.nxt];
+        ctx.fillRect(378 + xx * 15, 170 + yy * 15, 14, 14);
+      }
+      arText(ctx, '점수', 405, 250, 12.5, '#8ea0c8');
+      arText(ctx, ARCADE.score.toLocaleString(), 405, 272, 18, '#ffe066');
+      arText(ctx, '줄 / 목표', 405, 312, 12.5, '#8ea0c8');
+      arText(ctx, this.lines + ' / ' + this.target, 405, 336, 17, '#7ef0d0');
+      arText(ctx, '최고', 405, 380, 12.5, '#8ea0c8');
+      arText(ctx, Math.max(arBestOf('tetris'), ARCADE.score).toLocaleString(), 405, 402, 15, '#ffd166');
+      arDrawLevelBadge(ctx);
+      arText(ctx, '🧱 테트리스', AR_W / 2, 30, 19, '#f3e7c8');
+      arText(ctx, this.paused ? '⏸ 멈춤 — ⏸ 를 다시 누르면 이어집니다'
+        : (this.over ? '레벨 클리어!' : '◀ ▶ 이동 · ↻ 회전 · ⤓ 바로 내리기 · 목표 ' + this.target + '줄'),
+        AR_W / 2, 66, 12.5, this.paused || this.over ? '#ffd166' : '#9fb4dd', 'center', '800');
+      if (this.paused) {
+        ctx.fillStyle = 'rgba(4,6,14,.7)';
+        ctx.fillRect(ox - 6, oy - 6, this.cols * c + 12, this.rows * c + 12);
+        arText(ctx, '⏸ 멈춤', ox + this.cols * c / 2, oy + this.rows * c / 2, 24, '#fff');
+      }
+      // 진행 막대
+      var pw = 200, px0 = 305, py0 = 470;
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; roundRect(ctx, px0, py0, pw, 10, 5); ctx.fill();
+      ctx.fillStyle = '#7ef0d0';
+      roundRect(ctx, px0, py0, Math.max(4, pw * Math.min(1, this.lines / this.target)), 10, 5); ctx.fill();
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     4) 🔵 알까기 — 레벨마다 상대 알 수·정확도 상승
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_MARBLE = {
+    bx: 42, by: 150, bw: 396, bh: 408, r: 13,
+    list: null, turn: 'p', aim: null, aimX: 0, aimY: 0, over: false, lv: 1,
+    aiT: 0, aiOn: false, msg: '', score: 0, shots: 0,
+    AI_N: [3, 3, 4, 4, 5, 5, 5, 6, 6, 7],
+    AI_NOISE: [0.30, 0.27, 0.24, 0.21, 0.18, 0.15, 0.12, 0.09, 0.06, 0.03],
+    goal: function (lv) { return 'AI 알 ' + this.AI_N[Math.max(0, Math.min(9, lv - 1))] + '개를 모두 밀어내면 클리어'; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      var nAi = this.AI_N[this.lv - 1];
+      this.list = [];
+      var i;
+      for (i = 0; i < 5; i++) {
+        this.list.push({ x: this.bx + 70 + i * 64, y: this.by + this.bh - 62, vx: 0, vy: 0, side: 'p', alive: true });
+      }
+      for (i = 0; i < nAi; i++) {
+        var col = i % 4, row = Math.floor(i / 4);
+        this.list.push({ x: this.bx + 100 + col * 66, y: this.by + 56 + row * 44, vx: 0, vy: 0, side: 'a', alive: true });
+      }
+      this.turn = 'p'; this.aim = null; this.over = false; this.aiOn = false; this.aiT = 0;
+      this.msg = '내 차례 — 내 알(파랑)을 끌어 튕기세요'; this.score = 0; this.shots = 0;
+      arSetScore(0);
+    },
+    alive: function (side) {
+      var n = 0;
+      for (var i = 0; i < this.list.length; i++) if (this.list[i].alive && this.list[i].side === side) n++;
+      return n;
+    },
+    mine: function (px, py) {
+      var best = null, bd = 34;
+      for (var i = 0; i < this.list.length; i++) {
+        var m = this.list[i];
+        if (!m.alive || m.side !== 'p') continue;
+        var d = Math.hypot(px - m.x, py - m.y);
+        if (d < bd) { bd = d; best = m; }
+      }
+      return best;
+    },
+    down: function (px, py) {
+      if (this.over || this.turn !== 'p') return;
+      if (this.moving()) return;
+      var m = this.mine(px, py);
+      if (!m) return;
+      this.aim = m; this.aimX = m.x; this.aimY = m.y;
+    },
+    move: function (px, py) {
+      if (!this.aim) return;
+      this.aimX = px; this.aimY = py;
+    },
+    up: function (px, py) {
+      if (!this.aim) return;
+      var m = this.aim;
+      this.aim = null;
+      var dx = px - m.x, dy = py - m.y;
+      var len = Math.hypot(dx, dy);
+      if (len < 12) return;
+      var power = Math.min(1150, len * 5.4);
+      m.vx = (dx / len) * power; m.vy = (dy / len) * power;
+      this.shots++;
+      this.turn = 'a';
+      this.msg = '상대(AI) 차례…';
+      this.aiOn = true; this.aiT = 0.7;
+    },
+    moving: function () {
+      for (var i = 0; i < this.list.length; i++) {
+        var m = this.list[i];
+        if (m.alive && (Math.abs(m.vx) > 6 || Math.abs(m.vy) > 6)) return true;
+      }
+      return false;
+    },
+    aiShot: function () {
+      var mine = [], theirs = [];
+      for (var i = 0; i < this.list.length; i++) {
+        var m = this.list[i];
+        if (!m.alive) continue;
+        if (m.side === 'a') mine.push(m); else theirs.push(m);
+      }
+      if (!mine.length || !theirs.length) return;
+      var best = null, bd = 1e9;
+      for (var a = 0; a < mine.length; a++) for (var b = 0; b < theirs.length; b++) {
+        var d = Math.hypot(mine[a].x - theirs[b].x, mine[a].y - theirs[b].y);
+        if (d < bd) { bd = d; best = { m: mine[a], t: theirs[b] }; }
+      }
+      var m2 = best.m, tx = best.t.x, ty = best.t.y;
+      var dx = tx - m2.x, dy = ty - m2.y;
+      var noise = this.AI_NOISE[Math.max(0, Math.min(9, this.lv - 1))];
+      var ang = Math.atan2(dy, dx) + (Math.random() - 0.5) * noise * 2;
+      var power = Math.min(1120, 430 + bd * 2.1 + Math.random() * 140);
+      m2.vx = Math.cos(ang) * power; m2.vy = Math.sin(ang) * power;
+      this.msg = '내 차례 — 내 알(파랑)을 끌어 튕기세요';
+      this.aiOn = false;
+    },
+    step: function (dt) {
+      if (this.over) return;
+      var i, j;
+      if (this.aiOn) {
+        this.aiT -= dt;
+        if (this.aiT <= 0) { this.aiOn = false; this.aiShot(); }
+      }
+      var f = Math.pow(0.9952, dt * 60);
+      var maxv = 0;
+      for (i = 0; i < this.list.length; i++) {
+        var m = this.list[i];
+        if (!m.alive) continue;
+        m.vx *= f; m.vy *= f;
+        if (Math.abs(m.vx) < 5) m.vx = 0;
+        if (Math.abs(m.vy) < 5) m.vy = 0;
+        m.x += m.vx * dt; m.y += m.vy * dt;
+        maxv = Math.max(maxv, Math.abs(m.vx), Math.abs(m.vy));
+        if (m.x < this.bx - this.r || m.x > this.bx + this.bw + this.r ||
+            m.y < this.by - this.r || m.y > this.by + this.bh + this.r) {
+          m.alive = false; m.vx = 0; m.vy = 0;
+          if (m.side === 'a') { this.score += 100; arAddScore(100); }
+        }
+      }
+      for (i = 0; i < this.list.length; i++) {
+        var a1 = this.list[i]; if (!a1.alive) continue;
+        for (j = i + 1; j < this.list.length; j++) {
+          var b1 = this.list[j]; if (!b1.alive) continue;
+          var dx = b1.x - a1.x, dy = b1.y - a1.y;
+          var d = Math.hypot(dx, dy), min = this.r * 2;
+          if (d >= min || d < 0.0001) continue;
+          var nx = dx / d, ny = dy / d;
+          var push = (min - d) / 2;
+          a1.x -= nx * push; a1.y -= ny * push;
+          b1.x += nx * push; b1.y += ny * push;
+          var p1 = a1.vx * nx + a1.vy * ny, p2 = b1.vx * nx + b1.vy * ny;
+          if (p1 - p2 <= 0) continue;
+          var avg = (p1 + p2) / 2;
+          a1.vx += (avg - p1) * nx * 1.02; a1.vy += (avg - p1) * ny * 1.02;
+          b1.vx += (avg - p2) * nx * 1.02; b1.vy += (avg - p2) * ny * 1.02;
+        }
+      }
+      var pa = this.alive('p'), aa = this.alive('a');
+      if (pa === 0 || aa === 0) {
+        this.over = true;
+        if (aa === 0) {
+          this.score += 500; arSetScore(this.score);
+          this.msg = '승리!';
+          arLevelClear('상대 알을 모두 밀어냈습니다');
+        } else {
+          arSetScore(this.score);
+          arGameOver('😢 아쉬워요', '내 알이 모두 밀려났습니다 — 다시 도전해 보세요');
+        }
+        return;
+      }
+      if (maxv < 1 && this.turn === 'a' && !this.aiOn) { this.turn = 'p'; this.msg = '내 차례 — 내 알(파랑)을 끌어 튕기세요'; }
+    },
+    key: function (k) { if (k === 'reset') this.init(this.lv); },
+    draw: function (ctx) {
+      arBG(ctx, '#101a12', '#05070a');
+      var g = ctx.createLinearGradient(0, this.by, 0, this.by + this.bh);
+      g.addColorStop(0, '#2b4a35'); g.addColorStop(1, '#1a3224');
+      ctx.fillStyle = g; roundRect(ctx, this.bx, this.by, this.bw, this.bh, 14); ctx.fill();
+      ctx.strokeStyle = 'rgba(150,230,180,.5)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 1;
+      for (var i = 1; i < 8; i++) {
+        ctx.beginPath(); ctx.moveTo(this.bx + i * this.bw / 8, this.by); ctx.lineTo(this.bx + i * this.bw / 8, this.by + this.bh); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(this.bx, this.by + i * this.bh / 8); ctx.lineTo(this.bx + this.bw, this.by + i * this.bh / 8); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(this.bx + 10, this.by + this.bh / 2); ctx.lineTo(this.bx + this.bw - 10, this.by + this.bh / 2); ctx.stroke();
+      for (var k = 0; k < this.list.length; k++) {
+        var m = this.list[k];
+        if (!m.alive) continue;
+        var rg = ctx.createRadialGradient(m.x - 4, m.y - 5, 2, m.x, m.y, this.r);
+        if (m.side === 'p') { rg.addColorStop(0, '#cfe9ff'); rg.addColorStop(0.45, '#3f9dff'); rg.addColorStop(1, '#174a8f'); }
+        else { rg.addColorStop(0, '#ffd8dd'); rg.addColorStop(0.45, '#ff5b7f'); rg.addColorStop(1, '#8f1730'); }
+        ctx.beginPath(); ctx.arc(m.x, m.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = rg; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      if (this.aim) {
+        var dx = this.aimX - this.aim.x, dy = this.aimY - this.aim.y;
+        var len = Math.hypot(dx, dy);
+        ctx.strokeStyle = 'rgba(255,220,90,.9)'; ctx.lineWidth = 3;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath(); ctx.moveTo(this.aim.x, this.aim.y);
+        ctx.lineTo(this.aim.x + dx * 1.6, this.aim.y + dy * 1.6); ctx.stroke();
+        ctx.setLineDash([]);
+        arText(ctx, Math.round(Math.min(100, len * 0.4)) + '%', this.aimX, this.aimY - 20, 13, '#ffe066');
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '🔵 알까기', AR_W / 2, 28, 19, '#f3e7c8');
+      arText(ctx, this.msg, AR_W / 2, 60, 13, '#9fb4dd', 'center', '800');
+      arChip(ctx, '🔵 나 ' + this.alive('p'), this.bx, 108, 'rgba(63,157,255,.35)', '#dff0ff');
+      arChip(ctx, '🔴 AI ' + this.alive('a'), this.bx + 104, 108, 'rgba(255,91,127,.35)', '#ffe1e7');
+      arText(ctx, '점수 ' + ARCADE.score.toLocaleString() + ' · 최고 ' + Math.max(arBestOf('marble'), ARCADE.score).toLocaleString(),
+        AR_W - 14, 596, 13, '#ffd166', 'right');
+      arText(ctx, '내 알을 끌어 상대 알 쪽으로 놓으면 그 방향으로 튕깁니다', AR_W / 2, 620, 11, '#7f8fb4', 'center', '700');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     5) 🧨 벽돌깨기 — 레벨마다 벽돌 줄·내구도·공 속도 상승
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_BREAK = {
+    pw: 98, ph: 15, px: 191, py: 588, ball: null, bricks: [], cols: 8, rows: 4,
+    lives: 3, stage: 1, over: false, paused: false, msg: '', launchT: 0, lv: 1, hp: 1,
+    LV_ROWS: [4, 4, 5, 5, 6, 6, 6, 6, 6, 6],
+    LV_HP: [1, 1, 1, 1, 1, 1, 2, 2, 2, 3],
+    LV_SPEED: [320, 340, 360, 380, 400, 420, 450, 480, 510, 540],
+    goal: function (lv) { return '벽돌 ' + (this.LV_ROWS[lv - 1] * 8) + '개(내구도 ' + this.LV_HP[lv - 1] + ')를 모두 깨면 클리어'; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.rows = this.LV_ROWS[this.lv - 1];
+      this.hp = this.LV_HP[this.lv - 1];
+      this.lives = 3; this.over = false; this.paused = false;
+      this.px = (AR_W - this.pw) / 2;
+      arSetScore(0);
+      this.buildStage();
+      this.resetBall();
+    },
+    buildStage: function () {
+      this.bricks = [];
+      var bw = 46, bh = 22, gap = 4, x0 = (AR_W - (this.cols * (bw + gap) - gap)) / 2;
+      for (var r = 0; r < this.rows; r++) for (var c = 0; c < this.cols; c++) {
+        this.bricks.push({ x: x0 + c * (bw + gap), y: 152 + r * (bh + gap), w: bw, h: bh, row: r, alive: true, hp: this.hp });
+      }
+    },
+    resetBall: function () {
+      this.ball = { x: this.px + this.pw / 2, y: this.py - 14, vx: 0, vy: 0, r: 8 };
+      this.launchT = 0.85;
+    },
+    launch: function () {
+      if (!this.ball || this.ball.vy) return;
+      var sp = this.LV_SPEED[this.lv - 1];
+      var ang = (-Math.PI / 2) + (Math.random() - 0.5) * 0.5;
+      this.ball.vx = Math.cos(ang) * sp; this.ball.vy = Math.sin(ang) * sp;
+    },
+    down: function (px) {
+      if (this.ball && !this.ball.vy && !this.over) this.launch();
+      this.px = Math.max(6, Math.min(AR_W - this.pw - 6, px - this.pw / 2));
+    },
+    move: function (px) {
+      this.px = Math.max(6, Math.min(AR_W - this.pw - 6, px - this.pw / 2));
+    },
+    up: function () {},
+    key: function (k) {
+      if (k === 'reset') { this.init(this.lv); return; }
+      if (k === 'pause') { this.paused = !this.paused; return; }
+      if (k === 'drop' || k === 'fire') { this.launch(); return; }
+    },
+    step: function (dt) {
+      if (this.over || this.paused) return;
+      if (ARCADE.keys.left) this.px = Math.max(6, this.px - 460 * dt);
+      if (ARCADE.keys.right) this.px = Math.min(AR_W - this.pw - 6, this.px + 460 * dt);
+      if (this.launchT > 0) {
+        this.launchT -= dt;
+        if (this.ball && !this.ball.vy) { this.ball.x = this.px + this.pw / 2; this.ball.y = this.py - 14; }
+        if (this.launchT <= 0) this.launch();
+      }
+      var b = this.ball;
+      if (!b || !b.vy) return;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < b.r + 4) { b.x = b.r + 4; b.vx = Math.abs(b.vx); }
+      if (b.x > AR_W - b.r - 4) { b.x = AR_W - b.r - 4; b.vx = -Math.abs(b.vx); }
+      if (b.y < b.r + 116) { b.y = b.r + 116; b.vy = Math.abs(b.vy); }
+      if (b.vy > 0 && b.y + b.r >= this.py && b.y - b.r <= this.py + this.ph &&
+          b.x >= this.px - 6 && b.x <= this.px + this.pw + 6) {
+        b.y = this.py - b.r;
+        var hitPos = (b.x - (this.px + this.pw / 2)) / (this.pw / 2);
+        var sp = Math.min(680, Math.hypot(b.vx, b.vy) * 1.02);
+        var ang = (-Math.PI / 2) + hitPos * 0.95;
+        b.vx = Math.cos(ang) * sp; b.vy = Math.sin(ang) * sp;
+      }
+      for (var i = 0; i < this.bricks.length; i++) {
+        var k = this.bricks[i];
+        if (!k.alive) continue;
+        if (b.x + b.r < k.x || b.x - b.r > k.x + k.w || b.y + b.r < k.y || b.y - b.r > k.y + k.h) continue;
+        var prevX = b.x - b.vx * dt, prevY = b.y - b.vy * dt;
+        if (prevY + b.r <= k.y || prevY - b.r >= k.y + k.h) b.vy = -b.vy;
+        else b.vx = -b.vx;
+        k.hp--;
+        if (k.hp <= 0) { k.alive = false; arAddScore(10); }
+        else arAddScore(5);
+        break;
+      }
+      if (b.y - b.r > AR_H) {
+        this.lives--;
+        if (this.lives <= 0) {
+          this.over = true;
+          arGameOver('🧨 게임 끝', '공을 모두 떨어뜨렸습니다 — 다시 도전해 보세요');
+        } else {
+          this.resetBall();
+          this.msg = '남은 공 ' + this.lives + '개';
+        }
+      }
+      var left = 0;
+      for (var j = 0; j < this.bricks.length; j++) if (this.bricks[j].alive) left++;
+      if (!left) {
+        this.over = true;
+        arAddScore(150);
+        arLevelClear('벽돌을 모두 깼습니다');
+      }
+    },
+    draw: function (ctx) {
+      arBG(ctx, '#0b1024', '#04060e');
+      var cols = ['#ff5b7f', '#ffa64d', '#ffe066', '#4dff9a', '#4fe3ff', '#b06bff'];
+      for (var i = 0; i < this.bricks.length; i++) {
+        var k = this.bricks[i];
+        if (!k.alive) continue;
+        var col = cols[k.row % cols.length];
+        var g = ctx.createLinearGradient(k.x, k.y, k.x, k.y + k.h);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,.55)');
+        ctx.fillStyle = g;
+        roundRect(ctx, k.x, k.y, k.w, k.h, 5); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,' + (k.hp > 1 ? '0.75' : '0.35') + ')';
+        ctx.lineWidth = k.hp > 1 ? 2.5 : 1;
+        ctx.stroke();
+        if (k.hp > 1) arText(ctx, '' + k.hp, k.x + k.w / 2, k.y + k.h / 2, 13, 'rgba(0,0,0,.65)');
+      }
+      var pg = ctx.createLinearGradient(this.px, this.py, this.px + this.pw, this.py);
+      pg.addColorStop(0, '#5fd0ff'); pg.addColorStop(0.5, '#ffffff'); pg.addColorStop(1, '#5fd0ff');
+      ctx.fillStyle = pg;
+      roundRect(ctx, this.px, this.py, this.pw, this.ph, 7); ctx.fill();
+      if (this.ball) {
+        var bg2 = ctx.createRadialGradient(this.ball.x - 3, this.ball.y - 3, 1, this.ball.x, this.ball.y, this.ball.r);
+        bg2.addColorStop(0, '#ffffff'); bg2.addColorStop(1, '#7fd8ff');
+        ctx.beginPath(); ctx.arc(this.ball.x, this.ball.y, this.ball.r, 0, Math.PI * 2);
+        ctx.fillStyle = bg2; ctx.fill();
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '🧨 벽돌깨기', AR_W / 2, 28, 19, '#f3e7c8');
+      arText(ctx, this.msg || '패들을 끌어 공을 받으세요 · 공은 자동으로 출발합니다',
+        AR_W / 2, 60, 12.5, '#9fb4dd', 'center', '800');
+      arChip(ctx, '❤ ' + this.lives, AR_W - 92, 100, 'rgba(255,90,120,.32)', '#ffd9e2');
+      arText(ctx, '점수 ' + ARCADE.score.toLocaleString() + ' · 최고 ' + Math.max(arBestOf('breakout'), ARCADE.score).toLocaleString(),
+        AR_W / 2 + 10, 100, 14, '#ffd166');
+      if (this.paused) arText(ctx, '⏸ 멈춤', AR_W / 2, 360, 26, '#fff');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     6) 🐍 스네이크 — 레벨마다 목표 먹이·속도 상승
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_SNAKE = {
+    g: 20, cell: 20, ox: 40, oy: 158, body: null, dir: null, nd: null,
+    food: null, t: 0, iv: 0.17, over: false, lv: 1, need: 5, eaten: 0,
+    LV_NEED: [5, 7, 9, 12, 15, 18, 21, 24, 27, 30],
+    goal: function (lv) { return '먹이 ' + this.LV_NEED[Math.max(0, Math.min(9, lv - 1))] + '개를 먹으면 클리어'; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.need = this.LV_NEED[this.lv - 1];
+      this.body = [{ x: 6, y: 10 }, { x: 5, y: 10 }, { x: 4, y: 10 }];
+      this.dir = { x: 1, y: 0 }; this.nd = { x: 1, y: 0 };
+      this.t = 0; this.iv = Math.max(0.09, 0.21 - (this.lv - 1) * 0.012); this.over = false;
+      this.eaten = 0;
+      this.food = this.newFood();
+      arSetScore(0);
+    },
+    newFood: function () {
+      for (var i = 0; i < 400; i++) {
+        var c = { x: Math.floor(Math.random() * this.g), y: Math.floor(Math.random() * this.g) };
+        var on = false;
+        for (var j = 0; j < this.body.length; j++) if (this.body[j].x === c.x && this.body[j].y === c.y) on = true;
+        if (!on) return c;
+      }
+      return { x: 0, y: 0 };
+    },
+    key: function (k) {
+      if (k === 'reset') { this.init(this.lv); return; }
+      if (this.over) return;
+      var d = this.dir;
+      if (k === 'left' && d.x !== 1) this.nd = { x: -1, y: 0 };
+      else if (k === 'right' && d.x !== -1) this.nd = { x: 1, y: 0 };
+      else if (k === 'up' && d.y !== 1) this.nd = { x: 0, y: -1 };
+      else if (k === 'down' && d.y !== -1) this.nd = { x: 0, y: 1 };
+    },
+    step: function (dt) {
+      if (this.over) return;
+      this.t += dt;
+      if (this.t < this.iv) return;
+      this.t = 0;
+      this.dir = this.nd;
+      var head = { x: this.body[0].x + this.dir.x, y: this.body[0].y + this.dir.y };
+      if (head.x < 0 || head.x >= this.g || head.y < 0 || head.y >= this.g) {
+        this.over = true; arGameOver('🐍 게임 끝', '벽에 부딪혔습니다 — 다시 도전해 보세요'); return;
+      }
+      for (var i = 0; i < this.body.length - 1; i++) {
+        if (this.body[i].x === head.x && this.body[i].y === head.y) {
+          this.over = true; arGameOver('🐍 게임 끝', '내 몸에 부딪혔습니다 — 다시 도전해 보세요'); return;
+        }
+      }
+      this.body.unshift(head);
+      if (head.x === this.food.x && head.y === this.food.y) {
+        arAddScore(10);
+        this.eaten++;
+        this.food = this.newFood();
+        this.iv = Math.max(0.07, this.iv - 0.004);
+        if (this.eaten >= this.need) {
+          this.over = true;
+          arLevelClear('먹이 ' + this.eaten + '개를 먹었습니다');
+          return;
+        }
+      } else {
+        this.body.pop();
+      }
+    },
+    draw: function (ctx) {
+      arBG(ctx, '#07140c', '#04060a');
+      var c = this.cell, ox = this.ox, oy = this.oy;
+      ctx.fillStyle = 'rgba(6,22,14,.85)';
+      roundRect(ctx, ox - 8, oy - 8, this.g * c + 16, this.g * c + 16, 12); ctx.fill();
+      arFrame(ctx, ox - 8, oy - 8, this.g * c + 16, this.g * c + 16, 'rgba(80,230,150,.4)', 12);
+      ctx.strokeStyle = 'rgba(90,255,170,.08)'; ctx.lineWidth = 1;
+      for (var i = 1; i < this.g; i++) {
+        ctx.beginPath(); ctx.moveTo(ox + i * c, oy); ctx.lineTo(ox + i * c, oy + this.g * c); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, oy + i * c); ctx.lineTo(ox + this.g * c, oy + i * c); ctx.stroke();
+      }
+      if (this.food) {
+        var fx = ox + this.food.x * c + c / 2, fy = oy + this.food.y * c + c / 2;
+        var rg = ctx.createRadialGradient(fx - 3, fy - 3, 1, fx, fy, c * 0.45);
+        rg.addColorStop(0, '#ffd0d8'); rg.addColorStop(1, '#ff3f5f');
+        ctx.beginPath(); ctx.arc(fx, fy, c * 0.4, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
+      }
+      for (var k = this.body.length - 1; k >= 0; k--) {
+        var s = this.body[k];
+        var ratio = 1 - k / Math.max(1, this.body.length);
+        ctx.fillStyle = k === 0 ? '#b6ffd0' : 'rgba(77,255,154,' + (0.35 + ratio * 0.55) + ')';
+        roundRect(ctx, ox + s.x * c + 1.5, oy + s.y * c + 1.5, c - 3, c - 3, 5); ctx.fill();
+        if (k === 0) {
+          ctx.fillStyle = '#0a2a18';
+          var ex = ox + s.x * c + c / 2, ey = oy + s.y * c + c / 2;
+          ctx.beginPath(); ctx.arc(ex - 3.5 + this.dir.x * 2, ey - 3 + this.dir.y * 2, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex + 3.5 + this.dir.x * 2, ey - 3 + this.dir.y * 2, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '🐍 스네이크', AR_W / 2, 28, 19, '#f3e7c8');
+      arText(ctx, this.over ? '레벨 클리어!' : '방향 버튼·방향키로 움직이세요 — 먹이 ' + this.need + '개가 목표',
+        AR_W / 2, 60, 12.5, this.over ? '#ffd166' : '#9fb4dd', 'center', '800');
+      arText(ctx, '먹이 ' + this.eaten + ' / ' + this.need + ' · 점수 ' + ARCADE.score.toLocaleString(),
+        AR_W / 2, 96, 15, '#7ef0d0');
+      var pw = 260, px0 = (AR_W - pw) / 2;
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; roundRect(ctx, px0, 118, pw, 8, 4); ctx.fill();
+      ctx.fillStyle = '#7ef0d0';
+      roundRect(ctx, px0, 118, Math.max(4, pw * Math.min(1, this.eaten / this.need)), 8, 4); ctx.fill();
+      arText(ctx, '최고 ' + Math.max(arBestOf('snake'), ARCADE.score).toLocaleString(), AR_W / 2, 606, 13, '#ffd166');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     7) 🔢 2048 — 레벨마다 목표 타일이 커지고(6레벨부터) 이동 제한
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_2048 = {
+    n: 4, tile: 92, gap: 10, ox: 41, oy: 162, grid: null, over: false, won: false, hint: '', lv: 1,
+    LV_TARGET: [128, 256, 512, 1024, 2048, 2048, 2048, 2048, 2048, 2048],
+    LV_MOVES: [0, 0, 0, 0, 0, 200, 180, 160, 140, 120],
+    colors: {
+      2: ['#3b4b6b', '#dfe9ff'], 4: ['#3d6b8f', '#e6f6ff'], 8: ['#c98b2a', '#fff6e0'],
+      16: ['#e2703a', '#fff1e6'], 32: ['#e55a5a', '#fff0f0'], 64: ['#c93b8f', '#ffe8f7'],
+      128: ['#8a4bd0', '#f4e9ff'], 256: ['#5b3fd0', '#ece7ff'], 512: ['#2f6fd0', '#e6f1ff'],
+      1024: ['#2f9fd0', '#e3f8ff'], 2048: ['#e7cd77', '#2a2000'], 4096: ['#ff7a3d', '#fff3e6']
+    },
+    goal: function (lv) {
+      var t = this.LV_TARGET[Math.max(0, Math.min(9, lv - 1))];
+      var m = this.LV_MOVES[Math.max(0, Math.min(9, lv - 1))];
+      return t + ' 타일 만들기' + (m ? ' · 이동 ' + m + '회 제한' : '');
+    },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.target = this.LV_TARGET[this.lv - 1];
+      this.moveLimit = this.LV_MOVES[this.lv - 1];
+      this.moves = 0;
+      this.grid = [];
+      for (var y = 0; y < 4; y++) { var r = []; for (var x = 0; x < 4; x++) r.push(0); this.grid.push(r); }
+      this.over = false; this.won = false;
+      this.hint = '스와이프 또는 방향 버튼으로 밀어 보세요';
+      ARCADE.score = 0; arSetScore(0);
+      this.addTile(); this.addTile();
+      if (this.lv >= 6) this.addTile();
+      if (this.lv >= 9) this.addTile();
+    },
+    addTile: function () {
+      var empty = [];
+      for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) if (!this.grid[y][x]) empty.push({ x: x, y: y });
+      if (!empty.length) return;
+      var p = empty[Math.floor(Math.random() * empty.length)];
+      this.grid[p.y][p.x] = Math.random() < 0.9 ? 2 : 4;
+    },
+    slide: function (dir) {
+      if (this.over) return;
+      var before = JSON.stringify(this.grid), gained = 0, best = 0;
+      for (var i = 0; i < 4; i++) {
+        var line = [];
+        for (var j = 0; j < 4; j++) {
+          if (dir === 'left') line.push(this.grid[i][j]);
+          else if (dir === 'right') line.push(this.grid[i][3 - j]);
+          else if (dir === 'up') line.push(this.grid[j][i]);
+          else line.push(this.grid[3 - j][i]);
+        }
+        var vals = line.filter(function (v) { return v; });
+        var out = [];
+        for (var k = 0; k < vals.length; k++) {
+          if (k + 1 < vals.length && vals[k] === vals[k + 1]) {
+            out.push(vals[k] * 2); gained += vals[k] * 2; k++;
+          } else out.push(vals[k]);
+        }
+        while (out.length < 4) out.push(0);
+        for (var m = 0; m < 4; m++) {
+          var v = out[m];
+          if (dir === 'left') this.grid[i][m] = v;
+          else if (dir === 'right') this.grid[i][3 - m] = v;
+          else if (dir === 'up') this.grid[m][i] = v;
+          else this.grid[3 - m][i] = v;
+        }
+      }
+      if (JSON.stringify(this.grid) === before) return;
+      this.moves++;
+      if (gained) { ARCADE.score += gained; arSetScore(ARCADE.score); }
+      for (var y2 = 0; y2 < 4; y2++) for (var x2 = 0; x2 < 4; x2++) if (this.grid[y2][x2] > best) best = this.grid[y2][x2];
+      if (best >= this.target) {
+        this.over = true;
+        arLevelClear(this.target + ' 타일 완성');
+        return;
+      }
+      this.addTile();
+      if (this.moveLimit && this.moves >= this.moveLimit) {
+        this.over = true;
+        arGameOver('🔢 이동 횟수 초과', '제한 ' + this.moveLimit + '회 안에 ' + this.target + '을 만들지 못했습니다');
+        return;
+      }
+      if (!this.canMove()) {
+        this.over = true;
+        arGameOver('🔢 게임 끝', '더 이상 움직일 수 없습니다 — 다시 도전해 보세요');
+      }
+    },
+    canMove: function () {
+      for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) {
+        if (!this.grid[y][x]) return true;
+        if (x < 3 && this.grid[y][x] === this.grid[y][x + 1]) return true;
+        if (y < 3 && this.grid[y][x] === this.grid[y + 1][x]) return true;
+      }
+      return false;
+    },
+    down: function (px, py) { this.sx = px; this.sy = py; },
+    move: function () {},
+    up: function (px, py) {
+      if (this.sx == null) return;
+      var dx = px - this.sx, dy = py - this.sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
+      if (Math.abs(dx) > Math.abs(dy)) this.slide(dx > 0 ? 'right' : 'left');
+      else this.slide(dy > 0 ? 'down' : 'up');
+      this.sx = null; this.sy = null;
+    },
+    key: function (k) {
+      if (k === 'reset') { this.init(this.lv); return; }
+      if (k === 'left' || k === 'right' || k === 'up' || k === 'down') this.slide(k);
+    },
+    step: function () {},
+    draw: function (ctx) {
+      arBG(ctx, '#12100a', '#06060a');
+      var t = this.tile, g = this.gap, ox = this.ox, oy = this.oy;
+      ctx.fillStyle = 'rgba(40,34,24,.92)';
+      roundRect(ctx, ox - 12, oy - 12, 4 * t + 3 * g + 24, 4 * t + 3 * g + 24, 14); ctx.fill();
+      arFrame(ctx, ox - 12, oy - 12, 4 * t + 3 * g + 24, 4 * t + 3 * g + 24, 'rgba(231,205,119,.5)', 14);
+      for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) {
+        var v = this.grid[y][x];
+        var tx = ox + x * (t + g), ty = oy + y * (t + g);
+        ctx.fillStyle = 'rgba(255,255,255,.07)';
+        roundRect(ctx, tx, ty, t, t, 9); ctx.fill();
+        if (!v) continue;
+        var col = this.colors[v] || ['#e7cd77', '#241a00'];
+        var gr = ctx.createLinearGradient(tx, ty, tx, ty + t);
+        gr.addColorStop(0, col[0]); gr.addColorStop(1, 'rgba(0,0,0,.42)');
+        ctx.fillStyle = gr;
+        roundRect(ctx, tx, ty, t, t, 9); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+        var fs = v >= 1000 ? 30 : v >= 100 ? 34 : 40;
+        arText(ctx, '' + v, tx + t / 2, ty + t / 2 + 2, fs, col[1]);
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '🔢 2048', AR_W / 2, 28, 19, '#f3e7c8');
+      arText(ctx, this.hint, AR_W / 2, 60, 12.5, '#9fb4dd', 'center', '800');
+      arText(ctx, '목표 ' + this.target + (this.moveLimit ? ' · 이동 ' + this.moves + '/' + this.moveLimit : ''),
+        AR_W / 2, 92, 14, '#ffe066');
+      arText(ctx, '점수 ' + ARCADE.score.toLocaleString() + ' · 최고 ' + Math.max(arBestOf('g2048'), ARCADE.score).toLocaleString(),
+        AR_W / 2, 602, 13, '#ffd166');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     8) 💣 지뢰찾기 — 레벨마다 판이 커지고 지뢰가 늘어난다
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_MINE = {
+    N: 9, M: 10, cell: 42, ox: 51, oy: 158,
+    mines: null, open: null, flags: null, first: true, flagMode: false,
+    over: false, cleared: 0, boom: null, lv: 1,
+    LV: [{ n: 7, m: 6 }, { n: 8, m: 8 }, { n: 8, m: 10 }, { n: 9, m: 10 }, { n: 9, m: 14 },
+         { n: 10, m: 16 }, { n: 10, m: 20 }, { n: 11, m: 22 }, { n: 11, m: 24 }, { n: 12, m: 26 }],
+    goal: function (lv) {
+      var c = this.LV[Math.max(0, Math.min(9, lv - 1))];
+      return c.n + '×' + c.n + ' · 지뢰 ' + c.m + '개를 피해 모두 열면 클리어';
+    },
+    init: function (lv) {
+      this.lv = lv || 1;
+      var c = this.LV[this.lv - 1];
+      this.N = c.n; this.M = c.m;
+      this.cell = Math.floor(378 / this.N);
+      this.ox = Math.round((AR_W - this.cell * this.N) / 2);
+      this.oy = 158;
+      var total = this.N * this.N;
+      this.mines = new Array(total);
+      this.open = new Array(total);
+      this.flags = new Array(total);
+      for (var i = 0; i < total; i++) { this.mines[i] = false; this.open[i] = false; this.flags[i] = false; }
+      this.first = true; this.flagMode = false; this.over = false; this.cleared = 0; this.boom = null;
+      arSetScore(0);
+      var b = ARCADE.padEls.flag;
+      if (b) b.textContent = '🚩 깃발 모드 OFF';
+    },
+    placeMines: function (sx, sy) {
+      var placed = 0, guard = 0;
+      while (placed < this.M && guard++ < 4000) {
+        var x = Math.floor(Math.random() * this.N), y = Math.floor(Math.random() * this.N);
+        var i = x + y * this.N;
+        if (this.mines[i]) continue;
+        if (Math.abs(x - sx) <= 1 && Math.abs(y - sy) <= 1) continue;
+        this.mines[i] = true; placed++;
+      }
+    },
+    count: function (x, y) {
+      var n = 0;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var nx = x + dx, ny = y + dy;
+        if (nx < 0 || nx >= this.N || ny < 0 || ny >= this.N) continue;
+        if (this.mines[nx + ny * this.N]) n++;
+      }
+      return n;
+    },
+    down: function (px, py) {
+      if (this.over) return;
+      var x = Math.floor((px - this.ox) / this.cell), y = Math.floor((py - this.oy) / this.cell);
+      if (x < 0 || x >= this.N || y < 0 || y >= this.N) return;
+      var i = x + y * this.N;
+      if (this.flagMode) {
+        if (this.open[i]) return;
+        this.flags[i] = !this.flags[i];
+        return;
+      }
+      if (this.flags[i] || this.open[i]) return;
+      if (this.first) { this.placeMines(x, y); this.first = false; }
+      if (this.mines[i]) {
+        this.open[i] = true; this.boom = { x: x, y: y }; this.over = true;
+        for (var k = 0; k < this.mines.length; k++) if (this.mines[k]) this.open[k] = true;
+        arGameOver('💣 지뢰를 밟았습니다', '깃발 모드(🚩)로 지뢰를 표시하며 다시 도전해 보세요');
+        return;
+      }
+      this.reveal(x, y);
+      this.checkWin();
+    },
+    reveal: function (x, y) {
+      var N = this.N;
+      var stack = [{ x: x, y: y }];
+      while (stack.length) {
+        var p = stack.pop();
+        if (p.x < 0 || p.x >= N || p.y < 0 || p.y >= N) continue;
+        var i = p.x + p.y * N;
+        if (this.open[i] || this.flags[i] || this.mines[i]) continue;
+        this.open[i] = true; this.cleared++;
+        if (this.count(p.x, p.y) === 0) {
+          for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            stack.push({ x: p.x + dx, y: p.y + dy });
+          }
+        }
+      }
+      arSetScore(this.cleared * 10);
+    },
+    checkWin: function () {
+      if (this.cleared >= this.N * this.N - this.M) {
+        this.over = true;
+        ARCADE.score += 400;
+        arSetScore(ARCADE.score);
+        arLevelClear(this.N + '×' + this.N + ' 지뢰밭을 모두 열었습니다');
+      }
+    },
+    key: function (k) {
+      if (k === 'reset') { this.init(this.lv); return; }
+      if (k === 'flag') {
+        this.flagMode = !this.flagMode;
+        var b = ARCADE.padEls.flag;
+        if (b) b.textContent = this.flagMode ? '🚩 깃발 모드 ON' : '🚩 깃발 모드 OFF';
+      }
+    },
+    step: function () {},
+    draw: function (ctx) {
+      arBG(ctx, '#0d1220', '#05060c');
+      var c = this.cell, ox = this.ox, oy = this.oy, N = this.N;
+      var ncol = ['', '#4fa3ff', '#4dff9a', '#ff8f4d', '#b06bff', '#ff5b7f', '#35e0ff', '#ffffff', '#c8d2e6'];
+      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+        var i = x + y * N;
+        var tx = ox + x * c, ty = oy + y * c;
+        if (this.open[i]) {
+          ctx.fillStyle = this.mines[i] ? (this.boom && this.boom.x === x && this.boom.y === y ? '#ff4d4d' : '#4a2028') : 'rgba(255,255,255,.10)';
+          ctx.fillRect(tx, ty, c - 2, c - 2);
+          if (this.mines[i]) { arText(ctx, '💣', tx + c / 2 - 1, ty + c / 2, Math.max(14, c * 0.5), '#fff'); }
+          else {
+            var n = this.count(x, y);
+            if (n) arText(ctx, '' + n, tx + c / 2 - 1, ty + c / 2, Math.max(12, c * 0.46), ncol[n]);
+          }
+        } else {
+          var g = ctx.createLinearGradient(tx, ty, tx, ty + c);
+          g.addColorStop(0, '#2f3a52'); g.addColorStop(1, '#1a2233');
+          ctx.fillStyle = g; ctx.fillRect(tx, ty, c - 2, c - 2);
+          ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1;
+          ctx.strokeRect(tx + 0.5, ty + 0.5, c - 3, c - 3);
+          if (this.flags[i]) arText(ctx, '🚩', tx + c / 2 - 1, ty + c / 2, Math.max(12, c * 0.42), '#fff');
+        }
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '💣 지뢰찾기 ' + N + '×' + N + ' · 지뢰 ' + this.M + '개', AR_W / 2, 28, 17, '#f3e7c8');
+      arText(ctx, this.flagMode ? '🚩 깃발 모드 — 칸을 눌러 깃발을 꽂습니다' : '칸을 눌러 열어 보세요 · 지뢰를 피하세요',
+        AR_W / 2, 60, 12.5, this.flagMode ? '#ffd166' : '#9fb4dd', 'center', '800');
+      var totalSafe = N * N - this.M;
+      arChip(ctx, '연 칸 ' + this.cleared + '/' + totalSafe, 12, 104, 'rgba(120,160,255,.3)', '#dfe9ff');
+      var nf = 0;
+      for (var fi = 0; fi < this.flags.length; fi++) if (this.flags[fi]) nf++;
+      arChip(ctx, '🚩 ' + nf + '/' + this.M, AR_W - 100, 104, 'rgba(255,90,120,.28)', '#ffd9e2');
+      arText(ctx, '점수 ' + ARCADE.score.toLocaleString() + ' · 최고 ' + Math.max(arBestOf('mine'), ARCADE.score).toLocaleString(),
+        AR_W / 2, 606, 13, '#ffd166');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     9) 🐹 두더지 잡기 — 레벨마다 목표 점수·출현 속도 상승
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_MOLE = {
+    holes: null, left: 30, spawnT: 0.4, over: false, started: false, hits: 0, miss: 0, lv: 1,
+    LV_TARGET: [150, 200, 250, 300, 360, 420, 500, 580, 660, 750],
+    goal: function (lv) { return '30초 안에 ' + this.LV_TARGET[Math.max(0, Math.min(9, lv - 1))] + '점 넘기면 클리어'; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.target = this.LV_TARGET[this.lv - 1];
+      this.holes = [];
+      for (var i = 0; i < 9; i++) this.holes.push({ up: 0, max: 0, gold: false, t: 0 });
+      this.left = 30; this.spawnT = 0.35; this.over = false; this.started = false;
+      this.hits = 0; this.miss = 0;
+      arSetScore(0);
+    },
+    down: function (px, py) {
+      if (this.over) return;
+      if (!this.started) { this.started = true; return; }
+      var cw = 120, ch = 110, ox = 60, oy = 218;
+      var x = Math.floor((px - ox) / cw), y = Math.floor((py - oy) / ch);
+      if (x < 0 || x > 2 || y < 0 || y > 2) return;
+      var h = this.holes[x + y * 3];
+      if (h.up > 0) {
+        var pts = h.gold ? 50 : 10;
+        arAddScore(pts);
+        this.hits++;
+        h.up = 0;
+        if (ARCADE.score >= this.target) {
+          this.over = true;
+          arLevelClear('두더지 ' + this.hits + '마리를 잡았습니다');
+        }
+      } else this.miss++;
+    },
+    key: function (k) {
+      if (k === 'reset' || k === 'start') {
+        if (this.over || !this.started) this.init(this.lv);
+        this.started = true;
+      }
+    },
+    step: function (dt) {
+      if (this.over) return;
+      if (!this.started) return;
+      this.left -= dt;
+      if (this.left <= 0) {
+        this.left = 0; this.over = true;
+        arGameOver('🐹 시간 끝!', '두더지 ' + this.hits + '마리 · 목표 ' + this.target + '점에 조금 못 미쳤습니다');
+        return;
+      }
+      var i;
+      for (i = 0; i < 9; i++) {
+        var h = this.holes[i];
+        if (h.up > 0) { h.up -= dt; if (h.up <= 0) h.up = 0; }
+      }
+      this.spawnT -= dt;
+      if (this.spawnT <= 0) {
+        var empty = [];
+        for (i = 0; i < 9; i++) if (this.holes[i].up <= 0) empty.push(i);
+        if (empty.length) {
+          var pick = empty[Math.floor(Math.random() * empty.length)];
+          var gold = Math.random() < 0.16;
+          var dur = (gold ? 0.72 : Math.max(0.58, 1.05 - (this.lv - 1) * 0.045));
+          this.holes[pick].up = dur; this.holes[pick].max = dur; this.holes[pick].gold = gold;
+        }
+        var base = Math.max(0.30, 0.80 - (this.lv - 1) * 0.05);
+        this.spawnT = base * (0.7 + Math.random() * 0.6);
+      }
+    },
+    draw: function (ctx) {
+      arBG(ctx, '#141006', '#06060a');
+      var cw = 120, ch = 110, ox = 60, oy = 218;
+      ctx.fillStyle = 'rgba(64,42,18,.55)';
+      roundRect(ctx, 30, 188, 420, 370, 18); ctx.fill();
+      arFrame(ctx, 30, 188, 420, 370, 'rgba(220,180,90,.4)', 18);
+      for (var i = 0; i < 9; i++) {
+        var x = i % 3, y = Math.floor(i / 3);
+        var cx = ox + x * cw + cw / 2, cy = oy + y * ch + ch / 2;
+        var h = this.holes[i];
+        ctx.beginPath(); ctx.ellipse(cx, cy + 24, 42, 17, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#1b1108'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,220,150,.25)'; ctx.lineWidth = 2; ctx.stroke();
+        if (h.up > 0) {
+          var p = 1 - (h.up / h.max);
+          var rise = Math.min(1, p * 3);
+          var by = cy + 10 - rise * 26;
+          ctx.beginPath(); ctx.arc(cx, by, 26, 0, Math.PI * 2);
+          var g = ctx.createRadialGradient(cx - 8, by - 9, 4, cx, by, 27);
+          if (h.gold) { g.addColorStop(0, '#fff3b0'); g.addColorStop(1, '#d79b12'); }
+          else { g.addColorStop(0, '#b07a4c'); g.addColorStop(1, '#6b4526'); }
+          ctx.fillStyle = g; ctx.fill();
+          ctx.fillStyle = '#241708';
+          ctx.beginPath(); ctx.arc(cx - 9, by - 6, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 9, by - 6, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx, by + 5, 7, 5, 0, 0, Math.PI); ctx.fill();
+          if (h.gold) arText(ctx, '★', cx + 20, by - 18, 15, '#fff');
+        }
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '🐹 두더지 잡기', AR_W / 2, 28, 19, '#f3e7c8');
+      arText(ctx, this.started ? (this.over ? '레벨 클리어 — 다음 레벨에 도전하세요' : '두더지를 눌러 잡으세요! 황금두더지는 +50')
+        : '▶ 시작 을 누르면 30초가 시작됩니다', AR_W / 2, 60, 12.5, '#9fb4dd', 'center', '800');
+      arText(ctx, '⏱ ' + this.left.toFixed(1) + '초', 84, 104, 16, this.left < 6 ? '#ff7b8f' : '#ffe066');
+      arText(ctx, '점수 ' + ARCADE.score.toLocaleString() + ' / 목표 ' + this.target, AR_W / 2, 104, 14, '#cfe9ff');
+      arText(ctx, '최고 ' + Math.max(arBestOf('mole'), ARCADE.score).toLocaleString(), AR_W - 60, 104, 14, '#ffd166');
+      var pw = 300, px0 = (AR_W - pw) / 2;
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; roundRect(ctx, px0, 132, pw, 9, 4); ctx.fill();
+      ctx.fillStyle = '#ffe066';
+      roundRect(ctx, px0, 132, Math.max(4, pw * Math.min(1, ARCADE.score / this.target)), 9, 4); ctx.fill();
+      arText(ctx, '3×3 구멍 · 30초 동안 목표 점수까지!', AR_W / 2, 600, 12, '#7f8fb4', 'center', '700');
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     10) 🚀 갤러그 — 레벨마다 목표 웨이브·적 속도 상승
+     ══════════════════════════════════════════════════════════════════ */
+  var AR_GALAGA = {
+    px: 240, py: 566, bullets: null, ebullets: null, enemies: null,
+    lives: 3, fireT: 0, wave: 0, over: false, dirx: 1, stepT: 0, stars: null, invuln: 0, lv: 1,
+    LV_WAVES: [1, 2, 2, 3, 3, 4, 4, 5, 5, 6],
+    goal: function (lv) { return '웨이브 ' + this.LV_WAVES[Math.max(0, Math.min(9, lv - 1))] + '개를 격추하면 클리어'; },
+    init: function (lv) {
+      this.lv = lv || 1;
+      this.need = this.LV_WAVES[this.lv - 1];
+      this.px = 240; this.py = 566; this.bullets = []; this.ebullets = [];
+      this.lives = 3; this.fireT = 0; this.wave = 0; this.over = false;
+      this.dirx = 1; this.stepT = 0; this.invuln = 1.2; this.cleared = 0;
+      this.stars = [];
+      for (var i = 0; i < 70; i++) this.stars.push({ x: Math.random() * AR_W, y: Math.random() * AR_H, s: 0.4 + Math.random() * 1.6 });
+      arSetScore(0);
+      this.spawnWave();
+    },
+    spawnWave: function () {
+      this.wave++;
+      this.enemies = [];
+      var rows = 4, cols = 5;
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+        this.enemies.push({ x: 70 + c * 76, y: 140 + r * 54, alive: true, type: r % 2, t: Math.random() * 6 });
+      }
+      this.edir = 1;
+      this.espeed = 14 + this.lv * 4 + this.wave * 3;
+    },
+    down: function (px) { this.px = Math.max(26, Math.min(AR_W - 26, px)); },
+    move: function (px) { this.px = Math.max(26, Math.min(AR_W - 26, px)); },
+    up: function () {},
+    key: function (k) {
+      if (k === 'reset') { this.init(this.lv); return; }
+      if (k === 'fire' || k === 'drop') this.shoot();
+    },
+    shoot: function () {
+      if (this.over) return;
+      if (this.bullets.length > 6) return;
+      this.bullets.push({ x: this.px, y: this.py - 18 });
+    },
+    step: function (dt) {
+      if (this.over) return;
+      var i, j;
+      if (this.invuln > 0) this.invuln -= dt;
+      if (ARCADE.keys.left) this.px = Math.max(26, this.px - 330 * dt);
+      if (ARCADE.keys.right) this.px = Math.min(AR_W - 26, this.px + 330 * dt);
+      this.fireT -= dt;
+      if (this.fireT <= 0) { this.fireT = 0.2; this.shoot(); }
+      for (i = 0; i < this.stars.length; i++) {
+        this.stars[i].y += this.stars[i].s * 32 * dt;
+        if (this.stars[i].y > AR_H) { this.stars[i].y = -4; this.stars[i].x = Math.random() * AR_W; }
+      }
+      for (i = this.bullets.length - 1; i >= 0; i--) {
+        this.bullets[i].y -= 620 * dt;
+        if (this.bullets[i].y < 100) this.bullets.splice(i, 1);
+      }
+      var alive = 0, minX = 1e9, maxX = -1e9;
+      for (i = 0; i < this.enemies.length; i++) {
+        var e = this.enemies[i];
+        if (!e.alive) continue;
+        alive++;
+        e.x += this.edir * this.espeed * dt;
+        e.t += dt;
+        if (e.x < minX) minX = e.x;
+        if (e.x > maxX) maxX = e.x;
+      }
+      if (minX < 34 && this.edir < 0) this.edir = 1;
+      if (maxX > AR_W - 34 && this.edir > 0) this.edir = -1;
+      this.stepT -= dt;
+      if (this.stepT <= 0) {
+        this.stepT = Math.max(1.3, 2.6 - this.lv * 0.12);
+        for (i = 0; i < this.enemies.length; i++) if (this.enemies[i].alive) this.enemies[i].y += 8 + this.lv;
+      }
+      for (i = 0; i < this.enemies.length; i++) {
+        var en = this.enemies[i];
+        if (!en.alive) continue;
+        if (Math.random() < dt * (0.35 + this.lv * 0.05)) this.ebullets.push({ x: en.x, y: en.y + 12 });
+      }
+      for (i = this.ebullets.length - 1; i >= 0; i--) {
+        var eb = this.ebullets[i];
+        eb.y += (240 + this.lv * 12) * dt;
+        if (eb.y > AR_H) { this.ebullets.splice(i, 1); continue; }
+        if (this.invuln <= 0 && Math.hypot(eb.x - this.px, eb.y - this.py) < 18) {
+          this.ebullets.splice(i, 1);
+          this.hitPlayer();
+          if (this.over) return;
+        }
+      }
+      for (i = this.bullets.length - 1; i >= 0; i--) {
+        var b = this.bullets[i];
+        var hit = false;
+        for (j = 0; j < this.enemies.length; j++) {
+          var en2 = this.enemies[j];
+          if (!en2.alive) continue;
+          if (Math.abs(b.x - en2.x) < 22 && Math.abs(b.y - en2.y) < 18) {
+            en2.alive = false; hit = true; arAddScore(50);
+            break;
+          }
+        }
+        if (hit) this.bullets.splice(i, 1);
+      }
+      var remain = 0;
+      for (i = 0; i < this.enemies.length; i++) {
+        if (!this.enemies[i].alive) continue;
+        remain++;
+        if (this.enemies[i].y > this.py - 26) { this.hitPlayer(); if (!this.over) this.spawnWave(); return; }
+      }
+      if (!remain) {
+        arAddScore(120);
+        this.cleared = this.wave;
+        if (this.wave >= this.need) {
+          this.over = true;
+          arLevelClear('웨이브 ' + this.cleared + '개를 격추했습니다');
+          return;
+        }
+        this.spawnWave();
+      }
+    },
+    hitPlayer: function () {
+      this.lives--;
+      this.invuln = 1.2;
+      if (this.lives <= 0) {
+        this.over = true;
+        arGameOver('🚀 게임 끝', '웨이브 ' + this.wave + '까지 격추했습니다 — 다시 도전해 보세요');
+      }
+    },
+    draw: function (ctx) {
+      arBG(ctx, '#050a1c', '#02030a');
+      var i;
+      for (i = 0; i < this.stars.length; i++) {
+        var s = this.stars[i];
+        ctx.fillStyle = 'rgba(200,220,255,' + (0.25 + s.s * 0.32) + ')';
+        ctx.fillRect(s.x, s.y, s.s * 1.6, s.s * 2.6);
+      }
+      for (i = 0; i < this.enemies.length; i++) {
+        var e = this.enemies[i];
+        if (!e.alive) continue;
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.fillStyle = e.type ? '#ffb03a' : '#ff5b7f';
+        ctx.beginPath();
+        ctx.moveTo(0, 14); ctx.lineTo(18, -8); ctx.lineTo(8, -6);
+        ctx.lineTo(0, -14); ctx.lineTo(-8, -6); ctx.lineTo(-18, -8);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.8)';
+        ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#8ff0ff';
+      for (i = 0; i < this.bullets.length; i++) ctx.fillRect(this.bullets[i].x - 2, this.bullets[i].y, 4, 14);
+      ctx.fillStyle = '#ffd166';
+      for (i = 0; i < this.ebullets.length; i++) ctx.fillRect(this.ebullets[i].x - 2, this.ebullets[i].y, 4, 12);
+      if (!(this.invuln > 0 && Math.floor(this.invuln * 10) % 2)) {
+        ctx.save();
+        ctx.translate(this.px, this.py);
+        ctx.fillStyle = '#4fe3ff';
+        ctx.beginPath();
+        ctx.moveTo(0, -20); ctx.lineTo(16, 12); ctx.lineTo(6, 8);
+        ctx.lineTo(0, 14); ctx.lineTo(-6, 8); ctx.lineTo(-16, 12);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffe066';
+        ctx.fillRect(-3, 10, 6, 12 + Math.random() * 8);
+        ctx.restore();
+      }
+      arDrawLevelBadge(ctx);
+      arText(ctx, '🚀 갤러그', AR_W / 2, 28, 19, '#f3e7c8');
+      arText(ctx, '좌우로 움직이며 자동 발사 — 목표 웨이브 ' + this.need + '개',
+        AR_W / 2, 60, 12.5, '#9fb4dd', 'center', '800');
+      arChip(ctx, 'WAVE ' + this.wave + '/' + this.need, 12, 104, 'rgba(120,110,255,.4)', '#e9e2ff');
+      arChip(ctx, '❤ ' + this.lives, AR_W - 92, 104, 'rgba(255,90,120,.32)', '#ffd9e2');
+      arText(ctx, '점수 ' + ARCADE.score.toLocaleString() + ' · 최고 ' + Math.max(arBestOf('galaga'), ARCADE.score).toLocaleString(),
+        AR_W / 2, 104, 13.5, '#ffd166');
+      arText(ctx, '화면을 끌면 우주선이 따라옵니다 · 💥 발사 단추도 있습니다', AR_W / 2, 612, 11, '#7f8fb4', 'center', '700');
+    }
+  };
+
+  /* 게임 등록 */
+  var AR_GAMES = {
+    omok: AR_OMOK, janggi: AR_JG, tetris: AR_TETRIS, marble: AR_MARBLE, breakout: AR_BREAK,
+    snake: AR_SNAKE, g2048: AR_2048, mine: AR_MINE, mole: AR_MOLE, galaga: AR_GALAGA
+  };
 
   /* ══════════════════════════════════════════════════════════════════
      🎤 1층 문화공간 노래방 — 모달(선곡 · 유튜브 반주 · 마이크 에코)
@@ -13873,7 +16996,8 @@
       if (!a) return 'gallery';
       if (inKaraokeRoom(a.x, a.z)) return 'karaoke';
       if (inCinema(a.x, a.z)) return 'cinema';
-      return inCorridor(a.x, a.z) ? 'culture' : 'gallery';
+      if (inArcade(a.x, a.z) || inCorridor(a.x, a.z)) return 'culture';
+      return 'gallery';
     },
     /* 방문자의 room(모르면 null) */
     visitorRoom: function (vid) {
@@ -14659,6 +17783,7 @@
       if (document.body.classList.contains('modal-open')) return;
       if (k === 'e' || k === 'enter') {
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
+        if (state.nearArcade) { openArcade(state.nearArcade.id); e.preventDefault(); return; }
         if (state.nearCinema) { openCinema(); e.preventDefault(); return; }
         if (state.nearKaraoke) { openKaraoke(); e.preventDefault(); return; }
         if (state.nearTreasure) { trOpen(state.nearTreasure); e.preventDefault(); return; }
@@ -14839,6 +17964,7 @@
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
+      if (state.nearArcade) { openArcade(state.nearArcade.id); return; }
       if (state.nearCinema) { openCinema(); return; }
       if (state.nearKaraoke) { openKaraoke(); return; }
       if (state.nearTreasure) { trOpen(state.nearTreasure); return; }
@@ -15012,6 +18138,8 @@
     updatePortals(dt);    // 회의실 ↔ 중앙홀 포털 링 회전
     updateDokdoVista(dt); // 창밖 동해 물결·선박·갈매기·독도 LIVE(2층에서만)
     updateKaraoke(dt);    // 🎤 1층 문화공간 노래방 기기 화면·네온·이퀄라이저
+    updateMirrorball(dt); // 🪩 노래방 미러볼·LED 사이키 조명(반주가 돌 때만)
+    updateArcade(dt);     // 🕹️ 오락실 캐비닛 네온
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
@@ -15124,17 +18252,24 @@
     return state.floor === 2 ? HEEMANG.home2F : HEEMANG.homeHall;
   }
 
-  /* 방문자 뒤 오른쪽 1.35m — 수행 모드의 목표 지점 */
+  /* 방문자 뒤 오른쪽 1.35m — 수행 모드의 목표 지점
+     🚫 복합문화공간(긴 통로·영화관·노래방·오락실 = z > 13)에는 따라 들어가지 않는다.
+        회장님이 문화공간으로 들어가면 희망이는 문 앞(z ≤ 12.2)에서 멈춰 대기하고,
+        중앙홀·종목방으로 돌아오면 다시 곁으로 수행한다. */
+  var HOPE_GATE_Z = 12.2;
   function heemangTarget() {
     var a = state.avatar;
     if (!a) return { x: 0, z: 4.5 };
     var ry = a.rotation.y;
     var fx = Math.sin(ry), fz = Math.cos(ry);
     var rx = -Math.cos(ry), rz = Math.sin(ry);
-    return {
-      x: a.position.x - fx * 1.25 + rx * 0.42,
-      z: a.position.z - fz * 1.25 + rz * 0.42
-    };
+    var tx = a.position.x - fx * 1.25 + rx * 0.42;
+    var tz = a.position.z - fz * 1.25 + rz * 0.42;
+    if (tz > HOPE_GATE_Z || a.position.z > 13.0) {
+      tx = clamp(a.position.x, CORRIDOR.x0 + 0.7, CORRIDOR.x1 - 0.7);
+      tz = HOPE_GATE_Z;
+    }
+    return { x: tx, z: tz };
   }
 
   function heemangSay(text, speak) {
@@ -15338,6 +18473,8 @@
     }
 
     var speed = 0;
+    // 🚫 회장님이 복합문화공간(z > 13)에 있으면 희망이는 문 앞에서 기다린다
+    var gateWait = !!(state.floor === 1 && state.avatar && state.avatar.position.z > 13.0);
     if (h.following && state.avatar) {
       var t = heemangTarget();
       var dx = t.x - h.pos.x, dz = t.z - h.pos.z;
@@ -15355,10 +18492,17 @@
         var diff = ((ty - h.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
         h.yaw += diff * Math.min(1, dt * 7);
       } else if (state.avatar) {
-        // 도착 — 회장님 곁에서 회장님이 보는 쪽을 함께 본다
-        var face = state.avatar.rotation.y;
+        // 도착 — 문 앞에서 기다릴 때는 복도 쪽(+z)을, 아니면 회장님이 보는 쪽을 함께 본다
+        var face = gateWait ? 0 : state.avatar.rotation.y;
         var d2 = ((face - h.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
         h.yaw += d2 * Math.min(1, dt * 4.5);
+      }
+      // 문 앞 대기 안내 — 25초에 한 번만 살짝 알린다
+      if (gateWait && dist < 0.7 && state.elapsed - (h.gateSayAt == null ? -1e9 : h.gateSayAt) > 25) {
+        h.gateSayAt = state.elapsed;
+        showBubble(h.fig, '희망이', HEEMANG.isChairman
+          ? '회장님, 문화공간에는 제가 들어가지 않고 이 문 앞에서 기다리겠습니다.'
+          : '문화공간에는 들어가지 않고 이 문 앞에서 기다릴게요.');
       }
     } else {
       // 대기 — 기본 자리에서 방문객 쪽을 살짝 바라본다
@@ -15370,6 +18514,9 @@
         h.yaw = Math.atan2(hdx, hdz);
       }
     }
+
+    // 🚫 안전장치 — 어떤 이유로도 복합문화공간(z > 12.2) 안으로는 들어가지 않는다
+    if (state.floor === 1 && h.pos.z > HOPE_GATE_Z) h.pos.z = HOPE_GATE_Z;
 
     h.fig.group.position.set(h.pos.x, y, h.pos.z);
     h.fig.group.rotation.y = h.yaw;
@@ -16659,7 +19806,7 @@
     var gallery = {
       name: '독도국제무역.com 국제상품 3D 전시관',
       channel: '@재롱둥이-r4y',
-      layout: '1층 — 중앙홀(뉴스 TV · 양면 방문자 메모판 · 안내데스크 · 희망이) + 국제상품 전시실 6개(통화 · 금속 · 지수 · 금리 · 에너지 · 농축산물) + 남쪽 「🎬 문화공간」(긴 통로 43m · 왼쪽 첫 방 무료 영화관 · 두 번째 방 노래방) · 2층 — 독도 오션뷰 회의실',
+      layout: '1층 — 중앙홀(뉴스 TV · 양면 방문자 메모판 · 안내데스크 · 희망이) + 국제상품 전시실 6개(통화 · 금속 · 지수 · 금리 · 에너지 · 농축산물) + 남쪽 「🎬 문화공간」(긴 통로 43m · 왼쪽 첫 방 무료 영화관 · 두 번째 방 노래방 · 서쪽 🕹️ 오락실 10종 게임) · 2층 — 독도 오션뷰 회의실',
       exhibits: '종목 ' + allTickers.length + '개 · 부스마다 쇼츠 판넬 5칸(#1 자동 최신, #2~#5 직접 등록)',
       indicators: 'MACD 12·130·9 / CCI 90 ±100 / OI / COT / 만기·롤오버 / 1~6개월 스윙',
       features: {
@@ -19338,6 +22485,9 @@
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
+    buildKaraokeMirrorball(); // 🪩 노래방 천장 미러볼 + LED 사이키 조명
+    buildArcadeHall();      // 🕹️ 1층 문화공간 서쪽 독립 방 · 아케이드 캐비닛 10대
+    bindArcade();           // 🕹️ 오락실 게임 모달 입력·키보드 연결
     initTreasureHunt();     // 🎁 3D 보물찾기 — 1층·2층 가장자리의 보물상자
     buildFrontDesk();     // 중앙 프런트데스크 + 루아·도현
     buildHeemang();       // 🩷 희망이 — 분홍 'ㅈ' 피클 AI 비서
@@ -19452,6 +22602,11 @@
             return g ? { x: +g.position.x.toFixed(2), y: +g.position.y.toFixed(2), z: +g.position.z.toFixed(2), ry: +g.rotation.y.toFixed(2) } : null;
           },
           tag: function () { return HEEMANG.fig && HEEMANG.fig.tag ? HEEMANG.fig.tag.userData.label : ''; },
+          /* 검증용 — 프레임이 느린 환경에서도 수행 이동을 고정 dt 로 돌려 본다 */
+          tick: function (dt, n) {
+            for (var i = 0; i < (n || 1); i++) { try { updateHeemang(dt || 0.05); } catch (e) {} }
+            return this.pos();
+          },
           bubble: function () {
             var b = HEEMANG.fig && HEEMANG.fig.bubble;
             return b && b.sprite.visible ? { text: (HEEMANG.fig.bubbleState || {}).text || '', y: +b.sprite.position.y.toFixed(2) } : null;
@@ -19479,6 +22634,41 @@
           audio3d: CINEMA_AUDIO3D
         },
         teleport: teleport,
+        goArcade: goArcade,
+        // 🕹️ 1층 오락실 — 검증용(방·캐비닛·10종 게임·미러볼)
+        arcade: {
+          open: openArcade, close: closeArcade, go: goArcade,
+          spec: ARCADE_ROOM, games: ARCADE_GAMES, three: function () { return ARCADE_3D; },
+          start: arcadeStart, picker: arcadeShowPicker, restart: arRestart,
+          state: function () {
+            return { open: ARCADE.open, id: ARCADE.id, score: ARCADE.score, over: ARCADE.over,
+                     best: arBestOf(ARCADE.id), pad: Object.keys(ARCADE.padEls),
+                     level: ARCADE.level, maxLevel: ARCADE.id ? arMaxLevel(ARCADE.id) : 0,
+                     goal: arGoalText(), legend: !!ARCADE.legend, cleared: Object.assign({}, ARCADE.cleared) };
+          },
+          impl: function () { return ARCADE.game; },
+          tick: function (dt, n) {
+            var g = ARCADE.game;
+            for (var i = 0; i < (n || 1); i++) { if (g && g.step && !ARCADE.over) { try { g.step(dt || 0.05); } catch (e) {} } }
+            return true;
+          },
+          clearNow: function (sub) { arLevelClear(sub || '검증'); },
+          level: function () { return ARCADE.level; },
+          goLevel: function (n) { arcadeStart(ARCADE.id, n); },
+          nearest: function () { return state.nearArcade ? state.nearArcade.id : null; },
+          cabinets: function () {
+            return ARCADE_3D.cabinets.map(function (c) { return { id: c.id, x: c.x, z: c.z, ry: c.ry }; });
+          },
+          key: function (k) { if (ARCADE.game && ARCADE.game.key) ARCADE.game.key(k); },
+          down: function (x, y) { if (ARCADE.game && ARCADE.game.down) ARCADE.game.down(x, y); },
+          up: function (x, y) { if (ARCADE.game && ARCADE.game.up) ARCADE.game.up(x, y, null); },
+          move: function (x, y) { if (ARCADE.game && ARCADE.game.move) ARCADE.game.move(x, y, null); },
+          mirror: function () {
+            return { built: !!MIRRORBALL.group, on: MIRRORBALL.on, level: +MIRRORBALL.level.toFixed(2),
+                     spin: +MIRRORBALL.spin.toFixed(2), spots: MIRRORBALL.spots.length,
+                     pos: { x: MIRROR_CENTER.x, z: MIRROR_CENTER.z, y: MIRROR_CENTER.y } };
+          }
+        },
         openSlot: function (tickerId, slot) {
           var b = state.boothByTicker[tickerId];
           if (b) openSlot(b, slot || 0);
