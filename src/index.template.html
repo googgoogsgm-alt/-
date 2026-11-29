@@ -12895,6 +12895,17 @@
     });
     var swap = $('cn-swap');
     if (swap) swap.addEventListener('click', function () {
+      /* 전체화면에서 「영화 바꾸기」를 누르면 목록이 보이도록 전체화면부터 벗어난다 */
+      if (document.body.classList.contains('cn-fs')) {
+        var swapFs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (swapFs) {
+          var swapEx = document.exitFullscreen || document.webkitExitFullscreen;
+          if (swapEx) { try { swapEx.call(document); } catch (e) {} }
+        }
+        CN_FS.native = false;
+        document.body.classList.remove('cn-fs');
+        cnSyncFsBtn();
+      }
       cnExitDock();                 // 목록(전체 시네마 창)으로 돌아간다 — 재생은 그대로
       var sheet = document.querySelector('#cinemaModal .cn-sheet');
       if (sheet) sheet.scrollTop = 0;
