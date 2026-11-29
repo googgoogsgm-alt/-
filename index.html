@@ -13057,6 +13057,43 @@
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
+  /* ── 테스트·검증 접속인가 ─────────────────────────────────────
+     회장님의 실제 손님 통계를 오염시키지 않도록 한 곳에서 판단한다.
+       · 주소에 ?notrack=1 (또는 ?test=1)  — 이 탭 동안 유지, ?notrack=0 으로 해제
+       · localStorage / sessionStorage 의 mg_notrack = '1'  (예전 키 dokdo_notrack_v1 도 인정)
+       · file:// · localhost/127.0.0.1 · Playwright 등 자동 브라우저(navigator.webdriver)
+     이 접속은 ① visit_logs 입장 기록 ② 닉네임 기록 ③ 실시간 접속자(presence·방문자 명단)에서 뺀다. */
+  var NOTRACK = { KEY: 'mg_notrack', LEGACY: 'dokdo_notrack_v1' };
+  function isTestClient() {
+    try {
+      if (location.protocol === 'file:') return true;
+      var host = String(location.hostname || '').toLowerCase();
+      if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' ||
+          host === '::1' || host === '[::1]') return true;
+      if (navigator.webdriver === true) return true;
+      var flag = null;
+      try {
+        var q = new URLSearchParams(location.search || '');
+        if (q.has('notrack')) flag = q.get('notrack');
+        else if (q.has('test')) flag = q.get('test');
+      } catch (e) {}
+      if (flag !== null) {
+        if (flag === '0' || flag === 'false') {
+          try { sessionStorage.removeItem(NOTRACK.KEY); } catch (e) {}
+          try { sessionStorage.removeItem(NOTRACK.LEGACY); } catch (e) {}
+        } else {
+          try { sessionStorage.setItem(NOTRACK.KEY, '1'); } catch (e) {}
+          return true;
+        }
+      }
+      try {
+        if (sessionStorage.getItem(NOTRACK.KEY) === '1' || sessionStorage.getItem(NOTRACK.LEGACY) === '1') return true;
+        if (localStorage.getItem(NOTRACK.KEY) === '1' || localStorage.getItem(NOTRACK.LEGACY) === '1') return true;
+      } catch (e) {}
+    } catch (e) {}
+    return false;
+  }
+
   /* ── 실시간 버스 ──────────────────────────────── */
   var REALTIME = (function () {
     var listeners = [], bus = null, mode = 'local', cfg = null, localFallback = null;
@@ -13110,8 +13147,10 @@
         try { ws = new WebSocket(wsUrl); } catch (e) { scheduleRetry(); return; }
         var joinRef = String(++ref);
         ws.onopen = function () {
-          raw({ topic: topic, event: 'phx_join', ref: joinRef,
-                payload: { config: { broadcast: { self: false }, presence: { key: clientId } } } });
+          /* 테스트 접속(presence 제외)은 presence 키 없이 붙어 실시간 접속자 수에 잡히지 않는다 */
+          var joinCfg = isTestClient() ? { broadcast: { self: false } }
+                                       : { broadcast: { self: false }, presence: { key: clientId } };
+          raw({ topic: topic, event: 'phx_join', ref: joinRef, payload: { config: joinCfg } });
           var rest = outbox; outbox = [];
           rest.forEach(function (o) { try { ws.send(JSON.stringify(o)); } catch (e) {} });
           if (hb) clearInterval(hb);
@@ -13355,6 +13394,7 @@
   function broadcastState(force) {
     var a = state.avatar && state.avatar.position;
     if (!a) return;
+    if (isTestClient()) return;      // 테스트 접속은 남의 화면 방문자 명단(실시간 접속자)에 오르지 않는다
     var now = performance.now();
     var moved = Math.hypot(a.x - lastBroadcast.x, a.z - lastBroadcast.z);
     var due = now - lastBroadcast.t > (moved > 0.12 ? 200 : 3000);
@@ -13394,6 +13434,7 @@
     return (state.fig && state.fig.name) || chatName();
   }
   function helloOwn(name) {
+    if (isTestClient()) return;        // 테스트 접속은 방문자 명단·실시간 접속자에 오르지 않는다
     REALTIME.send({ type: 'hello', id: REALTIME.id(), name: name,
       room: VOICE.scopeOfFloor(),
       x: state.avatar ? +state.avatar.position.x.toFixed(2) : 0,
@@ -18318,33 +18359,12 @@
       });
     },
     /* 방문자 통계에 넣을 접속인가 — 테스트·자동화·로컬 접속은 세지 않는다.
+       판단은 isTestClient() 한 곳에서 한다(실시간 접속자·presence 와 같은 기준).
        file:// · localhost/127.0.0.1/::1 · Playwright 등 자동 브라우저(navigator.webdriver) ·
-       ?notrack=1 또는 ?test=1 (이 탭 동안 유지, ?notrack=0 으로 해제) */
+       ?notrack=1 또는 ?test=1 (이 탭 동안 유지, ?notrack=0 으로 해제) ·
+       localStorage/sessionStorage 의 mg_notrack=1 (예전 dokdo_notrack_v1) */
     shouldTrack: function () {
-      try {
-        if (location.protocol === 'file:') return false;
-        var host = String(location.hostname || '').toLowerCase();
-        if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' ||
-            host === '::1' || host === '[::1]') return false;
-        if (navigator.webdriver === true) return false;
-        var flag = null;
-        try {
-          var q = new URLSearchParams(location.search || '');
-          if (q.has('notrack')) flag = q.get('notrack');
-          else if (q.has('test')) flag = q.get('test');
-        } catch (e) {}
-        if (flag !== null) {
-          if (flag === '0' || flag === 'false') {
-            try { sessionStorage.removeItem(VISITS.NT_KEY); } catch (e) {}
-          } else {
-            try { sessionStorage.setItem(VISITS.NT_KEY, '1'); } catch (e) {}
-            return false;
-          }
-        }
-        try { if (sessionStorage.getItem(VISITS.NT_KEY) === '1') return false; } catch (e) {}
-        try { if (localStorage.getItem(VISITS.NT_KEY) === '1') return false; } catch (e) {}
-      } catch (e) {}
-      return true;
+      return !isTestClient();
     },
     /* 방문 1회 기록 — 같은 탭에서는 새로고침·방 이동으로 다시 세지 않는다 */
     log: function () {
