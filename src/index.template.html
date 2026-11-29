@@ -12079,6 +12079,25 @@
     var a = state.avatar && state.avatar.position;
     return !!(a && inCinema(a.x, a.z));
   }
+  /* 영화관 문을 열었다 — 이미 받아 둔 단체 상영이 있으면 바로 그 장면부터 이어 본다
+     (req 왕복을 기다리지 않아 늦게 들어온 사람도 즉시 합류) */
+  function cnGroupResume() {
+    if (!CN_GROUP.on || !CN_GROUP.ytId) return false;
+    var age = Date.now() - (CN_GROUP.startedAt || 0);
+    if (age > 4 * 3600 * 1000 || age < 0) {          // 4시간 지난 상영은 낡은 정보로 본다
+      CN_GROUP.ytId = ''; CN_GROUP.title = ''; CN_GROUP.startedAt = 0;
+      return false;
+    }
+    var p = $('cn-player');
+    if (CN_STATE.id === CN_GROUP.ytId && p && p.querySelector('iframe')) return false;
+    var elapsed = Math.max(0, Math.floor(age / 1000));
+    cnPlayAt(CN_GROUP.ytId, CN_GROUP.title, CN_GROUP.meta, elapsed, { remote: true });
+    toast('👥 단체 상영 중인 「' + (CN_GROUP.title || '무료 영화') + '」 — ' +
+          (elapsed > 60 ? Math.floor(elapsed / 60) + '분 ' + (elapsed % 60) + '초' : elapsed + '초') +
+          ' 지난 장면부터 함께 봅니다', 3800);
+    return true;
+  }
+
   /* 늦게 들어왔다 — 지금 상영 중인 영화가 있으면 현재 장면을 물어본다 */
   function cnGroupRequest() {
     if (!CN_GROUP.on) return;
@@ -12127,7 +12146,7 @@
     if (!cnInTheater()) return;               // 영화관 밖 — 포스터만 갱신하고 조용히 지나간다
 
     var m = $('cinemaModal');
-    if (m && m.classList.contains('hidden')) openCinema();   // 영화관 안이면 상영 창을 연다
+    if (m && m.classList.contains('hidden')) openCinema(true);   // 영화관 안이면 상영 창을 연다
     if (CN_STATE.id === ytId && $('cn-player') && $('cn-player').querySelector('iframe')) return;
     var elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
     cnGroupLog({ dir: 'apply', ytId: ytId, elapsed: elapsed });
@@ -12467,7 +12486,7 @@
     });
   }
 
-  function openCinema() {
+  function openCinema(noResume) {
     if (!$('cinemaModal')) return;
     cnExitDock();                   // 목록으로 열 때는 전체 시네마 창 모드
     cnStop();
@@ -12482,7 +12501,8 @@
     state.nearCinema = false;
     var sheet = document.querySelector('#cinemaModal .cn-sheet');
     if (sheet) sheet.scrollTop = 0;
-    cnGroupRequest();               // 👥 지금 상영 중인 단체 영화가 있으면 현재 장면부터
+    /* 👥 단체 상영 중이면 바로 이어 보고, 아니면 상영 중인 사람에게 물어본다 */
+    if (!noResume && !cnGroupResume()) cnGroupRequest();
   }
 
   function closeCinema() {
@@ -19159,7 +19179,7 @@
           play: cnPlay, state: CN_STATE, screenPaint: paintCinemaScreen,
           dockRect: projectCinemaScreenRect, dockApply: cnApplyDockRect, dockOff: closeCinema,
           group: CN_GROUP, groupToggle: cnGroupToggle, groupSend: cnGroupSend,
-          groupRequest: cnGroupRequest, groupReceive: cnGroupReceive,
+          groupRequest: cnGroupRequest, groupReceive: cnGroupReceive, groupResume: cnGroupResume,
           theater: cnInTheater, start: cnPlayAt,
           seats: function () { return CHAIRS.filter(function (c) { return c.kind === 'cinema'; }); },
           near: function () { return !!state.nearCinema; },
