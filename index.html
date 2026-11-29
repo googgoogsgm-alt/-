@@ -12047,6 +12047,7 @@
     CN_GROUP.on = !CN_GROUP.on;
     cnGroupSave();
     cnGroupSync();
+    CN_DOCK.barH = null;                 // 단추 글자가 바뀌면 바 높이도 다시 잰다
     toast(CN_GROUP.on ? '👥 단체 상영 ON — 영화관 방문자와 함께 봅니다'
                       : '👤 혼자 보기 — 내 화면만 따로 바뀝니다', 2600);
     if (CN_GROUP.on) cnGroupRequest();
@@ -12349,7 +12350,7 @@
        화면을 돌려도 영상이 스크린 틀에 붙어 다닌다. 스크린이 시야 밖으로 나가면 숨기고
        컨트롤 바만 남긴다.
      ═══════════════════════════════════════════════════════════════ */
-  var CN_DOCK = { rect: null, barTop: null, vis: null };
+  var CN_DOCK = { rect: null, barTop: null, barH: null, vis: null };
   var _cnProjV = new THREE.Vector3();
 
   function projectCinemaScreenRect() {
@@ -12400,7 +12401,8 @@
     if (CN_DOCK.vis !== true) { p.style.visibility = 'visible'; CN_DOCK.vis = true; }
     /* 컨트롤 바는 스크린 바로 아래 — 하단 HUD 단추들과 겹치지 않게 위쪽으로 당긴다 */
     if (bar) {
-      var bh = bar.offsetHeight || 54;
+      if (CN_DOCK.barH == null) CN_DOCK.barH = bar.offsetHeight || 54;   // 매 프레임 레이아웃을 읽지 않게 캐시
+      var bh = CN_DOCK.barH;
       var bt = Math.max(8, Math.min(r.bottom + 10, H - 24 - bh));
       if (CN_DOCK.barTop == null || Math.abs(CN_DOCK.barTop - bt) > 0.5) {
         bar.style.top = bt.toFixed(1) + 'px';
@@ -12418,7 +12420,7 @@
     }
     var bar = document.querySelector('#cinemaModal .cn-bar');
     if (bar) { bar.style.top = ''; bar.style.bottom = ''; }
-    CN_DOCK.rect = null; CN_DOCK.barTop = null; CN_DOCK.vis = null;
+    CN_DOCK.rect = null; CN_DOCK.barTop = null; CN_DOCK.barH = null; CN_DOCK.vis = null;
   }
 
   function cnRenderTabs() {
