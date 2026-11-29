@@ -12368,11 +12368,8 @@
       if (px < minX) minX = px; if (px > maxX) maxX = px;
       if (py < minY) minY = py; if (py > maxY) maxY = py;
     }
-    /* 붉은 발랑스 아래 모서리 — 스크린 위쪽 그림을 덮지 않도록 그 선까지만 내려 쓴다 */
-    _cnProjV.set(S.x - 0.35, 6.2, S.z);
-    _cnProjV.project(cam);
-    var valY = (-_cnProjV.y * 0.5 + 0.5) * H;
-    if (valY > minY && valY < maxY) minY = valY;
+    /* 스크린 그림 영역 전체(10.8×6.075m)를 그대로 쓴다 — 화면 비율도 정확히 16:9 라
+       유튜브 영상이 좌우·위아래 검은 여백 없이 꽉 채운다 */
     return { left: minX, top: minY, right: maxX, bottom: maxY, w: maxX - minX, h: maxY - minY };
   }
 
