@@ -12044,7 +12044,8 @@
     CN_DOCK.barH = null;                 // 단추 글자가 바뀌면 바 높이도 다시 잰다
     toast(CN_GROUP.on ? '👥 단체 상영 ON — 영화관 방문자와 함께 봅니다'
                       : '👤 혼자 보기 — 내 화면만 따로 바뀝니다', 2600);
-    if (CN_GROUP.on) cnGroupRequest();
+    /* 켜는 순간 이미 알고 있는 단체 상영이 있으면 바로 그 장면으로 따라간다 */
+    if (CN_GROUP.on && !cnGroupResume()) cnGroupRequest();
   }
   /* 모달 상단 ↔ 감상 모드 컨트롤 바 사이로 같은 단추를 옴긴다 */
   function cnGroupToBar() {
