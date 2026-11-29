@@ -475,6 +475,34 @@
     border:1.5px solid rgba(255,255,255,.14);border-radius:11px;padding:10px 12px;outline:none;min-height:42px}
   .cn-input::placeholder{color:#71809a;font-weight:600}
   .cn-input:focus{border-color:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.16)}
+  /* 🔍 검색 결과 — 주소가 아닌 검색어를 넣으면 유튜브 실제 검색 결과를 여기에 보여 준다 */
+  .cn-sres{margin:10px 0 2px;padding:9px;border-radius:14px;
+    border:1px solid rgba(95,208,255,.24);background:rgba(95,208,255,.06)}
+  .cn-sreshead{display:flex;align-items:center;gap:8px;margin:0 0 7px;min-width:0}
+  #cn-srestitle{font-size:12px;font-weight:900;color:#eaf4ff;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .cn-sresmeta{flex:0 0 auto;margin-left:auto;font-size:10.5px;font-weight:800;color:#8fa8c2;white-space:nowrap}
+  .cn-sresx{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#dbe4f2;font-family:inherit;font-size:12px;font-weight:900;line-height:1}
+  .cn-sreslist{display:grid;gap:6px;max-height:38vh;overflow:auto;overscroll-behavior:contain;padding:1px}
+  .cn-sr{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;text-align:left;
+    cursor:pointer;font-family:inherit;color:#eaf0fa;padding:5px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05)}
+  .cn-sr.on{border-color:rgba(201,162,39,.7);background:linear-gradient(90deg, rgba(201,162,39,.16), rgba(201,162,39,.03))}
+  .cn-sr .th{position:relative;display:block;width:88px;height:50px;border-radius:7px;overflow:hidden;background:#0a1220}
+  .cn-sr .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .cn-sr .du{position:absolute;right:3px;bottom:3px;font-size:9.5px;font-weight:900;color:#fff;
+    background:rgba(0,0,0,.74);border-radius:4px;padding:1px 4px;line-height:1.25}
+  .cn-sr .tx{min-width:0;display:grid;gap:2px}
+  .cn-sr .tx b{font-size:11.5px;font-weight:900;line-height:1.34;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .cn-sr .tx span{font-size:10px;font-weight:700;color:#8fa0ba;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cn-sr .badge{justify-self:start;font-size:9px;font-weight:900;color:#241c00;border-radius:999px;
+    padding:1px 6px;background:linear-gradient(135deg,#c9a227,#e7cd77);white-space:nowrap}
+  .cn-sresmsg{margin:0;padding:9px 4px;font-size:11px;line-height:1.5;font-weight:700;color:#9fb0cc}
+  .cn-sresyt{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;font-weight:900;
+    color:#9fe6ff;text-decoration:none;border:1px solid rgba(95,208,255,.42);border-radius:999px;
+    padding:7px 11px;background:rgba(6,14,24,.7)}
   .cn-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 1px}
   .cn-tab{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfe0f5;cursor:pointer;
     font-family:inherit;font-size:11.5px;font-weight:800;border-radius:999px;padding:7px 12px;min-height:34px;white-space:nowrap}
@@ -519,6 +547,7 @@
   body.cn-dock #cinemaModal .cn-urlrow,
   body.cn-dock #cinemaModal .cn-tabs,
   body.cn-dock #cinemaModal .cn-films,
+  body.cn-dock #cinemaModal .cn-sres,
   body.cn-dock #cinemaModal .cn-note,
   body.cn-dock #cinemaModal .cn-nowbar,
   body.cn-dock #cinemaModal .cn-audio,
@@ -550,14 +579,21 @@
   body.cn-fs #cinemaModal .cn-sheet{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0;
     padding:0;background:#000;border:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden}
   body.cn-fs .cn-head,body.cn-fs .cn-tabs,body.cn-fs .cn-films,body.cn-fs .cn-urlrow,
-  body.cn-fs .cn-note,body.cn-fs .cn-nowbar{display:none}
+  body.cn-fs .cn-sres,body.cn-fs .cn-note,body.cn-fs .cn-nowbar,body.cn-fs .cn-audio{display:none}
   body.cn-fs .cn-stage{height:100%;display:flex;flex-direction:column;gap:0}
   body.cn-fs .cn-player{flex:1 1 auto;aspect-ratio:auto;max-height:none;width:100%;border:0;border-radius:0;box-shadow:none}
-  body.cn-fs .cn-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
-    z-index:9;padding:6px 8px;border-radius:999px;background:rgba(6,10,18,.62);backdrop-filter:blur(8px);gap:6px;
-    flex-wrap:nowrap;max-width:calc(100vw - 24px)}
+  /* 🎬 전체화면 단추는 화면 왼쪽에 세로줄로 붙인다 — 아래쪽 가운데는 외국영화·한국영화
+     자막이 흐르는 자리라 아무것도 얹지 않아 자막이 100% 시원하게 비어 있다. */
+  body.cn-fs .cn-bar{position:fixed;left:calc(10px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);
+    bottom:auto;right:auto;z-index:9;display:flex;flex-direction:column;align-items:stretch;gap:6px;
+    padding:6px;border-radius:14px;background:rgba(6,10,18,.55);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.12);flex-wrap:nowrap;max-width:none;width:auto;
+    box-shadow:0 6px 20px rgba(0,0,0,.4);
+    pointer-events:auto}   /* 감상 모드의 pointer-events:none 을 물러받으면 전체화면에서 단추를 누를 수 없다 */
   body.cn-fs #cn-openyt{display:none}
-  body.cn-fs .cn-btn{min-height:40px;padding:8px 14px;font-size:12px;white-space:nowrap}
+  body.cn-fs .cn-btn{min-height:38px;padding:7px 12px;font-size:11.5px;white-space:nowrap;gap:6px;
+    justify-content:flex-start;border-radius:10px;opacity:.92}
+  body.cn-fs .cn-btn:hover,body.cn-fs .cn-btn:focus-visible{opacity:1}
   body.cn-fs .cn-btn.off{background:rgba(255,92,92,.2);border:1px solid rgba(255,124,124,.55);color:#ffdcdc}
   body.cn-fs #cn-group{display:none}
   body.cn-fs #cinemaModal .cn-x{position:fixed;top:calc(10px + env(safe-area-inset-top));
@@ -579,6 +615,9 @@
     .cn-films{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
     .cn-film{grid-template-columns:36px minmax(0,1fr);min-height:54px;padding:6px}
     .cn-film img{width:36px;height:26px}
+    .cn-sreslist{max-height:none}
+    .cn-sr{grid-template-columns:78px minmax(0,1fr)}
+    .cn-sr .th{width:78px;height:44px}
   }
 
   /* 첫 방문 닉네임 안내 — 머리 위 이름표·채팅에 쓸 이름을 한 번만 안내한다 */
@@ -1852,7 +1891,7 @@
         <div class="cn-empty" id="cn-empty">
           <span class="em">🎬</span>
           <b>아직 영화를 고르지 않았습니다</b>
-          <span>아래 목록에서 영화를 누르거나 유튜브 주소를 넣고 <b>▶ 재생</b>을 누르면 이 자리에서 상영됩니다.<br>갑작스러운 소리가 나지 않도록 자동 재생은 하지 않습니다.</span>
+          <span>아래 목록에서 영화를 누르거나, 위 칸에 유튜브 주소 또는 <b>「영화」 같은 검색어</b>를 넣고 <b>🔍 검색 / 열기</b>를 누르면 이 자리에서 상영됩니다.<br>갑작스러운 소리가 나지 않도록 자동 재생은 하지 않습니다.</span>
         </div>
       </div>
       <div class="cn-nowbar"><span class="cn-nowlbl">지금 상영</span><span id="cn-now">아직 고르지 않음</span></div>
@@ -1863,8 +1902,17 @@
         <button type="button" class="cn-btn off" id="cn-stop" aria-label="영화 끄기">✕ 영화 끄기</button>
       </div>
       <div class="cn-urlrow">
-        <input class="cn-input" id="cn-url" maxlength="200" placeholder="유튜브 영화 주소 또는 영상 ID (직접 입력)" autocomplete="off" inputmode="url">
-        <button type="button" class="cn-btn pri" id="cn-play">▶ 재생</button>
+        <input class="cn-input" id="cn-url" maxlength="200" placeholder="유튜브 주소 또는 영화 제목·검색어 입력 (예: 영화, 고전영화)" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="cn-btn pri" id="cn-play">🔍 검색 / 열기</button>
+      </div>
+      <div class="cn-sres hidden" id="cn-sres">
+        <div class="cn-sreshead">
+          <b id="cn-srestitle">🔍 검색</b>
+          <span class="cn-sresmeta" id="cn-sresmeta"></span>
+          <button type="button" class="cn-sresx" id="cn-sresclose" aria-label="검색 결과 닫기">✕</button>
+        </div>
+        <div class="cn-sreslist" id="cn-sreslist"></div>
+        <a class="cn-sresyt" id="cn-sresyt" href="https://www.youtube.com/" target="_blank" rel="noopener">↗ 유튜브에서 검색 결과 열기</a>
       </div>
       <div class="cn-audio" id="cn-audio">
         <button type="button" class="cn-abtn on" id="cn-3d" aria-pressed="true">🎧 3D 입체음향 모드</button>
@@ -1872,7 +1920,7 @@
       </div>
       <div class="cn-tabs" id="cn-tabs" role="tablist" aria-label="장르 선택"></div>
       <div class="cn-films" id="cn-films"></div>
-      <p class="cn-note">🎬 <b>1층 남쪽 「문화공간」 긴 통로 왼쪽 첫 번째 방(🎬 무료 영화관)</b>의 대형 스크린(10.8m)에서 열립니다 · 의자에 앉거나 스크린 가까이에서 <b>E 키</b>/터치 · ⛶ <b>전체화면</b>은 폰을 가로로 돌리면 더 넓게 보입니다 · 유튜브가 막는 영상은 <b>↗ 유튜브에서 보기</b>로 열어 주세요.</p>
+      <p class="cn-note">🎬 <b>1층 남쪽 「문화공간」 긴 통로 왼쪽 첫 번째 방(🎬 무료 영화관)</b>의 대형 스크린(10.8m)에서 열립니다 · 의자에 앉거나 스크린 가까이에서 <b>E 키</b>/터치 · 🔍 검색어(예: <b>영화·고전영화·채플린</b>)를 넣으면 <b>유튜브 실제 검색 결과</b>가 여기에 뜨고, 누르면 이 극장에서 바로 상영됩니다 · ⛶ <b>전체화면</b>은 폰을 가로로 돌리면 더 넓게 보입니다(단추는 왼쪽 세로줄로 빠져 자막을 가리지 않습니다).</p>
     </div>
   </div>
 </div>
@@ -11990,7 +12038,7 @@
   function cnEmptyHTML() {
     return '<div class="cn-empty" id="cn-empty">' +
       '<span class="em">🎬</span><b>아직 영화를 고르지 않았습니다</b>' +
-      '<span>아래 목록에서 영화를 누르거나 유튜브 주소를 넣고 <b>▶ 재생</b>을 누르면 이 자리에서 상영됩니다.<br>' +
+      '<span>아래 목록에서 영화를 누르거나, 위 칸에 유튜브 주소 또는 <b>「영화」 같은 검색어</b>를 넣고 <b>🔍 검색 / 열기</b>를 누르면 이 자리에서 상영됩니다.<br>' +
       '갑작스러운 소리가 나지 않도록 자동 재생은 하지 않습니다.</span></div>';
   }
 
@@ -12504,6 +12552,8 @@
     cnExitDock();                   // 목록으로 열 때는 전체 시네마 창 모드
     cnStop();
     CN_STATE.id = null;
+    cnSearchClose();                 // 🔍 지난 검색 결과는 접고 검색칸도 비운다
+    var cnUi = $('cn-url'); if (cnUi) cnUi.value = '';
     cnRenderTabs();
     cnRenderFilms();
     var now = $('cn-now');
@@ -12613,6 +12663,186 @@
     return m ? m[1] : '';
   }
 
+  /* ═══════════════════════════════════════════════════════════════
+     🔍 유튜브 검색 — 주소가 아닌 「영화」·「고전영화」·「채플린」 같은 검색어를 넣으면
+     ──────────────────────────────────────────────────────────────
+     · 내장 무료 공개작(한국영상자료원 등) 중 제목이 맞는 것을 맨 위에 먼저 보여 주고
+     · 키 없는 무료 공개 Piped API 여러 곳에 **동시에** 물어 가장 먼저 답한 곳의
+       실제 유튜브 검색 결과(썸네일·제목·채널·길이)를 목록으로 보여 준다.
+       누르면 그 영화가 3D 극장 감상 모드에서 바로 상영된다.
+     · 모두 일시 응답하지 않으면 안내와 함께 ↗ 유튜브 검색 결과 열기 단추를 남긴다.
+     ═══════════════════════════════════════════════════════════════ */
+  var CN_PIPED = [
+    'https://api.piped.private.coffee',
+    'https://pipedapi.ducks.party',
+    'https://pipedapi.reallyaweso.me',
+    'https://pipedapi.kavin.rocks'
+  ];
+  var CN_SEARCH = { q: '', seq: 0, busy: false };
+
+  function cnFmtDur(sec) {
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    if (!sec) return '';
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return h ? (h + ':' + p2(m) + ':' + p2(s)) : (m + ':' + p2(s));
+  }
+
+  function cnFmtViews(n) {
+    n = Number(n) || 0;
+    if (n < 0) return '';
+    if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + '억';
+    if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '만';
+    return String(n);
+  }
+
+  /* 8초 안에 답이 없으면 그 인스턴스는 버린다 */
+  function cnFetchJson(url, ms) {
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 8000);
+    var opt = ctrl ? { signal: ctrl.signal, mode: 'cors', cache: 'no-store' } : { mode: 'cors' };
+    return fetch(url, opt).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (d) { clearTimeout(timer); return d; },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+
+  /* 인스턴스를 차례대로 시도한다(동시에 쏘면 실패한 곳의 콘솔 오류가 남는다).
+     첫 곳이 보통 1초 안에 답하므로 순서대로 물어도 빠르다. */
+  function cnPipedFind(q, seq) {
+    var qs = '/search?q=' + encodeURIComponent(q) + '&filter=videos&region=KR';
+    var i = 0;
+    function next() {
+      if (seq !== CN_SEARCH.seq) return Promise.reject(new Error('stale'));
+      if (i >= CN_PIPED.length) return Promise.reject(new Error('no-instance'));
+      var base = CN_PIPED[i++];
+      return cnFetchJson(base + qs, 7000).then(function (d) {
+        var items = ((d && d.items) || []).filter(function (it) {
+          return it && it.type === 'stream' && /[?&]v=[A-Za-z0-9_-]{11}/.test(String(it.url || ''));
+        });
+        if (!items.length) throw new Error('empty');
+        return items;
+      }).catch(function () { return next(); });
+    }
+    return next();
+  }
+
+  function cnSearchCard(o) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cn-sr' + (CN_STATE.id === o.id ? ' on' : '');
+    var th = document.createElement('span'); th.className = 'th';
+    var img = document.createElement('img');
+    img.loading = 'lazy'; img.alt = '';
+    img.src = 'https://i.ytimg.com/vi/' + o.id + '/mqdefault.jpg';
+    th.appendChild(img);
+    if (o.dur) {
+      var du = document.createElement('span'); du.className = 'du'; du.textContent = o.dur;
+      th.appendChild(du);
+    }
+    var tx = document.createElement('span'); tx.className = 'tx';
+    if (o.builtin) {
+      var bg = document.createElement('span'); bg.className = 'badge';
+      bg.textContent = '🎬 무료 공개작'; tx.appendChild(bg);
+    }
+    var t = document.createElement('b'); t.textContent = o.title; tx.appendChild(t);
+    var s = document.createElement('span');
+    var views = (o.views > 0) ? (cnFmtViews(o.views) + '회') : '';
+    s.textContent = [o.sub, views].filter(Boolean).join(' · ');
+    tx.appendChild(s);
+    b.appendChild(th); b.appendChild(tx);
+    b.title = o.title + (o.sub ? ' · ' + o.sub : '');
+    b.addEventListener('click', function () {
+      cnPlay(o.id, o.title, [o.sub, o.dur].filter(Boolean).join(' · '));
+    });
+    return b;
+  }
+
+  function cnSearchPaint(films, items, state) {
+    var list = $('cn-sreslist'), meta = $('cn-sresmeta');
+    if (!list) return;
+    list.innerHTML = '';
+    films.forEach(function (f) {
+      list.appendChild(cnSearchCard({
+        id: f.id, title: f.title,
+        sub: [f.year, f.genre, f.src].filter(Boolean).join(' · '),
+        dur: f.len, builtin: true
+      }));
+    });
+    items.forEach(function (it) {
+      var m = String(it.url || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+      if (!m) return;
+      list.appendChild(cnSearchCard({
+        id: m[1], title: it.title || '(제목 없음)',
+        sub: it.uploaderName || '', dur: cnFmtDur(it.duration), views: Number(it.views) || 0
+      }));
+    });
+    var msg = '';
+    if (state === 'loading') msg = '유튜브에서 찾는 중… (무료 공개작은 위에 먼저 표시)';
+    else if (state === 'fail') msg = '유튜브 검색이 잠시 응답하지 않습니다 — 아래 ↗ 단추로 유튜브에서 직접 찾아보세요';
+    else if (!films.length && !items.length) msg = '검색 결과가 없습니다 — 다른 검색어로 찾아보세요';
+    if (msg) {
+      var p = document.createElement('p'); p.className = 'cn-sresmsg'; p.textContent = msg;
+      list.appendChild(p);
+    }
+    if (meta) {
+      meta.textContent = state === 'loading' ? '검색 중…'
+        : state === 'fail' ? '응답 없음'
+        : (films.length + items.length) + '개';
+    }
+  }
+
+  function cnSearchStart(q) {
+    q = String(q || '').trim();
+    if (!q) { toast('영화 제목이나 검색어를 넣어 주세요', 2400); return; }
+    var panel = $('cn-sres'), title = $('cn-srestitle'), yt = $('cn-sresyt');
+    if (!panel) return;
+    CN_SEARCH.q = q;
+    CN_SEARCH.seq++;
+    CN_SEARCH.busy = true;
+    var seq = CN_SEARCH.seq;
+    panel.classList.remove('hidden');
+    if (title) title.textContent = '🔍 「' + q + '」 검색';
+    if (yt) {
+      yt.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+      yt.textContent = '↗ 유튜브에서 「' + q + '」 검색 결과 열기';
+    }
+    var low = q.toLowerCase();
+    /* 제목·원제가 맞으면 먼저, 장르·출처(한국고전영화 등)만 맞으면 그다음 — 최대 4편 */
+    var films = CINEMA_FILMS.map(function (f) {
+      var t = (f.title + ' ' + (f.en || '')).toLowerCase();
+      var g = String(f.genre || '').toLowerCase();
+      var s = String(f.src || '').toLowerCase() + ' ' + f.year;
+      var sc = t.indexOf(low) >= 0 ? 3 : (g.indexOf(low) >= 0 ? 2 : (s.indexOf(low) >= 0 ? 1 : 0));
+      return { f: f, sc: sc };
+    }).filter(function (o) { return o.sc > 0; })
+      .sort(function (a, b) { return b.sc - a.sc; })
+      .slice(0, 4)
+      .map(function (o) { return o.f; });
+    cnSearchPaint(films, [], 'loading');
+    var sheet = document.querySelector('#cinemaModal .cn-sheet');
+    if (sheet && panel.scrollIntoView) {
+      try { panel.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+    cnPipedFind(q, seq).then(function (items) {
+      if (seq !== CN_SEARCH.seq) return;
+      CN_SEARCH.busy = false;
+      cnSearchPaint(films, items.slice(0, 24), 'ok');
+    }).catch(function () {
+      if (seq !== CN_SEARCH.seq) return;
+      CN_SEARCH.busy = false;
+      cnSearchPaint(films, [], 'fail');
+    });
+  }
+
+  function cnSearchClose() {
+    CN_SEARCH.seq++;
+    CN_SEARCH.busy = false;
+    var panel = $('cn-sres');
+    if (panel) panel.classList.add('hidden');
+  }
+
   function bindCinema() {
     if (!$('cinemaModal')) return;
     $('cn-close').addEventListener('click', closeCinema);
@@ -12627,15 +12857,30 @@
       closeCinema();
       toast('🎬 영화를 껐습니다 — 3D 극장으로 돌아왔습니다', 2400);
     });
-    $('cn-play').addEventListener('click', function () {
-      var id = cnParseId($('cn-url').value);
-      if (!id) { toast('유튜브 주소 또는 11자리 영상 ID를 넣어 주세요', 2600); return; }
-      var f = cinemaFilmById(id);
-      cnPlay(id, f ? f.title : '직접 입력한 영상', f ? [f.year, f.genre, f.len].filter(Boolean).join(' · ') : '직접 입력');
+    /* 🔍 검색 / 열기 — 유튜브 주소면 바로 상영, 일반 검색어면 유튜브에서 찾아 목록으로 */
+    var urlIn = $('cn-url');
+    function cnSubmit() {
+      var raw = urlIn ? String(urlIn.value || '').trim() : '';
+      if (!raw) { toast('유튜브 주소 또는 영화 제목·검색어를 넣어 주세요', 2600); return; }
+      var id = cnParseId(raw);
+      if (id) {
+        var f = cinemaFilmById(id);
+        cnSearchClose();
+        cnPlay(id, f ? f.title : '직접 입력한 영상',
+               f ? [f.year, f.genre, f.len].filter(Boolean).join(' · ') : '직접 입력');
+        return;
+      }
+      if (/^(https?:\/\/|www\.)/i.test(raw)) {
+        toast('유튜브(youtube.com · youtu.be) 주소를 넣어 주세요', 2800); return;
+      }
+      cnSearchStart(raw);
+    }
+    $('cn-play').addEventListener('click', cnSubmit);
+    if (urlIn) urlIn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); cnSubmit(); }
     });
-    $('cn-url').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); $('cn-play').click(); }
-    });
+    var sresX = $('cn-sresclose');
+    if (sresX) sresX.addEventListener('click', cnSearchClose);
     ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
       document.addEventListener(ev, function () {
         var fs = document.fullscreenElement || document.webkitFullscreenElement;
