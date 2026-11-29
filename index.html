@@ -4509,8 +4509,9 @@
     ctx.fillText(sub, W / 2, 226 * KS);
     ctx.textAlign = 'left';
     var tex = new THREE.CanvasTexture(cv);
-    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
-    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.anisotropy = 1;
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
+    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(tex);
     return tex;
   }
 
@@ -5335,7 +5336,14 @@
         C.screenTex = t2;
         C.screenMesh.material = new THREE.MeshBasicMaterial({ map: t2, toneMapped: false });
       }
+      /* 간판·기기 화면 등 캔버스 텍스처를 한 번 더 올려 검게 보이는 경우를 없앤다 */
+      (state.canvasTex || []).forEach(function (t) { t.needsUpdate = true; });
+      if (KARAOKE.screenTex) KARAOKE.screenTex.needsUpdate = true;
     }, 900);
+    setTimeout(function () {
+      (state.canvasTex || []).forEach(function (t) { t.needsUpdate = true; });
+      if (KARAOKE.screenTex) KARAOKE.screenTex.needsUpdate = true;
+    }, 2600);
   }
 
   /* ── 중앙 미팅 라운지: 12인 대리석·우드 테이블 + 회의 의자 ── */
@@ -5545,6 +5553,7 @@
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
     tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(tex);
     return tex;
   }
 
