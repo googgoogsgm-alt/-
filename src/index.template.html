@@ -415,6 +415,92 @@
     .kr-songs{grid-template-columns:1fr}
   }
 
+  /* ── 🎬 1층 무료 영화관 · 문화홀 (3D 스크린 · 모달) ─────────
+     극장처럼 어두운 남색 + 금빛 프레임. 영화를 고르거나 ▶ 재생을 눌렀을 때만
+     소리가 나고(자동 재생 없음), 열면 스크린은 빈 상태로 기다린다. */
+  #cinemaModal{z-index:36;background:rgba(3,6,12,.80);backdrop-filter:blur(12px)}
+  #cinemaModal .cn-sheet{max-width:1060px;color:#eef3fb;border:1px solid rgba(201,162,39,.32);
+    background:
+      radial-gradient(120% 90% at 8% -10%, rgba(201,162,39,.16), rgba(201,162,39,0) 62%),
+      radial-gradient(90% 80% at 100% 0%, rgba(120,60,220,.14), rgba(120,60,220,0) 60%),
+      linear-gradient(168deg,#0b1220 0%,#111a2c 48%,#070c15 100%);
+    box-shadow:0 34px 90px rgba(3,7,14,.62), inset 0 1px 0 rgba(255,255,255,.06)}
+  #cinemaModal .cn-x{background:rgba(255,255,255,.12);color:#fff}
+  .cn-head{padding-right:46px}
+  .cn-chip{background:linear-gradient(135deg,#c9a227,#e7cd77);color:#241c00;box-shadow:0 4px 16px rgba(201,162,39,.35)}
+  .cn-head h2{margin:10px 0 4px;font-size:23px;letter-spacing:-.6px;color:#fff}
+  .cn-sub{margin:0 0 13px;font-size:12.5px;font-weight:600;color:#9fb0cc;line-height:1.55}
+  .cn-sub b{color:#e7cd77}
+  .cn-stage{display:grid;gap:9px}
+  .cn-player{position:relative;width:100%;aspect-ratio:16/9;max-height:min(46vh,460px);border-radius:16px;
+    overflow:hidden;background:#03060c;border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 14px 40px rgba(0,0,0,.55), inset 0 0 80px rgba(201,162,39,.08)}
+  .cn-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .cn-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;padding:18px;text-align:center;background:radial-gradient(circle at 50% 24%, #1a2740, #05090f 78%)}
+  .cn-empty .em{font-size:38px;line-height:1;filter:drop-shadow(0 0 18px rgba(201,162,39,.6));animation:cnPulse 2.8s ease-in-out infinite}
+  @keyframes cnPulse{0%,100%{transform:translateY(0) scale(1);opacity:.92}50%{transform:translateY(-3px) scale(1.04);opacity:1}}
+  .cn-empty b{font-size:15px;font-weight:900;color:#fff}
+  .cn-empty span{font-size:11.5px;line-height:1.6;color:#8fa0ba;max-width:430px}
+  .cn-empty span b{color:#e7cd77;font-size:11.5px}
+  .cn-nowbar{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .cn-nowlbl{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#e7cd77}
+  #cn-now{min-width:0;font-size:12.5px;font-weight:800;color:#dfe9f8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cn-bar{display:flex;gap:7px;flex-wrap:wrap}
+  .cn-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:900;border-radius:11px;padding:10px 14px;min-height:42px;text-decoration:none;white-space:nowrap}
+  .cn-btn:active{transform:scale(.97)}
+  .cn-btn.pri{background:linear-gradient(160deg,#efd78a,#c9a227);color:#241c00;box-shadow:0 6px 18px rgba(201,162,39,.28)}
+  .cn-btn.ghost{background:rgba(255,255,255,.07);color:#dbe4f2;border:1px solid rgba(255,255,255,.16)}
+  .cn-urlrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .cn-input{width:100%;min-width:0;font-family:inherit;font-size:14px;font-weight:700;color:#fff;background:rgba(6,12,22,.8);
+    border:1.5px solid rgba(255,255,255,.14);border-radius:11px;padding:10px 12px;outline:none;min-height:42px}
+  .cn-input::placeholder{color:#71809a;font-weight:600}
+  .cn-input:focus{border-color:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.16)}
+  .cn-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 1px}
+  .cn-tab{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfe0f5;cursor:pointer;
+    font-family:inherit;font-size:11.5px;font-weight:800;border-radius:999px;padding:7px 12px;min-height:34px;white-space:nowrap}
+  .cn-tab.on{background:linear-gradient(160deg,#efd78a,#c9a227);color:#241c00;border-color:transparent}
+  .cn-films{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;max-height:34vh;overflow:auto;
+    overscroll-behavior:contain;padding:2px}
+  .cn-film{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;text-align:left;cursor:pointer;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);border-radius:12px;padding:7px;
+    font-family:inherit;color:#eaf0fa;min-height:56px}
+  .cn-film.on{border-color:rgba(201,162,39,.78);background:linear-gradient(90deg, rgba(201,162,39,.18), rgba(201,162,39,.03))}
+  .cn-film img{width:44px;height:30px;object-fit:cover;border-radius:6px;background:#0a1220}
+  .cn-film .ft{min-width:0;display:grid;gap:1px}
+  .cn-film .ft b{font-size:11.5px;font-weight:900;line-height:1.3;overflow:hidden;text-overflow:ellipsis;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .cn-film .ft span{font-size:10px;font-weight:700;color:#8fa0ba;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cn-note{margin:10px 0 0;font-size:10.5px;line-height:1.55;color:#7f8ca4;font-weight:600}
+  .cn-note b{color:#e7cd77}
+  /* 전체화면 — requestFullscreen 이 막히는 폰(iOS 등)에서도 100vw×100dvh 로 꽉 채운다 */
+  body.cn-fs{background:#000}
+  body.cn-fs #cinemaModal{padding:0;background:#000;backdrop-filter:none}
+  body.cn-fs #cinemaModal .cn-sheet{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0;
+    padding:0;background:#000;border:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden}
+  body.cn-fs .cn-head,body.cn-fs .cn-tabs,body.cn-fs .cn-films,body.cn-fs .cn-urlrow,
+  body.cn-fs .cn-note,body.cn-fs .cn-nowbar{display:none}
+  body.cn-fs .cn-stage{height:100%;display:flex;flex-direction:column;gap:0}
+  body.cn-fs .cn-player{flex:1 1 auto;aspect-ratio:auto;max-height:none;width:100%;border:0;border-radius:0;box-shadow:none}
+  body.cn-fs .cn-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
+    z-index:9;padding:6px 8px;border-radius:999px;background:rgba(6,10,18,.62);backdrop-filter:blur(8px);gap:6px;
+    flex-wrap:nowrap;max-width:calc(100vw - 24px)}
+  body.cn-fs #cn-openyt{display:none}
+  body.cn-fs .cn-btn{min-height:38px;padding:8px 14px;font-size:12px;white-space:nowrap}
+  body.cn-fs #cinemaModal .cn-x{position:fixed;top:calc(10px + env(safe-area-inset-top));
+    right:calc(12px + env(safe-area-inset-right));z-index:10}
+  @media (max-width:760px){
+    #cinemaModal{padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));align-items:flex-start}
+    #cinemaModal .cn-sheet{padding:14px 12px calc(14px + env(safe-area-inset-bottom));border-radius:18px}
+    .cn-head h2{font-size:19px}
+    .cn-sub{font-size:11.5px;margin-bottom:10px}
+    .cn-player{aspect-ratio:16/10;max-height:none}
+    .cn-films{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+    .cn-film{grid-template-columns:36px minmax(0,1fr);min-height:54px;padding:6px}
+    .cn-film img{width:36px;height:26px}
+  }
+
   /* 첫 방문 닉네임 안내 — 머리 위 이름표·채팅에 쓸 이름을 한 번만 안내한다 */
   #nick-modal{z-index:40}
   .nick-sheet{max-width:420px}
@@ -1668,6 +1754,41 @@
   </div>
 </div>
 
+<!-- 🎬 1층 무료 영화관 · 문화홀 — 3D 스크린을 누르면 열린다 (자동 재생 없음) -->
+<div id="cinemaModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cn-title">
+  <div class="sheet cn-sheet">
+    <button class="x cn-x" id="cn-close" aria-label="닫기">✕</button>
+    <div class="cn-head">
+      <span class="chip cn-chip">🎬 1F 문화공간 · 무료 영화관</span>
+      <h2 id="cn-title">전 세계 무료 공개 영화 극장</h2>
+      <p class="cn-sub">한국 고전 명작부터 퍼블릭 도메인·크리에이티브 커먼즈 공개작까지, <b>합법으로 무료 공개된 영화</b>만 모았습니다. 영화를 고르면 이 자리에서 상영되고 <b>한글 자막</b>이 우선 켜집니다 — <b>자동 재생은 없습니다.</b></p>
+    </div>
+
+    <div class="cn-stage">
+      <div class="cn-player" id="cn-player">
+        <div class="cn-empty" id="cn-empty">
+          <span class="em">🎬</span>
+          <b>아직 영화를 고르지 않았습니다</b>
+          <span>아래 목록에서 영화를 누르거나 유튜브 주소를 넣고 <b>▶ 재생</b>을 누르면 이 자리에서 상영됩니다.<br>갑작스러운 소리가 나지 않도록 자동 재생은 하지 않습니다.</span>
+        </div>
+      </div>
+      <div class="cn-nowbar"><span class="cn-nowlbl">지금 상영</span><span id="cn-now">아직 고르지 않음</span></div>
+      <div class="cn-bar">
+        <button type="button" class="cn-btn pri" id="cn-fs">⛶ 전체화면</button>
+        <a class="cn-btn ghost" id="cn-openyt" href="#" target="_blank" rel="noopener">↗ 유튜브에서 보기</a>
+        <button type="button" class="cn-btn ghost" id="cn-stop">⏹ 정지</button>
+      </div>
+      <div class="cn-urlrow">
+        <input class="cn-input" id="cn-url" maxlength="200" placeholder="유튜브 영화 주소 또는 영상 ID (직접 입력)" autocomplete="off" inputmode="url">
+        <button type="button" class="cn-btn pri" id="cn-play">▶ 재생</button>
+      </div>
+      <div class="cn-tabs" id="cn-tabs" role="tablist" aria-label="장르 선택"></div>
+      <div class="cn-films" id="cn-films"></div>
+      <p class="cn-note">🎬 <b>1층 남쪽 문화공간(무료 영화관 · 문화홀)</b>의 대형 스크린(10.8m)에서 열립니다 · 의자에 앉거나 스크린 가까이에서 <b>E 키</b>/터치 · ⛶ <b>전체화면</b>은 폰을 가로로 돌리면 더 넓게 보입니다 · 유튜브가 막는 영상은 <b>↗ 유튜브에서 보기</b>로 열어 주세요.</p>
+    </div>
+  </div>
+</div>
+
 <div id="editor" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="e-h">
   <div class="sheet">
     <button class="x" id="e-close" aria-label="닫기">✕</button>
@@ -1788,6 +1909,77 @@
   var DOOR_W = 4.4, DOOR_H = 3.5;
   var WORLD = { x0: -46, x1: 46, z0: -44, z1: 13 };
 
+  /* ═══════════════════════════════════════════════════════════════
+     🎬 1층 남쪽 대형 문화홀 · 무료 영화관
+     ───────────────────────────────────────────────────────────
+     · 자리: 중앙홀 남쪽 벽(z=13) 바깥 z 13~41 · x -13~13 (폭 26m × 깊이 28m · 높이 7.2m)
+     · 출입문: 서쪽 편 x=-5.5(폭 5.0m) — 프런트데스크·뉴스 TV·메모판을 가리지 않는다
+     · 서쪽·중앙 = 무료 영화관(10.8m 대형 스크린 + 빨간 극장 의자 32석)
+     · 동쪽(x 6~12) = 앞으로 노래방·다른 문화시설이 내려올 빈 라운지
+     · 영화는 합법 무료 공개작만 편성하고, 고른 영화는 #cinemaModal 에서 재생한다.
+     ═══════════════════════════════════════════════════════════════ */
+  var CINEMA = {
+    x0: -13, x1: 13, z0: 13, z1: 41, h: 7.2,
+    door: { x: -5.5, w: 5.0, h: 4.4 },
+    screen: { x: -3.0, y: 3.55, z: 40.70, w: 10.8, h: 6.075 },
+    stageZ: 39.25,
+    rows: [26.0, 29.0, 32.0, 35.0],
+    seatXs: [-9.0, -7.8, -6.6, -5.4, -0.6, 0.6, 1.8, 3.0],
+    lounge: { x0: 6.0, x1: 12.45, z0: 15.2, z1: 39.0 },
+    group: null, screenMesh: null, screenCv: null, screenTex: null,
+    seatCount: 0, selected: null
+  };
+  function inCinema(x, z) {
+    return x > CINEMA.x0 + 0.2 && x < CINEMA.x1 - 0.2 && z > CINEMA.z0 + 0.2 && z < CINEMA.z1 - 0.2;
+  }
+  /* 세계 경계 — 남쪽은 문화홀(x ±13) 안에서만 z=41 까지 열어 둔다(2층 바다 시야 보호) */
+  function worldZMax(x) {
+    return (x > CINEMA.x0 + 0.2 && x < CINEMA.x1 - 0.2) ? CINEMA.z1 - 0.6 : WORLD.z1 - 0.6;
+  }
+
+  /* 장르 탭 */
+  var CINEMA_CATS = [
+    { id: 'all', name: '전체' },
+    { id: 'korean', name: '한국명작' },
+    { id: 'action', name: '액션·SF' },
+    { id: 'romance', name: '코미디·로맨스' },
+    { id: 'horror', name: '공포·스릴러' },
+    { id: 'art', name: '애니·다큐' }
+  ];
+
+  /* 편성작 — 모두 실제 존재하고 공개 재생이 확인된 합법 무료 공개 영화만 넣는다.
+     · 한국고전영화(한국영상자료원 KOFA) 채널 = 한국 고전 명작 전편 무료 공개
+     · 퍼블릭 도메인 · 크리에이티브 커먼즈 · 제작사 공식 무료 공개 채널
+     · 모든 항목을 YouTube oEmbed(https://www.youtube.com/oembed)로 한 번 더 확인했다. */
+  var CINEMA_FILMS = [
+    { id: 'LfxIfK8ThFc', title: '오발탄', en: 'Aimless Bullet', year: 1961, len: '1시간 47분', genre: '드라마', cats: ['korean'], src: '한국고전영화(KOFA)' },
+    { id: 'd_Z2mI8ZOCA', title: '맨발의 청춘', en: 'The Barefooted Young', year: 1964, len: '1시간 57분', genre: '멜로', cats: ['korean', 'romance'], src: '한국고전영화(KOFA)' },
+    { id: 'mOt2PW_F6Nk', title: '사랑방 손님과 어머니', en: 'Mother and a Guest', year: 1961, len: '1시간 43분', genre: '드라마', cats: ['korean', 'romance'], src: '한국고전영화(KOFA)' },
+    { id: 'MBX4EKX2ME8', title: '춘향전', en: 'The Love Story of Chun-hyang', year: 1961, len: '1시간 50분', genre: '고전 로맨스', cats: ['korean', 'romance'], src: '한국고전영화(KOFA)' },
+    { id: 'maAQNkLhPrQ', title: '언니는 말괄량이', en: 'My Sister Is a Hussy', year: 1961, len: '1시간 39분', genre: '코미디', cats: ['korean', 'romance'], src: '한국고전영화(KOFA)' },
+    { id: '8F3XpkbP4UI', title: '서울의 지붕밑', en: 'Under the Sky of Seoul', year: 1961, len: '2시간 04분', genre: '가족 코미디', cats: ['korean', 'romance'], src: '한국고전영화(KOFA) 복원본' },
+    { id: 'o-XslRMk2fA', title: '만선', en: 'Full Ship', year: 1967, len: '1시간 24분', genre: '드라마', cats: ['korean'], src: '한국고전영화(KOFA)' },
+    { id: 'sCnXUoD2Imw', title: '돈', en: 'The Money', year: 1958, len: '2시간 03분', genre: '드라마 · 4K', cats: ['korean'], src: '한국고전영화(KOFA)' },
+    { id: 'GTjIZvR6M0M', title: '박서방', en: 'Mr. Park', year: 1960, len: '2시간 18분', genre: '드라마', cats: ['korean'], src: '한국고전영화(KOFA)' },
+    { id: 'js4xc_n2bvA', title: '살인마', en: 'A Bloodthirsty Killer', year: 1965, len: '1시간 33분', genre: '공포 · 4K', cats: ['korean', 'horror'], src: '한국고전영화(KOFA)' },
+    { id: '2mHFsRElnHY', title: '암살자', en: 'Assassin', year: 1969, len: '1시간 20분', genre: '액션', cats: ['korean', 'action'], src: '한국고전영화(KOFA)' },
+    { id: 'Pewfjh5G4Ys', title: '격퇴 (우리는 이렇게 싸웠다)', en: 'Beat Back', year: 1956, len: '1시간 24분', genre: '전쟁 액션', cats: ['korean', 'action'], src: '한국고전영화(KOFA)' },
+    { id: 'E21hRISkLBA', title: 'His Girl Friday', en: '히즈 걸 프라이데이', year: 1940, len: '1시간 31분', genre: '코미디', cats: ['romance'], src: 'Shout! Studios 공식' },
+    { id: 'VhGNhwOtbVs', title: 'Charade', en: '샤레이드', year: 1963, len: '1시간 53분', genre: '로맨스·미스터리', cats: ['romance'], src: 'Cult Cinema Classics' },
+    { id: 'D_UdtS-8QS0', title: 'The General', en: '제네럴 (키튼)', year: 1926, len: '1시간 18분', genre: '무성 코미디·모험', cats: ['action', 'romance'], src: 'Laurel & Hardy 채널' },
+    { id: 'H91BxkBXttE', title: 'Night of the Living Dead', en: '살아있는 시체의 밤', year: 1968, len: '1시간 35분', genre: '공포', cats: ['horror'], src: 'Timeless Classic Movies' },
+    { id: '3OZ5Wam2_Uc', title: 'Nosferatu', en: '노스페라투', year: 1922, len: '1시간 35분', genre: '공포·무성', cats: ['horror'], src: '퍼블릭 도메인' },
+    { id: 'luIuvnKjb6E', title: 'Plan 9 from Outer Space', en: '우주에서 온 플랜 9', year: 1959, len: '1시간 18분', genre: 'SF·컬트', cats: ['action', 'horror'], src: 'Film Masters TV' },
+    { id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny', en: '빅 벅 버니', year: 2008, len: '10분', genre: '애니메이션', cats: ['art'], src: 'Blender 공식 (CC)' },
+    { id: 'eRsGyueVLvQ', title: 'Sintel', en: '신텔', year: 2010, len: '15분', genre: '애니·판타지', cats: ['art', 'action'], src: 'Blender 공식 (CC)' },
+    { id: 'R6MlUcmOul8', title: 'Tears of Steel', en: '티어스 오브 스틸', year: 2012, len: '12분', genre: 'SF·VFX', cats: ['art', 'action'], src: 'Blender 공식 (CC)' },
+    { id: 'ZQX1f1mKWA4', title: 'Nanook of the North', en: '북방의 나누크', year: 1922, len: '1시간 18분', genre: '다큐멘터리·무성', cats: ['art'], src: '퍼블릭 도메인' }
+  ];
+  function cinemaFilmById(id) {
+    for (var i = 0; i < CINEMA_FILMS.length; i++) if (CINEMA_FILMS[i].id === id) return CINEMA_FILMS[i];
+    return null;
+  }
+
   /* 6개 전용 전시실 — 중앙홀 서·북·동 3면에 2개씩. 깊이 33m로 넓혀
      한 벽에 부스 3개(한 방 최대 7부스 = 35판넬)까지 들어가고, 문 안쪽 오른쪽 벽에는
      그 방 전용 뉴스 TV 가 들어간다. */
@@ -1834,6 +2026,7 @@
     seated: null, sitCandidate: null,
     // 층(1=중앙홀, 2=2층 회의실) · 회의실 입장 정보 · 포털 근접 · 음성 안내 상태
     floor: 1, floorY: 0, meeting: null, nearPortal: null, nearPortalText: '', nearTreasure: null,
+    nearCinema: false,
     lastSpeech: null, lastGreet: null, voiceOn: true,
     // 두 손가락 확대·축소: FOV 를 baseFov/zoom 으로 나눈다(줌>1 확대, 줌<1 축소)
     zoom: 1, baseFov: 58, pinching: false
@@ -3745,15 +3938,19 @@
   }
 
   /* 벽 한 줄: axis 'x' → z=at 을 따라 x 로 뻗는 벽, axis 'z' → x=at 을 따라 z 로 뻗는 벽.
-     doors 에는 문 중심 좌표를 넣는다(폭 DOOR_W, 높이 DOOR_H). */
+     doors 에는 문 중심 좌표를 넣는다(폭 DOOR_W, 높이 DOOR_H).
+     넓은 문은 { at: 중심, w: 폭, h: 높이 } 객체로 넣어 문마다 크기를 바꾼다. */
   function buildWallRun(spec) {
     var scene = state.scene;
     var h = spec.h, t = WALL_T;
     var spans = [];
-    var doors = (spec.doors || []).slice().sort(function (a, b) { return a - b; });
+    var doors = (spec.doors || []).map(function (d) {
+      return typeof d === 'number' ? { at: d, w: DOOR_W, h: DOOR_H }
+                                    : { at: d.at, w: d.w || DOOR_W, h: d.h || DOOR_H };
+    }).sort(function (a, b) { return a.at - b.at; });
     var cursor = spec.from;
     doors.forEach(function (dc) {
-      var a = dc - DOOR_W / 2, b = dc + DOOR_W / 2;
+      var a = dc.at - dc.w / 2, b = dc.at + dc.w / 2;
       if (a > cursor + 0.02) spans.push([cursor, a]);
       cursor = Math.max(cursor, b);
     });
@@ -3775,20 +3972,20 @@
       var bg = spec.axis === 'x'
         ? new THREE.BoxGeometry(len, 0.26, t + 0.1)
         : new THREE.BoxGeometry(t + 0.1, 0.26, len);
-      var bm = new THREE.Mesh(bg, MAT.base);
+      var bm = new THREE.Mesh(bg, spec.baseMat || MAT.base);
       bm.position.set(m.position.x, 0.13, m.position.z);
       scene.add(bm);
     });
 
     // 문 위 상인방 — 충돌 없음(캐릭터·3인칭 카메라가 문으로 지나간다)
     doors.forEach(function (dc) {
-      var hh = h - DOOR_H;
+      var hh = h - dc.h;
       if (hh <= 0.05) return;
       var g = spec.axis === 'x'
-        ? new THREE.BoxGeometry(DOOR_W, hh, t)
-        : new THREE.BoxGeometry(t, hh, DOOR_W);
+        ? new THREE.BoxGeometry(dc.w, hh, t)
+        : new THREE.BoxGeometry(t, hh, dc.w);
       var m = new THREE.Mesh(g, spec.mat || MAT.wall);
-      m.position.set(spec.axis === 'x' ? dc : spec.at, DOOR_H + hh / 2, spec.axis === 'x' ? spec.at : dc);
+      m.position.set(spec.axis === 'x' ? dc.at : spec.at, dc.h + hh / 2, spec.axis === 'x' ? spec.at : dc.at);
       scene.add(m);
     });
   }
@@ -4023,9 +4220,9 @@
 
     // ── 벽체 ──
     var walls = [
-      // 중앙홀 (8.6m) — 서·북·동 3면에 문 6개
+      // 중앙홀 (8.6m) — 서·북·동 3면에 문 6개, 남쪽 벽에는 무료 영화관 출입문 1개
       { axis: 'x', at: -11, from: -13, to: 13, h: HALL.h, doors: [-6.5, 6.5] },
-      { axis: 'x', at: 13, from: -13, to: 13, h: HALL.h },
+      { axis: 'x', at: 13, from: -13, to: 13, h: HALL.h, doors: [{ at: CINEMA.door.x, w: CINEMA.door.w, h: CINEMA.door.h }] },
       { axis: 'z', at: -13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
       { axis: 'z', at: 13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
       // 통화 · 금속 (서쪽)
@@ -4092,10 +4289,10 @@
 
     // (라운지 테이블·의자·바닥 링은 2층 회의실로 옮겼다 — buildMeetingLounge)
 
-    // 입구 벽 배너 ('독도국제무역.com에 방문을 환영합니다') — 오른쪽 끝(-X)으로 TV 를 옴긴 뒤 남쪽 벽 가운데로 되돌림
-    var welcome = new THREE.Mesh(new THREE.PlaneGeometry(13.6, 1.9),
-      new THREE.MeshBasicMaterial({ map: makeBannerTexture('독도국제무역.com에 방문을 환영합니다', '국제상품 3D 전시관 · 6개 전시실 · @재롱둥이-r4y', 13.6 / 1.9), toneMapped: false }));
-    welcome.position.set(1.0, 4.98, HALL.z1 - WALL_T / 2 - 0.03);
+    // 입구 벽 배너 ('독도국제무역.com에 방문을 환영합니다') — 무료 영화관 출입문(x=-5.5)과 큰 간판(x -8.2~-2.8)을 피해 동쪽으로
+    var welcome = new THREE.Mesh(new THREE.PlaneGeometry(10.0, 1.9),
+      new THREE.MeshBasicMaterial({ map: makeBannerTexture('독도국제무역.com에 방문을 환영합니다', '국제상품 3D 전시관 · 6개 전시실 · @재롱둥이-r4y', 10.0 / 1.9), toneMapped: false }));
+    welcome.position.set(2.55, 4.98, HALL.z1 - WALL_T / 2 - 0.03);
     welcome.rotation.y = Math.PI;
     scene.add(welcome);
     state.welcome = welcome;
@@ -4110,11 +4307,14 @@
       buildRoomFit(r, zone);
       state.roomAt[r.zone] = r;
     });
+
+    // ── 🎬 1층 남쪽 대형 문화홀 · 무료 영화관 ──
+    buildCinemaHall();
   }
 
   function buildKiosk() {
     var g = new THREE.Group();
-    // 남동쪽 모서리, 홀 가운데를 바라보게 세운다
+    // 남동쪽 모서리, 홀 가운데를 바라보게 세운다 (무료 영화관 출입문은 남쪽 벽 서쪽 x=-5.5 로 옮겨 이 자리를 비워 둔다)
     g.position.set(10.9, 0, 10.9);
     g.rotation.y = -2.3;
     state.scene.add(g);
@@ -4170,6 +4370,393 @@
     state.kioskBack = backScreen;
     state.pickable.push(screen, backScreen, frame);
     state.colliders.push({ type: 'circle', x: 10.9, z: 10.9, r: 1.75 });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🎬 1층 남쪽 대형 문화홀 · 무료 영화관 — 3D 공간
+     ──────────────────────────────────────────────────────────────
+     · 중앙홀 남쪽 벽(z=13) 바깥 z 13~41 · x -13~13 (26×28m · 높이 7.2m)
+     · 출입문은 서쪽 편 x=-5.5(폭 5.0m) — 프런트데스크·뉴스 TV·메모판을 가리지 않는다
+     · 서쪽·중앙 = 무료 영화관(10.8m 스크린 · 빨간 극장 의자 32석 · 무대·커튼)
+     · 동쪽(x 6~12) = 앞으로 노래방·문화시설이 들어올 빈 라운지 + 안내 표지판
+     · 스크린을 누르거나 E 키 → #cinemaModal (자동 재생 없음)
+     ══════════════════════════════════════════════════════════════════ */
+  function makeCarpetTexture() {
+    var S = 256;
+    var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#241014'; ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = 'rgba(201,162,39,.12)'; ctx.lineWidth = 2;
+    for (var i = -S; i < S * 2; i += 32) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + S, S); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i + S, 0); ctx.lineTo(i, S); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.045)';
+    for (var y = 0; y < S; y += 32) for (var x = 0; x < S; x += 32) ctx.fillRect(x + 14, y + 14, 3, 3);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(9, 9);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* 금색/네온 간판 텍스처 — 문 위 큰 간판·문화홀 안내판에 쓴다 */
+  function makeCinemaSignTexture(title, sub) {
+    var W = 1400, H = 300;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#111b33'); g.addColorStop(0.5, '#25314c'); g.addColorStop(1, '#0f1728');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.62);
+    rg.addColorStop(0, 'rgba(201,162,39,.30)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.shadowColor = '#e7cd77'; ctx.shadowBlur = 26;
+    ctx.strokeStyle = '#e7cd77'; ctx.lineWidth = 8;
+    roundRect(ctx, 10, 10, W - 20, H - 20, 26); ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    var ts = 118;
+    ctx.font = '900 ' + ts + 'px ' + fontOf();
+    while (ts > 40 && ctx.measureText(title).width > W - 140) {
+      ts -= 6; ctx.font = '900 ' + ts + 'px ' + fontOf();
+    }
+    ctx.fillText(title, W / 2, 150);
+    ctx.fillStyle = '#e7cd77';
+    ctx.font = '800 40px ' + fontOf();
+    ctx.fillText(sub, W / 2, 226);
+    ctx.textAlign = 'left';
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* 3D 대형 스크린 그림 — 지금 고른 영화 제목·장르를 그대로 보여 준다 */
+  function paintCinemaScreen(title, meta) {
+    var C = CINEMA;
+    if (!C.screenCv) return;
+    var cv = C.screenCv, ctx = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0a1020'); g.addColorStop(0.55, '#151d30'); g.addColorStop(1, '#060a12');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W / 2, H * 0.42, 30, W / 2, H * 0.42, W * 0.56);
+    rg.addColorStop(0, 'rgba(201,162,39,.20)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.05)';
+    for (var i = 0; i < W; i += 72) { ctx.fillRect(i, 26, 44, 16); ctx.fillRect(i, H - 42, 44, 16); }
+    ctx.strokeStyle = 'rgba(201,162,39,.55)'; ctx.lineWidth = 6;
+    ctx.strokeRect(28, 64, W - 56, H - 128);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e7cd77';
+    ctx.font = '800 40px ' + fontOf();
+    ctx.fillText(title ? 'NOW SHOWING · 지금 상영' : 'DOKDO CINEMA · FREE FILMS', W / 2, 152);
+    ctx.fillStyle = '#ffffff';
+    var tsz = title ? 94 : 84;
+    ctx.font = '900 ' + tsz + 'px ' + fontOf();
+    var line = title || '🎬 무료 영화관';
+    while (tsz > 36 && ctx.measureText(line).width > W - 200) {
+      tsz -= 6; ctx.font = '900 ' + tsz + 'px ' + fontOf();
+    }
+    ctx.fillText(line, W / 2, H / 2 + 16);
+    ctx.fillStyle = '#a9b6cc';
+    ctx.font = '700 40px ' + fontOf();
+    ctx.fillText(meta || '스크린을 누르면 영화가 열립니다', W / 2, H / 2 + 96);
+    ctx.fillStyle = 'rgba(231,205,119,.9)';
+    ctx.font = '800 32px ' + fontOf();
+    ctx.fillText('터치 · E 키로 열기  ·  ' + CINEMA_FILMS.length + '편 상영  ·  한글 자막', W / 2, H - 108);
+    ctx.textAlign = 'left';
+    if (C.screenTex) C.screenTex.needsUpdate = true;
+  }
+
+  /* 중앙홀 쪽 큰 출입문 — 금빛 기둥·네온 아치·'🎬 무료 영화관 · 문화홀' 간판 */
+  function buildCinemaDoorway() {
+    var scene = state.scene, C = CINEMA, d = C.door;
+    var zWall = C.z0;
+    var faceZ = C.z0 - WALL_T / 2 - 0.03;
+    var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.28, metalness: 0.82 });
+    var deep = new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: 0.6, metalness: 0.3 });
+    var neon = new THREE.MeshBasicMaterial({ color: 0xe7cd77 });
+
+    // 문틀 기둥(양쪽) — 벽을 관통해 홀·홀 안 양쪽에 두께가 보인다
+    [-1, 1].forEach(function (s) {
+      var px = d.x + s * (d.w / 2 + 0.17);
+      var post = new THREE.Mesh(new THREE.BoxGeometry(0.36, d.h, WALL_T + 0.4), deep);
+      post.position.set(px, d.h / 2, zWall);
+      scene.add(post);
+      var ng = new THREE.Mesh(new THREE.BoxGeometry(0.07, d.h - 0.12, 0.1), neon);
+      ng.position.set(px + s * 0.2, d.h / 2, faceZ);
+      scene.add(ng);
+    });
+    // 상인방 네온 · 아치
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(d.w + 0.46, 0.09, 0.12), neon);
+    bar.position.set(d.x, d.h + 0.05, faceZ);
+    scene.add(bar);
+    var arch = new THREE.Mesh(new THREE.TorusGeometry(d.w / 2, 0.12, 10, 46, Math.PI), gold);
+    arch.position.set(d.x, d.h, faceZ + 0.02);
+    arch.scale.y = 0.34;
+    scene.add(arch);
+    // 문턱 금빛 띠
+    var thr = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.2, 0.02, WALL_T + 0.6),
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55 }));
+    thr.position.set(d.x, 0.015, zWall);
+    scene.add(thr);
+
+    // 큰 간판 (홀 쪽)
+    var signW = d.w + 0.4, signH = 1.3;
+    var sy = d.h + 0.92;
+    var plate = new THREE.Mesh(new THREE.BoxGeometry(signW + 0.3, signH + 0.24, 0.24), deep);
+    plate.position.set(d.x, sy, faceZ + 0.11);
+    scene.add(plate);
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH),
+      new THREE.MeshBasicMaterial({ map: makeCinemaSignTexture('🎬 문화공간', '무료 영화관 · 문화홀'), toneMapped: false }));
+    sign.position.set(d.x, sy, faceZ - 0.03);
+    sign.rotation.y = Math.PI;
+    scene.add(sign);
+    [sy + signH / 2 + 0.15, sy - signH / 2 - 0.15].forEach(function (yy) {
+      var lb = new THREE.Mesh(new THREE.BoxGeometry(signW + 0.5, 0.05, 0.1), neon);
+      lb.position.set(d.x, yy, faceZ - 0.05);
+      scene.add(lb);
+    });
+
+    // 홀 안쪽(영화관 쪽) 간판 — 나갈 때 '← 중앙홀'이 보인다
+    var back = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.72),
+      new THREE.MeshBasicMaterial({ map: makeCinemaSignTexture('← 중앙홀', 'MAIN HALL · 프런트데스크'), toneMapped: false }));
+    back.position.set(d.x, d.h + 0.62, C.z0 + WALL_T / 2 + 0.03);
+    scene.add(back);
+  }
+
+  /* 대형 시네마 스크린 · 무대 · 커튼 · 벽등 */
+  function buildCinemaScreen() {
+    var scene = state.scene, C = CINEMA, S = C.screen;
+    var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.8 });
+
+    // 무대(스크린 아래 단)
+    var stageMat = new THREE.MeshStandardMaterial({ color: 0x1a1420, roughness: 0.82, metalness: 0.1 });
+    var stageD = C.z1 - 0.3 - C.stageZ;
+    var stage = new THREE.Mesh(new THREE.BoxGeometry(S.w + 3.4, 0.5, stageD), stageMat);
+    stage.position.set(S.x, 0.25, C.stageZ + stageD / 2);
+    scene.add(stage);
+    var edge = new THREE.Mesh(new THREE.BoxGeometry(S.w + 3.4, 0.09, 0.1),
+      new THREE.MeshBasicMaterial({ color: 0xc9a227 }));
+    edge.position.set(S.x, 0.5, C.stageZ);
+    scene.add(edge);
+
+    // 스크린 프레임 + 금빛 테두리
+    var frame = new THREE.Mesh(new THREE.BoxGeometry(S.w + 0.62, S.h + 0.62, 0.18),
+      new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.6, metalness: 0.35 }));
+    frame.position.set(S.x, S.y, S.z + 0.08);
+    scene.add(frame);
+    [[0, S.h / 2 + 0.26, S.w + 0.78, 0.08], [0, -S.h / 2 - 0.26, S.w + 0.78, 0.08]].forEach(function (b) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 0.1), gold);
+      m.position.set(S.x, S.y + b[1], S.z - 0.02);
+      scene.add(m);
+    });
+    [-1, 1].forEach(function (s) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(0.08, S.h + 0.6, 0.1), gold);
+      m.position.set(S.x + s * (S.w / 2 + 0.26), S.y, S.z - 0.02);
+      scene.add(m);
+    });
+
+    // 스크린(그림) — 누르면 영화관이 열린다
+    var cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900;
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    var screen = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    screen.position.set(S.x, S.y, S.z - 0.06);
+    screen.rotation.y = Math.PI;
+    screen.userData.hit = { kind: 'cinema' };
+    scene.add(screen);
+    state.pickable.push(screen);
+    C.screenCv = cv; C.screenTex = tex; C.screenMesh = screen;
+    paintCinemaScreen(null, null);
+
+    // 양쪽 붉은 커튼 + 금빛 장식
+    var curtainMat = new THREE.MeshStandardMaterial({ color: 0x5b1118, roughness: 0.88, metalness: 0.04 });
+    [-1, 1].forEach(function (s) {
+      var cur = new THREE.Mesh(new THREE.BoxGeometry(2.0, 6.9, 0.34), curtainMat);
+      cur.position.set(S.x + s * (S.w / 2 + 1.45), 3.5, S.z - 0.16);
+      scene.add(cur);
+      for (var k = 0; k < 5; k++) {
+        var fold = new THREE.Mesh(new THREE.BoxGeometry(0.1, 6.8, 0.1), gold);
+        fold.position.set(S.x + s * (S.w / 2 + 1.45) - 0.9 + k * 0.45, 3.5, S.z - 0.34);
+        scene.add(fold);
+      }
+    });
+    var valance = new THREE.Mesh(new THREE.BoxGeometry(S.w + 5.0, 0.8, 0.34), curtainMat);
+    valance.position.set(S.x, 7.0, S.z - 0.18);
+    scene.add(valance);
+
+    // 벽등 — 따뜻한 작은 빛 (양쪽 벽면에 붙여 단다)
+    var lampMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
+    for (var z = 18; z <= 38; z += 5) {
+      [[C.x0 + 0.32, 0.12], [C.x1 - 0.32, 0.12]].forEach(function (p) {
+        var lamp = new THREE.Mesh(new THREE.BoxGeometry(p[1], 0.42, 0.26), lampMat);
+        lamp.position.set(p[0], 2.5, z);
+        scene.add(lamp);
+      });
+    }
+  }
+
+  /* 빨간 극장 의자 32석 — 앉으면 스크린 정면을 바라본다(CHAIRS 공유) */
+  function buildCinemaSeats() {
+    var scene = state.scene, C = CINEMA;
+    var red = new THREE.MeshStandardMaterial({ color: 0x8c1d24, roughness: 0.74, metalness: 0.04 });
+    var redDark = new THREE.MeshStandardMaterial({ color: 0x5f1117, roughness: 0.8 });
+    var metal = new THREE.MeshStandardMaterial({ color: 0x2a1c1f, roughness: 0.55, metalness: 0.45 });
+    var gSeat = new THREE.BoxGeometry(0.56, 0.15, 0.52);
+    var gCush = new THREE.BoxGeometry(0.5, 0.08, 0.48);
+    var gBack = new THREE.BoxGeometry(0.56, 0.66, 0.13);
+    var gArm = new THREE.BoxGeometry(0.08, 0.07, 0.46);
+    var gBase = new THREE.BoxGeometry(0.5, 0.36, 0.38);
+
+    C.rows.forEach(function (z, ri) {
+      C.seatXs.forEach(function (x) {
+        var cg = new THREE.Group();
+        cg.position.set(x, 0, z);
+        cg.rotation.y = 0;                     // +Z(스크린)를 바라본다
+        var base = new THREE.Mesh(gBase, metal); base.position.set(0, 0.18, 0.02); cg.add(base);
+        var seat = new THREE.Mesh(gSeat, red); seat.position.set(0, 0.42, 0.02); cg.add(seat);
+        var cush = new THREE.Mesh(gCush, redDark); cush.position.set(0, 0.51, 0.02); cg.add(cush);
+        var back = new THREE.Mesh(gBack, red);
+        back.position.set(0, 0.78, -0.22); back.rotation.x = -0.12; cg.add(back);
+        [-1, 1].forEach(function (s) {
+          var arm = new THREE.Mesh(gArm, metal);
+          arm.position.set(s * 0.3, 0.6, 0.04); cg.add(arm);
+        });
+        var idx = CHAIRS.length;
+        seat.userData.hit = { kind: 'chair', index: idx };
+        back.userData.hit = { kind: 'chair', index: idx };
+        state.pickable.push(seat, back);
+        scene.add(cg);
+        CHAIRS.push({ x: x, z: z, y: 0, ry: 0, group: cg, kind: 'cinema', row: ri + 1 });
+        C.seatCount++;
+      });
+    });
+  }
+
+  function buildCinemaHall() {
+    var scene = state.scene, C = CINEMA;
+
+    // ── 벽 3면(높이 7.2m) — 남쪽 벽은 기존 중앙홀 벽(출입문 포함)을 그대로 쓴다
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0x151922, roughness: 0.97, metalness: 0.02 });
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x0e1118, roughness: 0.9, metalness: 0.05 });
+    [
+      { axis: 'z', at: C.x0, from: C.z0, to: C.z1, h: C.h, mat: wallMat, baseMat: baseMat },
+      { axis: 'z', at: C.x1, from: C.z0, to: C.z1, h: C.h, mat: wallMat, baseMat: baseMat },
+      { axis: 'x', at: C.z1, from: C.x0, to: C.x1, h: C.h, mat: wallMat, baseMat: baseMat }
+    ].forEach(function (spec) {
+      buildWallRun(spec);
+    });
+
+    // 중앙홀 벽(6.6m)과 새 천장(7.2m) 사이 메우기 — 문 위라 충돌은 없다
+    var filler = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0, C.h - HALL.h, WALL_T), wallMat);
+    filler.position.set(0, HALL.h + (C.h - HALL.h) / 2, C.z0);
+    scene.add(filler);
+
+    /* 극장 쪽에서 바라보는 북쪽 벽면 — 중앙홀 벽(밝은 색)이 그대로 보이지 않게
+       어두운 안감을 문 좌우·문 위에 붙인다(문 구멍은 비워 둔다). */
+    var skinZ = C.z0 + WALL_T / 2 + 0.07;
+    var dL = C.door.x - C.door.w / 2, dR = C.door.x + C.door.w / 2;
+    [
+      { x0: C.x0 + WALL_T / 2, x1: dL, y0: 0, y1: HALL.h },
+      { x0: dR, x1: C.x1 - WALL_T / 2, y0: 0, y1: HALL.h },
+      { x0: dL, x1: dR, y0: C.door.h, y1: HALL.h }
+    ].forEach(function (seg) {
+      var w = seg.x1 - seg.x0, hh = seg.y1 - seg.y0;
+      if (w <= 0.02 || hh <= 0.02) return;
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), wallMat);
+      m.position.set((seg.x0 + seg.x1) / 2, (seg.y0 + seg.y1) / 2, skinZ);
+      scene.add(m);
+    });
+
+    // ── 바닥: 극장 카펫 ──
+    var carpet = new THREE.Mesh(
+      new THREE.PlaneGeometry(C.x1 - C.x0 - WALL_T, C.z1 - C.z0 - WALL_T),
+      new THREE.MeshStandardMaterial({ map: makeCarpetTexture(), roughness: 0.95, metalness: 0.02 }));
+    carpet.rotation.x = -Math.PI / 2;
+    carpet.position.set(0, 0.012, (C.z0 + C.z1) / 2);
+    scene.add(carpet);
+
+    // 중앙 통로 — 화면으로 이어지는 짙은 띠 + 금빛 테두리
+    var aisle = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 16.4),
+      new THREE.MeshStandardMaterial({ color: 0x1b0709, roughness: 0.92 }));
+    aisle.rotation.x = -Math.PI / 2;
+    aisle.position.set(-3.0, 0.016, 27.4);
+    scene.add(aisle);
+
+    // ── 천장 ──
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0, C.z1 - C.z0),
+      new THREE.MeshStandardMaterial({ color: 0x07090e, roughness: 0.98 }));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set(0, C.h, (C.z0 + C.z1) / 2);
+    scene.add(ceil);
+    [-1, 1].forEach(function (s) {
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffe6b8 }));
+      strip.position.set(-3 + s * 5.6, C.h - 0.1, 27);
+      scene.add(strip);
+    });
+    for (var z = 16; z <= 39; z += 4) {
+      var beam = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0 - 0.6, 0.22, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0x0b0e15, roughness: 0.9 }));
+      beam.position.set(0, C.h - 0.18, z);
+      scene.add(beam);
+    }
+
+    // ── 문 · 간판 · 스크린 · 의자 ──
+    buildCinemaDoorway();
+    buildCinemaScreen();
+    buildCinemaSeats();
+
+    // ── 동쪽: 향후 문화시설·노래방 확장 예정 구역 ──
+    var L = C.lounge;
+    var lounge = new THREE.Mesh(new THREE.PlaneGeometry(L.x1 - L.x0, L.z1 - L.z0),
+      new THREE.MeshStandardMaterial({ color: 0x33302a, roughness: 0.66, metalness: 0.1 }));
+    lounge.rotation.x = -Math.PI / 2;
+    lounge.position.set((L.x0 + L.x1) / 2, 0.02, (L.z0 + L.z1) / 2);
+    scene.add(lounge);
+    // 구역 경계 — 금빛 바닥선 + 황동 기둥과 로프
+    var lineMat = new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55 });
+    var line = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, L.z1 - L.z0), lineMat);
+    line.position.set(L.x0, 0.03, (L.z0 + L.z1) / 2);
+    scene.add(line);
+    var postMat = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.32, metalness: 0.85 });
+    for (var pz = L.z0 + 0.6; pz <= L.z1 - 0.4; pz += 4.6) {
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.95, 12), postMat);
+      post.position.set(L.x0, 0.48, pz);
+      scene.add(post);
+      if (pz + 4.6 <= L.z1 - 0.4) {
+        var rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 4.6, 8), postMat);
+        rope.rotation.x = Math.PI / 2;
+        rope.position.set(L.x0, 0.9, pz + 2.3);
+        scene.add(rope);
+      }
+    }
+    var lsign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.7),
+      new THREE.MeshBasicMaterial({ map: makeCinemaSignTexture('향후 문화시설 · 노래방 확장 예정 구역', 'FUTURE CULTURE SPACE · 준비 중'), toneMapped: false }));
+    lsign.position.set(C.x1 - WALL_T / 2 - 0.03, 2.9, (L.z0 + L.z1) / 2);
+    lsign.rotation.y = -Math.PI / 2;
+    scene.add(lsign);
+    makePlant(L.x0 + 0.7, L.z0 + 0.9);
+    makePlant(L.x0 + 0.7, L.z1 - 0.9);
+
+    // ── 조명(어둡게 떨어지는 극장 분위기) ──
+    [[-3, 21], [-3, 29], [-3, 37]].forEach(function (p) {
+      var pl = new THREE.PointLight(0xffd9a8, 0.42, 22, 2);
+      pl.position.set(p[0], 5.6, p[1]);
+      scene.add(pl);
+    });
+    var loungeLight = new THREE.PointLight(0xfff2d8, 0.34, 18, 2);
+    loungeLight.position.set(9.2, 5.4, 27);
+    scene.add(loungeLight);
+
+    // 발자국·충돌 확인용 그룹 (다른 코드가 참조하지 않아도 유지)
+    C.group = C.screenMesh || null;
   }
 
   /* ── 중앙 미팅 라운지: 12인 대리석·우드 테이블 + 회의 의자 ── */
@@ -7769,6 +8356,14 @@
     all.addEventListener('click', function () { setActiveZone(null); goEntrance(); });
     bar.appendChild(all);
 
+    // 🎬 1층 남쪽 문화공간(무료 영화관) — 누르면 문 안쪽으로 들어간다. 앞쪽에 두어 스크롤 없이 보이게
+    var cnb = document.createElement('button');
+    cnb.className = 'zone-btn ghost';
+    cnb.id = 'btn-cinema';
+    cnb.textContent = '🎬 문화공간';
+    cnb.addEventListener('click', goCinema);
+    bar.appendChild(cnb);
+
     var tv = document.createElement('button');
     tv.className = 'zone-btn ghost';
     tv.id = 'btn-news-tv';
@@ -7821,6 +8416,14 @@
     state.activeTicker = null;
     setActiveZone('desk');
     toast('프런트데스크 — 루아·도현이 안내해 드립니다', 2600);
+  }
+
+  /* 🎬 무료 영화관 — 문 안쪽으로 들어가 좌석과 대형 스크린을 마주 본다 */
+  function goCinema() {
+    teleport({ x: CINEMA.door.x + 0.2, z: CINEMA.z0 + 7.0, yaw: 0.10, pitch: 0.05 });
+    state.activeTicker = null;
+    setActiveZone(null);
+    toast('🎬 문화공간 — 의자에 앉아 스크린을 누르면 영화가 열립니다', 3200);
   }
 
   /* 방 버튼: 그 방 문 안쪽으로 들어가 방을 마주 본다 */
@@ -7930,7 +8533,8 @@
     state.camLook.set(c.x + Math.sin(c.ry) * 1.9, state.floorY + 1.0, c.z + Math.cos(c.ry) * 1.9);
     updateCamera(1);
     toast(state.floor === 2 ? '🪑 2층 회의실 좌석에 앉았습니다 — 움직이면 일어납니다'
-                            : '🪑 미팅 라운지에 앉았습니다 — 움직이면 일어납니다', 3000);
+                            : (c.kind === 'cinema' ? '🎬 영화관 좌석에 앉았습니다 — 스크린을 누르면 영화가 열립니다'
+                                                   : '🪑 미팅 라운지에 앉았습니다 — 움직이면 일어납니다'), 3000);
   }
 
   function standUp() {
@@ -8003,7 +8607,7 @@
       if (!touched) break;
     }
     p.x = clamp(p.x, WORLD.x0 + 0.6, WORLD.x1 - 0.6);
-    p.z = clamp(p.z, WORLD.z0 + 0.6, WORLD.z1 - 0.6);
+    p.z = clamp(p.z, WORLD.z0 + 0.6, worldZMax(p.x));
   }
 
   /* 3인칭 카메라 벽 통과 방지: 시작점에서 목표점까지 직선을 촘촘히(기본 0.08m) 따라가며
@@ -8140,7 +8744,7 @@
       a.z - cosY * cp * dist + rightZ * shoulder
     );
     desired.x = clamp(desired.x, WORLD.x0 + 0.6, WORLD.x1 - 0.6);
-    desired.z = clamp(desired.z, WORLD.z0 + 0.6, WORLD.z1 - 0.6);
+    desired.z = clamp(desired.z, WORLD.z0 + 0.6, worldZMax(desired.x));
     desired.y = clamp(desired.y, camLow, camHigh);
 
     /* 벽 보정은 lerp *이전*에 끝낸다(lerp 후에 다시 덮어쓰면 매 프레임 튄다).
@@ -8265,6 +8869,7 @@
     else if (hit.kind === 'news-tv') openNewsTV(hit.tv || 'hall');
     else if (hit.kind === 'guestbook') openGuestbook();
     else if (hit.kind === 'karaoke') openKaraoke();
+    else if (hit.kind === 'cinema') openCinema();
     else if (hit.kind === 'treasure') trOpen(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
@@ -8301,8 +8906,18 @@
 
   function updateNearHint() {
     var el = $('near');
-    if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; return; }
+    if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false; return; }
     var p = state.avatar.position;
+    // 🎬 1층 무료 영화관 — 문화홀 안에서는 대형 스크린 안내를 먼저 띄운다
+    if (state.floor !== 2 && inCinema(p.x, p.z)) {
+      state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
+      state.nearPickle = null; state.nearTreasure = null; state.nearCinema = true;
+      var ctxt = state.seated ? '🎬 스크린을 눌러 영화 보기' : '🎬 문화공간 · 눌러서 영화 고르기';
+      if ($('near-text').textContent !== ctxt) $('near-text').textContent = ctxt;
+      el.classList.add('show');
+      return;
+    }
+    state.nearCinema = false;
     // 🏛️ 2층 회의실에서는 중앙홀 카운터·부스 알약을 띄우지 않고 회의실 포털만 안내한다
     if (state.floor === 2) {
       state.near = null; state.nearTV = null; state.nearDesk = null;
@@ -10679,6 +11294,254 @@
     if (b) b.textContent = KARAOKE_STATE.vol + '%';
   }
 
+  /* ════════════════════════════════════════════════════════════════
+     🎬 1층 무료 영화관 — 스크린을 누르면 열리는 상영 창
+     ──────────────────────────────────────────────────────────────
+     · 영화를 고르거나 ▶ 재생을 눌렀을 때만 유튜브가 실린다(자동 재생 없음)
+     · cc_load_policy=1&cc_lang_pref=ko&hl=ko — 한글 자막을 우선 켠다
+     · ⛶ 전체화면: requestFullscreen, 막히면 100vw×100dvh 오버레이(폰 iOS 대체)
+     · 장르 탭 + 유튜브 주소 직접 입력 → 상영
+     ════════════════════════════════════════════════════════════════ */
+  var CN_STATE = { cat: 'all', id: null, title: '', meta: '' };
+  var CN_FS = { native: false };
+
+  function cnEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function cnEmptyHTML() {
+    return '<div class="cn-empty" id="cn-empty">' +
+      '<span class="em">🎬</span><b>아직 영화를 고르지 않았습니다</b>' +
+      '<span>아래 목록에서 영화를 누르거나 유튜브 주소를 넣고 <b>▶ 재생</b>을 누르면 이 자리에서 상영됩니다.<br>' +
+      '갑작스러운 소리가 나지 않도록 자동 재생은 하지 않습니다.</span></div>';
+  }
+
+  function cnStop() {
+    var p = $('cn-player');
+    if (p) p.innerHTML = cnEmptyHTML();
+    var a = $('cn-openyt');
+    if (a) { a.setAttribute('href', '#'); a.style.opacity = '0.45'; a.style.pointerEvents = 'none'; }
+    CN_STATE.title = ''; CN_STATE.meta = '';
+  }
+
+  function cnMarkSelected(id) {
+    var cards = document.querySelectorAll('#cn-films .cn-film');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('on', !!id && cards[i].dataset.id === id);
+    }
+  }
+
+  function cnPlay(id, title, meta) {
+    if (!id) return;
+    CN_STATE.id = id; CN_STATE.title = title || ''; CN_STATE.meta = meta || '';
+    var p = $('cn-player');
+    if (!p) return;
+    var q = 'autoplay=1&rel=0&modestbranding=1&playsinline=1' +
+            '&cc_load_policy=1&cc_lang_pref=ko&hl=ko';
+    p.innerHTML = '<iframe id="cn-iframe" src="https://www.youtube.com/embed/' + encodeURIComponent(id) + '?' + q + '" ' +
+      'title="' + cnEsc(title || '무료 영화') + '" ' +
+      'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+      'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    var now = $('cn-now');
+    if (now) now.textContent = title ? (title + (meta ? ' · ' + meta : '')) : '직접 입력한 영상';
+    var a = $('cn-openyt');
+    if (a) {
+      a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+      a.style.opacity = '1'; a.style.pointerEvents = 'auto';
+    }
+    cnMarkSelected(id);
+    paintCinemaScreen(title || '직접 입력한 영상', meta || '');
+  }
+
+  function cnRenderTabs() {
+    var box = $('cn-tabs');
+    if (!box) return;
+    box.innerHTML = '';
+    CINEMA_CATS.forEach(function (c) {
+      var n = c.id === 'all' ? CINEMA_FILMS.length
+        : CINEMA_FILMS.filter(function (f) { return f.cats.indexOf(c.id) >= 0; }).length;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cn-tab' + (CN_STATE.cat === c.id ? ' on' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', CN_STATE.cat === c.id ? 'true' : 'false');
+      b.textContent = c.name + ' ' + n;
+      b.addEventListener('click', function () {
+        CN_STATE.cat = c.id;
+        cnRenderTabs();
+        cnRenderFilms();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function cnRenderFilms() {
+    var box = $('cn-films');
+    if (!box) return;
+    box.innerHTML = '';
+    var list = CINEMA_FILMS.filter(function (f) {
+      return CN_STATE.cat === 'all' || f.cats.indexOf(CN_STATE.cat) >= 0;
+    });
+    list.forEach(function (f) {
+      var meta = [f.year, f.genre, f.len].filter(Boolean).join(' · ');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cn-film' + (CN_STATE.id === f.id ? ' on' : '');
+      b.dataset.id = f.id;
+      var img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = 'https://i.ytimg.com/vi/' + f.id + '/mqdefault.jpg';
+      img.alt = '';
+      var ft = document.createElement('span'); ft.className = 'ft';
+      var t = document.createElement('b'); t.textContent = f.title;
+      var s = document.createElement('span'); s.textContent = meta;
+      ft.appendChild(t); ft.appendChild(s);
+      b.appendChild(img); b.appendChild(ft);
+      b.title = f.title + ' (' + (f.en || '') + ') · ' + f.src;
+      b.addEventListener('click', function () { cnPlay(f.id, f.title, meta); });
+      box.appendChild(b);
+    });
+  }
+
+  function openCinema() {
+    if (!$('cinemaModal')) return;
+    cnStop();
+    CN_STATE.id = null;
+    cnRenderTabs();
+    cnRenderFilms();
+    var now = $('cn-now');
+    if (now) now.textContent = '아직 고르지 않음';
+    showOverlay('cinemaModal');
+    state.nearCinema = false;
+    var sheet = document.querySelector('#cinemaModal .cn-sheet');
+    if (sheet) sheet.scrollTop = 0;
+  }
+
+  function closeCinema() {
+    cnStop();
+    CN_STATE.id = null;
+    var now = $('cn-now');
+    if (now) now.textContent = '아직 고르지 않음';
+    cnMarkSelected(null);
+    if (document.body.classList.contains('cn-fs')) cnExitFallbackFs();
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { ex.call(document); } catch (e) {} }
+    }
+    if (!$('cinemaModal').classList.contains('hidden')) hideOverlay('cinemaModal');
+    paintCinemaScreen(null, null);
+  }
+
+  function cnSyncFsBtn() {
+    var b = $('cn-fs');
+    if (!b) return;
+    var on = !!document.fullscreenElement || !!document.webkitFullscreenElement ||
+             document.body.classList.contains('cn-fs');
+    b.textContent = on ? '⛶ 나가기' : '⛶ 전체화면';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function cnFallbackFs() {
+    CN_FS.native = false;
+    document.body.classList.add('cn-fs');
+    cnSyncFsBtn();
+  }
+
+  function cnExitFallbackFs() {
+    CN_FS.native = false;
+    document.body.classList.remove('cn-fs');
+    cnSyncFsBtn();
+  }
+
+  /* 전체화면 — 시트 전체를 크게 띄워 유튜브 화면과 우리 단추(⛶·✕)를 함께 남긴다.
+     requestFullscreen 이 막히는 폰(iOS·인앱)에서는 body.cn-fs 오버레이(100vw×100dvh)로 대신한다. */
+  function cnToggleFs() {
+    var sheet = document.querySelector('#cinemaModal .cn-sheet');
+    var el = sheet || $('cn-player');
+    if (!el) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { ex.call(document); } catch (e) {} }
+      return;
+    }
+    if (document.body.classList.contains('cn-fs')) { cnExitFallbackFs(); return; }
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) {
+      var r;
+      try { r = req.call(el); } catch (e) { r = null; }
+      if (r && typeof r.then === 'function') {
+        r.then(function () {
+          CN_FS.native = true;
+          document.body.classList.add('cn-fs');
+          cnSyncFsBtn();
+        }).catch(function () { cnFallbackFs(); });
+      } else {
+        setTimeout(function () {
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            CN_FS.native = true;
+            document.body.classList.add('cn-fs');
+          } else {
+            cnFallbackFs();
+          }
+          cnSyncFsBtn();
+        }, 320);
+      }
+      return;
+    }
+    cnFallbackFs();          // iOS·인앱 브라우저 — 꽉 찬 오버레이
+  }
+
+  /* 유튜브 주소·공유 링크·짧은 ID 에서 11자리 영상 ID 만 뽑는다 */
+  function cnParseId(s) {
+    s = String(s || '').trim();
+    if (!s) return '';
+    var m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    if (/^https?:\/\//i.test(s)) return '';
+    m = s.match(/^([A-Za-z0-9_-]{11})$/);
+    return m ? m[1] : '';
+  }
+
+  function bindCinema() {
+    if (!$('cinemaModal')) return;
+    $('cn-close').addEventListener('click', closeCinema);
+    $('cinemaModal').addEventListener('click', function (e) {
+      if (e.target === $('cinemaModal') && performance.now() - state.modalOpenedAt > 400) closeCinema();
+    });
+    $('cn-fs').addEventListener('click', cnToggleFs);
+    $('cn-stop').addEventListener('click', function () {
+      cnStop();
+      CN_STATE.id = null;
+      cnMarkSelected(null);
+      var now = $('cn-now');
+      if (now) now.textContent = '아직 고르지 않음';
+      paintCinemaScreen(null, null);
+    });
+    $('cn-play').addEventListener('click', function () {
+      var id = cnParseId($('cn-url').value);
+      if (!id) { toast('유튜브 주소 또는 11자리 영상 ID를 넣어 주세요', 2600); return; }
+      var f = cinemaFilmById(id);
+      cnPlay(id, f ? f.title : '직접 입력한 영상', f ? [f.year, f.genre, f.len].filter(Boolean).join(' · ') : '직접 입력');
+    });
+    $('cn-url').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); $('cn-play').click(); }
+    });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+      document.addEventListener(ev, function () {
+        var fs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fs && CN_FS.native) {
+          CN_FS.native = false;
+          document.body.classList.remove('cn-fs');
+        }
+        if (!$('cinemaModal').classList.contains('hidden')) cnSyncFsBtn();
+      });
+    });
+    cnSyncFsBtn();
+  }
+
   function openKaraoke() {
     karaokeLoadPrefs();
     renderKaraokePicks();
@@ -12328,6 +13191,16 @@
       var k = e.key.toLowerCase();
       var tagName = (e.target && e.target.tagName) || '';
       if (k === 'escape') {
+        // 🎬 영화관 전체화면에서는 먼저 전체화면만 닫는다
+        if (document.body.classList.contains('cn-fs')) {
+          var fsE = document.fullscreenElement || document.webkitFullscreenElement;
+          if (fsE) {
+            var exE = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exE) { try { exE.call(document); } catch (e0) {} }
+          }
+          cnExitFallbackFs();
+          return;
+        }
         if (!$('nick-modal').classList.contains('hidden')) { closeNickModal(false); return; }
         if (!$('editor').classList.contains('hidden')) { closeEditor(); return; }
         if (!$('modal').classList.contains('hidden')) { hideOverlay('modal'); return; }
@@ -12335,6 +13208,7 @@
         if (!$('desk-modal').classList.contains('hidden')) { closeDeskModal(); return; }
         if (!$('gbook').classList.contains('hidden')) { hideOverlay('gbook'); return; }
         if (!$('karaokeModal').classList.contains('hidden')) { closeKaraoke(); return; }
+        if (!$('cinemaModal').classList.contains('hidden')) { closeCinema(); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
       }
@@ -12342,6 +13216,7 @@
       if (document.body.classList.contains('modal-open')) return;
       if (k === 'e' || k === 'enter') {
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
+        if (state.nearCinema) { openCinema(); e.preventDefault(); return; }
         if (state.nearKaraoke) { openKaraoke(); e.preventDefault(); return; }
         if (state.nearTreasure) { trOpen(state.nearTreasure); e.preventDefault(); return; }
         if (state.nearPickle) { openPickle(state.nearPickle); e.preventDefault(); return; }
@@ -12521,6 +13396,7 @@
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
+      if (state.nearCinema) { openCinema(); return; }
       if (state.nearKaraoke) { openKaraoke(); return; }
       if (state.nearTreasure) { trOpen(state.nearTreasure); return; }
       if (state.nearPickle) { openPickle(state.nearPickle); return; }
@@ -12542,6 +13418,7 @@
     $('btn-bow').addEventListener('click', function () { greetMe('bow'); });
     bindDeskModal();          // 프런트데스크 상담 창(루아·도현)
     bindKaraoke();            // 🎤 2층 노래방 모달(선곡·반주·마이크 에코)
+    bindCinema();             // 🎬 1층 무료 영화관 모달(공개작 상영·전체화면)
     $('tv-close').addEventListener('click', closeNewsTV);
     $('tv-play').addEventListener('click', toggleNewsPause);
     bindNewsZoom();
@@ -13454,6 +14331,21 @@
         moves: null
       };
     }
+    if (/영화|영화관|극장|시네마|상영|cinema|movie/i.test(low)) {
+      var cnFilm = CINEMA_FILMS;
+      var cnKr = cnFilm.filter(function (f) { return f.cats.indexOf('korean') >= 0; });
+      var cnPick = cnFilm.slice(0, 3).map(function (f) { return f.title + '(' + f.year + ')'; }).join(' · ');
+      return {
+        reply: lead + '1층 남쪽 「🎬 문화공간」(무료 영화관 · 문화홀)은 중앙홀 남쪽 벽 서쪽 문(x=-5.5, 폭 5m)으로 들어가는 26×28m · 천장 7.2m 대형 홀입니다.\n' +
+          '· 폭 10.8m 대형 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석) — 앉으면 자동으로 스크린 정면을 바라봅니다\n' +
+          '· 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열립니다 — 상단 「🎬 문화공간」 버튼으로도 바로 갑니다\n' +
+          '· 지금 편성 ' + cnFilm.length + '편(한국 고전 명작 ' + cnKr.length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작) · 예: ' + cnPick + ' 등\n' +
+          '· 장르 탭(한국명작 / 액션·SF / 코미디·로맨스 / 공포·스릴러 / 애니·다큐)과 유튜브 주소 직접 입력으로 재생\n' +
+          '· 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선 · 자동 재생 없음 · ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게\n' +
+          '· 동쪽(x 6~12)은 앞으로 노래방·문화시설이 들어올 「향후 문화시설 · 노래방 확장 예정 구역」으로 비워 두었습니다' + tail,
+        moves: null
+      };
+    }
     if (/메모판|방명록|메모|연락처/.test(low)) {
       return {
         reply: lead + '방문자 메모판은 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 양면 판입니다.\n' +
@@ -13494,7 +14386,7 @@
         data = heemangNewsReply(zone);
       }
       // 5) 여기/이 방 — 지금 서 있는 전시실
-      if (!data && /여기|이\s*방|이방|여기서|무엇이\s*있|뭐\s*있|뭐가\s*있|종목\s*(뭐|목록|알려)|어떤\s*종목|전시실|지도|안내/.test(low)) {
+      if (!data && !/영화|영화관|극장|시네마|상영|cinema|movie/i.test(low) && /여기|이\s*방|이방|여기서|무엇이\s*있|뭐\s*있|뭐가\s*있|종목\s*(뭐|목록|알려)|어떤\s*종목|전시실|지도|안내/.test(low)) {
         data = zone ? heemangZoneReply(zone) : heemangRoomsReply();
       }
       // 6) 방 안에서 방 주제를 물으면 그 방 요약
@@ -14293,10 +15185,11 @@
     // 전시관 소개 — 희망이가 노래방·보물찾기·메모판까지 안내할 수 있게 최신 기능을 모두 담는다
     var askTre = /보물|상자|이벤트|포인트|복권/.test(low);
     var askKar = /노래|반주|마이크|에코|가요|karaoke/i.test(low);
+    var askCin = /영화|영화관|극장|시네마|상영|cinema|movie/i.test(low);
     var gallery = {
       name: '독도국제무역.com 국제상품 3D 전시관',
       channel: '@재롱둥이-r4y',
-      layout: '1층 — 중앙홀(뉴스 TV · 양면 방문자 메모판 · 안내데스크 · 희망이) + 국제상품 전시실 6개(통화 · 금속 · 지수 · 금리 · 에너지 · 농축산물) · 2층 — 독도 오션뷰 회의실(노래방)',
+      layout: '1층 — 중앙홀(뉴스 TV · 양면 방문자 메모판 · 안내데스크 · 희망이) + 국제상품 전시실 6개(통화 · 금속 · 지수 · 금리 · 에너지 · 농축산물) + 남쪽 「🎬 무료 영화관 · 문화홀」(대형 스크린 · 빨간 극장 의자 32석 · 동쪽 문화시설 확장 구역) · 2층 — 독도 오션뷰 회의실(노래방)',
       exhibits: '종목 ' + allTickers.length + '개 · 부스마다 쇼츠 판넬 5칸(#1 자동 최신, #2~#5 직접 등록)',
       indicators: 'MACD 12·130·9 / CCI 90 ±100 / OI / COT / 만기·롤오버 / 1~6개월 스윙',
       features: {
@@ -14306,7 +15199,10 @@
         treasure: askTre
           ? '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 상자를 열면 지금 실제 진행 중인 공식 이벤트(탄소중립포인트·손목닥터9988·모두의카드·토스·카카오뱅크·U+one·네이버페이·T멤버십, 가입비 없는 이벤트만)의 신청 방법과 링크로 이어집니다. 한국 시간 자정 기준 하루 5회까지 새로 열 수 있고, 이미 찾은 상자는 횟수를 쓰지 않고 몇 번이든 다시 볼 수 있습니다.'
           : '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 위치는 화면의 🎁 보물찾기 창 목록에만 안내되며, 열면 진행 중인 공식 이벤트 신청으로 이어진다. 하루 5회, 찾은 상자는 무제한 재열람',
-        memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.'
+        memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
+        cinema: askCin
+          ? '1층 남쪽 「🎬 문화공간」(무료 영화관 · 문화홀) — 중앙홀 남쪽 벽(z=13) 바깥 z 13~41 · x -13~13(폭 26m × 깊이 28m · 천장 7.2m). 남쪽 벽 서쪽 편 x=-5.5의 넓은 출입문(폭 5m)으로 들어가며 상단 「🎬 문화공간」 버튼으로 바로 갈 수 있습니다. 서쪽·중앙에 폭 10.8m 대형 시네마 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석, 앉으면 스크린 정면을 바라봄), 동쪽 x 6~12에는 앞으로 노래방·문화시설이 들어올 빈 라운지와 「향후 문화시설 · 노래방 확장 예정 구역」 안내판이 있습니다. 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열리고, 지금은 ' + CINEMA_FILMS.length + '편(한국 고전 명작 ' + CINEMA_FILMS.filter(function (f) { return f.cats.indexOf('korean') >= 0; }).length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작)을 장르별로 고를 수 있습니다. 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선, 자동 재생 없음, ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게 재생됩니다. 유튜브 주소를 직접 넣어 재생할 수도 있습니다.'
+          : '1층 남쪽 「🎬 문화공간」(무료 영화관 · 문화홀) — 10.8m 스크린 · 극장 의자 32석 · 무료 공개 영화 ' + CINEMA_FILMS.length + '편 · 동쪽은 향후 문화시설(노래방) 확장 예정 구역'
       },
       doctrine: '독도국제무역.com — 정확한 정보와 신뢰가 1순위. 확인된 값만 수치로 말하고, 보물·노래방·메모판 위치와 이벤트 내용은 features·treasure_boxes에 적힌 그대로만 말한다(적혀 있지 않으면 지어내지 말고 전시관 창에서 확인을 안내).',
       access: '누구나 자유롭게 입장합니다. 2층 독도 오션뷰 회의실도 방문자에게 열려 있고, 노래방 기기도 누구나 직접 열 수 있습니다(직원 전용 아님).'
@@ -14407,8 +15303,10 @@
           var f = c.gallery.features;
           var keepF = /노래|반주|마이크|에코/.test(low) ? 'karaoke'
             : (/보물|상자|이벤트/.test(low) ? 'treasure'
-            : (/메모|방명록/.test(low) ? 'memo' : ''));
-          var briefF = { karaoke: '2층 회의실 노래방(누구나 이용)', treasure: '3D 보물찾기 8상자', memo: '중앙홀 양면 메모판' };
+            : (/메모|방명록/.test(low) ? 'memo'
+            : (/영화|영화관|극장|시네마|상영/.test(low) ? 'cinema' : '')));
+          var briefF = { karaoke: '2층 회의실 노래방(누구나 이용)', treasure: '3D 보물찾기 8상자',
+                         memo: '중앙홀 양면 메모판', cinema: '1층 남쪽 문화공간(무료 영화관) — 10.8m 스크린·32석' };
           var out = {};
           Object.keys(f).forEach(function (k) { out[k] = (k === keepF) ? f[k] : (briefF[k] || ''); });
           c.gallery.features = out;
@@ -14484,7 +15382,7 @@
     var who = heemangAddress();
     if (!zone) {
       return who + ', 희망이입니다. ' + when + ' 동기화된 9종목 국제상품 브리프로 바로 답해 드리겠습니다.\n' +
-        '골드·호주달러·비트코인까지 9종목 전망·변곡·레벨, 2층 노래방·3D 보물찾기·메모판까지 무엇이든 물어보세요.';
+        '골드·호주달러·비트코인까지 9종목 전망·변곡·레벨, 1층 문화공간(무료 영화관)·2층 노래방·3D 보물찾기·메모판까지 무엇이든 물어보세요.';
     }
     var z = (b && b.zones && b.zones[zone]) || null;
     var nm = (z && z.name) || deskZoneName(zone);
@@ -17113,6 +18011,14 @@
         },
         HALL: HALL,
         ROOMS: ROOMS,
+        // 🎬 1층 무료 영화관 — 검증·디버그용
+        cinema: {
+          info: CINEMA, films: CINEMA_FILMS, cats: CINEMA_CATS, chairs: CHAIRS,
+          open: openCinema, close: closeCinema, go: goCinema, sit: sitOn,
+          play: cnPlay, state: CN_STATE, screenPaint: paintCinemaScreen,
+          seats: function () { return CHAIRS.filter(function (c) { return c.kind === 'cinema'; }); },
+          near: function () { return !!state.nearCinema; }
+        },
         teleport: teleport,
         openSlot: function (tickerId, slot) {
           var b = state.boothByTicker[tickerId];
