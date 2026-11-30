@@ -1597,6 +1597,47 @@
     padding:10px 14px;box-shadow:0 10px 26px rgba(0,0,0,.5);cursor:pointer}
   #art-fab.show{display:inline-flex}
   #art-fab:active{transform:scale(.97)}
+
+  /* 🎬 미술관 미디어 판넬 모달 */
+  #artVideo{z-index:36;background:rgba(3,3,8,.92);backdrop-filter:blur(10px)}
+  #artVideo .sheet{max-width:820px;color:#f2ecdc;border-radius:18px;
+    background:linear-gradient(180deg,#171410,#0a0908 60%,#070605);border:1px solid rgba(201,162,39,.45)}
+  #artVideo .x{background:rgba(255,255,255,.12);color:#fff}
+  #artVideo h2{margin:8px 0 2px;font-size:19px;color:#fff}
+  #artVideo .at-sub{margin:0 0 8px;font-size:11.5px;font-weight:600;color:#b9ac90;line-height:1.5}
+  .av-tabs{display:flex;gap:6px;margin:2px 0 9px}
+  .av-tab{flex:1 1 0;border:1px solid rgba(201,162,39,.35);background:rgba(255,255,255,.05);color:#e8dfc8;
+    font-family:inherit;font-size:12px;font-weight:900;border-radius:10px;padding:9px 6px;cursor:pointer}
+  .av-tab.on{background:linear-gradient(180deg,#d8b23c,#a8801c);color:#1b1405;border-color:#e6c255}
+  .av-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;
+    border:1px solid rgba(201,162,39,.35);display:flex;align-items:center;justify-content:center}
+  .av-stage iframe,.av-stage video{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain}
+  .av-stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .av-empty{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:16px;color:#9c9078}
+  .av-empty span{font-size:12px;font-weight:700;line-height:1.5;max-width:420px}
+  .av-empty b{font-size:14px;color:#e8dfc8}
+  .av-empty span:first-child{font-size:34px}
+  .av-pane{margin-top:9px}
+  .av-pane.hidden{display:none}
+  #av-file{display:none}
+  #artVideo .at-btn{border:1px solid rgba(201,162,39,.45);background:rgba(255,255,255,.07);
+    color:#f0e6cc;font-family:inherit;font-size:12px;font-weight:900;border-radius:10px;padding:9px 12px;cursor:pointer}
+  #artVideo .at-btn.pri{background:linear-gradient(180deg,#d8b23c,#a8801c);color:#1b1405;border-color:#e6c255}
+  #artVideo .at-btn:active{transform:scale(.97)}
+  #artVideo .au-msg{font-size:11.5px;font-weight:800;color:#ffd166;margin-top:7px;min-height:14px}
+  #artVideo .au-hint{margin:7px 0 0;font-size:10.5px;font-weight:700;color:#8f866f;line-height:1.55}
+  #artVideo .cn-urlrow{display:flex;gap:6px;margin-top:8px}
+  #artVideo .au-input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:13px;font-weight:700;color:#fff;
+    background:rgba(8,8,12,.85);border:1px solid rgba(201,162,39,.3);border-radius:10px;padding:9px 11px}
+  .av-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .av-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .av-presets .at-btn{font-size:11.5px;padding:7px 10px}
+  #art-sound{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom));
+    z-index:20;display:none;align-items:center;gap:6px;border:1px solid rgba(120,220,255,.6);border-radius:999px;
+    background:linear-gradient(180deg,#123244,#08131c);color:#cdefff;font-family:inherit;font-size:12px;font-weight:900;
+    padding:10px 14px;box-shadow:0 10px 26px rgba(0,0,0,.5);cursor:pointer}
+  #art-sound.show{display:inline-flex;animation:pulseSound 1.6s ease-in-out infinite}
+  @keyframes pulseSound{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 </style>
 </head>
 <body>
@@ -2141,6 +2182,48 @@
     <p class="au-hint">· 누구나 자유롭게 걸 수 있는 방문자 액자입니다(3개). 다른 분이 같은 액자에 걸면 그 작품으로 바뀝니다.<br>· 올린 그림은 이 기기(localStorage)와 지금 접속한 방문자 화면에만 보입니다.</p>
   </div>
 </div>
+
+<!-- 🎬 미술관 미디어 판넬 — 내 폰 동영상·사진 올리기 + 주소 재생 -->
+<div id="artVideo" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="av-title">
+  <div class="sheet" id="av-sheet">
+    <button class="x" id="av-close" aria-label="닫기">✕</button>
+    <span class="chip at-chip">🎬 미술관 · 영상·소리</span>
+    <h2 id="av-title">미디어 아트 · 미술관 안내</h2>
+    <p class="at-sub" id="av-sub">입구 안쪽 벽 판넬입니다. <b>내 폰에 있는 동영상·사진을 골라 바로 소리와 함께 재생</b>되며, 판넬에 걸면 미술관을 드나들 때 자동으로 반복 재생됩니다.</p>
+    <div class="av-tabs">
+      <button type="button" class="av-tab on" id="av-tab-file" data-av-tab="file">📱 내 폰에서 올리기</button>
+      <button type="button" class="av-tab" id="av-tab-url" data-av-tab="url">🔗 주소로 재생</button>
+    </div>
+    <div class="av-stage" id="av-stage">
+      <div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 동영상·사진 고르기</b>를 누르거나, 기본 미디어 아트 영상을 재생해 보세요.</span></div>
+    </div>
+    <div class="av-pane" id="av-pane-file">
+      <input class="au-file" type="file" id="av-file" accept="video/*,image/*">
+      <div class="av-btns">
+        <button type="button" class="at-btn pri" id="av-pick">📱 동영상·사진 고르기</button>
+        <button type="button" class="at-btn" id="av-use-panel">📺 판넬에 걸기</button>
+        <button type="button" class="at-btn" id="av-clear">🗑️ 저장된 미디어 지우기</button>
+      </div>
+      <p class="au-msg" id="av-msg"></p>
+      <p class="au-hint">· 고른 파일은 이 기기(IndexedDB)에 저장되어 새로고침 후에도 남습니다. 저장이 안 되는 경우에도 <b>지금 바로 재생은 그대로</b> 됩니다.<br>· 사진은 화면에 그림처럼 걸립니다.</p>
+    </div>
+    <div class="av-pane hidden" id="av-pane-url">
+      <div class="cn-urlrow">
+        <input class="au-input" id="av-url" maxlength="300" placeholder="유튜브 주소 또는 MP4 주소" autocomplete="off">
+        <button type="button" class="at-btn pri" id="av-play-url">▶ 재생</button>
+      </div>
+      <div class="av-presets" id="av-presets"></div>
+      <p class="au-msg" id="av-msg2"></p>
+      <p class="au-hint">· 유튜브 영상은 이 창에서 재생되고, <b>MP4·WebM 주소</b>는 입구 판넬에도 걸립니다.</p>
+    </div>
+    <div class="av-btns" style="justify-content:flex-end">
+      <button type="button" class="at-btn" id="av-stop">⏹ 소리·영상 끄기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔊 자동 재생이 음소거로 막혔을 때 — 한 번 누르면 소리가 켜진다 -->
+<button type="button" id="art-sound" aria-label="소리 켜기">🔊 소리 켜기</button>
 
 <!-- 🎬 1층 무료 영화관 · 문화홀 — 3D 스크린을 누르면 열린다 (자동 재생 없음) -->
 <div id="cinemaModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cn-title">
@@ -7172,6 +7255,102 @@
         ART.bus.onmessage = function (ev) { applyRemote(ev.data); };
       }
     } catch (e2) { ART.bus = null; }
+
+    /* ── 🎬 미디어 판넬 모달 ── */
+    var vc = $('av-close'); if (vc) vc.addEventListener('click', artVideoClose);
+    ['file', 'url'].forEach(function (m) {
+      var t = $('av-tab-' + m);
+      if (t) t.addEventListener('click', function () { artVideoTab(m); });
+    });
+    var pick = $('av-pick'), fileIn = $('av-file');
+    if (pick && fileIn) pick.addEventListener('click', function () { try { fileIn.click(); } catch (e) {} });
+    if (fileIn) fileIn.addEventListener('change', function () {
+      var f = fileIn.files && fileIn.files[0];
+      var msg = $('av-msg');
+      if (!f) return;
+      var isVid = /^video\//.test(f.type || ''), isImg = /^image\//.test(f.type || '');
+      if (!isVid && !isImg) { if (msg) msg.textContent = '동영상 또는 사진 파일을 골라 주세요.'; return; }
+      if (f.size > 220 * 1024 * 1024) { if (msg) msg.textContent = '220MB 이하 파일만 올릴 수 있습니다.'; return; }
+      /* 즉시 재생 — 저장(IndexedDB) 성공 여부와 상관없이 무조건 먼저 트다 */
+      artMediaUseBlob(f, f.name || '', f.type || '', false);
+      var st = $('av-stage');
+      if (st) {
+        var url = ART_MEDIA.objectUrl;
+        if (isImg) {
+          st.innerHTML = '<img id="av-img" alt="미술관 미디어">';
+          var im = $('av-img'); if (im) im.src = url;
+        } else {
+          st.innerHTML = '<video id="av-play" controls playsinline autoplay loop></video>';
+          var v = $('av-play'); v.src = url; v.muted = false;
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {
+            v.muted = true;
+            try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {}
+            artMediaSoundHint('🔇 브라우저가 소리를 막았습니다 — [🔊 소리 켜기]를 눌러 주세요');
+            if (msg) msg.textContent = '음소거로 재생 중입니다 — [🔊 소리 켜기]를 누르면 바로 소리가 납니다.';
+          });
+        }
+      }
+      if (msg) msg.textContent = '재생 중 — 이 기기에 저장하는 중...';
+      artIdbPut({ blob: f, name: f.name || '', type: f.type || '', at: Date.now() }, function (ok) {
+        if (msg) msg.textContent = ok
+          ? '✅ 판넬에 걸고 이 기기에 저장했습니다(새로고침 후에도 남습니다).'
+          : '재생은 되지만 이 기기 저장은 안 됐습니다(용량·권한 제한) — 지금은 그대로 감상하세요.';
+      });
+    });
+    var usePanel = $('av-use-panel');
+    if (usePanel) usePanel.addEventListener('click', function () {
+      var msg = $('av-msg');
+      if (!ART_MEDIA.objectUrl) { if (msg) msg.textContent = '먼저 동영상이나 사진을 골라 주세요.'; return; }
+      artMediaRedrawPoster();
+      if (msg) msg.textContent = '📺 판넬에 걸었습니다 — 미술관을 드나들면 자동으로 반복 재생됩니다.';
+      toast('🎬 미술관 판넬에 걸었습니다 — 다시 들어오면 자동 재생됩니다', 3000);
+    });
+    var clear = $('av-clear');
+    if (clear) clear.addEventListener('click', function () {
+      var msg = $('av-msg');
+      artIdbClear(function () {
+        ART_MEDIA.stored = null; ART_MEDIA.name = '';
+        try { if (ART_MEDIA.objectUrl) URL.revokeObjectURL(ART_MEDIA.objectUrl); } catch (e) {}
+        ART_MEDIA.objectUrl = null;
+        artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true);
+        artMediaRedrawPoster();
+        var st = $('av-stage'); if (st) st.innerHTML = '';
+        if (msg) msg.textContent = '저장된 미디어를 지우고 기본 미디어 아트로 돌렸습니다.';
+      });
+    });
+    var stopBtn = $('av-stop');
+    if (stopBtn) stopBtn.addEventListener('click', function () {
+      var st = $('av-stage'); if (st) st.innerHTML = '';
+      ART_MEDIA.userStopped = true;
+      try { if (ART_MEDIA.video) ART_MEDIA.video.pause(); } catch (e) {}
+      artMediaSoundOff();
+    });
+    var purl = $('av-play-url');
+    if (purl) purl.addEventListener('click', function () { artVideoPlayUrl($('av-url') && $('av-url').value); });
+    var urlIn = $('av-url');
+    if (urlIn) urlIn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); artVideoPlayUrl(urlIn.value); }
+    });
+    var presets = $('av-presets');
+    if (presets) presets.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-av-yt]') : null;
+      if (!b) return;
+      artVideoPlayUrl('https://www.youtube.com/watch?v=' + ART_MEDIA.YT_DEFAULT);
+    });
+    var snd = $('art-sound');
+    if (snd) snd.addEventListener('click', function () {
+      var v = ART_MEDIA.video;
+      ART_MEDIA.soundBlocked = false;
+      ART_MEDIA.userStopped = false;
+      if (v) {
+        v.muted = false;
+        try { var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; artMediaSoundHint('🔇 이 화면에서는 소리를 켤 수 없습니다 — 화면을 한 번 눌러 주세요'); }); } catch (e) {}
+      }
+      var mv = $('av-play'); if (mv) { try { mv.muted = false; mv.play(); } catch (e2) {} }
+      artMediaSoundOff();
+      toast('🔊 미술관 영상 소리를 켰습니다', 2200);
+    });
   }
 
   /* 지금 서 있는 자리에서 가장 가까운 방문자 액자 번호 */
@@ -7212,10 +7391,18 @@
       var dv = Math.hypot(p.x - vp.x, p.z - vp.z);
       if (dv < bestD) { bestD = dv; best = { kind: 'art-visitor', slot: i, title: vr.title, d: dv }; }
     }
+    /* 🎬 미디어 판넬 */
+    if (ART_MEDIA.group) {
+      var mp = new THREE.Vector3();
+      ART_MEDIA.group.getWorldPosition(mp);
+      var dm = Math.hypot(p.x - mp.x, p.z - mp.z);
+      if (dm < bestD) { bestD = dm; best = { kind: 'art-video', slot: -1, title: '미디어 판넬', d: dm }; }
+    }
     return best;
   }
   /* 액자 동작 — 자동 전시는 크게 보기, 방문자 액자는 비었으면 바로 올리기 */
   function artAct(kind, slot) {
+    if (kind === 'art-video') { artVideoOpen(); return; }
     if (kind === 'art-visitor') {
       var u = ART.uploads[String(slot)];
       if (!u) { artUploadOpen(slot); return; }
@@ -7223,6 +7410,497 @@
       return;
     }
     artViewerOpen('gallery', slot);
+  }
+
+  /* 작품별 액자 크기·비율 — 진짜 미술관처럼 파노라마·정사각·인물형을 섞는다
+     (art.json 의 w·h 와 같은 값이며, art/ 이미지도 그 비율 그대로 만든다) */
+  ART.META = [
+    { slot: 1, wall: 'n', w: 2.80, h: 1.50, y: 2.38 },   // 대형 파노라마
+    { slot: 2, wall: 'n', w: 1.40, h: 2.10, y: 2.42 },   // 세로 풍경
+    { slot: 3, wall: 'n', w: 1.70, h: 1.70, y: 2.46 },   // 정사각 모던
+    { slot: 4, wall: 'n', w: 2.20, h: 1.50, y: 2.40 },   // 중형 가로
+    { slot: 5, wall: 'n', w: 1.40, h: 2.00, y: 2.44 },   // 세로 인물
+    { slot: 6, wall: 's', w: 2.60, h: 1.40, y: 2.38 },   // 대형 파노라마
+    { slot: 7, wall: 's', w: 1.40, h: 2.10, y: 2.42 },   // 세로 풍경
+    { slot: 8, wall: 's', w: 3.00, h: 1.20, y: 2.40 },   // 초광폭 가로
+    { slot: 9, wall: 's', w: 1.70, h: 1.70, y: 2.46 },   // 정사각 모던
+    { slot: 10, wall: 's', w: 2.20, h: 1.50, y: 2.40 }   // 중형 가로
+  ];
+  /* 벽에 액자를 나란히 놓되 벽 안쪽 폭을 넘지 않게. 남는 폭은 양 끝·사이에 균등 분배 */
+  function artLayoutWall(wall) {
+    var list = ART.META.filter(function (m) { return m.wall === wall; });
+    var x0 = ART_GALLERY.x0 + 0.45, x1 = ART_GALLERY.x1 - 0.55;
+    var total = 0;
+    list.forEach(function (m) { total += m.w; });
+    var gap = (x1 - x0 - total) / (list.length + 1);
+    if (gap < 0.25) gap = 0.25;
+    var cx = x0 + gap;
+    var out = [];
+    list.forEach(function (m) {
+      out.push({ slot: m.slot, wall: wall, w: m.w, h: m.h, y: m.y, x: cx + m.w / 2 });
+      cx += m.w + gap;
+    });
+    return out;
+  }
+
+  /* 액자 그림판 해상도 — 액자 비율에 맞춰 만든다(폰 메모리를 아끼게 짧은 변 620px 기준) */
+  function artFrameDims(w, h) {
+    var maxSide = 620;
+    var ratio = w / h;
+    var cw = ratio >= 1 ? maxSide : Math.round(maxSide * ratio);
+    var ch = ratio >= 1 ? Math.round(maxSide / ratio) : maxSide;
+    return { cw: Math.max(120, cw), ch: Math.max(120, ch) };
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🎬 미술관 미디어 판넬 — 입구 안쪽 벽 동영상(이미지+소리)
+     ──────────────────────────────────────────────────────────────
+     · 문(x=-8, z=47)을 들어서 뒤를 돌아보면 보이는 동쪽 벽(z=42.5)에 16:9 판넬
+     · 기본 = art/media/gallery_intro.mp4 (미디어 아트 10초 · 소리 포함)
+     · 방문자가 내 폰의 동영상·사진을 골라 바로 재생/판넬에 걸 수 있고,
+       IndexedDB(dokdo_art_media)에 저장해 새로고침 후에도 남는다(저장 실패해도 재생은 동작).
+     · 미술관에 들어서면 자동 반복 재생 + 소리. 브라우저가 소리를 막으면(NotAllowedError)
+       음소거로 멈춤 없이 재생하고 [🔊 소리 켜기]를 띄운다. 미술관을 나가면 일시정지(다른 방 소리와
+       섞이지 않게). 단, 접속자 중 한 명이라도 미술관 안에 있으면 영상은 계속 돈다.
+     ══════════════════════════════════════════════════════════════════ */
+  var ART_MEDIA = {
+    DEFAULT: 'art/media/gallery_intro.mp4',
+    DEFAULT_TITLE: '미디어 아트 — 독도의 밤 (10초 · 반복)',
+    YT_DEFAULT: 'bMphkFTkh60',
+    YT_TITLE: '국립현대미술관 《한국근현대미술 Ⅰ·Ⅱ》 전시투어 예고편',
+    video: null, tex: null, screen: null, poster: null, posterCv: null, group: null,
+    kind: 'video', src: '', name: '', stored: null, objectUrl: null, db: null,
+    soundBlocked: false, userStopped: false, wasIn: false, hintAt: 0, modalMode: 'file'
+  };
+
+  /* 판넬 썸네일(포스터) — 영상이 올라오기 전·멈춤 상태에 보이는 화면 */
+  function artMediaPosterCanvas(sub) {
+    var W = 900, H = 506;
+    var cv = artCanvas(W, H);
+    var ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0d1a2c'); g.addColorStop(0.55, '#132b45'); g.addColorStop(1, '#070b12');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W * 0.52, H * 0.42, 8, W * 0.55, H * 0.45, W * 0.5);
+    rg.addColorStop(0, 'rgba(255,214,140,.5)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    /* 수평선 + 물결 */
+    ctx.strokeStyle = 'rgba(180,220,255,.25)'; ctx.lineWidth = 2;
+    for (var i = 0; i < 7; i++) {
+      var y = H * 0.58 + i * 14;
+      ctx.beginPath();
+      for (var x = 0; x <= W; x += 12) {
+        var yy = y + Math.sin(x * 0.02 + i * 0.9) * (2 + i * 0.6);
+        if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    /* 재생 단추 */
+    ctx.beginPath(); ctx.arc(W / 2, H * 0.42, 58, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(10,14,22,.55)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,225,160,.9)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2 - 16, H * 0.42 - 24); ctx.lineTo(W / 2 + 28, H * 0.42);
+    ctx.lineTo(W / 2 - 16, H * 0.42 + 24); ctx.closePath(); ctx.fillStyle = '#ffe6a8'; ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 34px ' + fontOf();
+    ctx.fillText('🎬 영상·소리 재생', W / 2, H * 0.68);
+    ctx.fillStyle = 'rgba(220,235,255,.85)';
+    ctx.font = '800 20px ' + fontOf();
+    ctx.fillText(sub || '내 폰 동영상·사진도 올릴 수 있습니다', W / 2, H * 0.78);
+    return cv;
+  }
+
+  /* 3D 판넬 — 액자 없이 모던한 미디어월 */
+  function buildArtVideoPanel() {
+    var scene = state.scene, G = ART_GALLERY;
+    var grp = new THREE.Group();
+    var px = G.x1 - WALL_T / 2 - 0.06;          // 통로 벽(x=-8)의 미술관 쪽 면
+    grp.position.set(px, 2.25, 42.5);
+    grp.rotation.y = -Math.PI / 2;              // 미술관 안쪽(-x)을 바라본다
+    scene.add(grp);
+
+    var shell = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.42, metalness: 0.55 });
+    var bezel = new THREE.Mesh(new THREE.BoxGeometry(3.44, 2.52, 0.09), shell);
+    grp.add(bezel);
+    var glow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.66),
+      new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.10,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    glow.position.z = -0.06; grp.add(glow);
+
+    /* 화면 — 포스터 텍스처로 시작해, 영상이 돌면 같은 면의 재질만 VideoTexture 로 갈아 끼운다
+       (면을 두 장 겹치면 거리·깊이에 따라 엉키므로 한 장으로 통일) */
+    var cv = artMediaPosterCanvas('누구나 영상·사진을 올릴 수 있습니다');
+    ART_MEDIA.posterCv = cv;
+    var ptex = new THREE.CanvasTexture(cv);
+    ptex.encoding = THREE.sRGBEncoding; ptex.anisotropy = 1;
+    ptex.generateMipmaps = false; ptex.minFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(ptex);
+    ART_MEDIA.posterTex = ptex;
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8),
+      new THREE.MeshBasicMaterial({ map: ptex, toneMapped: false }));
+    scr.position.set(0, 0.12, 0.055);
+    scr.userData.hit = { kind: 'art-video' };
+    grp.add(scr); state.pickable.push(scr);
+    ART_MEDIA.screen = scr;
+    ART_MEDIA.poster = scr;              // 같은 면 — 보이는 텍스처만 바뀍니다
+
+    /* 아래 명판 띠 */
+    var bw = artCanvas(760, 96);
+    var bctx = bw.getContext('2d');
+    bctx.fillStyle = 'rgba(8,10,16,.85)'; bctx.fillRect(0, 0, 760, 96);
+    bctx.strokeStyle = 'rgba(201,162,39,.75)'; bctx.lineWidth = 3; bctx.strokeRect(3, 3, 754, 90);
+    bctx.fillStyle = '#ffe6a8'; bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
+    bctx.font = '900 34px ' + fontOf();
+    bctx.fillText('🎬 미술관 미디어 · 누르면 영상과 소리가 재생됩니다', 380, 48);
+    var btex = new THREE.CanvasTexture(bw);
+    btex.encoding = THREE.sRGBEncoding; btex.anisotropy = 1;
+    var bar = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.38),
+      new THREE.MeshBasicMaterial({ map: btex, toneMapped: false }));
+    bar.position.set(0, -1.1, 0.052);
+    grp.add(bar);
+
+    /* 벽 걸이 금빛 홀더 */
+    var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.85 });
+    [-1.55, 1.55].forEach(function (bx) {
+      var b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), gold);
+      b.position.set(bx, 1.28, 0.02); grp.add(b);
+    });
+
+    ART_MEDIA.group = grp;
+  }
+
+  /* 판넬용 <video> — 하나만 만들고 계속 재사용 */
+  function artMediaVideo() {
+    if (ART_MEDIA.video) return ART_MEDIA.video;
+    var v = document.createElement('video');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.playsInline = true;
+    v.loop = true;                 // 끝나도 멈추지 않고 무한 반복
+    v.preload = 'auto';
+    v.crossOrigin = 'anonymous';
+    v.muted = true;                // 정책상 처음에는 음소거로 확보하고, 가능할 때 소리를 켠다
+    v.style.position = 'fixed';
+    v.style.width = '2px'; v.style.height = '2px';
+    v.style.opacity = '0.01';
+    v.style.left = '-9999px'; v.style.top = '0';
+    document.body.appendChild(v);
+    /* 재생/멈춤 — 같은 면의 재질만 영상 ↔ 포스터로 바꿔 끼운다 */
+    v.addEventListener('play', function () {
+      if (ART_MEDIA.screen && ART_MEDIA.tex) {
+        ART_MEDIA.screen.material.map = ART_MEDIA.tex;
+        ART_MEDIA.screen.material.needsUpdate = true;
+      }
+    });
+    v.addEventListener('pause', function () {
+      if (ART_MEDIA.screen && ART_MEDIA.posterTex && ART_MEDIA.kind === 'video') {
+        ART_MEDIA.screen.material.map = ART_MEDIA.posterTex;
+        ART_MEDIA.screen.material.needsUpdate = true;
+      }
+    });
+    ART_MEDIA.video = v;
+    return v;
+  }
+
+  /* 판넬에 영상·사진을 걸다 */
+  function artMediaAttach(url, kind, name, quiet) {
+    var M = ART_MEDIA;
+    M.src = url || ''; M.kind = kind === 'image' ? 'image' : 'video'; M.name = name || '';
+    if (!M.screen) return;
+    if (M.kind === 'image') {
+      var im = new Image();
+      im.onload = function () {
+        var cv = artCanvas(900, Math.round(900 * (im.height || 1) / (im.width || 1)) || 506);
+        coverDraw(cv.getContext('2d'), im, 0, 0, cv.width, cv.height);
+        var t = new THREE.CanvasTexture(cv);
+        t.encoding = THREE.sRGBEncoding; t.anisotropy = 1;
+        M.imgTex = t;
+        M.screen.material.map = t; M.screen.material.needsUpdate = true;
+      };
+      im.onerror = function () {
+        M.screen.material.map = M.posterTex; M.screen.material.needsUpdate = true;
+      };
+      im.src = url;
+      try { if (M.video && !M.video.paused) M.video.pause(); } catch (e) {}
+      return;
+    }
+    var v = artMediaVideo();
+    if (v.getAttribute('src') !== url) {
+      v.src = url;
+      try { v.load(); } catch (e0) {}
+    }
+    if (!M.tex) {
+      M.tex = new THREE.VideoTexture(v);
+      M.tex.minFilter = THREE.LinearFilter; M.tex.magFilter = THREE.LinearFilter;
+      M.tex.generateMipmaps = false;
+    }
+    M.imgTex = null;
+    /* 멈춰 있으면 포스터, 돌고 있으면 영상 */
+    var map = (!v.paused && v.readyState >= 2) ? M.tex : M.posterTex;
+    M.screen.material.map = map;
+    M.screen.material.needsUpdate = true;
+    if (!quiet) artMediaRedrawPoster();
+  }
+  function artMediaRedrawPoster() {
+    if (!ART_MEDIA.posterCv || !ART_MEDIA.poster) return;
+    var sub = ART_MEDIA.stored ? ('📱 ' + (ART_MEDIA.name || '내가 올린 미디어')) : '누구나 영상·사진을 올릴 수 있습니다';
+    var cv2 = artMediaPosterCanvas(sub);
+    var ctx = ART_MEDIA.posterCv.getContext('2d');
+    ctx.clearRect(0, 0, ART_MEDIA.posterCv.width, ART_MEDIA.posterCv.height);
+    ctx.drawImage(cv2, 0, 0);
+    if (ART_MEDIA.posterTex) ART_MEDIA.posterTex.needsUpdate = true;
+  }
+
+  /* 소리 켜기 안내 */
+  function artMediaSoundHint(msg) {
+    var btn = $('art-sound');
+    if (btn) btn.classList.add('show');
+    if (performance.now() - ART_MEDIA.hintAt > 15000) {
+      ART_MEDIA.hintAt = performance.now();
+      toast(msg || '🔇 브라우저가 소리를 막아 음소거로 재생합니다 — [🔊 소리 켜기]를 한 번 눌러 주세요', 4200);
+    }
+  }
+  function artMediaSoundOff() {
+    var btn = $('art-sound');
+    if (btn) btn.classList.remove('show');
+  }
+
+  /* 재생 — 소리 켜기를 시도하고, 막히면 음소거로 계속 */
+  function artMediaPlay(withSound) {
+    var M = ART_MEDIA;
+    if (M.kind === 'image') return;
+    var v = artMediaVideo();
+    if (!v.getAttribute('src')) return;
+    if (withSound) v.muted = false;
+    var p = null;
+    try { p = v.play(); } catch (e) {}
+    if (p && p.catch) {
+      p.then(function () { if (!v.muted) artMediaSoundOff(); })
+       .catch(function (err) {
+         var name = (err && err.name) || '';
+         if (name === 'NotAllowedError' || name === 'AbortError') {
+           M.soundBlocked = true;
+           v.muted = true;
+           try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e2) {}
+           if (withSound) artMediaSoundHint();
+         }
+       });
+    }
+  }
+
+  /* 미술관 안(접속자 전원) 확인 — 나 + 실시간 접속자 위치 */
+  function artMediaVisitorsInside() {
+    var n = 0;
+    for (var id in visitors) {
+      var v = visitors[id];
+      if (v && v.target && inArtGallery(v.target.x, v.target.z)) n++;
+    }
+    return n + (ART_MEDIA.fakeInside || 0);   // fakeInside = 검증용
+  }
+
+  /* 매 프레임 — 들어가면 자동 반복 재생, 모두 나가면 일시정지, 밖이면 소리만 끔 */
+  function updateArtMedia(dt) {
+    if (!ART.built || !ART_MEDIA.screen) return;
+    ART_MEDIA.runs = (ART_MEDIA.runs || 0) + 1;
+    var a = state.avatar && state.avatar.position;
+    var meIn = !!(a && state.floor !== 2 && inArtGallery(a.x, a.z));
+    var M = ART_MEDIA;
+    if (meIn && !M.wasIn) {              // 미술관에 들어서는 순간
+      M.userStopped = false;
+      artMediaPlay(!M.soundBlocked);
+      if (M.soundBlocked) artMediaSoundHint();
+    }
+    M.wasIn = meIn;
+    var anyone = meIn || artMediaVisitorsInside() > 0;
+    var v = M.video;
+    if (M.kind === 'video' && v && v.getAttribute('src')) {
+      if (anyone) {
+        if (v.paused && !M.userStopped) artMediaPlay(false);
+      } else if (!v.paused) {
+        try { v.pause(); } catch (e) {}
+      }
+      /* 내가 밖이면 소리만 끔(다른 방 소리와 겹치지 않게) */
+      if (!meIn && !v.muted) v.muted = true;
+      if (!meIn) artMediaSoundOff();
+    }
+    /* 화면 텍스처 — 재생 중이면 영상, 아니면 포스터(사진은 그 사진) */
+    if (M.screen && v) {
+      var want = M.kind === 'image'
+        ? (M.imgTex || M.posterTex)
+        : ((!v.paused && v.readyState >= 2) ? M.tex : M.posterTex);
+      if (want && M.screen.material.map !== want) {
+        M.screen.material.map = want;
+        M.screen.material.needsUpdate = true;
+      }
+    }
+  }
+
+  /* ── IndexedDB — 내 폰 미디어 저장(dokdo_art_media) ── */
+  function artIdb(cb) {
+    if (ART_MEDIA.db) { cb(ART_MEDIA.db); return; }
+    var done = false;
+    try {
+      if (typeof indexedDB === 'undefined') { cb(null); return; }
+      var r = indexedDB.open('dokdo_art_media', 1);
+      r.onupgradeneeded = function () { try { r.result.createObjectStore('media'); } catch (e) {} };
+      r.onsuccess = function () { if (done) return; done = true; ART_MEDIA.db = r.result; cb(r.result); };
+      r.onerror = function () { if (done) return; done = true; cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function artIdbPut(rec, cb) {
+    artIdb(function (db) {
+      if (!db) { cb(false); return; }
+      try {
+        var tx = db.transaction('media', 'readwrite');
+        tx.objectStore('media').put(rec, 'current');
+        tx.oncomplete = function () { cb(true); };
+        tx.onerror = function () { cb(false); };
+        tx.onabort = function () { cb(false); };
+      } catch (e) { cb(false); }
+    });
+  }
+  function artIdbGet(cb) {
+    artIdb(function (db) {
+      if (!db) { cb(null); return; }
+      try {
+        var tx = db.transaction('media', 'readonly');
+        var rq = tx.objectStore('media').get('current');
+        rq.onsuccess = function () { cb(rq.result || null); };
+        rq.onerror = function () { cb(null); };
+      } catch (e) { cb(null); }
+    });
+  }
+  function artIdbClear(cb) {
+    artIdb(function (db) {
+      if (!db) { cb(false); return; }
+      try {
+        var tx = db.transaction('media', 'readwrite');
+        tx.objectStore('media').delete('current');
+        tx.oncomplete = function () { cb(true); };
+        tx.onerror = function () { cb(false); };
+      } catch (e) { cb(false); }
+    });
+  }
+  /* 저장된(또는 방금 고른) 미디어를 판넬에 걸다 */
+  function artMediaUseBlob(blob, name, type, save) {
+    var M = ART_MEDIA;
+    var kind = /^image\//.test(type || '') ? 'image' : 'video';
+    try { if (M.objectUrl) URL.revokeObjectURL(M.objectUrl); } catch (e) {}
+    var url = '';
+    try { url = URL.createObjectURL(blob); } catch (e2) { url = ''; }
+    if (!url) return false;
+    M.objectUrl = url;
+    M.name = name || '';
+    M.stored = { name: name || '', type: type || '', size: blob.size || 0, at: Date.now() };
+    artMediaAttach(url, kind, name);
+    artMediaRedrawPoster();
+    if (save) artIdbPut({ blob: blob, name: name || '', type: type || '', at: Date.now() }, function () {});
+    return true;
+  }
+  function artMediaRestore() {
+    artIdbGet(function (rec) {
+      if (!rec || !rec.blob) { artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true); return; }
+      var kind = /^image\//.test(rec.type || '') ? 'image' : 'video';
+      try { if (ART_MEDIA.objectUrl) URL.revokeObjectURL(ART_MEDIA.objectUrl); } catch (e) {}
+      var url = '';
+      try { url = URL.createObjectURL(rec.blob); } catch (e2) { url = ''; }
+      if (!url) { artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true); return; }
+      ART_MEDIA.objectUrl = url;
+      ART_MEDIA.stored = { name: rec.name || '', type: rec.type || '', size: rec.blob.size || 0, at: rec.at || 0 };
+      ART_MEDIA.name = rec.name || '';
+      artMediaAttach(url, kind, rec.name || '', true);
+      artMediaRedrawPoster();
+    });
+  }
+
+  /* ── 미디어 모달 ───────────────────────────────── */
+  function artVideoStageClear() {
+    var st = $('av-stage');
+    if (!st) return;
+    st.innerHTML = '<div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 동영상·사진 고르기</b>를 누르거나, 기본 미디어 아트 영상을 재생해 보세요.</span></div>';
+  }
+  function artVideoTab(mode) {
+    ART_MEDIA.modalMode = mode;
+    var a = $('av-pane-file'), b = $('av-pane-url');
+    if (a) a.classList.toggle('hidden', mode !== 'file');
+    if (b) b.classList.toggle('hidden', mode !== 'url');
+    ['file', 'url'].forEach(function (m) {
+      var t = $('av-tab-' + m);
+      if (t) t.classList.toggle('on', m === mode);
+    });
+  }
+  function artVideoPlayUrl(url) {
+    var st = $('av-stage'), msg = $('av-msg2');
+    if (!st) return;
+    url = String(url || '').trim();
+    if (!url) { if (msg) msg.textContent = '주소를 넣어 주세요.'; return; }
+    var yt = '';
+    var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
+    if (m) yt = m[1];
+    if (yt) {
+      st.innerHTML = '<iframe src="https://www.youtube.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1" ' +
+        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" ' +
+        'allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="미술관 영상"></iframe>';
+      if (msg) msg.textContent = '유튜브 영상을 이 창에서 재생합니다(소리는 유튜브 플레이어에서 조절).';
+      return;
+    }
+    if (/\.(mp4|webm|ogv|ogg|m4v)(\?|#|$)/i.test(url)) {
+      st.innerHTML = '<video id="av-mp4" controls playsinline autoplay loop crossorigin="anonymous"></video>';
+      var v = $('av-mp4');
+      v.src = url;
+      var pp = v.play();
+      if (pp && pp.catch) pp.catch(function () { v.muted = true; try { v.play(); } catch (e) {} });
+      if (msg) msg.textContent = '이 주소를 입구 판넬에도 걸었습니다 — 미술관을 드나들 때 반복 재생됩니다.';
+      artMediaAttach(url, 'video', '주소 영상', false);
+      return;
+    }
+    if (msg) msg.textContent = '유튜브 주소나 MP4·WebM 주소를 넣어 주세요.';
+  }
+  function artVideoOpen() {
+    artVideoTab('file');
+    var st = $('av-stage');
+    var msg = $('av-msg'); if (msg) msg.textContent = '';
+    var msg2 = $('av-msg2'); if (msg2) msg2.textContent = '';
+    if (st) st.innerHTML = '';
+    showOverlay('artVideo');
+    /* 저장된 미디어가 있으면 바로 보여 주고, 없으면 기본 미디어 아트를 바로 재생 */
+    var play = function (url, kind, name, withSound) {
+      if (!st) return;
+      if (kind === 'image') {
+        st.innerHTML = '<img id="av-img" alt="미술관 미디어">';
+        var im = $('av-img'); if (im) im.src = url;
+        return;
+      }
+      st.innerHTML = '<video id="av-play" controls playsinline autoplay loop playsinline></video>';
+      var v = $('av-play');
+      v.src = url;
+      v.muted = !withSound;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        v.muted = true;
+        try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {}
+        ART_MEDIA.soundBlocked = true;
+        artMediaSoundHint('🔇 브라우저가 소리를 막았습니다 — [🔊 소리 켜기]를 눌러 주세요');
+      });
+      if (name && $('av-sub')) $('av-sub').innerHTML = '<b>' + name + '</b> — 입구 판넬에 걸린 미디어입니다. 판넬에서도 자동 반복 재생됩니다.';
+    };
+    if (ART_MEDIA.objectUrl) {
+      play(ART_MEDIA.objectUrl, ART_MEDIA.kind, ART_MEDIA.name, true);
+    } else {
+      play(ART_MEDIA.DEFAULT, 'video', ART_MEDIA.DEFAULT_TITLE, true);
+      artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true);
+    }
+    var presets = $('av-presets');
+    if (presets && !presets.getAttribute('data-built')) {
+      presets.setAttribute('data-built', '1');
+      presets.innerHTML = '<button type="button" class="at-btn" data-av-yt="1">▶ 기본 미술관 영상 (국립현대미술관 예고편)</button>';
+    }
+  }
+  function artVideoClose() {
+    var st = $('av-stage');
+    if (st) st.innerHTML = '';
+    hideOverlay('artVideo');
   }
 
   /* ── 미술관 3D 방 ─────────────────────────────── */
@@ -7285,33 +7963,40 @@
     /* 문 + 간판 */
     buildArtDoor();
 
-    /* 자동 전시 10점 — 북 5 · 남 5 */
-    for (var i = 0; i < 5; i++) {
-      ART.frames.push(buildArtFrame({
-        x: G.slotX[i], y: 2.42, z: G.z0 + WALL_T / 2 + 0.055, ry: 0, w: 1.42, h: 1.90, border: 0.09, slot: i + 1
-      }));
-      ART.frames[ART.frames.length - 1].pic.userData.hit = { kind: 'art-gallery', slot: i };
-      state.pickable.push(ART.frames[ART.frames.length - 1].pic);
-    }
-    for (var j = 0; j < 5; j++) {
-      ART.frames.push(buildArtFrame({
-        x: G.slotX[j], y: 2.42, z: G.z1 - WALL_T / 2 - 0.055, ry: Math.PI, w: 1.42, h: 1.90, border: 0.09, slot: j + 6
-      }));
-      ART.frames[ART.frames.length - 1].pic.userData.hit = { kind: 'art-gallery', slot: j + 5 };
-      state.pickable.push(ART.frames[ART.frames.length - 1].pic);
-    }
+    /* 🎬 입구 안쪽 벽 미디어 판넬(동쪽 벽 z=42.5) — 문을 들어서 뒤돌아보면 보인다 */
+    buildArtVideoPanel();
+    artMediaRestore();
+
+    /* 자동 전시 10점 — 북 5 · 남 5 · 작품마다 액자 크기·비율이 다르다 */
+    ['n', 's'].forEach(function (wall) {
+      artLayoutWall(wall).forEach(function (L) {
+        var dims = artFrameDims(L.w, L.h);
+        var bd = L.w > 2.2 ? 0.12 : 0.09;
+        var rec = buildArtFrame({
+          x: L.x, y: L.y,
+          z: wall === 'n' ? G.z0 + WALL_T / 2 + 0.055 : G.z1 - WALL_T / 2 - 0.055,
+          ry: wall === 'n' ? 0 : Math.PI,
+          w: L.w, h: L.h, border: bd, cvW: dims.cw, cvH: dims.ch, slot: L.slot
+        });
+        rec.pic.userData.hit = { kind: 'art-gallery', slot: L.slot - 1 };
+        state.pickable.push(rec.pic);
+        ART.frames[L.slot - 1] = rec;
+      });
+    });
     artApplyGallery();
 
-    /* 서쪽 벽 방문자 액자 3점(대형) */
-    for (var v = 0; v < 3; v++) {
+    /* 서쪽 벽 방문자 액자 3점 — 여기도 크기를 섞는다(세로·가로·정사각) */
+    [[0, 2.40, 2.90], [1, 2.80, 1.90], [2, 2.20, 2.20]].forEach(function (v) {
+      var vw = v[1], vh = v[2];
+      var vd = artFrameDims(vw, vh);
       var rec = buildArtFrame({
-        x: G.x0 + WALL_T / 2 + 0.055, y: 2.35, z: G.visitorZ[v], ry: Math.PI / 2,
-        w: 2.10, h: 2.80, border: 0.13, cvW: 600, cvH: 800, slot: v
+        x: G.x0 + WALL_T / 2 + 0.055, y: 2.30 + (1.0 - vh / 3.0) * 0.15, z: G.visitorZ[v[0]], ry: Math.PI / 2,
+        w: vw, h: vh, border: 0.13, cvW: vd.cw, cvH: vd.ch, slot: v[0]
       });
-      rec.pic.userData.hit = { kind: 'art-visitor', slot: v };
+      rec.pic.userData.hit = { kind: 'art-visitor', slot: v[0] };
       state.pickable.push(rec.pic);
       ART.visitor.push(rec);
-    }
+    });
     artLoadUploads();
 
     /* 안내판 — '🖼️ 내 그림 걸기' 안내 */
@@ -7322,7 +8007,7 @@
     scene.add(guide);
 
     /* 대리석 벤치 2개 — 북·남 벽 아래에 나란히. 가운데 통로(문 → 정면 액자)는 비워 둔다 */
-    [42.4, 51.6].forEach(function (bz) {
+    [42.2, 51.8].forEach(function (bz) {
       var bench = new THREE.Group();
       var stone = new THREE.MeshStandardMaterial({ color: 0x2b2620, roughness: 0.5, metalness: 0.2 });
       var seat = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 0.9), stone);
@@ -7332,14 +8017,14 @@
           new THREE.MeshStandardMaterial({ color: 0x181410, roughness: 0.7 }));
         leg.position.set(bx, 0.21, 0); bench.add(leg);
       });
-      bench.position.set(-15.2, 0, bz);
+      bench.position.set(-18.6, 0, bz);
       scene.add(bench);
-      state.colliders.push({ type: 'box', x: -15.2, z: bz, hw: 1.75, hd: 0.5 });
+      state.colliders.push({ type: 'box', x: -18.6, z: bz, hw: 1.75, hd: 0.5 });
     });
 
-    /* 화분 두 개 — 출입구에서 멀찍이, 액자를 가리지 않게 */
-    makePlant(-9.6, 42.4);
-    makePlant(-9.6, 51.6);
+    /* 화분 두 개 — 출입구에서 멀찍이, 액자·미디어 판넬을 가리지 않게 */
+    makePlant(-9.3, 40.4);
+    makePlant(-9.3, 53.5);
 
     /* 조명(폰에서도 가볍게 4개) */
     [[-20.6, 44.0, 0xffe3ae, 0.34], [-20.6, 50.0, 0xffe3ae, 0.34],
@@ -11362,6 +12047,7 @@
     else if (hit.kind === 'arcade') openArcade(hit.game || '');
     else if (hit.kind === 'art-gallery') artViewerOpen('gallery', hit.slot);
     else if (hit.kind === 'art-visitor') artAct('art-visitor', hit.slot);
+    else if (hit.kind === 'art-video') artVideoOpen();
     else if (hit.kind === 'cinema') openCinema();
     else if (hit.kind === 'treasure') trOpen(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
@@ -11433,9 +12119,11 @@
         var af = artNearest(p);
         if (af) {
           state.nearArt = { kind: af.kind, slot: af.slot };
-          var atxt2 = af.kind === 'art-visitor'
-            ? '🖼️ 방문자 액자 ' + (af.slot + 1) + ' · 감상 / 내 그림 걸기'
-            : '🎨 ' + (af.title || ('작품 ' + (af.slot + 1))) + ' 감상';
+          var atxt2 = af.kind === 'art-video'
+            ? '🎬 미디어 판넬 · 영상·소리 재생'
+            : (af.kind === 'art-visitor'
+              ? '🖼️ 방문자 액자 ' + (af.slot + 1) + ' · 감상 / 내 그림 걸기'
+              : '🎨 ' + (af.title || ('작품 ' + (af.slot + 1))) + ' 감상');
           if ($('near-text').textContent !== atxt2) $('near-text').textContent = atxt2;
           el.classList.add('show');
           return;
@@ -18847,6 +19535,7 @@
         if (!$('karaokeModal').classList.contains('hidden')) { closeKaraoke(); return; }
         if (!$('cinemaModal').classList.contains('hidden')) { closeCinema(); return; }
         if (!$('artUpload').classList.contains('hidden')) { artUploadClose(); return; }
+        if (!$('artVideo').classList.contains('hidden')) { artVideoClose(); return; }
         if (!$('artModal').classList.contains('hidden')) { artViewerClose(); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
@@ -19214,6 +19903,7 @@
     updateKaraoke(dt);    // 🎤 1층 문화공간 노래방 기기 화면·네온·이퀄라이저
     updateMirrorball(dt); // 🪩 노래방 미러볼·LED 사이키 조명(반주가 돌 때만)
     updateArcade(dt);     // 🕹️ 오락실 캐비닛 네온
+    updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
@@ -23736,6 +24426,29 @@
               var p = new THREE.Vector3(); r.pic.getWorldPosition(p);
               return { title: r.title, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), hit: r.pic.userData.hit };
             });
+          },
+          media: {
+            open: artVideoOpen, close: artVideoClose, obj: function () { return ART_MEDIA; },
+            state: function () {
+              var M = ART_MEDIA, v = M.video;
+              return {
+                built: !!M.screen, kind: M.kind, src: M.src ? String(M.src).slice(-40) : '',
+                stored: M.stored ? { name: M.stored.name, type: M.stored.type, size: M.stored.size } : null,
+                paused: v ? v.paused : null, muted: v ? v.muted : null,
+                time: v ? +v.currentTime.toFixed(2) : 0, loop: v ? !!v.loop : null,
+                ready: v ? v.readyState : 0, blocked: !!M.soundBlocked,
+                hintShown: ($('art-sound') ? $('art-sound').classList.contains('show') : false),
+                runs: M.runs || 0,
+                posterVisible: null, screenVisible: M.screen ? M.screen.visible : null,
+                mapKind: M.screen && M.screen.material.map ? (M.screen.material.map === M.tex ? 'video' : (M.screen.material.map === M.imgTex ? 'image' : 'poster')) : 'none',
+                visitorsInside: artMediaVisitorsInside(), modalOpen: ($('artVideo') ? !$('artVideo').classList.contains('hidden') : false)
+              };
+            },
+            play: function (s) { artMediaPlay(s !== false); },
+            fakeInside: function (n) { ART_MEDIA.fakeInside = n || 0; return artMediaVisitorsInside(); },
+            pause: function () { try { if (ART_MEDIA.video) ART_MEDIA.video.pause(); } catch (e) {} },
+            setUrl: function (u, kind) { artMediaAttach(u, kind || 'video', '검증', true); },
+            redrawPoster: artMediaRedrawPoster
           }
         },
         // 🕹️ 1층 오락실 — 검증용(방·캐비닛·10종 게임·미러볼)
