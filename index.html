@@ -7444,6 +7444,28 @@
     return out;
   }
 
+  /* 
+     액자 텍스처를 새 객체로 갈아 끼운다 — 일부 GPU(모바일 일부·소프트웨어 렌더러)에서
+     첫 업로드가 검게 남는 경우를 되살린다.
+  */
+  function artRefreshTextures() {
+    function swap(rec) {
+      try {
+        var t = new THREE.CanvasTexture(rec.cv);
+        t.encoding = THREE.sRGBEncoding; t.anisotropy = 1;
+        t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+        rec.pic.material.map = t; rec.pic.material.needsUpdate = true; rec.tex = t;
+        var p = new THREE.CanvasTexture(rec.pcv);
+        p.encoding = THREE.sRGBEncoding; p.anisotropy = 1;
+        p.generateMipmaps = false; p.minFilter = THREE.LinearFilter; p.magFilter = THREE.LinearFilter;
+        rec.plate.material.map = p; rec.plate.material.needsUpdate = true; rec.ptex = p;
+      } catch (e) {}
+    }
+    try { ART.frames.forEach(swap); } catch (e0) {}
+    try { ART.visitor.forEach(swap); } catch (e1) {}
+    try { if (ART_MEDIA.posterTex) ART_MEDIA.posterTex.needsUpdate = true; } catch (e2) {}
+  }
+
   /* 액자 그림판 해상도 — 액자 비율에 맞춰 만든다(폰 메모리를 아끼게 짧은 변 620px 기준) */
   function artFrameDims(w, h) {
     var maxSide = 620;
@@ -8056,16 +8078,10 @@
     });
 
     ART.built = true;
-    /* 첫 프레임에서 캔버스 텍스처가 검게 남는 GPU가 있다 — 조금 뒤 두어 번 다시 올린다
+    /* 첫 프레임에서 캔버스 텍스처가 검게 남는 GPU가 있다 — 조금 뒤 두어 번 새 텍스처로 갈아 끼운다
        (영화관 스크린에서 쓰던 것과 같은 방식) */
-    [1400, 3200, 7000].forEach(function (ms) {
-      setTimeout(function () {
-        try {
-          ART.frames.forEach(function (r) { r.tex.needsUpdate = true; r.ptex.needsUpdate = true; });
-          ART.visitor.forEach(function (r) { r.tex.needsUpdate = true; r.ptex.needsUpdate = true; });
-          if (ART_MEDIA.posterTex) ART_MEDIA.posterTex.needsUpdate = true;
-        } catch (e) {}
-      }, ms);
+    [1200, 3200, 7000].forEach(function (ms) {
+      setTimeout(function () { artRefreshTextures(); }, ms);
     });
     artLoadData();
   }
