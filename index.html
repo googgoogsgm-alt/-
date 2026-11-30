@@ -7539,13 +7539,18 @@
     if (pinIn2) pinIn2.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); artVideoPlayUrl($('av-url') && $('av-url').value); }
     });
-    /* 📺 유튜브에서 고르기 — 검색·내 채널 */
+    /* 📺 유튜브에서 고르기 — 검색·내 채널 (일부공개 주소를 붙여 넣어도 바로 저장) */
+    var ytGo = function () {
+      var v = String(($('av-yt-q') && $('av-yt-q').value) || '').trim();
+      if (artUrlSpec(v)) { artVideoPlayUrl(v); return; }
+      artYtSearch(v);
+    };
     var ytQ = $('av-yt-q');
     if (ytQ) ytQ.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); artYtSearch(ytQ.value); }
+      if (e.key === 'Enter') { e.preventDefault(); ytGo(); }
     });
     var ytSearch = $('av-yt-search');
-    if (ytSearch) ytSearch.addEventListener('click', function () { artYtSearch($('av-yt-q') && $('av-yt-q').value); });
+    if (ytSearch) ytSearch.addEventListener('click', ytGo);
     var ytMine = $('av-yt-mine');
     if (ytMine) ytMine.addEventListener('click', function () { ART_YT.items = []; artYtMine(); });
     var presets = $('av-presets');
