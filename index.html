@@ -7796,6 +7796,8 @@
   function artMediaAttach(url, kind, name, quiet) {
     var M = ART_MEDIA;
     M.src = url || ''; M.kind = kind === 'image' ? 'image' : 'video'; M.name = name || '';
+    /* 새 미디어를 걸면 '내가 꺼 둠'을 풀어 다시 반복 재생으로 돌아간다 */
+    M.userStopped = false; M.stoppedByUser = false;
     if (!M.screen) return;
     if (M.kind === 'image') {
       var im = new Image();
