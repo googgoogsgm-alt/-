@@ -1644,11 +1644,34 @@
   .av-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
   .av-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
   .av-presets .at-btn{font-size:11.5px;padding:7px 10px}
+  /* 🔐 관리자만 조정 · 아니면 감상 모드 — 같은 모달에서 모드만 바뀐다 */
+  #artVideo .av-sndrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;
+    padding:9px 11px;border-radius:12px;border:1px solid rgba(120,220,255,.35);
+    background:linear-gradient(180deg,rgba(18,50,68,.55),rgba(8,19,28,.6))}
+  #artVideo #av-sound{border:1px solid rgba(120,220,255,.7);border-radius:999px;
+    background:linear-gradient(180deg,#123244,#08131c);color:#cdefff;
+    font-family:inherit;font-size:13px;font-weight:900;padding:10px 16px;min-height:44px;cursor:pointer}
+  #artVideo #av-sound.on{background:linear-gradient(180deg,#1f7a52,#0d3c28);border-color:#63e6a8;color:#dcffe9}
+  #artVideo #av-sound:active{transform:scale(.97)}
+  #artVideo .av-sndst{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:#9fd8ee;line-height:1.45}
+  #artVideo .av-sndst b{color:#e9fbff}
+  #artVideo .av-lock{margin:0 0 10px;padding:11px 12px;border-radius:12px;
+    border:1px dashed rgba(201,162,39,.55);background:rgba(255,255,255,.045)}
+  #artVideo .av-admhdr{margin:11px 0 7px;font-size:11px;font-weight:900;color:#ffe08a;letter-spacing:.02em}
+  #av-loginrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  #artVideo #av-pin{flex:1 1 120px;min-width:0;font-family:inherit;font-size:16px;letter-spacing:.16em;
+    color:#fff;background:rgba(8,8,12,.85);border:1px solid rgba(201,162,39,.45);border-radius:10px;padding:9px 11px}
+  #artVideo #av-pin:focus{outline:0;border-color:#e6c255;box-shadow:0 0 0 3px rgba(230,194,85,.18)}
+  #artVideo .av-lock .au-msg{min-height:0}
+  #artVideo .av-lock .au-msg:empty{display:none}
+  #artVideo #av-view-sound{margin-top:7px}
   #art-sound{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom));
     z-index:20;display:none;align-items:center;gap:6px;border:1px solid rgba(120,220,255,.6);border-radius:999px;
     background:linear-gradient(180deg,#123244,#08131c);color:#cdefff;font-family:inherit;font-size:12px;font-weight:900;
     padding:10px 14px;box-shadow:0 10px 26px rgba(0,0,0,.5);cursor:pointer}
   #art-sound.show{display:inline-flex;animation:pulseSound 1.6s ease-in-out infinite}
+  #art-sound.keep{animation:none;border-color:rgba(99,230,168,.75);
+    background:linear-gradient(180deg,#155a3a,#082018);color:#dcffe9}
   @keyframes pulseSound{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 </style>
 </head>
@@ -2202,16 +2225,39 @@
     <span class="chip at-chip">🎬 미술관 · 영상·소리</span>
     <h2 id="av-title">미디어 아트 · 미술관 안내</h2>
     <p class="at-sub" id="av-sub">입구 안쪽 벽 판넬입니다. <b>내 폰에 있는 동영상·사진을 골라 바로 소리와 함께 재생</b>되며, 판넬에 걸면 미술관을 드나들 때 자동으로 반복 재생됩니다.</p>
+    <!-- 🔊 소리 한 번 켜면 내가 끌 때까지 계속 반복 — 관리자만 보인다 -->
+    <div class="av-sndrow hidden" id="av-adm-top">
+      <button type="button" id="av-sound" aria-pressed="false">🔊 소리 켜기</button>
+      <span class="av-sndst" id="av-sndst">🔇 소리 꺼짐 · 켜면 내가 끌 때까지 계속 반복됩니다</span>
+    </div>
+
+    <!-- 🔐 관리자가 아닐 때 — 감상 모드 안내 + PIN 한 번으로 조정 열기 -->
+    <div class="av-lock hidden" id="av-lock">
+      <button type="button" class="at-btn pri" id="av-login-btn" style="width:100%;min-height:44px">🔐 관리자 로그인 후 조정</button>
+      <div id="av-loginrow" class="hidden">
+        <input id="av-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="16" placeholder="관리자 PIN">
+        <button type="button" class="at-btn pri" id="av-pin-ok">확인</button>
+        <button type="button" class="at-btn" id="av-pin-cancel">취소</button>
+      </div>
+      <p class="au-msg" id="av-lockmsg"></p>
+      <p class="au-hint">지금은 <b>감상 모드</b>입니다 — 크게 보며 감상만 할 수 있습니다. 영상 올리기·소리 켜기·판넬 걸기·지우기는 <b>관리자만</b> 조정합니다.</p>
+      <button type="button" class="at-btn" id="av-view-sound">🔊 내 화면에서만 소리 켜기</button>
+    </div>
+
+    <div class="av-stage" id="av-stage">
+      <div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 내 폰 동영상·사진 올리기</b> 단추를 누르면 폰의 사진·동영상을 고르는 창이 바로 열립니다.</span></div>
+    </div>
+    <div id="av-adm" class="hidden">
+    <div class="av-admhdr">🔐 관리자 조정 — 올리기 · 소리 · 판넬 · 지우기 · 끄기</div>
     <div class="av-tabs">
       <button type="button" class="av-tab on" id="av-tab-file" data-av-tab="file">📱 폰에서 올리기</button>
       <button type="button" class="av-tab" id="av-tab-url" data-av-tab="url">🔗 주소로 재생</button>
     </div>
-    <div class="av-stage" id="av-stage">
-      <div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 내 폰 동영상·사진 올리기</b> 단추를 누르면 폰의 사진·동영상을 고르는 창이 바로 열립니다.</span></div>
-    </div>
     <div class="av-pane" id="av-pane-file">
       <span class="av-pickwrap">
-        <input type="file" id="av-file" accept="video/*,image/*,.mp4,.m4v,.mov,.webm,.3gp,.mkv,.avi,.ogv,.jpg,.jpeg,.png,.gif,.webp,.heic,.bmp">
+        <!-- 📱 안드로이드(삼성 인터넷·크롬)에서 '갤러리(사진·동영상)' 선택기가 바로 열리게 accept 는 image/*,video/* 만 쓴다
+             (파일에 .mp4·.mov 확장자를 섮으면 시스템이 '파일 관리자'를 열어 버린다) -->
+        <input type="file" id="av-file" accept="image/*,video/*">
         <label for="av-file" id="av-pick" class="at-btn pri av-pickface">📱 내 폰 동영상·사진 올리기</label>
       </span>
       <div class="av-btns">
@@ -2231,7 +2277,8 @@
       <p class="au-hint">· 유튜브 영상은 이 창에서 재생되고, <b>MP4·WebM 주소</b>는 입구 판넬에도 걸립니다.</p>
     </div>
     <div class="av-btns" style="justify-content:flex-end">
-      <button type="button" class="at-btn" id="av-stop">⏹ 소리·영상 끄기</button>
+      <button type="button" class="at-btn" id="av-stop">⏹ 완전히 끄기</button>
+    </div>
     </div>
   </div>
 </div>
@@ -7285,6 +7332,7 @@
       if (msg && !msg.textContent) msg.textContent = '폰의 사진·동영상 목록이 열립니다 — 파일을 하나 골라 주세요.';
     });
     if (fileIn) fileIn.addEventListener('change', function () {
+      if (!artIsAdmin()) return;                       // 🔐 관리자만 올린다
       var f = fileIn.files && fileIn.files[0];
       var msg = $('av-msg');
       /* 같은 파일을 다시 고를 수 있게 입력을 비운다(고른 파일은 f 에 그대로 남아 있다) */
@@ -7341,6 +7389,7 @@
     });
     var usePanel = $('av-use-panel');
     if (usePanel) usePanel.addEventListener('click', function () {
+      if (!artIsAdmin()) return;                       // 🔐 관리자만 판넬에 건다
       var msg = $('av-msg');
       if (!ART_MEDIA.objectUrl) { if (msg) msg.textContent = '먼저 동영상이나 사진을 골라 주세요.'; return; }
       artMediaRedrawPoster();
@@ -7349,6 +7398,7 @@
     });
     var clear = $('av-clear');
     if (clear) clear.addEventListener('click', function () {
+      if (!artIsAdmin()) return;                       // 🔐 관리자만 지운다
       var msg = $('av-msg');
       artIdbClear(function () {
         ART_MEDIA.stored = null; ART_MEDIA.name = '';
@@ -7362,10 +7412,19 @@
     });
     var stopBtn = $('av-stop');
     if (stopBtn) stopBtn.addEventListener('click', function () {
+      if (!artIsAdmin()) return;                       // 🔐 관리자만 완전히 끈다
       var st = $('av-stage'); if (st) st.innerHTML = '';
       ART_MEDIA.userStopped = true;
-      try { if (ART_MEDIA.video) ART_MEDIA.video.pause(); } catch (e) {}
+      ART_MEDIA.stoppedByUser = true;                  // 다시 들어와도 내가 켜기 전에는 재생하지 않는다
+      ART_MEDIA.keepSoundOn = false;
+      try { localStorage.setItem(ART_KEEP_KEY, '0'); } catch (e0) {}
+      ART_MEDIA.keepRetryAt = 0;
+      try {
+        if (ART_MEDIA.video) { ART_MEDIA.video.muted = true; ART_MEDIA.video.pause(); }
+      } catch (e) {}
       artMediaSoundOff();
+      artSoundRefresh();
+      toast('⏹ 미술관 미디어를 완전히 껐습니다 — [🔊 소리 켜기]를 누르면 다시 반복 재생됩니다', 3200);
     });
     var purl = $('av-play-url');
     if (purl) purl.addEventListener('click', function () { artVideoPlayUrl($('av-url') && $('av-url').value); });
@@ -7381,17 +7440,58 @@
     });
     var snd = $('art-sound');
     if (snd) snd.addEventListener('click', function () {
-      var v = ART_MEDIA.video;
+      /* 🔒 한 번 누르면 소리 유지 — 내가 [🔇 소리 끄기]를 누를 때까지 계속 반복 */
+      if (ART_MEDIA.keepSoundOn) { artKeepSound(false); return; }
       ART_MEDIA.soundBlocked = false;
       ART_MEDIA.userStopped = false;
-      if (v) {
-        v.muted = false;
-        try { var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; artMediaSoundHint('🔇 이 화면에서는 소리를 켤 수 없습니다 — 화면을 한 번 눌러 주세요'); }); } catch (e) {}
-      }
-      var mv = $('av-play'); if (mv) { try { mv.muted = false; mv.play(); } catch (e2) {} }
-      artMediaSoundOff();
-      toast('🔊 미술관 영상 소리를 켰습니다', 2200);
+      artKeepSound(true, true);
+      toast('🔊 미술관 영상 소리를 켰습니다 — 내가 끌 때까지 계속 반복됩니다', 2800);
     });
+
+    /* 🔊 모달 안 [🔊 소리 켜기 / 🔇 소리 끄기] — 관리자 전용 토글 */
+    var sndToggle = $('av-sound');
+    if (sndToggle) sndToggle.addEventListener('click', function () {
+      if (!artIsAdmin()) return;
+      artKeepSound(!ART_MEDIA.keepSoundOn);
+    });
+
+    /* 🔐 관리자 로그인 — PIN 한 번으로 모든 조정이 열린다 */
+    var loginBtn = $('av-login-btn');
+    if (loginBtn) loginBtn.addEventListener('click', function () {
+      var lr = $('av-loginrow');
+      if (lr) lr.classList.toggle('hidden');
+      var msg = $('av-lockmsg'); if (msg) msg.textContent = '';
+      var inp = $('av-pin');
+      if (lr && !lr.classList.contains('hidden') && inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    });
+    var pinOk = $('av-pin-ok');
+    if (pinOk) pinOk.addEventListener('click', artAdminLogin);
+    var pinCancel = $('av-pin-cancel');
+    if (pinCancel) pinCancel.addEventListener('click', function () {
+      var lr = $('av-loginrow'); if (lr) lr.classList.add('hidden');
+      var inp = $('av-pin'); if (inp) inp.value = '';
+      var msg = $('av-lockmsg'); if (msg) msg.textContent = '';
+    });
+    var pinIn = $('av-pin');
+    if (pinIn) pinIn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); artAdminLogin(); }
+    });
+
+    /* 감상 모드 — 내 화면 소리만 켜고 끄기(판넬·다른 사람에게는 영향 없음) */
+    var viewSnd = $('av-view-sound');
+    if (viewSnd) viewSnd.addEventListener('click', function () {
+      var mv = $('av-play');
+      if (!mv) { toast('먼저 영상이 재생 중이어야 합니다', 2000); return; }
+      mv.muted = !mv.muted;
+      if (!mv.muted) { try { var p = mv.play(); if (p && p.catch) p.catch(function () { mv.muted = true; }); } catch (e) {} }
+      viewSnd.textContent = mv.muted ? '🔊 내 화면에서만 소리 켜기' : '🔇 내 화면만 음소거';
+    });
+
+    /* 이 기기에 저장해 둔 '🔊 소리 유지' 설정 복원 */
+    try { ART_MEDIA.keepSoundOn = localStorage.getItem(ART_KEEP_KEY) === '1'; } catch (eK) {}
+    artSoundRefresh();
+    artVideoApplyAdmin();
+    try { var sb0 = $('art-sound'); if (sb0) artMediaSoundOff(); } catch (e0) {}
   }
 
   /* 지금 서 있는 자리에서 가장 가까운 방문자 액자 번호 */
@@ -7537,6 +7637,11 @@
     soundBlocked: false, userStopped: false, wasIn: false, hintAt: 0, modalMode: 'file',
     modalHold: false
   };
+  /* 🔐 미술관 미디어 판넬 관리자 세션 — 이 브라우저 메모리에만 둔다(저장하지 않는다).
+     기존 관리자 확인(PANELS.verify · VISITS.pin · editor.pin)을 그대로 쓰고, 여기서 한 번
+     통과한 PIN 을 다른 관리자 화면과 같이 쓰기 위해 VISITS.pin 에도 넘긴다. */
+  var ART_ADMIN = { pin: '' };
+  var ART_KEEP_KEY = 'dokdo_art_keep_sound_v1';   // 🔊 소리 유지 설정(내 기기)
 
   /* 판넬 썸네일(포스터) — 영상이 올라오기 전·멈춤 상태에 보이는 화면 */
   function artMediaPosterCanvas(sub) {
@@ -7762,7 +7867,12 @@
   }
   function artMediaSoundOff() {
     var btn = $('art-sound');
-    if (btn) btn.classList.remove('show');
+    if (!btn) return;
+    /* 🔊 소리 유지 중에는 화면 단추가 [🔇 소리 끄기] 로 남아 언제든 끌 수 있게 한다 */
+    var keep = !!ART_MEDIA.keepSoundOn;
+    btn.classList.toggle('keep', keep);
+    btn.textContent = keep ? '🔇 소리 끄기' : '🔊 소리 켜기';
+    if (keep) btn.classList.add('show'); else btn.classList.remove('show');
   }
 
   /* 재생 — 소리 켜기를 시도하고, 막히면 음소거로 계속 */
@@ -7805,28 +7915,44 @@
     var a = state.avatar && state.avatar.position;
     var meIn = !!(a && state.floor !== 2 && inArtGallery(a.x, a.z));
     var M = ART_MEDIA;
+    var keep = !!M.keepSoundOn;      // 🔊 소리 유지 — 내가 끌 때까지 미술관 밖에서도 계속
     if (meIn && !M.wasIn) {              // 미술관에 들어서는 순간
-      M.userStopped = false;
-      if (!M.modalHold) {
-        artMediaPlay(!M.soundBlocked);
-        if (M.soundBlocked) artMediaSoundHint();
+      if (!M.stoppedByUser) {
+        M.userStopped = false;
+        if (!M.modalHold) {
+          artMediaPlay(keep ? true : !M.soundBlocked);
+          if (M.soundBlocked && !keep) artMediaSoundHint();
+        }
       }
     }
     M.wasIn = meIn;
     var anyone = meIn || artMediaVisitorsInside() > 0;
     var v = M.video;
     if (M.kind === 'video' && v && v.getAttribute('src')) {
+      v.loop = true;                     // 끝나도 멈추지 않고 무한 반복
       if (M.modalHold) {
         /* 모달 안 <video> 가 재생 중 — 같은 파일 이중 디코딩을 피하려 판넬은 쉰다 */
         if (!v.paused) { try { v.pause(); } catch (e) {} }
+      } else if (keep && !M.stoppedByUser) {
+        /* 🔊 소리 유지 — 복도·중앙홀로 나가도 절대 일시정지·음소거하지 않는다 */
+        if (v.paused) {
+          if (!M.keepRetryAt || performance.now() - M.keepRetryAt > 2500) {
+            M.keepRetryAt = performance.now();    // 자동재생 차단 시 2.5초에 한 번만 다시 시도
+            artMediaPlay(true);
+          }
+        } else if (v.muted) {
+          v.muted = false;               // 사용자가 켜 둔 소리를 되살린다
+        }
       } else if (anyone) {
         if (v.paused && !M.userStopped) artMediaPlay(false);
       } else if (!v.paused) {
         try { v.pause(); } catch (e) {}
       }
-      /* 내가 밖이면 소리만 끔(다른 방 소리와 겹치지 않게) */
-      if (!meIn && !v.muted) v.muted = true;
-      if (!meIn) artMediaSoundOff();
+      if (!keep) {
+        /* 내가 밖이면 소리만 끔(다른 방 소리와 겹치지 않게) */
+        if (!meIn && !v.muted) v.muted = true;
+        if (!meIn) artMediaSoundOff();
+      }
     }
     /* 화면 텍스처 — 재생 중이면 영상, 아니면 포스터(사진은 그 사진) */
     if (M.screen && v) {
@@ -7949,6 +8075,100 @@
   }
 
   /* ── 미디어 모달 ───────────────────────────────── */
+  /* 🔐 관리자 확인 — 전시관의 기존 관리자 상태(PANELS.verify 로 받은 PIN)를 그대로 쓴다 */
+  function artIsAdmin() {
+    if (ART_ADMIN.pin) return true;
+    try { if (VISITS && VISITS.pin) return true; } catch (e) {}
+    try { if (editor && editor.pin) return true; } catch (e2) {}
+    return false;
+  }
+  /* 모달 모양 — 관리자면 모든 조정 단추, 아니면 감상 모드(로그인 단추) */
+  function artVideoApplyAdmin() {
+    var adm = artIsAdmin();
+    ART_MEDIA.admin = adm;
+    var top = $('av-adm-top'); if (top) top.classList.toggle('hidden', !adm);
+    var box = $('av-adm'); if (box) box.classList.toggle('hidden', !adm);
+    var lock = $('av-lock'); if (lock) lock.classList.toggle('hidden', adm);
+    if (!adm) { var lr = $('av-loginrow'); if (lr) lr.classList.add('hidden'); }
+    artSoundRefresh();
+  }
+  /* 🔊 소리 상태 표시 — 켜져 있으면 '내가 끌 때까지 계속 반복'이라고 분명히 보여 준다 */
+  function artSoundRefresh() {
+    var on = !!ART_MEDIA.keepSoundOn;
+    var b = $('av-sound');
+    if (b) {
+      b.textContent = on ? '🔇 소리 끄기' : '🔊 소리 켜기';
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var st = $('av-sndst');
+    if (st) {
+      st.innerHTML = on
+        ? '🔊 <b>소리 켜짐</b> · [🔇 소리 끄기]를 누를 때까지 <b>미술관 밖에서도 계속 반복</b>'
+        : '🔇 <b>소리 꺼짐</b> · [🔊 소리 켜기]를 누르면 내가 끌 때까지 계속 반복됩니다';
+    }
+  }
+  /* 소리 유지 켜기/끄기 — 켜면 미술관 밖으로 나가도 절대 음소거·일시정지하지 않는다 */
+  function artKeepSound(on, quiet) {
+    var M = ART_MEDIA;
+    M.keepSoundOn = !!on;
+    try { localStorage.setItem(ART_KEEP_KEY, on ? '1' : '0'); } catch (e) {}
+    var mv = $('av-play');
+    if (on) {
+      M.userStopped = false; M.stoppedByUser = false; M.soundBlocked = false; M.keepRetryAt = 0;
+      artMediaSoundOff();
+      var v = M.video;
+      if (M.kind === 'video' && v && v.getAttribute('src')) {
+        v.loop = true;
+        v.muted = false;
+        /* 모달이 열려 있으면 판넬은 쉬고(폰 디코더 하나) 모달 영상이 소리를 낸다 */
+        if (!M.modalHold) artMediaPlay(true);
+      }
+      if (mv) {
+        mv.muted = false;
+        try { var p = mv.play(); if (p && p.catch) p.catch(function () { mv.muted = true; }); } catch (e2) {}
+      }
+      if (!quiet) toast('🔊 소리를 켰습니다 — 미술관 밖으로 나가도 내가 끌 때까지 계속 반복됩니다', 3600);
+    } else {
+      M.keepRetryAt = 0;
+      var v2 = M.video;
+      if (v2) v2.muted = true;
+      if (mv) mv.muted = true;
+      artMediaSoundOff();
+      if (!quiet) toast('🔇 소리를 껐습니다', 2000);
+    }
+    artSoundRefresh();
+  }
+  /* 🔐 모달 안 관리자 PIN 확인 — 한 번 넣으면 모든 조정이 바로 열린다 */
+  function artAdminLogin() {
+    var msg = $('av-lockmsg');
+    var val = String(($('av-pin') && $('av-pin').value) || '').trim();
+    if (val.length < 4) { if (msg) msg.textContent = '관리자 PIN을 4자리 이상 넣어 주세요.'; return; }
+    var btn = $('av-pin-ok'); if (btn) btn.disabled = true;
+    if (msg) msg.textContent = '관리자 확인 중…';
+    var done = function (r) {
+      if (btn) btn.disabled = false;
+      if (!r || !r.ok) {
+        if (msg) msg.textContent = (r && r.error === 'net')
+          ? 'PIN 확인 서버에 연결하지 못했습니다 — 잠시 뒤 다시 넣어 주세요.'
+          : '관리자 PIN이 맞지 않습니다.';
+        var p = $('av-pin'); if (p) p.value = '';
+        return;
+      }
+      ART_ADMIN.pin = val;
+      try { VISITS.pin = val; } catch (e) {}       // 다른 관리자 화면도 같이 열린다
+      var lr = $('av-loginrow'); if (lr) lr.classList.add('hidden');
+      var p2 = $('av-pin'); if (p2) p2.value = '';
+      var lb = $('av-login-btn'); if (lb) lb.textContent = '🔐 관리자 조정 열림 — 모든 단추가 보입니다';
+      if (msg) msg.textContent = '';
+      artVideoApplyAdmin();
+      toast('🔐 관리자 모드 — 미디어를 직접 조정할 수 있습니다', 2600);
+    };
+    try {
+      PANELS.verify(val).then(done).catch(function () { done({ ok: false, error: 'net' }); });
+    } catch (e3) { done({ ok: false, error: 'net' }); }
+  }
+
   function artVideoStageClear() {
     var st = $('av-stage');
     if (!st) return;
@@ -7977,6 +8197,7 @@
     try { if (fileIn) fileIn.click(); } catch (e) {}
   }
   function artVideoPlayUrl(url) {
+    if (!artIsAdmin()) return;                       // 🔐 관리자만 주소로 재생
     var st = $('av-stage'), msg = $('av-msg2');
     if (!st) return;
     url = String(url || '').trim();
@@ -8005,6 +8226,8 @@
   }
   function artVideoOpen() {
     artVideoTab('file');
+    artVideoApplyAdmin();          // 🔐 관리자면 모든 조정 단추, 아니면 감상 모드 + 로그인 단추
+    var vb = $('av-view-sound'); if (vb) vb.textContent = '🔊 내 화면에서만 소리 켜기';
     /* 모달 안에서 재생하는 동안 3D 판넬 <video> 는 잠시 멈춘다 — 폰은 같은 파일을
        두 곳에서 동시에 디코딩하면 화면·소리가 멈추기 때문. 닫을 때 판넬로 이어진다. */
     ART_MEDIA.modalHold = true;
@@ -8052,10 +8275,10 @@
     if (st) st.innerHTML = '';            // 모달 <video> 를 걷어 디코더 하나를 비운다
     hideOverlay('artVideo');
     ART_MEDIA.modalHold = false;
-    /* 판넬에 영상이 걸려 있으면 그 자리에서 이어서 반복 재생 */
+    /* 판넬에 영상이 걸려 있으면 그 자리에서 이어서 반복 재생(소리 유지 중이면 소리도 켜진 채) */
     var M = ART_MEDIA, v = M.video;
     if (M.kind === 'video' && v && v.getAttribute('src') && !M.userStopped) {
-      artMediaPlay(!M.soundBlocked);
+      artMediaPlay(M.keepSoundOn ? true : !M.soundBlocked);
     }
   }
 
@@ -24828,6 +25051,45 @@
           open: openAdminPanel, verify: adminVerify, load: loadAdminStats,
           live: adminLiveCount, pin: function () { return !!VISITS.pin; },
           data: function () { return VISITS.data; }, state: VISITS
+        },
+        // 🎬 미술관 미디어 판넬 — 🔐 관리자 제어·🔊 소리 유지 검증용
+        artVideo: {
+          open: artVideoOpen, close: artVideoClose,
+          isAdmin: artIsAdmin, login: artAdminLogin,
+          adminPin: function () { return ART_ADMIN.pin; },
+          grantAdmin: function (pin) { ART_ADMIN.pin = String(pin || 'test'); artVideoApplyAdmin(); },
+          keep: artKeepSound, keepOn: function () { return !!ART_MEDIA.keepSoundOn; },
+          showAdmin: artVideoApplyAdmin,
+          state: function () {
+            var v = ART_MEDIA.video, a = state.avatar && state.avatar.position;
+            return {
+              keep: !!ART_MEDIA.keepSoundOn, admin: !!ART_MEDIA.admin,
+              meIn: !!(a && state.floor !== 2 && inArtGallery(a.x, a.z)),
+              pos: a ? { x: a.x, z: a.z } : null,
+              src: v ? (v.getAttribute('src') || '') : '',
+              paused: v ? v.paused : null, muted: v ? v.muted : null,
+              loop: v ? v.loop : null, time: v ? v.currentTime : null,
+              readyState: v ? v.readyState : null,
+              userStopped: !!ART_MEDIA.userStopped, stoppedByUser: !!ART_MEDIA.stoppedByUser,
+              modalHold: !!ART_MEDIA.modalHold, kind: ART_MEDIA.kind
+            };
+          },
+          ui: function () {
+            var box = $('artVideo'), adm = $('av-adm'), top = $('av-adm-top'), lock = $('av-lock');
+            var sb = $('av-sound'), st = $('av-sndst'), float = $('art-sound');
+            return {
+              modal: !!(box && !box.classList.contains('hidden')),
+              admShown: !!(adm && !adm.classList.contains('hidden')),
+              sndRowShown: !!(top && !top.classList.contains('hidden')),
+              lockShown: !!(lock && !lock.classList.contains('hidden')),
+              soundBtn: sb ? sb.textContent : '',
+              soundState: st ? st.textContent : '',
+              floatBtn: float ? (float.classList.contains('show') ? float.textContent : '') : '',
+              loginRow: !!($('av-loginrow') && !$('av-loginrow').classList.contains('hidden')),
+              lockMsg: ($('av-lockmsg') && $('av-lockmsg').textContent) || ''
+            };
+          },
+          media: ART_MEDIA
         },
         chairs: CHAIRS,
         sitOn: sitOn,
