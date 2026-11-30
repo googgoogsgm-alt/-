@@ -7336,8 +7336,8 @@
     makePlant(-9.6, 51.6);
 
     /* 조명(폰에서도 가볍게 4개) */
-    [[-20.6, 44.0, 0xffe3ae, 0.42], [-20.6, 50.0, 0xffe3ae, 0.42],
-     [-12.6, 44.0, 0xffd9a0, 0.38], [-12.6, 50.0, 0xffd9a0, 0.38]].forEach(function (p) {
+    [[-20.6, 44.0, 0xffe3ae, 0.34], [-20.6, 50.0, 0xffe3ae, 0.34],
+     [-12.6, 44.0, 0xffd9a0, 0.30], [-12.6, 50.0, 0xffd9a0, 0.30]].forEach(function (p) {
       var pl = new THREE.PointLight(p[2], p[3], 17, 2);
       pl.position.set(p[0], G.h - 1.15, p[1]);
       scene.add(pl);
@@ -7352,9 +7352,9 @@
     var S = 512;
     var cv = artCanvas(S, S);
     var ctx = cv.getContext('2d');
-    ctx.fillStyle = '#d9d2c3'; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = '#a9a091'; ctx.fillRect(0, 0, S, S);
     for (var i = 0; i < 260; i++) {
-      ctx.strokeStyle = 'rgba(150,140,120,' + (0.05 + Math.random() * 0.12) + ')';
+      ctx.strokeStyle = 'rgba(120,110,92,' + (0.05 + Math.random() * 0.14) + ')';
       ctx.lineWidth = 0.6 + Math.random() * 2.2;
       ctx.beginPath();
       var x = Math.random() * S, y = Math.random() * S;
