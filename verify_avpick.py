@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""미술관 미디어 판넬 '📱 내 폰 동영상·사진 올리기' 단추가 실제로 filechooser 를 여는지 검증.
+"""미술관 미디어 판넬 '🎬 동영상 올리기(갤러리)' 단추가 실제로 filechooser 를 여는지 검증.
 
   python3 verify_avpick.py                 # 로컬 http 서버(index.html) 로 검증
   python3 verify_avpick.py --url <URL>     # 실서버(예: GitHub Pages ?notrack=1) 로 검증
@@ -46,26 +46,29 @@ def run(pw, url, shot, mobile):
     # 첫 방문 닉네임 창은 검증에 필요 없으므로 숨긴다(페이지 로직은 건드리지 않음)
     page.evaluate("(()=>{const n=document.getElementById('nick-modal');if(n)n.classList.add('hidden')})()")
     page.evaluate("window.__gallery.art.media.open()")
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(700)
+    # 올리기 단추는 🔐 관리자에게만 보인다 — 검증용으로 관리자 모드를 연다
+    page.evaluate("window.__gallery.artVideo.grantAdmin && window.__gallery.artVideo.grantAdmin('verify')")
+    page.wait_for_timeout(300)
 
     out = {}
-    out["label"] = page.inner_text("#av-pick")
-    out["labelFor"] = page.evaluate("document.querySelector('#av-pick').getAttribute('for')")
+    out["label"] = page.inner_text("#av-pick-vid")
+    out["labelFor"] = page.evaluate("document.querySelector('#av-pick-vid').getAttribute('data-for')")
     out["labelControlIsInput"] = page.evaluate(
-        "document.querySelector('#av-pick').control === document.querySelector('#av-file')")
+        "document.getElementById('av-pick-vid').getAttribute('role') === 'button'")
     out["buttonRect"] = page.evaluate(
-        "(()=>{const p=document.querySelector('#av-pick').getBoundingClientRect();"
+        "(()=>{const p=document.querySelector('#av-pick-vid').getBoundingClientRect();"
         "return [Math.round(p.x),Math.round(p.y),Math.round(p.width),Math.round(p.height)]})()")
     out["inputCoversButton"] = page.evaluate(
-        "(()=>{const i=document.querySelector('#av-file').getBoundingClientRect();"
-        "const p=document.querySelector('#av-pick').getBoundingClientRect();"
+        "(()=>{const i=document.querySelector('#av-file-vid').getBoundingClientRect();"
+        "const p=document.querySelector('#av-pick-vid').getBoundingClientRect();"
         "return Math.abs(i.x-p.x)<1&&Math.abs(i.y-p.y)<1&&Math.abs(i.width-p.width)<1&&Math.abs(i.height-p.height)<1})()")
     out["hitAtButtonCenter"] = page.evaluate(
-        "(()=>{const p=document.querySelector('#av-pick').getBoundingClientRect();"
+        "(()=>{const p=document.querySelector('#av-pick-vid').getBoundingClientRect();"
         "const el=document.elementFromPoint(p.x+p.width/2,p.y+p.height/2);"
         "return el?(el.id||el.tagName):'none'})()")
 
-    for name, sel in (("tap_input(#av-file)", "#av-file"), ("tap_button(#av-pick)", "#av-pick")):
+    for name, sel in (("tap_input(#av-file-vid)", "#av-file-vid"), ("tap_button(#av-pick-vid)", "#av-pick-vid")):
         try:
             with page.expect_file_chooser(timeout=6000) as fc:
                 page.click(sel, force=True, timeout=8000)
@@ -81,9 +84,9 @@ def run(pw, url, shot, mobile):
         out["tab_repress"] = "FAIL: " + str(e).split("\n")[0][:120]
 
     out["tabFontSize"] = page.evaluate("getComputedStyle(document.querySelector('#av-tab-file')).fontSize")
-    out["pickFontSize"] = page.evaluate("getComputedStyle(document.querySelector('#av-pick')).fontSize")
+    out["pickFontSize"] = page.evaluate("getComputedStyle(document.querySelector('#av-pick-vid')).fontSize")
     out["pickHeight"] = page.evaluate(
-        "Math.round(document.querySelector('#av-pick').getBoundingClientRect().height)")
+        "Math.round(document.querySelector('#av-pick-vid').getBoundingClientRect().height)")
 
     if shot and mobile:
         page.screenshot(path=shot, full_page=False)
