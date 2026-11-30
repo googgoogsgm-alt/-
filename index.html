@@ -6923,6 +6923,7 @@
     var pcv = artCanvas(460, Math.max(80, Math.round(460 * pH / pW)));
     var ptex = new THREE.CanvasTexture(pcv);
     ptex.encoding = THREE.sRGBEncoding; ptex.anisotropy = 1;
+    ptex.generateMipmaps = false; ptex.minFilter = THREE.LinearFilter; ptex.magFilter = THREE.LinearFilter;
     (state.canvasTex = state.canvasTex || []).push(ptex);
     var plate = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH),
       new THREE.MeshBasicMaterial({ map: ptex, toneMapped: false }));
@@ -7546,18 +7547,20 @@
     ART_MEDIA.poster = scr;              // 같은 면 — 보이는 텍스처만 바뀍니다
 
     /* 아래 명판 띠 */
-    var bw = artCanvas(760, 96);
+    var bw = artCanvas(1024, 128);
     var bctx = bw.getContext('2d');
-    bctx.fillStyle = 'rgba(8,10,16,.85)'; bctx.fillRect(0, 0, 760, 96);
-    bctx.strokeStyle = 'rgba(201,162,39,.75)'; bctx.lineWidth = 3; bctx.strokeRect(3, 3, 754, 90);
+    bctx.fillStyle = '#0a0c12'; bctx.fillRect(0, 0, 1024, 128);
+    bctx.strokeStyle = '#c9a227'; bctx.lineWidth = 5; bctx.strokeRect(4, 4, 1016, 120);
     bctx.fillStyle = '#ffe6a8'; bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
-    bctx.font = '900 34px ' + fontOf();
-    bctx.fillText('🎬 미술관 미디어 · 누르면 영상과 소리가 재생됩니다', 380, 48);
+    bctx.font = '900 46px ' + fontOf();
+    bctx.fillText('🎬 미술관 미디어 · 누르면 영상과 소리', 512, 64);
     var btex = new THREE.CanvasTexture(bw);
     btex.encoding = THREE.sRGBEncoding; btex.anisotropy = 1;
-    var bar = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.38),
+    btex.generateMipmaps = false; btex.minFilter = THREE.LinearFilter; btex.magFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(btex);
+    var bar = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.4),
       new THREE.MeshBasicMaterial({ map: btex, toneMapped: false }));
-    bar.position.set(0, -1.1, 0.052);
+    bar.position.set(0, -1.1, 0.075);
     grp.add(bar);
 
     /* 벽 걸이 금빛 홀더 */
@@ -7594,9 +7597,28 @@
       }
     });
     v.addEventListener('pause', function () {
-      if (ART_MEDIA.screen && ART_MEDIA.posterTex && ART_MEDIA.kind === 'video') {
-        ART_MEDIA.screen.material.map = ART_MEDIA.posterTex;
-        ART_MEDIA.screen.material.needsUpdate = true;
+      /* 반복(loop) 순간에는 pause→play 가 순식간에 오므로 잠시 뒤에도 정지돼 있을 때만 포스터로 */
+      setTimeout(function () {
+        if (!ART_MEDIA.screen || ART_MEDIA.kind !== 'video' || !v.paused) {
+          if (ART_MEDIA.screen && ART_MEDIA.tex && !v.paused) {
+            ART_MEDIA.screen.material.map = ART_MEDIA.tex;
+            ART_MEDIA.screen.material.needsUpdate = true;
+          }
+          return;
+        }
+        if (ART_MEDIA.posterTex) {
+          ART_MEDIA.screen.material.map = ART_MEDIA.posterTex;
+          ART_MEDIA.screen.material.needsUpdate = true;
+        }
+      }, 140);
+    });
+    /* 재생 중에는 매 프레임(timeupdate) 영상 텍스처를 확실히 잡아 둔다 */
+    v.addEventListener('timeupdate', function () {
+      var M = ART_MEDIA;
+      if (!M.screen || M.kind !== 'video' || !M.tex || v.paused) return;
+      if (M.screen.material.map !== M.tex) {
+        M.screen.material.map = M.tex;
+        M.screen.material.needsUpdate = true;
       }
     });
     ART_MEDIA.video = v;
