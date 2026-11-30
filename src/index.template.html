@@ -8050,6 +8050,17 @@
     });
 
     ART.built = true;
+    /* 첫 프레임에서 캔버스 텍스처가 검게 남는 GPU가 있다 — 조금 뒤 두어 번 다시 올린다
+       (영화관 스크린에서 쓰던 것과 같은 방식) */
+    [1400, 3200, 7000].forEach(function (ms) {
+      setTimeout(function () {
+        try {
+          ART.frames.forEach(function (r) { r.tex.needsUpdate = true; r.ptex.needsUpdate = true; });
+          ART.visitor.forEach(function (r) { r.tex.needsUpdate = true; r.ptex.needsUpdate = true; });
+          if (ART_MEDIA.posterTex) ART_MEDIA.posterTex.needsUpdate = true;
+        } catch (e) {}
+      }, ms);
+    });
     artLoadData();
   }
 
