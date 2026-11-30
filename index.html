@@ -1606,7 +1606,7 @@
   #artVideo h2{margin:8px 0 2px;font-size:19px;color:#fff}
   #artVideo .at-sub{margin:0 0 8px;font-size:11.5px;font-weight:600;color:#b9ac90;line-height:1.5}
   /* 탭은 '작은 탭'으로 — 아래 금색 업로드 단추와 헷갈리지 않게 */
-  .av-tabs{display:inline-flex;align-self:flex-start;gap:3px;margin:0 0 10px;padding:3px;border-radius:9px;
+  .av-tabs{display:inline-flex;flex-wrap:wrap;max-width:100%;align-self:flex-start;gap:3px;margin:0 0 10px;padding:3px;border-radius:9px;
     background:rgba(0,0,0,.45);border:1px solid rgba(201,162,39,.22)}
   .av-tab{flex:0 0 auto;border:0;background:transparent;color:#a99b7c;
     font-family:inherit;font-size:11px;font-weight:800;border-radius:7px;padding:6px 10px;cursor:pointer;line-height:1.25}
@@ -1623,6 +1623,9 @@
   .av-empty span:first-child{font-size:34px}
   .av-pane{margin-top:9px}
   .av-pane.hidden{display:none}
+  /* 📺 유튜브에서 고르기 — 영화관 검색 결과와 같은 카드(.cn-sr)를 그대로 쓰고 높이만 조금 더 준다 */
+  #av-yt-list{max-height:44vh}
+  #av-yt-open{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:38px}
   /* 📱 폰 업로드 단추 — 화면 밖 1px 입력 대신, 입력이 단추를 그대로 덮는다.
      누르면 JS 우회 없이 브라우저가 직접 파일 선택기를 연다(안드로이드·삼성 인터넷 포함).
      🎬 동영상(video/*)과 🖼️ 사진(image/*)을 따로 둔다 — accept 를 섞어 두면 삼성 안드로이드에서
@@ -2294,6 +2297,11 @@
     <div class="av-tabs">
       <button type="button" class="av-tab on" id="av-tab-file" data-av-tab="file">📱 폰에서 올리기</button>
       <button type="button" class="av-tab" id="av-tab-url" data-av-tab="url">🔗 주소로 재생</button>
+      <button type="button" class="av-tab" id="av-tab-yt" data-av-tab="yt">📺 유튜브에서 고르기</button>
+    </div>
+    <!-- 공개 저장용 관리자 PIN — 이미 이번 세션에 PIN 을 넣었으면 숨긴다(주소·유튜브 탭에서만 보인다) -->
+    <div class="cn-urlrow hidden" id="av-share-pinrow">
+      <input class="au-input" id="av-share-pin" type="password" inputmode="numeric" maxlength="16" placeholder="관리자 PIN — 넣으면 모든 방문자에게 저장" autocomplete="current-password">
     </div>
     <div class="av-pane" id="av-pane-file">
       <!-- 🎬 동영상 / 🖼️ 사진 — 두 단추로 나눈다. 입력(input)이 단추 전체를 덮고 있어(opacity:0, z-index:3)
@@ -2314,16 +2322,32 @@
         <button type="button" class="at-btn" id="av-clear">🗑️ 저장된 미디어 지우기</button>
       </div>
       <p class="au-msg" id="av-msg"></p>
-      <p class="au-hint">· <b>동영상은 🎬</b>, <b>사진은 🖼️</b> — 단추를 누르면 폰의 갤러리(사진·동영상 목록)가 바로 열립니다.<br>· <b>용량 제한 없이</b> 올릴 수 있습니다 — GB급 큰 영상도 그대로 재생됩니다. <b>50MB 이하</b>는 이 기기(IndexedDB)에 저장되어 새로고침 후에도 남고, <b>50MB 초과</b>는 저장 없이 디스크에서 바로 재생합니다(폰 메모리 부담 없음).<br>· 사진은 화면에 그림처럼 걸립니다.<br>· 골랐는데 화면이 안 뜨면 그 영상은 브라우저가 못 여는 형식(HEVC·일부 4K)일 수 있습니다 — <b>MP4(H.264) 영상이나 사진</b>으로 올려 주세요.</p>
+      <p class="au-hint">· <b>동영상은 🎬</b>, <b>사진은 🖼️</b> — 단추를 누르면 폰의 갤러리(사진·동영상 목록)가 바로 열립니다.<br>· <b>용량 제한 없이</b> 이 기기(IndexedDB)에 저장을 시도합니다 — 기기 저장 공간이 모자랄 때만 건너뜁니다. 236MB 같은 큰 영상도 저장되면 새로고침해도 그대로 남습니다.<br>· 이 기기 저장은 <b>내 화면</b>에만 남습니다. <b>다른 방문자에게도 계속 보여 주려면</b> 유튜브(일부공개) 주소나 MP4 주소를 <b>[🔗 주소로 재생]</b>에 넣어 주세요.<br>· 사진은 화면에 그림처럼 걸립니다.<br>· 골랐는데 화면이 안 뜨면 그 영상은 브라우저가 못 여는 형식(HEVC·일부 4K)일 수 있으니 — <b>MP4(H.264) 영상이나 사진</b>으로 올려 주세요.</p>
     </div>
     <div class="av-pane hidden" id="av-pane-url">
       <div class="cn-urlrow">
         <input class="au-input" id="av-url" maxlength="300" placeholder="유튜브 주소 또는 MP4 주소" autocomplete="off">
         <button type="button" class="at-btn pri" id="av-play-url">▶ 재생</button>
       </div>
+      <div class="cn-urlrow">
+        <input class="au-input" id="av-url-title" maxlength="60" placeholder="제목 (선택) — 판넬 안내에 표시" autocomplete="off">
+      </div>
       <div class="av-presets" id="av-presets"></div>
       <p class="au-msg" id="av-msg2"></p>
-      <p class="au-hint">· 유튜브 영상은 이 창에서 재생되고, <b>MP4·WebM 주소</b>는 입구 판넬에도 걸립니다.</p>
+      <p class="au-hint">· <b>유튜브(일부공개) 주소</b>나 <b>MP4·WebM 주소</b>를 넣으면 이 창에서 먼저 시험 재생됩니다.<br>· <b>관리자 PIN을 넣고 [▶ 재생]</b>하면 <b>모든 방문자에게 저장</b>되어, 새로고침해도·다른 사람이 들어와도 다른 영상으로 바꿀 때까지 계속 반복 재생됩니다.<br>· MP4 주소는 입구 판넬에서 바로 반복 재생되고, 유튜브는 방문자가 미술관에 들어서면 재생됩니다.<br>· 주소 대신 <b>검색어(예: 독도, 바다)</b>를 넣고 누르면 [📺 유튜브에서 고르기] 탭에서 검색 결과를 골라 바로 저장할 수 있습니다.</p>
+    </div>
+    <div class="av-pane hidden" id="av-pane-yt">
+      <div class="cn-urlrow">
+        <input class="au-input" id="av-yt-q" maxlength="60" placeholder="검색어 (예: 독도, 바다) 또는 유튜브 주소" autocomplete="off">
+        <button type="button" class="at-btn pri" id="av-yt-search">🔍 검색</button>
+      </div>
+      <div class="av-btns" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">
+        <button type="button" class="at-btn" id="av-yt-mine">📺 내 유튜브 불러오기</button>
+        <a class="at-btn" id="av-yt-open" href="https://www.youtube.com/@%EC%9E%AC%EB%A1%B1%EB%91%A5%EC%9D%B4-r4y/videos" target="_blank" rel="noopener">↗ 유튜브에서 직접 찾기</a>
+      </div>
+      <p class="au-msg" id="av-yt-msg"></p>
+      <div class="cn-sreslist" id="av-yt-list"></div>
+      <p class="au-hint">· <b>내 유튜브(재롱둥이 머니 쇼츠)</b> 영상과 검색 결과를 썸네일로 보여 줍니다 — <b>영상 하나만 누르면</b> 바로 이 창에서 재생되고(관리자 PIN이 있으면) <b>모든 방문자에게 저장</b>됩니다.<br>· 유튜브에 <b>일부공개</b>로 올린 영상도 목록에 나오면 그대로 고를 수 있습니다.</p>
     </div>
     <div class="av-btns" style="justify-content:flex-end">
       <button type="button" class="at-btn" id="av-stop">⏹ 완전히 끄기</button>
@@ -7366,7 +7390,7 @@
 
     /* ── 🎬 미디어 판넬 모달 ── */
     var vc = $('av-close'); if (vc) vc.addEventListener('click', artVideoClose);
-    ['file', 'url'].forEach(function (m) {
+    ['file', 'url', 'yt'].forEach(function (m) {
       var t = $('av-tab-' + m);
       if (t) t.addEventListener('click', function () {
         /* 이미 '폰에서 올리기' 탭이 선택된 상태에서 또 누르면 파일 선택창으로 이어 준다 */
@@ -7456,12 +7480,35 @@
       artIdbClear(function () {
         ART_MEDIA.stored = null; ART_MEDIA.name = '';
         ART_MEDIA.pending = null;
+        ART_MEDIA.localAt = 0;
         artStageVideoDetach();
         try { if (ART_MEDIA.objectUrl) URL.revokeObjectURL(ART_MEDIA.objectUrl); } catch (e) {}
         ART_MEDIA.objectUrl = null;
         artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true);
         artMediaRedrawPoster();
-        if (msg) msg.textContent = '저장된 미디어를 지우고 기본 미디어 아트로 돌렸습니다.';
+        var pin = artSharedPin();
+        if (!pin) {
+          /* DB 저장분은 PIN 이 있어야 지울 수 있다 */
+          if (ART_MEDIA.shared || ART_SHARED.rec) {
+            if (msg) msg.textContent = '이 기기 저장분은 지웠습니다 — 모든 방문자 화면의 저장 미디어도 지우려면 [🔗 주소로 재생] 탭에서 관리자 PIN을 넣고 이 단추를 한 번 더 눌러 주세요.';
+            showSharePin('모든 방문자에게 저장된 미디어도 지우려면 관리자 PIN을 넣어 주세요');
+          } else if (msg) msg.textContent = '저장된 미디어를 지우고 기본 미디어 아트로 돌렸습니다.';
+          return;
+        }
+        ART_MEDIA.sharedOn = false;
+        artSharedSave(null, pin, function (ok, err) {
+          if (ok) {
+            ART_MEDIA.shared = null; ART_SHARED.rec = null;
+            artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true);
+            artMediaRedrawPoster();
+            if (msg) msg.textContent = '저장된 미디어를 지웠습니다 — 이 기기와 모든 방문자 화면이 기본 미디어로 돌아갑니다.';
+            toast('🗑️ 미술관 미디어를 지웠습니다 — 모든 방문자에게 기본 미디어가 나옵니다', 3000);
+          } else if (msg) {
+            msg.textContent = err === 'pin'
+              ? '이 기기는 지웠지만 서버 저장분은 지우지 못했습니다 — 관리자 PIN이 맞지 않습니다.'
+              : '이 기기는 지웠지만 서버 저장분은 지우지 못했습니다(연결 문제) — 잠시 뒤 다시 눌러 주세요.';
+          }
+        });
       });
     });
     var stopBtn = $('av-stop');
@@ -7487,6 +7534,20 @@
     if (urlIn) urlIn.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); artVideoPlayUrl(urlIn.value); }
     });
+    /* 공개 저장 PIN — 넣고 Enter 를 누르면 바로 저장까지 */
+    var pinIn2 = $('av-share-pin');
+    if (pinIn2) pinIn2.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); artVideoPlayUrl($('av-url') && $('av-url').value); }
+    });
+    /* 📺 유튜브에서 고르기 — 검색·내 채널 */
+    var ytQ = $('av-yt-q');
+    if (ytQ) ytQ.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); artYtSearch(ytQ.value); }
+    });
+    var ytSearch = $('av-yt-search');
+    if (ytSearch) ytSearch.addEventListener('click', function () { artYtSearch($('av-yt-q') && $('av-yt-q').value); });
+    var ytMine = $('av-yt-mine');
+    if (ytMine) ytMine.addEventListener('click', function () { ART_YT.items = []; artYtMine(); });
     var presets = $('av-presets');
     if (presets) presets.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-av-yt]') : null;
@@ -7689,6 +7750,7 @@
     YT_TITLE: '국립현대미술관 《한국근현대미술 Ⅰ·Ⅱ》 전시투어 예고편',
     video: null, tex: null, screen: null, poster: null, posterCv: null, group: null,
     kind: 'video', src: '', name: '', stored: null, objectUrl: null, db: null,
+    shared: null, sharedOn: false, localAt: 0, sharedBooted: false,
     soundBlocked: false, userStopped: false, wasIn: false, hintAt: 0, modalMode: 'file',
     modalHold: false
   };
@@ -7905,7 +7967,9 @@
   }
   function artMediaRedrawPoster() {
     if (!ART_MEDIA.posterCv || !ART_MEDIA.poster) return;
-    var sub = ART_MEDIA.stored ? ('📱 ' + (ART_MEDIA.name || '내가 올린 미디어')) : '누구나 영상·사진을 올릴 수 있습니다';
+    var sub = ART_MEDIA.sharedOn && ART_MEDIA.shared
+      ? ('🌐 ' + (ART_MEDIA.shared.title || '모든 방문자에게 보이는 미디어'))
+      : (ART_MEDIA.stored ? ('📱 ' + (ART_MEDIA.name || '내가 올린 미디어')) : '누구나 영상·사진을 올릴 수 있습니다');
     var cv2 = artMediaPosterCanvas(sub);
     var ctx = ART_MEDIA.posterCv.getContext('2d');
     ctx.clearRect(0, 0, ART_MEDIA.posterCv.width, ART_MEDIA.posterCv.height);
@@ -7977,8 +8041,13 @@
       if (!M.stoppedByUser) {
         M.userStopped = false;
         if (!M.modalHold) {
-          artMediaPlay(keep ? true : !M.soundBlocked);
-          if (M.soundBlocked && !keep) artMediaSoundHint();
+          if (M.sharedOn && M.shared && M.shared.type === 'youtube') {
+            /* 유튜브는 3D 판넬에 직접 그릴 수 없다 — 방문자에게 모달로 한 번 반복 재생(세션당 1회) */
+            artSharedAutoOpenYouTube();
+          } else {
+            artMediaPlay(keep ? true : !M.soundBlocked);
+            if (M.soundBlocked && !keep) artMediaSoundHint();
+          }
         }
       }
     }
@@ -8024,7 +8093,12 @@
   }
 
   /* ── IndexedDB — 내 폰 미디어 저장(dokdo_art_media) ── */
-  var ART_IDB_MAX = 50 * 1024 * 1024;      // 이 기기에 저장하는 최대 크기(50MB)
+  /* 기기 저장(IndexedDB) — 크기를 미리 막지 않는다.
+     예전에는 50MB 를 넘으면 저장을 건너뛰어, 236MB 영상을 올린 뒤 화면을 나갔다 오면
+     기본 미디어로 되돌아갔다(2026-12-01 사용자 지적: "한번 올린 동영상은 다른걸로 교체전에는 계속 틀어줘").
+     → 브라우저가 허용하는 만큼 그대로 저장을 시도하고, 공간이 모자랄 때(QuotaExceededError)
+       에만 안전하게 건너뛴 뒤 안내한다. */
+  var ART_IDB_MAX = 0;                     // 0 = 용량 사전 제한 없음(검증용 표시)
   function artIdb(cb) {
     if (ART_MEDIA.db) { cb(ART_MEDIA.db); return; }
     var done = false;
@@ -8040,11 +8114,8 @@
     cb = cb || function () {};
     var done = false;
     function fin(ok, reason) { if (done) return; done = true; try { cb(!!ok, reason || ''); } catch (e) {} }
-    /* 큰 파일은 저장을 건너뛰고 바로 알린다(저장은 판넬 적용과 별개).
-       ⚠️ 기기 저장 한도는 50MB — 이보다 큰 파일을 IndexedDB 에 넣으려 하면 브라우저가
-          Blob 을 통째로 복사하며 안드로이드에서 메모리 부족·탭 재시작/먹통을 일으킨다(?v=45 실사례).
-          50MB 초과는 저장하지 않고 URL.createObjectURL(f) 디스크 스트리밍으로만 재생한다(메모리 부담 0). */
-    if (rec && rec.blob && rec.blob.size > ART_IDB_MAX) { fin(false, 'large'); return; }
+    /* 크기 사전 차단 없음 — 어떤 크기든 저장을 시도한다. 저장은 판넬 적용과 별개라
+       실패해도 지금 재생(URL.createObjectURL 디스크 스트리밍)은 그대로 이어진다. */
     function put(retry) {
       artIdb(function (db) {
         if (!db) { fin(false); return; }
@@ -8130,9 +8201,11 @@
       artMediaAttach(url, kind, name);
     }
     artMediaRedrawPoster();
-    /* 50MB 이하만 이 기기에 저장한다 — 큰 파일은 디스크 스트리밍으로만 재생 */
-    if (save && blob && blob.size <= ART_IDB_MAX) {
-      artIdbPut({ blob: blob, name: name || '', type: type || '', at: Date.now() }, function () {});
+    /* 크기 제한 없이 이 기기에 저장을 시도한다 — 공간이 모자랄 때만 건너뛴다 */
+    if (save && blob) {
+      ART_MEDIA.localAt = Date.now();
+      ART_MEDIA.sharedOn = false;                 // 지금 보이는 것은 '내 기기에서 고른 미디어'
+      artIdbPut({ blob: blob, name: name || '', type: type || '', at: ART_MEDIA.localAt }, function () {});
     }
     return true;
   }
@@ -8156,33 +8229,413 @@
     if (msg) msg.textContent = '갤러리를 다녀오는 사이 화면이 새로 열렸습니다 — 마지막에 올린 미디어를 다시 불러왔어요. 방금 고른 파일이 보이지 않으면 [🎬 동영상 올리기 (갤러리)]를 한 번 더 눌러 주세요.';
   }
   function artMediaRestore() {
+    /* 브라우저에 "이 저장 공간을 지우지 마세요"를 요청 — 방문 기록이 적어도 자동 승인되는 경우가 많다 */
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (eP) {}
     artIdbGet(function (rec) {
       if (!rec || !rec.blob) {
         artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true);
         artModalResumeAfterReload();
-        return;
-      }
-      /* 예전(?v=45)에 저장된 50MB 초과 미디어는 여기서 지운다 — 그대로 두면 폰이
-         새로고침마다 큰 Blob 을 안고 있어 메모리가 부족해진다. */
-      if ((rec.blob.size || 0) > ART_IDB_MAX) {
-        artIdbClear(function () { artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true); artModalResumeAfterReload(); });
-        ART_MEDIA.stored = null;
-        ART_MEDIA.name = '';
-        var mBig = $('av-msg');
-        if (mBig) mBig.textContent = '이전에 저장해 둔 대용량 영상은 이 기기에서 정리했습니다 — 필요하면 [🎬 동영상 올리기 (갤러리)]로 다시 골라 주세요(저장 없이 바로 재생됩니다).';
+        artSharedBoot();                       // 모든 방문자에게 저장된 미디어가 있으면 그것으로
         return;
       }
       var kind = artMediaKindOf({ type: rec.type || '', name: rec.name || '' });
       try { if (ART_MEDIA.objectUrl) URL.revokeObjectURL(ART_MEDIA.objectUrl); } catch (e) {}
       var url = '';
       try { url = URL.createObjectURL(rec.blob); } catch (e2) { url = ''; }
-      if (!url) { artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true); return; }
+      if (!url) { artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true); artSharedBoot(); return; }
       ART_MEDIA.objectUrl = url;
       ART_MEDIA.stored = { name: rec.name || '', type: rec.type || '', size: rec.blob.size || 0, at: rec.at || 0 };
       ART_MEDIA.name = rec.name || '';
+      ART_MEDIA.localAt = rec.at || 0;
+      ART_MEDIA.sharedOn = false;
       artMediaAttach(url, kind, rec.name || '', true);
       artMediaRedrawPoster();
       artModalResumeAfterReload();
+      artSharedBoot();                         // 저장된 공개 미디어가 이 기기 파일보다 새로우면 그것을 건다
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🌐 모든 방문자에게 보이는 미술관 미디어 — Supabase gallery_panels 연동
+     ──────────────────────────────────────────────────────────────
+     · 관리자가 [🔗 주소로 재생]으로 유튜브(일부공개)·MP4·사진 주소를 걸고 관리자 PIN 을
+       넣으면 gallery_panels 에 저장되어, 그 뒤로는 **모든 방문자의 미술관 입구 판넬**에
+       그 미디어가 걸린다(다른 영상으로 교체하거나 지울 때까지 계속).
+     · 저장 키는 다른 기능과 겹치지 않는 전용 ticker_id '__art_media__' 이고,
+       기존 DB 의 save_gallery_panel 은 **slot 2~5 만** 받으므로 slot 2 를 쓴다.
+       (slot 1 은 실서버에서 {"ok":false,"error":"slot"} 로 거절됨 — 2026-12-01 확인)
+     · 기존 DB 의 영상 칸(video_id)은 11자리 유튜브 ID 만 받는다 → 유튜브는 kind='video',
+       MP4·WebM 주소는 image_url 칸(kind='image')에 담고 화면에서 확장자로 영상을 알아본다.
+       SQL 을 따로 실행하지 않고 지금 DB 그대로 동작한다.
+     ══════════════════════════════════════════════════════════════════ */
+  var ART_SHARED = {
+    id: '__art_media__',
+    slot: 2,                 // 기존 DB(save_gallery_panel · check 제약)가 허용하는 첫 칸
+    rec: null,               // { type:'youtube'|'video'|'image', url, id, title }
+    at: 0,                   // DB updated_at (ms)
+    loaded: false, fetching: false
+  };
+  var ART_SHARED_YT_KEY = 'dokdo_art_shared_yt_played_v1';   // 방문자 자동 재생은 세션당 1회
+
+  function artPanelsOnline() {
+    try { return !!(PANELS && PANELS.cfg && PANELS.cfg()); } catch (e) { return false; }
+  }
+  /* 주소 한 줄 → 미디어 종류 */
+  function artUrlSpec(url) {
+    var s = String(url || '').trim();
+    if (!s) return null;
+    if (/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be|m\.youtube\.com)\//i.test(s) || /^[A-Za-z0-9_-]{11}$/.test(s)) {
+      var yt = ytIdFromUrl(s);
+      if (yt) return { type: 'youtube', id: yt, url: 'https://www.youtube.com/watch?v=' + yt, title: '' };
+    }
+    if (ART_VID_EXT.test(s)) return { type: 'video', url: s, title: '' };
+    if (ART_IMG_EXT.test(s) || /^data:image\//i.test(s)) return { type: 'image', url: s, title: '' };
+    return null;
+  }
+  /* DB 행 → 미디어 */
+  function artSharedFromRow(row) {
+    if (!row) return null;
+    var kind = String(row.kind || '');
+    if (kind === 'empty') return null;
+    var title = String(row.title || '').trim();
+    if (kind === 'video' && row.video_id) {
+      return { type: 'youtube', id: String(row.video_id), url: 'https://www.youtube.com/watch?v=' + row.video_id,
+               title: title || '유튜브 영상' };
+    }
+    var u = String(row.image_url || '').trim();
+    if (!u) return null;
+    var spec = artUrlSpec(u) || { type: 'image', url: u, title: '' };
+    spec.title = title || (spec.type === 'image' ? '미술관 이미지' : '미술관 영상');
+    return spec;
+  }
+  /* DB 에서 읽기(모든 방문자) */
+  function artSharedLoad(cb) {
+    cb = cb || function () {};
+    if (!artPanelsOnline()) { ART_SHARED.loaded = true; cb(null); return; }
+    if (ART_SHARED.fetching) { cb(ART_SHARED.rec); return; }
+    ART_SHARED.fetching = true;
+    var where = '&ticker_id=eq.' + encodeURIComponent(ART_SHARED.id) + '&slot_no=eq.' + ART_SHARED.slot;
+    var full = 'gallery_panels?select=ticker_id,slot_no,video_id,title,kind,image_url,updated_at' + where;
+    var old = 'gallery_panels?select=ticker_id,slot_no,video_id,title,kind' + where;
+    function done(row) {
+      ART_SHARED.fetching = false;
+      ART_SHARED.loaded = true;
+      var rec = artSharedFromRow(row);
+      ART_SHARED.rec = rec;
+      ART_SHARED.at = (row && row.updated_at) ? (Date.parse(row.updated_at) || 0) : 0;
+      cb(rec, ART_SHARED.at);
+    }
+    PANELS.rest(full)
+      .catch(function () { return PANELS.rest(old).catch(function () { return []; }); })
+      .then(function (rows) { done((rows && rows[0]) ? rows[0] : null); })
+      .catch(function () { done(null); });
+  }
+  /* 저장 — rec=null 이면 지우기(기본 미디어로). 관리자 PIN 필요 */
+  function artSharedSave(rec, pin, cb) {
+    cb = cb || function () {};
+    pin = String(pin || '').trim();
+    if (!artPanelsOnline()) { cb(false, 'offline'); return; }
+    if (pin.length < 4) { cb(false, 'pin'); return; }
+    var body;
+    if (!rec) {
+      body = { pin_input: pin, p_ticker_id: ART_SHARED.id, p_slot_no: ART_SHARED.slot };
+      PANELS.rest('rpc/clear_gallery_panel', { method: 'POST', body: body })
+        .then(function (res) {
+          if (res && res.ok === false) { cb(false, res.error || 'fail'); return; }
+          ART_SHARED.rec = null; ART_SHARED.at = Date.now();
+          artSharedRememberPin(pin);
+          cb(true, '', res);
+        })
+        .catch(function (e) { cb(false, artSharedErr(e)); });
+      return;
+    }
+    var title = String(rec.title || '').slice(0, 120);
+    if (rec.type === 'youtube') {
+      if (!/^[A-Za-z0-9_-]{11}$/.test(rec.id || '')) { cb(false, 'video'); return; }
+      body = { pin_input: pin, p_ticker_id: ART_SHARED.id, p_slot_no: ART_SHARED.slot,
+               p_video_id: rec.id, p_title: title, p_kind: 'video' };
+    } else {
+      if (!/^https?:\/\//i.test(rec.url || '')) { cb(false, 'image'); return; }
+      body = { pin_input: pin, p_ticker_id: ART_SHARED.id, p_slot_no: ART_SHARED.slot,
+               p_video_id: null, p_title: title, p_kind: 'image', p_image_url: rec.url };
+    }
+    PANELS.rest('rpc/save_gallery_panel', { method: 'POST', body: body })
+      .then(function (res) {
+        if (res && res.ok === false) { cb(false, res.error || 'fail'); return; }
+        ART_SHARED.rec = rec; ART_SHARED.at = Date.now();
+        artSharedRememberPin(pin);
+        cb(true, '', res);
+      })
+      .catch(function (e) { cb(false, artSharedErr(e)); });
+  }
+  /* PIN 확인을 통과해 저장·삭제가 되면, 이번 탭 세션 동안은 그 PIN 을 기억해
+     [🗑️ 저장된 미디어 지우기]·[🔗 주소로 재생]을 다시 물어보지 않는다(저장하지 않음 · 메모리에만). */
+  function artSharedRememberPin(pin) {
+    pin = String(pin || '').trim();
+    if (pin.length < 4) return;
+    ART_ADMIN.pin = pin;
+    try { VISITS.pin = pin; } catch (e) {}
+    try { artAdminRemember(true); } catch (e2) {}
+    artSharePinRowSync();
+    try { artVideoApplyAdmin(); } catch (e3) {}
+  }
+  function artSharedErr(e) {
+    var d = (e && e.detail) || {};
+    var msg = String((d && d.message) || '');
+    if (msg.indexOf('PIN') >= 0) return 'pin';
+    if (msg.indexOf('slot') >= 0) return 'slot';
+    return 'net';
+  }
+  /* 지금 쓸 수 있는 관리자 PIN — 이번 세션에 직접 넣은 PIN 이 우선 */
+  function artSharedPin() {
+    var p = String(ART_ADMIN.pin || '');
+    if (p && p !== 'session' && p.length >= 4) return p;
+    var inp = $('av-share-pin');
+    return inp ? String(inp.value || '').trim() : '';
+  }
+  /* 유튜브 영상 — 3D 판넬(WebGL 평면)에는 iframe 을 넣을 수 없어 썸네일을 판넬 화면에 걸고,
+     방문자가 미술관에 들어서면 모달에서 실제로 반복 재생한다(세션당 1회·음소거 시작). */
+  function artSharedYouTubePoster(rec, quiet) {
+    var M = ART_MEDIA;
+    M.kind = 'image'; M.src = rec.url; M.name = rec.title || '유튜브 영상';
+    M.userStopped = false; M.stoppedByUser = false;
+    try { if (M.video) { M.video.pause(); M.video.removeAttribute('src'); M.video.load(); } } catch (e0) {}
+    var url = 'https://i.ytimg.com/vi/' + rec.id + '/hqdefault.jpg';
+    var im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      if (!M.screen) return;
+      var cv = artCanvas(900, 506);
+      var ctx = cv.getContext('2d');
+      coverDraw(ctx, im, 0, 0, cv.width, cv.height);
+      var bg = ctx.createLinearGradient(0, cv.height * 0.62, 0, cv.height);
+      bg.addColorStop(0, 'rgba(6,10,18,0)'); bg.addColorStop(1, 'rgba(6,10,18,.94)');
+      ctx.fillStyle = bg; ctx.fillRect(0, cv.height * 0.55, cv.width, cv.height * 0.45);
+      ctx.beginPath(); ctx.arc(120, cv.height * 0.78, 44, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220,30,40,.92)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(104, cv.height * 0.78 - 20); ctx.lineTo(142, cv.height * 0.78);
+      ctx.lineTo(104, cv.height * 0.78 + 20); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff'; ctx.font = '900 34px ' + fontOf();
+      ctx.fillText('유튜브 영상', 186, cv.height * 0.74);
+      ctx.fillStyle = 'rgba(220,235,255,.9)'; ctx.font = '800 24px ' + fontOf();
+      ctx.fillText(String(rec.title || '미술관 영상').slice(0, 28), 186, cv.height * 0.85);
+      var t = new THREE.CanvasTexture(cv);
+      t.encoding = THREE.sRGBEncoding; t.anisotropy = 1;
+      t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+      (state.canvasTex = state.canvasTex || []).push(t);
+      M.imgTex = t;
+      M.screen.material.map = t; M.screen.material.needsUpdate = true;
+    };
+    im.onerror = function () {
+      if (!M.screen) return;
+      M.screen.material.map = M.posterTex; M.screen.material.needsUpdate = true;
+    };
+    im.src = url;
+    if (!quiet) artMediaRedrawPoster();
+  }
+  /* 저장된 미디어를 판넬에 건다 */
+  function artSharedApply(rec, opts) {
+    rec = rec || ART_SHARED.rec;
+    if (!rec) return false;
+    var M = ART_MEDIA;
+    M.shared = rec;
+    M.sharedOn = true;
+    if (rec.type === 'youtube') { artSharedYouTubePoster(rec, !!(opts && opts.quiet)); return true; }
+    artMediaAttach(rec.url, rec.type === 'image' ? 'image' : 'video', rec.title, !!(opts && opts.quiet));
+    return true;
+  }
+  /* 페이지가 열릴 때 — 이 기기에 방금 올린 파일이 DB 저장분보다 새로우면 그 파일을 그대로 두고,
+     그렇지 않으면 모든 방문자가 보는 저장 미디어를 건다. */
+  function artSharedBoot() {
+    if (ART_MEDIA.sharedBooted) return;
+    ART_MEDIA.sharedBooted = true;
+    artSharedLoad(function (rec, at) {
+      if (!rec) { ART_MEDIA.sharedOn = false; artMediaRedrawPoster(); return; }
+      var localAt = ART_MEDIA.localAt || 0;
+      if (localAt && at && localAt > at) {
+        ART_MEDIA.shared = rec;                 // 참고용 — 지우기·교체 안내에 쓴다
+        ART_MEDIA.sharedOn = false;
+        artMediaRedrawPoster();
+        return;
+      }
+      artSharedApply(rec, { quiet: true });
+      artMediaRedrawPoster();
+      var msg = $('av-msg');
+      if (msg && !msg.textContent) msg.textContent = '🌐 모든 방문자에게 보이는 미디어를 불러왔습니다 — ' + (rec.title || '미술관 미디어');
+    });
+  }
+  /* 방문자가 미술관에 들어설 때 — 유튜브 저장 미디어는 모달에서 한 번 반복 재생해 준다 */
+  function artSharedAutoOpenYouTube() {
+    var rec = ART_MEDIA.shared;
+    if (!rec || rec.type !== 'youtube' || !ART_MEDIA.sharedOn) return;
+    try { if (sessionStorage.getItem(ART_SHARED_YT_KEY) === '1') return; } catch (e0) {}
+    var box = $('artVideo');
+    if (!box || !box.classList.contains('hidden')) return;
+    var other = document.querySelector('.overlay:not(.hidden)');
+    if (other) return;                             // 다른 창(닉네임·에디터 등)이 떠 있으면 미룬다
+    try { sessionStorage.setItem(ART_SHARED_YT_KEY, '1'); } catch (e1) {}
+    artVideoOpen({ auto: true });
+  }
+  /* 모달 화면에 저장 미디어를 띄운다 */
+  function artSharedStage(rec, auto) {
+    var st = $('av-stage'), sub = $('av-sub');
+    if (!st || !rec) return;
+    if (rec.type === 'youtube') {
+      st.innerHTML = '<iframe src="https://www.youtube.com/embed/' + rec.id + '?autoplay=1' + (auto ? '&mute=1' : '') +
+        '&loop=1&playlist=' + rec.id + '&rel=0&playsinline=1" ' +
+        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" ' +
+        'allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="미술관 유튜브 영상"></iframe>';
+      if (sub) sub.innerHTML = '<b>' + escapeHtml(rec.title || '유튜브 영상') + '</b> — 관리자가 모든 방문자에게 걸어 둔 유튜브 영상입니다. 미술관에 들어오면 반복 재생되며, 소리는 유튜브 플레이어의 🔊 를 누르면 납니다.';
+      return;
+    }
+    if (rec.type === 'video') {
+      st.innerHTML = '<video id="av-play" controls playsinline webkit-playsinline autoplay loop preload="auto"></video>';
+      var v = $('av-play');
+      if (!v) return;
+      v.loop = true;
+      v.muted = !!auto;
+      v.onerror = function () { artUploadCodecFail(v); };
+      v.src = rec.url;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        v.muted = true;
+        try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {}
+      });
+      if (sub) sub.innerHTML = '<b>' + escapeHtml(rec.title || '미술관 영상') + '</b> — 관리자가 모든 방문자에게 걸어 둔 영상입니다(입구 판넬에서도 자동 반복 재생).';
+      return;
+    }
+    st.innerHTML = '<img id="av-img" alt="미술관 미디어">';
+    var im = $('av-img'); if (im) im.src = rec.url;
+    if (sub) sub.innerHTML = '<b>' + escapeHtml(rec.title || '미술관 이미지') + '</b> — 관리자가 모든 방문자에게 걸어 둔 미디어입니다.';
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     📺 유튜브에서 고르기 — 내 채널 목록·키워드 검색에서 영상 1탭 선택
+     ──────────────────────────────────────────────────────────────
+     · 1F 무료 영화관에서 쓰는 공개 Piped API 폴백(CN_PIPED)을 그대로 쓴다.
+     · 목록은 ① 전시관 catalog.json 의 내 채널 영상(즉시) + ② Piped /channel/내채널ID
+       (도착하는 대로 합침) 이다. 검색어를 넣으면 Piped /search 결과를 보여 준다.
+     · 카드를 하나 누르면 artVideoPlayUrl() 이 그대로 돌아 재생 + (PIN 있으면) Supabase
+       '__art_media__' 영구 저장까지 한 번에 된다.
+     ══════════════════════════════════════════════════════════════════ */
+  var ART_YT = { seq: 0, busy: false, items: [], channelId: 'UCyicBXHBc9G3BFqokbRVUGA' };
+
+  function artYtCatalog() {
+    var out = [];
+    try {
+      var cat = (PANELS && PANELS.catalog) || window.__CATALOG_FALLBACK__ || null;
+      ((cat && cat.videos) || []).forEach(function (v) {
+        if (v && v.id) out.push({ id: String(v.id), title: v.title || '', sub: v.date || '', cat: true });
+      });
+    } catch (e) {}
+    return out;
+  }
+  function artYtStream(r) {
+    var m = String((r && r.url) || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+    if (!m) return null;
+    return { id: m[1], title: r.title || '', sub: r.uploaderName || '',
+             dur: cnFmtDur(r.duration), views: Number(r.views) || 0 };
+  }
+  /* 내 채널 영상 — 인스턴스를 차례로 시도(첫 곳이 0개를 주면 다음 곳) */
+  function artYtPipedChannel() {
+    var i = 0;
+    function next() {
+      if (i >= CN_PIPED.length) return Promise.reject(new Error('no-instance'));
+      var base = CN_PIPED[i++];
+      return cnFetchJson(base + '/channel/' + ART_YT.channelId, 8000).then(function (d) {
+        var items = ((d && d.relatedStreams) || []).map(artYtStream).filter(Boolean);
+        if (!items.length) throw new Error('empty');
+        return items;
+      }).catch(function () { return next(); });
+    }
+    return next();
+  }
+  /* 키워드 검색 — 영화관과 같은 공개 Piped API */
+  function artYtPipedSearch(q, seq) {
+    var qs = '/search?q=' + encodeURIComponent(q) + '&filter=videos&region=KR';
+    var i = 0;
+    function next() {
+      if (seq !== ART_YT.seq) return Promise.reject(new Error('stale'));
+      if (i >= CN_PIPED.length) return Promise.reject(new Error('no-instance'));
+      var base = CN_PIPED[i++];
+      return cnFetchJson(base + qs, 8000).then(function (d) {
+        var items = ((d && d.items) || []).filter(function (it) {
+          return it && it.type === 'stream' && /[?&]v=[A-Za-z0-9_-]{11}/.test(String(it.url || ''));
+        }).map(artYtStream).filter(Boolean);
+        if (!items.length) throw new Error('empty');
+        return items;
+      }).catch(function () { return next(); });
+    }
+    return next();
+  }
+  function artYtPaint(items, note) {
+    var list = $('av-yt-list'), msg = $('av-yt-msg');
+    if (!list) return;
+    list.innerHTML = '';
+    (items || []).forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cn-sr';
+      b.innerHTML = '<span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + o.id +
+        '/mqdefault.jpg">' + (o.dur ? '<span class="du">' + escapeHtml(o.dur) + '</span>' : '') + '</span>' +
+        '<span class="tx">' + (o.cat ? '<span class="badge">📺 내 채널</span>' : '') +
+        '<b>' + escapeHtml(o.title || '(제목 없음)') + '</b><span>' +
+        escapeHtml([o.sub, o.views ? cnFmtViews(o.views) + '회' : ''].filter(Boolean).join(' · ')) + '</span></span>';
+      b.title = o.title || '';
+      b.addEventListener('click', function () { artYtPick(o); });
+      list.appendChild(b);
+    });
+    if (msg) msg.textContent = note || '';
+  }
+  /* 카드 1탭 → 바로 재생 + (PIN 있으면) 모든 방문자에게 저장 */
+  function artYtPick(o) {
+    if (!o || !o.id) return;
+    artVideoPlayUrl('https://www.youtube.com/watch?v=' + o.id, { title: o.title || '유튜브 영상' });
+  }
+  function artYtMine() {
+    var cat = artYtCatalog();
+    var mine = cat.slice(0, 30);
+    var seq = ++ART_YT.seq;
+    ART_YT.busy = true;
+    artYtPaint(mine, mine.length
+      ? ('📺 내 채널 영상 ' + mine.length + '개 — 유튜브에서 최신 목록을 더 불러오는 중…')
+      : '📺 내 유튜브 채널에서 영상을 불러오는 중…');
+    artYtPipedChannel().then(function (items) {
+      ART_YT.busy = false;
+      if (seq !== ART_YT.seq) return;
+      var seen = {}, merged = [];
+      mine.forEach(function (o) { if (!seen[o.id]) { seen[o.id] = 1; merged.push(o); } });
+      items.forEach(function (o) { if (!seen[o.id]) { seen[o.id] = 1; merged.push(o); } });
+      ART_YT.items = merged;
+      artYtPaint(merged.slice(0, 60), '📺 내 유튜브 「재롱둥이 머니 쇼츠」 ' + merged.length + '개 — 영상 하나만 누르면 바로 재생·저장됩니다.');
+    }).catch(function () {
+      ART_YT.busy = false;
+      if (seq !== ART_YT.seq) return;
+      ART_YT.items = mine;
+      artYtPaint(mine, mine.length
+        ? '📺 전시관에 모아 둔 내 채널 영상입니다 — 하나를 누르면 바로 재생·저장됩니다(유튜브 최신 목록은 잠시 응답이 없었습니다).'
+        : '유튜브 목록을 불러오지 못했습니다 — 아래 검색창에 검색어(예: 독도)를 넣고 [🔍 검색]을 눌러 주세요.');
+    });
+  }
+  function artYtSearch(q) {
+    q = String(q || '').trim();
+    var msg = $('av-yt-msg');
+    if (!q) { if (msg) msg.textContent = '검색어를 넣어 주세요.'; return; }
+    var lnk = $('av-yt-open');
+    if (lnk) lnk.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+    var seq = ++ART_YT.seq;
+    ART_YT.busy = true;
+    artYtPaint([], '🔍 「' + q + '」 유튜브에서 찾는 중…');
+    artYtPipedSearch(q, seq).then(function (items) {
+      ART_YT.busy = false;
+      if (seq !== ART_YT.seq) return;
+      ART_YT.items = items;
+      artYtPaint(items.slice(0, 30), '🔍 「' + q + '」 검색 결과 ' + items.length + '개 — 하나를 누르면 바로 재생·저장됩니다.');
+    }).catch(function () {
+      ART_YT.busy = false;
+      if (seq !== ART_YT.seq) return;
+      artYtPaint([], '유튜브 검색이 잠시 응답하지 않습니다 — 잠시 뒤 다시 누르거나 [↗ 유튜브에서 직접 찾기]로 주소를 복사해 [🔗 주소로 재생]에 넣어 주세요.');
     });
   }
 
@@ -8291,20 +8744,19 @@
     function persist() {
       if (saved) return;
       saved = true;
-      /* 50MB 초과 대용량은 IndexedDB 복사 자체를 하지 않는다 —
-         URL.createObjectURL(f) 이 디스크에서 바로 읽어 재생하므로 메모리 부담이 0 이다.
-         (복사하면 안드로이드에서 메모리 부족으로 탭이 죽거나 갤러리에서 돌아온 화면이 비었다) */
-      if ((f.size || 0) > ART_IDB_MAX) {
+      /* 용량 사전 제한 없음 — 브라우저 저장 공간이 허용하는 만큼 그대로 시도한다.
+         공간이 모자랄 때(QuotaExceededError)만 건너뛰고 그 사실을 알린다. */
+      ART_MEDIA.localAt = Date.now();
+      ART_MEDIA.sharedOn = false;
+      artIdbPut({ blob: f, name: name, type: f.type || '', at: ART_MEDIA.localAt }, function (ok, reason) {
         M.uploading = false;
-        say('대용량 영상(' + mb.toFixed(0) + 'MB)이라 이 기기 저장은 건너뛰고 디스크에서 바로 재생합니다 — 새로고침하면 다시 골라 주세요.');
-        return;
-      }
-      artIdbPut({ blob: f, name: name, type: f.type || '', at: Date.now() }, function (ok, reason) {
-        M.uploading = false;
-        say(ok ? '이 기기에도 저장했습니다(새로고침 후에도 남습니다).'
-               : (reason === 'large' ? '대용량 파일이라 이 기기 저장은 건너뛰었지만 지금 판넬 재생은 그대로 됩니다.'
-               : (reason === 'quota' ? '이 기기 저장 공간이 모자라 저장은 건너뛰었지만 지금 판넬 재생은 그대로 됩니다.'
-               : '이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다.')));
+        if (ok) {
+          say('이 기기에도 저장했습니다(새로고침 후에도 남습니다). 다른 방문자에게도 계속 보여 주려면 유튜브(일부공개) 주소나 MP4 주소를 [🔗 주소로 재생]에 넣어 주세요.');
+        } else if (reason === 'quota') {
+          say('이 기기 저장 공간이 모자라 저장은 건너뛰었지만 지금 판넬 재생은 그대로 됩니다 — 다른 방문자에게도 계속 보여 주려면 [🔗 주소로 재생]에 유튜브(일부공개)·MP4 주소를 넣어 주세요.');
+        } else {
+          say('이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다 — 다른 방문자에게도 계속 보여 주려면 [🔗 주소로 재생]에 유튜브(일부공개)·MP4 주소를 넣어 주세요.');
+        }
       });
     }
     /* 3) 모달 화면에만 먼저 띄운다(폰 디코더 하나) — 앞서 보던 모달 영상은 먼저 걷어낸다 */
@@ -8394,6 +8846,8 @@
     var top = $('av-adm-top'); if (top) top.classList.toggle('hidden', !adm);
     var box = $('av-adm'); if (box) box.classList.toggle('hidden', !adm);
     var lock = $('av-lock'); if (lock) lock.classList.toggle('hidden', adm);
+    /* 이번 세션에 직접 넣은 관리자 PIN 이 있으면 공개 저장 PIN 칸은 숨긴다 */
+    artSharePinRowSync();
     if (!adm) { var lr = $('av-loginrow'); if (lr) lr.classList.add('hidden'); }
     artSoundRefresh();
   }
@@ -8486,13 +8940,31 @@
   }
   function artVideoTab(mode) {
     ART_MEDIA.modalMode = mode;
-    var a = $('av-pane-file'), b = $('av-pane-url');
+    var a = $('av-pane-file'), b = $('av-pane-url'), c = $('av-pane-yt');
     if (a) a.classList.toggle('hidden', mode !== 'file');
     if (b) b.classList.toggle('hidden', mode !== 'url');
-    ['file', 'url'].forEach(function (m) {
+    if (c) c.classList.toggle('hidden', mode !== 'yt');
+    ['file', 'url', 'yt'].forEach(function (m) {
       var t = $('av-tab-' + m);
       if (t) t.classList.toggle('on', m === mode);
     });
+    artSharePinRowSync();
+    /* 📺 유튜브 탭을 처음 열면 내 채널 목록을 바로 보여 준다(카탈로그는 즉시, 유튜브는 도착하는 대로) */
+    if (mode === 'yt' && !ART_YT.items.length && !ART_YT.busy) artYtMine();
+  }
+  /* 공개 저장 PIN 칸은 주소·유튜브 탭에서만, 아직 이번 세션 PIN 이 없을 때만 보인다 */
+  function artSharePinRowSync() {
+    var row = $('av-share-pinrow');
+    if (!row) return;
+    var real = String(ART_ADMIN.pin || '');
+    var need = !(real && real !== 'session');
+    var tab = ART_MEDIA.modalMode;
+    row.classList.toggle('hidden', !(need && artIsAdmin() && (tab === 'url' || tab === 'yt')));
+  }
+  /* 지금 열려 있는 탭의 상태 문구 칸 */
+  function artPaneMsg() {
+    var m = ART_MEDIA.modalMode;
+    return $(m === 'yt' ? 'av-yt-msg' : (m === 'url' ? 'av-msg2' : 'av-msg'));
   }
   /* 파일 탭을 다시 눌렀을 때 — 업로드 단추를 깜박여 가리키고 파일 선택으로 바로 이어 준다 */
   function avPickNudge() {
@@ -8512,35 +8984,71 @@
     });
     try { if (fileIn) fileIn.click(); } catch (e) {}
   }
-  function artVideoPlayUrl(url) {
+  function artVideoPlayUrl(url, opts) {
     if (!artIsAdmin()) return;                       // 🔐 관리자만 주소로 재생
-    var st = $('av-stage'), msg = $('av-msg2');
+    var st = $('av-stage'), msg = artPaneMsg();
     if (!st) return;
     url = String(url || '').trim();
-    if (!url) { if (msg) msg.textContent = '주소를 넣어 주세요.'; return; }
-    var yt = '';
-    var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
-    if (m) yt = m[1];
-    if (yt) {
-      st.innerHTML = '<iframe src="https://www.youtube.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1" ' +
-        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" ' +
-        'allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="미술관 영상"></iframe>';
-      if (msg) msg.textContent = '유튜브 영상을 이 창에서 재생합니다(소리는 유튜브 플레이어에서 조절).';
+    if (!url) { if (msg) msg.textContent = '주소나 검색어를 넣어 주세요.'; return; }
+    var spec = artUrlSpec(url);
+    if (!spec) {
+      /* 주소가 아니라 검색어면 바로 유튜브 검색 탭으로 */
+      if (!/^https?:\/\//i.test(url)) {
+        var yq = $('av-yt-q'); if (yq) yq.value = url;
+        artVideoTab('yt');
+        artYtSearch(url);
+        return;
+      }
+      if (msg) msg.textContent = '유튜브 주소나 MP4·WebM·이미지(https) 주소를 넣어 주세요.';
       return;
     }
-    if (/\.(mp4|webm|ogv|ogg|m4v)(\?|#|$)/i.test(url)) {
-      st.innerHTML = '<video id="av-mp4" controls playsinline autoplay loop crossorigin="anonymous"></video>';
-      var v = $('av-mp4');
-      v.src = url;
-      var pp = v.play();
-      if (pp && pp.catch) pp.catch(function () { v.muted = true; try { v.play(); } catch (e) {} });
-      if (msg) msg.textContent = '이 주소를 입구 판넬에도 걸었습니다 — 미술관을 드나들 때 반복 재생됩니다.';
-      artMediaAttach(url, 'video', '주소 영상', false);
+    var tIn = $('av-url-title');
+    var title = (opts && opts.title) || (tIn ? String(tIn.value || '').trim() : '');
+    spec.title = title || (spec.type === 'youtube' ? '미술관 유튜브 영상'
+                      : (spec.type === 'image' ? '미술관 이미지' : '미술관 영상'));
+    /* 모달에 먼저 띄우고(디코더 하나) 판넬에도 건다 */
+    artStageVideoDetach();
+    ART_MEDIA.pending = null;
+    try { if (ART_MEDIA.objectUrl) URL.revokeObjectURL(ART_MEDIA.objectUrl); } catch (eR) {}
+    ART_MEDIA.objectUrl = null;
+    artSharedStage(spec, false);
+    ART_MEDIA.shared = spec;
+    ART_MEDIA.sharedOn = true;
+    if (spec.type === 'youtube') artSharedYouTubePoster(spec, false);
+    else artMediaAttach(spec.url, spec.type === 'image' ? 'image' : 'video', spec.title, false);
+    artMediaRedrawPoster();
+    /* 모든 방문자에게 저장 — 관리자 PIN 이 있어야 한다 */
+    var pin = artSharedPin();
+    var saveState = function (text) { if (msg) msg.textContent = text; };
+    if (!pin) {
+      showSharePin('');
+      saveState('이 브라우저에서 「' + spec.title + '」을(를) 재생 중입니다 — 모든 방문자에게도 계속 보여 주려면 위 칸에 관리자 PIN을 넣고 한 번 더 눌러 주세요.');
       return;
     }
-    if (msg) msg.textContent = '유튜브 주소나 MP4·WebM 주소를 넣어 주세요.';
+    saveState('모든 방문자에게 저장하는 중…');
+    artSharedSave(spec, pin, function (ok, err) {
+      if (ok) {
+        saveState('✅ 모든 방문자에게 저장했습니다 — 새로고침해도, 다른 사람이 들어와도 이 영상이 계속 반복 재생됩니다.(다른 영상으로 바꾸려면 새 주소로 [▶ 재생], 지우려면 [🗑️ 저장된 미디어 지우기])');
+        toast('🌐 모든 방문자에게 보이는 미술관 미디어로 저장했습니다', 3200);
+        var inp = $('av-share-pin'); if (inp) inp.value = '';
+        return;
+      }
+      saveState(err === 'pin'
+        ? '관리자 PIN이 맞지 않아 모든 방문자에게 저장하지 못했습니다 — PIN을 확인해 주세요.'
+        : (err === 'slot' ? '서버 저장 칸이 맞지 않아 저장하지 못했습니다(연결 문제) — 잠시 뒤 다시 시도해 주세요.'
+        : '모든 방문자에게 저장하지 못했습니다(연결 문제) — 이 브라우저에서는 계속 재생됩니다. 잠시 뒤 다시 눌러 주세요.'));
+    });
   }
-  function artVideoOpen() {
+  /* 공개 저장용 PIN 칸을 보여 준다(이번 세션에 직접 넣은 PIN 이 없을 때) */
+  function showSharePin(hint) {
+    var row = $('av-share-pinrow');
+    if (row) row.classList.remove('hidden');
+    if (hint) { var m = $('av-msg2'); if (m) m.textContent = hint; }
+    var inp = $('av-share-pin');
+    if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 90);
+  }
+  function artVideoOpen(opts) {
+    var auto = !!(opts && opts.auto);                // 방문자가 들어서서 자동으로 열린 경우
     artVideoTab('file');
     artVideoApplyAdmin();          // 🔐 관리자면 모든 조정 단추, 아니면 감상 모드 + 로그인 단추
     var vb = $('av-view-sound'); if (vb) vb.textContent = '🔊 내 화면에서만 소리 켜기';
@@ -8550,11 +9058,13 @@
     /* 폰은 영상 디코더가 하나뿐인 경우가 많다 — 모달이 열려 있는 동안 3D 판넬 <video> 는
        src 를 비워 디코더를 완전히 놓아주고, 모달을 닫을 때 같은 미디어를 판넬에 다시 건다. */
     var pv0 = ART_MEDIA.video;
-    ART_MEDIA.pending = ART_MEDIA.pending || {
-      url: ART_MEDIA.objectUrl || ART_MEDIA.DEFAULT,
-      kind: ART_MEDIA.objectUrl ? (ART_MEDIA.kind || 'video') : 'video',
-      name: ART_MEDIA.objectUrl ? (ART_MEDIA.name || '') : ART_MEDIA.DEFAULT_TITLE
-    };
+    ART_MEDIA.pending = ART_MEDIA.pending || (function () {
+      var sh = (ART_MEDIA.sharedOn && ART_MEDIA.shared) ? ART_MEDIA.shared : null;
+      if (sh && sh.type === 'video') return { url: sh.url, kind: 'video', name: sh.title || '' };
+      if (sh) return null;                           // 유튜브·사진은 판넬 <video> 로 걸 것이 없다
+      if (ART_MEDIA.objectUrl) return { url: ART_MEDIA.objectUrl, kind: ART_MEDIA.kind || 'video', name: ART_MEDIA.name || '' };
+      return { url: ART_MEDIA.DEFAULT, kind: 'video', name: ART_MEDIA.DEFAULT_TITLE };
+    })();
     if (pv0) {
       try { pv0.pause(); } catch (eHold) {}
       try { pv0.removeAttribute('src'); pv0.load(); } catch (eHold2) {}
@@ -8587,7 +9097,10 @@
       });
       if (name && $('av-sub')) $('av-sub').innerHTML = '<b>' + escapeHtml(name) + '</b> — 입구 판넬에 걸린 미디어입니다. 판넬에서도 자동 반복 재생됩니다.';
     };
-    if (ART_MEDIA.objectUrl) {
+    if (ART_MEDIA.sharedOn && ART_MEDIA.shared) {
+      /* 모든 방문자에게 저장된 미디어 — 유튜브는 모달에서, MP4 는 판넬과 모달 양쪽에서 돈다 */
+      artSharedStage(ART_MEDIA.shared, auto);
+    } else if (ART_MEDIA.objectUrl) {
       play(ART_MEDIA.objectUrl, ART_MEDIA.kind, ART_MEDIA.name, true);
     } else {
       play(ART_MEDIA.DEFAULT, 'video', ART_MEDIA.DEFAULT_TITLE, true);
@@ -25653,10 +26166,25 @@
             };
           },
           media: ART_MEDIA,
-          /* 검증용 — 기기 저장(IndexedDB) 한도와 실제 저장 여부. 50MB 초과는 넣지 않는다 */
+          /* 검증용 — 기기 저장(IndexedDB) 한도와 실제 저장 여부. 0 = 용량 제한 없음 */
           idb: {
             max: function () { return ART_IDB_MAX; },
             put: artIdbPut, get: artIdbGet, clear: artIdbClear
+          },
+          /* 검증용 — 모든 방문자에게 저장되는 미디어(gallery_panels '__art_media__' slot 2) */
+          shared: {
+            key: function () { return ART_SHARED.id + '#' + ART_SHARED.slot; },
+            load: artSharedLoad, save: artSharedSave, apply: artSharedApply,
+            state: function () { return { rec: ART_SHARED.rec, at: ART_SHARED.at, on: !!ART_MEDIA.sharedOn }; },
+            parse: artSharedFromRow, spec: artUrlSpec, pin: artSharedPin
+          },
+          /* 검증용 — 📺 유튜브에서 고르기(내 채널·검색 → 1탭 저장) */
+          yt: {
+            mine: artYtMine, search: artYtSearch, pick: artYtPick,
+            items: function () { return ART_YT.items; },
+            cards: function () { return document.querySelectorAll('#av-yt-list .cn-sr').length; },
+            busy: function () { return !!ART_YT.busy; },
+            tab: function () { return ART_MEDIA.modalMode; }
           }
         },
         chairs: CHAIRS,
