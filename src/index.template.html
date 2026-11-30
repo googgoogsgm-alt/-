@@ -2267,7 +2267,7 @@
         <button type="button" class="at-btn" id="av-clear">🗑️ 저장된 미디어 지우기</button>
       </div>
       <p class="au-msg" id="av-msg"></p>
-      <p class="au-hint">· 고른 파일은 이 기기(IndexedDB)에 저장되어 새로고침 후에도 남습니다. 저장이 안 되는 경우에도 <b>지금 바로 재생은 그대로</b> 됩니다.<br>· 사진은 화면에 그림처럼 걸립니다.<br>· 골랐는데 화면이 안 뜨면 그 영상은 브라우저가 못 여는 형식(HEVC·일부 4K)일 수 있습니다 — <b>MP4(H.264) 영상이나 사진</b>으로 올려 주세요.</p>
+      <p class="au-hint">· <b>용량 제한 없이</b> 올릴 수 있습니다 — GB급 큰 영상도 그대로 재생됩니다. 고른 파일은 이 기기(IndexedDB)에 저장되어 새로고침 후에도 남습니다(너무 큰 파일은 저장만 건너뛰고 재생은 그대로).<br>· 사진은 화면에 그림처럼 걸립니다.<br>· 골랐는데 화면이 안 뜨면 그 영상은 브라우저가 못 여는 형식(HEVC·일부 4K)일 수 있습니다 — <b>MP4(H.264) 영상이나 사진</b>으로 올려 주세요.</p>
     </div>
     <div class="av-pane hidden" id="av-pane-url">
       <div class="cn-urlrow">
@@ -6044,7 +6044,7 @@
     eq: [], neon: [], sparks: [], lastPaint: 0
   };
   /* 기기 화면·모달이 함께 보는 상태(선곡·재생·마이크) */
-  var KARAOKE_STATE = { selected: null, playing: false, mic: false, echo: 35, vol: 100, songs: null };
+  var KARAOKE_STATE = { selected: null, playing: false, mic: false, mr: false, mrUntil: 0, echo: 35, vol: 100, songs: null };
 
   function makeKaraokeRugTexture() {
     var S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
@@ -6379,7 +6379,7 @@
       sp.material.opacity = 0.14 + 0.24 * (0.5 + 0.5 * Math.sin(t * u.sp * 1.7 + u.ang));
     }
     if (KARAOKE.beam) KARAOKE.beam.material.opacity = 0.022 + 0.008 * (0.5 + 0.5 * Math.sin(t * 0.9));
-    if ((KARAOKE_STATE.playing || KARAOKE_STATE.mic) && t - KARAOKE.lastPaint > 0.12) {
+    if ((KARAOKE_STATE.playing || KARAOKE_STATE.mic || KARAOKE_STATE.mr) && t - KARAOKE.lastPaint > 0.12) {
       KARAOKE.lastPaint = t;
       paintKaraokeScreen(t);
     }
@@ -7960,9 +7960,10 @@
   function artIdbPut(rec, cb) {
     cb = cb || function () {};
     var done = false;
-    function fin(ok) { if (done) return; done = true; try { cb(!!ok); } catch (e) {} }
-    /* 아주 큰 파일은 저장을 건너뛰고 바로 알린다(저장은 판넬 적용과 별개) */
-    if (rec && rec.blob && rec.blob.size > 160 * 1024 * 1024) { fin(false); return; }
+    function fin(ok, reason) { if (done) return; done = true; try { cb(!!ok, reason || ''); } catch (e) {} }
+    /* 아주 큰 파일은 저장을 건너뛰고 바로 알린다(저장은 판넬 적용과 별개).
+       브라우저 저장 공간이 허용하는 선(500MB)까지는 시도하고, 넘으면 'large' 로 알린다. */
+    if (rec && rec.blob && rec.blob.size > 500 * 1024 * 1024) { fin(false, 'large'); return; }
     function put(retry) {
       artIdb(function (db) {
         if (!db) { fin(false); return; }
@@ -7977,8 +7978,13 @@
         try { tx.objectStore('media').put(rec, 'current'); }
         catch (e2) { fin(false); return; }
         tx.oncomplete = function () { fin(true); };
-        tx.onerror = function () { fin(false); };
-        tx.onabort = function () { fin(false); };
+        /* 저장 공간 부족(QuotaExceededError)은 따로 알려 '대용량' 안내와 구분한다 */
+        function txFail(ev) {
+          var er = (ev && ev.target && ev.target.error) || null;
+          fin(false, (er && /quota/i.test(er.name || '')) ? 'quota' : '');
+        }
+        tx.onerror = txFail;
+        tx.onabort = txFail;
       });
     }
     try { put(true); } catch (e3) { fin(false); }
@@ -8170,9 +8176,8 @@
     try { if (M.video) { M.video.pause(); M.video.removeAttribute('src'); M.video.load(); } } catch (e1) {}
     try { if ($('artVideo').classList.contains('hidden')) showOverlay('artVideo'); } catch (e2) {}
     if (msg) msg.textContent = '📤 ' + name + ' (' + mb.toFixed(1) + 'MB) 불러오는 중...';
-    if (f.size > 220 * 1024 * 1024) {
-      return fail(name + ' 은(는) ' + mb.toFixed(0) + 'MB 로 너무 큽니다(220MB 이하만). 사진이나 짧은 영상으로 올려 주세요.');
-    }
+    /* 용량 제한 없음 — URL.createObjectURL(blob) 은 파일을 메모리에 다 올리지 않고 디스크에서
+       스트리밍하므로 236MB·GB급 영상도 거부하지 않고 바로 재생된다(예전 220MB 차단 조건 제거). */
     /* 2) 파일 → 이 브라우저의 영상 주소(blob URL). 판넬 <video> 에는 아직 걸지 않는다 */
     var applied = artMediaUseBlob(f, name, f.type || '', false, true);
     if (applied === false) return fail('이 파일은 브라우저가 열지 못했습니다 — 사진이나 다른 영상으로 해 보세요.');
@@ -8192,10 +8197,12 @@
     function persist() {
       if (saved) return;
       saved = true;
-      artIdbPut({ blob: f, name: name, type: f.type || '', at: Date.now() }, function (ok) {
+      artIdbPut({ blob: f, name: name, type: f.type || '', at: Date.now() }, function (ok, reason) {
         M.uploading = false;
         say(ok ? '이 기기에도 저장했습니다(새로고침 후에도 남습니다).'
-               : '이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다.');
+               : (reason === 'large' ? '대용량 파일이라 이 기기 저장은 건너뛰었지만 지금 판넬 재생은 그대로 됩니다.'
+               : (reason === 'quota' ? '이 기기 저장 공간이 모자라 저장은 건너뛰었지만 지금 판넬 재생은 그대로 됩니다.'
+               : '이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다.')));
       });
     }
     /* 3) 모달 화면에만 먼저 띄운다(폰 디코더 하나) — 앞서 보던 모달 영상은 먼저 걷어낸다 */
@@ -8218,7 +8225,15 @@
         v.loop = true;
         v.muted = false;
         v.onerror = function () { artUploadCodecFail(v); };
-        var done = function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); persist(); };
+        /* 반복 재생으로 'playing' 이 다시 와도 이미 알린 문구(저장 건너뛰 안내 등)를 덮어쓰지 않는다 */
+        var playSaid = false;
+        var done = function () {
+          M.uploading = false;
+          if (playSaid) return;
+          playSaid = true;
+          say('닫으면 미술관 판넬에서도 반복 재생됩니다.');
+          persist();
+        };
         ['loadeddata', 'canplay', 'playing'].forEach(function (ev) {
           v.addEventListener(ev, done);
         });
@@ -8852,7 +8867,7 @@
 
     // 실제 조명 3개(핑크·시안·골드) — 작동할 때만 켠다(폰 부담 최소)
     [0xff3f8f, 0x35e0ff, 0xffc23a].forEach(function (c, k) {
-      var pl = new THREE.PointLight(c, 0.0, 13, 2);
+      var pl = new THREE.PointLight(c, 0.0, 16, 2);
       pl.position.set(MIRROR_CENTER.x + (k - 1) * 2.2, 3.4, MIRROR_CENTER.z + (k === 1 ? -1.6 : 1.6));
       scene.add(pl);
       MIRRORBALL.lights[k].point = pl;
@@ -8884,7 +8899,10 @@
   function updateMirrorball(dt) {
     if (!MIRRORBALL.group || state.floor !== 1) return;
     var t = state.elapsed;
-    var playing = !!KARAOKE_STATE.playing;
+    /* 반주 재생 · 마이크 · 유튜브 MR 검색(새 창) 중 어느 것으로 노래가 시작돼도 켜진다 */
+    var mrOn = !!KARAOKE_STATE.mr && (!KARAOKE_STATE.mrUntil || Date.now() < KARAOKE_STATE.mrUntil);
+    if (!mrOn && KARAOKE_STATE.mr) { KARAOKE_STATE.mr = false; KARAOKE_STATE.mrUntil = 0; }
+    var playing = !!(KARAOKE_STATE.playing || KARAOKE_STATE.mic || mrOn);
     MIRRORBALL.on = playing;
     // 부드럽게 켜고 끈다(0.9초쯤)
     MIRRORBALL.level += ((playing ? 1 : 0) - MIRRORBALL.level) * Math.min(1, dt * 3.2);
@@ -8896,14 +8914,14 @@
     if (MIRRORBALL.ball) {
       MIRRORBALL.ball.rotation.y = MIRRORBALL.spin;
       MIRRORBALL.ball.rotation.x = Math.sin(t * 0.4) * 0.08;
-      MIRRORBALL.ball.material.emissiveIntensity = 0.35 + lv * (0.6 + beat * 1.1);
+      MIRRORBALL.ball.material.emissiveIntensity = 0.45 + lv * (0.9 + beat * 1.3);
     }
     for (var i = 0; i < MIRRORBALL.glints.length; i++) {
       var gl = MIRRORBALL.glints[i], u = gl.userData;
       var a = u.a + MIRRORBALL.spin;
       gl.position.set(Math.sin(u.b) * Math.cos(a) * 0.6, MIRROR_CENTER.y + Math.cos(u.b) * 0.6, Math.sin(u.b) * Math.sin(a) * 0.6);
-      gl.material.opacity = lv * (0.35 + 0.65 * Math.abs(Math.sin(t * u.sp + u.a * 3)));
-      gl.scale.setScalar(0.1 + lv * 0.12);
+      gl.material.opacity = lv * (0.5 + 0.5 * Math.abs(Math.sin(t * u.sp + u.a * 3)));
+      gl.scale.setScalar(0.11 + lv * 0.17);
     }
 
     // 스포트 렌즈·빛기둥·실제 조명
@@ -8911,12 +8929,12 @@
     for (var k = 0; k < MIRRORBALL.cones.length; k++) {
       var cc = MIRRORBALL.cones[k];
       var pulse = Math.max(0, Math.sin(t * 3.1 + k * 1.27));
-      cc.mat.opacity = lv * (0.006 + 0.018 * pulse);
+      cc.mat.opacity = lv * (0.055 + 0.085 * pulse);
       var L = MIRRORBALL.lights[k];
-      L.lens.opacity = 0.18 + lv * (0.45 + 0.45 * pulse);
+      L.lens.opacity = 0.22 + lv * (0.62 + 0.36 * pulse);
       L.lens.color.setHex(pal[(k + Math.floor(t * 1.6)) % pal.length]);
       if (L.point) {
-        L.point.intensity = lv * (0.30 + 0.55 * pulse);
+        L.point.intensity = lv * (1.25 + 1.55 * pulse);
         L.point.color.setHex(pal[(k + Math.floor(t * 1.1)) % pal.length]);
       }
     }
@@ -8934,9 +8952,9 @@
         sp.mesh.position.set(Math.cos(ang) * sp.rad, sp.y, Math.sin(ang) * sp.rad * 0.82);
         sp.mesh.rotation.z = ang;
       }
-      var sc = 0.55 + 0.75 * Math.abs(Math.sin(t * sp.sp * 1.6 + sp.ang));
+      var sc = 0.8 + 1.1 * Math.abs(Math.sin(t * sp.sp * 1.6 + sp.ang));
       sp.mesh.scale.setScalar(sc);
-      sp.mat.opacity = lv * (0.42 + 0.46 * Math.abs(Math.sin(t * 2.4 + sp.ang * 2)));
+      sp.mat.opacity = lv * (0.62 + 0.36 * Math.abs(Math.sin(t * 2.4 + sp.ang * 2)));
       sp.mat.color.setHex(pal[(s + Math.floor(t * 2.2)) % pal.length]);
     }
   }
@@ -16962,6 +16980,11 @@
     var a = document.createElement('a');
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    /* 🪩 반주 검색(새 창)으로도 노래방은 시작된 것으로 본다 — 미러볼·LED 싸이키가 돌게(mr 플래그)
+       유튜브에서 부르는 동안(30분) 창을 닫아도 조명은 계속 돈다. */
+    KARAOKE_STATE.mr = true;
+    KARAOKE_STATE.mrUntil = Date.now() + 30 * 60 * 1000;
+    refreshKaraokeScreen();
     toast('🎹 ' + q + ' 반주를 유튜브 새 창에서 찾습니다', 2600);
     return true;
   }
@@ -16999,6 +17022,8 @@
     frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     player.appendChild(frame);
     KARAOKE_STATE.playing = true;
+    KARAOKE_STATE.mr = false;
+    KARAOKE_STATE.mrUntil = 0;
     karaokeSyncControls();
     refreshKaraokeScreen();
     /* 유튜브 반주가 시작되면 안드로이드가 오디오 포커스를 넘기며 마이크 엔진을 멈추기도 한다 —
@@ -17018,13 +17043,15 @@
     if (stop) stop.classList.toggle('hidden', !KARAOKE_STATE.playing);
   }
 
-  function karaokeStopVideo() {
+  function karaokeStopVideo(keepMr) {
     var player = $('kr-player'), empty = $('kr-empty');
     if (player) {
       var frames = player.querySelectorAll('iframe');
       for (var i = 0; i < frames.length; i++) frames[i].parentNode.removeChild(frames[i]);
     }
     if (empty) empty.classList.remove('hidden');
+    /* 창을 닫을 때(keepMr)는 유튜브 MR로 계속 부르는 중이므로 조명을 끄지 않는다 */
+    if (!keepMr) { KARAOKE_STATE.mr = false; KARAOKE_STATE.mrUntil = 0; }
     if (KARAOKE_STATE.playing) {
       KARAOKE_STATE.playing = false;
       refreshKaraokeScreen();
@@ -18403,7 +18430,7 @@
   }
 
   function closeKaraoke() {
-    karaokeStopVideo();
+    karaokeStopVideo(true);       // 유튜브 MR로 부르는 중이면 미러볼·조명은 그대로 둔다
     karaokeMicStop();
     hideOverlay('karaokeModal');
   }
@@ -25065,6 +25092,7 @@
           mirror: function () {
             return { built: !!MIRRORBALL.group, on: MIRRORBALL.on, level: +MIRRORBALL.level.toFixed(2),
                      spin: +MIRRORBALL.spin.toFixed(2), spots: MIRRORBALL.spots.length,
+                     playing: !!KARAOKE_STATE.playing, mic: !!KARAOKE_STATE.mic, mr: !!KARAOKE_STATE.mr,
                      pos: { x: MIRROR_CENTER.x, z: MIRROR_CENTER.z, y: MIRROR_CENTER.y } };
           }
         },
