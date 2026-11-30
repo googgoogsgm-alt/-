@@ -1605,10 +1605,12 @@
   #artVideo .x{background:rgba(255,255,255,.12);color:#fff}
   #artVideo h2{margin:8px 0 2px;font-size:19px;color:#fff}
   #artVideo .at-sub{margin:0 0 8px;font-size:11.5px;font-weight:600;color:#b9ac90;line-height:1.5}
-  .av-tabs{display:flex;gap:6px;margin:2px 0 9px}
-  .av-tab{flex:1 1 0;border:1px solid rgba(201,162,39,.35);background:rgba(255,255,255,.05);color:#e8dfc8;
-    font-family:inherit;font-size:12px;font-weight:900;border-radius:10px;padding:9px 6px;cursor:pointer}
-  .av-tab.on{background:linear-gradient(180deg,#d8b23c,#a8801c);color:#1b1405;border-color:#e6c255}
+  /* 탭은 '작은 탭'으로 — 아래 금색 업로드 단추와 헷갈리지 않게 */
+  .av-tabs{display:inline-flex;align-self:flex-start;gap:3px;margin:0 0 10px;padding:3px;border-radius:9px;
+    background:rgba(0,0,0,.45);border:1px solid rgba(201,162,39,.22)}
+  .av-tab{flex:0 0 auto;border:0;background:transparent;color:#a99b7c;
+    font-family:inherit;font-size:11px;font-weight:800;border-radius:7px;padding:6px 10px;cursor:pointer;line-height:1.25}
+  .av-tab.on{background:rgba(216,178,60,.2);color:#f4e2a8;box-shadow:inset 0 0 0 1px rgba(230,194,85,.55)}
   .av-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;
     border:1px solid rgba(201,162,39,.35);display:flex;align-items:center;justify-content:center}
   .av-stage iframe,.av-stage video{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain}
@@ -1619,8 +1621,17 @@
   .av-empty span:first-child{font-size:34px}
   .av-pane{margin-top:9px}
   .av-pane.hidden{display:none}
-  #av-file{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;margin:-1px;
-    opacity:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* 📱 폰 업로드 단추 — 화면 밖 1px 입력 대신, 입력이 단추를 그대로 덮는다.
+     누르면 JS 우회 없이 브라우저가 직접 파일 선택기를 연다(안드로이드·삼성 인터넷 포함). */
+  .av-pickwrap{position:relative;display:inline-flex;min-width:100%;border-radius:10px;overflow:hidden}
+  #artVideo #av-pick{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;
+    min-height:46px;padding:13px 16px;font-size:13.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;
+    box-shadow:0 8px 18px rgba(0,0,0,.4)}
+  #artVideo #av-pick.on-pulse{animation:avPickPulse 1s ease-in-out 2}
+  @keyframes avPickPulse{0%,100%{transform:scale(1);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+    50%{transform:scale(1.035);box-shadow:0 0 0 4px rgba(230,194,85,.55)}}
+  #av-file{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;
+    opacity:0;cursor:pointer;font-size:16px;z-index:3}
   #artVideo .at-btn{border:1px solid rgba(201,162,39,.45);background:rgba(255,255,255,.07);
     color:#f0e6cc;font-family:inherit;font-size:12px;font-weight:900;border-radius:10px;padding:9px 12px;cursor:pointer}
   #artVideo .at-btn.pri{background:linear-gradient(180deg,#d8b23c,#a8801c);color:#1b1405;border-color:#e6c255}
@@ -2192,16 +2203,18 @@
     <h2 id="av-title">미디어 아트 · 미술관 안내</h2>
     <p class="at-sub" id="av-sub">입구 안쪽 벽 판넬입니다. <b>내 폰에 있는 동영상·사진을 골라 바로 소리와 함께 재생</b>되며, 판넬에 걸면 미술관을 드나들 때 자동으로 반복 재생됩니다.</p>
     <div class="av-tabs">
-      <button type="button" class="av-tab on" id="av-tab-file" data-av-tab="file">📱 내 폰에서 올리기</button>
+      <button type="button" class="av-tab on" id="av-tab-file" data-av-tab="file">📱 폰에서 올리기</button>
       <button type="button" class="av-tab" id="av-tab-url" data-av-tab="url">🔗 주소로 재생</button>
     </div>
     <div class="av-stage" id="av-stage">
-      <div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 동영상·사진 고르기</b>를 누르거나, 기본 미디어 아트 영상을 재생해 보세요.</span></div>
+      <div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 내 폰 동영상·사진 올리기</b> 단추를 누르면 폰의 사진·동영상을 고르는 창이 바로 열립니다.</span></div>
     </div>
     <div class="av-pane" id="av-pane-file">
-      <input class="au-file" type="file" id="av-file" accept="video/*,image/*,.mp4,.m4v,.mov,.webm,.3gp,.mkv,.avi,.ogv,.jpg,.jpeg,.png,.gif,.webp,.heic,.bmp">
+      <span class="av-pickwrap">
+        <input type="file" id="av-file" accept="video/*,image/*,.mp4,.m4v,.mov,.webm,.3gp,.mkv,.avi,.ogv,.jpg,.jpeg,.png,.gif,.webp,.heic,.bmp">
+        <label for="av-file" id="av-pick" class="at-btn pri av-pickface">📱 내 폰 동영상·사진 올리기</label>
+      </span>
       <div class="av-btns">
-        <button type="button" class="at-btn pri" id="av-pick">📱 동영상·사진 고르기</button>
         <button type="button" class="at-btn" id="av-use-panel">📺 판넬에 걸기</button>
         <button type="button" class="at-btn" id="av-clear">🗑️ 저장된 미디어 지우기</button>
       </div>
@@ -7249,10 +7262,22 @@
     var vc = $('av-close'); if (vc) vc.addEventListener('click', artVideoClose);
     ['file', 'url'].forEach(function (m) {
       var t = $('av-tab-' + m);
-      if (t) t.addEventListener('click', function () { artVideoTab(m); });
+      if (t) t.addEventListener('click', function () {
+        /* 이미 '폰에서 올리기' 탭이 선택된 상태에서 또 누르면 파일 선택창으로 이어 준다 */
+        if (m === 'file' && ART_MEDIA.modalMode === 'file') { avPickNudge(); return; }
+        artVideoTab(m);
+      });
     });
     var pick = $('av-pick'), fileIn = $('av-file');
-    if (pick && fileIn) pick.addEventListener('click', function () { try { fileIn.click(); } catch (e) {} });
+    /* 📱 업로드 단추는 #av-file 입력이 단추를 그대로 덮고 있어 누르면 브라우저가 직접
+       파일 선택기를 연다(프로그래밍 .click() 을 쓰지 않는다 — 모바일에서 무시될 수 있음).
+       그래도 단추(label) 자체를 누른 경우를 위해 보조로 한 번 더 이어 준다. */
+    if (pick && fileIn) pick.addEventListener('click', function (ev) {
+      /* 입력을 직접 누른 경우엔 브라우저가 이미 열었으니 건드리지 않는다 */
+      if (ev && ev.target && ev.target !== pick) return;
+      var msg = $('av-msg');
+      if (msg && !msg.textContent) msg.textContent = '폰의 사진·동영상 목록이 열립니다 — 파일을 하나 골라 주세요.';
+    });
     if (fileIn) fileIn.addEventListener('change', function () {
       var f = fileIn.files && fileIn.files[0];
       var msg = $('av-msg');
@@ -7921,7 +7946,7 @@
   function artVideoStageClear() {
     var st = $('av-stage');
     if (!st) return;
-    st.innerHTML = '<div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 동영상·사진 고르기</b>를 누르거나, 기본 미디어 아트 영상을 재생해 보세요.</span></div>';
+    st.innerHTML = '<div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 내 폰 동영상·사진 올리기</b> 단추를 누르면 폰의 사진·동영상을 고르는 창이 바로 열립니다.</span></div>';
   }
   function artVideoTab(mode) {
     ART_MEDIA.modalMode = mode;
@@ -7932,6 +7957,18 @@
       var t = $('av-tab-' + m);
       if (t) t.classList.toggle('on', m === mode);
     });
+  }
+  /* 파일 탭을 다시 눌렀을 때 — 업로드 단추를 깜박여 가리키고 파일 선택으로 바로 이어 준다 */
+  function avPickNudge() {
+    var face = $('av-pick'), fileIn = $('av-file'), msg = $('av-msg');
+    if (msg) msg.textContent = '아래 금색 [📱 내 폰 동영상·사진 올리기] 단추를 누르면 폰의 사진·동영상 목록이 열립니다.';
+    if (face) {
+      face.classList.remove('on-pulse');
+      void face.offsetWidth;
+      face.classList.add('on-pulse');
+      setTimeout(function () { if (face) face.classList.remove('on-pulse'); }, 2200);
+    }
+    try { if (fileIn) fileIn.click(); } catch (e) {}
   }
   function artVideoPlayUrl(url) {
     var st = $('av-stage'), msg = $('av-msg2');
