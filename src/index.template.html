@@ -16984,6 +16984,7 @@
        유튜브에서 부르는 동안(30분) 창을 닫아도 조명은 계속 돈다. */
     KARAOKE_STATE.mr = true;
     KARAOKE_STATE.mrUntil = Date.now() + 30 * 60 * 1000;
+    karaokeSyncControls();
     refreshKaraokeScreen();
     toast('🎹 ' + q + ' 반주를 유튜브 새 창에서 찾습니다', 2600);
     return true;
@@ -17037,10 +17038,11 @@
     return true;
   }
 
-  /* 정지 단추는 실제로 반주가 돌 때만 보인다(선곡 전 화면이 비어 보이지 않게) */
+  /* 정지 단추는 실제로 반주가 돌 때만 보인다(선곡 전 화면이 비어 보이지 않게).
+     유튜브 MR로 부르는 중(mr)에도 조명을 끌 수 있도록 함께 보여 준다. */
   function karaokeSyncControls() {
     var stop = $('kr-stop');
-    if (stop) stop.classList.toggle('hidden', !KARAOKE_STATE.playing);
+    if (stop) stop.classList.toggle('hidden', !(KARAOKE_STATE.playing || KARAOKE_STATE.mr));
   }
 
   function karaokeStopVideo(keepMr) {
