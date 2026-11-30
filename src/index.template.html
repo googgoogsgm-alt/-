@@ -8183,6 +8183,18 @@
       if (msg) msg.textContent = '✅ 미디어 판넬에 올렸어요!' + (note ? ' — ' + note : '');
     }
     if (!st) return false;
+    /* 이 기기 저장은 '실제로 열린 뒤'에만 — 열지 못하는 형식(HEVC 등)을 저장해 두면
+       새로고침마다 그 파일을 다시 열려다 화면이 비기 때문이다. */
+    var saved = false;
+    function persist() {
+      if (saved) return;
+      saved = true;
+      artIdbPut({ blob: f, name: name, type: f.type || '', at: Date.now() }, function (ok) {
+        M.uploading = false;
+        say(ok ? '이 기기에도 저장했습니다(새로고침 후에도 남습니다).'
+               : '이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다.');
+      });
+    }
     /* 3) 모달 화면에만 먼저 띄운다(폰 디코더 하나) — 앞서 보던 모달 영상은 먼저 걷어낸다 */
     artStageVideoDetach();
     if (kind === 'image') {
@@ -8193,7 +8205,7 @@
           M.uploading = false; M.pending = null;
           artStageNotice('🖼️', '이 사진을 열 수 없습니다', '다른 사진으로 올려 주세요.');
         };
-        im.onload = function () { M.uploading = false; say(); };
+        im.onload = function () { M.uploading = false; say(); persist(); };
         im.src = url;
       }
     } else {
@@ -8203,8 +8215,8 @@
         v.loop = true;
         v.muted = false;
         v.onerror = function () { artUploadCodecFail(v); };
-        v.addEventListener('loadeddata', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); });
-        v.addEventListener('playing', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); });
+        v.addEventListener('loadeddata', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); persist(); });
+        v.addEventListener('playing', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); persist(); });
         /* 큰 영상은 폰에서 준비가 늦다 — 12초가 지나도 아무것도 안 뜨면 상태를 알린다 */
         setTimeout(function () {
           if ($('av-play') !== v || v.readyState >= 2 || v.error) return;
@@ -8225,12 +8237,6 @@
         });
       }
     }
-    /* 4) 이 기기에도 저장(새로고침 후 유지) — 실패해도 위 재생은 그대로 */
-    artIdbPut({ blob: f, name: name, type: f.type || '', at: Date.now() }, function (ok) {
-      M.uploading = false;
-      say(ok ? '이 기기에도 저장했습니다(새로고침 후에도 남습니다).'
-             : '이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다.');
-    });
     return true;
   }
 
