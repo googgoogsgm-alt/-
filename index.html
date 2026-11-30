@@ -8221,8 +8221,10 @@
         v.loop = true;
         v.muted = false;
         v.onerror = function () { artUploadCodecFail(v); };
-        v.addEventListener('loadeddata', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); persist(); });
-        v.addEventListener('playing', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); persist(); });
+        var done = function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); persist(); };
+        ['loadedmetadata', 'loadeddata', 'canplay', 'play', 'playing'].forEach(function (ev) {
+          v.addEventListener(ev, done);
+        });
         /* 큰 영상은 폰에서 준비가 늦다 — 12초가 지나도 아무것도 안 뜨면 상태를 알린다 */
         setTimeout(function () {
           if ($('av-play') !== v || v.readyState >= 2 || v.error) return;
