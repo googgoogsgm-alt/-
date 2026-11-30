@@ -1616,6 +1616,8 @@
   .av-stage iframe,.av-stage video{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain}
   .av-stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
   .av-empty{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:16px;color:#9c9078}
+  /* 코덱 오류처럼 안내가 길 때는 잘리지 않고 스크롤되게 */
+  .av-stage .av-empty{max-height:100%;overflow-y:auto;padding:10px 12px}
   .av-empty span{font-size:12px;font-weight:700;line-height:1.5;max-width:420px}
   .av-empty b{font-size:14px;color:#e8dfc8}
   .av-empty span:first-child{font-size:34px}
@@ -2265,7 +2267,7 @@
         <button type="button" class="at-btn" id="av-clear">🗑️ 저장된 미디어 지우기</button>
       </div>
       <p class="au-msg" id="av-msg"></p>
-      <p class="au-hint">· 고른 파일은 이 기기(IndexedDB)에 저장되어 새로고침 후에도 남습니다. 저장이 안 되는 경우에도 <b>지금 바로 재생은 그대로</b> 됩니다.<br>· 사진은 화면에 그림처럼 걸립니다.</p>
+      <p class="au-hint">· 고른 파일은 이 기기(IndexedDB)에 저장되어 새로고침 후에도 남습니다. 저장이 안 되는 경우에도 <b>지금 바로 재생은 그대로</b> 됩니다.<br>· 사진은 화면에 그림처럼 걸립니다.<br>· 골랐는데 화면이 안 뜨면 그 영상은 브라우저가 못 여는 형식(HEVC·일부 4K)일 수 있습니다 — <b>MP4(H.264) 영상이나 사진</b>으로 올려 주세요.</p>
     </div>
     <div class="av-pane hidden" id="av-pane-url">
       <div class="cn-urlrow">
@@ -7325,67 +7327,46 @@
       var msg = $('av-msg');
       if (msg && !msg.textContent) msg.textContent = '폰의 사진·동영상 목록이 열립니다 — 파일을 하나 골라 주세요.';
     });
-    if (fileIn) fileIn.addEventListener('change', function () {
-      if (!artIsAdmin()) return;                       // 🔐 관리자만 올린다
-      var f = fileIn.files && fileIn.files[0];
-      var msg = $('av-msg');
-      /* 같은 파일을 다시 고를 수 있게 입력을 비운다(고른 파일은 f 에 그대로 남아 있다) */
-      try { fileIn.value = ''; } catch (e0) {}
-      if (!f) { if (msg) msg.textContent = '파일을 읽지 못했습니다 — 한 번 더 골라 주세요.'; return; }
-      /* 안드로이드는 f.type 이 빈 문자열·octet-stream 으로 오기도 한다 — 확장자로도 판별 */
-      var kind = artMediaKindOf(f);
-      if (f.size > 220 * 1024 * 1024) { if (msg) msg.textContent = '220MB 이하 파일만 올릴 수 있습니다.'; return; }
-      var note = '';
-      function say(next) {
-        if (next !== undefined) note = next;
-        if (msg) msg.textContent = '✅ 미디어 판넬에 올렸어요!' + (note ? ' — ' + note : '');
-      }
-      if (msg) msg.textContent = '📤 ' + (f.name || '파일') + ' 올리는 중...';
-      /* 저장(IndexedDB) 성공 여부와 상관없이 먼저 판넬에 건다 */
-      var applied = artMediaUseBlob(f, f.name || '', f.type || '', false);
-      if (applied === false) {
-        if (msg) msg.textContent = '이 파일은 브라우저가 열지 못했습니다 — 다른 영상으로 해 보세요.';
+    /* 📱 폰 갤러리에서 파일을 고른 순간.
+       삼성 인터넷은 갤러리를 다녀오는 사이에 (1) 입력값을 그 자리에서 비우면 고른 파일
+       참조가 무효가 되고, (2) change 가 한 번 더 오거나 늦게 오기도 한다.
+       → 입력 초기화는 재생이 걸린 뒤로 미루고, 같은 파일은 한 번만 처리한다. */
+    var lastPick = { at: 0, key: '' };
+    function onFilePicked() {
+      if (!artIsAdmin()) {                             // 🔐 관리자만 올린다
+        var m0 = $('av-msg');
+        if (m0) m0.textContent = '영상을 올리려면 [🔐 관리자 로그인 후 조정]으로 먼저 들어와 주세요.';
+        try { fileIn.value = ''; } catch (e9) {}
         return;
       }
-      /* 모달에서 바로 재생 — 3D 판넬 <video> 는 잠시 멈춰 폰 디코더 하나만 쓴다 */
-      ART_MEDIA.modalHold = true;
-      try { if (ART_MEDIA.video && !ART_MEDIA.video.paused) ART_MEDIA.video.pause(); } catch (e1) {}
-      var st = $('av-stage');
-      var url = ART_MEDIA.objectUrl;
-      if (st) {
-        if (kind === 'image') {
-          st.innerHTML = '<img id="av-img" alt="미술관 미디어">';
-          var im = $('av-img'); if (im) im.src = url;
-        } else {
-          st.innerHTML = '<video id="av-play" controls playsinline autoplay loop></video>';
-          var v = $('av-play');
-          if (v) {
-            v.src = url; v.muted = false;
-            var p = v.play();
-            if (p && p.catch) p.catch(function () {
-              v.muted = true;
-              try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {}
-              artMediaSoundHint('🔇 브라우저가 소리를 막았습니다 — [🔊 소리 켜기]를 눌러 주세요');
-              say('음소거로 재생 중 — [🔊 소리 켜기]를 누르면 소리가 납니다.');
-            });
-            /* 폰은 준비가 늦어도 준비되는 순간 판넬에 반영됐다고 알린다 */
-            v.addEventListener('loadeddata', function () { say(); });
-            v.addEventListener('canplay', function () { say(); });
-          }
-        }
+      var f = fileIn.files && fileIn.files[0];
+      var now = Date.now();
+      if (!f) {
+        /* 값을 비운 뒤 따라오는 빈 change 는 무시한다 */
+        if (now - lastPick.at < 3000) return;
+        var m1 = $('av-msg');
+        if (m1) m1.textContent = '파일을 읽지 못했습니다 — [📱 내 폰 동영상·사진 올리기]를 한 번 더 눌러 주세요.';
+        return;
       }
-      say();
-      /* 저장은 판넬 적용 뒤에 — 여기서 실패해도 위 재생·판넬은 이미 걸려 있다 */
-      artIdbPut({ blob: f, name: f.name || '', type: f.type || '', at: Date.now() }, function (ok) {
-        say(ok ? '이 기기에도 저장했습니다(새로고침 후에도 남습니다).'
-               : '이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다.');
-      });
-    });
+      var key = [f.name || '', f.size || 0, f.lastModified || 0].join('|');
+      if (key === lastPick.key && now - lastPick.at < 1500) return;   // change + input 중복
+      lastPick.at = now; lastPick.key = key;
+      /* ⚠️ 입력값 초기화는 재생이 걸린 뒤로 미룬다(즉시 비우면 File 참조가 죽는 기기가 있다) */
+      setTimeout(function () { try { fileIn.value = ''; } catch (e0) {} }, 800);
+      artUploadPick(f);
+    }
+    if (fileIn) {
+      fileIn.addEventListener('change', onFilePicked);
+      fileIn.addEventListener('input', onFilePicked);    // change 가 안 오는 기기 보조(중복은 위에서 걸러진다)
+    }
     var usePanel = $('av-use-panel');
     if (usePanel) usePanel.addEventListener('click', function () {
       if (!artIsAdmin()) return;                       // 🔐 관리자만 판넬에 건다
       var msg = $('av-msg');
       if (!ART_MEDIA.objectUrl) { if (msg) msg.textContent = '먼저 동영상이나 사진을 골라 주세요.'; return; }
+      /* 모달에서만 돌던(판넬에 아직 안 건) 미디어면 지금 판넬에 건다 */
+      var pend = ART_MEDIA.pending;
+      if (pend) { ART_MEDIA.pending = null; artMediaAttach(pend.url, pend.kind, pend.name, true); }
       artMediaRedrawPoster();
       if (msg) msg.textContent = '📺 판넬에 걸었습니다 — 미술관을 드나들면 자동으로 반복 재생됩니다.';
       toast('🎬 미술관 판넬에 걸었습니다 — 다시 들어오면 자동 재생됩니다', 3000);
@@ -7396,18 +7377,20 @@
       var msg = $('av-msg');
       artIdbClear(function () {
         ART_MEDIA.stored = null; ART_MEDIA.name = '';
+        ART_MEDIA.pending = null;
+        artStageVideoDetach();
         try { if (ART_MEDIA.objectUrl) URL.revokeObjectURL(ART_MEDIA.objectUrl); } catch (e) {}
         ART_MEDIA.objectUrl = null;
         artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true);
         artMediaRedrawPoster();
-        var st = $('av-stage'); if (st) st.innerHTML = '';
         if (msg) msg.textContent = '저장된 미디어를 지우고 기본 미디어 아트로 돌렸습니다.';
       });
     });
     var stopBtn = $('av-stop');
     if (stopBtn) stopBtn.addEventListener('click', function () {
       if (!artIsAdmin()) return;                       // 🔐 관리자만 완전히 끈다
-      var st = $('av-stage'); if (st) st.innerHTML = '';
+      artStageVideoDetach();
+      ART_MEDIA.pending = null;                        // 모달을 닫아도 판넬에 걸지 않는다
       ART_MEDIA.userStopped = true;
       ART_MEDIA.stoppedByUser = true;                  // 다시 들어와도 내가 켜기 전에는 재생하지 않는다
       ART_MEDIA.keepSoundOn = false;
@@ -8038,7 +8021,10 @@
     if (ART_VID_EXT.test(n)) return 'video';
     return 'video';                              // 애매하면 영상으로
   }
-  function artMediaUseBlob(blob, name, type, save) {
+  /* deferPanel: 판넬 <video> 에는 아직 걸지 않고 '모달에서 먼저 재생'(M.pending)만 해 둔다.
+     폰은 하드웨어 디코더가 하나뿐인 경우가 많아, 같은 파일을 판넬과 모달에서 동시에 열면
+     디코더가 모자라 화면이 검게 비거나 첫 프레임이 안 나온다. 모달을 닫을 때 판넬로 건다. */
+  function artMediaUseBlob(blob, name, type, save, deferPanel) {
     var M = ART_MEDIA;
     var kind = artMediaKindOf({ type: type, name: name });
     try { if (M.objectUrl) URL.revokeObjectURL(M.objectUrl); } catch (e) {}
@@ -8049,14 +8035,43 @@
     M.name = name || '';
     M.kind = kind;
     M.stored = { name: name || '', type: type || '', size: blob.size || 0, at: Date.now() };
-    artMediaAttach(url, kind, name);
+    if (deferPanel) {
+      M.src = url;
+      M.pending = { url: url, kind: kind, name: name || '' };
+    } else {
+      M.pending = null;
+      artMediaAttach(url, kind, name);
+    }
     artMediaRedrawPoster();
     if (save) artIdbPut({ blob: blob, name: name || '', type: type || '', at: Date.now() }, function () {});
     return true;
   }
+  /* 갤러리를 다녀오는 사이 페이지가 새로 열렸을 때(안드로이드가 탭을 다시 만드는 경우)
+     모달과 마지막 미디어를 다시 띄워 "고른 뒤에 아무것도 안 뜨는" 일을 막는다. */
+  var ART_MODAL_KEY = 'dokdo_art_modal_open_v1';
+  function artModalResumeAfterReload() {
+    var at = 0;
+    try { at = parseInt(sessionStorage.getItem(ART_MODAL_KEY) || '0', 10) || 0; } catch (e0) { return; }
+    if (!at || Date.now() - at > 120000) return;           // 2분 안에 새로 열렸을 때만
+    var box = $('artVideo');
+    if (!box || !box.classList.contains('hidden')) return;
+    artVideoOpen();
+    /* 새로 열린 페이지는 소리 자동재생이 막히므로, 화면이라도 움직이게 음소거로 한 번 더 */
+    setTimeout(function () {
+      var mv = $('av-play');
+      if (!mv || mv.error || !mv.paused) return;
+      try { mv.muted = true; var p = mv.play(); if (p && p.catch) p.catch(function () {}); } catch (e1) {}
+    }, 700);
+    var msg = $('av-msg');
+    if (msg) msg.textContent = '갤러리를 다녀오는 사이 화면이 새로 열렸습니다 — 마지막에 올린 미디어를 다시 불러왔어요. 방금 고른 파일이 보이지 않으면 [📱 내 폰 동영상·사진 올리기]를 한 번 더 눌러 주세요.';
+  }
   function artMediaRestore() {
     artIdbGet(function (rec) {
-      if (!rec || !rec.blob) { artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true); return; }
+      if (!rec || !rec.blob) {
+        artMediaAttach(ART_MEDIA.DEFAULT, 'video', '기본 미디어 아트', true);
+        artModalResumeAfterReload();
+        return;
+      }
       var kind = artMediaKindOf({ type: rec.type || '', name: rec.name || '' });
       try { if (ART_MEDIA.objectUrl) URL.revokeObjectURL(ART_MEDIA.objectUrl); } catch (e) {}
       var url = '';
@@ -8067,7 +8082,156 @@
       ART_MEDIA.name = rec.name || '';
       artMediaAttach(url, kind, rec.name || '', true);
       artMediaRedrawPoster();
+      artModalResumeAfterReload();
     });
+  }
+
+  /* ── 📱 폰에서 고른 파일 → 화면에 바로 ────────────────────────────
+     삼성 갤러리를 다녀오면 (1) 모달이 닫혀 있거나 (2) 돌아온 순간 판넬 영상과 모달 영상이
+     같은 파일을 함께 열어 폰 디코더가 모자라 화면이 검게 비는 경우가 있다.
+     → 모달을 먼저 확실히 띄우고, 판넬 영상은 멈춘 채 모달 영상 하나만 재생한다.
+       판넬에는 모달을 닫을 때 이어서 건다(M.pending).            */
+  function artStageNotice(icon, title, lines) {
+    var st = $('av-stage');
+    if (!st) return;
+    var arr = Object.prototype.toString.call(lines) === '[object Array]' ? lines : [lines];
+    var body = [];
+    for (var i = 0; i < arr.length; i++) body.push(escapeHtml(arr[i]));
+    st.innerHTML = '<div class="av-empty" id="av-empty"><span>' + icon + '</span><b>' +
+      escapeHtml(title) + '</b><span>' + body.join('<br>') + '</span></div>';
+  }
+  /* 모달 <video> 를 걷어 디코더 하나를 확실히 비운다(판넬로 넘기기 전에) */
+  function artStageVideoDetach() {
+    var mv = $('av-play');
+    if (mv) {
+      try { mv.onerror = null; } catch (e0) {}
+      try { mv.pause(); } catch (e1) {}
+      try { mv.removeAttribute('src'); mv.load(); } catch (e2) {}
+    }
+    var st = $('av-stage');
+    if (st) st.innerHTML = '';
+  }
+  /* 🎞️ 코덱 미지원(일부 HEVC/H.265·4K 등) — 빈 검은 화면 대신 이유와 해결책을 분명히 */
+  function artUploadCodecFail(v) {
+    ART_MEDIA.uploading = false;
+    ART_MEDIA.pending = null;              // 열지 못한 파일은 판넬에 걸지 않는다
+    var code = 0;
+    try { code = (v && v.error && v.error.code) || 0; } catch (e) {}
+    var text;
+    if (code === 2) {
+      text = '영상 파일을 읽는 중 문제가 생겼습니다 — 파일이 손상됐거나 전송이 끊겼습니다. 다시 골라 주세요.';
+    } else if (code === 3) {
+      text = '영상 데이터가 손상되어 재생할 수 없습니다 — 다른 영상으로 올려 주세요.';
+    } else {
+      text = '이 영상 형식(코덱)은 웹브라우저에서 재생할 수 없습니다 — 일반 MP4(H.264) 영상이나 사진으로 올려 주세요';
+    }
+    var msg = $('av-msg');
+    if (msg) msg.textContent = '⚠️ ' + text;
+    artStageNotice('🎞️', '이 영상은 브라우저에서 열 수 없습니다', [
+      text,
+      '· 삼성 갤러리의 HEVC(H.265)·일부 4K 영상은 브라우저가 열지 못합니다.',
+      '· 폰 카메라 설정의 「고효율 동영상」을 끄고 다시 찍거나, 사진으로 올려 주세요.'
+    ]);
+  }
+  /* 폰 화면을 다시 켜거나 돌아왔는데 모달 영상이 아직 멈춰 있으면 한 번 더 재생을 건다 */
+  function artUploadResume() {
+    var v = $('av-play');
+    if (!v || !ART_MEDIA.uploading) return;
+    try {
+      if (v.error) return;
+      if (v.readyState === 0 && v.getAttribute('src')) { try { v.load(); } catch (e0) {} }
+      if (v.paused) {
+        var p = v.play();
+        if (p && p.catch) p.catch(function () { v.muted = true; try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e1) {} });
+      }
+    } catch (e2) {}
+  }
+  /* 파일 하나를 모달 화면에 띄우고, 이 기기에 저장한다 */
+  function artUploadPick(f) {
+    var M = ART_MEDIA, msg = $('av-msg'), st = $('av-stage');
+    function fail(text) {
+      M.uploading = false;
+      if (msg) msg.textContent = '⚠️ ' + text;
+      artStageNotice('⚠️', '화면에 띄우지 못했습니다', text);
+      return false;
+    }
+    if (!f) return fail('파일을 읽지 못했습니다 — [📱 내 폰 동영상·사진 올리기]를 한 번 더 눌러 주세요.');
+    var name = f.name || '파일';
+    var mb = (f.size || 0) / (1024 * 1024);
+    var kind = artMediaKindOf(f);
+    /* 1) 모달부터 확실히 — 갤러리에서 돌아오며 닫혔어도 다시 띄운다 */
+    artVideoTab('file');
+    artVideoApplyAdmin();
+    M.modalHold = true;                              // 이제부터 판넬 <video> 는 쉰다
+    M.uploading = true;
+    try { if (M.video && !M.video.paused) M.video.pause(); } catch (e1) {}
+    try { if ($('artVideo').classList.contains('hidden')) showOverlay('artVideo'); } catch (e2) {}
+    if (msg) msg.textContent = '📤 ' + name + ' (' + mb.toFixed(1) + 'MB) 불러오는 중...';
+    if (f.size > 220 * 1024 * 1024) {
+      return fail(name + ' 은(는) ' + mb.toFixed(0) + 'MB 로 너무 큽니다(220MB 이하만). 사진이나 짧은 영상으로 올려 주세요.');
+    }
+    /* 2) 파일 → 이 브라우저의 영상 주소(blob URL). 판넬 <video> 에는 아직 걸지 않는다 */
+    var applied = artMediaUseBlob(f, name, f.type || '', false, true);
+    if (applied === false) return fail('이 파일은 브라우저가 열지 못했습니다 — 사진이나 다른 영상으로 해 보세요.');
+    var url = M.objectUrl;
+    var note = '';
+    function say(next) {
+      if (next !== undefined) note = next;
+      /* 코덱 오류 안내를 성공 문구로 덮어쓰지 않는다 */
+      var mv = $('av-play');
+      if (mv && mv.error) return;
+      if (msg) msg.textContent = '✅ 미디어 판넬에 올렸어요!' + (note ? ' — ' + note : '');
+    }
+    if (!st) return false;
+    /* 3) 모달 화면에만 먼저 띄운다(폰 디코더 하나) — 앞서 보던 모달 영상은 먼저 걷어낸다 */
+    artStageVideoDetach();
+    if (kind === 'image') {
+      st.innerHTML = '<img id="av-img" alt="미술관 미디어">';
+      var im = $('av-img');
+      if (im) {
+        im.onerror = function () {
+          M.uploading = false; M.pending = null;
+          artStageNotice('🖼️', '이 사진을 열 수 없습니다', '다른 사진으로 올려 주세요.');
+        };
+        im.onload = function () { M.uploading = false; say(); };
+        im.src = url;
+      }
+    } else {
+      st.innerHTML = '<video id="av-play" controls playsinline webkit-playsinline autoplay loop preload="auto"></video>';
+      var v = $('av-play');
+      if (v) {
+        v.loop = true;
+        v.muted = false;
+        v.onerror = function () { artUploadCodecFail(v); };
+        v.addEventListener('loadeddata', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); });
+        v.addEventListener('playing', function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); });
+        /* 큰 영상은 폰에서 준비가 늦다 — 12초가 지나도 아무것도 안 뜨면 상태를 알린다 */
+        setTimeout(function () {
+          if ($('av-play') !== v || v.readyState >= 2 || v.error) return;
+          if (msg) msg.textContent = '…아직 ' + name + ' 을(를) 준비하는 중입니다. 큰 영상은 폰에서 10~20초 걸릴 수 있습니다.';
+        }, 12000);
+        v.src = url;
+        try { v.load(); } catch (e3) {}
+        var p = null;
+        try { p = v.play(); } catch (e4) {}
+        if (p && p.catch) p.catch(function () {
+          if (v.error) return;                 // 코덱 오류 등은 아래 onerror 안내가 맡는다
+          /* 소리 자동재생이 막히면 음소거라도 화면부터 띄운다 */
+          v.muted = true;
+          try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e5) {}
+          M.soundBlocked = true;
+          artMediaSoundHint('🔇 브라우저가 소리를 막았습니다 — [🔊 소리 켜기]를 눌러 주세요');
+          say('음소거로 재생 중 — [🔊 소리 켜기]를 누르면 소리가 납니다.');
+        });
+      }
+    }
+    /* 4) 이 기기에도 저장(새로고침 후 유지) — 실패해도 위 재생은 그대로 */
+    artIdbPut({ blob: f, name: name, type: f.type || '', at: Date.now() }, function (ok) {
+      M.uploading = false;
+      say(ok ? '이 기기에도 저장했습니다(새로고침 후에도 남습니다).'
+             : '이 기기 저장만 안 됐지만 지금 감상·판넬 재생은 그대로 됩니다.');
+    });
+    return true;
   }
 
   /* ── 미디어 모달 ───────────────────────────────── */
@@ -8235,8 +8399,9 @@
     var st = $('av-stage');
     var msg = $('av-msg'); if (msg) msg.textContent = '';
     var msg2 = $('av-msg2'); if (msg2) msg2.textContent = '';
-    if (st) st.innerHTML = '';
+    artStageVideoDetach();
     showOverlay('artVideo');
+    try { sessionStorage.setItem(ART_MODAL_KEY, String(Date.now())); } catch (eK2) {}
     /* 저장된 미디어가 있으면 바로 보여 주고, 없으면 기본 미디어 아트를 바로 재생 */
     var play = function (url, kind, name, withSound) {
       if (!st) return;
@@ -8245,8 +8410,9 @@
         var im = $('av-img'); if (im) im.src = url;
         return;
       }
-      st.innerHTML = '<video id="av-play" controls playsinline autoplay loop playsinline></video>';
+      st.innerHTML = '<video id="av-play" controls playsinline webkit-playsinline autoplay loop preload="auto"></video>';
       var v = $('av-play');
+      v.onerror = function () { artUploadCodecFail(v); };
       v.src = url;
       v.muted = !withSound;
       var p = v.play();
@@ -8256,7 +8422,7 @@
         ART_MEDIA.soundBlocked = true;
         artMediaSoundHint('🔇 브라우저가 소리를 막았습니다 — [🔊 소리 켜기]를 눌러 주세요');
       });
-      if (name && $('av-sub')) $('av-sub').innerHTML = '<b>' + name + '</b> — 입구 판넬에 걸린 미디어입니다. 판넬에서도 자동 반복 재생됩니다.';
+      if (name && $('av-sub')) $('av-sub').innerHTML = '<b>' + escapeHtml(name) + '</b> — 입구 판넬에 걸린 미디어입니다. 판넬에서도 자동 반복 재생됩니다.';
     };
     if (ART_MEDIA.objectUrl) {
       play(ART_MEDIA.objectUrl, ART_MEDIA.kind, ART_MEDIA.name, true);
@@ -8271,12 +8437,21 @@
     }
   }
   function artVideoClose() {
-    var st = $('av-stage');
-    if (st) st.innerHTML = '';            // 모달 <video> 를 걷어 디코더 하나를 비운다
+    var M = ART_MEDIA;
+    /* 모달에서만 돌던 미디어는 이제 3D 판넬로 넘긴다.
+       순서가 중요하다 — 모달 <video> 를 먼저 걷어 디코더를 비우고 나서 판넬 영상을 건다. */
+    var pend = M.pending;
+    M.pending = null;
+    artStageVideoDetach();
     hideOverlay('artVideo');
-    ART_MEDIA.modalHold = false;
+    M.modalHold = false;
+    try { sessionStorage.removeItem(ART_MODAL_KEY); } catch (eS) {}
+    if (pend && pend.url && !M.userStopped && !M.stoppedByUser) {
+      artMediaAttach(pend.url, pend.kind, pend.name, true);   // src 걸기 + load()
+      if (pend.kind === 'video') artMediaPlay(M.keepSoundOn ? true : !M.soundBlocked);
+    }
     /* 판넬에 영상이 걸려 있으면 그 자리에서 이어서 반복 재생(소리 유지 중이면 소리도 켜진 채) */
-    var M = ART_MEDIA, v = M.video;
+    var v = M.video;
     if (M.kind === 'video' && v && v.getAttribute('src') && !M.userStopped) {
       artMediaPlay(M.keepSoundOn ? true : !M.soundBlocked);
     }
@@ -19861,6 +20036,8 @@
       try { REALTIME.kick(); } catch (e1) {}
       try { VOICE.revive(from); } catch (e4) {}
       try { if (VOICE.active || VOICE.isListening()) VOICE.announce(); } catch (e2) {}
+      /* 📱 갤러리에서 돌아온 직후 업로드 화면이 아직 멈춰 있으면 한 번 더 재생을 건다 */
+      try { artUploadResume(); } catch (e5) {}
     }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
