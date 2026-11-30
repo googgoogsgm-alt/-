@@ -8114,6 +8114,7 @@
   /* 🎞️ 코덱 미지원(일부 HEVC/H.265·4K 등) — 빈 검은 화면 대신 이유와 해결책을 분명히 */
   function artUploadCodecFail(v) {
     ART_MEDIA.uploading = false;
+    ART_MEDIA.failed = true;               // 성공 문구로 덮어쓰지 않게
     ART_MEDIA.pending = null;              // 열지 못한 파일은 판넬에 걸지 않는다
     var code = 0;
     try { code = (v && v.error && v.error.code) || 0; } catch (e) {}
@@ -8149,6 +8150,7 @@
   /* 파일 하나를 모달 화면에 띄우고, 이 기기에 저장한다 */
   function artUploadPick(f) {
     var M = ART_MEDIA, msg = $('av-msg'), st = $('av-stage');
+    M.failed = false;                                  // 이번 업로드의 실패 표시를 새로 시작한다
     function fail(text) {
       M.uploading = false;
       if (msg) msg.textContent = '⚠️ ' + text;
@@ -8164,7 +8166,8 @@
     artVideoApplyAdmin();
     M.modalHold = true;                              // 이제부터 판넬 <video> 는 쉰다
     M.uploading = true;
-    try { if (M.video && !M.video.paused) M.video.pause(); } catch (e1) {}
+    /* 판넬 <video> 는 디코더를 놓아준다(모달과 같은 파일을 두 곳에서 열지 않게) */
+    try { if (M.video) { M.video.pause(); M.video.removeAttribute('src'); M.video.load(); } } catch (e1) {}
     try { if ($('artVideo').classList.contains('hidden')) showOverlay('artVideo'); } catch (e2) {}
     if (msg) msg.textContent = '📤 ' + name + ' (' + mb.toFixed(1) + 'MB) 불러오는 중...';
     if (f.size > 220 * 1024 * 1024) {
@@ -8179,7 +8182,7 @@
       if (next !== undefined) note = next;
       /* 코덱 오류 안내를 성공 문구로 덮어쓰지 않는다 */
       var mv = $('av-play');
-      if (mv && mv.error) return;
+      if (M.failed || (mv && mv.error)) return;
       if (msg) msg.textContent = '✅ 미디어 판넬에 올렸어요!' + (note ? ' — ' + note : '');
     }
     if (!st) return false;
@@ -8216,7 +8219,7 @@
         v.muted = false;
         v.onerror = function () { artUploadCodecFail(v); };
         var done = function () { M.uploading = false; say('닫으면 미술관 판넬에서도 반복 재생됩니다.'); persist(); };
-        ['loadedmetadata', 'loadeddata', 'canplay', 'play', 'playing'].forEach(function (ev) {
+        ['loadeddata', 'canplay', 'playing'].forEach(function (ev) {
           v.addEventListener(ev, done);
         });
         /* 큰 영상은 폰에서 준비가 늦다 — 12초가 지나도 아무것도 안 뜨면 상태를 알린다 */
@@ -8403,7 +8406,18 @@
     /* 모달 안에서 재생하는 동안 3D 판넬 <video> 는 잠시 멈춘다 — 폰은 같은 파일을
        두 곳에서 동시에 디코딩하면 화면·소리가 멈추기 때문. 닫을 때 판넬로 이어진다. */
     ART_MEDIA.modalHold = true;
-    try { if (ART_MEDIA.video && !ART_MEDIA.video.paused) ART_MEDIA.video.pause(); } catch (eHold) {}
+    /* 폰은 영상 디코더가 하나뿐인 경우가 많다 — 모달이 열려 있는 동안 3D 판넬 <video> 는
+       src 를 비워 디코더를 완전히 놓아주고, 모달을 닫을 때 같은 미디어를 판넬에 다시 건다. */
+    var pv0 = ART_MEDIA.video;
+    ART_MEDIA.pending = ART_MEDIA.pending || {
+      url: ART_MEDIA.objectUrl || ART_MEDIA.DEFAULT,
+      kind: ART_MEDIA.objectUrl ? (ART_MEDIA.kind || 'video') : 'video',
+      name: ART_MEDIA.objectUrl ? (ART_MEDIA.name || '') : ART_MEDIA.DEFAULT_TITLE
+    };
+    if (pv0) {
+      try { pv0.pause(); } catch (eHold) {}
+      try { pv0.removeAttribute('src'); pv0.load(); } catch (eHold2) {}
+    }
     var st = $('av-stage');
     var msg = $('av-msg'); if (msg) msg.textContent = '';
     var msg2 = $('av-msg2'); if (msg2) msg2.textContent = '';
