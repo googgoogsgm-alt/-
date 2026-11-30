@@ -2256,7 +2256,7 @@
     <div class="av-pane" id="av-pane-file">
       <span class="av-pickwrap">
         <!-- 📱 안드로이드(삼성 인터넷·크롬)에서 '갤러리(사진·동영상)' 선택기가 바로 열리게 accept 는 image/*,video/* 만 쓴다
-             (파일에 .mp4·.mov 확장자를 섮으면 시스템이 '파일 관리자'를 열어 버린다) -->
+             (파일에 .mp4·.mov 확장자를 섞으면 시스템이 '파일 관리자'를 열어 버린다) -->
         <input type="file" id="av-file" accept="image/*,video/*">
         <label for="av-file" id="av-pick" class="at-btn pri av-pickface">📱 내 폰 동영상·사진 올리기</label>
       </span>
@@ -8166,6 +8166,10 @@
   function artVideoStageClear() {
     var st = $('av-stage');
     if (!st) return;
+    if (!artIsAdmin()) {
+      st.innerHTML = '<div class="av-empty" id="av-empty"><span>🎬</span><b>미디어 아트 감상</b><span>판넬에 걸린 영상을 크게 보는 화면입니다.</span></div>';
+      return;
+    }
     st.innerHTML = '<div class="av-empty" id="av-empty"><span>🎬</span><b>영상을 고르면 이 자리에서 바로 재생됩니다</b><span>아래 <b>📱 내 폰 동영상·사진 올리기</b> 단추를 누르면 폰의 사진·동영상을 고르는 창이 바로 열립니다.</span></div>';
   }
   function artVideoTab(mode) {
