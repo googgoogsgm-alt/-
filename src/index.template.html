@@ -7461,6 +7461,7 @@
   var ART_MEDIA = {
     DEFAULT: 'art/media/gallery_intro.mp4',
     DEFAULT_TITLE: '미디어 아트 — 독도의 밤 (10초 · 반복)',
+    neon: [],
     YT_DEFAULT: 'bMphkFTkh60',
     YT_TITLE: '국립현대미술관 《한국근현대미술 Ⅰ·Ⅱ》 전시투어 예고편',
     video: null, tex: null, screen: null, poster: null, posterCv: null, group: null,
@@ -7540,22 +7541,20 @@
     ART_MEDIA.screen = scr;
     ART_MEDIA.poster = scr;              // 같은 면 — 보이는 텍스처만 바뀍니다
 
-    /* 아래 명판 띠 */
-    var bw = artCanvas(1024, 128);
-    var bctx = bw.getContext('2d');
-    bctx.fillStyle = '#0a0c12'; bctx.fillRect(0, 0, 1024, 128);
-    bctx.strokeStyle = '#c9a227'; bctx.lineWidth = 5; bctx.strokeRect(4, 4, 1016, 120);
-    bctx.fillStyle = '#ffe6a8'; bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
-    bctx.font = '900 46px ' + fontOf();
-    bctx.fillText('🎬 미술관 미디어 · 누르면 영상과 소리', 512, 64);
-    var btex = new THREE.CanvasTexture(bw);
-    btex.encoding = THREE.sRGBEncoding; btex.anisotropy = 1;
-    btex.generateMipmaps = false; btex.minFilter = THREE.LinearFilter; btex.magFilter = THREE.LinearFilter;
-    (state.canvasTex = state.canvasTex || []).push(btex);
-    var bar = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.4),
-      new THREE.MeshBasicMaterial({ map: btex, toneMapped: false }));
-    bar.position.set(0, -1.1, 0.075);
-    grp.add(bar);
+    /* 아래 띠 — 텍스처 없이 금빛 테두리 상자로만(폰에서 텍스처가 밀려도 검은 띠로 남지 않게) */
+    var stripMat = new THREE.MeshStandardMaterial({ color: 0x0b0d13, roughness: 0.6, metalness: 0.3 });
+    var strip = new THREE.Mesh(new THREE.BoxGeometry(3.24, 0.34, 0.03), stripMat);
+    strip.position.set(0, -1.1, 0.045);
+    grp.add(strip);
+    var trim = new THREE.Mesh(new THREE.BoxGeometry(3.24, 0.035, 0.036),
+      new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.85 }));
+    trim.position.set(0, -0.95, 0.047);
+    grp.add(trim);
+    var led = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0x7ef0d0, toneMapped: false }));
+    led.position.set(-1.42, -1.1, 0.062);
+    grp.add(led);
+    ART_MEDIA.neon.push(led);
 
     /* 벽 걸이 금빛 홀더 */
     var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.85 });
