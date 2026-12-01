@@ -149,7 +149,7 @@
   .player-wrap.imgview{aspect-ratio:4 / 3;max-height:min(78vh,660px);background:#070b12}
   #m-player{position:absolute;inset:0}
   .player-wrap iframe{width:100%;height:100%;border:0;display:block}
-  #m-player img.panel-img{width:100%;height:100%;display:block;object-fit:contain;background:#070b12;
+  #m-player img.panel-img,#m-player video.panel-video{width:100%;height:100%;display:block;object-fit:contain;background:#070b12;
     transform-origin:50% 50%;will-change:transform}
   /* 사진 크게 보기: 두 손가락 확대·축소 + 한 손가락 이동(pan) */
   .player-wrap.imgview{touch-action:none;overflow:hidden}
@@ -2675,7 +2675,7 @@
   /* 방별 부스 배치 — rear: 문 반대 벽 / a·b: 옆 벽 */
   var ROOM_PLAN = {
     fx: [{ w: 'rear', t: ['eur'] }, { w: 'a', t: ['gbp', 'chf', 'cad'] }, { w: 'b', t: ['aud', 'jpy', 'nzd'] }],
-    metals: [{ w: 'rear', t: ['gold'] }, { w: 'a', t: ['silver', 'platinum'] }, { w: 'b', t: ['copper'] }],
+    metals: [{ w: 'rear', t: ['gold'] }, { w: 'a', t: ['silver', 'platinum'] }, { w: 'b', t: ['copper', 'palladium'] }],
     index: [{ w: 'rear', t: ['es'] }, { w: 'a', t: ['nq', 'ym'] }, { w: 'b', t: ['hsi', 'rty'] }],
     rates: [{ w: 'rear', t: ['zn'] }, { w: 'a', t: ['zb', 'zf'] }, { w: 'b', t: ['zt'] }],
     energy: [{ w: 'rear', t: ['oil'] }, { w: 'a', t: ['gas', 'bz'] }, { w: 'b', t: ['rb', 'ho'] }],
@@ -12589,6 +12589,20 @@
       var p = panelWorldPos(booth, col, row);
       var v = booth.videos[i];
 
+      // 📱 내 폰 갤러리에서 올린 사진·동영상이 있으면 그것이 우선(여러 번 다시 그려도 같은 텍스처를 쓴다)
+      var pmi = pmItem(t.id, i + 1);
+      if (pmi) {
+        var mm = new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W, PANEL_H), pmi.material());
+        mm.position.set(p.x + booth.side.normal.x * 0.03, p.y, p.z + booth.side.normal.z * 0.03);
+        mm.rotation.y = booth.side.rotY;
+        mm.userData.hit = { kind: 'slot', booth: booth, slot: i };
+        if (pmi.kind !== 'video') { mm.userData.mat = mm.material; mm.userData.zoneColor = zone.color; }
+        state.scene.add(mm);
+        state.pickable.push(mm);
+        meshes.push(mm);
+        continue;
+      }
+
       if (v) {
         var mat = new THREE.MeshStandardMaterial({
           map: makeVideoPanelTexture(t, zone, i, v), roughness: 0.8, metalness: 0.0,
@@ -12673,7 +12687,8 @@
       if (pi >= 0) state.pickable.splice(pi, 1);
       if (m.geometry) m.geometry.dispose();
       if (m.material) {
-        if (m.material.map) m.material.map.dispose();
+        // 내 폰에서 올린 미디어의 텍스처는 계속 쓰므로 지우지 않는다
+        if (m.material.map && !m.material.map.pmKeep) m.material.map.dispose();
         m.material.dispose();
       }
     });
@@ -12683,6 +12698,20 @@
       var col = i % COLS, row = Math.floor(i / COLS);
       var p = panelWorldPos(b, col, row);
       var v = t.videos[i];
+      // 📱 내 폰 갤러리에서 올린 사진·동영상이 있으면 그것을 건다
+      var pmi = pmItem(t.id, i + 1);
+      if (pmi) {
+        var mm = new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W, PANEL_H), pmi.material());
+        mm.position.set(p.x + b.side.normal.x * 0.05, p.y, p.z + b.side.normal.z * 0.05);
+        mm.rotation.y = b.side.rotY;
+        mm.userData.hit = { kind: 'slot', booth: b, slot: i };
+        if (pmi.kind !== 'video') { mm.userData.mat = mm.material; mm.userData.zoneColor = b.zone.color; }
+        state.scene.add(mm);
+        state.pickable.push(mm);
+        list.push(mm);
+        if (state.hovered && state.hovered.userData && state.hovered.userData.booth === b) state.hovered = null;
+        continue;
+      }
       var mat = v
         ? new THREE.MeshStandardMaterial({
             map: makeVideoPanelTexture(t, b.zone, i, v), roughness: 0.8, metalness: 0.0,
@@ -13607,16 +13636,19 @@
     for (var i = 0; i < SLOTS_PER_TICKER; i++) {
       var b = document.createElement('button');
       b.type = 'button';
-      var has = vids[i];
+      var pmr = pmItem(current.booth.ticker.id, i + 1);   // 📱 이 기기에서 올린 사진·동영상
+      var has = vids[i] || pmr;
       b.className = 'round' + (has ? ' has' : ' empty') + (i === current.slot ? ' on' : '');
       b.dataset.slot = i;
       var dot = document.createElement('span');
       dot.className = 'dot';
       b.appendChild(dot);
       b.appendChild(document.createTextNode(i === 0 ? '#1 🔄' : '#' + (i + 1)));
-      b.title = i === 0
-        ? '자동 · 최신 쇼츠' + (has ? ': ' + has.title : '')
-        : (has ? has.title : '대기 슬롯 · 편집에서 고를 수 있습니다');
+      b.title = pmr
+        ? (pmr.kind === 'image' ? '내 사진' : '내 동영상') + (pmr.title ? ': ' + pmr.title : '')
+        : (i === 0
+          ? '자동 · 최신 쇼츠' + (has ? ': ' + has.title : '')
+          : (has ? has.title : '대기 슬롯 · 편집에서 고를 수 있습니다'));
       b.addEventListener('click', function () {
         var idx = Number(this.dataset.slot);
         current.slot = idx;
@@ -13633,6 +13665,50 @@
     var vids = current.booth.videos || [];
     var v = vids[index];
     var wrap = $('m-wrap'), player = $('m-player'), empty = $('m-empty');
+    var linkNote0 = $('m-link-note');
+
+    /* 📱 내 폰에서 올린 사진·동영상이 걸린 칸 — 그 미디어를 크게 보여 준다 */
+    var pmm = pmItem(current.booth.ticker.id, index + 1);
+    if (pmm) {
+      empty.classList.add('hidden');
+      $('m-link').style.display = 'none';
+      if (linkNote0) linkNote0.style.display = 'none';
+      var isImgM = pmm.kind === 'image';
+      wrap.classList.toggle('wide', !isImgM);
+      wrap.classList.toggle('imgview', isImgM);
+      if (isImgM) wrap.style.removeProperty('aspect-ratio');
+      var bodyM = document.querySelector('.sheet .body');
+      if (bodyM) bodyM.classList.toggle('widevid', !isImgM);
+      player.innerHTML = '';
+      if (isImgM) {
+        var picM = document.createElement('img');
+        picM.className = 'panel-img';
+        picM.alt = pmm.title || '내 사진';
+        picM.src = pmm.url;
+        player.appendChild(picM);
+      } else {
+        var mvM = document.createElement('video');
+        mvM.className = 'panel-video';
+        mvM.src = pmm.url;
+        mvM.controls = true;
+        mvM.autoplay = true;
+        mvM.loop = true;
+        mvM.playsInline = true;
+        mvM.muted = true;
+        mvM.setAttribute('playsinline', '');
+        mvM.setAttribute('muted', '');
+        player.appendChild(mvM);
+        try { var mpM = mvM.play(); if (mpM && mpM.catch) mpM.catch(function () {}); } catch (eM) {}
+      }
+      $('m-note').innerHTML = (isImgM ? '📱 <b>내 폰에서 올린 사진</b>' : '📱 <b>내 폰에서 올린 동영상</b>') +
+        ' 판넬입니다 · 이 기기에 저장되어 새로고침해도 계속 재생됩니다.' +
+        '<br>✏️ #2~#5 판넬은 판넬 편집에서 다른 사진·동영상으로 바꿀 수 있습니다.';
+      var roundsM = $('m-rounds').children;
+      for (var rM = 0; rM < roundsM.length; rM++) roundsM[rM].classList.toggle('on', rM === index);
+      updateDeleteButton();
+      return;
+    }
+
     var isImage = !!(v && v.kind === 'image');
     var isWide = !!(v && v.kind !== 'shorts');
     wrap.classList.toggle('wide', isWide && !isImage);
@@ -13878,7 +13954,8 @@
     var btn = $('m-del');
     if (!btn) return;
     var v = (current.booth && current.booth.videos) ? current.booth.videos[current.slot] : null;
-    var can = !!(current.booth && current.slot >= 1 && v);
+    var pmv = current.booth ? pmItem(current.booth.ticker.id, current.slot + 1) : null;
+    var can = !!(current.booth && current.slot >= 1 && (v || pmv));
     btn.classList.toggle('hidden', !can);
     if (!can) hideDeleteBar();
   }
@@ -13892,13 +13969,15 @@
     if (pin) pin.value = '';
     var btn = $('m-del');
     if (btn && current.booth && current.slot >= 1 &&
-        (current.booth.videos || [])[current.slot]) btn.classList.remove('hidden');
+        ((current.booth.videos || [])[current.slot] || pmItem(current.booth.ticker.id, current.slot + 1))) btn.classList.remove('hidden');
   }
 
   function askDeletePanel() {
     var v = (current.booth && current.booth.videos) ? current.booth.videos[current.slot] : null;
-    if (!current.booth || current.slot < 1 || !v) return;
-    var title = v.title || (v.kind === 'image' ? IMG_TITLE_DEFAULT : (v.id || '영상'));
+    var pmv = current.booth ? pmItem(current.booth.ticker.id, current.slot + 1) : null;
+    if (!current.booth || current.slot < 1 || (!v && !pmv)) return;
+    var title = pmv ? (pmv.title || (pmv.kind === 'image' ? '내 사진' : '내 동영상'))
+                    : (v.title || (v.kind === 'image' ? IMG_TITLE_DEFAULT : (v.id || '영상')));
     $('m-del-text').textContent = '이 판넬을 삭제할까요? (#' + (current.slot + 1) + ' · ' + title + ')';
     $('m-del').classList.add('hidden');
     $('m-del-confirm').classList.remove('hidden');
@@ -13931,6 +14010,198 @@
       var run = editor.pending;
       editor.pending = null;
       if (run) run(val);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     📱 부스 2~5번 판넬 — 내 폰 갤러리에서 고른 사진·동영상
+     ──────────────────────────────────────────────────────────────
+     · #1 판넬(slot 0)은 그 종목의 최신 유튜브 쇼츠가 자동으로 걸린다(직접 바꿀 수 없음).
+     · #2~#5 판넬은 판넬 편집에서 폰 갤러리의 사진·동영상을 골라 바로 건다.
+       - 사진: 지금처럼 서버(Supabase)에도 저장되어 모든 방문자가 본다.
+       - 동영상: 파일이 커서 이 기기(IndexedDB 'dokdo_panel_media')에 저장한다.
+         새로고침·앱을 껐다 켜도, 다른 영상으로 바꿀 때까지 계속 재생된다.
+     · 3D 판넬에는 <video> 를 THREE.VideoTexture 로 걸어 실제로 움직이게 한다
+       (음소거·반복 재생이라 폰의 자동재생 정책에도 막히지 않는다).
+     ══════════════════════════════════════════════════════════════ */
+  var PM_DB = 'dokdo_panel_media', PM_STORE = 'media';
+  var pmDb = null;
+
+  function pmKey(tickerId, slotNo) { return String(tickerId) + '|' + slotNo; }
+  function pmIdb(cb) {
+    if (pmDb) { cb(pmDb); return; }
+    var done = false;
+    try {
+      if (typeof indexedDB === 'undefined') { cb(null); return; }
+      var r = indexedDB.open(PM_DB, 1);
+      r.onupgradeneeded = function () { try { r.result.createObjectStore(PM_STORE); } catch (e) {} };
+      r.onsuccess = function () { if (done) return; done = true; pmDb = r.result; cb(pmDb); };
+      r.onerror = function () { if (done) return; done = true; cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function pmPutRec(key, rec, cb) {
+    cb = cb || function () {};
+    var done = false;
+    function fin(ok, reason) { if (done) return; done = true; try { cb(!!ok, reason || ''); } catch (e) {} }
+    pmIdb(function (db) {
+      if (!db) { fin(false); return; }
+      var tx;
+      try { tx = db.transaction(PM_STORE, 'readwrite'); }
+      catch (e) { pmDb = null; fin(false); return; }
+      try { tx.objectStore(PM_STORE).put(rec, key); } catch (e2) { fin(false); return; }
+      tx.oncomplete = function () { fin(true); };
+      function fail(ev) {
+        var er = (ev && ev.target && ev.target.error) || null;
+        fin(false, (er && /quota/i.test(er.name || '')) ? 'quota' : '');
+      }
+      tx.onerror = fail;
+      tx.onabort = fail;
+    });
+  }
+  function pmDelRec(key, cb) {
+    cb = cb || function () {};
+    pmIdb(function (db) {
+      if (!db) { cb(false); return; }
+      try {
+        var tx = db.transaction(PM_STORE, 'readwrite');
+        tx.objectStore(PM_STORE).delete(key);
+        tx.oncomplete = function () { cb(true); };
+        tx.onerror = function () { cb(false); };
+      } catch (e) { cb(false); }
+    });
+  }
+  function pmAllRecs(cb) {
+    pmIdb(function (db) {
+      if (!db) { cb([]); return; }
+      try {
+        var tx = db.transaction(PM_STORE, 'readonly');
+        var st = tx.objectStore(PM_STORE);
+        if (st.getAllKeys && st.getAll) {
+          var ks = st.getAllKeys(), vs = st.getAll();
+          tx.oncomplete = function () {
+            var out = [];
+            for (var i = 0; i < ks.result.length; i++) {
+              var v = vs.result[i];
+              if (v && v.blob) out.push({ key: ks.result[i], rec: v });
+            }
+            cb(out);
+          };
+          tx.onerror = function () { cb([]); };
+          return;
+        }
+        cb([]);
+      } catch (e) { cb([]); }
+    });
+  }
+  function pmKindOf(type, name) {
+    var t = String(type || '').toLowerCase(), n = String(name || '');
+    if (/^image\//.test(t)) return 'image';
+    if (/^video\//.test(t)) return 'video';
+    if (/\.(jpe?g|png|gif|webp|heic|heif|bmp|avif)$/i.test(n)) return 'image';
+    return 'video';                      // 애매하면 영상(갤러리에서 온 파일을 거부하지 않는다)
+  }
+  /* 이 칸에 내 폰에서 올린 미디어가 있으면 그것을 우선한다 */
+  function pmItem(tickerId, slotNo) {
+    var row = state.panelMedia && state.panelMedia[tickerId];
+    return (row && row[slotNo]) || null;
+  }
+  function pmAttach(tickerId, slotNo, rec) {
+    var t = PANELS.tickerById(tickerId);
+    if (!t || !rec || !rec.blob) return false;
+    var zone = zoneOf(t.zone);
+    var kind = pmKindOf(rec.type, rec.name);
+    var url = '';
+    try { url = URL.createObjectURL(rec.blob); } catch (e) { return false; }
+    var item = {
+      kind: kind, url: url, ticker: tickerId, slot: slotNo,
+      title: String(rec.title || rec.name || '').trim() || (kind === 'image' ? '내 사진' : '내 동영상'),
+      name: rec.name || '', size: (rec.blob && rec.blob.size) || 0, at: rec.at || 0, videoEl: null, texture: null
+    };
+    if (kind === 'image') {
+      item.texture = makeImagePanelTexture(t, zone, slotNo - 1,
+        { kind: 'image', image: url, title: item.title });
+    } else {
+      var el = document.createElement('video');
+      el.src = url;
+      el.muted = true; el.loop = true; el.autoplay = true; el.preload = 'auto';
+      el.playsInline = true;
+      el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
+      el.setAttribute('muted', '');
+      el.style.position = 'absolute'; el.style.width = '1px'; el.style.height = '1px';
+      el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.style.left = '-9999px';
+      document.body.appendChild(el);
+      try { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e2) {}
+      var tex = new THREE.VideoTexture(el);
+      tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.pmKeep = true;                  // 판넬을 다시 그릴 때 이 텍스처는 지우지 않는다
+      item.videoEl = el; item.texture = tex;
+    }
+    item.material = function () {
+      if (item.kind === 'video') {
+        return new THREE.MeshBasicMaterial({ map: item.texture, toneMapped: false });
+      }
+      return new THREE.MeshStandardMaterial({
+        map: item.texture, roughness: 0.82, metalness: 0.0,
+        emissive: new THREE.Color(0xffffff), emissiveIntensity: 0
+      });
+    };
+    state.panelMedia = state.panelMedia || {};
+    state.panelMedia[tickerId] = state.panelMedia[tickerId] || {};
+    var prev = state.panelMedia[tickerId][slotNo];
+    if (prev) pmDropItem(prev);
+    state.panelMedia[tickerId][slotNo] = item;
+    return true;
+  }
+  function pmDropItem(item) {
+    if (!item) return;
+    try { if (item.videoEl) { item.videoEl.pause(); item.videoEl.removeAttribute('src'); item.videoEl.load(); item.videoEl.parentNode && item.videoEl.parentNode.removeChild(item.videoEl); } } catch (e) {}
+    try { if (item.texture && item.texture.dispose) item.texture.dispose(); } catch (e2) {}
+    try { if (item.url) URL.revokeObjectURL(item.url); } catch (e3) {}
+  }
+  /* 폰 갤러리에서 고른 파일 → 이 기기 저장 + 판넬에 바로 걸기 */
+  function pmSaveFile(tickerId, slotNo, file, title, cb) {
+    cb = cb || function () {};
+    if (!file) { cb(false, 'file'); return; }
+    slotNo = Number(slotNo) || 0;
+    if (slotNo < 2 || slotNo > SLOTS_PER_TICKER) { cb(false, 'slot'); return; }
+    var rec = { blob: file, name: file.name || '', type: file.type || '',
+                title: String(title || '').trim(), at: Date.now() };
+    pmAttach(tickerId, slotNo, rec);
+    refreshBoothPanels(tickerId);
+    pmPutRec(pmKey(tickerId, slotNo), rec, function (ok, reason) { cb(ok, reason); });
+  }
+  function pmRemove(tickerId, slotNo, quiet) {
+    slotNo = Number(slotNo) || 0;
+    var row = state.panelMedia && state.panelMedia[tickerId];
+    if (row && row[slotNo]) { pmDropItem(row[slotNo]); delete row[slotNo]; }
+    pmDelRec(pmKey(tickerId, slotNo));
+    if (!quiet) refreshBoothPanels(tickerId);
+  }
+  /* 새로고침·재접속 뒤 이 기기에 저장된 판넬 미디어를 다시 건다 */
+  function pmRestore() {
+    pmAllRecs(function (list) {
+      var touched = {};
+      list.forEach(function (it) {
+        var key = String(it.key || '');
+        var bar = key.lastIndexOf('|');
+        if (bar < 1) return;
+        var tickerId = key.slice(0, bar), slotNo = Number(key.slice(bar + 1));
+        if (!(slotNo >= 2 && slotNo <= SLOTS_PER_TICKER)) return;
+        if (pmAttach(tickerId, slotNo, it.rec)) touched[tickerId] = true;
+      });
+      Object.keys(touched).forEach(function (id) { refreshBoothPanels(id); });
+    });
+  }
+  /* 폰 화면을 다시 켰을 때 멈춘 판넬 동영상을 되살린다 */
+  function pmResumeAll() {
+    if (!state.panelMedia) return;
+    Object.keys(state.panelMedia).forEach(function (tid) {
+      var row = state.panelMedia[tid] || {};
+      Object.keys(row).forEach(function (k) {
+        var el = row[k] && row[k].videoEl;
+        if (el && el.paused) { try { var p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      });
     });
   }
 
@@ -14415,6 +14686,7 @@
 
     for (var i = 0; i < SLOTS_PER_TICKER; i++) {
       var v = (t.videos || [])[i];
+      var pmx = pmItem(t.id, i + 1);      // 📱 이 기기에서 올린 사진·동영상
       var row = document.createElement('div');
       row.className = 'e-row' + (i === 0 ? ' auto' : '') + (editor.slot === i + 1 ? ' open' : '');
       row.dataset.slot = String(i + 1);
@@ -14437,13 +14709,20 @@
       }
 
       var ti = document.createElement('span');
-      ti.className = 'e-title' + (v ? '' : ' empty');
-      ti.textContent = v
-        ? (v.title || (v.kind === 'image' ? IMG_TITLE_DEFAULT : (v.id || '영상')))
-        : '대기 슬롯 (비어 있음)';
+      ti.className = 'e-title' + ((v || pmx) ? '' : ' empty');
+      ti.textContent = pmx
+        ? ((pmx.title || '내 미디어') + ' · 이 기기에서 계속 재생')
+        : (v
+          ? (v.title || (v.kind === 'image' ? IMG_TITLE_DEFAULT : (v.id || '영상')))
+          : '대기 슬롯 (비어 있음)');
       head.appendChild(ti);
 
-      if (v && v.kind === 'image') {
+      if (pmx) {
+        var pb = document.createElement('span');
+        pb.className = 'e-imgbadge';
+        pb.textContent = pmx.kind === 'image' ? '📱 내 사진' : '📱 내 동영상';
+        head.appendChild(pb);
+      } else if (v && v.kind === 'image') {
         var ib = document.createElement('span');
         ib.className = 'e-imgbadge';
         ib.textContent = '🖼️ 이미지';
@@ -14458,9 +14737,9 @@
       } else {
         var pick = document.createElement('span');
         pick.className = 'e-mini pri';
-        pick.textContent = v ? '바꾸기' : '고르기';
+        pick.textContent = (v || pmx) ? '바꾸기' : '고르기';
         head.appendChild(pick);
-        if (v) {
+        if (v || pmx) {
           var clr = document.createElement('span');
           clr.className = 'e-mini warn';
           clr.textContent = '🗑️ 삭제';
@@ -14596,13 +14875,13 @@
 
     var h = document.createElement('div');
     h.className = 'e-image-h';
-    h.textContent = '🖼️ 이미지·사진 올리기';
+    h.textContent = '📱 내 폰 갤러리에서 사진·동영상 올리기';
     box.appendChild(h);
 
     var sub = document.createElement('p');
     sub.className = 'e-image-sub';
-    sub.textContent = '유튜브 영상 대신 사진을 이 판넬(#' + slotNo + ')에 걸 수 있습니다. ' +
-      '폰 사진을 고르면 자동으로 줄여서 3D 벽면에 바로 걸립니다.';
+    sub.textContent = '이 판넬(#' + slotNo + ')에 유튜브 영상 대신 폰의 사진·동영상을 바로 걸 수 있습니다. ' +
+      '사진은 자동으로 줄여서 걸고(모든 방문자에게 보입니다), 동영상은 이 기기에 저장해 새로고침해도 계속 재생합니다.';
     box.appendChild(sub);
 
     var titleLbl = document.createElement('span');
@@ -14759,6 +15038,140 @@
     // 다시 그려진 뒤에도 고른 사진이 남아 있게
     if (imgDraft && imgDraft.ticker === t.id && imgDraft.slot === slotNo) showDraft(imgDraft);
 
+    /* ── 🎬 동영상 — 폰 갤러리에서 골라 이 판넬에 걸기 ─────────────
+       사진 단추와 **따로** 둔다(accept 에 image/*,video/* 를 섞으면 삼성 안드로이드에서
+       '파일 관리자'가 열리거나 아무 창도 안 뜨는 기기가 있다). */
+    var vor = document.createElement('div');
+    vor.className = 'e-image-or';
+    vor.textContent = '또는 동영상 걸기';
+    box.appendChild(vor);
+
+    var vh = document.createElement('span');
+    vh.className = 'e-image-lbl';
+    vh.textContent = '🎬 동영상 (이 기기에 저장 · 바꿀 때까지 계속 반복 재생)';
+    box.appendChild(vh);
+
+    var vrow = document.createElement('div');
+    vrow.className = 'e-image-row';
+    var vpick = document.createElement('label');
+    vpick.className = 'e-file-btn';
+    vpick.id = 'e-vpick';
+    vpick.textContent = '🎬 동영상 올리기 (갤러리)';
+    var vfile = document.createElement('input');
+    vfile.type = 'file';
+    vfile.accept = 'video/*';
+    vfile.className = 'e-file';
+    vfile.id = 'e-vfile';
+    vpick.appendChild(vfile);
+    vrow.appendChild(vpick);
+    var vhint = document.createElement('span');
+    vhint.className = 'e-image-hint';
+    vhint.textContent = 'MP4(H.264) 권장';
+    vrow.appendChild(vhint);
+    box.appendChild(vrow);
+
+    var cur = pmItem(t.id, slotNo);
+    if (cur) {
+      var curp = document.createElement('p');
+      curp.className = 'e-image-sub';
+      curp.style.color = '#1c7a45';
+      curp.textContent = '지금 이 칸에는 내 ' + (cur.kind === 'image' ? '사진' : '동영상') +
+        ' 「' + (cur.title || '') + '」이(가) 걸려 있습니다 — 「🗑️ 이 판넬 삭제」를 누르면 내려갑니다.';
+      box.appendChild(curp);
+    }
+
+    var vprev = document.createElement('div');
+    vprev.className = 'e-image-prev';
+    box.appendChild(vprev);
+
+    var vact = document.createElement('div');
+    vact.className = 'e-image-row hidden';
+    var vgo = document.createElement('button');
+    vgo.type = 'button';
+    vgo.className = 'e-mini pri';
+    vgo.id = 'e-vgo';
+    vgo.textContent = '이 동영상으로 걸기';
+    var vcancel = document.createElement('button');
+    vcancel.type = 'button';
+    vcancel.className = 'e-mini';
+    vcancel.textContent = '고른 동영상 취소';
+    vact.appendChild(vgo);
+    vact.appendChild(vcancel);
+    box.appendChild(vact);
+
+    var vidDraft = null, vidUrl = '';
+
+    function vClear() {
+      vidDraft = null;
+      if (vidUrl) { try { URL.revokeObjectURL(vidUrl); } catch (e) {} vidUrl = ''; }
+      vprev.innerHTML = '';
+      vprev.classList.remove('on');
+      vact.classList.add('hidden');
+      try { vfile.value = ''; } catch (e) {}
+    }
+
+    function vShow(f) {
+      vprev.innerHTML = '';
+      var vv = document.createElement('video');
+      vv.className = 'e-image-thumb';
+      vv.style.width = '112px';
+      vv.style.height = '74px';
+      vv.muted = true;
+      vv.playsInline = true;
+      vv.setAttribute('playsinline', '');
+      vv.setAttribute('muted', '');
+      vv.preload = 'metadata';
+      if (vidUrl) { try { URL.revokeObjectURL(vidUrl); } catch (e) {} }
+      vidUrl = URL.createObjectURL(f);
+      vv.src = vidUrl;
+      try { var p = vv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      vprev.appendChild(vv);
+      var meta = document.createElement('div');
+      meta.className = 'e-image-meta';
+      var l1 = document.createElement('div');
+      l1.className = 'e-image-meta-1';
+      l1.textContent = Math.max(1, Math.round((f.size || 0) / (1024 * 1024))) + 'MB · ' + (f.type || '동영상');
+      var l2 = document.createElement('div');
+      l2.className = 'e-image-meta-2';
+      l2.textContent = (f.name ? f.name + ' · ' : '') + '이 기기에 저장하고 3D 판넬에 바로 겁니다';
+      meta.appendChild(l1);
+      meta.appendChild(l2);
+      vprev.appendChild(meta);
+      vprev.classList.add('on');
+      vact.classList.remove('hidden');
+    }
+
+    vfile.addEventListener('change', function () {
+      var f = vfile.files && vfile.files[0];
+      if (!f) return;
+      var nm = String(f.name || '');
+      if (f.type && !/^video\//.test(f.type) && !/\.(mp4|m4v|mov|webm|3gp|3g2|mkv)$/i.test(nm)) {
+        toast('동영상 파일만 올릴 수 있습니다');
+        return;
+      }
+      vidDraft = f;
+      vShow(f);
+    });
+
+    vgo.addEventListener('click', function () {
+      if (!vidDraft) return;
+      var f = vidDraft;
+      vgo.disabled = true;
+      pmSaveFile(t.id, slotNo, f, title.value.trim(), function (ok, reason) {
+        vgo.disabled = false;
+        if (ok) {
+          toast('판넬 #' + slotNo + ' 에 동영상을 걸었습니다 · 새로고침해도 계속 재생됩니다', 3200);
+        } else if (reason === 'quota') {
+          toast('이 기기 저장 공간이 모자라 저장은 못 했습니다 — 지금 화면에서는 재생됩니다', 4200);
+        } else {
+          toast('이 기기에 동영상을 저장하지 못했습니다 — 지금 화면에서는 재생됩니다', 3800);
+        }
+        vClear();
+        if (editor.open) renderEditorSlots();
+      });
+    });
+    vcancel.addEventListener('click', vClear);
+
     return box;
   }
 
@@ -14887,6 +15300,8 @@
           return;
         }
         editor.slot = 0;
+        // 다른 영상·사진으로 바뀌었거나 지웠으면, 이 칸에 걸어 둔 내 갤러리 사진·동영상은 내린다
+        pmRemove(t.id, slotNo, true);
         PANELS.apply(t.id, slotNo, video);
         broadcastPanel(t.id, slotNo, video);
         if (!video) {
@@ -20904,6 +21319,8 @@
       try { if (VOICE.active || VOICE.isListening()) VOICE.announce(); } catch (e2) {}
       /* 📱 갤러리에서 돌아온 직후 업로드 화면이 아직 멈춰 있으면 한 번 더 재생을 건다 */
       try { artUploadResume(); } catch (e5) {}
+      /* 📱 부스 판넬에 건 내 동영상도 멈췄으면 다시 재생 */
+      try { pmResumeAll(); } catch (e6) {}
     }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
@@ -25728,6 +26145,7 @@
       state.data = data;
       if (!PANELS.online()) PANELS.loadLocal();   // 이 브라우저에 저장해 둔 2~5번 판넬(로컬 테스트)
       buildBooths(data);
+      pmRestore();                               // 📱 이 기기에 저장해 둔 2~5번 판넬 사진·동영상
       buildZoneBar(data.zones || []);
       setActiveZone(null);
       var meta = data.meta || {};
@@ -25754,6 +26172,22 @@
       window.__gallery = {
         state: state,
         data: data,
+        // 📱 2~5번 판넬에 건 내 사진·동영상(검증용)
+        panelMedia: {
+          count: function () {
+            var n = 0;
+            Object.keys(state.panelMedia || {}).forEach(function (k) { n += Object.keys(state.panelMedia[k] || {}).length; });
+            return n;
+          },
+          slots: function (tickerId) {
+            var row = (state.panelMedia || {})[tickerId] || {};
+            return Object.keys(row).map(Number).sort(function (a, b) { return a - b; });
+          },
+          info: function (tickerId, slotNo) {
+            var it = pmItem(tickerId, slotNo);
+            return it ? { kind: it.kind, title: it.title, playing: it.videoEl ? !it.videoEl.paused : true, size: it.size } : null;
+          }
+        },
         visitsTracked: function () { return VISITS.shouldTrack(); },   // 읽기 전용 — 검증용
         goTicker: goTicker,
         goEntrance: goEntrance,

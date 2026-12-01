@@ -90,6 +90,7 @@ TICKER_KEYWORDS = {
     "zt": ["미국채 2년물", "미국채2년물", "2년물", "ZT"],
     "silver": ["은 선물", "실버", "SI"],
     "platinum": ["백금", "플래티넘"],
+    "palladium": ["팔라듐", "팔라듐 선물", "PAH27", "PA 선물", "PA"],
     "bz": ["브렌트"],
     "rb": ["가솔린", "RBOB"],
     "ho": ["난방유", "히팅오일"],
@@ -158,6 +159,20 @@ def parse_shorts_page(html: str) -> list[dict]:
     return items
 
 
+def kw_hit(word: str, title: str, compact: str) -> bool:
+    """제목에 이 키워드가 있는지.
+
+    'PA'·'SI' 처럼 두 글자 이하 영문 코드는 낱말 경계에서만 인정한다
+    ('SPAIN' 속의 PA 같은 오분류를 막는다). 한글·긴 영문은 지금처럼 부분 일치.
+    """
+    w = word.replace(" ", "")
+    if not w:
+        return False
+    if len(w) <= 2 and re.search(r"[A-Za-z]", w):
+        return re.search(r"(?<![A-Za-z0-9])" + re.escape(w) + r"(?![A-Za-z0-9])", title) is not None
+    return w in compact
+
+
 def classify(title: str) -> tuple[str | None, str]:
     """제목 → (종목 id | None, 사유)."""
     t = title.strip()
@@ -177,7 +192,7 @@ def classify(title: str) -> tuple[str | None, str]:
     best: tuple[int, str] | None = None
     for ticker, words in TICKER_KEYWORDS.items():
         for w in words:
-            if w.replace(" ", "") in compact:
+            if kw_hit(w, t, compact):
                 if best is None or len(w) > best[0]:
                     best = (len(w), ticker)
     if best:
