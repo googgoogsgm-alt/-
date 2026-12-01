@@ -2504,7 +2504,7 @@
     <div class="lc-head">
       <span class="chip lc-chip">🌎 1F 문화공간 · 세계 라이브 캠</span>
       <h2 id="lc-title">세계 라이브 캠</h2>
-      <p class="lc-sub">지구 반대편의 <b>지금 이 순간</b>을 그대로 봅니다 · 운영 주체의 <b>공식·무료 24시간 라이브</b>만 모았습니다 · 아래 탭으로 바로 다른 도시로 바꿉니다.</p>
+      <p class="lc-sub">지구 반대편의 <b>지금 이 순간</b>을 그대로 봅니다 · 운영 주체가 <b>공개한 24시간 라이브</b>만 모았습니다 · 앞의 8곳은 <b>라운지 4면이 실제 영상으로 움직이고</b>, 뒤의 <b>📺</b> 도시는 이 창에서 생방송으로 봅니다.</p>
     </div>
 
     <div class="lc-player" id="lc-player">
@@ -2521,8 +2521,8 @@
 
     <div class="lc-tabs" id="lc-tabs" role="tablist" aria-label="다른 도시 라이브 캠"></div>
 
-    <p class="lc-note">🔊 <b>열면 소리 켜진 상태로 재생을 시도</b>합니다 — 브라우저가 막으면 플레이어 안의 🔊 를 한 번 눌러 주세요. · 🔇 캠(<b>우주정거장·독도 CCTV</b>)은 원래 소리가 없는 무음 영상입니다. · 화면이 나오지 않으면 <a id="lc-yt" class="lc-link" href="#" target="_blank" rel="noopener">↗ 유튜브에서 보기</a>로 열 수 있습니다.</p>
-    <p class="lc-note">🌎 <b>1층 남쪽 「문화공간」 긴 통로 끝 문(🌎 세계 라이브 캠)을 지나면</b> 라운지가 나옵니다 · 라운지에서는 <b>천장 + 세 벽 4면이 하나의 화면</b>으로 이어지고, 아래 <b>캠 선택 단추</b>로 캠을 바꿉니다 · <b>🏝️ 독도 동도·서도</b>는 4면이 실제 영상으로 움직이고, 나머지 도시는 이 창에서 <b>소리와 함께</b> 생방송으로 봅니다.</p>
+    <p class="lc-note">🔊 <b>열면 소리 켜진 상태로 재생을 시도</b>합니다 — 브라우저가 막으면 플레이어 안의 🔊 를 한 번 눌러 주세요. · 🔇 표시가 있는 캠(<b>독도·캘리포니아 도로 CCTV</b>)은 원래 소리가 없는 무음 카메라입니다. · 화면이 나오지 않으면 <a id="lc-yt" class="lc-link" href="#" target="_blank" rel="noopener">↗ 유튜브에서 보기</a>로 열 수 있습니다.</p>
+    <p class="lc-note">🌎 <b>1층 남쪽 「문화공간」 긴 통로 끝 문(🌎 세계 라이브 캠)을 지나면</b> 라운지가 나옵니다 · 라운지에서는 <b>천장 + 세 벽 4면이 하나의 화면</b>이 되어 <b>실제 영상이 계속 움직입니다</b> · 아래 <b>캠 선택 단추 8개</b>(독도 동도·서도 · 샌프란시스코 · 산타모니카 · 몬터레이 · 레이크 타호 · 베를린 DW · 레드불 TV)로 캠을 바꿉니다 · <b>베를린 DW · 레드불 TV</b>는 소리까지 방 안 입체음향으로 들립니다.</p>
   </div>
 </div>
 
@@ -2707,10 +2707,51 @@
     x0: -16, x1: 5, z0: 56, z1: 70, h: 6.2,
     door: { at: -5.5, w: 4.4, h: 3.8 }
   };
-  /* 세계 라이브 캠 — 모두 운영 주체의 공식·무료 24시간 라이브(2026-12-01 실제 방송 중 확인).
-     yt = 유튜브 라이브 영상 ID · ch = 그 채널 ID(라이브가 끊기면 라이브 자동 연결에 쓴다)
-     hls = 우리 서버 없이 브라우저가 직접 받는 HLS 주소(독도) */
+  /* 세계 라이브 캠 — 모두 운영 주체가 공개한 24시간 라이브(2026-12-02 실측 확인).
+     hls/hlsUrl = 우리 서버 없이 브라우저가 직접 받는 HLS 주소 → 4면(천장+3측벽)이 실제로 움직인다.
+                  (CORS Access-Control-Allow-Origin: * 이 열려 있어야 VideoTexture 로 쓸 수 있다)
+     yt         = 유튜브 라이브 영상 ID — 4면 영상이 아니라 창(모달)에서 생방송으로 본다 */
   var LIVE_CAMS = [
+    { key: 'dokdo', emoji: '🏝️', name: '독도', en: 'DOKDO · EAST SEA', city: '경북 울릉군 독도',
+      tz: 'Asia/Seoul', tzName: '독도', color: '#2f7fd8',
+      audio: 'off',
+      hls: {
+        east: 'https://www.dokdo.re.kr/live/ddeast.stream/playlist.m3u8',
+        west: 'https://www.dokdo.re.kr/live/ddwest.stream/playlist.m3u8'
+      },
+      src: '해양수산부 독도종합정보시스템', desc: '동도·서도를 24시간 비추는 우리 땅 독도 실시간' },
+    { key: 'sf', emoji: '🌉', name: '샌프란시스코', en: 'SAN FRANCISCO · BAY BRIDGE', city: '미국 캘리포니아 샌프란시스코',
+      tz: 'America/Los_Angeles', tzName: '샌프란시스코', color: '#d8a13f',
+      audio: 'off',
+      hlsUrl: 'https://wzmedia.dot.ca.gov/D4/W80_at_SAS_Tower.stream/playlist.m3u8',
+      src: '캘리포니아 교통국(Caltrans) 공식', desc: '샌프란시스코 만을 가로지르는 베이 브리지, 지금 달리는 차들' },
+    { key: 'santamonica', emoji: '🏖️', name: '산타모니카', en: 'SANTA MONICA · I-10', city: '미국 캘리포니아 산타모니카',
+      tz: 'America/Los_Angeles', tzName: '산타모니카', color: '#e0935a',
+      audio: 'off',
+      hlsUrl: 'https://wzmedia.dot.ca.gov/D7/CCTV-101.stream/playlist.m3u8',
+      src: '캘리포니아 교통국(Caltrans) 공식', desc: '태평양이 끝나는 해변 도시, 산타모니카 고속도로의 지금' },
+    { key: 'monterey', emoji: '🌊', name: '몬터레이', en: 'MONTEREY · HIGHWAY 1', city: '미국 캘리포니아 몬터레이',
+      tz: 'America/Los_Angeles', tzName: '몬터레이', color: '#2f9c8a',
+      audio: 'off',
+      hlsUrl: 'https://wzmedia.dot.ca.gov/D5/1atSloatAve.stream/playlist.m3u8',
+      src: '캘리포니아 교통국(Caltrans) 공식', desc: '1번 국도 너머로 몬터레이 만이 내려다보이는 해안도로' },
+    { key: 'tahoe', emoji: '🏔️', name: '레이크 타호', en: 'LAKE TAHOE · KINGS BEACH', city: '미국 캘리포니아 레이크 타호',
+      tz: 'America/Los_Angeles', tzName: '타호', color: '#6f9ad8',
+      audio: 'off',
+      hlsUrl: 'https://wzmedia.dot.ca.gov/D3/28_JCT267_JWO_KINGS_BEACH_PLA28_EB.stream/playlist.m3u8',
+      src: '캘리포니아 교통국(Caltrans) 공식', desc: '시에라 산맥 설산 아래, 레이크 타호 킹스비치 호숫가' },
+    { key: 'berlin', emoji: '🇩🇪', name: '베를린 DW', en: 'BERLIN · DW ENGLISH', city: '독일 베를린',
+      tz: 'Europe/Berlin', tzName: '베를린', color: '#c0653f',
+      audio: 'on',
+      hlsUrl: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8',
+      src: '독일 공영방송 DW 공식', desc: '독일 공영방송 DW의 24시간 영어 생방송 — 현장음·목소리가 함께' },
+    { key: 'salzburg', emoji: '⛷️', name: '레드불 TV', en: 'SALZBURG · RED BULL TV', city: '오스트리아 잘츠부르크',
+      tz: 'Europe/Vienna', tzName: '잘츠부르크', color: '#d84f2f',
+      audio: 'on',
+      hlsUrl: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8',
+      src: 'Red Bull TV 공식', desc: '알프스 산악 스포츠부터 세계 이벤트까지 24시간 생방송 — 소리 있음' },
+
+    /* ↓ 여기부터는 유튜브 라이브 — 4면 영상은 아니고 [📺] 창에서 생방송으로 본다 */
     { key: 'iss', emoji: '🛰️', name: '우주정거장', en: 'ISS · EARTH FROM ORBIT', city: '국제우주정거장 · 고도 400km',
       tz: 'UTC', tzName: 'UTC', yt: 'ROboUHfPUrU', ch: 'UCLA_DiR1FfKNvjuUpBHmylQ', color: '#3f6fd8',
       audio: 'off',
@@ -2727,41 +2768,50 @@
       tz: 'Asia/Tokyo', tzName: '도쿄', yt: 'dfVK7ld38Ys', ch: 'UC1ipzc08F-FjrZ5jIaZVPIw', color: '#e0546b',
       audio: 'on',
       src: 'FNN 프라임 온라인 24시간', desc: '한 번에 수천 명이 건너는 세계에서 가장 붐비는 횡단보도' },
-    { key: 'monterey', emoji: '🐧', name: '몬터레이 수족관', en: 'MONTEREY BAY AQUARIUM', city: '캘리포니아 몬터레이',
+    { key: 'aquarium', emoji: '🐧', name: '몬터레이 수족관', en: 'MONTEREY BAY AQUARIUM', city: '캘리포니아 몬터레이',
       tz: 'America/Los_Angeles', tzName: '몬터레이', yt: 'QWGYS9IOqYc', ch: 'UC0Wzfh2IxOlTOAnufFRDnHg', color: '#2f9c8a',
       audio: 'on',
       src: 'Monterey Bay Aquarium 공식', desc: '아프리카 펭귄들이 헤엄치는 수족관 수조' },
     { key: 'alaska', emoji: '🐻', name: '알래스카', en: 'ALASKA · KATMAI', city: '캣마이 브룩스 폭포',
       tz: 'America/Anchorage', tzName: '알래스카', yt: 'J7ZrIDvqlic', ch: 'UC8NnosPOvXnm0O1u5YnLQiw', color: '#6d9c2f',
       audio: 'on',
-      src: 'explore.org 공식 라이브', desc: '불곰이 연어를 잡는 알래스카 국립공원 폭포' },
-    { key: 'dokdo', emoji: '🏝️', name: '독도', en: 'DOKDO · EAST SEA', city: '경북 울릉군 독도',
-      tz: 'Asia/Seoul', tzName: '독도', color: '#2f7fd8',
-      audio: 'off',
-      hls: {
-        east: 'https://www.dokdo.re.kr/live/ddeast.stream/playlist.m3u8',
-        west: 'https://www.dokdo.re.kr/live/ddwest.stream/playlist.m3u8'
-      },
-      src: '해양수산부 독도종합정보시스템', desc: '동도·서도를 24시간 비추는 우리 땅 독도 실시간' }
+      src: 'explore.org 공식 라이브', desc: '불곰이 연어를 잡는 알래스카 국립공원 폭포' }
   ];
   function liveCamOf(key) {
     for (var i = 0; i < LIVE_CAMS.length; i++) if (LIVE_CAMS[i].key === key) return LIVE_CAMS[i];
     return null;
   }
-  /* 라운지 캠 선택 단추 — 같은 도시라도 동도·서도첩 동영상을 따로 고를 수 있게 항목을 나눈다 */
+  /* 라운지 캠 선택 단추 — 앞의 8곳은 4면이 실제 영상으로 움직이는 HLS 캠,
+     뒤의 ytOnly 항목은 유튜브 생방송이라 창(모달) 탭에만 둔다 */
   var LIVE_CAM_ITEMS = [
     { id: 'dokdo_e', cam: 'dokdo', hls: 'east', emoji: '🏝️', label: '독도 동도' },
     { id: 'dokdo_w', cam: 'dokdo', hls: 'west', emoji: '🏝️', label: '독도 서도' },
-    { id: 'iss', cam: 'iss', emoji: '🛰️', label: '우주정거장 ISS' },
-    { id: 'ny', cam: 'ny', emoji: '🗽', label: '미국 뉴욕' },
-    { id: 'venice', cam: 'venice', emoji: '🇮🇹', label: '유럽 베네치아' },
-    { id: 'tokyo', cam: 'tokyo', emoji: '🗼', label: '도쿄 시부야' },
-    { id: 'monterey', cam: 'monterey', emoji: '🐧', label: '몬터레이' },
-    { id: 'alaska', cam: 'alaska', emoji: '🐻', label: '알래스카' }
+    { id: 'sf', cam: 'sf', emoji: '🌉', label: '샌프란시스코' },
+    { id: 'santamonica', cam: 'santamonica', emoji: '🏖️', label: '산타모니카' },
+    { id: 'monterey', cam: 'monterey', emoji: '🌊', label: '몬터레이' },
+    { id: 'tahoe', cam: 'tahoe', emoji: '🏔️', label: '레이크 타호' },
+    { id: 'berlin', cam: 'berlin', emoji: '🇩🇪', label: '베를린 DW' },
+    { id: 'salzburg', cam: 'salzburg', emoji: '⛷️', label: '레드불 TV' },
+    { id: 'iss', cam: 'iss', emoji: '🛰️', label: '우주정거장 ISS', ytOnly: true },
+    { id: 'ny', cam: 'ny', emoji: '🗽', label: '미국 뉴욕', ytOnly: true },
+    { id: 'venice', cam: 'venice', emoji: '🇮🇹', label: '유럽 베네치아', ytOnly: true },
+    { id: 'tokyo', cam: 'tokyo', emoji: '🗼', label: '도쿄 시부야', ytOnly: true },
+    { id: 'aquarium', cam: 'aquarium', emoji: '🐧', label: '몬터레이 수족관', ytOnly: true },
+    { id: 'alaska', cam: 'alaska', emoji: '🐻', label: '알래스카', ytOnly: true }
   ];
   function liveCamItem(id) {
     for (var i = 0; i < LIVE_CAM_ITEMS.length; i++) if (LIVE_CAM_ITEMS[i].id === id) return LIVE_CAM_ITEMS[i];
     return null;
+  }
+  /* 그 캠의 4면용 HLS 주소 — 동도/서도처럼 한 캠에 여러 화면이 있으면 which 로 고른다 */
+  function liveCamHlsUrl(cam, which) {
+    if (!cam) return '';
+    if (cam.hls && which && cam.hls[which]) return cam.hls[which];
+    if (cam.hls && cam.hls.main) return cam.hls.main;
+    return cam.hlsUrl || '';
+  }
+  function liveCamHasVideo(item) {
+    return !!liveCamHlsUrl(liveCamOf(item && item.cam), item && item.hls);
   }
   function rectHas(x, z, r) {
     return x > r.x0 + 0.2 && x < r.x1 - 0.2 && z > r.z0 + 0.2 && z < r.z1 - 0.2;
@@ -5683,7 +5733,7 @@
     this.failed = true;
     logLive('audio-rollback');
     var item = LIVE_ROOM.item;
-    if (item && item.hls) liveCamShow(item.id);      // 새 <video> 로 다시 재생(그래프 없이)
+    if (item && liveCamHasVideo(item)) liveCamShow(item.id);      // 새 <video> 로 다시 재생(그래프 없이)
     if (typeof toast === 'function') toast('🎧 이 기기에서는 입체음향을 켜면 영상이 멈춰 원음으로 재생합니다', 3600);
   };
 
@@ -5853,7 +5903,7 @@
   }
 
   /* 4면(벽·천장)이 같은 그림을 빈틈없이 채우도록 잘라 쓰는 UV — 'cover' 방식 */
-  function liveFaceGeometry(w, h, imgAspect) {
+  function liveFaceGeometry(w, h, imgAspect, flipU) {
     var g = new THREE.PlaneGeometry(w, h);
     var fa = w / h;
     var rx = 1, ry = 1, ox = 0, oy = 0;
@@ -5861,6 +5911,8 @@
     else { rx = fa / imgAspect; ox = (1 - rx) / 2; }
     var uv = g.attributes.uv;
     for (var i = 0; i < uv.count; i++) uv.setXY(i, ox + uv.getX(i) * rx, oy + uv.getY(i) * ry);
+    // 천장면은 아래에서 올려다보므로 좌우가 뒤집혀 보인다 → u 를 한 번 뒤집어 글자가 바로서게
+    if (flipU) for (var j = 0; j < uv.count; j++) uv.setX(j, 1 - uv.getX(j));
     uv.needsUpdate = true;
     return g;
   }
@@ -5974,10 +6026,27 @@
     if (R.video) { try { R.video.pause(); } catch (e) {} }
   }
 
+  /* 4면 UV 를 지금 영상의 화면비에 맞춰 다시 깐다 — 4:3 교통 캠도 위아래로 덜 잘리게 */
+  function liveRoomFitFaces(vw, vh) {
+    var R = LIVE_ROOM;
+    if (!R.faces.length || !R.faceDefs) return;
+    var a = (vw && vh) ? vw / vh : 16 / 9;
+    if (!isFinite(a) || a <= 0) return;
+    if (R.aspect && Math.abs(a - R.aspect) < 0.01) return;
+    R.aspect = a;
+    for (var i = 0; i < R.faces.length; i++) {
+      var f = R.faceDefs[i];
+      if (!f) continue;
+      var old = R.faces[i].geometry;
+      R.faces[i].geometry = liveFaceGeometry(f.w, f.h, a, f.name === 'ceiling');
+      try { if (old) old.dispose(); } catch (e) {}
+    }
+  }
+
   function liveRoomShowVideo(cam, which) {
     var R = LIVE_ROOM;
     if (!R.mat) return;
-    var url = (cam.hls && cam.hls[which]) || '';
+    var url = liveCamHlsUrl(cam, which);
     if (!url) { liveRoomShowCanvas(); return; }
 
     // 이미 그 스트림이 돌고 있으면 그대로 둔다(다시 붙이면 MediaSource 가 꼬인다)
@@ -6019,7 +6088,17 @@
 
     DOKDO_LIVE.loadHls().then(function (Hls) {
       if (!R.video || R.video !== v || R.videoSrc !== url) return;
-      var h = new Hls({ maxBufferLength: 10, enableWorker: true });
+      if (!Hls || !Hls.isSupported || !Hls.isSupported()) throw new Error('hls-unsupported');
+      var h = new Hls({
+        // Worker 없이 메인 스레드로 — 모바일·임베디드 뷰에서 블롭 워커가 막히면 재생이 멈춘다
+        enableWorker: false, lowLatencyMode: false,
+        // 라이브 지연 최소화 — 기본값은 30초 지점부터 받아 첫 화면까지 오래 걸린다
+        liveSyncDurationCount: 1, liveMaxLatencyDurationCount: 3,
+        maxBufferLength: 4, maxMaxBufferLength: 8, startFragPrefetch: true,
+        backBufferLength: 4,
+        manifestLoadingMaxRetry: 3, levelLoadingMaxRetry: 4,
+        fragLoadingMaxRetry: 6, fragLoadingRetryDelay: 800
+      });
       R.hls = h;
       logLive('hls-new');
       h.loadSource(url);
@@ -6032,15 +6111,29 @@
         if (R.videoSrc !== url) return;
         v.muted = !LIVE_ROOM.wantSound ? true : false;
         var pr = v.play();
-        if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play().catch(function () {}); });
+        if (pr && pr.catch) pr.catch(function (e) {
+          logLive('play-block:' + (e && e.name));
+          v.muted = true; v.play().catch(function () {});
+        });
+      });
+      // 첫 조각이 버퍼에 들어오는 즉시 재생 — 'playing' 이벤트를 기다리다 늦어지는 경우를 줄인다
+      h.on(Hls.Events.FRAG_BUFFERED, function () {
+        if (R.videoSrc !== url || !v.paused) return;
+        v.play().catch(function () {});
       });
       h.on(Hls.Events.ERROR, function (e, data) {
         logLive('hls-err:' + (data && data.type) + ':' + (data && data.details));
-        if (data && data.fatal) {
-          LIVE_ROOM.err = 'hls';
-          liveRoomShowCanvas();
-          if (typeof toast === 'function') toast('📡 독도 영상 연결이 잠시 끊겼습니다 — [🏝️ 독도] 단추를 다시 눌러 주세요', 2800);
+        if (!data || !data.fatal) return;
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && h.recoverMediaError) {
+          try { h.recoverMediaError(); return; } catch (e2) {}
         }
+        if (!R.playing && (R.hlsRecover || 0) < 2) {
+          R.hlsRecover = (R.hlsRecover || 0) + 1;
+          try { h.startLoad(); return; } catch (e3) {}
+        }
+        LIVE_ROOM.err = 'hls';
+        liveRoomShowCanvas();
+        if (typeof toast === 'function') toast('📡 ' + (cam.name || '캠') + ' 영상 연결이 잠시 끊겼습니다 — 같은 단추를 다시 눌러 주세요', 2800);
       });
     }).catch(function () {
       LIVE_ROOM.err = 'hls-load';
@@ -6052,7 +6145,9 @@
       if (!R.video || R.video !== v || R.videoSrc !== url) return;
       if (!v.videoWidth) return;
       R.playing = true;
+      liveRoomFitFaces(v.videoWidth, v.videoHeight);
       if (LIVE_AUDIO.ctx && LIVE_AUDIO.ctx.state === 'suspended') LIVE_AUDIO.ctx.resume().catch(function () {});
+      if (LIVE_AUDIO.on && !LIVE_AUDIO.failed) LIVE_AUDIO.attach(v);   // 🎧 방 안 입체음향 그래프에 잇는다
       LIVE_AUDIO.setMuted(false);
       R.mat.map = R.videoTex;
       R.mat.needsUpdate = true;
@@ -6069,7 +6164,7 @@
     var item = liveCamItem(id) || LIVE_CAM_ITEMS[0];
     LIVE_ROOM.item = item;
     var cam = liveCamOf(item.cam);
-    if (item.hls) liveRoomShowVideo(cam, item.hls);
+    if (liveCamHasVideo(item)) liveRoomShowVideo(cam, item.hls);
     else liveRoomShowCanvas();
     liveCamBarSync();
     return item;
@@ -6159,7 +6254,7 @@
       { name: 'ceiling', w: RW, h: RD, pos: [(L.x0 + L.x1) / 2, RH - 0.1, (L.z0 + L.z1) / 2], rx: Math.PI / 2 }
     ];
     faces.forEach(function (f) {
-      var geo = liveFaceGeometry(f.w, f.h, 16 / 9);
+      var geo = liveFaceGeometry(f.w, f.h, 16 / 9, f.name === 'ceiling');
       var m = new THREE.Mesh(geo, LIVE_ROOM.mat);
       m.position.set(f.pos[0], f.pos[1], f.pos[2]);
       if (f.rx) m.rotation.x = f.rx;
@@ -6169,6 +6264,8 @@
       state.pickable.push(m);
       LIVE_ROOM.faces.push(m);
     });
+    LIVE_ROOM.faceDefs = faces;            // 영상 화면비가 바뀌면 4면 UV 를 다시 깐다
+    LIVE_ROOM.aspect = 16 / 9;
 
     // 화면 가장자리 금빛 띠 — 네 면이 하나의 액자처럼 이어져 보이게
     function edgeBar(px, py, pz, w, h, ry) {
@@ -6273,10 +6370,11 @@
 
     buildLiveLoungeDoor();
 
-    // 첫 화면 — 지금 고른 캠(기본: 독도 동도 = 진짜 움직이는 영상)
-    LIVE_ROOM.item = liveCamItem(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'ny');
+    // 첫 화면 — 라운지에 들어서는 순간 지금 고른 캠의 4면 영상이 켜진다(처음엔 독도 동도)
+    LIVE_ROOM.item = liveCamItem(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'dokdo_e');
+    if (!liveCamHasVideo(LIVE_ROOM.item)) LIVE_ROOM.item = liveCamItem('dokdo_e');
     liveCamFetchThumbs(true);
-    liveCamShow(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'ny');   // 첫 화면은 바로 보이는 뉴욕 → 원하는 캠은 아래 단추로
+    liveRoomShowCanvas();                  // 방을 만드는 순간에는 영상 스트림을 당기지 않는다(들어갈 때 켬)
   }
 
   /* 라운지 안에서 가장 가까운(사실상 지금 걸린) 캠 — 안내 알약·E 키가 연다 */
@@ -6293,17 +6391,18 @@
       LIVE_AUDIO.update(state.avatar.position.x, state.avatar.position.z, state.yaw);
     }
     // 첫 화면이 18초 넘게 안 오면 한 번만 다시 붙여 본다(라이브 창을 놓치는 경우)
-    if (!R.playing && R.videoSrc && now - (R.startAt || 0) > 18000 && !R.retried) {
+    if (!R.playing && R.videoSrc && now - (R.startAt || 0) > 26000 && !R.retried) {
       R.retried = true;
       var it0 = R.item;
-      if (it0 && it0.hls) { logLive('retry'); liveCamShow(it0.id); }
+      if (it0 && liveCamHasVideo(it0)) { logLive('retry'); liveCamShow(it0.id); }
     }
-    // 🎧 연결 뒤 4초 넘게 화면이 멈춰 있으면 원음 경로로 되돌린다
+    // 🎧 연결 뒤 오래 멈춰 있으면 원음 경로로 되돌린다(0.2초짜리 끊김에 반응하지 않게 3초 기준)
     if (R.playing && R.video && LIVE_AUDIO.ctx && LIVE_AUDIO.on && !LIVE_AUDIO.failed) {
-      if (Math.abs(R.video.currentTime - (R._lastTime || 0)) < 0.04) {
-        R._stall = (R._stall || 0) + 1;
-        if (R._stall > 8) { R._stall = 0; LIVE_AUDIO.rollback(); return; }
-      } else { R._stall = 0; R._lastTime = R.video.currentTime; }
+      var ct = R.video.currentTime;
+      if (Math.abs(ct - (R._lastTime || 0)) < 0.02) {
+        R._stallAt = R._stallAt || now;
+        if (now - R._stallAt > 8000) { R._stallAt = 0; LIVE_AUDIO.rollback(); return; }
+      } else { R._stallAt = 0; R._lastTime = ct; }
     }
     if (now - R.lastClock < 1000) return;
     R.lastClock = now;
@@ -6322,8 +6421,20 @@
       LIVE_ROOM.barOn = on;
       document.body.classList.toggle('in-live-lounge', on);
       LIVE_AUDIO.setMuted(!on);                       // 🎧 라운지 밖에서는 자동으로 조용해진다
-      if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !on ? true : !LIVE_ROOM.wantSound;
+      if (LIVE_ROOM.video) {
+        LIVE_ROOM.video.muted = !on ? true : !LIVE_ROOM.wantSound;
+        // 라운지를 나가면 영상도 멈춰 모바일 데이터를 아끼고, 다시 들어오면 이어서/새로 튼다
+        try { if (!on) { LIVE_ROOM.video.pause(); LIVE_ROOM.leftAt = performance.now(); } } catch (e) {}
+      }
       if (on) { liveCamBarSync(); if (LIVE_ROOM.item) liveCamFetchThumbs(false); }
+    }
+    // 라운지에 들어서면 지금 고른 캠의 4면 영상을 켠다(방을 나가면 소리만 끄고 영상은 둔다)
+    if (on && LIVE_ROOM.item && !LIVE_ROOM.video && liveCamHasVideo(LIVE_ROOM.item)) {
+      liveCamShow(LIVE_ROOM.item.id);
+    } else if (on && LIVE_ROOM.video && LIVE_ROOM.video.paused) {
+      // 오래 비웠으면 새로 연결(라이브 지점으로), 금방 돌아왔으면 이어서 재생
+      if (performance.now() - (LIVE_ROOM.leftAt || 0) > 45000) liveCamShow(LIVE_ROOM.item.id);
+      else { try { LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound; LIVE_ROOM.video.play().catch(function () {}); } catch (e) {} }
     }
   }
 
@@ -6342,6 +6453,7 @@
     if (!box || box.dataset.done) return;
     box.dataset.done = '1';
     LIVE_CAM_ITEMS.forEach(function (item) {
+      if (item.ytOnly || !liveCamHasVideo(item)) return;   // 4면이 실제로 움직이는 캠만 단추로 건다
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lcb-cam';
@@ -6350,25 +6462,26 @@
       b.addEventListener('click', function () {
         LIVE_AUDIO.tryStart();                 // 🎧 이 제스처에서 입체음향 그래프를 깨운다
         liveCamShow(item.id);                  // 4면(천장+3측벽)이 그 캠으로 바뀐다
-        if (!item.hls) openLiveCam(item.id);   // 유튜브 전용 캠은 실제 방송 창을 바로 띄운다
+        if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound;
       });
       box.appendChild(b);
     });
   }
 
-  /* 🔊 소리 — HLS 캠은 3D 영상 소리를 바로, 유튜브 캠은 방송 창에서 소리와 함께 */
+  /* 🔊 소리 — 쓰지 않는 예비 경로(라운지 단추 원칙상 별도 소리 단추는 두지 않는다) */
   function liveCamToggleSound() {
     var item = LIVE_ROOM.item || LIVE_CAM_ITEMS[0];
     var cam = liveCamOf(item.cam);
     LIVE_ROOM.wantSound = !LIVE_ROOM.wantSound;
     if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound;
+    LIVE_AUDIO.setMuted(!LIVE_ROOM.wantSound || !LIVE_ROOM.barOn);
     liveCamBarSync();
-    if (!item.hls) {
+    if (!liveCamHasVideo(item)) {
       toast('🔊 이 캠은 [📺 실시간 방송]에서 소리와 함께 재생됩니다', 2800);
       openLiveCam(item.id);
     } else {
       toast(LIVE_ROOM.wantSound
-        ? (cam && cam.audio === 'off' ? '🔇 독도 CCTV 는 원래 소리가 없습니다' : '🔊 소리 켜짐')
+        ? (cam && cam.audio === 'off' ? '🔇 이 캠은 원래 소리가 없는 CCTV 입니다' : '🔊 소리 켜짐')
         : '🔇 소리 꺼짐', 2400);
     }
   }
@@ -6411,15 +6524,21 @@
     if (p) p.innerHTML = '<div class="lc-msg hidden" id="lc-msg"></div>';
   }
 
-  function liveCamPlayHls(cam, which) {
+  function liveCamPlayHls(cam, which, itemId) {
     var v = LC.video;
     if (!v) return;
-    liveCamMsg('📡 독도 실시간 연결 중…');
-    var url = cam.hls[which] || cam.hls.east;
+    var url = liveCamHlsUrl(cam, which);
+    if (!url) { liveCamMsg('이 캠은 4면 영상 주소가 없습니다.'); return; }
+    liveCamMsg('📡 ' + (cam.name || '캠') + ' 실시간 연결 중…');
     DOKDO_LIVE.loadHls().then(function (Hls) {
-      if (!LC.video || LC.cur !== cam.key) return;
+      if (!LC.video || LC.cur !== itemId) return;
       if (LC.hls) { try { LC.hls.destroy(); } catch (e) {} }
-      var h = new Hls({ maxBufferLength: 12, enableWorker: true });
+      var h = new Hls({
+        enableWorker: false, lowLatencyMode: false,
+        liveSyncDurationCount: 1, liveMaxLatencyDurationCount: 3,
+        maxBufferLength: 6, maxMaxBufferLength: 12, startFragPrefetch: true,
+        manifestLoadingMaxRetry: 3, levelLoadingMaxRetry: 4, fragLoadingMaxRetry: 6
+      });
       LC.hls = h;
       h.loadSource(url);
       h.attachMedia(v);
@@ -6430,12 +6549,14 @@
         if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play().catch(function () {}); });
       });
       h.on(Hls.Events.ERROR, function (e, data) {
-        if (data && data.fatal) liveCamMsg('독도 영상 연결이 잠시 끊겼습니다. [🏝️ 다시 연결]을 눌러 주세요.');
+        if (data && data.fatal) liveCamMsg('영상 연결이 잠시 끊겼습니다. 같은 캠 단추를 다시 눌러 주세요.');
       });
     }).catch(function () {
-      liveCamMsg('이 브라우저에서는 독도 HLS 를 바로 재생하지 못했습니다. [↗ 독도 홈페이지]로 열어 주세요.');
+      liveCamMsg('이 브라우저에서는 HLS 를 바로 재생하지 못했습니다.');
     });
   }
+  function liveCamCurItemId() { return LC.cur; }
+
 
   function liveCamSelect(id) {
     var item = liveCamItem(id) || LIVE_CAM_ITEMS[0];
@@ -6445,7 +6566,7 @@
     liveCamTeardown();
     LC.cur = item.id;
 
-    if (item.hls) {
+    if (liveCamHasVideo(item)) {
       var v = document.createElement('video');
       v.id = 'lc-video';
       v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true;
@@ -6453,7 +6574,7 @@
       v.setAttribute('aria-label', item.label + ' 실시간 영상');
       p.appendChild(v);
       LC.video = v;
-      liveCamPlayHls(cam, item.hls);
+      liveCamPlayHls(cam, item.hls, item.id);
     } else {
       var f = document.createElement('iframe');
       f.id = 'lc-frame';
@@ -6472,11 +6593,11 @@
     var tabs = document.querySelectorAll('#lc-tabs .lc-tab');
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].dataset.cam === item.id);
     if ($('lc-now-name')) $('lc-now-name').textContent = (item.emoji || '🌎') + ' ' + item.label;
-    if ($('lc-now-desc')) $('lc-now-desc').textContent = (cam.desc || '') + (item.hls ? ' · 4면 입체 화면에도 같은 영상이 흐릅니다' : '');
+    if ($('lc-now-desc')) $('lc-now-desc').textContent = (cam.desc || '') + (liveCamHasVideo(item) ? ' · 4면 입체 화면에도 같은 영상이 흐릅니다' : ' · 이 캠은 유튜브 생방송으로만 볼 수 있습니다');
     var ytl = $('lc-yt');
     if (ytl) {
       ytl.href = cam.yt ? 'https://www.youtube.com/watch?v=' + cam.yt : 'https://www.dokdo.re.kr/';
-      ytl.textContent = item.hls ? '↗ 독도 홈페이지' : '↗ 유튜브에서 보기';
+      ytl.textContent = cam.yt ? '↗ 유튜브에서 보기' : '↗ 독도 홈페이지';
     }
     if ($('lc-audio')) {
       $('lc-audio').textContent = cam.audio === 'off' ? '🔇 이 캠은 무음 CCTV' : '🔊 현장음 있는 캠';
@@ -6524,7 +6645,7 @@
       b.innerHTML = '<span class="em">' + (item.emoji || '🌎') + '</span>' +
         '<span class="nm">' + item.label + '</span>' +
         '<span class="au">' + (cam.audio === 'off' ? '🔇' : '🔊') + '</span>' +
-        (item.hls ? '<span class="au">🎥</span>' : '');
+        '<span class="au">' + (liveCamHasVideo(item) ? '🎥' : '📺') + '</span>';
       b.title = item.label + (cam.audio === 'off' ? ' · 무음 CCTV' : ' · 현장음');
       b.addEventListener('click', function () { liveCamSelect(item.id); });
       box.appendChild(b);
@@ -14474,10 +14595,10 @@
     teleport({ x: LIVE_LOUNGE.door.at, z: 58.4, yaw: 0, pitch: 0.02 });
     state.activeTicker = null;
     setActiveZone(null);
-    if (!LIVE_ROOM.item) liveCamShow('ny');
-    else liveCamShow(LIVE_ROOM.item.id);
+    if (!LIVE_ROOM.item) liveCamShow('dokdo_e');
+    else liveCamShow(LIVE_ROOM.item.id);   // 들어서면 4면이 골라 둔 캠의 실제 영상으로 움직인다
     liveCamFetchThumbs(false);
-    toast('🌎 세계 라이브 캠 라운지 — 천장과 세 벽 4면이 하나의 화면 · 아래 단추로 캠을 고르세요', 4200);
+    toast('🌎 세계 라이브 캠 라운지 — 천장과 세 벽 4면이 실제 영상으로 움직입니다 · 아래 단추로 캠을 고르세요', 4200);
   }
 
   /* 방 버튼: 그 방 문 안쪽으로 들어가 방을 마주 본다 */
