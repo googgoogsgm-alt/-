@@ -9632,8 +9632,8 @@
     if (msg && !msg.textContent) msg.textContent = '🌐 모든 방문자에게 보이는 미디어를 불러왔습니다 — ' + (rec.title || '미술관 미디어');
     /* 아직 열려 있는 모달이 기다림 화면을 보여 주고 있었다면 그 자리에서 저장 미디어로 바꾼다 */
     var box = $('artVideo');
-    if (box && !box.classList.contains('hidden') && M.loadingStage) {
-      M.loadingStage = false;
+    if (box && !box.classList.contains('hidden') && (M.loadingStage || M.stageDefault)) {
+      M.loadingStage = false; M.stageDefault = false;
       artSharedStage(rec, !!M.modalAuto);
     }
     /* 미술관 안에 들어와 있는 중이면 유튜브 저장 영상을 바로 띄운다 */
@@ -10263,14 +10263,14 @@
       if (!box || box.classList.contains('hidden')) return;
       if (artSharedDecide(rec, at)) artSharedStage(rec, !!auto);
     });
-    /* 6초가 지나도 못 읽어 오면 멈춘 화면 대신 기본 미디어 아트라도 띄운다 */
+    /* 12초가 지나도 못 읽어 오면 멈춘 화면 대신 기본 미디어 아트라도 띄운다(늦게 도착하면 그때 다시 갈아 끼운다) */
     setTimeout(function () {
       var M = ART_MEDIA;
       if (!M.loadingStage || M.sharedOn) return;
       var box = $('artVideo');
       if (!box || box.classList.contains('hidden')) return;
       artVideoStageFallback();
-    }, 6000);
+    }, 12000);
   }
   /* 기다리다 시간이 넘은 경우 — 멈춘 화면 대신 기본 미디어 아트를 띄운다(서버에 저장된 미디어가 없을 때만) */
   function artVideoStageFallback() {
@@ -10287,6 +10287,7 @@
       }
     }
     if (sub) sub.innerHTML = '<b>' + escapeHtml(M.DEFAULT_TITLE) + '</b> — 입구 판넬에 걸린 미디어입니다.';
+    M.stageDefault = true;
     artMediaAttach(M.DEFAULT, 'video', '기본 미디어 아트', true);
   }
   function artVideoOpen(opts) {
@@ -10302,6 +10303,7 @@
     var pv0 = ART_MEDIA.video;
     ART_MEDIA.modalAuto = auto;
     ART_MEDIA.loadingStage = false;
+    ART_MEDIA.stageDefault = false;
     /* 저장된 공개 미디어를 아직 못 읽었으면 이 참에 다시 읽어 온다 */
     if (!ART_SHARED.loaded || !artPanelsOnline()) artSharedBoot(true);
     ART_MEDIA.pending = ART_MEDIA.pending || (function () {
