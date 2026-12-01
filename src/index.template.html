@@ -9127,7 +9127,8 @@
     if (M.stoppedByUser) return false;
     if (!artYtBgEnsure(M.shared.id)) return false;
     artYtBgPlay();
-    artYtBgAskSound('enter');
+    /* 내가 [🔇 소리 끄기]를 눌렀으면 다시 들어와도 저절로 소리를 켜지 않는다 */
+    if (M.userMuted) artYtBgMute(); else artYtBgAskSound('enter');
     if (!quiet && !M.ytHinted) {
       M.ytHinted = true;
       toast('🎬 미술관 판넬의 유튜브 영상이 방 안에서 재생됩니다 — 벽면을 누르면 크게 볼 수 있어요', 3600);
@@ -9142,6 +9143,7 @@
     if (M.stoppedByUser || M.userStopped) return false;
     if (!B.frame) return artYtBgEnter(true);
     artYtBgPlay();
+    if (M.userMuted) { artYtBgMute(); return true; }
     if (M.keepSoundOn || B.soundOn || !B.blocked) artYtBgAskSound('close');
     else artYtBgMute();
     artSoundSyncAll(true);
@@ -10405,6 +10407,7 @@
   function artKeepSound(on, quiet) {
     var M = ART_MEDIA;
     M.keepSoundOn = !!on;
+    M.userMuted = !on;                 // 내가 명시적으로 끈 소리는 다시 들어와도 저절로 켜지 않는다
     try { localStorage.setItem(ART_KEEP_KEY, on ? '1' : '0'); } catch (e) {}
     var mv = $('av-play');
     if (on) {
