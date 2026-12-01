@@ -5792,7 +5792,7 @@
     scene.add(thr);
 
     // 통로 쪽 큰 간판 — 문(3.8m) 위 4.5~5.6m · 금색 액자 + 시안 네온
-    var signW = 7.6, signH = signW / 4.67;
+    var signW = 4.7, signH = signW / 4.67;
     var sy = d.h + 1.05;
     var plate = new THREE.Mesh(new THREE.BoxGeometry(signW + 0.3, signH + 0.24, 0.22), deep);
     plate.position.set(d.at, sy, faceZ + 0.1);
@@ -5814,11 +5814,6 @@
       dot.position.set(d.at, 0.024, az);
       scene.add(dot);
     }
-    var arrow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72),
-      new THREE.MeshBasicMaterial({ map: makeLiveSignTexture('🌎 LIVE CAM ↓', '문을 지나면 세계가 있습니다'), toneMapped: false, transparent: true }));
-    arrow.rotation.x = -Math.PI / 2;
-    arrow.position.set(d.at, 0.026, K.z1 - 8.2);
-    scene.add(arrow);
   }
 
   /* 라운지 간판·바닥 안내 공용 텍스처 — 어두운 판 + 시안 네온 테두리 */
@@ -6249,7 +6244,7 @@
     // ── 입구 난간 — 유리 + 금빛 기둥, 가운데는 비워 걸어 들어온다 ──
     var glassMat = new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.10,
       side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
-    [[-13.6, -8.4], [-2.6, 2.6]].forEach(function (span) {
+    [[-15.4, -13.4], [3.4, 4.6]].forEach(function (span) {
       var w = span[1] - span[0];
       if (w <= 0.2) return;
       var cxm = (span[0] + span[1]) / 2;
