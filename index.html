@@ -6273,9 +6273,9 @@
     buildLiveLoungeDoor();
 
     // 첫 화면 — 지금 고른 캠(기본: 독도 동도 = 진짜 움직이는 영상)
-    LIVE_ROOM.item = liveCamItem(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'dokdo_e');
+    LIVE_ROOM.item = liveCamItem(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'ny');
     liveCamFetchThumbs(true);
-    liveCamShow(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'dokdo_e');
+    liveCamShow(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'ny');   // 첫 화면은 바로 보이는 뉴욕 → 원하는 캠은 아래 단추로
   }
 
   /* 라운지 안에서 가장 가까운(사실상 지금 걸린) 캠 — 안내 알약·E 키가 연다 */
@@ -14000,7 +14000,7 @@
     teleport({ x: LIVE_LOUNGE.door.at, z: 58.4, yaw: 0, pitch: 0.02 });
     state.activeTicker = null;
     setActiveZone(null);
-    if (!LIVE_ROOM.item) liveCamShow('dokdo_e');
+    if (!LIVE_ROOM.item) liveCamShow('ny');
     else liveCamShow(LIVE_ROOM.item.id);
     liveCamFetchThumbs(false);
     toast('🌎 세계 라이브 캠 라운지 — 천장과 세 벽 4면이 하나의 화면 · 아래 단추로 캠을 고르세요', 4200);
