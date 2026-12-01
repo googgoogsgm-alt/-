@@ -5725,7 +5725,9 @@
 
   /* 사용자가 누른 제스처 안에서 오디오 그래프를 깨우고 지금 영상에 연결한다 */
   LIVE_AUDIO.tryStart = function () {
-    if (!this.on || this.failed) return false;
+    if (!this.on && !this.failed) return false;
+    // 캠 단추를 누른 새 제스처에서는 입체음향을 다시 시도한다(한 번 멈췄다고 계속 포기하지 않는다)
+    if (this.failed) { this.failed = false; this.on = true; this.setMode(true); }
     var n = this.ensure();
     if (!n) return false;
     try { if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {}
@@ -6405,9 +6407,10 @@
     // 🎧 연결 뒤 오래 멈춰 있으면 원음 경로로 되돌린다(0.2초짜리 끊김에 반응하지 않게 3초 기준)
     if (R.playing && R.video && LIVE_AUDIO.ctx && LIVE_AUDIO.on && !LIVE_AUDIO.failed) {
       var ct = R.video.currentTime;
-      if (Math.abs(ct - (R._lastTime || 0)) < 0.02) {
+      // 버퍼는 차 있는데(readyState≥2) 시간만 안 흐르면 기기 쪽 문제 — 느린 회선의 버퍼링과 구분한다
+      if (R.video.readyState >= 2 && Math.abs(ct - (R._lastTime || 0)) < 0.02) {
         R._stallAt = R._stallAt || now;
-        if (now - R._stallAt > 8000) { R._stallAt = 0; LIVE_AUDIO.rollback(); return; }
+        if (now - R._stallAt > 10000) { R._stallAt = 0; LIVE_AUDIO.rollback(); return; }
       } else { R._stallAt = 0; R._lastTime = ct; }
     }
     if (now - R.lastClock < 1000) return;
