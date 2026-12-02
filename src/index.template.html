@@ -1433,6 +1433,47 @@
     #btn-treasure .tr-today{font-size:9px}
   }
 
+  /* ── 📚☕ 동쪽 새 구역 — 쉼터 음악 단추 바 · 수다 카페 대화 단추 바 ──
+     각 방 안에 있을 때만 뜬다(lcBar 와 같은 자리·같은 규칙, 방이 달라 동시에 뜨지 않는다). */
+  #shBar,#cfBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));
+    z-index:13;display:none;width:min(96vw,660px);padding:8px 9px;border-radius:16px;pointer-events:auto;
+    backdrop-filter:blur(10px)}
+  body.in-shelter #shBar{display:block}
+  body.in-cafe #cfBar{display:block}
+  #shBar{background:linear-gradient(180deg,rgba(34,22,12,.94),rgba(20,13,8,.96));
+    border:1px solid rgba(231,195,122,.34);box-shadow:0 10px 26px rgba(10,6,2,.5), inset 0 1px 0 rgba(255,255,255,.05)}
+  #cfBar{background:linear-gradient(180deg,rgba(38,24,16,.94),rgba(22,14,9,.96));
+    border:1px solid rgba(255,199,138,.32);box-shadow:0 10px 26px rgba(10,6,2,.5), inset 0 1px 0 rgba(255,255,255,.05)}
+  #shBar .shb-row{display:flex;gap:7px;align-items:center}
+  #shBar .shb-tracks{display:flex;gap:6px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none;flex:1}
+  #shBar .shb-tracks::-webkit-scrollbar{display:none}
+  .shb-track{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-family:inherit;
+    font-size:11.5px;font-weight:900;color:#f0e0c8;background:rgba(255,255,255,.06);
+    border:1.5px solid rgba(255,215,154,.22);border-radius:999px;padding:7px 11px;min-height:36px;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent}
+  .shb-track .em{font-size:13px}
+  .shb-track .len{font-size:9.5px;font-weight:800;opacity:.62}
+  .shb-track.on{background:linear-gradient(160deg,#f0c47a,#c9a227);color:#2a1a06;border-color:transparent;
+    box-shadow:0 4px 12px rgba(240,196,122,.28)}
+  .shb-track.playing .em{animation:shbPulse 1.6s ease-in-out infinite}
+  @keyframes shbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .shb-stop{flex:0 0 auto;width:40px;height:36px;border-radius:10px;cursor:pointer;font-family:inherit;
+    font-size:14px;color:#f0e0c8;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,215,154,.22)}
+  .shb-stop.on{background:rgba(214,86,58,.85);border-color:transparent;color:#fff}
+  .shb-stop:disabled{opacity:.42}
+  .shb-now{margin-top:5px;font-size:10.5px;font-weight:800;color:#c8b79c;text-align:center}
+  .shb-now.on{color:#ffd79a}
+  #cfBar .cfb-row{display:flex;gap:7px}
+  .cfb-btn{flex:1 1 auto;cursor:pointer;font-family:inherit;font-size:12px;font-weight:900;color:#ffe8cf;
+    background:rgba(255,255,255,.07);border:1.5px solid rgba(255,199,138,.3);border-radius:12px;
+    padding:9px 10px;min-height:38px;-webkit-tap-highlight-color:transparent}
+  .cfb-btn.on{background:linear-gradient(160deg,#ffc98a,#e0a05a);color:#2a1608;border-color:transparent}
+  .cfb-btn.ghost{flex:0 0 auto;min-width:74px;opacity:.92}
+  .cfb-now{margin-top:5px;font-size:10.5px;font-weight:800;color:#d6c0a6;text-align:center}
+  .cfb-now.on{color:#ffd79a}
+  @media (max-width:760px){ #shBar,#cfBar{bottom:calc(152px + env(safe-area-inset-bottom));width:calc(100vw - 16px)} }
+  @media (max-height:560px){ .shb-track,.cfb-btn{min-height:32px;font-size:11px;padding:6px 10px} }
+
   /* ── 🌎 세계 라이브 캠 라운지 — 라운지 안에서만 뜨는 캠 선택 단추 바 ──
      방문자는 이 단추만 쓴다. 누르면 천장+3측벽 4면이 그 캠으로 바뀐다. */
   #lcBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));
@@ -1813,6 +1854,25 @@
 
 <div id="lcBar" role="toolbar" aria-label="세계 라이브 캠 선택">
   <div class="lcb-cams" id="lc-cams"></div>
+</div>
+
+<!-- 📚 클래식·오디오북 쉼터 — 방 안에서만 뜨는 음악 단추 바(나가면 자동 정지) -->
+<div id="shBar" role="toolbar" aria-label="쉼터 음악 선택">
+  <div class="shb-row">
+    <div class="shb-tracks" id="sh-tracks"></div>
+    <button type="button" class="shb-stop" id="sh-stop" title="음악 정지" aria-label="음악 정지">⏹</button>
+  </div>
+  <div class="shb-now" id="sh-now">🎵 트랙을 고르면 이 방에서만 흐릅니다</div>
+</div>
+
+<!-- ☕ 수다 카페 테이블 — 방 안에서만 뜨는 음성·채팅 단추 바 -->
+<div id="cfBar" role="toolbar" aria-label="수다 카페 대화">
+  <div class="cfb-row">
+    <button type="button" class="cfb-btn" id="cf-voice" aria-pressed="false">🎙️ 음성 대화 켜기</button>
+    <button type="button" class="cfb-btn" id="cf-chat">💬 채팅 열기</button>
+    <button type="button" class="cfb-btn ghost" id="cf-seat">🪑 앉기</button>
+  </div>
+  <div class="cfb-now" id="cf-now">☕ 테이블에 앉아 🎙️ 음성이나 💬 채팅으로 이야기해 보세요</div>
 </div>
 
 
@@ -2707,6 +2767,31 @@
     x0: -16, x1: 5, z0: 56, z1: 70, h: 6.2,
     door: { at: -5.5, w: 4.4, h: 3.8 }
   };
+  /* ═══════════════════════════════════════════════════════════════
+     📚☕ 동쪽 새 구역 — 긴 통로 동쪽 벽(x=-3) z=53 문 너머
+     ───────────────────────────────────────────────────────────
+     통로 →(동쪽) 짧은 복도(z 50~56) → 북쪽 「📚 클래식·오디오북 쉼터」 · 남쪽 「☕ 수다 카페」
+     · 복도: x -3~25(28m) × z 50~56(6m) · 천장 5.4m · 통로에서 문(폭 4m)으로 들어선다
+     · 쉼터: x 12~24(12m) × z 36~50(14m) · 높이 5.4m · 문은 남쪽 벽 z=50 가운데 x=18(폭 4m)
+     · 카페: x 13~25(12m) × z 56~68(12m) · 높이 5.4m · 문은 북쪽 벽 z=56 가운데 x=19(폭 4m)
+     ═══════════════════════════════════════════════════════════════ */
+  var EAST_WING = { x0: -3, x1: 25, z0: 50, z1: 56, h: 5.4, cz: 53.0,
+                    door: { at: 53.0, w: 4.0, h: 3.8 } };   // 문은 통로 동쪽 벽(x=-3)
+  /* 📚 클래식·오디오북 쉼터 — 소파에 앉아 저작권 없는 클래식·빗소리를 듣는 조용한 라운지 */
+  var SHELTER = {
+    x0: 12, x1: 24, z0: 36, z1: 50, h: 5.4,
+    door: { at: 18.0, w: 4.0, h: 3.6 },
+    hearth: { x: 24.0, z: 43.0 },        // 동쪽 벽 벽난로(방 안쪽 면 x≈23.75)
+    console: { x: 15.0, z: 47.4 }        // 문 안 오른쪽 나무 축음기(음악 콘솔)
+  };
+  /* ☕ 수다 카페 테이블 — 둥근 테이블에 둘러앉아 음성·채팅으로 이야기하는 모임 자리 */
+  var CAFE = {
+    x0: 13, x1: 25, z0: 56, z1: 68, h: 5.4,
+    door: { at: 19.0, w: 4.0, h: 3.6 },
+    table: { x: 19.0, z: 62.0, r: 1.45, top: 0.76 },
+    chairR: 2.42,                        // 테이블 가운데에서 의자까지
+    counter: { x0: 13.25, x1: 14.05, z0: 57.2, z1: 66.8, top: 1.02 }
+  };
   /* 세계 라이브 캠 — 모두 운영 주체가 공개한 24시간 라이브(2026-12-02 실측 확인).
      hls/hlsUrl = 우리 서버 없이 브라우저가 직접 받는 HLS 주소 → 4면(천장+3측벽)이 실제로 움직인다.
                   (CORS Access-Control-Allow-Origin: * 이 열려 있어야 VideoTexture 로 쓸 수 있다)
@@ -2822,13 +2907,27 @@
   function inArcade(x, z) { return rectHas(x, z, ARCADE_ROOM); }
   function inArtGallery(x, z) { return rectHas(x, z, ART_GALLERY); }
   function inLiveLounge(x, z) { return rectHas(x, z, LIVE_LOUNGE); }
+  function inEastWing(x, z) { return rectHas(x, z, EAST_WING); }
+  function inShelter(x, z) { return rectHas(x, z, SHELTER); }
+  function inCafe(x, z) { return rectHas(x, z, CAFE); }
   function inCulture(x, z) {
     return inCinema(x, z) || inKaraokeRoom(x, z) || inCorridor(x, z) || inArcade(x, z)
-      || inArtGallery(x, z) || inLiveLounge(x, z);
+      || inArtGallery(x, z) || inLiveLounge(x, z)
+      || inEastWing(x, z) || inShelter(x, z) || inCafe(x, z);
   }
-  /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50 · 오락실 39 · 미술관 54) 안에서만 열어 둔다 */
+  /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50 · 오락실 39 · 미술관 54 ·
+     라운지 70 · 동쪽 새 구역의 복도 56 · 쉼터 50 · 카페 68) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
     if (z != null && z > 13.2) {
+      /* ☕ 수다 카페(동쪽 새 구역 · z 56~68) — 문 폭 안이면 카페 끝까지, 카페 안이면 카페 끝까지 */
+      if (Math.abs(x - CAFE.door.at) <= CAFE.door.w / 2 - 0.25 && z > CAFE.z0 - 0.5) return CAFE.z1 - 0.6;
+      if (x > CAFE.x0 && x < CAFE.x1 && z > CAFE.z0 - 0.2) return CAFE.z1 - 0.6;
+      /* 동쪽 새 구역 복도(z 50~56 · x -3~25) */
+      if (x > EAST_WING.x0 - 0.2 && x < EAST_WING.x1 + 0.2 &&
+          z > EAST_WING.z0 - 0.2 && z < EAST_WING.z1 + 0.2) return EAST_WING.z1 - 0.6;
+      /* 📚 클래식·오디오북 쉼터(z 36~50 · x 12~24) */
+      if (x > SHELTER.x0 - 0.2 && x < SHELTER.x1 + 0.2 &&
+          z > SHELTER.z0 - 0.2 && z < SHELTER.z1 + 0.2) return SHELTER.z1 - 0.6;
       // 🌎 세계 라이브 캠 라운지 — 통로 끝벽(z=56) 문 폭 안이면 라운지 끝까지 이어진다
       if (Math.abs(x - LIVE_LOUNGE.door.at) <= LIVE_LOUNGE.door.w / 2 - 0.25) return LIVE_LOUNGE.z1 - 0.6;
       if (x > LIVE_LOUNGE.x0 && x < LIVE_LOUNGE.x1) {
@@ -2939,6 +3038,7 @@
     // 층(1=중앙홀, 2=2층 회의실) · 회의실 입장 정보 · 포털 근접 · 음성 안내 상태
     floor: 1, floorY: 0, meeting: null, nearPortal: null, nearPortalText: '', nearTreasure: null,
     nearCinema: false, nearArcade: null, nearArt: null, nearLiveCam: null,
+    nearShelter: false, nearCafe: false,
     lastSpeech: null, lastGreet: null, voiceOn: true,
     // 두 손가락 확대·축소: FOV 를 baseFov/zoom 으로 나눈다(줌>1 확대, 줌<1 축소)
     zoom: 1, baseFov: 58, pinching: false
@@ -5492,13 +5592,15 @@
     // 동쪽 벽(x=-3)에서 방과 방 사이 빈 구간만 막는다 (영화관·노래방 벽은 각자 세운다)
     buildWallRun({ axis: 'z', at: K.x1, from: K.z0, to: CINEMA.z0, h: K.h, mat: wallMat, baseMat: baseMat });
     buildWallRun({ axis: 'z', at: K.x1, from: CINEMA.z1, to: KARAOKE_ROOM.z0, h: K.h, mat: wallMat, baseMat: baseMat });
-    buildWallRun({ axis: 'z', at: K.x1, from: KARAOKE_ROOM.z1, to: K.z1, h: K.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'z', at: K.x1, from: KARAOKE_ROOM.z1, to: K.z1, h: K.h, mat: wallMat, baseMat: baseMat,
+      doors: [{ at: EAST_WING.door.at, w: EAST_WING.door.w, h: EAST_WING.door.h }] });
 
     /* ── 벽 마감: 걸레받이·웨인스콧·벽등 ──
        벽 안쪽 면은 x=-7.75(서) / -3.25(동) 이다. 장식은 그 면에서 복도 안쪽으로
        살짝 내밀어야 보인다(벽 속에 묻히지 않게). 문 자리는 비워 둔다. */
     var doorSpans = [[CINEMA.door.at - CINEMA.door.w / 2, CINEMA.door.at + CINEMA.door.w / 2],
-                     [KARAOKE_ROOM.door.at - KARAOKE_ROOM.door.w / 2, KARAOKE_ROOM.door.at + KARAOKE_ROOM.door.w / 2]];
+                     [KARAOKE_ROOM.door.at - KARAOKE_ROOM.door.w / 2, KARAOKE_ROOM.door.at + KARAOKE_ROOM.door.w / 2],
+                     [EAST_WING.door.at - EAST_WING.door.w / 2, EAST_WING.door.at + EAST_WING.door.w / 2]];
     // 서쪽 벽(x=-8)은 🕹️ 오락실 문과 🎨 미술관 문까지 비운다(동쪽 벽 문 위치와 겹치지 않게 따로 둔다)
     var westSpans = doorSpans.concat([[ARCADE_ROOM.door.at - ARCADE_ROOM.door.w / 2,
                                        ARCADE_ROOM.door.at + ARCADE_ROOM.door.w / 2],
@@ -5570,7 +5672,8 @@
     var doorEdges = [CINEMA.door.at - CINEMA.door.w / 2, CINEMA.door.at + CINEMA.door.w / 2,
                      KARAOKE_ROOM.door.at - KARAOKE_ROOM.door.w / 2, KARAOKE_ROOM.door.at + KARAOKE_ROOM.door.w / 2,
                      ARCADE_ROOM.door.at - ARCADE_ROOM.door.w / 2, ARCADE_ROOM.door.at + ARCADE_ROOM.door.w / 2,
-                     ART_GALLERY.door.at - ART_GALLERY.door.w / 2, ART_GALLERY.door.at + ART_GALLERY.door.w / 2];
+                     ART_GALLERY.door.at - ART_GALLERY.door.w / 2, ART_GALLERY.door.at + ART_GALLERY.door.w / 2,
+                     EAST_WING.door.at - EAST_WING.door.w / 2, EAST_WING.door.at + EAST_WING.door.w / 2];
     for (var pz2 = K.z0 + 4.0; pz2 <= K.z1 - 2.0; pz2 += 4.6) {
       var nearDoor = false;
       for (var de = 0; de < doorEdges.length; de++) if (Math.abs(pz2 - doorEdges[de]) < 1.0) nearDoor = true;
@@ -6441,7 +6544,1217 @@
     }
   }
 
-  /* ── 라운지 캠 선택 단추 바(#lcBar) ───────────────────────────── */
+  /* ══════════════════════════════════════════════════════════════════
+     📚☕ 동쪽 새 구역 — 「클래식·오디오북 쉼터」 · 「수다 카페 테이블」
+     ──────────────────────────────────────────────────────────────
+     긴 통로 동쪽 벽(x=-3)의 문(z=53) → 동쪽 복도(x -3~25 · z 50~56)
+       · 복도 북쪽 = 📚 클래식·오디오북 쉼터(x 12~24 · z 36~50)  · 문 z=50 x=18
+       · 복도 남쪽 = ☕ 수다 카페 테이블(x 13~25 · z 56~68)      · 문 z=56 x=19
+     방의 네 벽은 각 방 builder 가 세우고, 복도는 방과 겹치지 않는 구간만 막는다.
+     ══════════════════════════════════════════════════════════════════ */
+
+  /* 따뜻한 나무 명판 — 두 방의 간판·안내판(네이비 금장 시네마 간판과 다른 온도) */
+  function makeWarmSignTexture(title, sub, bg1, bg2, accent) {
+    var W = 1024, H = 219;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, bg1 || '#2a1d13'); g.addColorStop(0.5, bg2 || '#432e1c'); g.addColorStop(1, bg1 || '#241a11');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.6);
+    rg.addColorStop(0, 'rgba(255,208,128,.20)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    var ac = accent || '#e7c37a';
+    ctx.save();
+    ctx.shadowColor = ac; ctx.shadowBlur = 18;
+    ctx.strokeStyle = ac; ctx.lineWidth = 6;
+    roundRect(ctx, 9, 9, W - 18, H - 18, 24); ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff8ec';
+    var ts = 112;
+    ctx.font = '900 ' + ts + 'px ' + fontOf();
+    while (ts > 22 && ctx.measureText(title).width > W - 110) {
+      ts -= 5; ctx.font = '900 ' + ts + 'px ' + fontOf();
+    }
+    ctx.fillText(title, W / 2, 148);
+    ctx.fillStyle = ac;
+    ctx.font = '800 38px ' + fontOf();
+    ctx.fillText(sub, W / 2, 204);
+    ctx.textAlign = 'left';
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
+    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(tex);
+    return tex;
+  }
+
+  /* 오크 마루 — 판자 이음매·나뭇결을 그린 한 장(타일처럼 반복) */
+  function makeOakFloorTexture(hue) {
+    var S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var ctx = cv.getContext('2d');
+    var H0 = hue == null ? 27 : hue;
+    ctx.fillStyle = 'hsl(' + H0 + ',36%,13%)'; ctx.fillRect(0, 0, S, S);
+    for (var r = 0; r < 8; r++) {
+      var off = (r % 2) ? 64 : 0;
+      for (var c = -1; c < 5; c++) {
+        var x = c * 128 + off, y = r * 64, l = 15 + Math.random() * 9;
+        ctx.fillStyle = 'hsl(' + (H0 + (Math.random() * 6 - 3)) + ',' + (30 + Math.random() * 12) + '%,' + l + '%)';
+        ctx.fillRect(x + 1.5, y + 1.5, 125, 61);
+        ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 1;
+        for (var k = 0; k < 4; k++) {
+          var yy = y + 8 + Math.random() * 48;
+          ctx.beginPath(); ctx.moveTo(x + 6, yy);
+          ctx.bezierCurveTo(x + 40, yy + 2, x + 80, yy - 3, x + 122, yy + 1); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(255,226,180,.05)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x + 2, y + 2); ctx.lineTo(x + 126, y + 2); ctx.stroke();
+      }
+    }
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* 러그 — 짙은 적갈색 원형 무늬 + 금빛 테두리 */
+  function makeShelterRugTexture() {
+    var S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#2e1d18'; ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = 'rgba(201,162,39,.55)'; ctx.lineWidth = 8;
+    ctx.strokeRect(18, 18, S - 36, S - 36);
+    ctx.strokeStyle = 'rgba(231,205,119,.22)'; ctx.lineWidth = 3;
+    ctx.strokeRect(38, 38, S - 76, S - 76);
+    for (var i = 0; i < 5; i++) {
+      ctx.strokeStyle = 'rgba(231,205,119,' + (0.10 + i * 0.03).toFixed(2) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(S / 2, S / 2, 70 + i * 38, 44 + i * 30, i * 0.4, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(120,40,32,.35)';
+    ctx.beginPath(); ctx.arc(S / 2, S / 2, 46, 0, Math.PI * 2); ctx.fill();
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* 책장 앞면 — 책등을 한 장에 그린다(상자 수백 개보다 가볍다) */
+  function makeBooksTexture(seed) {
+    var W = 512, H = 512;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var rnd = (function (s) { var x = s || 7; return function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; })(seed);
+    ctx.fillStyle = '#20160f'; ctx.fillRect(0, 0, W, H);
+    var shelfH = H / 4;
+    for (var s = 0; s < 4; s++) {
+      var y0 = s * shelfH;
+      ctx.fillStyle = '#171009'; ctx.fillRect(0, y0 + shelfH - 10, W, 10);   // 선반 판
+      var x = 8;
+      while (x < W - 14) {
+        var bw = 8 + Math.floor(rnd() * 13);
+        var bh = shelfH * (0.52 + rnd() * 0.36);
+        var hue = 18 + rnd() * 300;
+        ctx.fillStyle = 'hsl(' + hue.toFixed(0) + ',' + (28 + rnd() * 34).toFixed(0) + '%,' +
+          (22 + rnd() * 26).toFixed(0) + '%)';
+        ctx.fillRect(x, y0 + shelfH - 10 - bh, bw, bh);
+        ctx.fillStyle = 'rgba(255,232,180,.16)';
+        ctx.fillRect(x + 2, y0 + shelfH - 10 - bh + 6, bw - 4, 2);
+        if (rnd() > 0.72) {   // 빨간 띠·금빛 띠 몇 권
+          ctx.fillStyle = rnd() > 0.5 ? 'rgba(201,162,39,.55)' : 'rgba(160,52,44,.55)';
+          ctx.fillRect(x, y0 + shelfH - 10 - bh * 0.42, bw, 4);
+        }
+        x += bw + 1 + Math.floor(rnd() * 3);
+      }
+    }
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* 벽난로 불꽃 그림 — 살짝 흔들며 타오르는 두 장을 겹친다 */
+  function makeFireTexture(warm) {
+    var W = 256, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    var base = ctx.createRadialGradient(W / 2, H * 0.72, 8, W / 2, H * 0.72, W * 0.52);
+    base.addColorStop(0, 'rgba(255,236,180,.95)');
+    base.addColorStop(0.35, 'rgba(255,158,52,.75)');
+    base.addColorStop(0.7, 'rgba(200,70,20,' + (warm ? 0.34 : 0.22) + ')');
+    base.addColorStop(1, 'rgba(120,30,0,0)');
+    ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 14; i++) {
+      var fx = W * (0.2 + Math.random() * 0.6), fw = 12 + Math.random() * 26;
+      var fh = 60 + Math.random() * 110;
+      var gg = ctx.createLinearGradient(fx, H, fx, H - fh);
+      gg.addColorStop(0, 'rgba(255,214,120,.55)'); gg.addColorStop(1, 'rgba(255,120,20,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.moveTo(fx - fw / 2, H);
+      ctx.quadraticCurveTo(fx - fw * 0.9, H - fh * 0.55, fx, H - fh);
+      ctx.quadraticCurveTo(fx + fw * 0.9, H - fh * 0.55, fx + fw / 2, H);
+      ctx.fill();
+    }
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+
+  /* 악보 그림 — 쉼터 벽 액자(오선·음표) */
+  function makeSheetMusicTexture() {
+    var W = 384, H = 480, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#efe3c8'); g.addColorStop(1, '#d9c8a4');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(70,50,30,.55)'; ctx.lineWidth = 1.4;
+    for (var s2 = 0; s2 < 6; s2++) {
+      var y0 = 90 + s2 * 54;
+      for (var l = 0; l < 5; l++) {
+        ctx.beginPath(); ctx.moveTo(26, y0 + l * 9); ctx.lineTo(W - 26, y0 + l * 9); ctx.stroke();
+      }
+      for (var n = 0; n < 7; n++) {
+        var nx = 46 + n * 44 + (s2 % 2) * 12, ny = y0 + [18, 27, 9, 22, 31, 13, 25][(n + s2) % 7];
+        ctx.fillStyle = 'rgba(48,32,18,.8)';
+        ctx.beginPath(); ctx.ellipse(nx, ny, 6.4, 4.6, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(48,32,18,.8)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(nx + 6, ny); ctx.lineTo(nx + 6, ny - 26); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = 'rgba(90,64,38,.5)';
+    ctx.font = 'italic 22px ' + fontOf();
+    ctx.fillText('Adagio', 30, H - 26);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* 장작불·전구 흔들림을 매 프레임 갱신한다 */
+  var WARM_FIRE = { flames: [], light: null, t: 0 };
+
+  function updateWarmFire(dt) {
+    var F = WARM_FIRE;
+    if (!F.light && !F.flames.length) return;
+    F.t += dt;
+    if (F.light) {
+      F.light.intensity = 0.72 + Math.sin(F.t * 7.3) * 0.10 + Math.sin(F.t * 13.1) * 0.06;
+    }
+    for (var i = 0; i < F.flames.length; i++) {
+      var f = F.flames[i];
+      f.mesh.scale.y = 1 + Math.sin(F.t * (3.1 + i * 0.7) + i) * 0.16;
+      f.mesh.scale.x = 1 + Math.sin(F.t * (2.3 + i * 0.4) + i * 2) * 0.08;
+      if (f.mat) f.mat.opacity = 0.62 + Math.sin(F.t * (4.2 + i * 0.5) + i * 1.7) * 0.18;
+    }
+  }
+
+  /* 방 안 상자 하나 — 장면에 붙이고 그대로 돌려준다 */
+  function warmBox(scene, w, h, d, mat, x, y, z, ry) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    if (ry) m.rotation.y = ry;
+    scene.add(m);
+    return m;
+  }
+
+  /* ── 동쪽 복도: 통로 문(z=53) → 두 방 사이 ──────────────────────
+     · 바닥·천장·동쪽 끝 벽·방과 방 사이 빈 구간만 막는다.
+     · 북쪽(z=50)은 쉼터의 남벽이, 남쪽(z=56)은 카페의 북벽이 각자 세운다. */
+  function buildEastWing() {
+    var scene = state.scene, W = EAST_WING;
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0x1d1712, roughness: 0.95, metalness: 0.04 });
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x120e0a, roughness: 0.88, metalness: 0.1 });
+    var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.32, metalness: 0.78 });
+
+    // 바닥 — 짙은 석재 + 가운데 금빛 안내선
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(W.x1 - W.x0, W.z1 - W.z0),
+      new THREE.MeshStandardMaterial({ map: makeOakFloorTexture(24), roughness: 0.55, metalness: 0.1 }));
+    floor.material.map.repeat.set(14, 3);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set((W.x0 + W.x1) / 2, 0.008, (W.z0 + W.z1) / 2);
+    scene.add(floor);
+    var strip = new THREE.Mesh(new THREE.BoxGeometry(W.x1 - W.x0 - 0.6, 0.012, 0.16), gold);
+    strip.position.set((W.x0 + W.x1) / 2, 0.02, (W.z0 + W.z1) / 2);
+    scene.add(strip);
+
+    // 벽 — 동쪽 끝(x=25)과 방 사이 빈 구간
+    buildWallRun({ axis: 'z', at: W.x1, from: W.z0, to: W.z1, h: W.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'x', at: W.z0, from: KARAOKE_ROOM.x1, to: SHELTER.x0, h: W.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'x', at: W.z0, from: SHELTER.x1, to: W.x1, h: W.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'x', at: W.z1, from: LIVE_LOUNGE.x1, to: CAFE.x0, h: W.h, mat: wallMat, baseMat: baseMat });
+
+    // 천장 · 라인 조명 · 들보
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(W.x1 - W.x0, W.z1 - W.z0),
+      new THREE.MeshStandardMaterial({ color: 0x171310, roughness: 0.98 }));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set((W.x0 + W.x1) / 2, W.h, (W.z0 + W.z1) / 2);
+    scene.add(ceil);
+    var line = new THREE.Mesh(new THREE.BoxGeometry(W.x1 - W.x0 - 1.2, 0.06, 0.28),
+      new THREE.MeshBasicMaterial({ color: 0xffe1b0, toneMapped: false }));
+    line.position.set((W.x0 + W.x1) / 2, W.h - 0.1, (W.z0 + W.z1) / 2);
+    scene.add(line);
+    for (var bx = -1; bx <= W.x1 - 2; bx += 6) {
+      var beam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, W.z1 - W.z0 - 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x120f0b, roughness: 0.9 }));
+      beam.position.set(bx, W.h - 0.16, (W.z0 + W.z1) / 2);
+      scene.add(beam);
+    }
+    [2.0, 11.0, 20.0].forEach(function (lx) {
+      var pl = new THREE.PointLight(0xffd7a4, 0.5, 18, 2);
+      pl.position.set(lx, W.h - 1.1, (W.z0 + W.z1) / 2);
+      scene.add(pl);
+    });
+
+    // 벽등 — 복도 벽에 따뜻한 등 두 쌍
+    var lampMat = new THREE.MeshBasicMaterial({ color: 0xffdca6, toneMapped: false });
+    var cupMat = new THREE.MeshStandardMaterial({ color: 0x241b12, roughness: 0.5, metalness: 0.5 });
+    for (var lx2 = 0; lx2 <= 16; lx2 += 7.3) {
+      [0, 1].forEach(function (s) {
+        var zz = s ? W.z1 - WALL_T / 2 - 0.06 : W.z0 + WALL_T / 2 + 0.06;
+        var cup = warmBox(scene, 0.26, 0.34, 0.1, cupMat, lx2 + 3.0, 2.5, zz);
+        cup.rotation.y = 0;
+        var bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.26), lampMat);
+        bulb.position.set(lx2 + 3.0, 2.5, zz + (s ? -0.07 : 0.07));
+        bulb.rotation.y = s ? Math.PI : 0;
+        scene.add(bulb);
+      });
+    }
+
+    // ── 통로 쪽 문틀 + 큰 안내 간판 (문 너머에 새 구역이 있다) ──
+    var d = W.door, fx = CORRIDOR.x1;
+    [-1, 1].forEach(function (s) {
+      var px = warmBox(scene, 0.2, d.h + 0.3, 0.28, gold, fx - 0.12, (d.h + 0.3) / 2, d.at + s * (d.w / 2 + 0.12));
+      px.castShadow = false;
+    });
+    warmBox(scene, 0.22, 0.24, d.w + 0.6, gold, fx - 0.12, d.h + 0.24, d.at);
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('📚 쉼터 · ☕ 수다 카페', 'EAST WING · 조용한 라운지와 이야기 자리', '#33210f', '#5a3b1e', '#ffd79a'), toneMapped: false }));
+    sign.position.set(fx - 0.36, d.h + 1.05, d.at);
+    sign.rotation.y = -Math.PI / 2;
+    scene.add(sign);
+    var glowSign = new THREE.PointLight(0xffcf94, 0.45, 8, 2);
+    glowSign.position.set(fx - 1.1, d.h + 0.9, d.at);
+    scene.add(glowSign);
+    // 복도 안쪽에서 다시 한 번 방향을 알려 주는 표찰
+    var inSign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('↑ 📚 쉼터   ↓ ☕ 카페', '왼쪽 문 = 쉼터 · 오른쪽 문 = 카페', '#2c1d10', '#45301b', '#ffd79a'), toneMapped: false }));
+    inSign.position.set(-1.4, 3.9, W.z0 + WALL_T / 2 + 0.04);
+    scene.add(inSign);
+  }
+
+  /* ── 📚 클래식·오디오북 쉼터 ────────────────────────────────
+     소파 두 채가 마주 보고, 가운데 낮은 테이블. 동쪽 벽에는 벽난로,
+     북·서 벽에는 책장, 문 옆에는 나무 축음기(음악 콘솔). */
+  function buildShelter() {
+    var scene = state.scene, S = SHELTER;
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.96, metalness: 0.02 });
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x120d08, roughness: 0.9, metalness: 0.06 });
+    var wood = new THREE.MeshStandardMaterial({ color: 0x3a2615, roughness: 0.62, metalness: 0.08 });
+    var woodDark = new THREE.MeshStandardMaterial({ color: 0x24180c, roughness: 0.7, metalness: 0.06 });
+    var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.34, metalness: 0.76 });
+    var fabric = new THREE.MeshStandardMaterial({ color: 0x4a2f22, roughness: 0.95 });
+    var fabric2 = new THREE.MeshStandardMaterial({ color: 0x6b4630, roughness: 0.95 });
+
+    // 벽 (남쪽 벽 z=50 에 문)
+    buildWallRun({ axis: 'x', at: S.z0, from: S.x0, to: S.x1, h: S.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'x', at: S.z1, from: S.x0, to: S.x1, h: S.h, mat: wallMat, baseMat: baseMat,
+      doors: [{ at: S.door.at, w: S.door.w, h: S.door.h }] });
+    buildWallRun({ axis: 'z', at: S.x0, from: S.z0, to: S.z1, h: S.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'z', at: S.x1, from: S.z0, to: S.z1, h: S.h, mat: wallMat, baseMat: baseMat });
+
+    // 바닥 — 오크 마루 + 러그
+    var ft = makeOakFloorTexture(28); ft.repeat.set(6, 7);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(S.x1 - S.x0 - WALL_T, S.z1 - S.z0 - WALL_T),
+      new THREE.MeshStandardMaterial({ map: ft, roughness: 0.62, metalness: 0.06 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set((S.x0 + S.x1) / 2, 0.01, (S.z0 + S.z1) / 2);
+    scene.add(floor);
+    var rug = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 6.2),
+      new THREE.MeshStandardMaterial({ map: makeShelterRugTexture(), roughness: 0.98,
+        polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(18, 0.02, 42.4);
+    scene.add(rug);
+
+    // 천장 · 매입 조명 · 들보
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(S.x1 - S.x0, S.z1 - S.z0),
+      new THREE.MeshStandardMaterial({ color: 0x140f0b, roughness: 0.98 }));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set((S.x0 + S.x1) / 2, S.h, (S.z0 + S.z1) / 2);
+    scene.add(ceil);
+    for (var bz = S.z0 + 3.2; bz <= S.z1 - 1.6; bz += 4.2) {
+      warmBox(scene, S.x1 - S.x0 - 0.6, 0.2, 0.24,
+        new THREE.MeshStandardMaterial({ color: 0x140f0b, roughness: 0.9 }), 18, S.h - 0.15, bz);
+    }
+    [[15.2, 39.6], [20.8, 39.6], [15.2, 45.2], [20.8, 45.2]].forEach(function (p) {
+      var disc = new THREE.Mesh(new THREE.CircleGeometry(0.34, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffe6bd, toneMapped: false }));
+      disc.rotation.x = Math.PI / 2;
+      disc.position.set(p[0], S.h - 0.04, p[1]);
+      scene.add(disc);
+    });
+
+    // 걸레받이 · 웨인스콧(따뜻한 목재) — 남쪽 벽은 문 자리를 비운다
+    warmBox(scene, S.x1 - S.x0 - 0.2, 0.95, 0.07, wood, 18, 0.475, S.z0 + WALL_T / 2 - 0.02);
+    var dw = S.door.w / 2 + 0.25;
+    warmBox(scene, (S.door.at - dw) - (S.x0 + 0.1), 0.95, 0.07, wood,
+      (S.x0 + 0.1 + S.door.at - dw) / 2, 0.475, S.z1 - WALL_T / 2 + 0.02);
+    warmBox(scene, (S.x1 - 0.1) - (S.door.at + dw), 0.95, 0.07, wood,
+      (S.x1 - 0.1 + S.door.at + dw) / 2, 0.475, S.z1 - WALL_T / 2 + 0.02);
+    [[S.x0, 1], [S.x1, -1]].forEach(function (w) {
+      warmBox(scene, 0.07, 0.95, S.z1 - S.z0 - 0.2, wood, w[0] + w[1] * (WALL_T / 2 - 0.02), 0.475, 43);
+    });
+
+    // ── 동쪽 벽 벽난로 — 돌 테두리(좌·우·위) 사이로 불길이 보이게 ──
+    var stone = new THREE.MeshStandardMaterial({ color: 0x6d6257, roughness: 0.95 });
+    var H = S.hearth, faceX = H.x - WALL_T / 2;      // 방 안쪽 면 x≈23.75
+    warmBox(scene, 0.38, 2.5, 0.78, stone, faceX + 0.17, 1.25, H.z - 1.36);
+    warmBox(scene, 0.38, 2.5, 0.78, stone, faceX + 0.17, 1.25, H.z + 1.36);
+    warmBox(scene, 0.38, 0.9, 3.5, stone, faceX + 0.17, 2.05, H.z);
+    warmBox(scene, 0.62, 0.16, 3.3, stone, faceX + 0.3, 0.08, H.z);      // 앞 화로대
+    warmBox(scene, 0.6, 0.16, 3.5, woodDark, faceX + 0.24, 2.56, H.z);   // 나무 선반
+    // 불길이 앉는 검은 아궁이(벽면 바로 앞 얇은 판)
+    warmBox(scene, 0.05, 1.6, 2.0, new THREE.MeshStandardMaterial({ color: 0x0a0705, roughness: 1 }),
+      faceX - 0.02, 0.8, H.z);
+    // 장작
+    var logMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.9 });
+    [0.18, 0.3, 0.24].forEach(function (yy, i) {
+      var log = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.1, 8), logMat);
+      log.rotation.z = Math.PI / 2; log.rotation.y = 0.2 * i;
+      log.position.set(faceX - 0.3, yy + 0.16, H.z + (i - 1) * 0.16);
+      scene.add(log);
+    });
+    // 불꽃 — 두 장을 겹쳐 흔든다
+    var fireTex = makeFireTexture(true);
+    [0, 1].forEach(function (i) {
+      var fmat = new THREE.MeshBasicMaterial({ map: fireTex, transparent: true, opacity: 0.8,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      var fm = new THREE.Mesh(new THREE.PlaneGeometry(1.15 - i * 0.25, 1.15 - i * 0.2), fmat);
+      fm.position.set(faceX - 0.36 - i * 0.05, 0.52 + i * 0.1, H.z);
+      fm.rotation.y = -Math.PI / 2;
+      scene.add(fm);
+      WARM_FIRE.flames.push({ mesh: fm, mat: fmat });
+    });
+    WARM_FIRE.light = new THREE.PointLight(0xff9b46, 0.8, 11, 2);
+    WARM_FIRE.light.position.set(faceX - 1.0, 1.0, H.z);
+    scene.add(WARM_FIRE.light);
+    addCollider(faceX - 0.25, H.z, 0.45, 1.65);
+    // 벽난로 위 그림
+    var mantle = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0x5c3b22, roughness: 0.7, metalness: 0.1 }));
+    mantle.position.set(faceX - 0.04, 3.3, H.z);
+    mantle.rotation.y = -Math.PI / 2;
+    scene.add(mantle);
+
+    // ── 책장 (북쪽 벽 z=36 · 서쪽 벽 x=12) ──
+    function bookshelf(cx, cz, w, h, ry, seed) {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.34), woodDark);
+      body.position.set(0, h / 2, 0);
+      g.add(body);
+      var bt = makeBooksTexture(seed); bt.repeat.set(1, 1);
+      var front = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.16, h - 0.16),
+        new THREE.MeshBasicMaterial({ map: bt, toneMapped: false }));
+      front.position.set(0, h / 2, 0.176);
+      g.add(front);
+      [-1, 1].forEach(function (s) {
+        var rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, h, 0.36), wood);
+        rail.position.set(s * (w / 2 - 0.03), h / 2, 0);
+        g.add(rail);
+      });
+      var cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.09, 0.4), wood);
+      cap.position.set(0, h + 0.03, 0); g.add(cap);
+      g.position.set(cx, 0, cz);
+      g.rotation.y = ry || 0;
+      state.scene.add(g);
+      var sw = Math.abs(Math.sin(ry || 0)) > 0.5;
+      addCollider(cx, cz, sw ? 0.28 : w / 2, sw ? w / 2 : 0.28);
+      return g;
+    }
+    bookshelf(14.4, S.z0 + WALL_T / 2 + 0.2, 2.3, 2.9, 0, 3);
+    bookshelf(17.9, S.z0 + WALL_T / 2 + 0.2, 2.3, 2.9, 0, 11);
+    bookshelf(21.4, S.z0 + WALL_T / 2 + 0.2, 2.3, 2.9, 0, 23);
+    bookshelf(S.x0 + WALL_T / 2 + 0.2, 45.6, 2.6, 2.5, Math.PI / 2, 31);
+
+    // ── 소파 두 채 + 가운데 테이블 ──
+    function sofa(cx, cz, w, ry) {
+      var g = new THREE.Group();
+      var seat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.44, 1.1), fabric);
+      seat.position.set(0, 0.42, 0); g.add(seat);
+      var back = new THREE.Mesh(new THREE.BoxGeometry(w, 0.9, 0.24), fabric);
+      back.position.set(0, 0.88, -0.43); g.add(back);
+      [-1, 1].forEach(function (s) {
+        var arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, 1.1), fabric);
+        arm.position.set(s * (w / 2 - 0.11), 0.5, 0); g.add(arm);
+        var leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.1), woodDark);
+        leg.position.set(s * (w / 2 - 0.2), 0.1, 0.42); g.add(leg);
+        var leg2 = leg.clone(); leg2.position.z = -0.42; g.add(leg2);
+      });
+      for (var i = 0; i < 3; i++) {
+        var cu = new THREE.Mesh(new THREE.BoxGeometry(w / 3 - 0.09, 0.16, 0.82), fabric2);
+        cu.position.set((i - 1) * (w / 3), 0.68, 0.06); g.add(cu);
+        var pil = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.14), fabric2);
+        pil.position.set((i - 1) * (w / 3) + 0.05, 0.9, -0.28);
+        pil.rotation.x = -0.22; g.add(pil);
+      }
+      g.position.set(cx, 0, cz);
+      g.rotation.y = ry;
+      scene.add(g);
+      var swapped = Math.abs(Math.sin(ry)) > 0.5;
+      addCollider(cx, cz, swapped ? 0.62 : w / 2, swapped ? w / 2 : 0.62);
+      return g;
+    }
+    sofa(18, 39.9, 4.4, 0);
+    sofa(18, 44.7, 4.4, Math.PI);
+
+    // 좌석(앉기) — 3 + 3
+    [16.8, 18.0, 19.2].forEach(function (sx) {
+      CHAIRS.push({ x: sx, z: 40.15, y: 0, ry: 0, kind: 'shelter' });
+      CHAIRS.push({ x: sx, z: 44.95, y: 0, ry: Math.PI, kind: 'shelter' });
+    });
+    // 벽난로 옆 낮은 안락의자
+    (function armchair() {
+      var cx = 21.5, cz = 42.3, ry = Math.PI / 2;
+      var g = new THREE.Group();
+      var seat = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.42, 1.05), fabric2);
+      seat.position.set(0, 0.4, 0); g.add(seat);
+      var back = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.86, 1.05), fabric2);
+      back.position.set(-0.45, 0.86, 0); g.add(back);
+      [-1, 1].forEach(function (s) {
+        var arm = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.24, 0.18), fabric);
+        arm.position.set(0, 0.62, s * 0.5); g.add(arm);
+      });
+      g.position.set(cx, 0, cz); g.rotation.y = ry; scene.add(g);
+      addCollider(cx, cz, 0.6, 0.6);
+      CHAIRS.push({ x: cx - 0.15, z: cz, y: 0, ry: ry, kind: 'shelter' });
+    })();
+
+    // 낮은 테이블
+    warmBox(scene, 2.5, 0.1, 1.2, wood, 18, 0.42, 42.3);
+    warmBox(scene, 2.2, 0.06, 0.95, woodDark, 18, 0.36, 42.3);
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) {
+      warmBox(scene, 0.08, 0.36, 0.08, woodDark, 18 + c[0] * 1.05, 0.18, 42.3 + c[1] * 0.45);
+    });
+    // 테이블 위 — 책 두 권과 찻잔
+    warmBox(scene, 0.42, 0.06, 0.3, new THREE.MeshStandardMaterial({ color: 0x74402e, roughness: 0.8 }), 17.5, 0.5, 42.2);
+    warmBox(scene, 0.38, 0.05, 0.27, new THREE.MeshStandardMaterial({ color: 0x2c4a58, roughness: 0.8 }), 17.52, 0.56, 42.22);
+    [[18.6, 0.16], [18.95, 0.16], [19.3, 0.16]].forEach(function (p) {
+      var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.12, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf0e6d6, roughness: 0.5 }));
+      cup.position.set(p[0], 0.53, 42.05 + (p[0] - 18.6) * 0.4);
+      scene.add(cup);
+    });
+    addCollider(18, 42.3, 1.3, 0.65);
+
+    // ── 스탠드 조명·곁 테이블 ──
+    function floorLamp(cx, cz) {
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.75, 10), gold);
+      pole.position.set(cx, 0.87, cz); scene.add(pole);
+      var shade = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 0.36, 18, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xf2dcb6, roughness: 0.85, side: THREE.DoubleSide,
+          emissive: 0xffcf94, emissiveIntensity: 0.55 }));
+      shade.position.set(cx, 1.72, cz); scene.add(shade);
+      var pl = new THREE.PointLight(0xffcf9a, 0.62, 9, 2);
+      pl.position.set(cx, 1.66, cz); scene.add(pl);
+      addCollider(cx, cz, 0.24, 0.24);
+    }
+    floorLamp(15.1, 37.9);
+    floorLamp(20.9, 47.6);
+    function sideTable(cx, cz) {
+      warmBox(scene, 0.6, 0.5, 0.6, woodDark, cx, 0.25, cz);
+      var shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.22, 14, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xf2dcb6, roughness: 0.85, side: THREE.DoubleSide,
+          emissive: 0xffcf94, emissiveIntensity: 0.5 }));
+      shade.position.set(cx, 0.72, cz); scene.add(shade);
+      var pl = new THREE.PointLight(0xffd2a0, 0.28, 5, 2);
+      pl.position.set(cx, 0.66, cz); scene.add(pl);
+      addCollider(cx, cz, 0.34, 0.34);
+    }
+    sideTable(15.3, 42.3);
+    sideTable(20.7, 42.3);
+
+    // ── 나무 축음기(음악 콘솔) — 누르면 트랙이 흐른다 ──
+    (function console() {
+      var c = S.console;
+      var g = new THREE.Group();
+      var cab = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.86, 0.62), wood);
+      cab.position.set(0, 0.43, 0); g.add(cab);
+      var lid = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.08, 0.68), woodDark);
+      lid.position.set(0, 0.9, 0); g.add(lid);
+      // 회전판 + 금빛 톤암
+      var platter = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 24),
+        new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.6, metalness: 0.3 }));
+      platter.position.set(-0.18, 0.95, 0); g.add(platter);
+      var horn = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.075, 0.5, 20, 1, true),
+        gold);
+      horn.position.set(0.3, 1.2, 0);
+      horn.rotation.z = -0.92; horn.rotation.x = 0.12; g.add(horn);
+      var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.42, 8), gold);
+      arm.position.set(0.12, 1.02, 0.02); arm.rotation.z = 0.6; g.add(arm);
+      // 지금 트랙을 알려 주는 작은 액정
+      var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.2),
+        new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('🎵 클래식 · 빗소리', '누르면 재생 · 다시 누르면 정지', '#22160c', '#3a2814', '#ffd79a'), toneMapped: false }));
+      scr.position.set(0, 0.56, 0.315); g.add(scr);
+      g.position.set(c.x, 0, c.z);
+      g.rotation.y = 2.6;
+      scene.add(g);
+      cab.userData.hit = { kind: 'shelter-console' };
+      state.pickable.push(cab);
+      lid.userData.hit = { kind: 'shelter-console' };
+      state.pickable.push(lid);
+      scr.userData.hit = { kind: 'shelter-console' };
+      state.pickable.push(scr);
+      addCollider(c.x, c.z, 0.65, 0.4);
+      SHELTER_UI.consoleMesh = cab;
+    })();
+
+    // ── 서쪽 벽 악보 액자 2점 + 낮은 서랍장 + 화분 ──
+    (function shelterDecor() {
+      var sheet = makeSheetMusicTexture();
+      [[40.6, 0.9], [44.9, 1.0]].forEach(function (p2) {
+        var fr = new THREE.Group();
+        var frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, p2[1] + 0.16, p2[1] * 0.8 + 0.16), wood);
+        fr.add(frame);
+        var pic = new THREE.Mesh(new THREE.PlaneGeometry(p2[1] * 0.8, p2[1]),
+          new THREE.MeshBasicMaterial({ map: sheet, toneMapped: false }));
+        pic.rotation.y = Math.PI / 2;
+        pic.position.x = 0.05;
+        fr.add(pic);
+        fr.position.set(S.x0 + WALL_T / 2 + 0.06, 2.35, p2[0]);
+        scene.add(fr);
+      });
+      // 낮은 서랍장
+      warmBox(scene, 0.5, 0.78, 2.0, woodDark, S.x0 + WALL_T / 2 + 0.3, 0.39, 42.7);
+      warmBox(scene, 0.56, 0.06, 2.08, wood, S.x0 + WALL_T / 2 + 0.32, 0.8, 42.7);
+      for (var hd = 0; hd < 2; hd++) {
+        warmBox(scene, 0.04, 0.03, 0.18, gold, S.x0 + WALL_T / 2 + 0.56, 0.5, 42.2 + hd * 0.9);
+      }
+      var vs = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.3, 12),
+        new THREE.MeshStandardMaterial({ color: 0x9fb8b4, roughness: 0.3 }));
+      vs.position.set(S.x0 + WALL_T / 2 + 0.3, 0.98, 42.2); scene.add(vs);
+      addCollider(S.x0 + WALL_T / 2 + 0.3, 42.7, 0.32, 1.05);
+      // 화분
+      var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.32, 12),
+        new THREE.MeshStandardMaterial({ color: 0x8a5a3c, roughness: 0.85 }));
+      pot.position.set(22.9, 0.16, 48.5); scene.add(pot);
+      for (var li2 = 0; li2 < 6; li2++) {
+        var lf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6),
+          new THREE.MeshStandardMaterial({ color: 0x33502f, roughness: 0.9 }));
+        lf.scale.set(0.55, 1.4, 0.55);
+        lf.position.set(22.9 + Math.cos(li2 * 1.1) * 0.14, 0.52 + (li2 % 3) * 0.15, 48.5 + Math.sin(li2 * 1.1) * 0.14);
+        scene.add(lf);
+      }
+      addCollider(22.9, 48.5, 0.26, 0.26);
+    })();
+
+    // ── 문 안쪽 표찰 + 문틀 ──
+    var d = S.door;
+    [-1, 1].forEach(function (s) {
+      warmBox(scene, 0.26, d.h + 0.34, 0.26, gold, d.at + s * (d.w / 2 + 0.14), (d.h + 0.34) / 2, S.z1 - 0.34);
+    });
+    warmBox(scene, d.w + 0.6, 0.24, 0.28, gold, d.at, d.h + 0.3, S.z1 - 0.34);
+    var plaque = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('📚 클래식·오디오북 쉼터', 'CLASSIC LOUNGE · 소파에 앉아 음악을 들으세요', '#2a1d12', '#452f1b', '#ffd79a'), toneMapped: false }));
+    plaque.position.set(d.at, d.h + 1.0, S.z1 - 0.44);
+    plaque.rotation.y = Math.PI;
+    scene.add(plaque);
+
+    // 따뜻한 주 조명 두 개
+    var p1 = new THREE.PointLight(0xffd6a6, 0.55, 16, 2);
+    p1.position.set(16.5, 3.6, 42.0); scene.add(p1);
+    var p2 = new THREE.PointLight(0xffc890, 0.45, 15, 2);
+    p2.position.set(21.0, 3.4, 46.0); scene.add(p2);
+  }
+
+  /* ── ☕ 수다 카페 테이블 ──────────────────────────────────
+     가운데 둥근 테이블 + 둘러앉는 의자 8개, 서쪽 벽 커피 카운터,
+     펜던트 조명과 칠판 메뉴. 방에 들어서면 음성·채팅 단추가 아래에 뜬다. */
+  function buildCafe() {
+    var scene = state.scene, C = CAFE, T = C.table;
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0x463527, roughness: 0.94, metalness: 0.02 });
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.9, metalness: 0.05 });
+    var wood = new THREE.MeshStandardMaterial({ color: 0x53351c, roughness: 0.6, metalness: 0.06 });
+    var woodDark = new THREE.MeshStandardMaterial({ color: 0x33200f, roughness: 0.68, metalness: 0.05 });
+    var green = new THREE.MeshStandardMaterial({ color: 0x2f4a35, roughness: 0.9 });
+    var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.34, metalness: 0.76 });
+    var brass = new THREE.MeshStandardMaterial({ color: 0xb08a4a, roughness: 0.35, metalness: 0.8 });
+
+    // 벽 (북쪽 z=56 에 문)
+    buildWallRun({ axis: 'x', at: C.z0, from: C.x0, to: C.x1, h: C.h, mat: wallMat, baseMat: baseMat,
+      doors: [{ at: C.door.at, w: C.door.w, h: C.door.h }] });
+    buildWallRun({ axis: 'x', at: C.z1, from: C.x0, to: C.x1, h: C.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'z', at: C.x0, from: C.z0, to: C.z1, h: C.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'z', at: C.x1, from: C.z0, to: C.z1, h: C.h, mat: wallMat, baseMat: baseMat });
+
+    // 바닥 — 따뜻한 마루, 가운데는 타일
+    var ft = makeOakFloorTexture(30); ft.repeat.set(6, 6);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 - WALL_T, C.z1 - C.z0 - WALL_T),
+      new THREE.MeshStandardMaterial({ map: ft, roughness: 0.6, metalness: 0.06 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set((C.x0 + C.x1) / 2, 0.01, (C.z0 + C.z1) / 2);
+    scene.add(floor);
+    var tileCv = document.createElement('canvas'); tileCv.width = tileCv.height = 256;
+    var tctx = tileCv.getContext('2d');
+    tctx.fillStyle = '#6b5539'; tctx.fillRect(0, 0, 256, 256);
+    for (var ty = 0; ty < 4; ty++) for (var tx = 0; tx < 4; tx++) {
+      if ((tx + ty) % 2) { tctx.fillStyle = '#7d6547'; tctx.fillRect(tx * 64, ty * 64, 64, 64); }
+      tctx.strokeStyle = 'rgba(60,45,30,.35)'; tctx.lineWidth = 2;
+      tctx.strokeRect(tx * 64, ty * 64, 64, 64);
+    }
+    var tileTex = new THREE.CanvasTexture(tileCv);
+    tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(2, 2);
+    tileTex.encoding = THREE.sRGBEncoding; tileTex.anisotropy = maxAniso;
+    var tile = new THREE.Mesh(new THREE.CircleGeometry(3.4, 40),
+      new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.72, metalness: 0.08,
+        polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    tile.rotation.x = -Math.PI / 2;
+    tile.position.set(T.x, 0.018, T.z);
+    scene.add(tile);
+
+    // 천장 · 목재 들보 · 펜던트
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0, C.z1 - C.z0),
+      new THREE.MeshStandardMaterial({ color: 0x1c140e, roughness: 0.98 }));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set((C.x0 + C.x1) / 2, C.h, (C.z0 + C.z1) / 2);
+    scene.add(ceil);
+    for (var bz2 = C.z0 + 3; bz2 <= C.z1 - 1.4; bz2 += 3.6) {
+      warmBox(scene, C.x1 - C.x0 - 0.5, 0.22, 0.26, woodDark, (C.x0 + C.x1) / 2, C.h - 0.18, bz2);
+    }
+    function pendant(px, pz) {
+      var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 6),
+        new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.8 }));
+      cord.position.set(px, C.h - 0.78, pz); scene.add(cord);
+      var shade = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.34, 18, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x2e241a, roughness: 0.55, metalness: 0.35,
+          side: THREE.DoubleSide, emissive: 0x3a2a14, emissiveIntensity: 0.4 }));
+      shade.position.set(px, C.h - 1.55, pz); scene.add(shade);
+      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffe0ae, toneMapped: false }));
+      bulb.position.set(px, C.h - 1.62, pz); scene.add(bulb);
+      var pl = new THREE.PointLight(0xffd6a0, 0.6, 10, 2);
+      pl.position.set(px, C.h - 1.7, pz); scene.add(pl);
+    }
+    pendant(T.x, T.z - 2.6);
+    pendant(T.x, T.z + 2.6);
+
+    // 걸레받이 + 목재 웨인스콧
+    [[C.z0, 1], [C.z1, -1]].forEach(function (w) {
+      warmBox(scene, C.x1 - C.x0 - 0.2, 1.0, 0.06, woodDark, (C.x0 + C.x1) / 2, 0.5, w[0] + w[1] * (WALL_T / 2 - 0.02));
+    });
+    [[C.x0, 1], [C.x1, -1]].forEach(function (w) {
+      warmBox(scene, 0.06, 1.0, C.z1 - C.z0 - 0.2, woodDark, w[0] + w[1] * (WALL_T / 2 - 0.02), 0.5, (C.z0 + C.z1) / 2);
+    });
+
+    // ── 가운데 둥근 테이블 ──
+    var top = new THREE.Mesh(new THREE.CylinderGeometry(T.r, T.r, 0.1, 44), wood);
+    top.position.set(T.x, T.top, T.z); scene.add(top);
+    var edge = new THREE.Mesh(new THREE.TorusGeometry(T.r - 0.03, 0.05, 8, 44), brass);
+    edge.rotation.x = Math.PI / 2; edge.position.set(T.x, T.top + 0.03, T.z); scene.add(edge);
+    var ped = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 0.62, 18), woodDark);
+    ped.position.set(T.x, 0.35, T.z); scene.add(ped);
+    var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 0.08, 24), woodDark);
+    foot.position.set(T.x, 0.05, T.z); scene.add(foot);
+    // 테이블 위 — 꽃병·잔·작은 메뉴판
+    var vase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.32, 14),
+      new THREE.MeshStandardMaterial({ color: 0xbfd8dc, roughness: 0.25, metalness: 0.1 }));
+    vase.position.set(T.x, T.top + 0.2, T.z); scene.add(vase);
+    for (var pi = 0; pi < 5; pi++) {
+      var petal = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6),
+        new THREE.MeshStandardMaterial({ color: pi % 2 ? 0xd9678a : 0xf2e2b8, roughness: 0.8 }));
+      var aa = pi / 5 * Math.PI * 2;
+      petal.position.set(T.x + Math.cos(aa) * 0.09, T.top + 0.44 + (pi % 2) * 0.05, T.z + Math.sin(aa) * 0.09);
+      scene.add(petal);
+    }
+    for (var ci = 0; ci < 4; ci++) {
+      var ca = ci / 4 * Math.PI * 2 + 0.4;
+      var cup2 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.11, 12),
+        new THREE.MeshStandardMaterial({ color: ci % 2 ? 0xffffff : 0xe8d6bd, roughness: 0.45 }));
+      cup2.position.set(T.x + Math.cos(ca) * 0.72, T.top + 0.1, T.z + Math.sin(ca) * 0.72);
+      scene.add(cup2);
+    }
+    addCollider(T.x, T.z, T.r + 0.1, T.r + 0.1);
+
+    // ── 의자 8개 — 테이블을 빙 둘러 앉는다 ──
+    function cafeChair(px, pz, ry, idx) {
+      var g = new THREE.Group();
+      var seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.09, 0.48), wood);
+      seat.position.set(0, 0.46, 0); g.add(seat);
+      var back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.46, 0.07), wood);
+      back.position.set(0, 0.72, -0.22); g.add(back);
+      [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c2) {
+        var leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.05), woodDark);
+        leg.position.set(c2[0] * 0.21, 0.23, c2[1] * 0.19); g.add(leg);
+      });
+      var cush = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.42), green);
+      cush.position.set(0, 0.52, 0.01); g.add(cush);
+      g.position.set(px, 0, pz);
+      g.rotation.y = ry;
+      scene.add(g);
+      addCollider(px, pz, 0.22, 0.22);
+      seat.userData.hit = { kind: 'chair', index: CHAIRS.length };
+      state.pickable.push(seat);
+      var rec = { x: px, z: pz, y: 0, ry: ry, kind: 'cafe', index: idx };
+      CHAIRS.push(rec);
+    }
+    for (var k = 0; k < 8; k++) {
+      var ang = k / 8 * Math.PI * 2 + Math.PI / 8;
+      var px2 = T.x + Math.cos(ang) * C.chairR;
+      var pz2 = T.z + Math.sin(ang) * C.chairR;
+      // 의자는 테이블을 바라본다 → 정면 = 테이블 쪽(-cos, -sin)
+      var ry2 = Math.atan2(-Math.cos(ang), -Math.sin(ang));
+      cafeChair(px2, pz2, ry2, k);
+    }
+
+    // ── 서쪽 벽 커피 카운터 ──
+    var K2 = C.counter;
+    warmBox(scene, K2.x1 - K2.x0, K2.top - 0.08, K2.z1 - K2.z0, woodDark,
+      (K2.x0 + K2.x1) / 2, (K2.top - 0.08) / 2, (K2.z0 + K2.z1) / 2);
+    warmBox(scene, K2.x1 - K2.x0 + 0.18, 0.08, K2.z1 - K2.z0 + 0.1, wood,
+      (K2.x0 + K2.x1) / 2, K2.top, (K2.z0 + K2.z1) / 2);
+    // 앞면 나무 패널 + 황동 발판
+    for (var pz3 = K2.z0 + 0.5; pz3 <= K2.z1 - 0.4; pz3 += 0.9) {
+      warmBox(scene, 0.05, 0.72, 0.8, wood, K2.x1 + 0.03, 0.48, pz3 + 0.1);
+    }
+    var rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, K2.z1 - K2.z0 - 0.3, 10), brass);
+    rail.rotation.x = Math.PI / 2;
+    rail.position.set(K2.x1 + 0.24, 0.28, (K2.z0 + K2.z1) / 2);
+    scene.add(rail);
+    addCollider((K2.x0 + K2.x1) / 2 + 0.1, (K2.z0 + K2.z1) / 2,
+      (K2.x1 - K2.x0) / 2 + 0.3, (K2.z1 - K2.z0) / 2);
+
+    // 에스프레소 머신 — 놋쇠 몸체 + 그룹헤드 + 스팀 완드
+    var steel = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.28, metalness: 0.85 });
+    var mBody = warmBox(scene, 0.62, 0.5, 1.0, steel, 13.78, 1.31, 60.1);
+    warmBox(scene, 0.66, 0.06, 1.04, brass, 13.78, 1.58, 60.1);
+    [59.85, 60.35].forEach(function (gz) {
+      warmBox(scene, 0.12, 0.16, 0.16, brass, 14.12, 1.12, gz);
+      var porta = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 10), woodDark);
+      porta.rotation.z = Math.PI / 2;
+      porta.position.set(14.24, 1.05, gz);
+      scene.add(porta);
+    });
+    warmBox(scene, 0.06, 0.1, 0.3, steel, 14.13, 1.3, 60.62);   // 스팀 완드
+    // 컵을 올려 둔 선반
+    [59.5, 60.7].forEach(function (cz2) {
+      for (var c3 = 0; c3 < 3; c3++) {
+        var cupm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.1, 10),
+          new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.4 }));
+        cupm.position.set(13.62, 1.64, cz2 + (c3 - 1) * 0.16);
+        scene.add(cupm);
+      }
+    });
+    // 그라인더
+    warmBox(scene, 0.3, 0.5, 0.3, brass, 13.72, 1.31, 63.4);
+    var hopper = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.3, 16),
+      new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.3, metalness: 0.1, transparent: true, opacity: 0.85 }));
+    hopper.position.set(13.72, 1.72, 63.4);
+    scene.add(hopper);
+    // 유리 케이스 디저트
+    warmBox(scene, 0.42, 0.1, 1.2, wood, 13.7, 1.11, 58.0);
+    var glass = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 1.16),
+      new THREE.MeshStandardMaterial({ color: 0xdfeef2, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.28 }));
+    glass.position.set(13.7, 1.34, 58.0);
+    scene.add(glass);
+    [57.6, 58.0, 58.4].forEach(function (dz, i) {
+      var cake = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? 0xd9a05b : 0x8a5a34, roughness: 0.8 }));
+      cake.position.set(13.7, 1.22, dz + 0.02);
+      scene.add(cake);
+    });
+
+    // 카운터 위 🎙️ 안내 명판(누르면 카페 음성 대화)
+    var vSign = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('🎙️ 음성 대화', '눌러서 카페 방문자와 연결', '#231710', '#3c2716', '#ffd79a'), toneMapped: false }));
+    vSign.position.set(14.06, 1.32, 65.4);
+    vSign.rotation.y = Math.PI / 2;
+    scene.add(vSign);
+    vSign.userData.hit = { kind: 'cafe-voice' };
+    state.pickable.push(vSign);
+
+    // 카운터 메뉴판(서쪽 벽)
+    var menu = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('☕ 오늘의 커피', '아메리카노 · 카페라떼 · 수다 한 잔', '#1d1410', '#332218', '#f0d8a8'), toneMapped: false }));
+    menu.position.set(C.x0 + WALL_T / 2 + 0.04, 2.55, 61.4);
+    menu.rotation.y = Math.PI / 2;
+    scene.add(menu);
+
+    // 칠판 — 동쪽 벽에 분필 글씨
+    var bdCv = document.createElement('canvas'); bdCv.width = 512; bdCv.height = 320;
+    var bctx = bdCv.getContext('2d');
+    bctx.fillStyle = '#1c2a22'; bctx.fillRect(0, 0, 512, 320);
+    bctx.strokeStyle = '#6d4a2c'; bctx.lineWidth = 16; bctx.strokeRect(8, 8, 496, 304);
+    bctx.fillStyle = '#f2ead8'; bctx.textAlign = 'center';
+    bctx.font = '900 46px ' + fontOf();
+    bctx.fillText('오늘의 수다', 256, 84);
+    bctx.strokeStyle = 'rgba(242,234,216,.7)'; bctx.lineWidth = 3;
+    bctx.beginPath(); bctx.moveTo(96, 104); bctx.lineTo(416, 104); bctx.stroke();
+    bctx.font = '700 30px ' + fontOf();
+    ['① 이름을 말해요', '② 오늘 있었던 일', '③ 다음에 또 봐요'].forEach(function (line, i) {
+      bctx.fillText(line, 256, 162 + i * 52);
+    });
+    var bdTex = new THREE.CanvasTexture(bdCv);
+    bdTex.encoding = THREE.sRGBEncoding; bdTex.anisotropy = maxAniso;
+    var board = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.7),
+      new THREE.MeshStandardMaterial({ map: bdTex, roughness: 0.92 }));
+    board.position.set(C.x1 - WALL_T / 2 - 0.04, 2.2, 62.0);
+    board.rotation.y = -Math.PI / 2;
+    scene.add(board);
+
+    // 화분 두 개
+    function plant(px3, pz4) {
+      var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.34, 14),
+        new THREE.MeshStandardMaterial({ color: 0x8a5a3c, roughness: 0.85 }));
+      pot.position.set(px3, 0.17, pz4); scene.add(pot);
+      for (var li = 0; li < 7; li++) {
+        var leaf = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), green);
+        leaf.scale.set(0.6, 1.5, 0.6);
+        leaf.position.set(px3 + Math.cos(li) * 0.16, 0.55 + (li % 3) * 0.16, pz4 + Math.sin(li) * 0.16);
+        scene.add(leaf);
+      }
+      addCollider(px3, pz4, 0.28, 0.28);
+    }
+    plant(23.6, 66.6);
+    plant(13.9, 67.4);
+
+    // 카운터 앞 스툴 3개
+    [59.4, 61.8, 64.2].forEach(function (sz) {
+      var st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 16), wood);
+      st.position.set(14.9, 0.68, sz); scene.add(st);
+      var sp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.66, 10), brass);
+      sp.position.set(14.9, 0.34, sz); scene.add(sp);
+      var sf = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 14), woodDark);
+      sf.position.set(14.9, 0.03, sz); scene.add(sf);
+      addCollider(14.9, sz, 0.26, 0.26);
+    });
+
+    // ── 동쪽 벽 액자 2점 + 옷걸이 ──
+    (function cafeDecor() {
+      [[58.8, 0xf0c9a0], [65.6, 0xa9c4cf]].forEach(function (p3) {
+        var fr = new THREE.Group();
+        var frame = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.1, 0.82), wood);
+        fr.add(frame);
+        var pic = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.96),
+          new THREE.MeshStandardMaterial({ color: p3[1], roughness: 0.7,
+            emissive: p3[1], emissiveIntensity: 0.06 }));
+        pic.rotation.y = -Math.PI / 2;
+        pic.position.x = -0.045;
+        fr.add(pic);
+        fr.position.set(C.x1 - WALL_T / 2 - 0.05, 2.3, p3[0]);
+        scene.add(fr);
+      });
+      // 옷걸이(문 옆)
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.75, 10), brass);
+      pole.position.set(24.0, 0.88, 60.4); scene.add(pole);
+      var base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.06, 14), woodDark);
+      base.position.set(24.0, 0.03, 60.4); scene.add(base);
+      var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), brass);
+      arm.rotation.z = Math.PI / 2;
+      arm.position.set(23.75, 1.62, 60.4); scene.add(arm);
+      addCollider(24.0, 60.4, 0.26, 0.26);
+    })();
+
+    // ── 문 안쪽 문틀 + 표찰 ──
+    var d2 = C.door;
+    [-1, 1].forEach(function (s) {
+      warmBox(scene, 0.26, d2.h + 0.34, 0.26, gold, d2.at + s * (d2.w / 2 + 0.14), (d2.h + 0.34) / 2, C.z0 + 0.34);
+    });
+    warmBox(scene, d2.w + 0.6, 0.24, 0.28, gold, d2.at, d2.h + 0.3, C.z0 + 0.34);
+    var plaque = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('☕ 수다 카페 테이블', 'TABLE TALK · 앉아서 음성·채팅으로 이야기하세요', '#2a1a12', '#472c1b', '#ffd79a'), toneMapped: false }));
+    plaque.position.set(d2.at, d2.h + 1.0, C.z0 + 0.44);
+    scene.add(plaque);
+    // 복도 쪽에서도 보이는 간판
+    var outSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('☕ 수다 카페', '둘러앉아 이야기하는 자리', '#2a1a12', '#472c1b', '#ffd79a'), toneMapped: false }));
+    outSign.position.set(d2.at, d2.h + 0.9, C.z0 - WALL_T / 2 - 0.05);
+    outSign.rotation.y = Math.PI;
+    scene.add(outSign);
+
+    // 조명
+    var q1 = new THREE.PointLight(0xffd8a8, 0.5, 15, 2); q1.position.set(19, 3.5, 59.2); scene.add(q1);
+    var q2 = new THREE.PointLight(0xffcf98, 0.45, 14, 2); q2.position.set(21.5, 3.3, 65.0); scene.add(q2);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     📚 쉼터 음악 — 저작권 없는 퍼블릭 도메인 음원(위키미디어 공통)
+     ──────────────────────────────────────────────────────────────
+     · upload.wikimedia.org 의 mp3 변환본은 CORS 가 열려 있고 범위 요청도 되어
+       브라우저 <audio> 가 바로 재생한다(2026-12-02 실측: 200 · audio/mpeg).
+     · 소리는 방 안에서만 — 쉼터를 나가면 자동으로 멈춘다.
+     ══════════════════════════════════════════════════════════════════ */
+  var SHELTER_AUDIO = {
+    tracks: [
+      { id: 'bach', emoji: '🎻', name: '바흐 · G선상의 아리아', sub: 'Bach · Air', len: '4:20',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1e/Air_%28Bach%29.ogg/Air_%28Bach%29.ogg.mp3' },
+      { id: 'debussy', emoji: '🌙', name: '드뷔시 · 달빛', sub: 'Debussy · Clair de lune', len: '5:04',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg.mp3' },
+      { id: 'chopin', emoji: '🎹', name: '쇼팽 · 녹턴 Op.37-1', sub: 'Chopin · Nocturne', len: '5:21',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/Chopin-_Nocturne_op._37_no._1.ogg/Chopin-_Nocturne_op._37_no._1.ogg.mp3' },
+      { id: 'satie', emoji: '🕯️', name: '사티 · 짐노페디 1번', sub: 'Satie · Gymnopédie', len: '3:04',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg.mp3' },
+      { id: 'rain', emoji: '🌧️', name: '창가의 빗소리', sub: 'Rain · 무한 반복', len: '1:22',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/41/Rain_against_the_window.ogg/Rain_against_the_window.ogg.mp3' },
+      { id: 'thunder', emoji: '⛈️', name: '비 · 천둥 · 새소리', sub: 'Rain & birds · 무한 반복', len: '2:14',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Rain_thunder_and_birds.ogg/Rain_thunder_and_birds.ogg.mp3' }
+    ],
+    el: null, cur: '', playing: false, loading: false, vol: 0.5, err: '', startedAt: 0
+  };
+  var SHELTER_UI = { on: false, consoleMesh: null, entered: false };
+  var CAFE_UI = { on: false, enteredAt: 0 };
+
+  function shelterTrack(id) {
+    var T = SHELTER_AUDIO.tracks;
+    for (var i = 0; i < T.length; i++) if (T[i].id === id) return T[i];
+    return null;
+  }
+
+  function shelterAudioEl() {
+    var A = SHELTER_AUDIO;
+    if (!A.el) {
+      var el = document.createElement('audio');
+      el.preload = 'auto';
+      el.loop = true;
+      el.volume = A.vol;
+      el.addEventListener('playing', function () { A.playing = true; A.err = ''; A.loading = false; shelterBarSync(); });
+      el.addEventListener('pause', function () { A.playing = false; shelterBarSync(); });
+      el.addEventListener('loadedmetadata', function () { A.loading = false; shelterBarSync(); });
+      el.addEventListener('canplay', function () { A.loading = false; shelterBarSync(); });
+      el.addEventListener('error', function () {
+        A.playing = false;
+        A.loading = false;
+        A.err = 'audio-error';
+        shelterBarSync();
+      });
+      document.body.appendChild(el);
+      A.el = el;
+    }
+    return A.el;
+  }
+
+  /* 트랙 재생 — 같은 트랙을 다시 누르면 정지(토글) */
+  function shelterPlay(id) {
+    var A = SHELTER_AUDIO, t = shelterTrack(id);
+    if (!t) return false;
+    if (A.cur === id && shelterIsPlaying()) { shelterStop(); return false; }
+    var el = shelterAudioEl();
+    A.cur = id;
+    A.err = '';
+    try {
+      var abs = t.url;
+      var cur = el.currentSrc || el.src || '';
+      if (cur.indexOf(abs) < 0) {
+        try { el.pause(); } catch (e0) {}
+        A.loading = true;
+        el.src = abs;
+        try { el.load(); } catch (e1) {}
+      }
+      el.loop = true;
+      el.volume = A.vol;
+      var p = el.play();
+      if (p && p.catch) {
+        p.catch(function (e) {
+          if (e && e.name === 'AbortError') return;      // 새 트랙으로 바꾸며 취소된 것 — 오류가 아니다
+          A.err = String((e && e.name) || e || 'play-blocked');
+          A.playing = false;
+          A.loading = false;
+          shelterBarSync();
+          if (A.err === 'NotAllowedError') toast('🔇 브라우저가 자동 재생을 막았습니다 — 화면을 한 번 누른 뒤 다시 골라 주세요', 3600);
+        });
+      }
+      A.startedAt = performance.now();
+    } catch (e) {
+      A.err = String(e && e.message || e);
+      A.playing = false;
+    }
+    shelterBarSync();
+    toast((shelterIsPlaying() ? '🎵 ' : '▶ ') + t.name + ' — 쉼터 안에서만 흐릅니다', 2600);
+    return true;
+  }
+
+  function shelterStop(silent) {
+    var A = SHELTER_AUDIO;
+    if (A.el) { try { A.el.pause(); } catch (e) {} }
+    A.playing = false;
+    shelterBarSync();
+    if (!silent) toast('⏹ 음악을 멈췄습니다', 1800);
+  }
+
+  /* 축음기(3D) 누를 때 — 고른 트랙이 있으면 토글, 없으면 첫 곡 */
+  function shelterConsoleTap() {
+    var A = SHELTER_AUDIO;
+    if (shelterIsPlaying()) { shelterStop(); return; }
+    shelterPlay(A.cur || 'bach');
+  }
+
+  /* 지금 실제로 소리가 나고 있는지 — 이벤트 순서에 흔들리지 않게 요소 상태를 직접 본다 */
+  function shelterIsPlaying() {
+    var A = SHELTER_AUDIO;
+    if (!A.el || !A.cur) return false;
+    var pl = !A.el.paused && A.el.readyState >= 2 && !A.el.ended;
+    A.playing = pl;
+    return pl;
+  }
+
+  function shelterBarSync() {
+    var A = SHELTER_AUDIO;
+    var pl = shelterIsPlaying();
+    var chips = document.querySelectorAll('#sh-tracks .shb-track');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', chips[i].dataset.track === A.cur);
+      chips[i].classList.toggle('playing', chips[i].dataset.track === A.cur && pl);
+    }
+    var now = $('sh-now');
+    var t = A.cur ? shelterTrack(A.cur) : null;
+    if (now) {
+      now.textContent = t
+        ? (pl ? '🎵 지금 흐르는 중 · ' + t.name
+              : (A.loading ? '⏳ 불러오는 중 · ' + t.name
+                           : (A.err ? '🔇 재생할 수 없습니다 — 다시 눌러 주세요' : '⏸ ' + t.name + ' (누르면 재생)')))
+        : '🎵 트랙을 고르면 이 방에서만 흐릅니다 · 나가면 자동으로 꺼져요';
+      now.classList.toggle('on', !!pl);
+    }
+    var stopB = $('sh-stop');
+    if (stopB) { stopB.classList.toggle('on', !!pl); stopB.disabled = !A.cur; }
+  }
+
+  function buildShelterBar() {
+    var box = $('sh-tracks');
+    if (!box || box.dataset.done) return;
+    box.dataset.done = '1';
+    SHELTER_AUDIO.tracks.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shb-track';
+      b.dataset.track = t.id;
+      b.title = t.sub + ' · ' + t.len;
+      b.innerHTML = '<span class="em">' + t.emoji + '</span><span class="nm">' + t.name + '</span>' +
+        '<span class="len">' + t.len + '</span>';
+      b.addEventListener('click', function () { shelterPlay(t.id); });
+      box.appendChild(b);
+    });
+    var stopB = $('sh-stop');
+    if (stopB && !stopB.dataset.done) {
+      stopB.dataset.done = '1';
+      stopB.addEventListener('click', function () { shelterStop(); });
+    }
+    shelterBarSync();
+  }
+
+  /* 쉼터 안/밖 — 단추 바 표시와 자동 정지를 한 곳에서 */
+  function shelterTick() {
+    var on = false;
+    if (state.floor !== 2 && state.avatar) on = inShelter(state.avatar.position.x, state.avatar.position.z);
+    if (on === SHELTER_UI.on) return;
+    SHELTER_UI.on = on;
+    document.body.classList.toggle('in-shelter', on);
+    if (on) {
+      buildShelterBar();
+      shelterBarSync();
+    } else if (shelterIsPlaying()) {
+      shelterStop(true);
+      toast('📚 쉼터를 나와 음악을 멈췄습니다', 2400);
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     ☕ 수다 카페 — 아래 단추 바(음성·채팅) + 들어설 때 안내
+     ══════════════════════════════════════════════════════════════════ */
+  function cafeVoiceToggle() {
+    if (!VOICE.supported) {
+      toast('🎙️ 이 환경에서는 음성 대화를 쓸 수 없습니다 — 크롬에서 HTTPS 주소로 열어 주세요', 4000);
+      return;
+    }
+    VOICE.join('cafe');
+    setTimeout(cafeBarSync, 700);
+  }
+
+  function cafeChatOpen() {
+    try { openChat(); } catch (e) {}
+    toast('💬 방문자 채팅 — 카페에 있는 사람과도 이 창으로 이야기할 수 있어요', 3000);
+  }
+
+  /* 카페 의자 중 가까운 빈자리에 앉기(폰에서 3D 의자를 누르기 어려울 때) */
+  function cafeSitNearest() {
+    var a = state.avatar;
+    if (!a) return false;
+    var best = -1, bestD = 1e9;
+    for (var i = 0; i < CHAIRS.length; i++) {
+      var c = CHAIRS[i];
+      if (c.kind !== 'cafe') continue;
+      var d = Math.hypot(a.position.x - c.x, a.position.z - c.z);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    if (best < 0) return false;
+    sitOn(best);
+    return true;
+  }
+
+  function cafeBarSync() {
+    var vb = $('cf-voice');
+    var on = VOICE.active && VOICE.room === 'cafe';
+    if (vb) {
+      vb.classList.toggle('on', !!on);
+      vb.textContent = on ? '🎙️ 음성 대화 끄기' : '🎙️ 음성 대화 켜기';
+      vb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var now = $('cf-now');
+    if (now) {
+      now.textContent = on
+        ? '🎙️ 카페 음성 대화에 연결됐습니다 · 같은 카페 방문자끼리 들립니다 (헤드폰 권장)'
+        : '☕ 테이블에 앉아 🎙️ 음성이나 💬 채팅으로 편하게 이야기해 보세요';
+      now.classList.toggle('on', !!on);
+    }
+  }
+
+  function cafeBarBuild() {
+    var vb = $('cf-voice'), cb = $('cf-chat'), sb = $('cf-seat');
+    if (vb && !vb.dataset.done) {
+      vb.dataset.done = '1';
+      vb.addEventListener('click', cafeVoiceToggle);
+    }
+    if (cb && !cb.dataset.done) {
+      cb.dataset.done = '1';
+      cb.addEventListener('click', cafeChatOpen);
+    }
+    if (sb && !sb.dataset.done) {
+      sb.dataset.done = '1';
+      sb.addEventListener('click', function () {
+        if (!cafeSitNearest()) toast('🪑 앉을 의자를 찾지 못했습니다', 2000);
+      });
+    }
+    cafeBarSync();
+  }
+
+  function cafeTick() {
+    var on = false;
+    if (state.floor !== 2 && state.avatar) on = inCafe(state.avatar.position.x, state.avatar.position.z);
+    if (on === CAFE_UI.on) {
+      if (on) cafeBarSync();
+      return;
+    }
+    CAFE_UI.on = on;
+    document.body.classList.toggle('in-cafe', on);
+    if (on) {
+      cafeBarBuild();
+      cafeBarSync();
+      toast('☕ 수다 카페 테이블 — 🎙️ 음성 대화를 켜면 카페에 앉은 사람끼리 바로 이야기할 수 있어요 · 💬 채팅도 함께', 4600);
+    }
+  }
+
+  /* ── 빠른 이동 ── */
+  function goShelter() {
+    teleport({ x: SHELTER.door.at, z: SHELTER.z1 - 1.8, yaw: Math.PI, pitch: 0.04 });
+    state.activeTicker = null;
+    setActiveZone(null);
+    toast('📚 클래식·오디오북 쉼터 — 소파에 앉아 아래 단추로 클래식·빗소리를 들어 보세요', 4200);
+  }
+
+  function goCafe() {
+    teleport({ x: CAFE.door.at, z: CAFE.z0 + 1.9, yaw: 0, pitch: 0.04 });
+    state.activeTicker = null;
+    setActiveZone(null);
+    toast('☕ 수다 카페 테이블 — 둥근 테이블에 둘러앉아 🎙️ 음성·💬 채팅으로 이야기하세요', 4200);
+  }
+
   function liveCamBarSync() {
     var item = LIVE_ROOM.item || LIVE_CAM_ITEMS[0];
     var cam = liveCamOf(item.cam);
@@ -7073,6 +8386,11 @@
 
     // ── 1-2) 🌎 세계 라이브 캠 라운지(통로 끝벽 z=56 문 너머 · 남쪽 독립 방) ──
     buildLiveLounge();
+
+    // ── 1-3) 📚☕ 동쪽 새 구역 — 통로 동쪽 벽 z=53 문 너머 (복도 · 쉼터 · 수다 카페) ──
+    buildEastWing();
+    buildShelter();
+    buildCafe();
 
     var wallMat = new THREE.MeshStandardMaterial({ color: 0x151922, roughness: 0.97, metalness: 0.02 });
     var baseMat = new THREE.MeshStandardMaterial({ color: 0x0e1118, roughness: 0.9, metalness: 0.05 });
@@ -14524,6 +15842,22 @@
     lvb.addEventListener('click', goLiveLounge);
     bar.appendChild(lvb);
 
+    // 📚 클래식·오디오북 쉼터 — 통로 동쪽 문 너머 조용한 라운지
+    var shb = document.createElement('button');
+    shb.className = 'zone-btn ghost';
+    shb.id = 'btn-shelter';
+    shb.textContent = '📚 쉼터';
+    shb.addEventListener('click', goShelter);
+    bar.appendChild(shb);
+
+    // ☕ 수다 카페 테이블 — 둥근 테이블에 둘러앉는 모임 자리
+    var cfb = document.createElement('button');
+    cfb.className = 'zone-btn ghost';
+    cfb.id = 'btn-cafe';
+    cfb.textContent = '☕ 수다카페';
+    cfb.addEventListener('click', goCafe);
+    bar.appendChild(cfb);
+
     zones.forEach(function (z) {
       if (!z.name) return;
       var b = document.createElement('button');
@@ -14576,7 +15910,7 @@
     teleport({ x: CORRIDOR.cx, z: 16.0, yaw: 0, pitch: 0.05 });
     state.activeTicker = null;
     setActiveZone(null);
-    toast('🎬 문화공간 — 긴 통로 왼쪽 첫 번째 방이 무료 영화관, 두 번째 방이 노래방', 3600);
+    toast('🎬 문화공간 — 긴 통로 왼쪽 첫 번째 방이 무료 영화관, 두 번째 방이 노래방 · 동쪽 문 너머는 📚 쉼터·☕ 수다카페', 4200);
   }
 
   /* 🕹️ 오락실 — 문 안쪽 아케이드 통로 시작점에서 서쪽(-x)을 바라본다 */
@@ -14716,6 +16050,12 @@
       state.pitch = -0.05;
       state.camPos.set(CINEMA.x0 + 1.4, state.floorY + 2.75, S0.z);
       state.camLook.set(S0.x, S0.y, S0.z);
+    } else if (c.kind === 'shelter' || c.kind === 'cafe') {
+      /* 📚 소파 · ☕ 카페 의자 — 앉은 자리 눈높이에서 앞(벽난로·테이블)을 바라본다 */
+      var sfx2 = Math.sin(c.ry), sfz2 = Math.cos(c.ry);
+      state.pitch = 0;
+      state.camPos.set(c.x + sfx2 * (c.kind === 'cafe' ? 0.85 : 0.7), state.floorY + (c.kind === 'cafe' ? 1.62 : 1.58), c.z + sfz2 * (c.kind === 'cafe' ? 0.85 : 0.7));
+      state.camLook.set(c.x + sfx2 * 3.6, state.floorY + (c.kind === 'cafe' ? 1.15 : 1.02), c.z + sfz2 * 3.6);
     } else {
       state.camPos.set(c.x - Math.sin(c.ry) * 1.9, state.floorY + 1.75, c.z - Math.cos(c.ry) * 1.9);
       state.camLook.set(c.x + Math.sin(c.ry) * 1.9, state.floorY + 1.0, c.z + Math.cos(c.ry) * 1.9);
@@ -14723,7 +16063,9 @@
     updateCamera(1);
     toast(state.floor === 2 ? '🪑 2층 회의실 좌석에 앉았습니다 — 움직이면 일어납니다'
                             : (c.kind === 'cinema' ? '🎬 영화관 좌석에 앉았습니다 — 스크린을 누르면 영화가 열립니다'
-                                                   : '🪑 미팅 라운지에 앉았습니다 — 움직이면 일어납니다'), 3000);
+                                                   : (c.kind === 'shelter' ? '🛋️ 소파에 앉았습니다 — 아래 단추로 클래식·빗소리를 골라 보세요'
+                                                                          : (c.kind === 'cafe' ? '☕ 테이블에 앉았습니다 — 🎙️ 음성 대화나 💬 채팅으로 이야기해 보세요'
+                                                                                               : '🪑 미팅 라운지에 앉았습니다 — 움직이면 일어납니다'))), 3200);
   }
 
   function standUp() {
@@ -14985,6 +16327,15 @@
        시선은 스크린 정중앙에 고정한다. */
     var seatC = state.seated ? CHAIRS[state.seated.index] : null;
     var cinemaSeat = !!(seatC && seatC.kind === 'cinema' && !state.firstPerson);
+    /* 📚 쉼터 소파 · ☕ 카페 의자 — 소파 등받이·테이블에 가리지 않게 앉은 자리 눈높이에서
+       앞을 바라보는 시점(카메라는 몸 앞쪽, 아바타는 화면 뒤로) */
+    if (seatC && !state.firstPerson && (seatC.kind === 'shelter' || seatC.kind === 'cafe') && !cinemaSeat) {
+      var sfx = Math.sin(seatC.ry), sfz = Math.cos(seatC.ry);
+      var fwd = seatC.kind === 'cafe' ? 0.85 : 0.7;
+      desired.set(seatC.x + sfx * fwd, (seatC.kind === 'cafe' ? 1.62 : 1.58) + a.y, seatC.z + sfz * fwd);
+      focus.set(seatC.x + sfx * (seatC.kind === 'cafe' ? 3.6 : 4.6), (seatC.kind === 'cafe' ? 1.15 : 1.02) + a.y,
+                seatC.z + sfz * (seatC.kind === 'cafe' ? 3.6 : 4.6));
+    }
     if (cinemaSeat) {
       /* 극장 뒤쪽(서쪽)에서 좌석 줄과 스크린을 함께 담는다 — 앞뒤 의자에 가리지 않고
          스크린 전체가 한눈에 들어오는 3자리 시점(19m 거리) */
@@ -15082,6 +16433,9 @@
     else if (hit.kind === 'art-video') artVideoOpen();
     else if (hit.kind === 'cinema') openCinema();
     else if (hit.kind === 'livecam') openLiveCam(hit.id);
+    else if (hit.kind === 'shelter-console') shelterConsoleTap();
+    else if (hit.kind === 'cafe-voice') cafeVoiceToggle();
+    else if (hit.kind === 'cafe-chat') cafeChatOpen();
     else if (hit.kind === 'treasure') trOpen(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
@@ -15127,6 +16481,42 @@
     if (state.floor !== 2 && inCulture(p.x, p.z)) {
       state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
       state.nearPickle = null; state.nearTreasure = null;
+      // 📚 클래식·오디오북 쉼터 — 축음기 가까이면 재생/정지 안내
+      if (inShelter(p.x, p.z)) {
+        state.nearKaraoke = false; state.nearCinema = false; state.nearArcade = null;
+        state.nearArt = null; state.nearLiveCam = null; state.nearCafe = false;
+        var dsc = Math.hypot(p.x - SHELTER.console.x, p.z - SHELTER.console.z);
+        state.nearShelter = dsc < 2.8;
+        var stxt = state.nearShelter
+          ? (shelterIsPlaying() ? '🎵 음악 멈추기' : '🎵 축음기 · 클래식 재생')
+          : (shelterIsPlaying() ? '🎵 음악 흐르는 중 · 아래 단추로 바꾸기'
+                                   : '📚 클래식 쉼터 · 아래 단추로 음악을 골라 보세요');
+        if ($('near-text').textContent !== stxt) $('near-text').textContent = stxt;
+        el.classList.add('show');
+        return;
+      }
+      state.nearShelter = false;
+      // ☕ 수다 카페 테이블 — 음성·채팅 안내
+      if (inCafe(p.x, p.z)) {
+        state.nearKaraoke = false; state.nearCinema = false; state.nearArcade = null;
+        state.nearArt = null; state.nearLiveCam = null; state.nearShelter = false;
+        state.nearCafe = true;
+        var cfOn = VOICE.active && VOICE.room === 'cafe';
+        var cftxt = cfOn ? '🎙️ 카페 음성 대화 중 · 눌러서 끄기' : '☕ 수다 카페 · 눌러서 음성 대화 켜기';
+        if ($('near-text').textContent !== cftxt) $('near-text').textContent = cftxt;
+        el.classList.add('show');
+        return;
+      }
+      state.nearCafe = false;
+      // 동쪽 복도 — 두 방 안내
+      if (inEastWing(p.x, p.z)) {
+        state.nearKaraoke = false; state.nearCinema = false; state.nearArcade = null;
+        state.nearArt = null; state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+        var wtxt = '📚 클래식 쉼터 · ☕ 수다 카페 — 왼쪽 문과 바로 아래 문';
+        if ($('near-text').textContent !== wtxt) $('near-text').textContent = wtxt;
+        el.classList.add('show');
+        return;
+      }
       // 🌎 세계 라이브 캠 라운지 — 가까운 스크린 6m 안이면 그 캠 안내
       if (inLiveLounge(p.x, p.z)) {
         state.nearKaraoke = false; state.nearCinema = false; state.nearArcade = null;
@@ -22319,14 +23709,17 @@
       updateHallVoice();
     },
     /* 지금 내가 있는 음성 채널 — 1층 중앙홀·전시실 gallery, 문화공간 긴 통로 culture,
-       무료 영화관 cinema, 노래방 karaoke, 2층 회의실 meeting */
+       무료 영화관 cinema, 노래방 karaoke, ☕ 수다 카페 cafe, 📚 쉼터 shelter, 2층 회의실 meeting */
     scopeOfFloor: function () {
       if (state.floor === 2) return 'meeting';
       var a = state.avatar && state.avatar.position;
       if (!a) return 'gallery';
       if (inKaraokeRoom(a.x, a.z)) return 'karaoke';
       if (inCinema(a.x, a.z)) return 'cinema';
-      if (inArcade(a.x, a.z) || inCorridor(a.x, a.z) || inArtGallery(a.x, a.z)) return 'culture';
+      if (inCafe(a.x, a.z)) return 'cafe';
+      if (inShelter(a.x, a.z)) return 'shelter';
+      if (inArcade(a.x, a.z) || inCorridor(a.x, a.z) || inArtGallery(a.x, a.z)
+          || inEastWing(a.x, a.z)) return 'culture';
       return 'gallery';
     },
     /* 방문자의 room(모르면 null) */
@@ -22954,7 +24347,9 @@
     var inMeeting = here === 'meeting';
     var inKaraoke = here === 'karaoke';
     var inCinemaHere = here === 'cinema';
-    var inCulture = inKaraoke || inCinemaHere || here === 'culture';
+    var inCafeHere = here === 'cafe';
+    var inShelterHere = here === 'shelter';
+    var inCulture = inKaraoke || inCinemaHere || here === 'culture' || inCafeHere || inShelterHere;
     var onHere = VOICE.active && VOICE.room === here;
     var where = inMeeting
       ? '2층 회의실 전용 음성 회의 (직원 전용)'
@@ -22962,13 +24357,19 @@
         ? '1층 노래방 전용 음성방 (같은 노래방 방문자끼리 연결)'
         : (inCinemaHere
           ? '1층 무료 영화관 전용 음성방 (같은 영화관 방문자끼리 연결)'
-          : (here === 'culture'
-            ? '1층 문화공간 긴 통로 음성방 (복도·전시 공간 방문자끼리 연결)'
-            : '1층 중앙홀·전시실 방문자 음성 대화 (같은 1층 방문자끼리 연결)')));
+          : (inCafeHere
+            ? '☕ 수다 카페 테이블 음성방 (같은 카페 방문자끼리 연결)'
+            : (inShelterHere
+              ? '📚 클래식 쉼터는 조용한 방입니다 — 음악만 들리고 목소리는 연결되지 않습니다'
+              : (here === 'culture'
+                ? '1층 문화공간 긴 통로 음성방 (복도·전시 공간 방문자끼리 연결)'
+                : '1층 중앙홀·전시실 방문자 음성 대화 (같은 1층 방문자끼리 연결)')))));
     if (title) title.textContent = inMeeting ? '🎙️ 음성 회의 = 2층 회의실'
       : (inKaraoke ? '🎙️ 음성 = 1층 노래방'
         : (inCinemaHere ? '🎙️ 음성 = 1층 무료 영화관'
-          : (here === 'culture' ? '🎙️ 음성 = 1층 문화공간 통로' : '🎙️ 음성 대화 = 1층 중앙홀·전시실')));
+          : (inCafeHere ? '🎙️ 음성 = ☕ 수다 카페'
+            : (inShelterHere ? '🎵 쉼터 = 음악만'
+              : (here === 'culture' ? '🎙️ 음성 = 1층 문화공간 통로' : '🎙️ 음성 대화 = 1층 중앙홀·전시실')))));
     if (goto) goto.style.display = inMeeting ? 'none' : '';
     if (vstate === 'unsupported') {
       msg.textContent = where + ' (이 환경에서는 HTTPS 배포 + WebRTC 시그널링이 필요합니다)';
@@ -22981,7 +24382,8 @@
         ? ((inMeeting ? '2층 회의실 음성 회의'
             : (inKaraoke ? '1층 노래방 음성방'
               : (inCinemaHere ? '1층 무료 영화관 음성방'
-                : (here === 'culture' ? '1층 문화공간 통로 음성방' : '1층 방문자 음성 대화')))) + '에 연결되었습니다. ' +
+                : (inCafeHere ? '☕ 수다 카페 음성방'
+                  : (here === 'culture' ? '1층 문화공간 통로 음성방' : '1층 방문자 음성 대화'))))) + '에 연결되었습니다. ' +
            (VOICE.statusText() || '') + ' (헤드폰 권장)')
         : where;
       btn.disabled = false;
@@ -23167,6 +24569,8 @@
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
         if (state.nearArcade) { openArcade(state.nearArcade.id); e.preventDefault(); return; }
         if (state.nearArt) { artAct(state.nearArt.kind, state.nearArt.slot); e.preventDefault(); return; }
+        if (state.nearShelter) { shelterConsoleTap(); e.preventDefault(); return; }
+        if (state.nearCafe) { cafeVoiceToggle(); e.preventDefault(); return; }
         if (state.nearCinema) { openCinema(); e.preventDefault(); return; }
         if (state.nearLiveCam) { openLiveCam(state.nearLiveCam); e.preventDefault(); return; }
         if (state.nearKaraoke) { openKaraoke(); e.preventDefault(); return; }
@@ -23350,6 +24754,8 @@
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
       if (state.nearArcade) { openArcade(state.nearArcade.id); return; }
       if (state.nearArt) { artAct(state.nearArt.kind, state.nearArt.slot); return; }
+      if (state.nearShelter) { shelterConsoleTap(); return; }
+      if (state.nearCafe) { cafeVoiceToggle(); return; }
       if (state.nearCinema) { openCinema(); return; }
       if (state.nearLiveCam) { openLiveCam(state.nearLiveCam); return; }
       if (state.nearKaraoke) { openKaraoke(); return; }
@@ -23535,6 +24941,9 @@
     updateMirrorball(dt); // 🪩 노래방 미러볼·LED 사이키 조명(반주가 돌 때만)
     updateArcade(dt);     // 🕹️ 오락실 캐비닛 네온
     updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
+    updateWarmFire(dt);   // 🔥 쉼터 벽난로 불꽃·불빛 흔들림
+    shelterTick();        // 📚 쉼터 음악 단추 바 표시/숨김 · 방을 나가면 자동 정지
+    cafeTick();           // ☕ 수다 카페 음성·채팅 단추 바 표시
     tickLiveCamScreens(performance.now());   // 🌎 라운지 4면 현지 시계 · 🎧 입체음향 리스너
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
@@ -28098,6 +29507,57 @@
           audio: function () { return LIVE_AUDIO.status(); }, audioEngine: LIVE_AUDIO,
           post: liveCamPost,
           clock: function (k) { var c = liveCamOf(k); return c ? liveCamClock(c).text : ''; }
+        },
+        /* 📚 클래식·오디오북 쉼터 — 검증·디버그용 */
+        shelter: {
+          spec: SHELTER, wing: EAST_WING, go: goShelter,
+          tracks: SHELTER_AUDIO.tracks, play: shelterPlay, stop: shelterStop, tap: shelterConsoleTap,
+          seats: function () { return CHAIRS.filter(function (c) { return c.kind === 'shelter'; }); },
+          state: function () {
+            var A = SHELTER_AUDIO;
+            return {
+              cur: A.cur, playing: shelterIsPlaying(), loading: !!A.loading, err: A.err,
+              ready: A.el ? A.el.readyState : null, paused: A.el ? A.el.paused : null,
+              time: A.el ? +A.el.currentTime.toFixed(1) : null, dur: A.el ? +(A.el.duration || 0).toFixed(1) : null,
+              vol: A.el ? A.el.volume : null, loop: A.el ? A.el.loop : null,
+              src: A.el ? String(A.el.currentSrc || '').slice(0, 72) : '',
+              inRoom: SHELTER_UI.on
+            };
+          },
+          bar: function () {
+            var bar = $('shBar');
+            var on = document.querySelector('#sh-tracks .shb-track.on');
+            return {
+              shown: document.body.classList.contains('in-shelter'),
+              display: bar ? getComputedStyle(bar).display : 'none',
+              chips: document.querySelectorAll('#sh-tracks .shb-track').length,
+              active: on ? on.textContent : '',
+              now: ($('sh-now') || {}).textContent || ''
+            };
+          },
+          near: function () { return !!state.nearShelter; }
+        },
+        /* ☕ 수다 카페 테이블 — 검증·디버그용 */
+        cafe: {
+          spec: CAFE, wing: EAST_WING, go: goCafe,
+          voice: cafeVoiceToggle, chat: cafeChatOpen, sit: cafeSitNearest,
+          chairs: function () { return CHAIRS.filter(function (c) { return c.kind === 'cafe'; }); },
+          state: function () {
+            var on = VOICE.active && VOICE.room === 'cafe';
+            return { inRoom: CAFE_UI.on, voiceOn: on, scope: VOICE.scopeOfFloor(),
+                     supported: VOICE.supported, room: VOICE.room, active: VOICE.active };
+          },
+          bar: function () {
+            var bar = $('cfBar'), vb = $('cf-voice');
+            return {
+              shown: document.body.classList.contains('in-cafe'),
+              display: bar ? getComputedStyle(bar).display : 'none',
+              voiceText: vb ? vb.textContent : '',
+              voicePressed: vb ? vb.getAttribute('aria-pressed') : '',
+              now: ($('cf-now') || {}).textContent || ''
+            };
+          },
+          near: function () { return !!state.nearCafe; }
         },
         // 🎨 1층 미술관 — 검증용
         art: {
