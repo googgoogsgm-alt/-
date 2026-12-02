@@ -2782,7 +2782,7 @@
     x0: 12, x1: 24, z0: 36, z1: 50, h: 5.4,
     door: { at: 18.0, w: 4.0, h: 3.6 },
     hearth: { x: 24.0, z: 43.0 },        // 동쪽 벽 벽난로(방 안쪽 면 x≈23.75)
-    console: { x: 15.0, z: 47.4 }        // 문 안 오른쪽 나무 축음기(음악 콘솔)
+    console: { x: 12.78, z: 48.4 }       // 문 왼쪽 서쪽 벽 나무 축음기(음악 콘솔)
   };
   /* ☕ 수다 카페 테이블 — 둥근 테이블에 둘러앉아 음성·채팅으로 이야기하는 모임 자리 */
   var CAFE = {
@@ -7084,7 +7084,7 @@
       var platter = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 24),
         new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.6, metalness: 0.3 }));
       platter.position.set(-0.18, 0.95, 0); g.add(platter);
-      var horn = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.075, 0.5, 20, 1, true),
+      var horn = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.06, 0.42, 20, 1, true),
         gold);
       horn.position.set(0.3, 1.2, 0);
       horn.rotation.z = -0.92; horn.rotation.x = 0.12; g.add(horn);
@@ -7095,7 +7095,7 @@
         new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('🎵 클래식 · 빗소리', '누르면 재생 · 다시 누르면 정지', '#22160c', '#3a2814', '#ffd79a'), toneMapped: false }));
       scr.position.set(0, 0.56, 0.315); g.add(scr);
       g.position.set(c.x, 0, c.z);
-      g.rotation.y = 2.6;
+      g.rotation.y = Math.PI / 2;
       scene.add(g);
       cab.userData.hit = { kind: 'shelter-console' };
       state.pickable.push(cab);
@@ -7103,7 +7103,7 @@
       state.pickable.push(lid);
       scr.userData.hit = { kind: 'shelter-console' };
       state.pickable.push(scr);
-      addCollider(c.x, c.z, 0.65, 0.4);
+      addCollider(c.x, c.z, 0.42, 0.68);
       SHELTER_UI.consoleMesh = cab;
     })();
 
