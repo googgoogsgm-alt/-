@@ -6600,7 +6600,9 @@
     var ytl = $('lc-yt');
     if (ytl) {
       ytl.href = cam.yt ? 'https://www.youtube.com/watch?v=' + cam.yt : 'https://www.dokdo.re.kr/';
-      ytl.textContent = cam.yt ? '↗ 유튜브에서 보기' : '↗ 독도 홈페이지';
+      ytl.textContent = cam.yt ? '↗ 유튜브에서 보기' : (cam.key === 'dokdo' ? '↗ 독도 홈페이지' : '↗ 운영기관 홈페이지');
+      // 유튜브·독도가 아닌 공공 CCTV 는 따로 열 홈페이지가 없어 링크를 감춘다
+      ytl.style.display = (cam.yt || cam.key === 'dokdo') ? '' : 'none';
     }
     if ($('lc-audio')) {
       $('lc-audio').textContent = cam.audio === 'off' ? '🔇 이 캠은 무음 CCTV' : '🔊 현장음 있는 캠';
