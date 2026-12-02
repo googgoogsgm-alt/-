@@ -5666,18 +5666,19 @@
       });
     }
 
-    // 벽기둥(필러) — 복도 양쪽 벽에 리듬을 주는 금빛 세로 띠(문 자리는 비운다)
+    // 벽기둥(필러) — 복도 양쪽 벽에 리듬을 주는 금빛 세로 띠.
+    // 문틀 띠(한쪽 끝)만 피하면 문 폭 한가운데(예: 동쪽 구역 문 z=53.8)에 기둥이
+    // 서서 입구를 가로막았다 — 두께(0.44m)를 넘게 문 *자리 전체*를 띄운다.
     var pilMat = new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 0.48, metalness: 0.42 });
     var bandGold = new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.8 });
-    var doorEdges = [CINEMA.door.at - CINEMA.door.w / 2, CINEMA.door.at + CINEMA.door.w / 2,
-                     KARAOKE_ROOM.door.at - KARAOKE_ROOM.door.w / 2, KARAOKE_ROOM.door.at + KARAOKE_ROOM.door.w / 2,
-                     ARCADE_ROOM.door.at - ARCADE_ROOM.door.w / 2, ARCADE_ROOM.door.at + ARCADE_ROOM.door.w / 2,
-                     ART_GALLERY.door.at - ART_GALLERY.door.w / 2, ART_GALLERY.door.at + ART_GALLERY.door.w / 2,
-                     EAST_WING.door.at - EAST_WING.door.w / 2, EAST_WING.door.at + EAST_WING.door.w / 2];
+    function inDoorBand(z, spans) {
+      for (var i = 0; i < spans.length; i++) {
+        if (z > spans[i][0] - 0.5 && z < spans[i][1] + 0.5) return true;
+      }
+      return false;
+    }
     for (var pz2 = K.z0 + 4.0; pz2 <= K.z1 - 2.0; pz2 += 4.6) {
-      var nearDoor = false;
-      for (var de = 0; de < doorEdges.length; de++) if (Math.abs(pz2 - doorEdges[de]) < 1.0) nearDoor = true;
-      if (nearDoor) continue;
+      if (inDoorBand(pz2, westSpans)) continue;   // 어느 한쪽 벽이라도 문이면 기둥을 세우지 않는다
       [-1, 1].forEach(function (s) {
         var wx = K.cx + s * ((K.x1 - K.x0) / 2 - WALL_T / 2) - s * 0.07;
         var pil = new THREE.Mesh(new THREE.BoxGeometry(0.14, K.h - 0.5, 0.44), pilMat);
@@ -6589,6 +6590,37 @@
     return tex;
   }
 
+  /* 방 이름 띠(6.8:1) — 문틀 상단에 가로로 거는 좁은 간판.
+     복도에서 가까이 서서도 눈에 들어오도록 4m 문 폭을 거의 채운다. */
+  function makeNameBandTexture(title, accent) {
+    var W = 1024, H = 150;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#241708'); g.addColorStop(0.5, '#4a3115'); g.addColorStop(1, '#241708');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var ac = accent || '#ffd79a';
+    ctx.save();
+    ctx.shadowColor = ac; ctx.shadowBlur = 16;
+    ctx.strokeStyle = ac; ctx.lineWidth = 5;
+    roundRect(ctx, 7, 7, W - 14, H - 14, 18); ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff8ec';
+    var ts = 92;
+    ctx.font = '900 ' + ts + 'px ' + fontOf();
+    while (ts > 20 && ctx.measureText(title).width > W - 90) {
+      ts -= 4; ctx.font = '900 ' + ts + 'px ' + fontOf();
+    }
+    ctx.fillText(title, W / 2, 108);
+    ctx.textAlign = 'left';
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
+    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    (state.canvasTex = state.canvasTex || []).push(tex);
+    return tex;
+  }
+
   /* 오크 마루 — 판자 이음매·나뭇결을 그린 한 장(타일처럼 반복) */
   function makeOakFloorTexture(hue) {
     var S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
@@ -6804,10 +6836,18 @@
       scene.add(pl);
     });
 
-    // 벽등 — 복도 벽에 따뜻한 등 두 쌍
+    // 벽등 — 복도 벽에 따뜻한 등 두 쌍 (문이 뚫린 자리에는 달지 않는다)
     var lampMat = new THREE.MeshBasicMaterial({ color: 0xffdca6, toneMapped: false });
     var cupMat = new THREE.MeshStandardMaterial({ color: 0x241b12, roughness: 0.5, metalness: 0.5 });
+    var wingDoorX = [[SHELTER.door.at - SHELTER.door.w / 2, SHELTER.door.at + SHELTER.door.w / 2],
+                     [CAFE.door.at - CAFE.door.w / 2, CAFE.door.at + CAFE.door.w / 2],
+                     [LIVE_LOUNGE.door.at - LIVE_LOUNGE.door.w / 2, LIVE_LOUNGE.door.at + LIVE_LOUNGE.door.w / 2]];
     for (var lx2 = 0; lx2 <= 16; lx2 += 7.3) {
+      var lampX = lx2 + 3.0, onDoorX = false;
+      for (var wd = 0; wd < wingDoorX.length; wd++) {
+        if (lampX > wingDoorX[wd][0] - 0.6 && lampX < wingDoorX[wd][1] + 0.6) onDoorX = true;
+      }
+      if (onDoorX) continue;      // 쉼터·카페·라이브 라운지 문틀 안에 등이 떠 보이지 않게
       [0, 1].forEach(function (s) {
         var zz = s ? W.z1 - WALL_T / 2 - 0.06 : W.z0 + WALL_T / 2 + 0.06;
         var cup = warmBox(scene, 0.26, 0.34, 0.1, cupMat, lx2 + 3.0, 2.5, zz);
@@ -7157,6 +7197,37 @@
     plaque.position.set(d.at, d.h + 1.0, S.z1 - 0.44);
     plaque.rotation.y = Math.PI;
     scene.add(plaque);
+
+    /* ── 복도 쪽 방 이름 간판 — 수다 카페와 같은 모양·높이로 맞춘다.
+       (문틀 바로 위 4.05~5.0m · 천장 들보 5.14m 에 가리지 않게 벽면에서 0.06m 띄움) */
+    var signY = d.h + 0.90;
+    var nameTex = makeWarmSignTexture('📚 클래식·오디오북 쉼터', 'CLASSIC LOUNGE · 소파에 앉아 음악을 들으세요', '#2a1d12', '#452f1b', '#ffd79a');
+    var outSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2 / 4.67),
+      new THREE.MeshBasicMaterial({ map: nameTex, toneMapped: false }));
+    outSign.position.set(d.at, signY, S.z1 + WALL_T / 2 + 0.06);   // 복도(+Z) 쪽을 바라본다
+    scene.add(outSign);
+    var backSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2 / 4.67),
+      new THREE.MeshBasicMaterial({ map: nameTex, toneMapped: false }));
+    backSign.position.set(d.at, signY, S.z1 - WALL_T / 2 - 0.06);  // 방 안(-Z) 쪽
+    backSign.rotation.y = Math.PI;
+    scene.add(backSign);
+    var signGlow = new THREE.PointLight(0xffd7a2, 0.34, 9, 2);
+    signGlow.position.set(d.at, signY - 0.5, S.z1 + 0.8);
+    scene.add(signGlow);
+
+    /* ── 문틀 상단 이름 띠 — 복도에서 바로 앞에 서서도 방 이름이 보이게
+       (문 폭 4m 를 거의 채우고, 위 아래 어느 쪽에서나 읽히도록 양면) */
+    var bandMat = new THREE.MeshBasicMaterial({ map: makeNameBandTexture('📚 클래식·오디오북 쉼터'), toneMapped: false });
+    var bandBack = new THREE.Mesh(new THREE.BoxGeometry(3.94, 0.58, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x1b130c, roughness: 0.9 }));
+    bandBack.position.set(d.at, 3.30, S.z1);
+    scene.add(bandBack);
+    [-1, 1].forEach(function (s) {
+      var bp = new THREE.Mesh(new THREE.PlaneGeometry(3.94, 0.58), bandMat);
+      bp.position.set(d.at, 3.30, S.z1 + s * 0.045);
+      if (s < 0) bp.rotation.y = Math.PI;
+      scene.add(bp);
+    });
 
     // 따뜻한 주 조명 두 개
     var p1 = new THREE.PointLight(0xffd6a6, 0.55, 16, 2);
@@ -7520,7 +7591,7 @@
       new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('☕ 수다 카페 테이블', 'TABLE TALK · 앉아서 음성·채팅으로 이야기하세요', '#2a1a12', '#472c1b', '#ffd79a'), toneMapped: false }));
     plaque.position.set(d2.at, d2.h + 1.0, C.z0 + 0.44);
     scene.add(plaque);
-    // 복도 쪽에서도 보이는 간판
+    // 복도 쪽에서도 보이는 간판 (수다 카페 원래 모양 그대로)
     var outSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2 / 4.67),
       new THREE.MeshBasicMaterial({ map: makeWarmSignTexture('☕ 수다 카페', '둘러앉아 이야기하는 자리', '#2a1a12', '#472c1b', '#ffd79a'), toneMapped: false }));
     outSign.position.set(d2.at, d2.h + 0.9, C.z0 - WALL_T / 2 - 0.05);
@@ -16090,6 +16161,22 @@
 
   function isAdminMeeting() { return !!(state.meeting && state.meeting.admin); }
 
+  /* 앉은 자리의 눈 위치 — 소파·카페 의자는 앉은 사람 눈높이에서 시작한다.
+     카메라 자리는 의자에 고정하고, 보는 방향만 state.yaw·state.pitch 로 자유롭게 돌린다. */
+  function seatEye(c) {
+    var fx = Math.sin(c.ry), fz = Math.cos(c.ry);
+    var isCafe = c.kind === 'cafe';
+    var fwd = isCafe ? 0.85 : 0.7;
+    return { x: c.x + fx * fwd, y: (isCafe ? 1.62 : 1.58), z: c.z + fz * fwd };
+  }
+  function isFreeSeat(c) { return !!(c && (c.kind === 'shelter' || c.kind === 'cafe')); }
+  /* 상하 시선 한계 — 앉아서는 천장·테이블까지 넉넉히 돌린다 */
+  function pitchRange() {
+    if (isFreeSeat(state.seated ? CHAIRS[state.seated.index] : null)) return [-0.95, 1.05];
+    return state.firstPerson ? [-0.9, 0.9] : [-0.25, 1.05];
+  }
+  function clampPitch(v) { var r = pitchRange(); return clamp(v, r[0], r[1]); }
+
   /* ── 미팅 라운지 의자: 앉기 · 일어나기 ─────────── */
   function sitOn(index) {
     var c = CHAIRS[index];
@@ -16109,11 +16196,14 @@
       state.camPos.set(CINEMA.x0 + 1.4, state.floorY + 2.75, S0.z);
       state.camLook.set(S0.x, S0.y, S0.z);
     } else if (c.kind === 'shelter' || c.kind === 'cafe') {
-      /* 📚 소파 · ☕ 카페 의자 — 앉은 자리 눈높이에서 앞(벽난로·테이블)을 바라본다 */
-      var sfx2 = Math.sin(c.ry), sfz2 = Math.cos(c.ry);
-      state.pitch = 0;
-      state.camPos.set(c.x + sfx2 * (c.kind === 'cafe' ? 0.85 : 0.7), state.floorY + (c.kind === 'cafe' ? 1.62 : 1.58), c.z + sfz2 * (c.kind === 'cafe' ? 0.85 : 0.7));
-      state.camLook.set(c.x + sfx2 * 3.6, state.floorY + (c.kind === 'cafe' ? 1.15 : 1.02), c.z + sfz2 * 3.6);
+      /* 📚 소파 · ☕ 카페 의자 — 앉는 순간에만 의자 정면(벽난로·테이블)으로 시선을 한 번 맞춘다.
+         앉은 뒤에는 화면을 끌어 좌우 360°·상하로 돌려 맞은편 사람·주변을 볼 수 있다. */
+      state.pitch = 0.05;
+      var eye0 = seatEye(c);
+      state.camPos.set(eye0.x, state.floorY + eye0.y, eye0.z);
+      state.camLook.set(eye0.x + Math.sin(c.ry) * 4.2,
+                        state.floorY + eye0.y - Math.sin(state.pitch) * 4.2,
+                        eye0.z + Math.cos(c.ry) * 4.2);
     } else {
       state.camPos.set(c.x - Math.sin(c.ry) * 1.9, state.floorY + 1.75, c.z - Math.cos(c.ry) * 1.9);
       state.camLook.set(c.x + Math.sin(c.ry) * 1.9, state.floorY + 1.0, c.z + Math.cos(c.ry) * 1.9);
@@ -16299,9 +16389,13 @@
     var cam = state.camera;
     var a = state.avatar.position;
     var eyeY = 1.16 + a.y;   // 로봇 눈 높이(약 1.16m)
+    var seatNow = state.seated ? CHAIRS[state.seated.index] : null;
+    var sitFree = isFreeSeat(seatNow);   // 📚 소파 · ☕ 카페 의자 — 앉아서 자유롭게 둘러보는 자리
 
     if (state.firstPerson) {
-      var fpos = new THREE.Vector3(a.x, eyeY, a.z);
+      var fpos;
+      if (sitFree) { var eyeP = seatEye(seatNow); fpos = new THREE.Vector3(eyeP.x, eyeP.y + a.y, eyeP.z); }
+      else fpos = new THREE.Vector3(a.x, eyeY, a.z);
       cam.position.copy(fpos);
       var dir = new THREE.Vector3(
         Math.sin(state.yaw) * Math.cos(-state.pitch),
@@ -16387,12 +16481,17 @@
     var cinemaSeat = !!(seatC && seatC.kind === 'cinema' && !state.firstPerson);
     /* 📚 쉼터 소파 · ☕ 카페 의자 — 소파 등받이·테이블에 가리지 않게 앉은 자리 눈높이에서
        앞을 바라보는 시점(카메라는 몸 앞쪽, 아바타는 화면 뒤로) */
-    if (seatC && !state.firstPerson && (seatC.kind === 'shelter' || seatC.kind === 'cafe') && !cinemaSeat) {
-      var sfx = Math.sin(seatC.ry), sfz = Math.cos(seatC.ry);
-      var fwd = seatC.kind === 'cafe' ? 0.85 : 0.7;
-      desired.set(seatC.x + sfx * fwd, (seatC.kind === 'cafe' ? 1.62 : 1.58) + a.y, seatC.z + sfz * fwd);
-      focus.set(seatC.x + sfx * (seatC.kind === 'cafe' ? 3.6 : 4.6), (seatC.kind === 'cafe' ? 1.15 : 1.02) + a.y,
-                seatC.z + sfz * (seatC.kind === 'cafe' ? 3.6 : 4.6));
+    if (sitFree && !state.firstPerson && !cinemaSeat) {
+      /* 카메라 자리는 의자에 고정하고 시선만 state.yaw·state.pitch 대로 돌린다 —
+         예전에는 의자 정면으로 매 프레임 고정해 앉으면 화면을 끌어도 돌아가지 않았다. */
+      var eyeS = seatEye(seatC);
+      desired.set(eyeS.x, eyeS.y + a.y, eyeS.z);
+      var lookLen = 4.5;
+      var cpv = Math.cos(state.pitch), spv = Math.sin(state.pitch);
+      focus.set(eyeS.x + Math.sin(state.yaw) * cpv * lookLen,
+                eyeS.y + a.y - spv * lookLen,
+                eyeS.z + Math.cos(state.yaw) * cpv * lookLen);
+      if (focus.y < a.y + 0.22) focus.y = a.y + 0.22;   // 바닥을 뚫고 내려다보지 않게
     }
     if (cinemaSeat) {
       /* 극장 뒤쪽(서쪽)에서 좌석 줄과 스크린을 함께 담는다 — 앞뒤 의자에 가리지 않고
@@ -16797,7 +16896,7 @@
     var btn = $('btn-sit'), lab = $('sit-label');
     if (!btn) return;
     var best = null, bestD = 3.2;
-    if (state.avatar && !state.firstPerson) {
+    if (state.avatar) {   // 1인칭에서도 가까운 의자에 앉을 수 있다(앉은 뒤 드래그로 둘러본다)
       for (var i = 0; i < CHAIRS.length; i++) {
         if ((CHAIRS[i].y || 0) !== state.floorY) continue;      // 지금 층의 의자만
         var d = Math.hypot(state.avatar.position.x - CHAIRS[i].x, state.avatar.position.z - CHAIRS[i].z);
@@ -24705,8 +24804,7 @@
       var dx = e.clientX - downX, dy = e.clientY - downY;
       state.dragDist += Math.abs(dx) + Math.abs(dy);
       state.yaw -= dx * 0.0042;
-      if (!state.firstPerson) state.pitch = clamp(state.pitch + dy * 0.0035, -0.25, 1.05);
-      else state.pitch = clamp(state.pitch + dy * 0.003, -0.9, 0.9);
+      state.pitch = clampPitch(state.pitch + dy * (state.firstPerson ? 0.003 : 0.0035));
       downX = e.clientX; downY = e.clientY;
     });
 
@@ -24765,7 +24863,7 @@
         e.preventDefault();
         return;
       }
-      state.pitch = clamp(state.pitch + e.deltaY * 0.0008, -0.25, 1.05);
+      state.pitch = clampPitch(state.pitch + e.deltaY * 0.0008);
       e.preventDefault();
     }, { passive: false });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
