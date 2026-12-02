@@ -1435,9 +1435,14 @@
 
   /* ── 📚☕ 동쪽 새 구역 — 쉼터 음악 단추 바 · 수다 카페 대화 단추 바 ──
      각 방 안에 있을 때만 뜬다(lcBar 와 같은 자리·같은 규칙, 방이 달라 동시에 뜨지 않는다). */
-  #shBar,#cfBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));
+  /* 상단 구역 바(#top, 높이 91px) 바로 아래에 붙인다 — 캐릭터와 방 가운데 시야를 비운다 */
+  #shBar,#cfBar{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);
     z-index:13;display:none;width:min(96vw,660px);padding:8px 9px;border-radius:16px;pointer-events:auto;
     backdrop-filter:blur(10px)}
+  /* 이 두 방에서는 첫 방문 안내가 음악·대화 바 아래로 내려가 겹치지 않는다 */
+  body.in-shelter #first-visit,body.in-cafe #first-visit{top:calc(176px + env(safe-area-inset-top))}
+  /* 같은 방 안내 토스트는 음악·대화 바와 겹치지 않게 그 아래로 */
+  body.in-shelter #toast,body.in-cafe #toast{top:calc(236px + env(safe-area-inset-top))}
   body.in-shelter #shBar{display:block}
   body.in-cafe #cfBar{display:block}
   #shBar{background:linear-gradient(180deg,rgba(34,22,12,.94),rgba(20,13,8,.96));
@@ -1471,7 +1476,7 @@
   .cfb-btn.ghost{flex:0 0 auto;min-width:74px;opacity:.92}
   .cfb-now{margin-top:5px;font-size:10.5px;font-weight:800;color:#d6c0a6;text-align:center}
   .cfb-now.on{color:#ffd79a}
-  @media (max-width:760px){ #shBar,#cfBar{bottom:calc(152px + env(safe-area-inset-bottom));width:calc(100vw - 16px)} }
+  @media (max-width:760px){ #shBar,#cfBar{top:calc(94px + env(safe-area-inset-top));width:calc(100vw - 16px)} }
   @media (max-height:560px){ .shb-track,.cfb-btn{min-height:32px;font-size:11px;padding:6px 10px} }
 
   /* ── 🌎 세계 라이브 캠 라운지 — 라운지 안에서만 뜨는 캠 선택 단추 바 ──
@@ -2925,9 +2930,12 @@
      라운지 70 · 동쪽 새 구역의 복도 56 · 쉼터 50 · 카페 68) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
     if (z != null && z > 13.2) {
-      /* ☕ 수다 카페(동쪽 새 구역 · z 56~68) — 문 폭 안이면 카페 끝까지, 카페 안이면 카페 끝까지 */
-      if (Math.abs(x - CAFE.door.at) <= CAFE.door.w / 2 - 0.25 && z > CAFE.z0 - 0.5) return CAFE.z1 - 0.6;
+      /* ☕ 수다 카페(동쪽 새 구역 · z 56~68) — 문 폭 안이면 카페 끝까지, 카페 안이면 카페 끝까지
+         (문 앞 1.4m 부터 열어 두어 복도의 z 상한 55.4 에 걸리지 않고 걸어 들어간다) */
+      if (Math.abs(x - CAFE.door.at) <= CAFE.door.w / 2 - 0.25 && z > CAFE.z0 - 1.4) return CAFE.z1 - 0.6;
       if (x > CAFE.x0 && x < CAFE.x1 && z > CAFE.z0 - 0.2) return CAFE.z1 - 0.6;
+      /* 📚 쉼터 문 폭 안 — 방 안에서 복도로 걸어 나갈 때 z 상한(49.4)에 막히지 않게 이어 준다 */
+      if (Math.abs(x - SHELTER.door.at) <= SHELTER.door.w / 2 - 0.25 && z > SHELTER.z1 - 1.6) return EAST_WING.z1 - 0.6;
       /* 동쪽 새 구역 복도(z 50~56 · x -3~25) */
       if (x > EAST_WING.x0 - 0.2 && x < EAST_WING.x1 + 0.2 &&
           z > EAST_WING.z0 - 0.2 && z < EAST_WING.z1 + 0.2) return EAST_WING.z1 - 0.6;
@@ -6803,16 +6811,13 @@
     var baseMat = new THREE.MeshStandardMaterial({ color: 0x120e0a, roughness: 0.88, metalness: 0.1 });
     var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.32, metalness: 0.78 });
 
-    // 바닥 — 짙은 석재 + 가운데 금빛 안내선
+    // 바닥 — 짙은 석재 (문턱·복도 가운데를 가로지르던 밝은 금빛 줄은 걷어 냈다)
     var floor = new THREE.Mesh(new THREE.PlaneGeometry(W.x1 - W.x0, W.z1 - W.z0),
       new THREE.MeshStandardMaterial({ map: makeOakFloorTexture(24), roughness: 0.55, metalness: 0.1 }));
     floor.material.map.repeat.set(14, 3);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set((W.x0 + W.x1) / 2, 0.008, (W.z0 + W.z1) / 2);
     scene.add(floor);
-    var strip = new THREE.Mesh(new THREE.BoxGeometry(W.x1 - W.x0 - 0.6, 0.012, 0.16), gold);
-    strip.position.set((W.x0 + W.x1) / 2, 0.02, (W.z0 + W.z1) / 2);
-    scene.add(strip);
 
     // 벽 — 동쪽 끝(x=25)과 방 사이 빈 구간
     buildWallRun({ axis: 'z', at: W.x1, from: W.z0, to: W.z1, h: W.h, mat: wallMat, baseMat: baseMat });
@@ -6914,6 +6919,12 @@
     floor.rotation.x = -Math.PI / 2;
     floor.position.set((S.x0 + S.x1) / 2, 0.01, (S.z0 + S.z1) / 2);
     scene.add(floor);
+    /* 문 바닥 — 방 마루와 복도 마루 사이(벽 두께)에 남던 틈을 같은 마루로 메운다.
+       (틈으로 배경색이 비쳐 흰 선처럼 보이던 자리) */
+    var sill = new THREE.Mesh(new THREE.PlaneGeometry(S.door.w + 0.2, WALL_T + 0.16), floor.material);
+    sill.rotation.x = -Math.PI / 2;
+    sill.position.set(S.door.at, 0.012, S.z1);
+    scene.add(sill);
     var rug = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 6.2),
       new THREE.MeshStandardMaterial({ map: makeShelterRugTexture(), roughness: 0.98,
         polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
@@ -7269,6 +7280,11 @@
     floor.rotation.x = -Math.PI / 2;
     floor.position.set((C.x0 + C.x1) / 2, 0.01, (C.z0 + C.z1) / 2);
     scene.add(floor);
+    /* 문 바닥 — 카페 마루와 복도 마루 사이 틈을 같은 마루로 메운다(흰 선 제거) */
+    var sill = new THREE.Mesh(new THREE.PlaneGeometry(C.door.w + 0.2, WALL_T + 0.16), floor.material);
+    sill.rotation.x = -Math.PI / 2;
+    sill.position.set(C.door.at, 0.012, C.z0);
+    scene.add(sill);
     var tileCv = document.createElement('canvas'); tileCv.width = tileCv.height = 256;
     var tctx = tileCv.getContext('2d');
     tctx.fillStyle = '#6b5539'; tctx.fillRect(0, 0, 256, 256);
@@ -7313,10 +7329,13 @@
     pendant(T.x, T.z - 2.6);
     pendant(T.x, T.z + 2.6);
 
-    // 걸레받이 + 목재 웨인스콧
-    [[C.z0, 1], [C.z1, -1]].forEach(function (w) {
-      warmBox(scene, C.x1 - C.x0 - 0.2, 1.0, 0.06, woodDark, (C.x0 + C.x1) / 2, 0.5, w[0] + w[1] * (WALL_T / 2 - 0.02));
-    });
+    // 걸레받이 + 목재 웨인스콧 — 북쪽 벽은 문 자리를 비워 출입을 막지 않는다(쉼터와 같은 방식)
+    var cdw = C.door.w / 2 + 0.25;
+    warmBox(scene, (C.door.at - cdw) - (C.x0 + 0.1), 1.0, 0.06, woodDark,
+      (C.x0 + 0.1 + C.door.at - cdw) / 2, 0.5, C.z0 + WALL_T / 2 - 0.02);
+    warmBox(scene, (C.x1 - 0.1) - (C.door.at + cdw), 1.0, 0.06, woodDark,
+      (C.x1 - 0.1 + C.door.at + cdw) / 2, 0.5, C.z0 + WALL_T / 2 - 0.02);
+    warmBox(scene, C.x1 - C.x0 - 0.2, 1.0, 0.06, woodDark, (C.x0 + C.x1) / 2, 0.5, C.z1 - (WALL_T / 2 - 0.02));
     [[C.x0, 1], [C.x1, -1]].forEach(function (w) {
       warmBox(scene, 0.06, 1.0, C.z1 - C.z0 - 0.2, woodDark, w[0] + w[1] * (WALL_T / 2 - 0.02), 0.5, (C.z0 + C.z1) / 2);
     });
@@ -29674,6 +29693,16 @@
         shelter: {
           spec: SHELTER, wing: EAST_WING, go: goShelter,
           tracks: SHELTER_AUDIO.tracks, play: shelterPlay, stop: shelterStop, tap: shelterConsoleTap,
+          /* 문 앞 이동 검증용 — 이 자리에서 남쪽(z+)으로 더 갈 수 있는 한계와 충돌 여부 */
+          maxZ: function (x, z) { return worldZMax(x, z); },
+          blocked: function (x, z, m) { return blockedAt(x, z, m == null ? 0.35 : m); },
+          /* 60fps 한 프레임(약 0.077m)씩 미는 실제 이동 계산을 그대로 돌려 본다 */
+          step: function (x, z, dx, dz) {
+            var p = new THREE.Vector3(x, 0, z);
+            p.x += dx; p.z += dz;
+            pushOutOfColliders(p);
+            return [+p.x.toFixed(3), +p.z.toFixed(3)];
+          },
           seats: function () { return CHAIRS.filter(function (c) { return c.kind === 'shelter'; }); },
           state: function () {
             var A = SHELTER_AUDIO;
