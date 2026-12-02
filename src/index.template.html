@@ -6594,11 +6594,11 @@
     var S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
     var ctx = cv.getContext('2d');
     var H0 = hue == null ? 27 : hue;
-    ctx.fillStyle = 'hsl(' + H0 + ',36%,13%)'; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = 'hsl(' + H0 + ',36%,20%)'; ctx.fillRect(0, 0, S, S);
     for (var r = 0; r < 8; r++) {
       var off = (r % 2) ? 64 : 0;
       for (var c = -1; c < 5; c++) {
-        var x = c * 128 + off, y = r * 64, l = 15 + Math.random() * 9;
+        var x = c * 128 + off, y = r * 64, l = 23 + Math.random() * 10;
         ctx.fillStyle = 'hsl(' + (H0 + (Math.random() * 6 - 3)) + ',' + (30 + Math.random() * 12) + '%,' + l + '%)';
         ctx.fillRect(x + 1.5, y + 1.5, 125, 61);
         ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 1;
