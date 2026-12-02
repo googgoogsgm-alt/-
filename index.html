@@ -6913,11 +6913,11 @@
     // ── 동쪽 벽 벽난로 — 돌 테두리(좌·우·위) 사이로 불길이 보이게 ──
     var stone = new THREE.MeshStandardMaterial({ color: 0x6d6257, roughness: 0.95 });
     var H = S.hearth, faceX = H.x - WALL_T / 2;      // 방 안쪽 면 x≈23.75
-    warmBox(scene, 0.38, 2.5, 0.78, stone, faceX + 0.17, 1.25, H.z - 1.36);
-    warmBox(scene, 0.38, 2.5, 0.78, stone, faceX + 0.17, 1.25, H.z + 1.36);
-    warmBox(scene, 0.38, 0.9, 3.5, stone, faceX + 0.17, 2.05, H.z);
-    warmBox(scene, 0.62, 0.16, 3.3, stone, faceX + 0.3, 0.08, H.z);      // 앞 화로대
-    warmBox(scene, 0.6, 0.16, 3.5, woodDark, faceX + 0.24, 2.56, H.z);   // 나무 선반
+    warmBox(scene, 0.38, 2.5, 0.78, stone, faceX - 0.19, 1.25, H.z - 1.36);
+    warmBox(scene, 0.38, 2.5, 0.78, stone, faceX - 0.19, 1.25, H.z + 1.36);
+    warmBox(scene, 0.38, 0.9, 3.5, stone, faceX - 0.19, 2.05, H.z);
+    warmBox(scene, 0.62, 0.16, 3.3, stone, faceX - 0.31, 0.08, H.z);     // 앞 화로대
+    warmBox(scene, 0.6, 0.16, 3.5, woodDark, faceX - 0.26, 2.56, H.z);   // 나무 선반
     // 불길이 앉는 검은 아궁이(벽면 바로 앞 얇은 판)
     warmBox(scene, 0.05, 1.6, 2.0, new THREE.MeshStandardMaterial({ color: 0x0a0705, roughness: 1 }),
       faceX - 0.02, 0.8, H.z);
@@ -7431,6 +7431,64 @@
       sf.position.set(14.9, 0.03, sz); scene.add(sf);
       addCollider(14.9, sz, 0.26, 0.26);
     });
+
+    // ── 남쪽 벽 — 따뜻한 저녁 창 + 창 아래 긴 벤치 ──
+    (function southWall() {
+      var W2 = 6.4, H2 = 2.6;
+      var cv = document.createElement('canvas'); cv.width = 512; cv.height = 208;
+      var c2 = cv.getContext('2d');
+      var g2 = c2.createLinearGradient(0, 0, 0, 208);
+      g2.addColorStop(0, '#1b2a44'); g2.addColorStop(0.55, '#3d4f63'); g2.addColorStop(1, '#8a6a4a');
+      c2.fillStyle = g2; c2.fillRect(0, 0, 512, 208);
+      // 저녁 거리 불빛(보케)
+      for (var i = 0; i < 26; i++) {
+        var bx = 20 + Math.random() * 472, by = 40 + Math.random() * 120, br = 3 + Math.random() * 9;
+        var bg = c2.createRadialGradient(bx, by, 0, bx, by, br * 2.2);
+        bg.addColorStop(0, 'rgba(255,214,150,.85)'); bg.addColorStop(1, 'rgba(255,180,90,0)');
+        c2.fillStyle = bg; c2.beginPath(); c2.arc(bx, by, br * 2.2, 0, Math.PI * 2); c2.fill();
+      }
+      c2.fillStyle = 'rgba(20,24,34,.55)';
+      for (var b2 = 0; b2 < 5; b2++) c2.fillRect(30 + b2 * 96, 120, 54, 88);
+      var wtex = new THREE.CanvasTexture(cv);
+      wtex.encoding = THREE.sRGBEncoding; wtex.anisotropy = maxAniso;
+      var pane = new THREE.Mesh(new THREE.PlaneGeometry(W2, H2),
+        new THREE.MeshBasicMaterial({ map: wtex, toneMapped: false }));
+      pane.position.set(19.0, 2.05, C.z1 - WALL_T / 2 - 0.03);
+      pane.rotation.y = Math.PI;
+      scene.add(pane);
+      // 창틀(나무) + 살대
+      [[-1, 0], [1, 0]].forEach(function (q) {
+        warmBox(scene, 0.16, H2 + 0.32, 0.14, wood, 19.0 + q[0] * (W2 / 2 + 0.08), 2.05, C.z1 - WALL_T / 2 - 0.08);
+      });
+      warmBox(scene, W2 + 0.32, 0.16, 0.14, wood, 19.0, 2.05 + H2 / 2 + 0.08, C.z1 - WALL_T / 2 - 0.08);
+      warmBox(scene, W2 + 0.32, 0.16, 0.14, wood, 19.0, 2.05 - H2 / 2 - 0.08, C.z1 - WALL_T / 2 - 0.08);
+      warmBox(scene, 0.08, H2, 0.1, woodDark, 19.0, 2.05, C.z1 - WALL_T / 2 - 0.06);
+      warmBox(scene, W2, 0.08, 0.1, woodDark, 19.0, 2.05, C.z1 - WALL_T / 2 - 0.06);
+      // 창가 긴 벤치
+      warmBox(scene, 6.0, 0.12, 0.62, wood, 19.0, 0.52, C.z1 - 0.62);
+      warmBox(scene, 6.0, 0.44, 0.16, woodDark, 19.0, 0.28, C.z1 - 0.34);
+      [[-2.6, 0], [0, 0], [2.6, 0]].forEach(function (l2) {
+        warmBox(scene, 0.14, 0.5, 0.5, woodDark, 19.0 + l2[0], 0.25, C.z1 - 0.62);
+      });
+      for (var cu = 0; cu < 3; cu++) {
+        var cush2 = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.55), new THREE.MeshStandardMaterial({ color: 0x2f4a35, roughness: 0.95 }));
+        cush2.position.set(17.4 + cu * 1.8, 0.62, C.z1 - 0.62);
+        scene.add(cush2);
+      }
+      addCollider(19.0, C.z1 - 0.62, 3.05, 0.36);
+      // 창 위 작은 선반 + 컵
+      warmBox(scene, 2.2, 0.07, 0.24, wood, 22.2, 3.55, C.z1 - WALL_T / 2 - 0.16);
+      for (var ci2 = 0; ci2 < 4; ci2++) {
+        var cup3 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 10),
+          new THREE.MeshStandardMaterial({ color: ci2 % 2 ? 0xf3e8d6 : 0xd9c3a4, roughness: 0.45 }));
+        cup3.position.set(21.4 + ci2 * 0.34, 3.64, C.z1 - WALL_T / 2 - 0.16);
+        scene.add(cup3);
+      }
+      // 창가 은은한 빛
+      var wl = new THREE.PointLight(0xffd0a0, 0.5, 9, 2);
+      wl.position.set(19.0, 1.9, C.z1 - 1.1);
+      scene.add(wl);
+    })();
 
     // ── 동쪽 벽 액자 2점 + 옷걸이 ──
     (function cafeDecor() {
