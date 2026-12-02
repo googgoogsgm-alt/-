@@ -79,6 +79,7 @@ TICKER_KEYWORDS = {
     "jpy": ["엔화", "엔 선물", "엔선물", "JPY", "6J"],
     "gbp": ["영국 파운드", "영국파운드", "파운드", "GBP", "6B"],
     "nzd": ["뉴질랜드달러", "뉴질랜드 달러", "뉴질랜드", "NZD", "6N"],
+    "bitcoin": ["비트코인 선물", "비트코인", "비트 선물", "BTC=F", "BTC", "비트"],
     "es": ["S&P500", "S&P 500", "에스앤피500", "스탠다드앤푸어스"],
     "hsi": ["항생지수", "항셍지수", "항셍"],
     "nq": ["나스닥", "NASDAQ", "NQ 선물"],
@@ -587,6 +588,8 @@ SELF_TEST_FEED = """<?xml version="1.0" encoding="UTF-8"?>
   <entry><yt:videoId>testDOKDO1</yt:videoId><title>독도버스내 독도국제무역.com 인턴 모집</title><published>2026-11-15T01:00:00+00:00</published></entry>
   <entry><yt:videoId>testETC1</yt:videoId><title>오늘 날씨 정리</title><published>2026-11-14T01:00:00+00:00</published></entry>
   <entry><yt:videoId>testCOPPER1</yt:videoId><title>구리 차트 점검</title><published>2026-11-13T01:00:00+00:00</published></entry>
+  <entry><yt:videoId>testBTC1</yt:videoId><title>비트코인 오늘의 전망</title><published>2026-11-12T01:00:00+00:00</published></entry>
+  <entry><yt:videoId>testBTC2</yt:videoId><title>BTC=F 지지선 점검</title><published>2026-11-11T01:00:00+00:00</published></entry>
 </feed>
 """
 
@@ -602,6 +605,8 @@ def self_test() -> int:
         "testDOKDO1": "recruit",
         "testETC1": None,
         "testCOPPER1": "copper",
+        "testBTC1": "bitcoin",
+        "testBTC2": "bitcoin",
     }
     ok = True
     for v in found:

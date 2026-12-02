@@ -2709,7 +2709,7 @@
   var BOOTH_SIGN_W = BOOTH_SPAN - 0.12;
   var WALL_T = 0.5;
   var DOOR_W = 4.4, DOOR_H = 3.5;
-  var WORLD = { x0: -46, x1: 46, z0: -44, z1: 13 };
+  var WORLD = { x0: -56, x1: 46, z0: -44, z1: 13 };
 
   /* ═══════════════════════════════════════════════════════════════
      🎬 1층 남쪽 「문화공간」 — 긴 중앙 통로 + 왼쪽 독립 방 2개
@@ -3000,10 +3000,12 @@
   }
 
   /* 6개 전용 전시실 — 중앙홀 서·북·동 3면에 2개씩. 깊이 33m로 넓혀
-     한 벽에 부스 3개(한 방 최대 7부스 = 35판넬)까지 들어가고, 문 안쪽 오른쪽 벽에는
-     그 방 전용 뉴스 TV 가 들어간다. */
+     한 벽에 부스 3개까지 들어가고, 문 안쪽 오른쪽 벽에는
+     그 방 전용 뉴스 TV 가 들어간다.
+     통화방만 비트코인 부스를 더해 부스 8개가 되므로 서쪽으로 10m 더 길다(43m) —
+     남쪽 벽 4부스(aud·jpy·nzd·bitcoin) + 북쪽 벽 3부스(gbp·chf·cad) + 안쪽 벽 1부스(eur). */
   var ROOMS = [
-    { zone: 'fx', x0: -46, x1: -13, z0: -11, z1: 0, h: 6.2,
+    { zone: 'fx', x0: -56, x1: -13, z0: -11, z1: 0, h: 6.2,
       door: { axis: 'z', at: -13, c: -5.5 }, inward: { x: -1, z: 0 } },
     { zone: 'metals', x0: -46, x1: -13, z0: 0, z1: 13, h: 6.2,
       door: { axis: 'z', at: -13, c: 6.5 }, inward: { x: -1, z: 0 } },
@@ -3019,7 +3021,7 @@
 
   /* 방별 부스 배치 — rear: 문 반대 벽 / a·b: 옆 벽 */
   var ROOM_PLAN = {
-    fx: [{ w: 'rear', t: ['eur'] }, { w: 'a', t: ['gbp', 'chf', 'cad'] }, { w: 'b', t: ['aud', 'jpy', 'nzd'] }],
+    fx: [{ w: 'rear', t: ['eur'] }, { w: 'a', t: ['gbp', 'chf', 'cad'] }, { w: 'b', t: ['aud', 'jpy', 'nzd', 'bitcoin'] }],
     metals: [{ w: 'rear', t: ['gold'] }, { w: 'a', t: ['silver', 'platinum'] }, { w: 'b', t: ['copper', 'palladium'] }],
     index: [{ w: 'rear', t: ['es'] }, { w: 'a', t: ['nq', 'ym'] }, { w: 'b', t: ['hsi', 'rty'] }],
     rates: [{ w: 'rear', t: ['zn'] }, { w: 'a', t: ['zb', 'zf'] }, { w: 'b', t: ['zt'] }],
@@ -5245,10 +5247,10 @@
       { axis: 'x', at: 13, from: -13, to: 13, h: HALL.h, doors: [{ at: CINEMA.hallDoor.x, w: CINEMA.hallDoor.w, h: CINEMA.hallDoor.h }] },
       { axis: 'z', at: -13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
       { axis: 'z', at: 13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
-      // 통화 · 금속 (서쪽)
-      { axis: 'x', at: -11, from: -46, to: -13, h: 6.2 },
-      { axis: 'z', at: -46, from: -11, to: 0, h: 6.2 },
-      { axis: 'x', at: 0, from: -46, to: -13, h: 6.2 },
+      // 통화 (서쪽 · 비트코인 부스 자리만큼 10m 더 길다) · 금속 (서쪽)
+      { axis: 'x', at: -11, from: -56, to: -13, h: 6.2 },
+      { axis: 'z', at: -56, from: -11, to: 0, h: 6.2 },
+      { axis: 'x', at: 0, from: -56, to: -13, h: 6.2 },
       { axis: 'z', at: -46, from: 0, to: 13, h: 6.2 },
       { axis: 'x', at: 13, from: -46, to: -13, h: 6.2 },
       // 지수 · 금리 (북쪽)
