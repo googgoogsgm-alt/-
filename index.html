@@ -2362,7 +2362,7 @@
       <h3>발행량 · 배분</h3>
       <p class="dkd-supply">총 발행 <b id="dkd-supply">102,500,000 DKD</b> · 고정 발행(추가 발행 없음)</p>
       <div class="dkd-alloc" id="dkd-alloc"></div>
-      <p class="dkd-hint">보상은 생태계·방문자 보상 풀(50%)에서 지급됩니다. 오락실은 그 레벨을 처음 깰 때만 적립됩니다.</p>
+      <p class="dkd-hint">보상은 생태계·방문자 보상 풀(50%)에서 지급됩니다. 오락실은 <b>하루 1회 +20 DKD</b>(한국 시간 자정 기준, 그날 처음 레벨을 깰 때)이고, 게임 레벨 진행은 <b>매일 자정에 Lv.1로 초기화</b>됩니다.</p>
     </section>
 
     <section class="dkd-sec">
@@ -2393,7 +2393,7 @@
     </div>
     <div id="tr-card" class="tr-card hidden" aria-live="polite"></div>
     <ul class="tr-list" id="tr-list"></ul>
-    <p class="tr-foot">보물상자는 하루 <b>5개</b>까지 새로 열 수 있어요. 남은 횟수는 한국 시간 자정에 다시 채워지고, 이미 찾은 상자는 횟수 없이 몇 번이든 다시 볼 수 있습니다.</p>
+    <p class="tr-foot">보물상자는 하루 <b>5개</b>까지 새로 열 수 있어요. 남은 횟수는 한국 시간 자정에 다시 채워지고, 상자 자리도 매일 자정에 새로 바뀝니다. 그날 안에서는 이미 찾은 상자를 횟수 없이 몇 번이든 다시 볼 수 있습니다.</p>
   </div>
 </div>
 
@@ -2497,7 +2497,7 @@
     <div class="ar-head">
       <span class="chip ar-chip">🕹️ 1F 복합문화공간 · 오락실</span>
       <h2 id="ar-title">오락실</h2>
-      <p class="ar-sub" id="ar-sub">게임기를 고르면 바로 시작합니다 · 최고 점수는 이 브라우저에 저장됩니다</p>
+      <p class="ar-sub" id="ar-sub">게임기를 고르면 바로 시작합니다 · 레벨은 매일 자정(한국 시간) Lv.1로 돌아갑니다</p>
       <div class="ar-hud">
         <span class="ar-lv" id="ar-level">Lv.1/10</span>
         <span class="ar-sc">점수 <b id="ar-score">0</b></span>
@@ -19064,7 +19064,9 @@
      · 3D 캐비닛을 누르거나 가까이 서서 E → #arcadeModal 이 열린다.
      · 게임마다 480×640 논리 화면에 직접 그린다(캔버스는 CSS 로 화면 폭에 맞춤).
      · 입력은 ① 캔버스 터치/마우스 ② 아래 터치 패드 ③ 키보드(방향키·스페이스·Z)
-     · 게임마다 Lv.1~Lv.10 — 한 판을 깨면 다음 레벨이 열린다(최고 해금 레벨 저장).
+     · 게임마다 Lv.1~Lv.10 — 한 판을 깨면 다음 레벨이 열린다.
+     · 진행 레벨은 한국 시간 날짜와 함께 저장하고, 날이 바뀌면(자정) 10종 모두 Lv.1로 되돌린다.
+     · DKD 보상은 그날 처음 레벨을 깰 때 +20 — 하루 한 번만 적립된다.
      ══════════════════════════════════════════════════════════════════ */
   var ARCADE_GAMES = [
     { id: 'omok', icon: '⚫', name: '오목', en: 'GOMOKU 5', hint: '바둑판을 눌러 흑을 놓으세요 — 레벨이 오를수록 AI가 강해집니다' },
@@ -19082,6 +19084,7 @@
   var ARCADE = {
     cv: null, ctx: null, game: null, id: '', score: 0, best: {}, over: false,
     level: 1, cleared: {}, raf: 0, last: 0, open: false, drag: null, padEls: {}, padOn: {},
+    day: '', dkdDay: '', dayT: 0,
     STORE: 'mg_arcade_best_v1', LV_KEY: 'mg_arcade_level_v1'
   };
   var AR_W = 480, AR_H = 640;
@@ -19092,17 +19095,63 @@
       ARCADE.best = raw ? (JSON.parse(raw) || {}) : {};
     } catch (e) { ARCADE.best = {}; }
     if (!ARCADE.best || typeof ARCADE.best !== 'object') ARCADE.best = {};
+    /* 레벨 진행은 { date: 'YYYY-MM-DD'(한국 시간), cleared: {게임: 최고 레벨}, dkd: 'YYYY-MM-DD'(+20 받은 날) } 로 저장한다 */
     try {
       var raw2 = localStorage.getItem(ARCADE.LV_KEY);
-      ARCADE.cleared = raw2 ? (JSON.parse(raw2) || {}) : {};
-    } catch (e2) { ARCADE.cleared = {}; }
+      var o = raw2 ? (JSON.parse(raw2) || null) : null;
+      if (o && typeof o === 'object' && o.cleared && typeof o.cleared === 'object') {
+        ARCADE.cleared = o.cleared;
+        ARCADE.day = typeof o.date === 'string' ? o.date : '';
+        ARCADE.dkdDay = typeof o.dkd === 'string' ? o.dkd : '';
+      } else if (o && typeof o === 'object') {
+        /* 예전 형식(게임별 최고 레벨만 저장) — 오늘 하루는 이어 쓰고, 내일 자정부터 Lv.1 */
+        ARCADE.cleared = o;
+        ARCADE.day = trKstDate();
+        ARCADE.dkdDay = '';
+      } else {
+        ARCADE.cleared = {}; ARCADE.day = trKstDate(); ARCADE.dkdDay = '';
+      }
+    } catch (e2) { ARCADE.cleared = {}; ARCADE.day = ''; ARCADE.dkdDay = ''; }
     if (!ARCADE.cleared || typeof ARCADE.cleared !== 'object') ARCADE.cleared = {};
   }
   function arBestSave() {
     try { localStorage.setItem(ARCADE.STORE, JSON.stringify(ARCADE.best)); } catch (e) {}
   }
   function arLevelSave() {
-    try { localStorage.setItem(ARCADE.LV_KEY, JSON.stringify(ARCADE.cleared)); } catch (e) {}
+    try {
+      localStorage.setItem(ARCADE.LV_KEY, JSON.stringify({
+        date: ARCADE.day, cleared: ARCADE.cleared, dkd: ARCADE.dkdDay
+      }));
+    } catch (e) {}
+  }
+  /* 🗓️ 한국 시간으로 날이 바뀌었으면(자정) 10종 게임 레벨을 모두 Lv.1로 되돌린다.
+     DKD를 받은 날(dkdDay)은 건드리지 않으므로, 새 날 첫 클리어에 다시 +20이 붙는다. */
+  function arDayRollover() {
+    var today = trKstDate();
+    if (ARCADE.day === today) return false;
+    var had = false, k;
+    for (k in ARCADE.cleared) { if (Object.prototype.hasOwnProperty.call(ARCADE.cleared, k)) { had = true; break; } }
+    ARCADE.day = today;
+    ARCADE.cleared = {};
+    arLevelSave();
+    if (had) { try { arRefreshAllCabinets(); } catch (e) {} }
+    return true;
+  }
+  /* 오락실 창을 열어 둔 채 자정을 넘겨도 바로 Lv.1이 되게 — 15초마다 날짜를 확인한다 */
+  function arDayWatch() {
+    var now = Date.now();
+    if (ARCADE.dayT && now - ARCADE.dayT < 15000) return false;
+    ARCADE.dayT = now;
+    if (!arDayRollover()) return false;
+    if (!ARCADE.open) return true;
+    if (ARCADE.id && (ARCADE.level || 1) > 1) {
+      arcadeStart(ARCADE.id, 1);            // 자정을 넘긴 판은 새 날 Lv.1부터
+    } else {
+      arRefreshPickerBest();
+      arSyncLevelUi();
+    }
+    toast('🌙 날이 바뀌어 오락실 레벨이 모두 Lv.1로 초기화되었습니다', 3600);
+    return true;
   }
   function arBestOf(id) { return +ARCADE.best[id] || 0; }
   function arClearedOf(id) { return Math.max(0, Math.min(10, +ARCADE.cleared[id] || 0)); }
@@ -19191,9 +19240,12 @@
       (isBest ? ' · 🏆 최고 기록!' : ' · 최고 ' + arBestOf(ARCADE.id).toLocaleString()), false);
   }
 
-  /* 한 판을 깼다 — 해금 레벨 저장 + 축하 화면 + 다음 레벨 도전 단추 */
+  /* 한 판을 깼다 — 해금 레벨 저장 + 축하 화면 + 다음 레벨 도전 단추
+     · 레벨 진행은 한국 시간 하루 안에서만 이어진다(날이 바뀌면 Lv.1부터 다시).
+     · 🪙 DKD는 그날 처음 레벨을 깰 때 +20 한 번 — 하루 1회, 다음 날 자정 뒤 다시 적립된다. */
   function arLevelClear(sub) {
     if (ARCADE.over) return;
+    arDayRollover();
     var lv = ARCADE.level || 1;
     var firstClear = lv > arClearedOf(ARCADE.id);
     if (firstClear) { ARCADE.cleared[ARCADE.id] = lv; arLevelSave(); }
@@ -19201,9 +19253,15 @@
     ARCADE.over = true;
     arSyncLevelUi();
     arRefreshPickerBest();
-    /* 🪙 오락실 레벨을 처음 깼을 때만 +20 DKD — 반복 플레이로 보상 풀이 불어나지 않는다 */
-    var dkdWhy = '오락실 ' + dkdArcadeName(ARCADE.id) + ' Lv.' + lv + ' 클리어';
-    var dkdGot = firstClear ? dkdReward(20, dkdWhy, lv >= 10) : 0;
+    /* 🪙 오락실 보상은 하루 1회 +20 DKD — 그날 처음 클리어에만 적립, 같은 날 더 깨도 중복 없음 */
+    var dkdGot = 0;
+    var dkdToday = trKstDate();
+    if (ARCADE.dkdDay !== dkdToday) {
+      ARCADE.dkdDay = dkdToday;
+      arLevelSave();
+      var dkdWhy = '오락실 ' + dkdArcadeName(ARCADE.id) + ' Lv.' + lv + ' 클리어 · 하루 1회';
+      dkdGot = dkdReward(20, dkdWhy, lv >= 10);
+    }
     if (lv >= 10) {
       /* 🏆 Lv.10 완전 정복 — 전설 화면(모달 캔버스 + 3D 게임기 모니터) */
       ARCADE.legend = true;
@@ -19375,7 +19433,7 @@
     var pad = $('ar-pad'); if (pad) pad.style.display = 'none';
     var lvrow = $('ar-lvrow'); if (lvrow) lvrow.style.display = 'none';
     var h2 = $('ar-title'); if (h2) h2.textContent = '오락실 · 게임 고르기';
-    var sub = $('ar-sub'); if (sub) sub.textContent = '10대 게임기 · 게임마다 Lv.1~10 — 한 판을 깨면 다음 레벨이 열립니다.';
+    var sub = $('ar-sub'); if (sub) sub.textContent = '10대 게임기 · 게임마다 Lv.1~10 — 한 판을 깨면 다음 레벨이 열립니다. 레벨은 매일 자정(한국 시간) Lv.1로 초기화됩니다.';
     arHideOver();
     arRefreshPickerBest();
     ARCADE.game = null; ARCADE.id = '';
@@ -19427,6 +19485,7 @@
 
   function openArcade(gameId) {
     arBestLoad();
+    arDayRollover();          // 날이 바뀌었으면 Lv.1부터
     arBuildPicker();
     showOverlay('arcadeModal');
     ARCADE.open = true;
@@ -19454,6 +19513,7 @@
     ARCADE.raf = requestAnimationFrame(arLoop);
     var dt = ARCADE.last ? Math.min(0.05, (ts - ARCADE.last) / 1000) : 0.016;
     ARCADE.last = ts;
+    arDayWatch();             // 창을 열어 둔 채 자정을 넘겨도 Lv.1로
     var ctx = ARCADE.ctx; if (!ctx) return;
     var g = ARCADE.game;
     /* 전체화면 플레이 중 화면이 바뀌면(회전·주소창 접힘) 캔버스를 다시 맞춘다 */
@@ -26106,7 +26166,7 @@
         lines.push('· ' + String(it.title || '').split(' — ')[0] + ' — ' + (it.hint || ''));
       });
       if (typeof TREASURE !== 'undefined') {
-        lines.push('오늘 새로 열 수 있는 횟수는 ' + trRemaining() + '/' + TREASURE.limit + '회이고, 이미 찾은 상자는 횟수 없이 몇 번이든 다시 볼 수 있습니다.');
+        lines.push('오늘 새로 열 수 있는 횟수는 ' + trRemaining() + '/' + TREASURE.limit + '회이고, 상자 자리는 매일 자정(한국 시간)에 새로 바뀝니다. 그날 안에서는 이미 찾은 상자를 횟수 없이 다시 볼 수 있습니다.');
       }
       return { reply: lines.join('\n') + tail, moves: null };
     }
@@ -26988,13 +27048,13 @@
           ? '1층 남쪽 「🎬 문화공간」 문으로 들어가 긴 통로를 따라가면 왼쪽 두 번째 독립 방이 「🎤 노래방」입니다. 동쪽 벽의 3D 노래방 기기(또는 그 위 마이크)를 누르면 창이 열립니다(3.4m 안에서는 E 키나 아래 알약으로도 열림 · 포털·비밀번호·인증 절차 없음). 기본 선곡 36곡(채널 노래 쇼츠)에 유튜브 주소·검색으로 반주(MR)를 찾아 부르고, 에코·마이크·반주 음량을 조절합니다. 부르는 소리는 노래방 음성방(karaoke)의 같은 방 방문자에게만 듣기 전용으로 실시간 전달됩니다(마이크를 켜지 않아도 들립니다). 기기 앞 3.4m 안에서 안내가 뜨고, 창을 닫으면 반주가 멈춥니다.'
           : '1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」의 3D 기기 — 36곡·유튜브 반주, 에코·마이크, 같은 노래방 방 사람에게만 듣기 전용으로 들린다',
         treasure: askTre
-          ? '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 상자를 열면 지금 실제 진행 중인 공식 이벤트(탄소중립포인트·손목닥터9988·모두의카드·토스·카카오뱅크·U+one·네이버페이·T멤버십, 가입비 없는 이벤트만)의 신청 방법과 링크로 이어집니다. 한국 시간 자정 기준 하루 5회까지 새로 열 수 있고, 이미 찾은 상자는 횟수를 쓰지 않고 몇 번이든 다시 볼 수 있습니다.'
-          : '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 위치는 화면의 🎁 보물찾기 창 목록에만 안내되며, 열면 진행 중인 공식 이벤트 신청으로 이어진다. 하루 5회, 찾은 상자는 무제한 재열람',
+          ? '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 상자를 열면 지금 실제 진행 중인 공식 이벤트(탄소중립포인트·손목닥터9988·모두의카드·토스·카카오뱅크·U+one·네이버페이·T멤버십, 가입비 없는 이벤트만)의 신청 방법과 링크로 이어집니다. 상자 위치는 매일 자정(한국 시간)에 새로 바뀌고, 하루 5회까지 새로 열 수 있으며, 그날 안에서는 이미 찾은 상자를 횟수 없이 다시 볼 수 있습니다.'
+          : '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 위치는 매일 자정 새로 바뀌고 오늘 자리는 🎁 보물찾기 창 목록에서만 안내되며, 열면 진행 중인 공식 이벤트 신청으로 이어진다. 하루 5회',
         memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
         cinema: askCin
           ? '1층 남쪽 「🎬 문화공간」 — 중앙홀 남쪽 벽(z=13) 문(x=-5.5, 폭 5m)으로 들어가면 남쪽으로 43m 뚫린 긴 통로(폭 5m · 천장 6m · 레드/골드 카펫 런웨이)가 있고, 왼쪽(동쪽)에 독립된 방이 둘 있습니다. 첫 번째 방이 「🎬 무료 영화관」 — x -3~17 × z 15~35(20×20m · 천장 7m), 문은 통로 쪽 z=25(폭 4m)이며 동쪽 벽(x=16.5)에 폭 10.8m 대형 시네마 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석, 앉으면 동쪽 스크린 정면을 바라봄)이 있습니다. 두 번째 방은 「🎤 노래방」입니다. 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열리고, 지금은 ' + CINEMA_FILMS.length + '편(한국 고전 명작 ' + CINEMA_FILMS.filter(function (f) { return f.cats.indexOf('korean') >= 0; }).length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작)을 장르별로 고를 수 있습니다. 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선, 자동 재생 없음, ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게 재생됩니다. 유튜브 주소를 직접 넣어 재생할 수도 있습니다.'
           : '1층 남쪽 「🎬 문화공간」 긴 통로 왼쪽 첫 번째 방이 「🎬 무료 영화관」 — 10.8m 스크린 · 극장 의자 32석 · 무료 공개 영화 ' + CINEMA_FILMS.length + '편, 두 번째 방이 「🎤 노래방」 (3D 기기·무대)',
-        dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 새 보물상자 +50, 오락실 게임 레벨을 처음 깰 때 +20을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
+        dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 새 보물상자 +50, 오락실은 그날 처음 게임 레벨을 깰 때 +20(하루 1회 · 게임 레벨은 매일 자정에 Lv.1로 초기화)을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
       },
       doctrine: '독도국제무역.com — 정확한 정보와 신뢰가 1순위. 확인된 값만 수치로 말하고, 보물·노래방·메모판 위치와 이벤트 내용은 features·treasure_boxes에 적힌 그대로만 말한다(적혀 있지 않으면 지어내지 말고 전시관 창에서 확인을 안내).',
       access: '누구나 자유롭게 입장합니다. 2층 독도 오션뷰 회의실도 방문자에게 열려 있고, 1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」 기기도 누구나 직접 열 수 있습니다(직원 전용 아님).'
@@ -27099,7 +27159,7 @@
             : (/영화|영화관|극장|시네마|상영/.test(low) ? 'cinema' : '')));
           var briefF = { karaoke: '1층 문화공간 통로 왼쪽 두 번째 방 「🎤 노래방」(누구나 이용)', treasure: '3D 보물찾기 8상자',
                          memo: '중앙홀 양면 메모판', cinema: '1층 문화공간 통로 왼쪽 첫 번째 방 「🎬 무료 영화관」 — 10.8m 스크린·32석',
-                         dkd: '🪙 독도코인(DKD) 지갑 — 출석 +10·보물 +50·오락실 +20, 브라우저에만 저장되는 내부 전용 코인' };
+                         dkd: '🪙 독도코인(DKD) 지갑 — 출석 +10·보물 +50·오락실 하루 1회 +20(자정 Lv.1 초기화), 브라우저에만 저장되는 내부 전용 코인' };
           var out = {};
           Object.keys(f).forEach(function (k) { out[k] = (k === keepF) ? f[k] : (briefF[k] || ''); });
           c.gallery.features = out;
@@ -29289,14 +29349,112 @@
      국내 공식 이벤트(포인트·쿠폰·교통비 환급)를 알려 준다.
      · treasures.json(서버가 없으면 내장값)의 항목만 상자로 세운다.
      · 하루 5개까지 새로 열 수 있다(한국 시간 자정에 초기화 · localStorage).
-     · 이미 찾은 상자는 횟수를 쓰지 않고 다시 볼 수 있다.
-     · 상자는 벽·부스·통로를 가리지 않는 가장자리에만 놓는다.
+     · 상자 자리는 매일(KST 자정) 새로 섞인다 — 날짜를 시드로 써서 같은 날에는
+       모든 방문자가 같은 배치를 보고, 자정이 지나면 자리가 바뀌고 열린 상자도 다시 닫힌다.
+     · 이미 찾은 상자는 그날 안에서는 횟수를 쓰지 않고 다시 볼 수 있다.
+     · 상자는 벽·부스·문 앞·가구를 피한, 실제로 걸어갈 수 있는 자리에만 놓는다(후보는 아래 TR_SPOTS).
      ══════════════════════════════════════════════════════════════════ */
   var TREASURE = {
     items: [], byId: {}, limit: 5, found: [], daily: { date: '', ids: [] },
-    chests: {}, group: null, ready: false, idsKey: '', activeId: null
+    chests: {}, group: null, ready: false, idsKey: '', activeId: null,
+    day: '', dayT: 0
   };
   var TR_FOUND_KEY = 'mg_treasure_found_v1', TR_DAILY_KEY = 'mg_treasure_daily_v1';
+
+  /* 🗓️ 보물상자 후보 자리 — 충돌 검사(blockedAt)로 걸어 다닐 수 있음을 확인한 좌표만 모았다.
+     방마다 여러 자리를 두고, 매일 그중 8개를 뽑아 쓴다(최소 간격 · 문 앞 4m 이내 제외). */
+  var TR_SPOTS = [
+    { x: -11.2, z: -1.2, floor: 1, where: '1층 중앙홀 · 서쪽' },
+    { x: 7.8, z: 10.8, floor: 1, where: '1층 중앙홀 · 동남쪽' },
+    { x: 9.8, z: -8.2, floor: 1, where: '1층 중앙홀 · 동북쪽' },
+    { x: -9.2, z: 10.8, floor: 1, where: '1층 중앙홀 · 서남쪽' },
+    { x: 0.8, z: 0.8, floor: 1, where: '1층 중앙홀 · 가운데' },
+    { x: -3.2, z: -8.2, floor: 1, where: '1층 중앙홀 · 서북쪽' },
+    { x: -54.0, z: -9.0, floor: 1, where: '1층 외환 전시실 · 서북쪽' },
+    { x: -15.0, z: -9.0, floor: 1, where: '1층 외환 전시실 · 동북쪽' },
+    { x: -35.0, z: -2.0, floor: 1, where: '1층 외환 전시실 · 남쪽' },
+    { x: -44.0, z: 2.0, floor: 1, where: '1층 금속 전시실 · 서북쪽' },
+    { x: -16.0, z: 11.0, floor: 1, where: '1층 금속 전시실 · 동남쪽' },
+    { x: -31.0, z: 10.0, floor: 1, where: '1층 금속 전시실 · 남쪽' },
+    { x: -11.0, z: -42.0, floor: 1, where: '1층 지수 전시실 · 서북쪽' },
+    { x: -3.0, z: -14.0, floor: 1, where: '1층 지수 전시실 · 동남쪽' },
+    { x: -2.0, z: -29.0, floor: 1, where: '1층 지수 전시실 · 동쪽' },
+    { x: 2.0, z: -42.0, floor: 1, where: '1층 금리 전시실 · 서북쪽' },
+    { x: 11.0, z: -13.0, floor: 1, where: '1층 금리 전시실 · 동남쪽' },
+    { x: 2.0, z: -26.0, floor: 1, where: '1층 금리 전시실 · 서쪽' },
+    { x: 15.0, z: -2.0, floor: 1, where: '1층 에너지 전시실 · 서남쪽' },
+    { x: 44.0, z: -9.0, floor: 1, where: '1층 에너지 전시실 · 동북쪽' },
+    { x: 29.0, z: -8.0, floor: 1, where: '1층 에너지 전시실 · 가운데' },
+    { x: 15.0, z: 10.0, floor: 1, where: '1층 농축산물 전시실 · 서남쪽' },
+    { x: 44.0, z: 2.0, floor: 1, where: '1층 농축산물 전시실 · 동북쪽' },
+    { x: 31.0, z: 11.0, floor: 1, where: '1층 농축산물 전시실 · 남쪽' },
+    { x: -6.0, z: -3.0, floor: 2, where: '2층 회의실 · 서북쪽' },
+    { x: 6.0, z: 5.0, floor: 2, where: '2층 회의실 · 동남쪽' },
+    { x: -3.0, z: 5.0, floor: 2, where: '2층 회의실 · 서남쪽' },
+    { x: 3.0, z: -3.0, floor: 2, where: '2층 회의실 · 동북쪽' }
+  ];
+
+  /* 날짜 문자열 → 32비트 시드(FNV-1a), 시드 → 0~1 난수(mulberry32).
+     같은 날짜면 어느 기기·어느 방문자든 똑같은 배치가 나온다. */
+  function trSeedOf(s) {
+    var h = 2166136261, i;
+    s = String(s || '');
+    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function trRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* 그날의 상자 자리 8곳 — 섞은 후보에서 서로 충분히 떨어진 자리를 차례로 고른다 */
+  function trDailySpots(date) {
+    var rnd = trRng(trSeedOf('dokdo-treasure-' + date));
+    var pool = TR_SPOTS.slice(), i, j, t;
+    for (i = pool.length - 1; i > 0; i--) {
+      j = Math.floor(rnd() * (i + 1));
+      t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    var want = Math.max(1, Math.min(8, TREASURE.items.length || 8));
+    var picks = [];
+    [11, 8, 5].forEach(function (minD) {
+      for (var k = 0; k < pool.length && picks.length < want; k++) {
+        var s = pool[k];
+        if (picks.indexOf(s) >= 0) continue;
+        var far = true;
+        for (var m = 0; m < picks.length; m++) {
+          var p = picks[m];
+          var need = (p.floor === s.floor) ? minD : minD * 0.6;
+          if (Math.hypot(p.x - s.x, p.z - s.z) < need) { far = false; break; }
+        }
+        if (far) picks.push(s);
+      }
+    });
+    /* 2층 회의실에도 하루에 최소 한 상자는 놓는다(하루 종일 1층만 나오지 않게) */
+    var has2 = picks.some(function (s) { return s.floor === 2; });
+    if (!has2 && picks.length) {
+      for (var q = 0; q < pool.length; q++) {
+        if (pool[q].floor === 2) { picks[picks.length - 1] = pool[q]; break; }
+      }
+    }
+    return picks;
+  }
+  /* 오늘 자리를 항목에 붙인다 — 상자 위치·층·목록 안내 글이 함께 바뀐다 */
+  function trAssignSpots() {
+    var spots = trDailySpots(trKstDate());
+    if (!spots.length) return;
+    TREASURE.items.forEach(function (it, i) {
+      var sp = spots[i % spots.length];
+      it.pos = { x: sp.x, z: sp.z };
+      it.floor = sp.floor;
+      it.spot = sp.where;
+      it.hint = sp.where;
+    });
+  }
 
   /* 한국 시간 기준 오늘 날짜(YYYY-MM-DD) — 자정에 하루 횟수가 새로 채워진다 */
   function trKstDate() {
@@ -29310,27 +29468,55 @@
   }
 
   function trLoad() {
+    var today = trKstDate();
+    TREASURE.day = today;
     try {
       var f = JSON.parse(localStorage.getItem(TR_FOUND_KEY) || '[]');
-      if (Array.isArray(f)) {
-        TREASURE.found = f.filter(function (x) { return typeof x === 'string'; });
+      if (f && !Array.isArray(f) && f.date === today && Array.isArray(f.ids)) {
+        /* 오늘 찾은 상자만 살아 있다 — 날이 바뀌면 다 다시 닫힌다 */
+        TREASURE.found = f.ids.filter(function (x) { return typeof x === 'string'; });
+      } else {
+        TREASURE.found = [];
       }
-    } catch (e) {}
+    } catch (e) { TREASURE.found = []; }
     try {
       var d = JSON.parse(localStorage.getItem(TR_DAILY_KEY) || '{}');
-      if (d && d.date === trKstDate() && Array.isArray(d.ids)) {
+      if (d && d.date === today && Array.isArray(d.ids)) {
         TREASURE.daily = { date: d.date, ids: d.ids.filter(function (x) { return typeof x === 'string'; }) };
       } else {
-        TREASURE.daily = { date: trKstDate(), ids: [] };      // 날짜가 바뀌었으면 오늘 몫은 비어 있다
+        TREASURE.daily = { date: today, ids: [] };      // 날짜가 바뀌었으면 오늘 몫은 비어 있다
       }
-    } catch (e) { TREASURE.daily = { date: trKstDate(), ids: [] }; }
+    } catch (e) { TREASURE.daily = { date: today, ids: [] }; }
   }
 
   function trSave() {
     try {
-      localStorage.setItem(TR_FOUND_KEY, JSON.stringify(TREASURE.found));
+      localStorage.setItem(TR_FOUND_KEY, JSON.stringify({ date: TREASURE.day || trKstDate(), ids: TREASURE.found }));
       localStorage.setItem(TR_DAILY_KEY, JSON.stringify(TREASURE.daily));
     } catch (e) {}
+  }
+
+  /* 🌙 날이 바뀌었을 때 — 상자 자리를 새로 뽑고, 열린 상자·오늘 횟수를 새 날로 돌린다 */
+  function trDailyRefresh(quiet) {
+    if (TREASURE.day === trKstDate()) return false;
+    TREASURE.day = trKstDate();
+    TREASURE.found = [];
+    TREASURE.daily = { date: TREASURE.day, ids: [] };
+    trSave();
+    if (!TREASURE.ready) return true;
+    trAssignSpots();
+    trBuildChests();
+    trUpdateHud();
+    trRenderList();
+    if (!quiet) toast('🌙 날이 바뀌어 보물상자가 새 자리로 옮겨졌습니다', 3600);
+    return true;
+  }
+  /* 20초마다 날짜를 확인 — 전시관을 열어 둔 채 자정을 넘겨도 바로 새 배치가 된다 */
+  function trDayWatch() {
+    var now = Date.now();
+    if (TREASURE.dayT && now - TREASURE.dayT < 20000) return;
+    TREASURE.dayT = now;
+    trDailyRefresh(false);
   }
 
   function trTodayIds() {
@@ -29493,6 +29679,7 @@
   }
 
   function updateTreasures(dt) {
+    trDayWatch();             // 자정이 지나면 상자 자리를 새로
     if (!TREASURE.ready || !TREASURE.group) return;
     var t = state.elapsed;
     for (var id in TREASURE.chests) {
@@ -29614,6 +29801,8 @@
     if (d.meta && d.meta.daily_limit) {
       TREASURE.limit = Math.max(1, Math.min(20, Number(d.meta.daily_limit) || 5));
     }
+    TREASURE.day = trKstDate();
+    trAssignSpots();          // 오늘(KST)의 자리로 상자를 놓는다
     TREASURE.ready = true;
     trBuildChests();
     trUpdateHud();
@@ -29653,7 +29842,7 @@
   }
 
   /* ══ 🪙 독도코인(DKD) 지갑 — 1단계 전시관 내부 전용 포인트 ═══════════
-     · 보상: 일일 출석 +10 (한국 시간 하루 1회) · 새 보물상자 +50 · 오락실 레벨 첫 클리어 +20
+     · 보상: 일일 출석 +10 (한국 시간 하루 1회) · 새 보물상자 +50 · 오락실 그날 첫 클리어 +20 (하루 1회)
      · 잔액·내역은 이 브라우저(localStorage 'mg_dkd_v1')에만 저장한다 — 서버 전송 없음.
      · 발행량·배분·비전은 dkd_token.json(없거나 file://이면 내장 FALLBACK)을 따른다.
      ═════════════════════════════════════════════════════════════ */
@@ -30241,7 +30430,8 @@
             return { open: ARCADE.open, id: ARCADE.id, score: ARCADE.score, over: ARCADE.over,
                      best: arBestOf(ARCADE.id), pad: Object.keys(ARCADE.padEls),
                      level: ARCADE.level, maxLevel: ARCADE.id ? arMaxLevel(ARCADE.id) : 0,
-                     goal: arGoalText(), legend: !!ARCADE.legend, cleared: Object.assign({}, ARCADE.cleared) };
+                     goal: arGoalText(), legend: !!ARCADE.legend, cleared: Object.assign({}, ARCADE.cleared),
+                     day: ARCADE.day, dkdDay: ARCADE.dkdDay, today: trKstDate() };
           },
           impl: function () { return ARCADE.game; },
           tick: function (dt, n) {
