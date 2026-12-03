@@ -1834,6 +1834,115 @@
     background:linear-gradient(180deg,#123244,#08131c);color:#cdefff;font-family:inherit;font-size:12px;font-weight:900;
     padding:10px 14px;box-shadow:0 10px 26px rgba(0,0,0,.5);cursor:pointer}
   #kr-listen.show{display:inline-flex;animation:pulseSound 1.6s ease-in-out infinite}
+
+  /* ══ 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 맨 위 · 지갑 창 ══════════ */
+  #btn-dkd{background:linear-gradient(140deg,#fffaee,#f4e3a8);border:1.3px solid #d9bd63;gap:6px;padding:8px 12px}
+  #btn-dkd .ico{font-size:14px}
+  #btn-dkd .dkd-hud{font-size:12.5px;font-weight:900;color:#5b4405;letter-spacing:-.2px;
+    font-variant-numeric:tabular-nums}
+  #btn-dkd em{font-style:normal;font-size:9px;font-weight:900;color:#8a6d1f;letter-spacing:.04em}
+  #btn-dkd.pop{animation:dkdPop .6s ease}
+  @keyframes dkdPop{0%{transform:scale(1)}35%{transform:scale(1.08)}100%{transform:scale(1)}}
+  /* 영화관 감상 중에는 좌석 시야를 가리지 않게 지갑 단추도 숨긴다(나가면 다시 보임) */
+  body.in-cinema #btn-dkd{display:none!important}
+  /* 미술관에서만 뜨는 단추(152·214px)는 지갑 단추가 줄 맨 위에 더해진 만큼 위로 올린다 */
+  #art-fab{bottom:calc(208px + env(safe-area-inset-bottom))}
+  #art-sound{bottom:calc(270px + env(safe-area-inset-bottom))}
+
+  #dkd-modal .sheet{max-width:560px}
+  #dkd-modal .dkd-head{padding-right:40px}
+  #dkd-modal .dkd-chip{background:linear-gradient(135deg,#0d1b3a,#1d3f78);color:#f3d98b;
+    border:1px solid rgba(201,162,39,.45)}
+  #dkd-modal h2{margin:7px 0 3px;font-size:21px;letter-spacing:-.5px}
+  #dkd-modal .dkd-sub{margin:0 0 12px;font-size:12px;color:var(--muted);font-weight:700;line-height:1.5}
+
+  .dkd-stage{position:relative;border-radius:18px;padding:10px 10px 12px;display:flex;flex-direction:column;
+    align-items:center;gap:6px;overflow:hidden;border:1px solid rgba(201,162,39,.32);
+    background:radial-gradient(circle at 50% 8%, #1b2b4a 0%, #0c1526 58%, #070d18 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 26px rgba(9,15,28,.2)}
+  .dkd-stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%, rgba(201,162,39,.15), transparent 62%)}
+  .dkd-tabs{position:relative;z-index:3;display:inline-flex;gap:3px;padding:3px;border-radius:999px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+  .dkd-tab{border:0;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:900;color:#cfd8e8;
+    background:transparent;border-radius:999px;padding:6px 15px;letter-spacing:-.1px}
+  .dkd-tab.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .dkd-coinwrap{position:relative;z-index:2;width:min(62vw,268px);aspect-ratio:1;margin:1px auto 0;
+    perspective:1000px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dkd-glow{position:absolute;left:50%;top:50%;width:116%;height:116%;transform:translate(-50%,-50%);
+    border-radius:50%;z-index:1;pointer-events:none;
+    background:radial-gradient(circle,rgba(233,199,107,.22),transparent 66%)}
+  .dkd-coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+    transition:transform .62s cubic-bezier(.3,.8,.3,1);will-change:transform}
+  .dkd-coin.back{transform:rotateY(180deg)}
+  .dkd-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
+  .dkd-face.back{transform:rotateY(180deg)}
+  .dkd-face img{width:100%;height:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
+  .dkd-shine{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;z-index:2;
+    background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.24) 48%,rgba(255,255,255,.06) 54%,transparent 62%);
+    background-size:220% 220%;animation:dkdShine 5.6s ease-in-out infinite}
+  @keyframes dkdShine{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+  .dkd-cap{position:relative;z-index:2;margin:0;font-size:10.5px;font-weight:800;color:#9fb0c9;letter-spacing:.02em}
+
+  .dkd-bal{margin:13px 0 0;padding:13px 14px;border-radius:16px;border:1.4px solid #e7cd77;
+    background:linear-gradient(160deg,#fffdf5,#fff7df)}
+  .dkd-bal .lbl{font-size:11px;font-weight:900;color:#7a5c07;letter-spacing:.02em}
+  .dkd-amt{display:flex;align-items:baseline;gap:6px;margin-top:1px}
+  .dkd-amt b{font-size:30px;font-weight:900;color:#0f1724;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+  .dkd-amt span{font-size:12px;font-weight:900;color:#8a6d1f}
+  .dkd-daily{display:flex;gap:9px;align-items:center;margin-top:9px;flex-wrap:wrap}
+  .dkd-btn{border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:13px;color:#241c00;
+    background:linear-gradient(140deg,#f6e3a3,#d9bd63);border-radius:12px;padding:11px 15px;
+    box-shadow:0 4px 12px rgba(201,162,39,.32);-webkit-tap-highlight-color:transparent}
+  .dkd-btn:active{transform:scale(.97)}
+  .dkd-btn:disabled{background:#eef1f6;color:#8a94a6;box-shadow:none;cursor:default}
+  .dkd-daily-note{font-size:11px;font-weight:800;color:#7a5c07;line-height:1.4}
+  .dkd-daily-note.done{color:#3f6b4f}
+
+  .dkd-sec{margin-top:14px}
+  .dkd-sec h3{margin:0 0 7px;font-size:12px;font-weight:900;color:#33405a;letter-spacing:.02em}
+  .dkd-supply{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 8px;
+    font-size:11px;font-weight:800;color:#6b7688}
+  .dkd-supply b{font-size:13px;font-weight:900;color:#0f1724;font-variant-numeric:tabular-nums}
+  .dkd-alloc{display:grid;gap:8px}
+  .dkd-arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center}
+  .dkd-atop{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#33405a;
+    grid-column:1 / -1}
+  .dkd-atop b{color:#0f1724;font-variant-numeric:tabular-nums}
+  .dkd-bar{grid-column:1 / -1;height:7px;border-radius:999px;background:#e8edf6;overflow:hidden}
+  .dkd-bar i{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#e6c86a,#b98f1f)}
+  .dkd-bar.b2 i{background:linear-gradient(90deg,#9fb6d8,#41618f)}
+  .dkd-bar.b3 i{background:linear-gradient(90deg,#a9d8c1,#3f7d5f)}
+  .dkd-hint{margin:7px 0 0;font-size:10px;font-weight:700;color:#8b96a8;line-height:1.5}
+
+  .dkd-ledger{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:190px;overflow:auto;
+    overscroll-behavior:contain}
+  .dkd-ledger li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;
+    background:#fff;border:1px solid #e6ebf4}
+  .dkd-ledger .t{flex:0 0 auto;font-size:10px;font-weight:800;color:#8b96a8;font-variant-numeric:tabular-nums}
+  .dkd-ledger .w{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:#33405a;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dkd-ledger .a{flex:0 0 auto;font-size:12px;font-weight:900;color:#8a6d1f;font-variant-numeric:tabular-nums}
+  .dkd-ledger li.empty{justify-content:center;text-align:center;padding:14px 10px;font-size:11px;
+    color:#8b96a8;background:#f6f9fe;border-style:dashed}
+
+  .dkd-vision{margin-top:14px;padding:12px;border-radius:14px;background:#0f1724;color:#dfe7f5;
+    display:grid;gap:6px;font-size:11px;line-height:1.55}
+  .dkd-vtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .dkd-vision b{color:#f0d88f;font-size:12px}
+  .dkd-vision .coord{font-size:10px;font-weight:800;color:#9fb0c9;letter-spacing:.06em}
+  .dkd-vision .dom{font-size:10.5px;font-weight:900;color:#f0d88f}
+  .dkd-note{margin:9px 0 0;font-size:10px;font-weight:700;color:#7b8798;line-height:1.55}
+  @media (max-width:760px){
+    #dkd-modal .sheet{padding:15px 13px 14px;border-radius:20px}
+    #dkd-modal h2{font-size:19px}
+    .dkd-coinwrap{width:min(58vw,236px)}
+    .dkd-amt b{font-size:26px}
+    .dkd-ledger{max-height:34vh}
+  }
 </style>
 </head>
 <body>
@@ -1913,6 +2022,8 @@
 <div id="stick"><div class="knob">✥</div></div>
 
 <div id="fabs">
+  <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 맨 위 · 잔액을 늘 보여 준다 -->
+  <button class="fab" id="btn-dkd" aria-haspopup="dialog" title="독도코인(DKD) 지갑 — 잔액·출석·내역"><span class="ico">🪙</span><span class="dkd-hud" id="dkd-hud">0</span><em>DKD</em></button>
   <!-- 🎁 보물찾기 진행 알약 — 화면을 가리지 않는 오른쪽 단추 줄의 맨 위 -->
   <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="보물찾기 진행 상황과 힌트"><span class="ico">🎁</span><span class="tr-hud" id="tr-hud">0/8</span><em class="tr-today" id="tr-today">오늘 0/5</em></button>
   <button class="fab" id="btn-sit" style="display:none"><span class="ico">🪑</span><span id="sit-label">앉기</span></button>
@@ -2199,6 +2310,73 @@
     <ul class="gb-list" id="g-list"></ul>
     <p class="note">메모는 서버(Supabase)에 저장되어 방문자 모두가 남동쪽 3D 메모판과 이 목록에서 함께 봅니다. 서버 연결 전에는 이 기기(브라우저)에만 임시 저장됩니다.</p>
     <p class="note" id="g-status" style="color:#8a6d1f"></p>
+  </div>
+</div>
+
+<!-- ══ 🪙 독도코인(DKD) 지갑 ══════════════════════════════════════════ -->
+<div id="dkd-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dkd-title">
+  <div class="sheet small dkd-sheet">
+    <button class="x" id="dkd-close" aria-label="닫기">✕</button>
+    <div class="dkd-head">
+      <span class="chip dkd-chip">🪙 DKD · 독도국제무역 코인</span>
+      <h2 id="dkd-title">독도코인 (DKD) 지갑</h2>
+      <p class="dkd-sub">전시관 활동으로 모으는 1단계 내부 전용 코인입니다 · 현금 환전·외부 전송은 없습니다</p>
+    </div>
+
+    <div class="dkd-stage">
+      <div class="dkd-tabs" role="tablist" aria-label="코인 앞면·뒷면">
+        <button type="button" class="dkd-tab on" id="dkd-tab-front" role="tab" aria-selected="true" data-dkd-face="front">앞면</button>
+        <button type="button" class="dkd-tab" id="dkd-tab-back" role="tab" aria-selected="false" data-dkd-face="back">뒷면</button>
+      </div>
+      <div class="dkd-coinwrap" id="dkd-coinwrap" role="button" tabindex="0" aria-label="코인을 눌러 앞면·뒷면을 바꿉니다">
+        <span class="dkd-glow"></span>
+        <div class="dkd-coin" id="dkd-coin">
+          <div class="dkd-face front">
+            <picture>
+              <source srcset="assets/dokdo-coin-front.webp" type="image/webp">
+              <img src="assets/dokdo-coin-front.png" alt="독도국제무역 코인 앞면 — 동해 나침반과 독도" draggable="false">
+            </picture>
+          </div>
+          <div class="dkd-face back">
+            <picture>
+              <source srcset="assets/dokdo-coin-back.webp" type="image/webp">
+              <img src="assets/dokdo-coin-back.png" alt="독도국제무역 코인 뒷면 — 지구와 무역 화살표, DKD" draggable="false" loading="lazy">
+            </picture>
+          </div>
+        </div>
+        <span class="dkd-shine"></span>
+      </div>
+      <p class="dkd-cap" id="dkd-cap">앞면 · 동해 나침반과 독도</p>
+    </div>
+
+    <div class="dkd-bal">
+      <span class="lbl">내 보유 잔액</span>
+      <div class="dkd-amt"><b id="dkd-balance">0</b><span>DKD</span></div>
+      <div class="dkd-daily">
+        <button type="button" class="dkd-btn" id="dkd-daily">일일 출석 받기 +10 DKD</button>
+        <span class="dkd-daily-note" id="dkd-daily-note">하루 1회 · 한국 시간 자정에 다시 채워집니다</span>
+      </div>
+    </div>
+
+    <section class="dkd-sec">
+      <h3>발행량 · 배분</h3>
+      <p class="dkd-supply">총 발행 <b id="dkd-supply">102,500,000 DKD</b> · 고정 발행(추가 발행 없음)</p>
+      <div class="dkd-alloc" id="dkd-alloc"></div>
+      <p class="dkd-hint">보상은 생태계·방문자 보상 풀(50%)에서 지급됩니다. 오락실은 그 레벨을 처음 깰 때만 적립됩니다.</p>
+    </section>
+
+    <section class="dkd-sec">
+      <h3>투명 원장 · 최근 거래</h3>
+      <ul class="dkd-ledger" id="dkd-ledger"></ul>
+      <p class="dkd-hint">이 브라우저에만 저장되며 서버로 보내지 않습니다. 저장 공간을 지우면 잔액과 내역도 사라집니다.</p>
+    </section>
+
+    <div class="dkd-vision">
+      <div class="dkd-vtop"><b>독도에서 세계로 — 정확한 정보의 증표</b><span class="coord">37°14'N 131°52'E</span></div>
+      <p id="dkd-vision-body" style="margin:0">독도국제무역.com은 정확한 국제상품 정보로 신뢰를 쌓는 회사를 지향합니다. DKD는 전시관을 찾아 주신 분들의 참여에 감사하는 증표이며, 2단계에서 정보 구독과 제휴의 매개가 됩니다.</p>
+      <div class="dkd-vtop"><span class="dom">독도국제무역.com</span><span style="font-size:10px;color:#9fb0c9">1단계 · 전시관 내부 전용</span></div>
+    </div>
+    <p class="dkd-note">DKD는 투자 상품이 아니며 시세·수익을 약속하지 않습니다. 1단계에서는 현금 환전·외부 전송·양도가 불가능합니다. 보상 기준은 전시관 공지로 바뀔 수 있습니다.</p>
   </div>
 </div>
 
@@ -19011,19 +19189,25 @@
   function arLevelClear(sub) {
     if (ARCADE.over) return;
     var lv = ARCADE.level || 1;
-    if (lv > arClearedOf(ARCADE.id)) { ARCADE.cleared[ARCADE.id] = lv; arLevelSave(); }
+    var firstClear = lv > arClearedOf(ARCADE.id);
+    if (firstClear) { ARCADE.cleared[ARCADE.id] = lv; arLevelSave(); }
     var isBest = arBestNote();
     ARCADE.over = true;
     arSyncLevelUi();
     arRefreshPickerBest();
+    /* 🪙 오락실 레벨을 처음 깼을 때만 +20 DKD — 반복 플레이로 보상 풀이 불어나지 않는다 */
+    var dkdWhy = '오락실 ' + dkdArcadeName(ARCADE.id) + ' Lv.' + lv + ' 클리어';
+    var dkdGot = firstClear ? dkdReward(20, dkdWhy, lv >= 10) : 0;
     if (lv >= 10) {
       /* 🏆 Lv.10 완전 정복 — 전설 화면(모달 캔버스 + 3D 게임기 모니터) */
       ARCADE.legend = true;
       arLegendOverlay();
       try { arPaintCabinetScreen(ARCADE.id); } catch (e) {}
+      if (dkdGot) toast('🪙 +' + dkdGot + ' DKD 적립 · ' + dkdWhy);
     } else {
       arOverlay('🎉 레벨 ' + lv + ' 클리어!',
         (sub ? sub + ' · ' : '') + '다음은 Lv.' + (lv + 1) + ' — 도전해 보세요!' +
+        (dkdGot ? ' · 🪙 +' + dkdGot + ' DKD' : '') +
         (isBest ? ' · 🏆 최고 기록!' : ''), true);
     }
   }
@@ -24738,6 +24922,7 @@
         if (!$('artUpload').classList.contains('hidden')) { artUploadClose(); return; }
         if (!$('artVideo').classList.contains('hidden')) { artVideoClose(); return; }
         if (!$('artModal').classList.contains('hidden')) { artViewerClose(); return; }
+        if (!$('dkd-modal').classList.contains('hidden')) { hideOverlay('dkd-modal'); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
       }
@@ -26802,7 +26987,8 @@
         memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
         cinema: askCin
           ? '1층 남쪽 「🎬 문화공간」 — 중앙홀 남쪽 벽(z=13) 문(x=-5.5, 폭 5m)으로 들어가면 남쪽으로 43m 뚫린 긴 통로(폭 5m · 천장 6m · 레드/골드 카펫 런웨이)가 있고, 왼쪽(동쪽)에 독립된 방이 둘 있습니다. 첫 번째 방이 「🎬 무료 영화관」 — x -3~17 × z 15~35(20×20m · 천장 7m), 문은 통로 쪽 z=25(폭 4m)이며 동쪽 벽(x=16.5)에 폭 10.8m 대형 시네마 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석, 앉으면 동쪽 스크린 정면을 바라봄)이 있습니다. 두 번째 방은 「🎤 노래방」입니다. 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열리고, 지금은 ' + CINEMA_FILMS.length + '편(한국 고전 명작 ' + CINEMA_FILMS.filter(function (f) { return f.cats.indexOf('korean') >= 0; }).length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작)을 장르별로 고를 수 있습니다. 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선, 자동 재생 없음, ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게 재생됩니다. 유튜브 주소를 직접 넣어 재생할 수도 있습니다.'
-          : '1층 남쪽 「🎬 문화공간」 긴 통로 왼쪽 첫 번째 방이 「🎬 무료 영화관」 — 10.8m 스크린 · 극장 의자 32석 · 무료 공개 영화 ' + CINEMA_FILMS.length + '편, 두 번째 방이 「🎤 노래방」 (3D 기기·무대)'
+          : '1층 남쪽 「🎬 문화공간」 긴 통로 왼쪽 첫 번째 방이 「🎬 무료 영화관」 — 10.8m 스크린 · 극장 의자 32석 · 무료 공개 영화 ' + CINEMA_FILMS.length + '편, 두 번째 방이 「🎤 노래방」 (3D 기기·무대)',
+        dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 새 보물상자 +50, 오락실 게임 레벨을 처음 깰 때 +20을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
       },
       doctrine: '독도국제무역.com — 정확한 정보와 신뢰가 1순위. 확인된 값만 수치로 말하고, 보물·노래방·메모판 위치와 이벤트 내용은 features·treasure_boxes에 적힌 그대로만 말한다(적혀 있지 않으면 지어내지 말고 전시관 창에서 확인을 안내).',
       access: '누구나 자유롭게 입장합니다. 2층 독도 오션뷰 회의실도 방문자에게 열려 있고, 1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」 기기도 누구나 직접 열 수 있습니다(직원 전용 아님).'
@@ -26906,7 +27092,8 @@
             : (/메모|방명록/.test(low) ? 'memo'
             : (/영화|영화관|극장|시네마|상영/.test(low) ? 'cinema' : '')));
           var briefF = { karaoke: '1층 문화공간 통로 왼쪽 두 번째 방 「🎤 노래방」(누구나 이용)', treasure: '3D 보물찾기 8상자',
-                         memo: '중앙홀 양면 메모판', cinema: '1층 문화공간 통로 왼쪽 첫 번째 방 「🎬 무료 영화관」 — 10.8m 스크린·32석' };
+                         memo: '중앙홀 양면 메모판', cinema: '1층 문화공간 통로 왼쪽 첫 번째 방 「🎬 무료 영화관」 — 10.8m 스크린·32석',
+                         dkd: '🪙 독도코인(DKD) 지갑 — 출석 +10·보물 +50·오락실 +20, 브라우저에만 저장되는 내부 전용 코인' };
           var out = {};
           Object.keys(f).forEach(function (k) { out[k] = (k === keepF) ? f[k] : (briefF[k] || ''); });
           c.gallery.features = out;
@@ -29385,6 +29572,7 @@
       trTodayIds().push(id);
       trSave();
       trRefreshChest(id);
+      dkdReward(50, '보물찾기 상자 열기');      // 🪙 새 보물상자 +50 DKD
       if (card) {
         card.className = 'tr-card';
         card.innerHTML = trCardHtml(it, false);
@@ -29458,6 +29646,247 @@
     }
   }
 
+  /* ══ 🪙 독도코인(DKD) 지갑 — 1단계 전시관 내부 전용 포인트 ═══════════
+     · 보상: 일일 출석 +10 (한국 시간 하루 1회) · 새 보물상자 +50 · 오락실 레벨 첫 클리어 +20
+     · 잔액·내역은 이 브라우저(localStorage 'mg_dkd_v1')에만 저장한다 — 서버 전송 없음.
+     · 발행량·배분·비전은 dkd_token.json(없거나 file://이면 내장 FALLBACK)을 따른다.
+     ═════════════════════════════════════════════════════════════ */
+  var DKD = {
+    KEY: 'mg_dkd_v1',
+    LOG_MAX: 200,
+    balance: 0, log: [], lastDaily: '', face: 'front', token: null,
+    FALLBACK: {
+      total_supply: 102500000,
+      allocation: [
+        { key: 'ecosystem', label: '생태계·방문자 보상 풀', percent: 50, amount: 51250000 },
+        { key: 'operations', label: '독도국제무역 운영·재무', percent: 30, amount: 30750000 },
+        { key: 'partnership', label: '글로벌 제휴·유동성 예비', percent: 20, amount: 20500000 }
+      ],
+      vision: {
+        body: '독도국제무역.com은 정확한 국제상품 정보로 신뢰를 쌓는 회사를 지향합니다. DKD는 전시관을 찾아 주신 분들의 참여에 감사하는 증표이며, 2단계에서 정보 구독과 제휴의 매개가 됩니다.'
+      }
+    }
+  };
+
+  function dkdLoad() {
+    try {
+      var d = JSON.parse(localStorage.getItem(DKD.KEY) || '{}');
+      DKD.balance = Math.max(0, Math.floor(+d.balance || 0));
+      DKD.log = Array.isArray(d.log) ? d.log.filter(function (r) {
+        return r && typeof r.why === 'string' && isFinite(r.amt);
+      }).slice(0, DKD.LOG_MAX) : [];
+      DKD.lastDaily = typeof d.lastDaily === 'string' ? d.lastDaily : '';
+    } catch (e) { DKD.balance = 0; DKD.log = []; DKD.lastDaily = ''; }
+  }
+  function dkdSave() {
+    try {
+      localStorage.setItem(DKD.KEY, JSON.stringify({
+        balance: DKD.balance, log: DKD.log.slice(0, DKD.LOG_MAX), lastDaily: DKD.lastDaily
+      }));
+    } catch (e) {}
+  }
+  function dkdFmt(n) {
+    n = Math.floor(+n || 0);
+    try { return n.toLocaleString('en-US'); } catch (e) { return String(n); }
+  }
+  function dkdTime(ms) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date(ms));
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      return o.month + '/' + o.day + ' ' + o.hour + ':' + o.minute;
+    } catch (e) {
+      var d = new Date(ms);
+      return (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+  }
+  function dkdEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function dkdToday() { return trKstDate(); }
+
+  function dkdPaintHud(pop) {
+    var b = $('dkd-hud'), btn = $('btn-dkd');
+    if (b) b.textContent = dkdFmt(DKD.balance);
+    if (btn) {
+      btn.title = '독도코인(DKD) 지갑 · 잔액 ' + dkdFmt(DKD.balance) + ' DKD';
+      if (pop) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+    }
+  }
+
+  function dkdApplyToken(d) {
+    if (!d || !Array.isArray(d.allocation) || !d.total_supply) return false;
+    DKD.token = d;
+    return true;
+  }
+
+  function dkdRenderAlloc() {
+    var box = $('dkd-alloc');
+    if (!box) return;
+    var t = DKD.token || DKD.FALLBACK, html = '';
+    (t.allocation || []).forEach(function (a, i) {
+      var pct = Math.max(0, Math.min(100, +a.percent || 0));
+      html += '<div class="dkd-arow">' +
+        '<div class="dkd-atop"><span>' + dkdEsc(a.label) + ' · ' + pct + '%</span>' +
+        '<b>' + dkdFmt(a.amount) + ' DKD</b></div>' +
+        '<div class="dkd-bar b' + (i + 1) + '"><i style="width:' + Math.max(2, pct) + '%"></i></div>' +
+      '</div>';
+    });
+    box.innerHTML = html;
+    var sup = $('dkd-supply');
+    if (sup) sup.textContent = dkdFmt(t.total_supply) + ' DKD';
+  }
+
+  function dkdRenderVision() {
+    var t = DKD.token || DKD.FALLBACK;
+    var p = $('dkd-vision-body');
+    if (p && t.vision && t.vision.body) p.textContent = t.vision.body;
+  }
+
+  function dkdRenderLedger() {
+    var ul = $('dkd-ledger');
+    if (!ul) return;
+    if (!DKD.log.length) {
+      ul.innerHTML = '<li class="empty">아직 거래 내역이 없어요 · 출석·보물찾기·오락실로 DKD를 모아 보세요</li>';
+      return;
+    }
+    ul.innerHTML = DKD.log.slice(0, 12).map(function (r) {
+      return '<li><span class="t">' + dkdTime(r.t) + '</span>' +
+        '<span class="w">' + dkdEsc(r.why) + '</span>' +
+        '<span class="a">+' + dkdFmt(r.amt) + '</span></li>';
+    }).join('');
+  }
+
+  function dkdRenderDaily() {
+    var btn = $('dkd-daily'), note = $('dkd-daily-note');
+    var can = DKD.lastDaily !== dkdToday();
+    if (btn) {
+      btn.disabled = !can;
+      btn.textContent = can ? '일일 출석 받기 +10 DKD' : '✅ 오늘 출석 완료';
+    }
+    if (note) {
+      note.textContent = can ? '하루 1회 · 한국 시간 자정에 다시 채워집니다'
+                             : '내일 0시(한국 시간)에 다시 받을 수 있어요';
+      note.classList.toggle('done', !can);
+    }
+  }
+
+  function dkdRender() {
+    var b = $('dkd-balance');
+    if (b) b.textContent = dkdFmt(DKD.balance);
+    dkdRenderDaily();
+    dkdRenderLedger();
+    dkdRenderAlloc();
+    dkdRenderVision();
+    dkdPaintHud();
+  }
+
+  function dkdIsOpen() {
+    var m = $('dkd-modal');
+    return !!(m && !m.classList.contains('hidden'));
+  }
+
+  /* 적립 — 모든 보상은 이 한 곳을 지난다 */
+  function dkdReward(amount, why, silent) {
+    amount = Math.floor(+amount || 0);
+    if (!amount) return 0;
+    dkdLoad();
+    DKD.balance += amount;
+    DKD.log.unshift({ t: Date.now(), why: String(why || '전시관 활동'), amt: amount });
+    DKD.log = DKD.log.slice(0, DKD.LOG_MAX);
+    dkdSave();
+    dkdPaintHud(true);
+    if (dkdIsOpen()) dkdRender();
+    if (!silent) toast('🪙 +' + dkdFmt(amount) + ' DKD 적립 · ' + why);
+    return amount;
+  }
+
+  function dkdClaimDaily() {
+    dkdLoad();
+    if (DKD.lastDaily === dkdToday()) {
+      dkdRenderDaily();
+      toast('오늘 출석 보상은 이미 받았어요 · 내일 0시에 다시 받을 수 있어요');
+      return;
+    }
+    DKD.lastDaily = dkdToday();
+    dkdSave();
+    dkdReward(10, '일일 출석 보상');
+    dkdRender();
+  }
+
+  function dkdSetFace(face) {
+    DKD.face = face === 'back' ? 'back' : 'front';
+    var coin = $('dkd-coin');
+    if (coin) coin.classList.toggle('back', DKD.face === 'back');
+    ['front', 'back'].forEach(function (f) {
+      var t = $('dkd-tab-' + f);
+      if (!t) return;
+      t.classList.toggle('on', f === DKD.face);
+      t.setAttribute('aria-selected', f === DKD.face ? 'true' : 'false');
+    });
+    var cap = $('dkd-cap');
+    if (cap) cap.textContent = DKD.face === 'back'
+      ? '뒷면 · 지구·무역 화살표와 DKD · 37°14′N 131°52′E'
+      : '앞면 · 동해 나침반과 독도';
+  }
+
+  function dkdOpen() {
+    dkdLoad();
+    dkdRender();
+    showOverlay('dkd-modal');
+  }
+
+  function dkdArcadeName(id) {
+    for (var i = 0; i < ARCADE_GAMES.length; i++) {
+      if (ARCADE_GAMES[i].id === id) return ARCADE_GAMES[i].name;
+    }
+    return '게임';
+  }
+
+  function dkdInit() {
+    dkdLoad();
+    dkdApplyToken(DKD.FALLBACK);
+    dkdPaintHud();
+    dkdRenderDaily();
+
+    var btn = $('btn-dkd');
+    if (btn) btn.addEventListener('click', dkdOpen);
+    var close = $('dkd-close');
+    if (close) close.addEventListener('click', function () { hideOverlay('dkd-modal'); });
+    var ov = $('dkd-modal');
+    if (ov) ov.addEventListener('click', function (e) {
+      if (e.target === ov && performance.now() - state.modalOpenedAt > 400) hideOverlay('dkd-modal');
+    });
+    var tabs = document.querySelectorAll('#dkd-modal .dkd-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () { dkdSetFace(this.getAttribute('data-dkd-face')); });
+    }
+    var wrap = $('dkd-coinwrap');
+    if (wrap) {
+      var flip = function () { dkdSetFace(DKD.face === 'front' ? 'back' : 'front'); };
+      wrap.addEventListener('click', flip);
+      wrap.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+      });
+    }
+    var daily = $('dkd-daily');
+    if (daily) daily.addEventListener('click', dkdClaimDaily);
+
+    if (location.protocol !== 'file:') {
+      // 서버가 있으면 규약 파일을 새로 읽어 발행량·배분·비전을 맞춘다
+      fetch('dkd_token.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (dkdApplyToken(d)) { dkdRenderAlloc(); dkdRenderVision(); } })
+        .catch(function () {});
+    }
+  }
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -29473,6 +29902,7 @@
     bindArcade();           // 🕹️ 오락실 게임 모달 입력·키보드 연결
     bindArt();              // 🎨 미술관 감상·내 그림 걸기 모달 연결
     initTreasureHunt();     // 🎁 3D 보물찾기 — 1층·2층 가장자리의 보물상자
+    dkdInit();              // 🪙 독도코인(DKD) 지갑 — 잔액·출석·원장·발행량
     buildFrontDesk();     // 중앙 프런트데스크 + 루아·도현
     buildHeemang();       // 🩷 희망이 — 분홍 'ㅈ' 피클 AI 비서
     buildPickleGuides();  // 6개 전시실 문 앞 피클 비서
@@ -29800,7 +30230,7 @@
         arcade: {
           open: openArcade, close: closeArcade, go: goArcade,
           spec: ARCADE_ROOM, games: ARCADE_GAMES, three: function () { return ARCADE_3D; },
-          start: arcadeStart, picker: arcadeShowPicker, restart: arRestart,
+          start: arcadeStart, picker: arcadeShowPicker, restart: arRestart, levelClear: arLevelClear,
           state: function () {
             return { open: ARCADE.open, id: ARCADE.id, score: ARCADE.score, over: ARCADE.over,
                      best: arBestOf(ARCADE.id), pad: Object.keys(ARCADE.padEls),
@@ -29964,6 +30394,16 @@
                          y: +c.baseY.toFixed(2), open: c.lidPivot.rotation.x < -1 });
             }
             return out;
+          }
+        },
+        dkd: {
+          open: dkdOpen, close: function () { hideOverlay('dkd-modal'); },
+          reward: dkdReward, face: function () { return DKD.face; },
+          token: function () { return DKD.token; },
+          state: function () {
+            return { balance: DKD.balance, lastDaily: DKD.lastDaily, face: DKD.face,
+                     log: DKD.log.slice(0, 8),
+                     hud: $('dkd-hud') ? $('dkd-hud').textContent : '' };
           }
         },
         newsState: function (id) {
