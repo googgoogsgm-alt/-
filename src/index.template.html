@@ -1441,6 +1441,8 @@
     backdrop-filter:blur(10px)}
   /* 이 두 방에서는 첫 방문 안내가 음악·대화 바 아래로 내려가 겹치지 않는다 */
   body.in-shelter #first-visit,body.in-cafe #first-visit{top:calc(176px + env(safe-area-inset-top))}
+  /* 🕺 노래방에서는 춤 단추 바가 첫 방문 안내 자리를 쓴다 */
+  body.in-karaoke #first-visit{display:none}
   /* 같은 방 안내 토스트는 음악·대화 바와 겹치지 않게 그 아래로 */
   body.in-shelter #toast,body.in-cafe #toast{top:calc(236px + env(safe-area-inset-top))}
   body.in-shelter #shBar{display:block}
@@ -1478,6 +1480,30 @@
   .cfb-now.on{color:#ffd79a}
   @media (max-width:760px){ #shBar,#cfBar{top:calc(94px + env(safe-area-inset-top));width:calc(100vw - 16px)} }
   @media (max-height:560px){ .shb-track,.cfb-btn{min-height:32px;font-size:11px;padding:6px 10px} }
+
+  /* ── 🕺 노래방 춤 — 노래방 방 안에 있을 때만 뜨는 단추 바(상단 구역 바 아래) ── */
+  #dnBar{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);
+    z-index:13;display:none;align-items:center;gap:6px;padding:7px 9px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(16,10,26,.93),rgba(9,6,16,.95));
+    border:1px solid rgba(240,196,122,.36);box-shadow:0 10px 26px rgba(6,3,12,.48);
+    backdrop-filter:blur(10px);max-width:96vw}
+  body.in-karaoke #dnBar{display:flex}
+  #dnBar .dnb-lab{font-size:11px;font-weight:900;color:#f6e7c6;letter-spacing:-.2px;white-space:nowrap}
+  .dnb-btn{font-family:inherit;font-size:11.5px;font-weight:900;color:#f4e6cd;cursor:pointer;
+    background:rgba(255,255,255,.07);border:1.5px solid rgba(255,215,154,.24);border-radius:999px;
+    padding:6px 11px;min-height:32px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .dnb-btn:active{transform:scale(.96)}
+  .dnb-btn.on{background:linear-gradient(160deg,#f0c47a,#c9a227);color:#2a1a06;border-color:transparent;
+    box-shadow:0 4px 12px rgba(240,196,122,.3)}
+  .dnb-btn.stop{color:#ffd9d2;border-color:rgba(255,150,140,.35)}
+  .kr-dancerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;
+    padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(240,196,122,.22)}
+  .kr-dancerow .kr-dancelab{font-size:11px;font-weight:900;color:#f6e7c6;margin-right:2px}
+  @media (max-width:760px){
+    #dnBar{top:calc(92px + env(safe-area-inset-top));gap:5px;padding:6px 7px}
+    #dnBar .dnb-lab{display:none}
+    .dnb-btn{font-size:11px;padding:6px 9px}
+  }
 
   /* ── 🌎 세계 라이브 캠 라운지 — 라운지 안에서만 뜨는 캠 선택 단추 바 ──
      방문자는 이 단추만 쓴다. 누르면 천장+3측벽 4면이 그 캠으로 바뀐다. */
@@ -2423,6 +2449,13 @@
           <button type="button" class="kr-btn ghost" id="kr-stop">⏹ 정지</button>
           <a class="kr-btn ghost" id="kr-openyt" href="#" target="_blank" rel="noopener">↗ 유튜브에서 보기</a>
         </div>
+        <div class="kr-dancerow" role="group" aria-label="3D 캐릭터 춤">
+          <span class="kr-dancelab">🕺 3D 캐릭터 춤</span>
+          <button type="button" class="dnb-btn" data-dance="1">천천히</button>
+          <button type="button" class="dnb-btn" data-dance="2">중간</button>
+          <button type="button" class="dnb-btn" data-dance="3">격렬히</button>
+          <button type="button" class="dnb-btn stop" data-dance="0">⏹ 멈춤</button>
+        </div>
       </div>
 
       <div class="kr-col kr-miccol">
@@ -2480,6 +2513,15 @@
 </div>
 
 <!-- 🎤 노래방 창을 닫아도 반주·마이크·🪩 싸이키를 계속 — 3D 방에서 보이는 작은 조작 바 -->
+<!-- 🕺 노래방 춤 — 노래방 방 안에 있을 때만 뜨는 단추 바 -->
+<div id="dnBar" role="toolbar" aria-label="노래방 춤">
+  <span class="dnb-lab">🕺 춤</span>
+  <button type="button" class="dnb-btn" data-dance="1">천천히</button>
+  <button type="button" class="dnb-btn" data-dance="2">중간</button>
+  <button type="button" class="dnb-btn" data-dance="3">격렬히</button>
+  <button type="button" class="dnb-btn stop" data-dance="0">⏹ 멈춤</button>
+</div>
+
 <div id="kr-mini" role="status" aria-live="polite">
   <span class="km-txt" id="kr-mini-txt">🪩 싸이키 ON</span>
   <button type="button" class="km-btn" id="kr-mini-mic">🔇 마이크 끄기</button>
@@ -3214,7 +3256,7 @@
 
   var state = {
     data: null, scene: null, camera: null, renderer: null, clock: null,
-    avatar: null, avatarParts: null, yaw: 0, pitch: 0.12, firstPerson: false,
+    avatar: null, avatarParts: null, avatarKind: 'robot', dance: 0, yaw: 0, pitch: 0.12, firstPerson: false,
     keys: {}, stick: { x: 0, y: 0, active: false }, vel: null,
     pickable: [], colliders: [], booths: [], boothByTicker: {}, boothMeshes: {}, panelLabels: [],
     labelRows: [], labelQuads: [], labelMesh: null,
@@ -15509,6 +15551,7 @@
 
     return {
       group: g,
+      kind: 'robot',
       parts: {
         rig: rig, armL: armL, armR: armR, legL: legL, legR: legR, head: head, shadow: sh,
         eyeL: eyeL, eyeR: eyeR, glintL: glintL, glintR: glintR,
@@ -15518,6 +15561,459 @@
       },
       tag: tag, bubble: bubble, bubbleState: null, name: opts.name || '방문자'
     };
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🐰 회장님 전용 힙한 토끼 — 복셀(BoxGeometry + CanvasTexture) 캐릭터
+     ──────────────────────────────────────────────────────────────
+     참고 사진(2026-12-04 첨부)을 픽셀 단위로 옮긴 복셀 토끼.
+     · 밝은 베이지그레이 사각 머리(#d3d3c8) — 몸보다 큰 치비 비율
+     · 정수리 양쪽 길고 끝이 둥근 귀(회색 테두리 + 연분홍 #f3b5be 속)
+     · 이마를 감싸는 진한 빨간 반다나(#b81414) + 흰 대시 무늬
+     · 금색(#f4be37) 픽셀 계단 테 둥근 선글라스 + 브릿지, 진한 렌즈(#1c1e22)
+       안으로 윗눈꺼풀이 반쯤 감긴 회색 눈
+     · 하얀 둥근 주둥이 · 검은 역삼각형 코 · 볼선 · 흰 앞니 두 개
+     · 검은 정장(#222428, 라펠 선) + 검은 바지 + 회색 손 · 발등 흰 발가락 선
+     · 목의 금색 픽셀 사각 체인 + 가슴 한가운데 큰 금색 'D' 펜던트
+     · 왼손(화면 오른쪽)에 검은 복셀 마이크 — 팔과 함께 움직인다
+     관리자(회장님) PIN 인증을 마친 이 브라우저에서만 내 아바타로 쓰인다.
+     다른 방문자 화면에도 av:'rabbit' 로 전파돼 회장님은 토끼로 보인다.
+     ══════════════════════════════════════════════════════════════════ */
+  var RABBIT = {
+    GRAY: 0x8f8c7a, GRAY_DK: 0x817e6d, PINK: 0xcc6678,
+    SUIT: 0x0e0f11, SUIT_LT: 0x1c1e22, HAND: 0xaeaba4,
+    GOLD: 0xf5c33c, RED: 0xa9110f, SHOE: 0x101013
+  };
+
+  function rabbitTex(cv) {
+    var t = new THREE.CanvasTexture(cv);
+    t.encoding = THREE.sRGBEncoding;
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    return t;
+  }
+  /* 픽셀 격자 캔버스 — gx·gy 는 칸 수, s 는 한 칸의 픽셀 크기 */
+  function rabbitCanvas(gx, gy, s) {
+    var cv = document.createElement('canvas');
+    cv.width = gx * s; cv.height = gy * s;
+    var ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    return {
+      cv: cv,
+      fill: function (x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x * s, y * s, w * s, h * s); },
+      px: function (x, y, c) { ctx.fillStyle = c; ctx.fillRect(x * s, y * s, s, s); },
+      /* 모서리를 cut 칸씩 계단으로 깎은 사각형 */
+      rrect: function (x, y, w, h, cut, c) {
+        for (var j = 0; j < h; j++) {
+          for (var i = 0; i < w; i++) {
+            var dx = Math.min(i, w - 1 - i), dy = Math.min(j, h - 1 - j);
+            if (dx + dy < cut) continue;
+            ctx.fillStyle = c; ctx.fillRect((x + i) * s, (y + j) * s, s, s);
+          }
+        }
+      }
+    };
+  }
+
+  /* ── 얼굴(앞면) — 48×42 픽셀 ────────────────────────────────────
+     반다나 띠는 3D 상자로 덮고(아래), 그 위에 선글라스·주둥이·앞니를 그린다. */
+  function rabbitFaceTexture() {
+    var G = '#b8b5a4', GD = '#aaa797', GL = '#c6c3b3', GEDGE = '#928f7f';
+    var GOLD = '#f0b52f', GOLDL = '#ffd35c', GOLDD = '#bd8a1c';
+    var LENS = '#14161a';
+    var c = rabbitCanvas(48, 42, 8), f = c.fill, p = c.px, rr = c.rrect;
+
+    f(0, 0, 48, 42, G);
+    /* 가장자리 그늘(AO) — 복셀 면의 테두리 */
+    f(0, 0, 48, 1, GL); f(0, 41, 48, 1, GEDGE);
+    f(0, 0, 1, 42, GEDGE); f(47, 0, 1, 42, GEDGE);
+    f(0, 40, 48, 1, GD);
+    [[3, 15], [7, 39], [14, 14], [20, 38], [31, 39], [39, 14], [44, 16], [45, 35],
+     [10, 36], [38, 36], [5, 22], [43, 23], [17, 13], [32, 13]].forEach(function (q) { p(q[0], q[1], GD); });
+
+    /* ── 주둥이 (선글라스 아래, 턱 위) ── */
+    rr(12, 28, 24, 12, 3, '#f8f6f0');           // 흰 둥근 주둥이
+    f(18, 27, 12, 1, '#f8f6f0');                // 코 위 솟은 털
+    f(13, 39, 22, 1, '#e6e1d7');                // 턱 그늘
+    /* 볼선 — 주둥이 좌우 가장자리 그늘 */
+    [[14, 32], [13, 33], [13, 34], [14, 35]].forEach(function (q) { p(q[0], q[1], '#ccc8bf'); });
+    [[33, 32], [34, 33], [34, 34], [33, 35]].forEach(function (q) { p(q[0], q[1], '#ccc8bf'); });
+    /* 코 — 작은 역삼각형 */
+    f(21, 28, 6, 1, '#1a1c20');
+    f(22, 29, 4, 1, '#1a1c20');
+    f(23, 30, 2, 1, '#1a1c20');
+    /* 입 — 코밑 세로선에서 갈라져 양쪽으로 처지는 곡선 */
+    f(23, 31, 2, 2, '#1a1c20');
+    [[22, 33], [21, 33], [20, 34], [19, 34], [18, 35]].forEach(function (q) { p(q[0], q[1], '#1a1c20'); });
+    [[25, 33], [26, 33], [27, 34], [28, 34], [29, 35]].forEach(function (q) { p(q[0], q[1], '#1a1c20'); });
+    /* 앞니 두 개 — 검은 테 + 흰 이 + 가운데 세로선 */
+    rr(19, 34, 10, 6, 1, '#1a1c20');
+    rr(20, 35, 8, 4, 0, '#ffffff');
+    f(23, 35, 1, 4, '#1a1c20');
+
+    /* ── 금테 픽셀 선글라스 (왼 x4~23 · 오른 x25~44 · y12~31) ── */
+    function lens(x, y) {
+      var w = 20, h = 20;
+      rr(x, y, w, h, 4, GOLD);                          // 금테
+      rr(x + 2, y + 2, w - 4, h - 4, 3, LENS);          // 렌즈(16×16)
+      for (var i = 0; i < w; i++) {                     // 윗면 하이라이트
+        if (Math.min(i, w - 1 - i) < 4) continue;
+        p(x + i, y, GOLDL);
+      }
+      for (var i2 = 0; i2 < w; i2++) {
+        if (Math.min(i2, w - 1 - i2) < 4) continue;
+        p(x + i2, y + h - 1, GOLDD);
+      }
+      var ix = x + 2, iy = y + 2;
+      /* 눈 —렌즈 속에서 반쯤 감긴 회색 눈 */
+      rr(ix + 2, iy + 3, 12, 8, 2, '#34373f');
+      f(ix + 4, iy + 4, 7, 5, '#0a0c0f');
+      f(ix + 3, iy + 10, 10, 1, '#4a4f58');
+      /* 윗눈꺼풀 — 왼쪽 위를 덮는 얇은 흰 곡선 */
+      f(ix + 4, iy + 2, 5, 1, '#eef0f3');
+      p(ix + 3, iy + 3, '#eef0f3'); f(ix + 9, iy + 3, 2, 1, '#cfd1d6');
+      p(ix + 2, iy + 4, '#b9bcc3');
+      /* 렌즈 반사 — 왼쪽 위 대각선 글레어 */
+      p(ix + 2, iy + 2, '#f7f8fa'); p(ix + 1, iy + 3, '#e3e5ea'); p(ix + 1, iy + 4, '#9ea2ab');
+      /* 아래쪽 렌즈 반사 */
+      f(ix + 1, iy + 12, 14, 1, '#24282f');
+      f(ix + 2, iy + 13, 12, 1, '#1a1d22');
+    }
+    lens(4, 11); lens(25, 11);
+    /* 브릿지 — 두 렌즈를 잇는 금색 코걸이 */
+    f(23, 18, 3, 2, GOLD);
+    p(24, 18, GOLDL);
+    return rabbitTex(c.cv);
+  }
+
+  /* ── 반다나 앞면·옆면 — 진한 빨강 + 흰 대시 ── */
+  function rabbitBandanaTexture(kind) {
+    var front = kind === 'front';
+    var W = front ? 48 : 12;
+    var c = rabbitCanvas(W, 12, 8), f = c.fill, p = c.px;
+    f(0, 0, W, 12, '#b81414');
+    f(0, 0, W, 1, '#cf2a24');
+    f(0, 10, W, 2, '#930f0f');
+    var dashes = front
+      ? [[3, '\\'], [10, '/'], [16, '|'], [21, '\\'], [27, '/'], [33, '\\'], [39, '/'], [44, '|']]
+      : [[2, '/'], [7, '\\']];
+    dashes.forEach(function (d) {
+      var x = d[0], k = d[1], t;
+      if (k === '\\') { for (t = 0; t < 3; t++) { p(x + t, 3 + t, '#ffffff'); p(x + 1 + t, 3 + t, '#ffffff'); } }
+      else if (k === '/') { for (t = 0; t < 3; t++) { p(x + t, 5 - t, '#ffffff'); p(x + 1 + t, 5 - t, '#ffffff'); } }
+      else { for (t = 0; t < 3; t++) { p(x, 3 + t, '#ffffff'); p(x + 1, 3 + t, '#ffffff'); } }
+    });
+    /* 아래 가장자리를 조금 삐죽하게 — 천이 이마에 걸친 느낌 */
+    if (front) {
+      [4, 9, 15, 21, 22, 27, 31, 36, 41, 46].forEach(function (x, i) {
+        p(x, 9, i % 2 ? '#b81414' : '#a31111');
+      });
+    }
+    return rabbitTex(c.cv);
+  }
+
+  /* ── 정장 앞면 — 32×30 픽셀. 라펠 선 + 단추 ── */
+  function rabbitSuitTexture() {
+    var c = rabbitCanvas(32, 30, 8), f = c.fill, p = c.px;
+    f(0, 0, 32, 30, '#1b1d21');
+    f(0, 0, 32, 1, '#282b31');                 // 어깨 하이라이트
+    f(0, 29, 32, 1, '#121418');
+    /* 목 아래 셔츠(V) — 정장 사이로 살짝 */
+    f(13, 0, 6, 3, '#141619');
+    f(14, 3, 4, 2, '#141619');
+    /* 라펠 — 어깨에서 가슴 가운데로 내려오는 계단선 */
+    for (var i = 0; i < 14; i++) {
+      var lx = 12 - Math.floor(i / 4), rx = 20 + Math.floor(i / 4);
+      p(lx, i, '#41464f'); p(lx + 1, i, '#0f1114');
+      p(rx, i, '#41464f'); p(rx - 1, i, '#0f1114');
+    }
+    /* 앞여밈 · 단추 */
+    f(15, 8, 2, 22, '#131518');
+    p(15, 15, '#454951'); p(15, 22, '#454951');
+    return rabbitTex(c.cv);
+  }
+
+  /* ── 금색 'D' 펜던트 — 16×16 픽셀, 나머지는 투명 ── */
+  function rabbitPendantTexture() {
+    var c = rabbitCanvas(16, 16, 10);
+    function body(x, y) {
+      if (x >= 3 && x <= 6 && y >= 2 && y <= 13) return true;      // 세로획
+      if (x >= 3 && x <= 10 && y >= 2 && y <= 4) return true;      // 위 가로
+      if (x >= 3 && x <= 10 && y >= 11 && y <= 13) return true;    // 아래 가로
+      if (x >= 9 && x <= 12 && y >= 4 && y <= 6) return true;      // 오른쪽 위 곡선
+      if (x >= 11 && x <= 13 && y >= 5 && y <= 10) return true;    // 오른쪽 가운데
+      if (x >= 9 && x <= 12 && y >= 9 && y <= 11) return true;     // 오른쪽 아래 곡선
+      return false;
+    }
+    function hole(x, y) { return x >= 7 && x <= 10 && y >= 5 && y <= 10; }
+    var gold = '#f0b52f', goldLt = '#ffd561', goldDk = '#c08d1e', line = '#54390a';
+    var x, y;
+    for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
+      if (!body(x, y)) continue;
+      if (hole(x, y)) { c.px(x, y, '#15171b'); continue; }
+      c.px(x, y, (x + y < 13) ? goldLt : (y > 10 ? goldDk : gold));
+    }
+    for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
+      if (body(x, y)) continue;
+      var near = body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1);
+      if (near) c.px(x, y, line);
+    }
+    return rabbitTex(c.cv);
+  }
+
+  function makeRabbitFigure(opts) {
+    opts = opts || {};
+    var g = new THREE.Group();
+
+    function sMat(color, rough, metal) {
+      return new THREE.MeshStandardMaterial({ color: color, roughness: rough, metalness: metal });
+    }
+    var grayMat = sMat(RABBIT.GRAY, 0.9, 0.01);
+    var grayDkMat = sMat(RABBIT.GRAY_DK, 0.9, 0.01);
+    var grayTopMat = sMat(0x8c8977, 0.9, 0.01);
+    var graySideMat = sMat(0x8f8c7a, 0.9, 0.01);
+    var pinkMat = sMat(RABBIT.PINK, 0.92, 0.01);
+    var suitMat = sMat(RABBIT.SUIT, 0.82, 0.03);
+    var suitLtMat = sMat(RABBIT.SUIT_LT, 0.78, 0.04);
+    var handMat = sMat(RABBIT.HAND, 0.88, 0.01);
+    var shoeMat = sMat(RABBIT.SHOE, 0.7, 0.03);
+    var whiteMat = sMat(0xf2efe8, 0.86, 0.01);
+    var goldMat = new THREE.MeshStandardMaterial({
+      color: RABBIT.GOLD, roughness: 0.36, metalness: 0.4, emissive: 0x4a3405, emissiveIntensity: 0.5
+    });
+    var redMat = sMat(RABBIT.RED, 0.86, 0.01);
+    var micBlack = sMat(0x0e0f12, 0.55, 0.25);
+    var micHead = sMat(0x2a2c31, 0.6, 0.2);
+    var micGrille = sMat(0x3a3d43, 0.7, 0.15);
+
+    function box(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
+
+    /* 바닥 그림자 — 몸의 바운스는 rig 안에서만 */
+    var sh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; g.add(sh);
+
+    var rig = new THREE.Group(); g.add(rig);
+
+    /* 비율 — 사진과 같이 머리가 몸통만큼 큰 치비 복셀 */
+    var HIP_Y = 0.335;
+
+    /* ── 다리: 검은 바지 + 검은 구두(발등 흰 발가락 선) ── */
+    function makeLeg(side) {
+      var pivot = new THREE.Group();
+      pivot.position.set(side * 0.105, HIP_Y, 0);
+      var trouser = box(0.155, 0.26, 0.175, suitMat);
+      trouser.position.y = -0.13; pivot.add(trouser);
+      var shoe = box(0.175, 0.105, 0.245, shoeMat);
+      shoe.position.set(0, -0.278, 0.042); pivot.add(shoe);
+      var toe = box(0.178, 0.018, 0.022, whiteMat);          // 발등 끝 흰 선
+      toe.position.set(0, -0.24, 0.163); pivot.add(toe);
+      var sole = box(0.178, 0.022, 0.25, sMat(0x08080a, 0.85, 0.02));
+      sole.position.set(0, -0.324, 0.042); pivot.add(sole);
+      rig.add(pivot);
+      return pivot;
+    }
+    var legL = makeLeg(-1), legR = makeLeg(1);
+
+    /* ── 골반 · 몸통(정장) ── */
+    var pelvis = box(0.45, 0.10, 0.29, suitMat);
+    pelvis.position.y = 0.352; rig.add(pelvis);
+
+    var suitFront = new THREE.MeshStandardMaterial({ map: rabbitSuitTexture(), roughness: 0.82, metalness: 0.03 });
+    var torso = box(0.545, 0.30, 0.35, [suitMat, suitMat, suitLtMat, suitMat, suitFront, suitMat]);
+    torso.position.y = 0.475; rig.add(torso);
+
+    /* ── 팔: 정장 소매 + 회색 손 ── */
+    function makeArm(side) {
+      var pivot = new THREE.Group();
+      pivot.position.set(side * 0.305, 0.585, 0);
+      var sleeve = box(0.135, 0.23, 0.155, suitMat);
+      sleeve.position.y = -0.115; pivot.add(sleeve);
+      var cuff = box(0.145, 0.036, 0.162, suitLtMat);
+      cuff.position.y = -0.232; pivot.add(cuff);
+      var hand = box(0.135, 0.11, 0.132, handMat);
+      hand.position.y = -0.3; pivot.add(hand);
+      pivot.rotation.z = side * 0.12;
+      rig.add(pivot);
+      return pivot;
+    }
+    var armL = makeArm(-1), armR = makeArm(1);
+
+    /* ── 머리: 밝은 회색 사각 머리 + 빨간 반다나 + 금테 선글라스 ── */
+    var head = new THREE.Group();
+    head.position.y = 0.625;
+    rig.add(head);
+
+    var HEAD_W = 0.68, HEAD_H = 0.62, HEAD_D = 0.57;
+    var faceMat = new THREE.MeshStandardMaterial({ map: rabbitFaceTexture(), roughness: 0.9, metalness: 0.01 });
+    var skull = box(HEAD_W, HEAD_H, HEAD_D, [graySideMat, graySideMat, grayTopMat, grayDkMat, faceMat, graySideMat]);
+    skull.position.y = HEAD_H / 2; head.add(skull);
+
+    var bandFront = new THREE.MeshStandardMaterial({ map: rabbitBandanaTexture('front'), roughness: 0.86, metalness: 0.01 });
+    var bandSide = new THREE.MeshStandardMaterial({ map: rabbitBandanaTexture('side'), roughness: 0.86, metalness: 0.01 });
+    var band = box(HEAD_W + 0.02, 0.17, HEAD_D + 0.02, [bandSide, bandSide, redMat, redMat, bandFront, redMat]);
+    band.position.y = HEAD_H - 0.095; head.add(band);   // 머리 위 한 칸은 회색으로 남긴다
+
+    /* ── 귀: 회색 테 + 연분홍 속, 길고 끝이 둥글게 ── */
+    function makeEar(side) {
+      var pivot = new THREE.Group();
+      pivot.position.set(side * 0.142, HEAD_H - 0.01, 0);
+      pivot.userData.baseZ = -side * 0.035;
+      var outer = box(0.185, 0.30, 0.14, grayMat);
+      outer.position.y = 0.15; pivot.add(outer);
+      var shoulder = box(0.155, 0.05, 0.13, grayMat);      // 끝을 둥글게 깎는 계단
+      shoulder.position.y = 0.325; pivot.add(shoulder);
+      var cap = box(0.11, 0.042, 0.115, grayMat);
+      cap.position.y = 0.371; pivot.add(cap);
+      /* 안쪽 연분홍 — 아래는 길게, 위는 둥글게 */
+      var inner = box(0.138, 0.26, 0.02, pinkMat);
+      inner.position.set(0, 0.145, 0.072); pivot.add(inner);
+      var innerHi = box(0.112, 0.05, 0.02, pinkMat);
+      innerHi.position.set(0, 0.30, 0.072); pivot.add(innerHi);
+      var innerTop = box(0.07, 0.03, 0.02, pinkMat);
+      innerTop.position.set(0, 0.34, 0.072); pivot.add(innerTop);
+      pivot.rotation.z = pivot.userData.baseZ;
+      head.add(pivot);
+      return pivot;
+    }
+    var earL = makeEar(-1), earR = makeEar(1);
+
+    /* ── 금색 픽셀 사각 체인 + 큰 'D' 펜던트 ── */
+    var chain = new THREE.Group();
+    var LINKS = 13;
+    for (var i = 0; i < LINKS; i++) {
+      var t = i / (LINKS - 1);
+      var link = box(0.052, 0.04, 0.034, goldMat);
+      link.position.set((t - 0.5) * 0.37, 0.615 - 0.075 * Math.sin(Math.PI * t), 0.175);
+      link.rotation.z = (i % 2 ? 0.66 : -0.66);
+      chain.add(link);
+    }
+    var ring = box(0.04, 0.032, 0.036, goldMat);
+    ring.position.set(0, 0.535, 0.178); chain.add(ring);
+    rig.add(chain);
+
+    var pendMat = new THREE.MeshStandardMaterial({
+      map: rabbitPendantTexture(), transparent: true, alphaTest: 0.35,
+      roughness: 0.45, metalness: 0.12, side: THREE.DoubleSide
+    });
+    var pendant = new THREE.Mesh(new THREE.PlaneGeometry(0.215, 0.215), pendMat);
+    pendant.position.set(0, 0.43, 0.19);
+    rig.add(pendant);
+
+    /* ── 왼손(화면 오른쪽)의 복셀 마이크 ── */
+    var mic = new THREE.Group();
+    mic.position.set(0.02, -0.315, 0.075);
+    mic.rotation.set(-0.75, 0, -0.18);
+    var micHandle = box(0.05, 0.30, 0.05, micBlack);
+    micHandle.position.y = -0.01; mic.add(micHandle);
+    var micEnd = box(0.056, 0.024, 0.056, micGrille);      // 손잡이 끝 캡
+    micEnd.position.y = -0.16; mic.add(micEnd);
+    var micRing = box(0.054, 0.02, 0.054, goldMat);        // 금색 링
+    micRing.position.y = 0.145; mic.add(micRing);
+    var micNeck = box(0.042, 0.034, 0.042, micGrille);
+    micNeck.position.y = 0.172; mic.add(micNeck);
+    var micBall = box(0.115, 0.10, 0.115, micHead);       // 마이크 헤드
+    micBall.position.y = 0.235; mic.add(micBall);
+    var micCap = box(0.08, 0.036, 0.08, micGrille);
+    micCap.position.y = 0.30; mic.add(micCap);
+    armR.add(mic);
+    /* 마이크를 쥔 손가락 — 손 앞면을 덮는 검은 띠 */
+    var grip = box(0.15, 0.052, 0.036, handMat);
+    grip.position.set(0, -0.3, 0.072); armR.add(grip);
+
+    /* ── 이름표 · 말풍선 ── */
+    var tag = makeNameTag(opts.name || '방문자');
+    tag.position.y = 2.02;
+    g.add(tag);
+    var bubble = makeBubbleSprite();
+    g.add(bubble.sprite);
+
+    return {
+      group: g,
+      kind: 'rabbit',
+      parts: {
+        kind: 'rabbit',
+        rig: rig, head: head, armL: armL, armR: armR, legL: legL, legR: legR,
+        earL: earL, earR: earR, mic: mic,
+        antennaL: earL, antennaR: earR,      // 인사 제스처(applyEmote)가 귀를 흔든다
+        waveArm: armL,                       // 마이크 든 손 대신 빈손으로 인사
+        shadow: sh,
+        walkPhase: 0, t: 0, twitch: 0, twitchNext: 2.4,
+        emote: null, emoteCount: 0
+      },
+      tag: tag, bubble: bubble, bubbleState: null,
+      bubbleY: 2.32, tagY: 2.02,
+      name: opts.name || '방문자'
+    };
+  }
+
+  /* 🐰 토끼 걷기·대기 — speed 는 실제 이동 속도(m/s) */
+  function animateRabbit(fig, dt, elapsed, speed) {
+    if (!fig || !fig.parts) return;
+    var p = fig.parts;
+    var moving = clamp((speed || 0) / 3.4, 0, 1);
+    p.walkPhase += dt * (2.3 + Math.min(speed || 0, 7) * 1.75);
+    var s1 = Math.sin(p.walkPhase), s2 = Math.sin(p.walkPhase * 2);
+
+    /* 다리 — 크게 내딛는 복셀 걸음 */
+    p.legL.rotation.x = -s1 * 0.62 * moving;
+    p.legR.rotation.x = s1 * 0.62 * moving;
+
+    /* 몸 — 통통 튀는 보행 + 서 있을 때 가벼운 호흡·체중 이동 */
+    p.rig.position.y = Math.abs(Math.cos(p.walkPhase)) * 0.045 * moving +
+      Math.sin(elapsed * 1.55) * 0.01 * (1 - moving);
+    p.rig.rotation.z = s1 * 0.045 * moving + Math.sin(elapsed * 0.95) * 0.02 * (1 - moving);
+    p.rig.rotation.x = -0.05 * moving;
+
+    /* 팔 — 살짝 벌린 힙한 자세. 마이크 든 손은 조금만 흔든다 */
+    p.armL.rotation.x = s1 * 0.55 * moving;
+    p.armR.rotation.x = -s1 * 0.26 * moving - 0.18;
+    p.armL.rotation.z = -0.21 - 0.035 * Math.sin(elapsed * 1.2) * (1 - moving) - 0.04 * moving;
+    p.armR.rotation.z = 0.16 + 0.03 * Math.sin(elapsed * 1.2 + 0.6) * (1 - moving) + 0.03 * moving;
+
+    /* 고개 — 걷을 때 살짝 끄덕, 서 있을 때 천천히 둘러본다 */
+    p.head.rotation.z = -s1 * 0.05 * moving + Math.sin(elapsed * 0.8) * 0.022 * (1 - moving);
+    p.head.rotation.x = s2 * 0.03 * moving + Math.sin(elapsed * 1.25) * 0.016 * (1 - moving);
+    p.head.rotation.y = Math.sin(elapsed * 0.42) * 0.15 * (1 - moving) + s1 * 0.035 * moving;
+
+    /* 귀 — 한 박자 늦게 흔들리고, 가끔 까딱 */
+    if (p.twitch > 0) p.twitch = Math.max(0, p.twitch - dt);
+    else {
+      p.twitchNext -= dt;
+      if (p.twitchNext <= 0) { p.twitch = 0.26; p.twitchNext = 3.2 + Math.random() * 4.2; }
+    }
+    var tw = p.twitch > 0 ? Math.sin((1 - p.twitch / 0.26) * Math.PI) : 0;
+    p.earL.rotation.x = -0.14 * moving + s2 * 0.09 * moving + Math.sin(elapsed * 1.7) * 0.03 * (1 - moving) - tw * 0.28;
+    p.earR.rotation.x = -0.14 * moving + Math.sin(p.walkPhase * 2 - 0.7) * 0.09 * moving +
+      Math.sin(elapsed * 1.55 + 0.9) * 0.03 * (1 - moving);
+    p.earL.rotation.z = p.earL.userData.baseZ - tw * 0.2 +
+      Math.sin(elapsed * 1.1) * 0.028 * (1 - moving) + s1 * 0.045 * moving;
+    p.earR.rotation.z = p.earR.userData.baseZ +
+      Math.sin(elapsed * 1.1 + 1.2) * 0.028 * (1 - moving) - s1 * 0.045 * moving;
+
+    if (p.dance) applyDance(p, dt, elapsed, p.dance, true);                // 🕺 노래방 춤
+    applyEmote(p, dt);          // 인사 중이면 기본 자세 위에 제스처를 덮어쓴다
+  }
+
+  /* 의자에 앉은 자세 — 허벅지를 앞으로 접고 팔은 무릎 위로 */
+  function animateRabbitSeated(parts, dt, elapsed) {
+    if (!parts || !parts.rig) return;
+    var p = parts;
+    p.rig.rotation.z = Math.sin(elapsed * 0.8) * 0.012;
+    p.rig.rotation.x = 0.04;
+    p.rig.position.y = 0.10;
+    p.legL.rotation.x = -1.40; p.legR.rotation.x = -1.40;
+    p.armL.rotation.x = -0.55; p.armR.rotation.x = -0.4;
+    p.armL.rotation.z = -0.18; p.armR.rotation.z = 0.18;
+    p.head.rotation.x = 0.03 + Math.sin(elapsed * 1.1) * 0.02;
+    p.head.rotation.z = Math.sin(elapsed * 0.7) * 0.03;
+    p.head.rotation.y = Math.sin(elapsed * 0.5) * 0.12;
+    p.earL.rotation.x = Math.sin(elapsed * 1.5) * 0.05;
+    p.earR.rotation.x = Math.sin(elapsed * 1.5 + 0.8) * 0.05;
+    p.earL.rotation.z = p.earL.userData.baseZ;
+    p.earR.rotation.z = p.earR.userData.baseZ;
+    applyEmote(p, dt);
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -15781,9 +16277,12 @@
     if (e.kind === 'wave') {
       var swing = Math.sin(t * 13.5);
       // 오른팔을 높이 들어 좌우로 흔들고, 고개는 갸우뚱, 안테나·램프는 반짝
-      parts.armR.rotation.z = mixTo(parts.armR.rotation.z, 2.30 + swing * 0.30, up);
-      parts.armR.rotation.x = mixTo(parts.armR.rotation.x, -0.22 + swing * 0.12, up);
-      parts.armL.rotation.z = mixTo(parts.armL.rotation.z, -0.30, up * 0.6);
+      // (🐰 토끼는 마이크 든 손 대신 빈손으로 인사한다 — parts.waveArm)
+      var waveArm = parts.waveArm || parts.armR;
+      var restArm = (waveArm === parts.armR) ? parts.armL : parts.armR;
+      waveArm.rotation.z = mixTo(waveArm.rotation.z, 2.30 + swing * 0.30, up);
+      waveArm.rotation.x = mixTo(waveArm.rotation.x, -0.22 + swing * 0.12, up);
+      restArm.rotation.z = mixTo(restArm.rotation.z, -0.30, up * 0.6);
       parts.head.rotation.z += up * (0.18 + Math.sin(t * 3.2) * 0.05);
       parts.head.rotation.y += up * Math.sin(t * 3.2 + 0.6) * 0.10;
       parts.rig.rotation.z += up * Math.sin(t * 4.4) * 0.03;
@@ -15801,6 +16300,84 @@
       parts.head.rotation.x += bend * 0.30;
       parts.head.rotation.z += bend * 0.04;
       if (parts.lampMat) parts.lampMat.emissiveIntensity = 0.92 + bend * 0.45;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🕺 노래방 춤 — 천천히 · 중간 · 격렬히 (내 캐릭터 + 모든 방문자)
+     ──────────────────────────────────────────────────────────────
+     parts.dance = 0(없음) · 1(천천히) · 2(중간) · 3(격렬히)
+     걷기·대기 기본 자세 위에 덮어쓰고, 인사 제스처(applyEmote)는 그 뒤에 온다.
+     실시간 state 메시지에 dn 으로 실려 다른 방문자 화면에서도 같이 춘다.
+     ══════════════════════════════════════════════════════════════════ */
+  var DANCE_SPEED = { 1: 2.1, 2: 3.6, 3: 5.8 };      // 단계별 박자(라디안/초)
+
+  function applyDance(parts, dt, elapsed, level, rabbit) {
+    if (!parts || !level) return;
+    level = level | 0;
+    if (level < 1 || level > 3) return;
+    parts.danceT = (parts.danceT || 0) + dt;
+    var ph = parts.danceT * DANCE_SPEED[level];
+    var s = Math.sin(ph), c = Math.cos(ph);
+    var s2 = Math.sin(ph * 2), sHalf = Math.sin(ph * 0.5);
+
+    if (level === 1) {
+      /* 천천히 — 부드러운 리듬 타기: 상체·고개 스웨이, 팔 살짝, 무릎 바운스 */
+      parts.rig.position.y += Math.abs(s) * 0.022;
+      parts.rig.rotation.z += s * 0.10;
+      parts.rig.rotation.x += c * 0.03;
+      parts.head.rotation.z += s * 0.13;
+      parts.head.rotation.x += c * 0.05;
+      parts.head.rotation.y += sHalf * 0.10;
+      parts.armL.rotation.z += -0.10 + s * 0.20;
+      parts.armL.rotation.x += c * 0.30;
+      parts.armR.rotation.z += 0.10 - s * 0.18;
+      parts.armR.rotation.x += -c * 0.26;
+      parts.legL.rotation.x += s * 0.12;
+      parts.legR.rotation.x += -s * 0.12;
+    } else if (level === 2) {
+      /* 중간 — 신나는 스텝 + 양팔 교차 스윙 + 몸통 회전 */
+      parts.rig.position.y += Math.abs(s) * 0.055;
+      parts.rig.rotation.z += s * 0.16;
+      parts.rig.rotation.y += s2 * 0.16;
+      parts.head.rotation.z += s * 0.16;
+      parts.head.rotation.y += s2 * 0.20;
+      parts.armL.rotation.x += -0.85 + Math.abs(s) * 0.95;
+      parts.armR.rotation.x += -0.85 + Math.abs(c) * 0.95;
+      parts.armL.rotation.z += -0.55 - s * 0.55;
+      parts.armR.rotation.z += 0.55 + s * 0.55;
+      parts.legL.rotation.x += Math.max(0, s) * 0.40;
+      parts.legR.rotation.x += Math.max(0, -s) * 0.40;
+    } else {
+      /* 격렬히 — 점프 · 큰 팔 · 빠른 트위스트 · 마이크 손도 크게 */
+      parts.rig.position.y += Math.abs(s) * 0.17;
+      parts.rig.rotation.z += s * 0.22;
+      parts.rig.rotation.y += sHalf * 0.42;
+      parts.rig.rotation.x += -0.10;
+      parts.head.rotation.z += s * 0.22;
+      parts.head.rotation.y += sHalf * 0.30;
+      parts.head.rotation.x += -0.10 + c * 0.06;
+      parts.armL.rotation.z += -2.10 - s2 * 0.45;
+      parts.armL.rotation.x += -0.25 + s * 0.55;
+      parts.armR.rotation.z += 1.95 + s2 * 0.55;
+      parts.armR.rotation.x += -0.25 - s * 0.60;
+      parts.legL.rotation.x += s * 0.55;
+      parts.legR.rotation.x += -s * 0.55;
+    }
+
+    /* 안테나(로봇) — 박자에 맞춰 까딱 */
+    if (!rabbit && parts.antennaL && parts.antennaL.userData) {
+      parts.antennaL.rotation.z = (parts.antennaL.userData.baseZ || 0) + s2 * 0.20 * level;
+      parts.antennaR.rotation.z = (parts.antennaR.userData.baseZ || 0) - s2 * 0.20 * level;
+    }
+    /* 🐰 귀 — 박자에 맞춰 흔들린다 */
+    if (rabbit && parts.earL) {
+      var sway = (level === 1 ? 0.10 : level === 2 ? 0.20 : 0.34);
+      var base = parts.earL.userData.baseZ || 0;
+      parts.earL.rotation.z = base + s * sway;
+      parts.earR.rotation.z = (parts.earR.userData.baseZ || 0) + s * sway * 0.9;
+      parts.earL.rotation.x = -s2 * sway * 0.7 - (level === 3 ? 0.12 : 0);
+      parts.earR.rotation.x = -s2 * sway * 0.7 - (level === 3 ? 0.12 : 0);
     }
   }
 
@@ -15831,6 +16408,7 @@
     parts.antennaR.rotation.z = parts.antennaR.userData.baseZ - Math.sin(w + 0.5) * (0.05 + 0.16 * moving);
 
     if (parts.lampMat) parts.lampMat.emissiveIntensity = 0.92 + Math.sin(elapsed * 2.3) * 0.22;
+    if (parts.dance) applyDance(parts, dt, elapsed, parts.dance, false);   // 🕺 노래방 춤
     applyEmote(parts, dt);       // 인사 중이면 기본 자세 위에 제스처를 덮어쓴다
     updateBlink(parts, dt);
   }
@@ -15873,15 +16451,94 @@
   function buildAvatar() {
     // 닉네임을 넣지 않고 들어온 방문자의 기본 이름 — 회장님 본인 닉네임('재롱둥이')과 겹치지 않게 '방문자'.
     // 이 브라우저에 저장해 둔 닉네임이 있으면 바로 아래에서 그 이름으로 덮어쓴다.
-    var fig = makeFigure({ accent: 0x56c8f0, name: '방문자' });
+    var isChair = false;
+    try { isChair = chairmanRemembered(); } catch (e) {}
+    var fig = isChair ? makeRabbitFigure({ name: '방문자' }) : makeFigure({ accent: 0x56c8f0, name: '방문자' });
     fig.group.position.set(0, 0, 4.5);     // 남쪽 프런트데스크와 환영 배너가 정면에 보이는 자리
     state.scene.add(fig.group);
     state.avatar = fig.group;
     state.fig = fig;
     state.avatarParts = fig.parts;
+    state.avatarKind = isChair ? 'rabbit' : 'robot';
     // 이 브라우저에 저장해 둔 닉네임이 있으면, 새로고침·재접속 직후 내 머리 위 이름표에 바로 띄운다.
     var saved = savedChatName();
     if (saved) applyOwnName(saved);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🐰 내 아바타 교체 — 회장님(관리자 PIN 인증)만 토끼, 방문자는 기존 로봇
+     ──────────────────────────────────────────────────────────────
+     · 관리자 PIN 경로(🔐 관리 · 👑 상담 창 · 2층 회의실)는 모두 heemangChairmanOn() 으로 모인다
+       → 그 자리에서 새로고침 없이 바로 토끼로 바뀐다
+     · 새로고침 뒤에도 chairmanRemembered() 로 즉시 토끼
+     · PIN 없이 들어온 방문자·다른 브라우저는 그대로 기존 캐릭터
+     ══════════════════════════════════════════════════════════════════ */
+  var MY_ACCENT = 0x56c8f0;
+
+  function avatarLooksLikeChairman() {
+    try { if (chairmanRemembered()) return true; } catch (e) {}
+    try { if (HEEMANG && HEEMANG.isChairman) return true; } catch (e) {}
+    try { if (VISITS && VISITS.pin) return true; } catch (e) {}
+    try { if (STAFF && STAFF.pin) return true; } catch (e) {}
+    try { if (typeof artIsAdmin === 'function' && artIsAdmin()) return true; } catch (e) {}
+    return false;
+  }
+
+  function disposeFigure(fig) {
+    if (!fig || !fig.group) return;
+    try {
+      fig.group.traverse(function (o) {
+        if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+        if (o.material) {
+          var mats = Object.prototype.toString.call(o.material) === '[object Array]' ? o.material : [o.material];
+          mats.forEach(function (m) { if (m && m.dispose) m.dispose(); });
+        }
+      });
+    } catch (e) {}
+  }
+
+  /* 내 아바타를 로봇 ↔ 토끼로 바꾼다 — 자리·방향·이름·춤 상태는 그대로 이어받는다 */
+  function setOwnAvatarKind(kind, opts) {
+    opts = opts || {};
+    kind = (kind === 'rabbit') ? 'rabbit' : 'robot';
+    if (!state.scene) return false;
+    if (state.avatarKind === kind && state.fig && !opts.force) return false;
+    var old = state.fig;
+    var pos = state.avatar ? state.avatar.position.clone() : new THREE.Vector3(0, 0, 4.5);
+    var ry = state.avatar ? state.avatar.rotation.y : 0;
+    var nm = (old && old.name) || chatName();
+    var fig = (kind === 'rabbit') ? makeRabbitFigure({ name: nm }) : makeFigure({ accent: MY_ACCENT, name: nm });
+    fig.name = nm;
+    fig.group.position.copy(pos);
+    fig.group.rotation.y = ry;
+    fig.group.visible = !state.firstPerson;
+    state.scene.add(fig.group);
+    if (old) { state.scene.remove(old.group); disposeFigure(old); }
+    state.avatar = fig.group;
+    state.fig = fig;
+    state.avatarParts = fig.parts;
+    state.avatarKind = kind;
+    fig.parts.dance = state.dance || 0;
+    danceUiSync();
+    broadcastState(true);
+    return true;
+  }
+
+  /* 지금 이 브라우저가 회장님인가 — 맞으면 토끼, 아니면 기존 로봇 */
+  function syncChairmanAvatar() {
+    if (!state.fig) return false;
+    return setOwnAvatarKind(avatarLooksLikeChairman() ? 'rabbit' : 'robot');
+  }
+
+  /* 아바타 종류에 맞는 걷기·대기 애니메이션으로 넘긴다(토끼 / 기존 로봇) */
+  function animateFigure(fig, parts, dt, walk, speed, elapsed) {
+    if (!parts) return;
+    if (fig && fig.kind === 'rabbit') { animateRabbit(fig, dt, elapsed, speed); return; }
+    animateRobot(parts, dt, walk, speed, elapsed);
+  }
+  function animateSeatedAny(parts, dt, elapsed) {
+    if (parts && parts.kind === 'rabbit') { animateRabbitSeated(parts, dt, elapsed); return; }
+    animateSeated(parts, dt, elapsed);
   }
 
   /* ── 부스 · 판넬 ────────────────────────────── */
@@ -16241,6 +16898,13 @@
     toast('🎬 문화공간 — 긴 통로 왼쪽 첫 번째 방이 무료 영화관, 두 번째 방이 노래방 · 동쪽 문 너머는 📚 쉼터·☕ 수다카페', 4200);
   }
 
+  /* 🎤 노래방 — 무대 앞(7.2, 43)에서 문 쪽을 바라본다 (검증·바로 가기용) */
+  function goKaraoke() {
+    teleport({ x: 7.2, z: 43.0, yaw: -Math.PI / 2, pitch: 0.05 });
+    state.activeTicker = null;
+    setActiveZone(null);
+  }
+
   /* 🕹️ 오락실 — 문 안쪽 아케이드 통로 시작점에서 서쪽(-x)을 바라본다 */
   function goArcade() {
     teleport({ x: ARCADE_ROOM.x1 - 1.6, z: ARCADE_ROOM.aisle.cz, yaw: -Math.PI / 2, pitch: 0.02 });
@@ -16539,7 +17203,7 @@
         var ch = CHAIRS[state.seated.index];
         if (state.avatar && ch) { state.avatar.position.y = state.floorY; state.avatar.rotation.y = ch.ry; }
         state.vel.set(0, 0, 0);
-        animateSeated(state.avatarParts, dt, state.elapsed);
+        animateSeatedAny(state.avatarParts, dt, state.elapsed);
         return;
       }
     }
@@ -16579,7 +17243,7 @@
       state.walk += dt * 1.2;
     }
     var parts = state.avatarParts;
-    animateRobot(parts, dt, state.walk, state.speedSmooth, state.elapsed);
+    animateFigure(state.fig, parts, dt, state.walk, state.speedSmooth, state.elapsed);
     state.avatar.position.y = state.floorY;   // 층 바닥 높이 고정 (바운스는 rig 안에서만)
   }
 
@@ -23164,6 +23828,73 @@
     cnGroupSync();
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🕺 노래방 춤 단추 — 노래방 방 안(또는 노래방 창)에서 바로 고른다
+     ──────────────────────────────────────────────────────────────
+     천천히 · 중간 · 격렬히 · 멈춤. 내 캐릭터(로봇·토끼)와 원격 방문자 모두 같은 춤을 춘다.
+     노래방을 나가면 danceTick() 이 자동으로 멈춘다.
+     ══════════════════════════════════════════════════════════════════ */
+  var DANCE_UI = { on: false };
+  var DANCE_NAME = { 1: '천천히', 2: '중간', 3: '격렬히' };
+
+  function danceUiSync() {
+    var lv = state.dance | 0;
+    var list = document.querySelectorAll('[data-dance]');
+    for (var i = 0; i < list.length; i++) {
+      var n = parseInt(list[i].getAttribute('data-dance'), 10) || 0;
+      list[i].classList.toggle('on', n === lv);
+      list[i].setAttribute('aria-pressed', n === lv ? 'true' : 'false');
+    }
+  }
+
+  function setDance(n, opt) {
+    opt = opt || {};
+    n = parseInt(n, 10) || 0;
+    if (n < 0 || n > 3) n = 0;
+    state.dance = n;
+    if (state.avatarParts) {
+      state.avatarParts.dance = n;
+      if (!n) state.avatarParts.danceT = 0;
+    }
+    danceUiSync();
+    broadcastState(true);
+    if (!opt.quiet) {
+      toast(n ? ('🕺 춤 ' + DANCE_NAME[n] + ' — 3인칭으로 보면 내 캐릭터가 춥니다')
+              : '🕺 춤을 멈췄습니다', 2200);
+    }
+    return n;
+  }
+
+  /* 노래방 방 안/밖 — 단추 바 표시와 자동 해제를 한 곳에서 */
+  function danceTick() {
+    var on = false;
+    if (state.floor !== 2 && state.avatar) on = inKaraokeRoom(state.avatar.position.x, state.avatar.position.z);
+    if (on !== DANCE_UI.on) {
+      DANCE_UI.on = on;
+      document.body.classList.toggle('in-karaoke', on);
+      danceUiSync();
+    }
+    if (!on && state.dance) {
+      setDance(0, { quiet: true });
+      toast('🎤 노래방을 나와 춤을 멈췄습니다', 2400);
+    }
+  }
+
+  function bindDanceUi() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== document.body) {
+        if (t.getAttribute && t.getAttribute('data-dance') !== null) {
+          e.preventDefault();
+          setDance(parseInt(t.getAttribute('data-dance'), 10) || 0);
+          return;
+        }
+        t = t.parentNode;
+      }
+    });
+    danceUiSync();
+  }
+
   function openKaraoke() {
     karaokeLoadPrefs();
     renderKaraokePicks();
@@ -23487,13 +24218,16 @@
     var v = visitors[msg.id];
     if (!v) {
       if (Object.keys(visitors).length >= 12) return null;
-      var fig = makeFigure({ accent: clientColor(msg.id), name: msg.name || '방문자' });
+      var fig = (msg.av === 'rabbit')
+        ? makeRabbitFigure({ name: msg.name || '방문자' })
+        : makeFigure({ accent: clientColor(msg.id), name: msg.name || '방문자' });
       fig.group.position.set(typeof msg.x === 'number' ? msg.x : 0,
                              typeof msg.y === 'number' ? msg.y : 0,
                              typeof msg.z === 'number' ? msg.z : 0);
       state.scene.add(fig.group);
       v = visitors[msg.id] = {
         fig: fig, name: msg.name || '방문자',
+        dance: (typeof msg.dn === 'number' ? msg.dn : 0),
         room: msg.room || 'gallery',
         target: { x: fig.group.position.x, y: fig.group.position.y, z: fig.group.position.z, ry: 0 },
         lastSeen: performance.now(),
@@ -23518,6 +24252,23 @@
       setNameTag(v.fig.tag, msg.name);
       updateChatPeople();
     }
+    /* 🐰 상대가 회장님이면(av:'rabbit') 이 화면에서도 토끼로 바꿔 보여 준다 */
+    var wantKind = (msg.av === 'rabbit') ? 'rabbit' : 'robot';
+    if (v.fig.kind !== wantKind) {
+      var oldFig = v.fig, p0 = oldFig.group.position, r0 = oldFig.group.rotation.y;
+      var nf = (wantKind === 'rabbit')
+        ? makeRabbitFigure({ name: v.name })
+        : makeFigure({ accent: clientColor(msg.id), name: v.name });
+      nf.group.position.copy(p0);
+      nf.group.rotation.y = r0;
+      state.scene.remove(oldFig.group);
+      disposeFigure(oldFig);
+      state.scene.add(nf.group);
+      v.fig = nf;
+    }
+    /* 🕺 춤 단계 */
+    if (typeof msg.dn === 'number') v.dance = msg.dn;
+    if (v.fig.parts) v.fig.parts.dance = v.dance || 0;
     return v;
   }
 
@@ -23545,7 +24296,7 @@
       var moved = Math.hypot(p.x - px, p.z - pz) / Math.max(dt, 0.001);
       if (v.walk == null) v.walk = 0;
       v.walk += dt * Math.max(1.2, moved * 1.9);
-      animateRobot(v.fig.parts, dt, v.walk, moved, state.elapsed);
+      animateFigure(v.fig, v.fig.parts, dt, v.walk, moved, state.elapsed);
       var dy = v.target.ry - v.fig.group.rotation.y;
       dy = ((dy + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
       v.fig.group.rotation.y += dy * Math.min(1, dt * 8);
@@ -23660,7 +24411,9 @@
       type: 'state', id: REALTIME.id(), name: ownName(),
       x: +a.x.toFixed(2), z: +a.z.toFixed(2), y: +(state.floorY || 0),
       room: VOICE.scopeOfFloor(),
-      ry: +(state.avatar.rotation.y).toFixed(2)
+      ry: +(state.avatar.rotation.y).toFixed(2),
+      av: state.avatarKind || 'robot',        // 🐰 회장님은 다른 화면에서도 토끼로 보인다
+      dn: state.dance || 0                    // 🕺 노래방 춤 단계
     });
   }
 
@@ -23695,7 +24448,8 @@
       room: VOICE.scopeOfFloor(),
       x: state.avatar ? +state.avatar.position.x.toFixed(2) : 0,
       y: +(state.floorY || 0),
-      z: state.avatar ? +state.avatar.position.z.toFixed(2) : 0 });
+      z: state.avatar ? +state.avatar.position.z.toFixed(2) : 0,
+      av: state.avatarKind || 'robot', dn: state.dance || 0 });
   }
   /* 입력창에 글자를 치는 동안 — 엔터·다른 곳 누르기 없이도 바로 저장·이름표·실시간 반영.
      빈 값일 때는 아무것도 덮어쓰지 않는다(타이핑 중 입력창 글자를 건드리지 않음). */
@@ -25201,6 +25955,7 @@
     $('btn-bow').addEventListener('click', function () { greetMe('bow'); });
     bindDeskModal();          // 프런트데스크 상담 창(루아·도현)
     bindKaraoke();            // 🎤 1층 문화공간 노래방 모달(선곡·반주·마이크 에코)
+    bindDanceUi();            // 🕺 노래방 춤 단추(천천히·중간·격렬히·멈춤)
     bindCinema();             // 🎬 1층 무료 영화관 모달(공개작 상영·전체화면)
     bindLiveCam();            // 🌎 1층 문화공간 세계 라이브 캠 창(실제 실시간 방송)
     $('tv-close').addEventListener('click', closeNewsTV);
@@ -25365,6 +26120,7 @@
     updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
     updateWarmFire(dt);   // 🔥 쉼터 벽난로 불꽃·불빛 흔들림
     shelterTick();        // 📚 쉼터 음악 단추 바 표시/숨김 · 방을 나가면 자동 정지
+    danceTick();          // 🕺 노래방 춤 단추 바 · 방을 나가면 자동 해제
     cafeTick();           // ☕ 수다 카페 음성·채팅 단추 바 표시
     tickLiveCamScreens(performance.now());   // 🌎 라운지 4면 현지 시계 · 🎧 입체음향 리스너
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
@@ -25572,6 +26328,7 @@
     HEEMANG.isChairman = true;
     HEEMANG.following = true;
     try { localStorage.setItem(CHAIRMAN_KEY, '1'); } catch (e) {}
+    try { syncChairmanAvatar(); } catch (e) {}      // 🐰 즉시 토끼로 — 새로고침 필요 없음
     heemangUpdateChip();
     if (first || opts.arrive) {
       heemangArrival(opts.via || 'pin');
@@ -30177,8 +30934,25 @@
           }
         },
         visitsTracked: function () { return VISITS.shouldTrack(); },   // 읽기 전용 — 검증용
+        // 🐰 회장님 토끼 아바타 · 🕺 노래방 춤 — 검증용
+        avatar: {
+          kind: function () { return state.avatarKind || 'robot'; },
+          chairman: avatarLooksLikeChairman,
+          sync: syncChairmanAvatar,
+          set: setOwnAvatarKind,
+          dance: function () { return state.dance | 0; },
+          setDance: setDance,
+          parts: function () { return state.avatarParts; },
+          visitors: function () {
+            return Object.keys(visitors).map(function (k) {
+              return { id: k, kind: visitors[k].fig.kind, dance: visitors[k].dance || 0, name: visitors[k].name };
+            });
+          }
+        },
         goTicker: goTicker,
         goEntrance: goEntrance,
+        goKaraoke: goKaraoke,
+        teleport: teleport,
         goRoom: goRoom,
         goDesk: goDesk,
         desk: {
