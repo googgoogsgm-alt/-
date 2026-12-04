@@ -2285,6 +2285,19 @@
           <b id="ad-total">–</b><span class="ad-s" id="ad-total-sub">불러오는 중…</span>
         </div>
       </div>
+      <h3 class="ad-h">🪙 방문객 지급 독도코인 (회장님 제외)</h3>
+      <div class="ad-cards">
+        <div class="ad-card">
+          <span class="ad-k">전체 지급 합계</span>
+          <b id="ad-dkd-total">–</b><span class="ad-s" id="ad-dkd-total-sub">불러오는 중…</span>
+        </div>
+        <div class="ad-card">
+          <span class="ad-k">오늘 지급 (한국시간)</span>
+          <b id="ad-dkd-today">–</b><span class="ad-s" id="ad-dkd-today-sub">불러오는 중…</span>
+        </div>
+      </div>
+      <ul class="ad-recent" id="ad-dkd-recent"></ul>
+      <p class="ad-note hidden" id="ad-dkd-note"></p>
       <h3 class="ad-h">최근 7일 일별 추이</h3>
       <div class="ad-daily" id="ad-daily"></div>
       <h3 class="ad-h">최근 입장 기록 (30건)</h3>
@@ -17757,13 +17770,19 @@
       el.classList.add('show');
       return;
     }
-    if (Math.hypot(p.x - EVT_POS.capsule.x, p.z - EVT_POS.capsule.z) < 2.2) {
-      state.nearCapsule = true;
-      if ($('near-text').textContent !== '🕰️ 독도 타임캡슐 · 눌러서 봉인·열람') {
-        $('near-text').textContent = '🕰️ 독도 타임캡슐 · 눌러서 봉인·열람';
+    var capD = Math.hypot(p.x - EVT_POS.capsule.x, p.z - EVT_POS.capsule.z);
+    if (capD < 2.2) {
+      // 그날 보물상자가 우체통 옆에 놓이면, 더 가까운 쪽을 안내한다
+      var chNearCap = trNearestChest(p);
+      var chCapD = chNearCap ? Math.hypot(p.x - chNearCap.x, p.z - chNearCap.z) : 99;
+      if (chCapD > capD) {
+        state.nearCapsule = true;
+        if ($('near-text').textContent !== '🕰️ 독도 타임캡슐 · 눌러서 봉인·열람') {
+          $('near-text').textContent = '🕰️ 독도 타임캡슐 · 눌러서 봉인·열람';
+        }
+        el.classList.add('show');
+        return;
       }
-      el.classList.add('show');
-      return;
     }
     // 🎁 보물상자 — 벽가에 놓인 상자 3.1m 안
     var ch1 = trNearestChest(p);
@@ -29673,6 +29692,77 @@
       }
     }
   }
+  /* ── 🪙 방문객 지급 DKD 서버 집계 (관리자 화면 전용) ───────────── */
+  function dkdAdminNote(text) {
+    var el = $('ad-dkd-note');
+    if (!el) return;
+    if (!text) { el.textContent = ''; el.classList.add('hidden'); return; }
+    el.textContent = text;
+    el.classList.remove('hidden');
+  }
+  function renderDkdAdmin(r, why) {
+    var ok = !!(r && r.ok !== false);
+    var tEl = $('ad-dkd-total'), tSub = $('ad-dkd-total-sub');
+    var dEl = $('ad-dkd-today'), dSub = $('ad-dkd-today-sub');
+    var ul = $('ad-dkd-recent');
+    if (ok) {
+      if (tEl) tEl.textContent = dkdFmt(r.total_granted) + ' DKD';
+      if (tSub) tSub.textContent = '순유통 ' + dkdFmt(r.net_circulation) +
+        ' DKD · 수령자 ' + dkdFmt(r.recipients) + '명';
+      if (dEl) dEl.textContent = dkdFmt(r.today_granted) + ' DKD';
+      if (dSub) dSub.textContent = r.asof ? ('한국시간 ' + r.asof + ' 기준') : '한국시간 자정 기준';
+      if (ul) {
+        var rows = r.recent || [];
+        ul.innerHTML = rows.length ? rows.map(function (x) {
+          var d = (+x.delta) || 0;
+          return '<li><span class="t">' + escapeHtml(fmtKst(x.created_at)) + '</span>' +
+            '<span class="n">' + escapeHtml(String(x.reason || '전시관 활동').slice(0, 26)) +
+            ' <b style="color:' + (d > 0 ? '#1f7a4a' : '#b03a2e') + '">' +
+            (d > 0 ? '+' : '') + d + '</b></span>' +
+            '<span class="d">' + escapeHtml(String(x.visitor || '')) + '</span></li>';
+        }).join('') : '<li class="empty">아직 서버에 기록된 지급 내역이 없습니다</li>';
+      }
+      dkdAdminNote('');
+    } else {
+      if (tEl) tEl.textContent = '–';
+      if (dEl) dEl.textContent = '–';
+      if (tSub) tSub.textContent = '기록 DB(SQL) 적용 후 표시';
+      if (dSub) dSub.textContent = '기록 DB(SQL) 적용 후 표시';
+      if (ul) ul.innerHTML = '<li class="empty">서버 기록이 아직 없습니다</li>';
+      dkdAdminNote(why === 'missing'
+        ? '방문객 지급 DKD 집계는 Supabase SQL Editor에서 supabase_upgrade_dkd.sql 을 한 번 실행하면 자동으로 켜집니다. (지금도 방문객 지갑은 정상 동작합니다)'
+        : why === 'offline' ? '오프라인 파일로 열려 있어 서버 집계를 읽을 수 없습니다.'
+        : why === 'test' ? '테스트 접속에서는 서버 집계를 조회하지 않습니다.'
+        : '지급 집계 서버에 연결하지 못했습니다. 잠시 후 🔄 새로고침을 눌러 주세요.');
+    }
+  }
+  function loadDkdAdminStats() {
+    if (!$('ad-dkd-total') || !VISITS.pin) return;
+    var tSub = $('ad-dkd-total-sub'), dSub = $('ad-dkd-today-sub');
+    if (tSub) tSub.textContent = '불러오는 중…';
+    if (dSub) dSub.textContent = '불러오는 중…';
+    if (!PANELS.online()) { renderDkdAdmin(null, 'offline'); return; }
+    if (isTestClient() && !dkdevAllowed('dkdadmin')) { renderDkdAdmin(null, 'test'); return; }
+    // 한 번 실패해도 관리자 화면을 다시 열어 2분이 지났으면 다시 확인한다(SQL 적용 직후 반영)
+    if (DKDEVT.ok === false && Date.now() - (DKDEVT.failedAt || 0) < 120000) {
+      renderDkdAdmin(null, 'missing');
+      return;
+    }
+    VISITS.rpc('admin_get_dkd_stats', { pin_input: VISITS.pin }).then(function (r) {
+      if (r && r.ok === false) {
+        if (r.error === 'pin') { VISITS.pin = ''; adminLock('관리자 PIN이 맞지 않습니다.', true); return; }
+        dkdevMark(false);
+        renderDkdAdmin(null, 'missing');
+        return;
+      }
+      dkdevMark(true);
+      renderDkdAdmin(r || {});
+    }).catch(function (e) {
+      if (dkdevMissing(e)) { dkdevMark(false); renderDkdAdmin(null, 'missing'); }
+      else renderDkdAdmin(null, 'net');
+    });
+  }
+
   function loadAdminStats() {
     renderAdminLive();
     if (!VISITS.pin) return;
@@ -29699,6 +29789,7 @@
         adminNote('통계 서버에 연결하지 못했습니다. 잠시 후 🔄 새로고침을 눌러 주세요.');
       }
     });
+    loadDkdAdminStats();          // 🪙 방문객 지급 DKD 카드도 같은 새로고침에 맞춰 읽는다
   }
   function adminVerify() {
     var pin = String(($('ad-pin') && $('ad-pin').value) || '').trim();
@@ -30793,6 +30884,7 @@
     dkdSave();
     dkdPaintHud(true);
     if (dkdIsOpen()) dkdRender();
+    dkdevPush(amount, why);          // 🪙 서버 원장(관리자 집계용) — DB 없으면 조용히 건너뛴다
     if (!silent) toast('🪙 +' + dkdFmt(amount) + ' DKD 적립 · ' + why);
     return amount;
   }
@@ -30809,8 +30901,79 @@
     dkdSave();
     dkdPaintHud(true);
     if (dkdIsOpen()) dkdRender();
+    dkdevPush(-amount, why);         // 🪙 서버 원장(관리자 집계용)
     if (!silent) toast('🪙 −' + dkdFmt(amount) + ' DKD · ' + why);
     return true;
+  }
+
+  /* ══ 🪙 DKD 서버 원장 — 방문객 지급·사용을 Supabase에 조용히 남긴다 ═════════
+     · 테스트·자동화 접속(isTestClient)과 오프라인 파일에서는 호출하지 않는다.
+     · SQL(supabase_upgrade_dkd.sql) 미적용이면 첫 시도에서 404를 만나 그 세션에서는
+       더 보내지 않고, 지갑(localStorage)은 아무 영향 없이 그대로 동작한다.
+     · 못 보낸 기록은 localStorage 큐에 남겨, DB가 준비된 뒤 다음 접속에서 보낸다. */
+  var DKDEVT = { QKEY: 'mg_dkd_events_q_v1', OKKEY: 'mg_dkd_db_ok_v1',
+    queue: [], ok: null, busy: false, timer: null, loaded: false };
+
+  function dkdevLoad() {
+    if (DKDEVT.loaded) return;
+    DKDEVT.loaded = true;
+    try {
+      var a = JSON.parse(localStorage.getItem(DKDEVT.QKEY) || '[]');
+      DKDEVT.queue = Array.isArray(a) ? a.filter(function (x) { return x && isFinite(x.d) && +x.d; }).slice(-30) : [];
+    } catch (e) { DKDEVT.queue = []; }
+    try {
+      var f = sessionStorage.getItem(DKDEVT.OKKEY);
+      DKDEVT.ok = f === '1' ? true : (f === '0' ? false : null);
+    } catch (e) {}
+  }
+  function dkdevSave() {
+    try { localStorage.setItem(DKDEVT.QKEY, JSON.stringify(DKDEVT.queue.slice(-30))); } catch (e) {}
+  }
+  function dkdevMark(ok) {
+    DKDEVT.ok = !!ok;
+    DKDEVT.failedAt = ok ? 0 : Date.now();
+    try { sessionStorage.setItem(DKDEVT.OKKEY, ok ? '1' : '0'); } catch (e) {}
+  }
+  function dkdevMissing(e) {
+    var d = e && e.detail;
+    var s = (typeof d === 'string') ? d : (d && (d.message || d.code)) || (e && e.message) || '';
+    return /PGRST202|could not find the function|does not exist|404/i.test(String(s));
+  }
+  /* 자동화 검증에서만 ?dkdevent=1 로 실제 호출 경로를 시험한다(일반 방문자·테스트 접속은 막힘) */
+  function dkdevAllowed(tag) {
+    try {
+      if (!isTestClient()) return true;
+      return new RegExp('[?&]' + (tag || 'dkdevent') + '=1').test(location.search || '');
+    } catch (e) { return false; }
+  }
+  function dkdevPush(delta, reason) {
+    delta = Math.round(+delta || 0);
+    if (!delta) return;
+    if (!dkdevAllowed() || !PANELS.online()) return;
+    dkdevLoad();
+    if (DKDEVT.ok === false) return;
+    DKDEVT.queue.push({ t: Date.now(), d: delta, r: String(reason || '').slice(0, 120) });
+    DKDEVT.queue = DKDEVT.queue.slice(-30);
+    dkdevSave();
+    dkdevFlush();                    // 바로 보낸다(모바일 백그라운드 타이머 지연에 기대지 않는다)
+  }
+  function dkdevFlush() {
+    dkdevLoad();
+    if (DKDEVT.busy || DKDEVT.ok === false || !DKDEVT.queue.length) return;
+    if (!PANELS.online() || !dkdevAllowed()) return;
+    var ev = DKDEVT.queue[0];
+    DKDEVT.busy = true;
+    VISITS.rpc('record_dkd_event', {
+      p_visitor_id: VISITS.vid(), p_session_id: VISITS.sid(),
+      p_is_admin: !!avatarLooksLikeChairman(), p_delta: ev.d, p_reason: ev.r
+    }).then(function () {
+      DKDEVT.busy = false;
+      DKDEVT.queue.shift(); dkdevSave(); dkdevMark(true);
+      if (DKDEVT.queue.length) dkdevFlush();
+    }).catch(function (e) {
+      DKDEVT.busy = false;
+      if (dkdevMissing(e)) dkdevMark(false);   // SQL 미적용 — 큐는 남기고 이번 접속에서는 더 보내지 않는다
+    });
   }
 
   function dkdClaimDaily() {
@@ -30860,6 +31023,8 @@
     dkdApplyToken(DKD.FALLBACK);
     dkdPaintHud();
     dkdRenderDaily();
+    dkdevLoad();
+    if (DKDEVT.queue.length) dkdevFlush();   // 지난 접속에서 못 보낸 기록이 있으면 바로 보낸다
 
     var btn = $('btn-dkd');
     if (btn) btn.addEventListener('click', dkdOpen);
@@ -32180,6 +32345,16 @@
           place: predPlace,
           settle: function () { predSettle(true); return PRED.list.slice(0, 3); },
           capsule: function () { capLoad(); return CAP.list.slice(0, 5); },
+          dkdAdmin: function () {
+            var t = $('ad-dkd-total'), d = $('ad-dkd-today'), n = $('ad-dkd-note');
+            return { total: t ? t.textContent : '', today: d ? d.textContent : '',
+                     sub: $('ad-dkd-total-sub') ? $('ad-dkd-total-sub').textContent : '',
+                     note: n ? n.textContent : '',
+                     shown: !!document.querySelector('#ad-body:not(.hidden)') };
+          },
+          dkdQueue: function () { dkdevLoad(); return { n: DKDEVT.queue.length, ok: DKDEVT.ok, busy: DKDEVT.busy, timer: !!DKDEVT.timer }; },
+          dkdFlush: function () { dkdevFlush(); return true; },
+          dkdAllowed: function () { return dkdevAllowed(); },
           seal: capSeal,
           fxInfo: function () {
             return { tag: state.fig && state.fig.tag ? state.fig.tag.userData.label : '',
