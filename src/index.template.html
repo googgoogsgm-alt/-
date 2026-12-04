@@ -31787,7 +31787,7 @@
     cRoof.userData.hit = { kind: 'capsule' };
     cg.add(cRoof);
     var cSlot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.02), MAT.gold);
-    cSlot.position.set(0, 1.12, 0.172);
+    cSlot.position.set(0, 1.12, -0.172);   // 우편 투입구는 중앙홀을 보는 앞면(-Z)
     cSlot.userData.hit = { kind: 'capsule' };
     cg.add(cSlot);
     var cTag = makeNameTag('🕰️ 독도 타임캡슐');
