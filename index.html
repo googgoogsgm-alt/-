@@ -30956,6 +30956,8 @@
             });
           }
         },
+        // 실시간 버스로 직접 보내기 — 검증용(테스트 접속은 스스로 보내지 못하므로)
+        realtime: { send: function (m) { try { REALTIME.send(m); } catch (e) {} }, mode: function () { return REALTIME.mode(); } },
         goTicker: goTicker,
         goEntrance: goEntrance,
         goKaraoke: goKaraoke,
