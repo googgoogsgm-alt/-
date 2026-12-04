@@ -1943,6 +1943,71 @@
     .dkd-amt b{font-size:26px}
     .dkd-ledger{max-height:34vh}
   }
+  /* ══ 🏆 4대 신기능 — 명예의 전당 · 챌린지 · 상점 · 타임캡슐 ══════════ */
+  body.in-cinema #btn-events{display:none!important}
+  .ev-sheet{max-width:560px}
+  .ev-chip{background:linear-gradient(135deg,#8a6d1f,#c9a227);color:#fff}
+  .ev-hub{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 10px}
+  .ev-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.4px solid var(--line);
+    background:#fff;border-radius:16px;padding:12px 12px 11px;font-family:inherit;cursor:pointer;text-align:left;
+    box-shadow:0 6px 18px rgba(9,15,28,.06)}
+  .ev-tile:active{transform:scale(.98)}
+  .ev-tile .i{font-size:20px;line-height:1}
+  .ev-tile b{font-size:13px;font-weight:900;color:var(--ink);letter-spacing:-.3px}
+  .ev-tile small{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .ev-sec{margin-top:14px}
+  .ev-sec h3{margin:0 0 7px;font-size:12px;font-weight:900;color:var(--ink-2);letter-spacing:.01em}
+  .ev-bal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;
+    padding:10px 13px;border-radius:14px;background:linear-gradient(140deg,#fffaee,#f4e3a8);
+    border:1.3px solid #e0c66e}
+  .ev-bal span{font-size:11.5px;font-weight:900;color:#7a5c07}
+  .ev-bal b{font-size:20px;font-weight:900;color:#3d2f04;font-variant-numeric:tabular-nums}
+  .ev-stats{display:grid;gap:7px}
+  .ev-stat{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;background:#fff;
+    border:1.2px solid var(--line)}
+  .ev-stat .lab{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:var(--ink-2);line-height:1.35}
+  .ev-stat .lab small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
+  .ev-stat b{flex:0 0 auto;font-size:16px;font-weight:900;color:#8a6d1f;font-variant-numeric:tabular-nums}
+  .ev-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .ev-list li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:2px 8px;align-items:center;
+    padding:9px 11px;border-radius:12px;background:#fff;border:1.2px solid var(--line)}
+  .ev-list li .d{font-size:10px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ev-list li .n{min-width:0;font-size:11.5px;font-weight:900;color:var(--ink);line-height:1.35}
+  .ev-list li .n small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
+  .ev-list li .r{font-size:12px;font-weight:900;text-align:right;white-space:nowrap}
+  .ev-list .r.up{color:#1f7a4a} .ev-list .r.down{color:#b03a2e}
+  .ev-list .r.wait{color:#8a6d1f} .ev-list .r.pend{color:#5b6b85}
+  .ev-list li.empty{display:block;text-align:center;padding:14px 10px;font-size:11px;font-weight:700;color:var(--muted)}
+  .ev-opts{display:flex;flex-wrap:wrap;gap:6px}
+  .ev-opt{border:1.4px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;font-family:inherit;
+    font-size:12px;font-weight:900;color:var(--ink-2);cursor:pointer}
+  .ev-opt small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:1px}
+  .ev-opt.on{background:var(--navy-solid);border-color:var(--navy-solid);color:#fff}
+  .ev-opt.on small{color:#cfd8e8}
+  .ev-base{margin:9px 0 0;font-size:11.5px;font-weight:800;color:var(--ink-2)}
+  .ev-btn{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;
+    font-size:14px;font-weight:900;color:#241c00;padding:12px;background:linear-gradient(140deg,#f6e3a3,#d9bd63);
+    box-shadow:0 8px 20px rgba(201,162,39,.32)}
+  .ev-btn:active{transform:scale(.985)}
+  .ev-btn.sm{font-size:12px;padding:9px 10px;margin-top:6px;box-shadow:none}
+  .ev-btn[disabled]{background:#eef1f6;color:#8a94a6;box-shadow:none;cursor:default}
+  .ev-form textarea{width:100%;min-height:74px;resize:vertical;border:1.4px solid var(--line);border-radius:13px;
+    padding:10px 12px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:#fff;line-height:1.5}
+  .ev-target{display:flex;gap:6px;margin-top:7px}
+  .ev-target select,.ev-target input{flex:1 1 0;min-width:0;border:1.4px solid var(--line);border-radius:12px;
+    padding:9px 10px;font-family:inherit;font-size:12px;font-weight:800;color:var(--ink-2);background:#fff}
+  .ev-note{margin:12px 0 0;font-size:10px;font-weight:700;color:#8b96a8;line-height:1.55}
+  .ev-rowbtn{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+  .ev-mini{border:1.2px solid var(--line);background:#fff;border-radius:10px;padding:6px 9px;font-family:inherit;
+    font-size:11px;font-weight:900;color:var(--ink-2);cursor:pointer}
+  .ev-mini.on{background:#0f1724;color:#fff;border-color:#0f1724}
+  .ev-dday{font-size:10px;font-weight:900;color:#8a6d1f}
+  @media (max-width:430px){
+    #eventsModal .sheet,#hallOfFameModal .sheet,#predictModal .sheet,#dkdShopModal .sheet,#capsuleModal .sheet{padding:15px 13px 14px}
+    .ev-list li{grid-template-columns:48px minmax(0,1fr) auto}
+    .ev-tile{padding:10px}
+    .ev-tile b{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -2029,6 +2094,8 @@
   <button class="fab" id="btn-sit" style="display:none"><span class="ico">🪑</span><span id="sit-label">앉기</span></button>
   <button class="fab" id="btn-view"><span class="ico">👁</span><span id="view-label">1인칭</span></button>
   <button class="fab" id="btn-gb"><span class="ico">📌</span>메모판</button>
+  <!-- 🏆 명예·챌린지 — 명예의 전당·시세 챌린지·칭호 상점·타임캡슐을 한 창에서 -->
+  <button class="fab" id="btn-events" aria-haspopup="dialog" title="명예의 전당 · 내일 시세 챌린지 · 칭호 상점 · 타임캡슐"><span class="ico">🏆</span>명예·챌린지</button>
   <div id="greet" style="display:none">
     <button type="button" class="fab greet" id="btn-wave" title="손 흔들어 인사" aria-label="손 흔들어 인사"><span class="ico">👋</span>손흔들기</button>
     <button type="button" class="fab greet" id="btn-bow" title="꾸벅 인사" aria-label="꾸벅 인사"><span class="ico">🙇</span>인사</button>
@@ -2356,6 +2423,10 @@
         <button type="button" class="dkd-btn" id="dkd-daily">일일 출석 받기 +10 DKD</button>
         <span class="dkd-daily-note" id="dkd-daily-note">하루 1회 · 한국 시간 자정에 다시 채워집니다</span>
       </div>
+      <div class="dkd-daily" style="margin-top:9px">
+        <button type="button" class="dkd-btn" id="dkd-shop-link">🏷️ 칭호·이펙트 상점</button>
+        <button type="button" class="dkd-btn" id="dkd-challenge-link">🎯 내일 시세 챌린지</button>
+      </div>
     </div>
 
     <section class="dkd-sec">
@@ -2377,6 +2448,124 @@
       <div class="dkd-vtop"><span class="dom">독도국제무역.com</span><span style="font-size:10px;color:#9fb0c9">1단계 · 전시관 내부 전용</span></div>
     </div>
     <p class="dkd-note">DKD는 투자 상품이 아니며 시세·수익을 약속하지 않습니다. 1단계에서는 현금 환전·외부 전송·양도가 불가능합니다. 보상 기준은 전시관 공지로 바뀔 수 있습니다.</p>
+  </div>
+</div>
+
+<!-- ══ 🏆 4대 신기능 — 이름·챌린지·상점·타임캡슐 ══════════════════════
+     · 모두 1층 중앙홀의 3D 물체(명예의 전당 판·챌린지 키오스크·타임캡슐 우체통)에서 직접 열린다.
+     · 지갑(🪙) 안의 바로가기와 오른쪽 🏆 단추로도 같은 창이 열린다. -->
+<div id="eventsModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+  <div class="sheet small ev-sheet">
+    <button class="x" id="ev-close" aria-label="닫기">✕</button>
+    <div class="head">
+      <span class="chip ev-chip">🏆 1층 중앙홀 · 기록과 참여</span>
+      <h2 id="ev-title">🏆 명예·챌린지</h2>
+      <p class="sub">중앙홀 북쪽 벽 <b>명예의 전당</b>·<b>시세 챌린지 키오스크</b>, 메모판 옆 <b>타임캡슐 우체통</b>에서도 바로 열립니다.</p>
+    </div>
+    <div class="ev-hub">
+      <button type="button" class="ev-tile" data-ev="fame"><span class="i">🏆</span><b>변곡 명예의 전당</b><small>v2.1 실측 기록판</small></button>
+      <button type="button" class="ev-tile" data-ev="predict"><span class="i">🎯</span><b>내일 시세 챌린지</b><small>DKD 걸고 방향 예측</small></button>
+      <button type="button" class="ev-tile" data-ev="shop"><span class="i">🏷️</span><b>칭호·이펙트 상점</b><small>3D 이름표·오라 꾸미기</small></button>
+      <button type="button" class="ev-tile" data-ev="capsule"><span class="i">🕰️</span><b>독도 타임캡슐</b><small>목표를 봉인하고 열기</small></button>
+    </div>
+    <p class="ev-note">DKD는 이 브라우저에만 저장되는 1단계 내부 포인트입니다 · 현금 환전·외부 전송 없음</p>
+  </div>
+</div>
+
+<!-- 🏆 변곡 적중 명예의 전당 -->
+<div id="hallOfFameModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fame-title">
+  <div class="sheet small ev-sheet">
+    <button class="x" id="fame-close" aria-label="닫기">✕</button>
+    <div class="head">
+      <span class="chip ev-chip">🏆 v2.1 실측 · 투명 원장</span>
+      <h2 id="fame-title">🏆 변곡 적중 명예의 전당</h2>
+      <p class="sub">10년 비겹침 실측과 실시간 변곡 경보를 <b>맞은 것·틀린 것 모두</b> 그대로 적었습니다. 지어낸 수익률은 없습니다.</p>
+    </div>
+    <section class="ev-sec">
+      <h3>10년 실측 — 기준선에서 고순도까지</h3>
+      <div class="ev-stats" id="fame-back"></div>
+    </section>
+    <section class="ev-sec">
+      <h3>실시간 변곡 경보 원장</h3>
+      <ul class="ev-list" id="fame-list"></ul>
+    </section>
+    <p class="ev-note">결과는 경보 방향에 유리하면 <b>+</b>, 불리하면 <b>−</b> · 시세 기준 <b>2026-12-04 14:02 KST</b> · 출처 <b>trading/forecast_latest.json</b> · <b>trading/overseas-futures-system.md</b></p>
+  </div>
+</div>
+
+<!-- 🎯 내일 시세 방향 챌린지 -->
+<div id="predictModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pd-title">
+  <div class="sheet small ev-sheet">
+    <button class="x" id="pd-close" aria-label="닫기">✕</button>
+    <div class="head">
+      <span class="chip ev-chip">🎯 DKD 챌린지</span>
+      <h2 id="pd-title">내일 시세 방향 챌린지</h2>
+      <p class="sub">DKD를 걸고 다음 영업일 방향을 맞혀 보세요 · <b>하루 1회</b> · 맞히면 건 만큼 더(2배) 돌려받습니다</p>
+    </div>
+    <div class="ev-bal"><span>내 DKD 잔액</span><b id="pd-bal">0</b></div>
+    <section class="ev-sec"><h3>종목</h3><div class="ev-opts" id="pd-syms"></div></section>
+    <section class="ev-sec"><h3>방향</h3><div class="ev-opts" id="pd-dirs">
+      <button type="button" class="ev-opt" data-dir="up">▲ 상승</button>
+      <button type="button" class="ev-opt" data-dir="down">▼ 하락</button>
+    </div></section>
+    <section class="ev-sec"><h3>걸 DKD</h3><div class="ev-opts" id="pd-stakes">
+      <button type="button" class="ev-opt" data-stake="10">10</button>
+      <button type="button" class="ev-opt" data-stake="30">30</button>
+      <button type="button" class="ev-opt" data-stake="50">50</button>
+    </div></section>
+    <p class="ev-base" id="pd-base">기준가 —</p>
+    <button type="button" class="ev-btn" id="pd-go">상승에 30 DKD 걸기</button>
+    <section class="ev-sec"><h3>내 예측</h3><ul class="ev-list" id="pd-list"></ul></section>
+    <p class="ev-note">정산은 전시관 시세 파일(<b>prices.json</b>)이 <b>예측일보다 뒤 날짜</b>로 갱신될 때 자동으로 이뤄집니다. 그전에는 '정산 대기'로 남고 건 DKD는 잠겨 있습니다. 보합이면 전액 환불됩니다.</p>
+  </div>
+</div>
+
+<!-- 🏷️ DKD 칭호·이펙트 상점 -->
+<div id="dkdShopModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="sheet small ev-sheet">
+    <button class="x" id="sh-close" aria-label="닫기">✕</button>
+    <div class="head">
+      <span class="chip ev-chip">🏷️ DKD 상점</span>
+      <h2 id="sh-title">칭호 · 이펙트 상점</h2>
+      <p class="sub">모은 DKD로 머리 위 이름표와 발밑 3D 이펙트를 바꿉니다 · 구매하면 바로 장착됩니다</p>
+    </div>
+    <div class="ev-bal"><span>내 DKD 잔액</span><b id="sh-bal">0</b></div>
+    <section class="ev-sec"><h3>🏷️ 칭호 — 이름표 앞에 붙습니다</h3><ul class="ev-list" id="sh-titles"></ul></section>
+    <section class="ev-sec"><h3>✨ 이펙트 — 발밑·주변 3D</h3><ul class="ev-list" id="sh-fx"></ul></section>
+    <p class="ev-note">칭호·이펙트는 이 브라우저에 저장되고, 같은 전시관의 다른 방문자 화면에도 함께 보입니다. 한 번 더 누르면 해제됩니다.</p>
+  </div>
+</div>
+
+<!-- 🕰️ 독도 타임캡슐 -->
+<div id="capsuleModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="sheet small ev-sheet">
+    <button class="x" id="cp-close" aria-label="닫기">✕</button>
+    <div class="head">
+      <span class="chip ev-chip">🕰️ 독도 타임캡슐</span>
+      <h2 id="cp-title">🕰️ 독도 타임캡슐</h2>
+      <p class="sub">지금의 다짐이나 목표가를 적어 봉인하세요 · 기한이 되면 이 기기에서 열립니다 · <b>첫 봉인 +5 DKD</b>(1일 1회)</p>
+    </div>
+    <div class="ev-form">
+      <textarea id="cp-text" maxlength="200" placeholder="예: 12월 FOMC 뒤 골드가 3,800을 회복하면 v2.1을 그대로 운영하기"></textarea>
+      <div class="ev-opts" id="cp-when" style="margin-top:7px">
+        <button type="button" class="ev-opt on" data-days="7">7일 후</button>
+        <button type="button" class="ev-opt" data-days="30">1개월 후</button>
+        <button type="button" class="ev-opt" data-days="180">6개월 후</button>
+      </div>
+      <div class="ev-target">
+        <select id="cp-sym" aria-label="관심 품목">
+          <option value="">관심 품목(선택)</option>
+          <option value="GC=F">골드 GC=F</option>
+          <option value="BTC=F">비트코인 BTC=F</option>
+          <option value="PA=F">팔라듐 PA=F</option>
+          <option value="NG=F">천연가스 NG=F</option>
+        </select>
+        <input id="cp-price" inputmode="decimal" placeholder="목표가(선택)" aria-label="목표가">
+      </div>
+      <button type="button" class="ev-btn" id="cp-seal">🕰️ 봉인하기</button>
+    </div>
+    <section class="ev-sec"><h3>봉인한 캡슐</h3><ul class="ev-list" id="cp-list"></ul></section>
+    <p class="ev-note">캡슐은 서버로 보내지 않고 이 브라우저에만 보관됩니다. 브라우저 저장 공간을 지우면 함께 사라집니다.</p>
   </div>
 </div>
 
@@ -5519,17 +5708,17 @@
     g.rotation.y = -2.3;
     state.scene.add(g);
 
-    var sh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4),
+    var sh = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.15),
       new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; g.add(sh);
 
-    var base = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 0.92, 48), MAT.dark);
-    base.position.y = 0.46; g.add(base);
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.47, 0.045, 12, 60), MAT.gold);
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.93; g.add(ring);
-    var top = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.07, 48),
-      new THREE.MeshStandardMaterial({ color: 0x27354f, roughness: 0.35, metalness: 0.4 }));
-    top.position.y = 0.96; g.add(top);
+    /* 2026-12-05 — 앞으로 1.5m 튀어나오던 원형 받침대(반지름 1.5m · 높이 0.92m)를 없앴다.
+       발밑을 가리지 않는 납작한 받침과 얇은 두 기둥만 남겨, 이제 메모판 바로 앞까지
+       걸어와서 판을 읽고 메모를 남길 수 있다. */
+    var plinth = new THREE.Mesh(new THREE.BoxGeometry(2.95, 0.07, 0.44), MAT.dark);
+    plinth.position.set(0, 0.035, -0.06); g.add(plinth);
+    var plinthTrim = new THREE.Mesh(new THREE.BoxGeometry(2.79, 0.028, 0.36), MAT.gold);
+    plinthTrim.position.set(0, 0.072, -0.06); g.add(plinthTrim);
 
     /* 📌 양면 메모판 — 앞면(screen)·뒷면(backScreen)에 같은 캔버스를 그린 판을 세운다.
        한 텐스처를 같이 쓰서, 메모가 갱신되면 두 면이 동시에 바뀐다. */
@@ -5559,8 +5748,8 @@
     g.add(backScreen);
 
     [-0.55, 0.55].forEach(function (x) {
-      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 12), MAT.gold);
-      pole.position.set(x, 1.47, -0.12);
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.95, 12), MAT.gold);
+      pole.position.set(x, 0.975, -0.12);
       g.add(pole);
     });
 
@@ -5569,7 +5758,8 @@
     state.kioskScreen = screen;
     state.kioskBack = backScreen;
     state.pickable.push(screen, backScreen, frame);
-    state.colliders.push({ type: 'circle', x: 10.9, z: 10.9, r: 1.75 });
+    // 받침대가 얇아진 만큼 충돌 반경도 줄여 판 앞 0.5m까지 접근할 수 있게 한다
+    state.colliders.push({ type: 'circle', x: 10.9, z: 10.9, r: 0.5 });
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -15264,7 +15454,9 @@
     ctx.font = '800 24px ' + fontOf();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var label = name || '방문자';
-    if (ctx.measureText(label).width > 216) ctx.font = '800 18px ' + fontOf();
+    var ls = 24;
+    ctx.font = '800 ' + ls + 'px ' + fontOf();
+    while (ls > 12 && ctx.measureText(label).width > 216) { ls -= 2; ctx.font = '800 ' + ls + 'px ' + fontOf(); }
     ctx.fillText(label, 128, 33);
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
@@ -15284,8 +15476,10 @@
     ctx.fillStyle = '#e7cd77';
     ctx.font = '800 24px ' + fontOf();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var label = String(name || '방문자').slice(0, 12);
-    if (ctx.measureText(label).width > 216) ctx.font = '800 18px ' + fontOf();
+    var label = String(name || '방문자').slice(0, 26);
+    var ls = 24;
+    ctx.font = '800 ' + ls + 'px ' + fontOf();
+    while (ls > 12 && ctx.measureText(label).width > 216) { ls -= 2; ctx.font = '800 ' + ls + 'px ' + fontOf(); }
     ctx.fillText(label, 128, 33);
     if (sprite.material.map) sprite.material.map.dispose();
     var tex = new THREE.CanvasTexture(cv);
@@ -16397,6 +16591,7 @@
     state.fig = fig;
     state.avatarParts = fig.parts;
     state.avatarKind = kind;
+    evApplySelfLook();          // 🏷️ 아바타를 바꿔도 칭호·이펙트는 그대로 붙는다
     broadcastState(true);
     return true;
   }
@@ -17323,6 +17518,9 @@
     else if (hit.kind === 'portal') portalAct(hit.side);
     else if (hit.kind === 'news-tv') openNewsTV(hit.tv || 'hall');
     else if (hit.kind === 'guestbook') openGuestbook();
+    else if (hit.kind === 'fame') evtOpen('hallOfFameModal');
+    else if (hit.kind === 'predict') evtOpen('predictModal');
+    else if (hit.kind === 'capsule') evtOpen('capsuleModal');
     else if (hit.kind === 'karaoke') openKaraoke();
     else if (hit.kind === 'arcade') openArcade(hit.game || '');
     else if (hit.kind === 'art-gallery') artViewerOpen('gallery', hit.slot);
@@ -17371,6 +17569,7 @@
     var el = $('near');
     state.nearArcade = null;
     state.nearArt = null;
+    state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
     artRefreshFab();
     if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false; state.nearLiveCam = null; return; }
     var p = state.avatar.position;
@@ -17541,6 +17740,31 @@
       return;
     }
     state.nearPortal = null;
+    // 🏆 명예의 전당(북벽) · 🎯 시세 챌린지 키오스크 · 🕰️ 타임캡슐 우체통 — 가까이 서면 열기 안내
+    if (Math.hypot(p.x - EVT_POS.fame.x, p.z - EVT_POS.fame.z) < 3.0) {
+      state.nearFame = true;
+      if ($('near-text').textContent !== '🏆 변곡 명예의 전당 · 눌러서 기록 보기') {
+        $('near-text').textContent = '🏆 변곡 명예의 전당 · 눌러서 기록 보기';
+      }
+      el.classList.add('show');
+      return;
+    }
+    if (Math.hypot(p.x - EVT_POS.kiosk.x, p.z - EVT_POS.kiosk.z) < 2.9) {
+      state.nearKiosk = true;
+      if ($('near-text').textContent !== '🎯 내일 시세 방향 챌린지 · 눌러서 열기') {
+        $('near-text').textContent = '🎯 내일 시세 방향 챌린지 · 눌러서 열기';
+      }
+      el.classList.add('show');
+      return;
+    }
+    if (Math.hypot(p.x - EVT_POS.capsule.x, p.z - EVT_POS.capsule.z) < 2.2) {
+      state.nearCapsule = true;
+      if ($('near-text').textContent !== '🕰️ 독도 타임캡슐 · 눌러서 봉인·열람') {
+        $('near-text').textContent = '🕰️ 독도 타임캡슐 · 눌러서 봉인·열람';
+      }
+      el.classList.add('show');
+      return;
+    }
     // 🎁 보물상자 — 벽가에 놓인 상자 3.1m 안
     var ch1 = trNearestChest(p);
     if (ch1) {
@@ -24058,9 +24282,12 @@
     if (typeof msg.ry === 'number') v.target.ry = msg.ry;
     if (msg.name && msg.name !== v.name) {
       v.name = msg.name;
-      setNameTag(v.fig.tag, msg.name);
       updateChatPeople();
     }
+    /* 🏷️ 상대가 산 칭호·이펙트 — 이름표 접두어와 발밑 3D를 이 화면에도 반영 */
+    if (msg.ttl !== undefined) v.ttl = msg.ttl || '';
+    if (msg.fx !== undefined) v.fx = msg.fx || '';
+    evApplyRemoteLook(v);
     /* 🐰 상대가 회장님이면(av:'rabbit') 이 화면에서도 토끼로 바꿔 보여 준다 */
     var wantKind = (msg.av === 'rabbit') ? 'rabbit' : 'robot';
     if (v.fig.kind !== wantKind) {
@@ -24074,6 +24301,7 @@
       disposeFigure(oldFig);
       state.scene.add(nf.group);
       v.fig = nf;
+      evApplyRemoteLook(v);
     }
     return v;
   }
@@ -24218,7 +24446,8 @@
       x: +a.x.toFixed(2), z: +a.z.toFixed(2), y: +(state.floorY || 0),
       room: VOICE.scopeOfFloor(),
       ry: +(state.avatar.rotation.y).toFixed(2),
-      av: state.avatarKind || 'robot'         // 🐰 회장님은 다른 화면에서도 토끼로 보인다
+      av: state.avatarKind || 'robot',        // 🐰 회장님은 다른 화면에서도 토끼로 보인다
+      ttl: SHOP.title, fx: SHOP.fx            // 🏷️ 칭호·이펙트도 함께 보낸다
     });
   }
 
@@ -24236,7 +24465,7 @@
     var n = String(name || '').trim().slice(0, 12) || '방문자';
     if (state.fig) {
       state.fig.name = n;
-      setNameTag(state.fig.tag, n);
+      setNameTag(state.fig.tag, evTagLabel(n, SHOP.title));   // 🏷️ 구매한 칭호가 이름표 앞에 붙는다
     }
     return n;
   }
@@ -24254,7 +24483,8 @@
       x: state.avatar ? +state.avatar.position.x.toFixed(2) : 0,
       y: +(state.floorY || 0),
       z: state.avatar ? +state.avatar.position.z.toFixed(2) : 0,
-      av: state.avatarKind || 'robot' });
+      av: state.avatarKind || 'robot',
+      ttl: SHOP.title, fx: SHOP.fx });
   }
   /* 입력창에 글자를 치는 동안 — 엔터·다른 곳 누르기 없이도 바로 저장·이름표·실시간 반영.
      빈 값일 때는 아무것도 덮어쓰지 않는다(타이핑 중 입력창 글자를 건드리지 않음). */
@@ -25541,6 +25771,11 @@
         if (!$('artUpload').classList.contains('hidden')) { artUploadClose(); return; }
         if (!$('artVideo').classList.contains('hidden')) { artVideoClose(); return; }
         if (!$('artModal').classList.contains('hidden')) { artViewerClose(); return; }
+        if (!$('eventsModal').classList.contains('hidden')) { hideOverlay('eventsModal'); return; }
+        if (!$('hallOfFameModal').classList.contains('hidden')) { hideOverlay('hallOfFameModal'); return; }
+        if (!$('predictModal').classList.contains('hidden')) { hideOverlay('predictModal'); return; }
+        if (!$('dkdShopModal').classList.contains('hidden')) { hideOverlay('dkdShopModal'); return; }
+        if (!$('capsuleModal').classList.contains('hidden')) { hideOverlay('capsuleModal'); return; }
         if (!$('dkd-modal').classList.contains('hidden')) { hideOverlay('dkd-modal'); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
@@ -25549,6 +25784,9 @@
       if (document.body.classList.contains('modal-open')) return;
       if (k === 'e' || k === 'enter') {
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
+        if (state.nearFame) { evtOpen('hallOfFameModal'); e.preventDefault(); return; }
+        if (state.nearKiosk) { evtOpen('predictModal'); e.preventDefault(); return; }
+        if (state.nearCapsule) { evtOpen('capsuleModal'); e.preventDefault(); return; }
         if (state.nearArcade) { openArcade(state.nearArcade.id); e.preventDefault(); return; }
         if (state.nearArt) { artAct(state.nearArt.kind, state.nearArt.slot); e.preventDefault(); return; }
         if (state.nearShelter) { shelterConsoleTap(); e.preventDefault(); return; }
@@ -25911,6 +26149,7 @@
     state.elapsed += dt;
 
     updateVisitors(dt);
+    updateAvatarFx(dt);   // ✨ 칭호 이펙트(발밑 링·반짝이) 회전
     updateGreetings();
     updateBubbles(dt);
     updateHosts(dt);      // 프런트데스크 두 캐릭터
@@ -30506,9 +30745,11 @@
       return;
     }
     ul.innerHTML = DKD.log.slice(0, 12).map(function (r) {
+      var neg = r.amt < 0;
       return '<li><span class="t">' + dkdTime(r.t) + '</span>' +
         '<span class="w">' + dkdEsc(r.why) + '</span>' +
-        '<span class="a">+' + dkdFmt(r.amt) + '</span></li>';
+        '<span class="a"' + (neg ? ' style="color:#b03a2e"' : '') + '>' +
+        (neg ? '−' : '+') + dkdFmt(Math.abs(r.amt)) + '</span></li>';
     }).join('');
   }
 
@@ -30554,6 +30795,22 @@
     if (dkdIsOpen()) dkdRender();
     if (!silent) toast('🪙 +' + dkdFmt(amount) + ' DKD 적립 · ' + why);
     return amount;
+  }
+
+  /* 차감 — 상점 구매·챌린지 참가. 잔액이 모자라면 false */
+  function dkdSpend(amount, why, silent) {
+    amount = Math.floor(+amount || 0);
+    if (amount <= 0) return false;
+    dkdLoad();
+    if (DKD.balance < amount) return false;
+    DKD.balance -= amount;
+    DKD.log.unshift({ t: Date.now(), why: String(why || '전시관 활동'), amt: -amount });
+    DKD.log = DKD.log.slice(0, DKD.LOG_MAX);
+    dkdSave();
+    dkdPaintHud(true);
+    if (dkdIsOpen()) dkdRender();
+    if (!silent) toast('🪙 −' + dkdFmt(amount) + ' DKD · ' + why);
+    return true;
   }
 
   function dkdClaimDaily() {
@@ -30636,6 +30893,747 @@
     }
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🏆 전시관 4대 신기능 (?v=62 · 2026-12-05)
+       ① 변곡 적중 명예의 전당 — v2.1 10년 실측 + 실시간 변곡 경보 원장
+       ② 내일 시세 방향 챌린지 — DKD를 걸고 다음 영업일 방향 예측
+       ③ DKD 칭호·이펙트 상점 — 머리 위 이름표 접두어 + 발밑 3D 이펙트
+       ④ 독도 타임캡슐 — 메모판 옆 우체통에 다짐·목표가 봉인
+     ──────────────────────────────────────────────────────────────
+     · 수치는 trading/forecast_latest.json(2026-12-04 14:02 KST)과
+       trading/overseas-futures-system.md 의 '검증된 실측'만 쓴다. 지어낸 값 없음.
+     · DKD·챌린지·상점·캡슐 기록은 이 브라우저(localStorage)에만 저장된다.
+     ══════════════════════════════════════════════════════════════════ */
+  var EVT3D = { fame: null, kiosk: null, capsule: null };
+  var EVT_POS = {
+    fame:    { x: 0,     z: -10.72 },    // 중앙홀 북쪽 벽면(안쪽 면 z=-10.75) 바로 앞 (지수·금리 문 사이)
+    kiosk:   { x: -3.6,  z: -8.9 },      // 명예의 전당 앞 독립 키오스크
+    capsule: { x: 8.3,   z: 12.2 }       // 남동쪽 메모판 옆 우체통
+  };
+
+  /* ── 기준 시세 — prices.json 이 있으면 그것으로 덮어쓴다 ───────── */
+  var PRICES = {
+    asof: '2026-12-04 14:02 KST',
+    src: 'trading/forecast_latest.json',
+    order: ['GC=F', 'BTC=F', 'PA=F', 'NG=F'],
+    items: {
+      'GC=F':  { name: '골드',     unit: 'USD/oz',     price: 3610.1, asof: '2026-12-01 09:28 KST' },
+      'BTC=F': { name: '비트코인', unit: 'USD',        price: 53270,  asof: '2026-12-04 09:30 KST' },
+      'PA=F':  { name: '팔라듐',   unit: 'USD/oz',     price: 942.5,  asof: '2026-12-04 09:30 KST' },
+      'NG=F':  { name: '천연가스', unit: 'USD/MMBtu',  price: 3.689,  asof: '2026-12-04 13:52 KST' }
+    }
+  };
+
+  function evLoadPrices() {
+    if (location.protocol === 'file:') return;
+    fetch('prices.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.items) return;
+        if (d.asof) PRICES.asof = String(d.asof);
+        Object.keys(d.items).forEach(function (k) {
+          var src = d.items[k], it = PRICES.items[k];
+          if (!it || !src || !isFinite(+src.price)) return;
+          it.price = +src.price;
+          if (src.asof) it.asof = String(src.asof);
+          if (src.name) it.name = String(src.name);
+        });
+        if ($('predictModal') && !$('predictModal').classList.contains('hidden')) evRenderPredict();
+      })
+      .catch(function () {});
+  }
+
+  function evPriceText(sym) {
+    var it = PRICES.items[sym];
+    if (!it) return '—';
+    var n = +it.price || 0, txt;
+    try {
+      if (n >= 1000) txt = n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+      else if (n >= 100) txt = n.toFixed(1);
+      else txt = n.toFixed(3);
+    } catch (e) { txt = String(n); }
+    return txt;
+  }
+  function evSignedPct(p) {
+    var n = +p || 0;
+    return (n > 0 ? '+' : (n < 0 ? '−' : '')) + Math.abs(n).toFixed(1) + '%';
+  }
+
+  /* ── ① 명예의 전당 — 실제 실측 기록만 ─────────────────────────── */
+  var FAME = {
+    backtest: [
+      { lab: 'v2.1 기준선 단독', small: '10년 비겹침 · 현행 1차 수식 변곡', hit: '50.5%' },
+      { lab: '역효과 차단 + 특화 필터', small: '골드 SELL·미10년 BUY 제외 + 종목별 4종', hit: '58.3%' },
+      { lab: '★ 고순도 변곡만', small: '스윕 꼬리 · TD9+CCI · 연 약 7회', hit: '63.2%' }
+    ],
+    alerts: [
+      { d: '12/04', sym: 'NGF27', name: '천연가스', type: '매수 5.5점', px: '3.689',
+        res: '관찰 중', tone: 'wait', note: '3.621 지지 조건 · 전 구간 55% 미만 관망' },
+      { d: '12/01', sym: 'PA=F', name: '팔라듐', type: '매수 5.5점', px: '905.0',
+        res: '+4.1%', tone: 'up', note: '12/04 942.5 · 887.0 지지 유효' },
+      { d: '11/28', sym: '6S=F', name: '스위스프랑', type: '매도 3.0점', px: '1.19805',
+        res: '관찰 중', tone: 'wait', note: '1.2000 회복 시 무효' },
+      { d: '11/28', sym: 'NGF27', name: '천연가스', type: '매도 3.0점', px: '3.491',
+        res: '−5.7%', tone: 'down', note: '12/04 3.689 — 매도 방향 불리' },
+      { d: '11/27', sym: 'ZW=F', name: '소맥', type: '매수 3.0점', px: '565.5',
+        res: '−1.0%', tone: 'down', note: '12/01 560.0 — 미적중' },
+      { d: '11/25', sym: 'NGF27', name: '천연가스', type: '매수 8.5점', px: '3.675',
+        res: '−5.0%', tone: 'down', note: '11/28 3.491 — 미적중' }
+    ]
+  };
+
+  function evRenderFame() {
+    var box = $('fame-back');
+    if (box) {
+      box.innerHTML = FAME.backtest.map(function (r) {
+        return '<div class="ev-stat"><div class="lab">' + dkdEsc(r.lab) +
+          '<small>' + dkdEsc(r.small) + '</small></div><b>' + dkdEsc(r.hit) + '</b></div>';
+      }).join('');
+    }
+    var ul = $('fame-list');
+    if (!ul) return;
+    ul.innerHTML = FAME.alerts.map(function (r) {
+      return '<li><span class="d">' + evtEsc(r.d) + '</span>' +
+        '<span class="n">' + evtEsc(r.name) + ' <small>' + evtEsc(r.sym) + ' · ' + evtEsc(r.type) +
+        ' @' + evtEsc(r.px) + ' · ' + evtEsc(r.note) + '</small></span>' +
+        '<span class="r ' + r.tone + '">' + evtEsc(r.res) + '</span></li>';
+    }).join('');
+  }
+
+  /* ── ③ 칭호·이펙트 상점 ──────────────────────────────────────── */
+  var SHOP = {
+    KEY: 'mg_dkd_shop_v1',
+    titles: [
+      { id: 'navigator', icon: '🧭', name: '독도 항해사',  short: '독도 항해사',   price: 30 },
+      { id: 'hunter',    icon: '🎯', name: '변곡 헌터',    short: '변곡 헌터',     price: 50 },
+      { id: 'master',    icon: '👑', name: '국제상품 마스터', short: '국제상품 마스터', price: 100 }
+    ],
+    effects: [
+      { id: 'gold', icon: '✨', name: '황금 오라',    short: '황금 오라',    price: 40, color: 0xe7cd77 },
+      { id: 'blue', icon: '🌊', name: '동해 블루 링', short: '동해 블루 링', price: 60, color: 0x4aa3ff }
+    ],
+    owned: [], title: '', fx: ''
+  };
+
+  function evtEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function shopLoad() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SHOP.KEY) || '{}');
+      SHOP.owned = Array.isArray(d.owned) ? d.owned.filter(function (x) { return typeof x === 'string'; }) : [];
+      SHOP.title = typeof d.title === 'string' ? d.title : '';
+      SHOP.fx = typeof d.fx === 'string' ? d.fx : '';
+    } catch (e) { SHOP.owned = []; SHOP.title = ''; SHOP.fx = ''; }
+  }
+  function shopSave() {
+    try {
+      localStorage.setItem(SHOP.KEY, JSON.stringify({ owned: SHOP.owned, title: SHOP.title, fx: SHOP.fx }));
+    } catch (e) {}
+  }
+  function shopHas(kind, id) { return SHOP.owned.indexOf(kind + ':' + id) >= 0; }
+  function evTitleById(id) {
+    for (var i = 0; i < SHOP.titles.length; i++) if (SHOP.titles[i].id === id) return SHOP.titles[i];
+    return null;
+  }
+  function evFxById(id) {
+    for (var i = 0; i < SHOP.effects.length; i++) if (SHOP.effects[i].id === id) return SHOP.effects[i];
+    return null;
+  }
+  function evTagLabel(name, titleId) {
+    var t = evTitleById(typeof titleId === 'string' ? titleId : SHOP.title);
+    var n = String(name || '방문자');
+    return t ? (t.icon + ' ' + t.short + ' · ' + n) : n;
+  }
+
+  /* 발밑·주변 3D 이펙트 — 토끼·로봇 모두 같은 그룹에 붙는다 */
+  function evApplyFx(fig, fxId) {
+    if (!fig || !fig.group) return;
+    var want = typeof fxId === 'string' ? fxId : '';
+    if (fig.fxId === want) return;
+    if (fig.fxGroup) {
+      fig.group.remove(fig.fxGroup);
+      fig.fxGroup.traverse(function (o) {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+      });
+      fig.fxGroup = null;
+    }
+    fig.fxId = want;
+    var spec = evFxById(want);
+    if (!spec) return;
+    var grp = new THREE.Group();
+    var mat = new THREE.MeshBasicMaterial({ color: spec.color, transparent: true, opacity: 0.85 });
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.026, 8, 40), mat.clone());
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.045; grp.add(ring);
+    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.014, 8, 44), mat.clone());
+    ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.03;
+    ring2.material.opacity = 0.35; grp.add(ring2);
+    var sparks = [];
+    for (var i = 0; i < 6; i++) {
+      var sp = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), mat.clone());
+      sp.material.opacity = 0.9;
+      grp.add(sp); sparks.push(sp);
+    }
+    grp.userData.sparks = sparks;
+    fig.group.add(grp);
+    fig.fxGroup = grp;
+  }
+
+  function updateAvatarFx(dt) {
+    var t = state.elapsed;
+    var list = [state.fig];
+    Object.keys(visitors || {}).forEach(function (k) { list.push(visitors[k].fig); });
+    list.forEach(function (fig) {
+      if (!fig || !fig.fxGroup) return;
+      fig.fxGroup.rotation.y += dt * 0.85;
+      var sp = fig.fxGroup.userData.sparks || [];
+      for (var i = 0; i < sp.length; i++) {
+        var a = t * 1.1 + i * Math.PI / 3;
+        sp[i].position.set(Math.cos(a) * 0.5, 0.26 + Math.sin(t * 2 + i) * 0.13, Math.sin(a) * 0.5);
+        sp[i].material.opacity = 0.55 + 0.45 * Math.sin(t * 3 + i);
+      }
+    });
+  }
+
+  function evApplySelfLook() {
+    if (!state.fig) return;
+    var nm = state.fig.name || chatName();
+    setNameTag(state.fig.tag, evTagLabel(nm, SHOP.title));
+    evApplyFx(state.fig, SHOP.fx);
+  }
+  function evApplyRemoteLook(v) {
+    if (!v || !v.fig) return;
+    var want = evTagLabel(v.name, v.ttl || '');
+    if (v.fig.tag && v.fig.tag.userData.label !== want) setNameTag(v.fig.tag, want);
+    evApplyFx(v.fig, v.fx || '');
+  }
+
+  function evRenderShop() {
+    dkdLoad();
+    var bal = $('sh-bal'); if (bal) bal.textContent = dkdFmt(DKD.balance);
+    function rows(kind, list, ulId, onId) {
+      var ul = $(ulId);
+      if (!ul) return;
+      ul.innerHTML = list.map(function (it) {
+        var owned = shopHas(kind, it.id);
+        var on = onId === it.id;
+        return '<li><span class="d">' + (owned ? (on ? '장착 중' : '보유') : it.price + ' DKD') + '</span>' +
+          '<span class="n">' + it.icon + ' ' + evtEsc(it.name) +
+          '<small>' + (kind === 'title' ? '이름표 앞에 붙습니다' : '발밑·주변 3D 이펙트') + '</small></span>' +
+          '<span class="r"><button type="button" class="ev-mini' + (on ? ' on' : '') + '" ' +
+          'data-shop="' + kind + ':' + it.id + '">' +
+          (owned ? (on ? '해제' : '장착') : '구매') + '</button></span></li>';
+      }).join('');
+    }
+    rows('title', SHOP.titles, 'sh-titles', SHOP.title);
+    rows('fx', SHOP.effects, 'sh-fx', SHOP.fx);
+  }
+
+  function shopAct(key) {
+    var parts = String(key || '').split(':');
+    var kind = parts[0], id = parts[1];
+    var item = kind === 'title' ? evTitleById(id) : evFxById(id);
+    if (!item) return;
+    if (shopHas(kind, id)) {                     // 보유 → 장착/해제 토글
+      if (kind === 'title') SHOP.title = (SHOP.title === id ? '' : id);
+      else SHOP.fx = (SHOP.fx === id ? '' : id);
+      shopSave(); evApplySelfLook(); broadcastState(true); evRenderShop();
+      toast((SHOP.title === id || SHOP.fx === id) ? ('🏷️ ' + item.name + ' 장착') : ('🏷️ ' + item.name + ' 해제'));
+      return;
+    }
+    dkdLoad();
+    if (DKD.balance < item.price) {
+      toast('DKD가 부족해요 · ' + item.name + '은 ' + item.price + ' DKD 필요');
+      return;
+    }
+    if (!dkdSpend(item.price, '상점 구매 · ' + item.name, true)) return;
+    SHOP.owned.push(kind + ':' + id);
+    if (kind === 'title') SHOP.title = id; else SHOP.fx = id;
+    shopSave(); dkdRender(); evApplySelfLook(); broadcastState(true); evRenderShop();
+    toast('🏷️ ' + item.name + ' 구매·장착 완료 (−' + item.price + ' DKD)');
+  }
+
+  /* ── ② 내일 시세 방향 챌린지 ─────────────────────────────────── */
+  var PRED = {
+    KEY: 'mg_dkd_predict_v1',
+    list: [], lastDay: '', stake: 30, sym: 'GC=F', dir: 'up'
+  };
+  function predLoad() {
+    try {
+      var d = JSON.parse(localStorage.getItem(PRED.KEY) || '{}');
+      PRED.list = Array.isArray(d.list) ? d.list.filter(function (p) {
+        return p && p.sym && p.date && isFinite(p.base) && isFinite(p.stake);
+      }) : [];
+      PRED.lastDay = typeof d.lastDay === 'string' ? d.lastDay : '';
+    } catch (e) { PRED.list = []; PRED.lastDay = ''; }
+  }
+  function predSave() {
+    try {
+      localStorage.setItem(PRED.KEY, JSON.stringify({ list: PRED.list.slice(0, 30), lastDay: PRED.lastDay }));
+    } catch (e) {}
+  }
+  function predPending() {
+    for (var i = 0; i < PRED.list.length; i++) if (!PRED.list[i].settled) return PRED.list[i];
+    return null;
+  }
+  /* prices.json 이 예측일보다 뒤 날짜로 갱신되면 자동 정산 */
+  function predSettle(silent) {
+    predLoad();
+    var changed = false;
+    PRED.list.forEach(function (p) {
+      if (p.settled) return;
+      var it = PRICES.items[p.sym];
+      if (!it) return;
+      var asof = String(it.asof || '').slice(0, 10);
+      if (!asof || asof <= p.date) return;
+      var diff = (+it.price) - (+p.base);
+      var flat = Math.abs(diff) < 1e-9;
+      var win = p.dir === 'up' ? diff > 0 : diff < 0;
+      var nm = it.name + ' ' + (p.dir === 'up' ? '상승' : '하락');
+      p.settled = true;
+      p.close = +it.price;
+      p.closeAsof = it.asof;
+      p.pct = +(((p.dir === 'up' ? diff : -diff) / (+p.base || 1)) * 100).toFixed(2);
+      if (flat) {
+        p.result = 'flat';
+        dkdReward(p.stake, '챌린지 보합 환불 · ' + nm, true);
+      } else if (win) {
+        p.result = 'win';
+        dkdReward(p.stake * 2, '챌린지 적중 · ' + nm, true);
+      } else {
+        p.result = 'lose';
+      }
+      changed = true;
+    });
+    if (changed) {
+      predSave(); dkdRender();
+      if (!silent) toast('🎯 챌린지 정산이 끝났어요');
+    }
+  }
+
+  function evRenderPredict() {
+    dkdLoad();
+    predSettle(true);
+    var bal = $('pd-bal'); if (bal) bal.textContent = dkdFmt(DKD.balance) + ' DKD';
+
+    var syms = $('pd-syms');
+    if (syms) {
+      syms.innerHTML = PRICES.order.map(function (k) {
+        var it = PRICES.items[k];
+        return '<button type="button" class="ev-opt' + (PRED.sym === k ? ' on' : '') + '" data-sym="' + k + '">' +
+          evtEsc(it.name) + '<small>' + evPriceText(k) + ' · ' + evtEsc(String(it.asof).slice(5, 16)) + '</small></button>';
+      }).join('');
+    }
+    var dirs = $('pd-dirs');
+    if (dirs) {
+      var bs = dirs.querySelectorAll('[data-dir]');
+      for (var i = 0; i < bs.length; i++) {
+        bs[i].classList.toggle('on', bs[i].getAttribute('data-dir') === PRED.dir);
+      }
+    }
+    var st = $('pd-stakes');
+    if (st) {
+      var sb = st.querySelectorAll('[data-stake]');
+      for (var j = 0; j < sb.length; j++) {
+        sb[j].classList.toggle('on', +sb[j].getAttribute('data-stake') === PRED.stake);
+      }
+    }
+    var base = $('pd-base');
+    if (base) {
+      var it = PRICES.items[PRED.sym];
+      base.innerHTML = '기준가 <b>' + evPriceText(PRED.sym) + '</b> ' + evtEsc(it ? it.unit : '') +
+        ' · ' + evtEsc(it ? it.asof : '—') + ' · 시세 파일 <b>' + evtEsc(PRICES.asof) + '</b>';
+    }
+    var go = $('pd-go');
+    if (go) {
+      var today = dkdToday();
+      var done = PRED.lastDay === today;
+      go.disabled = done;
+      go.textContent = done ? '✅ 오늘 예측 완료 — 내일 0시에 다시'
+        : (PRED.dir === 'up' ? '▲ 상승' : '▼ 하락') + '에 ' + PRED.stake + ' DKD 걸기';
+    }
+    var ul = $('pd-list');
+    if (ul) {
+      if (!PRED.list.length) {
+        ul.innerHTML = '<li class="empty">아직 예측이 없어요 · 종목·방향·DKD를 고르고 한 번만 걸어 보세요</li>';
+      } else {
+        ul.innerHTML = PRED.list.slice(0, 6).map(function (p) {
+          var it = PRICES.items[p.sym] || { name: p.sym };
+          var r, tone;
+          if (!p.settled) { r = '정산 대기'; tone = 'pend'; }
+          else if (p.result === 'win') { r = '적중 +' + evSignedPct(p.pct); tone = 'up'; }
+          else if (p.result === 'lose') { r = '미적중 ' + evSignedPct(p.pct); tone = 'down'; }
+          else { r = '보합 환불'; tone = 'wait'; }
+          return '<li><span class="d">' + evtEsc(String(p.date).slice(5)) + '</span>' +
+            '<span class="n">' + evtEsc(it.name) + ' ' + (p.dir === 'up' ? '상승' : '하락') +
+            ' · ' + p.stake + ' DKD<small>' + evtEsc(String(p.baseAsof || '')) +
+            (p.settled ? (' → ' + (p.close != null ? p.close : '')) : '') + '</small></span>' +
+            '<span class="r ' + tone + '">' + r + '</span></li>';
+        }).join('');
+      }
+    }
+  }
+
+  function predPlace() {
+    predLoad();
+    var today = dkdToday();
+    if (PRED.lastDay === today) { toast('오늘은 이미 예측했어요 · 내일 0시에 다시 걸 수 있어요'); return; }
+    dkdLoad();
+    var it = PRICES.items[PRED.sym];
+    if (!it) return;
+    if (DKD.balance < PRED.stake) { toast('DKD가 부족해요 · 출석·보물찾기·오락실로 모아 주세요'); return; }
+    if (!dkdSpend(PRED.stake, '챌린지 참가 · ' + it.name + ' ' + (PRED.dir === 'up' ? '상승' : '하락'), true)) return;
+    PRED.list.unshift({
+      id: 'p' + Date.now(), date: today, ts: Date.now(), sym: PRED.sym, dir: PRED.dir,
+      stake: PRED.stake, base: +it.price, baseAsof: it.asof, settled: false, result: ''
+    });
+    PRED.lastDay = today;
+    predSave(); dkdRender(); evRenderPredict();
+    toast('🎯 ' + it.name + ' ' + (PRED.dir === 'up' ? '상승' : '하락') + '에 ' + PRED.stake + ' DKD · 내일 정산');
+  }
+
+  /* ── ④ 독도 타임캡슐 ────────────────────────────────────────── */
+  var CAP = { KEY: 'mg_capsule_v1', list: [], lastReward: '', days: 7 };
+  function capLoad() {
+    try {
+      var d = JSON.parse(localStorage.getItem(CAP.KEY) || '{}');
+      CAP.list = Array.isArray(d.list) ? d.list.filter(function (c) {
+        return c && c.text && isFinite(c.openAt);
+      }) : [];
+      CAP.lastReward = typeof d.lastReward === 'string' ? d.lastReward : '';
+    } catch (e) { CAP.list = []; CAP.lastReward = ''; }
+  }
+  function capSave() {
+    try {
+      localStorage.setItem(CAP.KEY, JSON.stringify({ list: CAP.list.slice(0, 40), lastReward: CAP.lastReward }));
+    } catch (e) {}
+  }
+  function capKstDate(ms) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(new Date(ms));
+    } catch (e) { return new Date(ms).toISOString().slice(0, 10); }
+  }
+  function capDaysLeft(openAt) { return Math.ceil((openAt - Date.now()) / 86400000); }
+
+  function evRenderCapsule() {
+    capLoad();
+    var when = $('cp-when');
+    if (when) {
+      var bs = when.querySelectorAll('[data-days]');
+      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', +bs[i].getAttribute('data-days') === CAP.days);
+    }
+    var ul = $('cp-list');
+    if (!ul) return;
+    if (!CAP.list.length) {
+      ul.innerHTML = '<li class="empty">아직 봉인한 캡슐이 없어요 · 첫 봉인이면 +5 DKD를 드립니다</li>';
+      return;
+    }
+    ul.innerHTML = CAP.list.map(function (c) {
+      var left = capDaysLeft(c.openAt);
+      var due = left <= 0;
+      var symTxt = c.sym ? (' · ' + (PRICES.items[c.sym] ? PRICES.items[c.sym].name : c.sym) +
+        (c.target ? ' 목표 ' + c.target : '')) : '';
+      var body = due
+        ? (c.opened ? evtEsc(c.text) : '기한이 되었어요 · 눌러서 열기')
+        : ('봉인 중 · ' + evtEsc(c.text.slice(0, 26)) + (c.text.length > 26 ? '…' : ''));
+      return '<li><span class="d">' + (due ? '열람 가능' : 'D-' + left) + '</span>' +
+        '<span class="n">' + body + evtEsc(symTxt) +
+        '<small>' + evtEsc(capKstDate(c.openAt)) + ' 열람 · 봉인 ' + evtEsc(capKstDate(c.ts)) + '</small></span>' +
+        '<span class="r"><button type="button" class="ev-mini" data-cap="' + evtEsc(c.id) + '">' +
+        (due ? (c.opened ? '접기' : '열기') : '잠김') + '</button></span></li>';
+    }).join('');
+  }
+
+  function capSeal() {
+    var ta = $('cp-text');
+    var text = String(ta ? ta.value : '').trim().slice(0, 200);
+    if (!text) { toast('봉인할 내용을 적어 주세요'); return; }
+    capLoad();
+    var symEl = $('cp-sym'), priceEl = $('cp-price');
+    var now = Date.now();
+    CAP.list.unshift({
+      id: 'c' + now, ts: now, openAt: now + CAP.days * 86400000, text: text,
+      sym: symEl ? String(symEl.value || '') : '',
+      target: priceEl ? String(priceEl.value || '').replace(/[^0-9.,\-]/g, '').slice(0, 12) : '',
+      opened: false
+    });
+    capSave();
+    if (ta) ta.value = '';
+    if (priceEl) priceEl.value = '';
+    if (CAP.lastReward !== dkdToday()) {
+      CAP.lastReward = dkdToday();
+      capSave();
+      dkdReward(5, '타임캡슐 첫 봉인 보상');
+    }
+    evRenderCapsule();
+    toast('🕰️ 캡슐을 봉인했어요 · ' + capKstDate(now + CAP.days * 86400000) + '에 열람');
+  }
+
+  function capToggle(id) {
+    capLoad();
+    var c = null;
+    for (var i = 0; i < CAP.list.length; i++) if (CAP.list[i].id === id) c = CAP.list[i];
+    if (!c) return;
+    if (capDaysLeft(c.openAt) > 0) { toast('아직 봉인 중이에요 · D-' + capDaysLeft(c.openAt)); return; }
+    c.opened = !c.opened;
+    capSave();
+    evRenderCapsule();
+  }
+
+  /* ── 창 열기·닫기·연결 ──────────────────────────────────────── */
+  function evtOpen(id) {
+    if (id === 'hallOfFameModal') evRenderFame();
+    else if (id === 'predictModal') { predSettle(true); evRenderPredict(); }
+    else if (id === 'dkdShopModal') { shopLoad(); evRenderShop(); }
+    else if (id === 'capsuleModal') evRenderCapsule();
+    showOverlay(id);
+  }
+  function evtOpenFromHub(what) {
+    hideOverlay('eventsModal');
+    if (what === 'fame') evtOpen('hallOfFameModal');
+    else if (what === 'predict') evtOpen('predictModal');
+    else if (what === 'shop') evtOpen('dkdShopModal');
+    else if (what === 'capsule') evtOpen('capsuleModal');
+  }
+
+  function initEventUi() {
+    shopLoad();
+    predLoad();
+    capLoad();
+    evApplySelfLook();
+
+    var btn = $('btn-events');
+    if (btn) btn.addEventListener('click', function () { showOverlay('eventsModal'); });
+    var hubs = document.querySelectorAll('#eventsModal [data-ev]');
+    for (var i = 0; i < hubs.length; i++) {
+      hubs[i].addEventListener('click', function () { evtOpenFromHub(this.getAttribute('data-ev')); });
+    }
+    ['eventsModal', 'hallOfFameModal', 'predictModal', 'dkdShopModal', 'capsuleModal'].forEach(function (id) {
+      var ov = $(id);
+      if (!ov) return;
+      var x = ov.querySelector('.x');
+      if (x) x.addEventListener('click', function () { hideOverlay(id); });
+      ov.addEventListener('click', function (e) {
+        if (e.target === ov && performance.now() - state.modalOpenedAt > 400) hideOverlay(id);
+      });
+    });
+
+    var sl = $('dkd-shop-link');
+    if (sl) sl.addEventListener('click', function () { hideOverlay('dkd-modal'); evtOpen('dkdShopModal'); });
+    var cl = $('dkd-challenge-link');
+    if (cl) cl.addEventListener('click', function () { hideOverlay('dkd-modal'); evtOpen('predictModal'); });
+
+    var syms = $('pd-syms');
+    if (syms) syms.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-sym]') : null;
+      if (!b) return;
+      PRED.sym = b.getAttribute('data-sym');
+      evRenderPredict();
+    });
+    var dirs = $('pd-dirs');
+    if (dirs) dirs.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-dir]') : null;
+      if (!b) return;
+      PRED.dir = b.getAttribute('data-dir') === 'down' ? 'down' : 'up';
+      evRenderPredict();
+    });
+    var stakes = $('pd-stakes');
+    if (stakes) stakes.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-stake]') : null;
+      if (!b) return;
+      var v = +b.getAttribute('data-stake') || 10;
+      PRED.stake = v;
+      evRenderPredict();
+    });
+    var go = $('pd-go');
+    if (go) go.addEventListener('click', predPlace);
+
+    var titles = $('sh-titles');
+    var fxBox = $('sh-fx');
+    [titles, fxBox].forEach(function (box) {
+      if (!box) return;
+      box.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-shop]') : null;
+        if (b) shopAct(b.getAttribute('data-shop'));
+      });
+    });
+
+    var when = $('cp-when');
+    if (when) when.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-days]') : null;
+      if (!b) return;
+      CAP.days = +b.getAttribute('data-days') || 7;
+      evRenderCapsule();
+    });
+    var seal = $('cp-seal');
+    if (seal) seal.addEventListener('click', capSeal);
+    var list = $('cp-list');
+    if (list) list.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-cap]') : null;
+      if (b) capToggle(b.getAttribute('data-cap'));
+    });
+
+    evLoadPrices();
+  }
+
+  /* ── 중앙홀 3D 물체 — 명예의 전당 판 · 챌린지 키오스크 · 타임캡슐 우체통 ── */
+  function evFamePaint(cv) {
+    var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0d1626'); g.addColorStop(1, '#1c2c48');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c9a227'; ctx.fillRect(0, 0, W, 9);
+    ctx.strokeStyle = 'rgba(201,162,39,.55)'; ctx.lineWidth = 4;
+    ctx.strokeRect(16, 26, W - 32, H - 46);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f3d98b';
+    ctx.font = '900 42px ' + fontOf();
+    ctx.fillText('🏆 변곡 적중 명예의 전당', W / 2, 92);
+    ctx.fillStyle = '#9fb0c9';
+    ctx.font = '700 21px ' + fontOf();
+    ctx.fillText('v2.1 실측 · 맞은 것과 틀린 것을 함께 공개', W / 2, 126);
+
+    var rows = [
+      ['PA=F 팔라듐 · 12/01 매수 5.5점', '12/04 942.5 → +4.1%', '#4ad991'],
+      ['NGF27 천연가스 · 11/25 매수 8.5점', '3.491 → −5.0% (미적중)', '#ff7b72'],
+      ['★ 고순도 변곡 · 10년 실측', '적중 63.2% · 연 약 7회', '#e7cd77']
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var y = 190 + i * 74;
+      ctx.fillStyle = 'rgba(255,255,255,.05)';
+      ctx.fillRect(40, y - 34, W - 80, 58);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#dfe7f5';
+      ctx.font = '800 22px ' + fontOf();
+      ctx.fillText(rows[i][0], 56, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = rows[i][2];
+      ctx.font = '900 22px ' + fontOf();
+      ctx.fillText(rows[i][1], W - 56, y);
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8fa3bf';
+    ctx.font = '700 18px ' + fontOf();
+    ctx.fillText('판을 누르면 전체 기록 · 결과는 방향에 유리하면 +, 불리하면 −', W / 2, H - 26);
+  }
+
+  function evKioskPaint(cv) {
+    var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#101c30'); g.addColorStop(1, '#1e3350');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c9a227'; ctx.fillRect(0, 0, W, 8);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 46px ' + fontOf();
+    ctx.fillText('🎯 내일 시세', W / 2, 88);
+    ctx.fillText('방향 챌린지', W / 2, 142);
+    ctx.fillStyle = 'rgba(201,162,39,.6)';
+    ctx.fillRect(40, 168, W - 80, 3);
+    ctx.fillStyle = '#e7cd77';
+    ctx.font = '900 34px ' + fontOf();
+    ctx.fillText('DKD 10 · 30 · 50', W / 2, 224);
+    ctx.fillStyle = '#dfe7f5';
+    ctx.font = '800 28px ' + fontOf();
+    ctx.fillText('맞히면 2배', W / 2, 272);
+    ctx.fillText('하루 1회', W / 2, 312);
+    ctx.fillStyle = '#9fb0c9';
+    ctx.font = '700 20px ' + fontOf();
+    ctx.fillText('화면을 눌러 시작', W / 2, H - 30);
+  }
+
+  function buildEventArea() {
+    /* ① 서쪽 벽 명예의 전당 판 */
+    var fame = new THREE.Group();
+    fame.position.set(EVT_POS.fame.x, 2.6, EVT_POS.fame.z);
+    fame.rotation.y = 0;                    // 판 앞면이 +Z(중앙홀 안쪽)를 본다
+    state.scene.add(fame);
+
+    var fFrame = new THREE.Mesh(new THREE.BoxGeometry(3.34, 2.10, 0.09), MAT.dark);
+    fFrame.position.z = -0.05;
+    fFrame.userData.hit = { kind: 'fame' };
+    fame.add(fFrame);
+    var fTrim = new THREE.Mesh(new THREE.BoxGeometry(3.20, 1.96, 0.02), MAT.gold);
+    fTrim.position.z = 0.003; fame.add(fTrim);
+    var fCv = document.createElement('canvas');
+    fCv.width = 720; fCv.height = 436;
+    evFamePaint(fCv);
+    var fTex = new THREE.CanvasTexture(fCv);
+    fTex.encoding = THREE.sRGBEncoding; fTex.anisotropy = maxAniso;
+    var fScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.08, 1.86),
+      new THREE.MeshBasicMaterial({ map: fTex, toneMapped: false }));
+    fScreen.position.z = 0.02;
+    fScreen.userData.hit = { kind: 'fame' };
+    fame.add(fScreen);
+    state.pickable.push(fFrame, fScreen);
+    EVT3D.fame = fame;
+
+    /* ② 챌린지 키오스크 (독립 스탠드) */
+    var kg = new THREE.Group();
+    kg.position.set(EVT_POS.kiosk.x, 0, EVT_POS.kiosk.z);
+    kg.rotation.y = 0.18;                   // 홀 가운데를 바라본다
+    state.scene.add(kg);
+    var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.10, 28), MAT.dark);
+    foot.position.y = 0.05; kg.add(foot);
+    var post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.92, 0.24), MAT.dark);
+    post.position.y = 0.56; kg.add(post);
+    var bezel = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.20, 0.10), MAT.dark);
+    bezel.position.set(0, 1.42, 0); bezel.rotation.x = -0.10;
+    bezel.userData.hit = { kind: 'predict' };
+    kg.add(bezel);
+    var kCv = document.createElement('canvas');
+    kCv.width = 360; kCv.height = 480;
+    evKioskPaint(kCv);
+    var kTex = new THREE.CanvasTexture(kCv);
+    kTex.encoding = THREE.sRGBEncoding; kTex.anisotropy = maxAniso;
+    var kScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 1.01),
+      new THREE.MeshBasicMaterial({ map: kTex, toneMapped: false }));
+    kScreen.position.set(0, 1.42, 0.056); kScreen.rotation.x = -0.10;
+    kScreen.userData.hit = { kind: 'predict' };
+    kg.add(kScreen);
+    var kRing = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.02, 8, 32), MAT.gold);
+    kRing.rotation.x = Math.PI / 2; kRing.position.y = 0.12; kg.add(kRing);
+    state.pickable.push(bezel, kScreen);
+    state.colliders.push({ type: 'circle', x: EVT_POS.kiosk.x, z: EVT_POS.kiosk.z, r: 0.46 });
+    EVT3D.kiosk = kg;
+
+    /* ④ 타임캡슐 우체통 (메모판 옆) */
+    var cg = new THREE.Group();
+    cg.position.set(EVT_POS.capsule.x, 0, EVT_POS.capsule.z);
+    state.scene.add(cg);
+    var cFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.24, 0.07, 24), MAT.dark);
+    cFoot.position.y = 0.035; cg.add(cFoot);
+    var cPost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.78, 12), MAT.gold);
+    cPost.position.y = 0.42; cg.add(cPost);
+    var cBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.46, 0.34),
+      new THREE.MeshStandardMaterial({ color: 0x9b2c2c, roughness: 0.5, metalness: 0.25 }));
+    cBody.position.y = 1.02;
+    cBody.userData.hit = { kind: 'capsule' };
+    cg.add(cBody);
+    var cRoof = new THREE.Mesh(new THREE.CylinderGeometry(0.001, 0.36, 0.20, 4),
+      new THREE.MeshStandardMaterial({ color: 0x6f1d1d, roughness: 0.55, metalness: 0.2 }));
+    cRoof.rotation.y = Math.PI / 4; cRoof.position.y = 1.35;
+    cRoof.userData.hit = { kind: 'capsule' };
+    cg.add(cRoof);
+    var cSlot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.02), MAT.gold);
+    cSlot.position.set(0, 1.12, 0.172);
+    cSlot.userData.hit = { kind: 'capsule' };
+    cg.add(cSlot);
+    var cTag = makeNameTag('🕰️ 독도 타임캡슐');
+    cTag.position.y = 1.74; cg.add(cTag);
+    state.pickable.push(cBody, cRoof, cSlot);
+    state.colliders.push({ type: 'circle', x: EVT_POS.capsule.x, z: EVT_POS.capsule.z, r: 0.42 });
+    EVT3D.capsule = cg;
+
+  }
+
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -30643,6 +31641,7 @@
     initLights();
     buildWorld();
     buildKiosk();
+    buildEventArea();     // 🏆 명예의 전당 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
@@ -30656,6 +31655,7 @@
     buildHeemang();       // 🩷 희망이 — 분홍 'ㅈ' 피클 AI 비서
     buildPickleGuides();  // 6개 전시실 문 앞 피클 비서
     buildAvatar();
+    initEventUi();        // 🏆 4대 신기능 창 · DKD 상점/챌린지 · 칭호·이펙트 적용
     bindInput();
     bindEditor();
     SPEAK.init();          // 목소리 안내(첫 터치 뒤 자동 재생)
@@ -31161,6 +32161,38 @@
                          y: +c.baseY.toFixed(2), open: c.lidPivot.rotation.x < -1 });
             }
             return out;
+          }
+        },
+        // 🏆 4대 신기능 — 검증용 훅
+        events: {
+          hub: function () { showOverlay('eventsModal'); },
+          open: evtOpen,
+          close: function (id) { hideOverlay(id); },
+          fame: evRenderFame,
+          prices: function () { dkdLoad(); return { asof: PRICES.asof, items: PRICES.items }; },
+          shop: function () {
+            shopLoad(); dkdLoad();
+            return { balance: DKD.balance, owned: SHOP.owned.slice(), title: SHOP.title, fx: SHOP.fx };
+          },
+          buy: shopAct,
+          pred: function () { predLoad(); return { list: PRED.list.slice(0, 5), lastDay: PRED.lastDay, stake: PRED.stake, sym: PRED.sym, dir: PRED.dir }; },
+          setPred: function (o) { if (o && o.sym) PRED.sym = o.sym; if (o && o.dir) PRED.dir = o.dir; if (o && o.stake) PRED.stake = +o.stake; evRenderPredict(); },
+          place: predPlace,
+          settle: function () { predSettle(true); return PRED.list.slice(0, 3); },
+          capsule: function () { capLoad(); return CAP.list.slice(0, 5); },
+          seal: capSeal,
+          fxInfo: function () {
+            return { tag: state.fig && state.fig.tag ? state.fig.tag.userData.label : '',
+                     fx: state.fig ? (state.fig.fxId || '') : '',
+                     hasGroup: !!(state.fig && state.fig.fxGroup) };
+          },
+          remotes: function () {
+            return Object.keys(visitors).map(function (k) {
+              var v = visitors[k];
+              return { id: k, name: v.name, ttl: v.ttl || '', fx: v.fx || '',
+                       tag: v.fig && v.fig.tag ? v.fig.tag.userData.label : '',
+                       hasFx: !!(v.fig && v.fig.fxGroup), kind: v.fig && v.fig.kind };
+            });
           }
         },
         dkd: {
