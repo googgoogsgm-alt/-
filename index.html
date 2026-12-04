@@ -1441,8 +1441,6 @@
     backdrop-filter:blur(10px)}
   /* 이 두 방에서는 첫 방문 안내가 음악·대화 바 아래로 내려가 겹치지 않는다 */
   body.in-shelter #first-visit,body.in-cafe #first-visit{top:calc(176px + env(safe-area-inset-top))}
-  /* 🕺 노래방에서는 춤 단추 바가 첫 방문 안내 자리를 쓴다 */
-  body.in-karaoke #first-visit{display:none}
   /* 같은 방 안내 토스트는 음악·대화 바와 겹치지 않게 그 아래로 */
   body.in-shelter #toast,body.in-cafe #toast{top:calc(236px + env(safe-area-inset-top))}
   body.in-shelter #shBar{display:block}
@@ -1480,30 +1478,6 @@
   .cfb-now.on{color:#ffd79a}
   @media (max-width:760px){ #shBar,#cfBar{top:calc(94px + env(safe-area-inset-top));width:calc(100vw - 16px)} }
   @media (max-height:560px){ .shb-track,.cfb-btn{min-height:32px;font-size:11px;padding:6px 10px} }
-
-  /* ── 🕺 노래방 춤 — 노래방 방 안에 있을 때만 뜨는 단추 바(상단 구역 바 아래) ── */
-  #dnBar{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);
-    z-index:13;display:none;align-items:center;gap:6px;padding:7px 9px;border-radius:14px;
-    background:linear-gradient(180deg,rgba(16,10,26,.93),rgba(9,6,16,.95));
-    border:1px solid rgba(240,196,122,.36);box-shadow:0 10px 26px rgba(6,3,12,.48);
-    backdrop-filter:blur(10px);max-width:96vw}
-  body.in-karaoke #dnBar{display:flex}
-  #dnBar .dnb-lab{font-size:11px;font-weight:900;color:#f6e7c6;letter-spacing:-.2px;white-space:nowrap}
-  .dnb-btn{font-family:inherit;font-size:11.5px;font-weight:900;color:#f4e6cd;cursor:pointer;
-    background:rgba(255,255,255,.07);border:1.5px solid rgba(255,215,154,.24);border-radius:999px;
-    padding:6px 11px;min-height:32px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-  .dnb-btn:active{transform:scale(.96)}
-  .dnb-btn.on{background:linear-gradient(160deg,#f0c47a,#c9a227);color:#2a1a06;border-color:transparent;
-    box-shadow:0 4px 12px rgba(240,196,122,.3)}
-  .dnb-btn.stop{color:#ffd9d2;border-color:rgba(255,150,140,.35)}
-  .kr-dancerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;
-    padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(240,196,122,.22)}
-  .kr-dancerow .kr-dancelab{font-size:11px;font-weight:900;color:#f6e7c6;margin-right:2px}
-  @media (max-width:760px){
-    #dnBar{top:calc(92px + env(safe-area-inset-top));gap:5px;padding:6px 7px}
-    #dnBar .dnb-lab{display:none}
-    .dnb-btn{font-size:11px;padding:6px 9px}
-  }
 
   /* ── 🌎 세계 라이브 캠 라운지 — 라운지 안에서만 뜨는 캠 선택 단추 바 ──
      방문자는 이 단추만 쓴다. 누르면 천장+3측벽 4면이 그 캠으로 바뀐다. */
@@ -2449,13 +2423,6 @@
           <button type="button" class="kr-btn ghost" id="kr-stop">⏹ 정지</button>
           <a class="kr-btn ghost" id="kr-openyt" href="#" target="_blank" rel="noopener">↗ 유튜브에서 보기</a>
         </div>
-        <div class="kr-dancerow" role="group" aria-label="3D 캐릭터 춤">
-          <span class="kr-dancelab">🕺 3D 캐릭터 춤</span>
-          <button type="button" class="dnb-btn" data-dance="1">천천히</button>
-          <button type="button" class="dnb-btn" data-dance="2">중간</button>
-          <button type="button" class="dnb-btn" data-dance="3">격렬히</button>
-          <button type="button" class="dnb-btn stop" data-dance="0">⏹ 멈춤</button>
-        </div>
       </div>
 
       <div class="kr-col kr-miccol">
@@ -2513,15 +2480,6 @@
 </div>
 
 <!-- 🎤 노래방 창을 닫아도 반주·마이크·🪩 싸이키를 계속 — 3D 방에서 보이는 작은 조작 바 -->
-<!-- 🕺 노래방 춤 — 노래방 방 안에 있을 때만 뜨는 단추 바 -->
-<div id="dnBar" role="toolbar" aria-label="노래방 춤">
-  <span class="dnb-lab">🕺 춤</span>
-  <button type="button" class="dnb-btn" data-dance="1">천천히</button>
-  <button type="button" class="dnb-btn" data-dance="2">중간</button>
-  <button type="button" class="dnb-btn" data-dance="3">격렬히</button>
-  <button type="button" class="dnb-btn stop" data-dance="0">⏹ 멈춤</button>
-</div>
-
 <div id="kr-mini" role="status" aria-live="polite">
   <span class="km-txt" id="kr-mini-txt">🪩 싸이키 ON</span>
   <button type="button" class="km-btn" id="kr-mini-mic">🔇 마이크 끄기</button>
@@ -3262,7 +3220,7 @@
 
   var state = {
     data: null, scene: null, camera: null, renderer: null, clock: null,
-    avatar: null, avatarParts: null, avatarKind: 'robot', dance: 0, yaw: 0, pitch: 0.12, firstPerson: false,
+    avatar: null, avatarParts: null, avatarKind: 'robot', yaw: 0, pitch: 0.12, firstPerson: false,
     keys: {}, stick: { x: 0, y: 0, active: false }, vel: null,
     pickable: [], colliders: [], booths: [], boothByTicker: {}, boothMeshes: {}, panelLabels: [],
     labelRows: [], labelQuads: [], labelMesh: null,
@@ -15999,7 +15957,6 @@
     p.earR.rotation.z = p.earR.userData.baseZ +
       Math.sin(elapsed * 1.1 + 1.2) * 0.028 * (1 - moving) - s1 * 0.045 * moving;
 
-    if (p.dance) applyDance(p, dt, elapsed, p.dance, true);                // 🕺 노래방 춤
     applyEmote(p, dt);          // 인사 중이면 기본 자세 위에 제스처를 덮어쓴다
   }
 
@@ -16310,84 +16267,6 @@
     }
   }
 
-  /* ══════════════════════════════════════════════════════════════════
-     🕺 노래방 춤 — 천천히 · 중간 · 격렬히 (내 캐릭터 + 모든 방문자)
-     ──────────────────────────────────────────────────────────────
-     parts.dance = 0(없음) · 1(천천히) · 2(중간) · 3(격렬히)
-     걷기·대기 기본 자세 위에 덮어쓰고, 인사 제스처(applyEmote)는 그 뒤에 온다.
-     실시간 state 메시지에 dn 으로 실려 다른 방문자 화면에서도 같이 춘다.
-     ══════════════════════════════════════════════════════════════════ */
-  var DANCE_SPEED = { 1: 2.1, 2: 3.6, 3: 5.8 };      // 단계별 박자(라디안/초)
-
-  function applyDance(parts, dt, elapsed, level, rabbit) {
-    if (!parts || !level) return;
-    level = level | 0;
-    if (level < 1 || level > 3) return;
-    parts.danceT = (parts.danceT || 0) + dt;
-    var ph = parts.danceT * DANCE_SPEED[level];
-    var s = Math.sin(ph), c = Math.cos(ph);
-    var s2 = Math.sin(ph * 2), sHalf = Math.sin(ph * 0.5);
-
-    if (level === 1) {
-      /* 천천히 — 부드러운 리듬 타기: 상체·고개 스웨이, 팔 살짝, 무릎 바운스 */
-      parts.rig.position.y += Math.abs(s) * 0.022;
-      parts.rig.rotation.z += s * 0.10;
-      parts.rig.rotation.x += c * 0.03;
-      parts.head.rotation.z += s * 0.13;
-      parts.head.rotation.x += c * 0.05;
-      parts.head.rotation.y += sHalf * 0.10;
-      parts.armL.rotation.z += -0.10 + s * 0.20;
-      parts.armL.rotation.x += c * 0.30;
-      parts.armR.rotation.z += 0.10 - s * 0.18;
-      parts.armR.rotation.x += -c * 0.26;
-      parts.legL.rotation.x += s * 0.12;
-      parts.legR.rotation.x += -s * 0.12;
-    } else if (level === 2) {
-      /* 중간 — 신나는 스텝 + 양팔 교차 스윙 + 몸통 회전 */
-      parts.rig.position.y += Math.abs(s) * 0.055;
-      parts.rig.rotation.z += s * 0.16;
-      parts.rig.rotation.y += s2 * 0.16;
-      parts.head.rotation.z += s * 0.16;
-      parts.head.rotation.y += s2 * 0.20;
-      parts.armL.rotation.x += -0.85 + Math.abs(s) * 0.95;
-      parts.armR.rotation.x += -0.85 + Math.abs(c) * 0.95;
-      parts.armL.rotation.z += -0.55 - s * 0.55;
-      parts.armR.rotation.z += 0.55 + s * 0.55;
-      parts.legL.rotation.x += Math.max(0, s) * 0.40;
-      parts.legR.rotation.x += Math.max(0, -s) * 0.40;
-    } else {
-      /* 격렬히 — 점프 · 큰 팔 · 빠른 트위스트 · 마이크 손도 크게 */
-      parts.rig.position.y += Math.abs(s) * 0.17;
-      parts.rig.rotation.z += s * 0.22;
-      parts.rig.rotation.y += sHalf * 0.42;
-      parts.rig.rotation.x += -0.10;
-      parts.head.rotation.z += s * 0.22;
-      parts.head.rotation.y += sHalf * 0.30;
-      parts.head.rotation.x += -0.10 + c * 0.06;
-      parts.armL.rotation.z += -2.10 - s2 * 0.45;
-      parts.armL.rotation.x += -0.25 + s * 0.55;
-      parts.armR.rotation.z += 1.95 + s2 * 0.55;
-      parts.armR.rotation.x += -0.25 - s * 0.60;
-      parts.legL.rotation.x += s * 0.55;
-      parts.legR.rotation.x += -s * 0.55;
-    }
-
-    /* 안테나(로봇) — 박자에 맞춰 까딱 */
-    if (!rabbit && parts.antennaL && parts.antennaL.userData) {
-      parts.antennaL.rotation.z = (parts.antennaL.userData.baseZ || 0) + s2 * 0.20 * level;
-      parts.antennaR.rotation.z = (parts.antennaR.userData.baseZ || 0) - s2 * 0.20 * level;
-    }
-    /* 🐰 귀 — 박자에 맞춰 흔들린다 */
-    if (rabbit && parts.earL) {
-      var sway = (level === 1 ? 0.10 : level === 2 ? 0.20 : 0.34);
-      var base = parts.earL.userData.baseZ || 0;
-      parts.earL.rotation.z = base + s * sway;
-      parts.earR.rotation.z = (parts.earR.userData.baseZ || 0) + s * sway * 0.9;
-      parts.earL.rotation.x = -s2 * sway * 0.7 - (level === 3 ? 0.12 : 0);
-      parts.earR.rotation.x = -s2 * sway * 0.7 - (level === 3 ? 0.12 : 0);
-    }
-  }
-
   /* BDX 드로이드 모션: 뒤뚱뒤뚱 roll + 통통 튀는 bounce + 머리 갸우뚱 + 안테나 까딱 + 눈 깜빡임 */
   function animateRobot(parts, dt, walk, speed, elapsed) {
     if (!parts || !parts.rig) return;
@@ -16415,7 +16294,6 @@
     parts.antennaR.rotation.z = parts.antennaR.userData.baseZ - Math.sin(w + 0.5) * (0.05 + 0.16 * moving);
 
     if (parts.lampMat) parts.lampMat.emissiveIntensity = 0.92 + Math.sin(elapsed * 2.3) * 0.22;
-    if (parts.dance) applyDance(parts, dt, elapsed, parts.dance, false);   // 🕺 노래방 춤
     applyEmote(parts, dt);       // 인사 중이면 기본 자세 위에 제스처를 덮어쓴다
     updateBlink(parts, dt);
   }
@@ -16504,7 +16382,7 @@
     } catch (e) {}
   }
 
-  /* 내 아바타를 로봇 ↔ 토끼로 바꾼다 — 자리·방향·이름·춤 상태는 그대로 이어받는다 */
+  /* 내 아바타를 로봇 ↔ 토끼로 바꾼다 — 자리·방향·이름은 그대로 이어받는다 */
   function setOwnAvatarKind(kind, opts) {
     opts = opts || {};
     kind = (kind === 'rabbit') ? 'rabbit' : 'robot';
@@ -16525,8 +16403,6 @@
     state.fig = fig;
     state.avatarParts = fig.parts;
     state.avatarKind = kind;
-    fig.parts.dance = state.dance || 0;
-    danceUiSync();
     broadcastState(true);
     return true;
   }
@@ -19748,7 +19624,7 @@
 
   var ARCADE = {
     cv: null, ctx: null, game: null, id: '', score: 0, best: {}, over: false,
-    level: 1, cleared: {}, raf: 0, last: 0, open: false, drag: null, padEls: {}, padOn: {},
+    level: 1, cleared: {}, raf: 0, last: 0, open: false, drag: null, keys: {}, padEls: {}, padOn: {},
     day: '', dkdDay: '', dayT: 0,
     STORE: 'mg_arcade_best_v1', LV_KEY: 'mg_arcade_level_v1'
   };
@@ -23835,73 +23711,6 @@
     cnGroupSync();
   }
 
-  /* ══════════════════════════════════════════════════════════════════
-     🕺 노래방 춤 단추 — 노래방 방 안(또는 노래방 창)에서 바로 고른다
-     ──────────────────────────────────────────────────────────────
-     천천히 · 중간 · 격렬히 · 멈춤. 내 캐릭터(로봇·토끼)와 원격 방문자 모두 같은 춤을 춘다.
-     노래방을 나가면 danceTick() 이 자동으로 멈춘다.
-     ══════════════════════════════════════════════════════════════════ */
-  var DANCE_UI = { on: false };
-  var DANCE_NAME = { 1: '천천히', 2: '중간', 3: '격렬히' };
-
-  function danceUiSync() {
-    var lv = state.dance | 0;
-    var list = document.querySelectorAll('[data-dance]');
-    for (var i = 0; i < list.length; i++) {
-      var n = parseInt(list[i].getAttribute('data-dance'), 10) || 0;
-      list[i].classList.toggle('on', n === lv);
-      list[i].setAttribute('aria-pressed', n === lv ? 'true' : 'false');
-    }
-  }
-
-  function setDance(n, opt) {
-    opt = opt || {};
-    n = parseInt(n, 10) || 0;
-    if (n < 0 || n > 3) n = 0;
-    state.dance = n;
-    if (state.avatarParts) {
-      state.avatarParts.dance = n;
-      if (!n) state.avatarParts.danceT = 0;
-    }
-    danceUiSync();
-    broadcastState(true);
-    if (!opt.quiet) {
-      toast(n ? ('🕺 춤 ' + DANCE_NAME[n] + ' — 3인칭으로 보면 내 캐릭터가 춥니다')
-              : '🕺 춤을 멈췄습니다', 2200);
-    }
-    return n;
-  }
-
-  /* 노래방 방 안/밖 — 단추 바 표시와 자동 해제를 한 곳에서 */
-  function danceTick() {
-    var on = false;
-    if (state.floor !== 2 && state.avatar) on = inKaraokeRoom(state.avatar.position.x, state.avatar.position.z);
-    if (on !== DANCE_UI.on) {
-      DANCE_UI.on = on;
-      document.body.classList.toggle('in-karaoke', on);
-      danceUiSync();
-    }
-    if (!on && state.dance) {
-      setDance(0, { quiet: true });
-      toast('🎤 노래방을 나와 춤을 멈췄습니다', 2400);
-    }
-  }
-
-  function bindDanceUi() {
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      while (t && t !== document.body) {
-        if (t.getAttribute && t.getAttribute('data-dance') !== null) {
-          e.preventDefault();
-          setDance(parseInt(t.getAttribute('data-dance'), 10) || 0);
-          return;
-        }
-        t = t.parentNode;
-      }
-    });
-    danceUiSync();
-  }
-
   function openKaraoke() {
     karaokeLoadPrefs();
     renderKaraokePicks();
@@ -24234,7 +24043,6 @@
       state.scene.add(fig.group);
       v = visitors[msg.id] = {
         fig: fig, name: msg.name || '방문자',
-        dance: (typeof msg.dn === 'number' ? msg.dn : 0),
         room: msg.room || 'gallery',
         target: { x: fig.group.position.x, y: fig.group.position.y, z: fig.group.position.z, ry: 0 },
         lastSeen: performance.now(),
@@ -24273,9 +24081,6 @@
       state.scene.add(nf.group);
       v.fig = nf;
     }
-    /* 🕺 춤 단계 */
-    if (typeof msg.dn === 'number') v.dance = msg.dn;
-    if (v.fig.parts) v.fig.parts.dance = v.dance || 0;
     return v;
   }
 
@@ -24419,8 +24224,7 @@
       x: +a.x.toFixed(2), z: +a.z.toFixed(2), y: +(state.floorY || 0),
       room: VOICE.scopeOfFloor(),
       ry: +(state.avatar.rotation.y).toFixed(2),
-      av: state.avatarKind || 'robot',        // 🐰 회장님은 다른 화면에서도 토끼로 보인다
-      dn: state.dance || 0                    // 🕺 노래방 춤 단계
+      av: state.avatarKind || 'robot'         // 🐰 회장님은 다른 화면에서도 토끼로 보인다
     });
   }
 
@@ -24456,7 +24260,7 @@
       x: state.avatar ? +state.avatar.position.x.toFixed(2) : 0,
       y: +(state.floorY || 0),
       z: state.avatar ? +state.avatar.position.z.toFixed(2) : 0,
-      av: state.avatarKind || 'robot', dn: state.dance || 0 });
+      av: state.avatarKind || 'robot' });
   }
   /* 입력창에 글자를 치는 동안 — 엔터·다른 곳 누르기 없이도 바로 저장·이름표·실시간 반영.
      빈 값일 때는 아무것도 덮어쓰지 않는다(타이핑 중 입력창 글자를 건드리지 않음). */
@@ -25962,7 +25766,6 @@
     $('btn-bow').addEventListener('click', function () { greetMe('bow'); });
     bindDeskModal();          // 프런트데스크 상담 창(루아·도현)
     bindKaraoke();            // 🎤 1층 문화공간 노래방 모달(선곡·반주·마이크 에코)
-    bindDanceUi();            // 🕺 노래방 춤 단추(천천히·중간·격렬히·멈춤)
     bindCinema();             // 🎬 1층 무료 영화관 모달(공개작 상영·전체화면)
     bindLiveCam();            // 🌎 1층 문화공간 세계 라이브 캠 창(실제 실시간 방송)
     $('tv-close').addEventListener('click', closeNewsTV);
@@ -26127,7 +25930,6 @@
     updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
     updateWarmFire(dt);   // 🔥 쉼터 벽난로 불꽃·불빛 흔들림
     shelterTick();        // 📚 쉼터 음악 단추 바 표시/숨김 · 방을 나가면 자동 정지
-    danceTick();          // 🕺 노래방 춤 단추 바 · 방을 나가면 자동 해제
     cafeTick();           // ☕ 수다 카페 음성·채팅 단추 바 표시
     tickLiveCamScreens(performance.now());   // 🌎 라운지 4면 현지 시계 · 🎧 입체음향 리스너
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
@@ -30941,18 +30743,16 @@
           }
         },
         visitsTracked: function () { return VISITS.shouldTrack(); },   // 읽기 전용 — 검증용
-        // 🐰 회장님 토끼 아바타 · 🕺 노래방 춤 — 검증용
+        // 🐰 회장님 토끼 아바타 — 검증용
         avatar: {
           kind: function () { return state.avatarKind || 'robot'; },
           chairman: avatarLooksLikeChairman,
           sync: syncChairmanAvatar,
           set: setOwnAvatarKind,
-          dance: function () { return state.dance | 0; },
-          setDance: setDance,
           parts: function () { return state.avatarParts; },
           visitors: function () {
             return Object.keys(visitors).map(function (k) {
-              return { id: k, kind: visitors[k].fig.kind, dance: visitors[k].dance || 0, name: visitors[k].name };
+              return { id: k, kind: visitors[k].fig.kind, name: visitors[k].name };
             });
           }
         },
