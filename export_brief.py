@@ -73,7 +73,7 @@ METHODOLOGY = {
         "cot": "CFTC COT 52주 — 투기 순매수와 0~100 지수(15 미만 극단 저·85 초과 극단 고)",
         "dxy": "DXY 20일 역상관 확인 +1점 — 다이버전스가 달러 20일 추세와 엇박자일 때만 가산",
     },
-    "structure": "v2.1 2단 구조 — 3.0점 이상이면 일반 변곡, 그중 조건을 모두 갖춘 ★ 고순도 변곡을 따로 표시",
+    "structure": "독도국제무역 매매 정보 연구소 2단 구조 — 3.0점 이상이면 일반 변곡, 그중 조건을 모두 갖춘 ★ 고순도 변곡을 따로 표시",
     "anti_effect": "역효과 차단 — 검증에서 역효과였던 방향은 점수에서 막는다 (GC=F 매도 34.3% · ZN=F 매수 43.8%)",
     "specialized": "4종 특화 필터 — ZW/ZC(곡물), 3-2-1 크랙(정유), NG/HO(가스·난방유), 6S WILLCO(스위스프랑)",
     "guards": "야후 롤오버 거래량 가드 · OI·만기 롤오버·FND/LTD 규칙 — 만기 직전 저거래량 아티팩트를 걸러 낸다",
@@ -366,7 +366,7 @@ def main():
             "assistant": "희망이",
             "sources": [
                 "trading/watchlist.json", "trading/forecast_latest.json",
-                "trading/oi_history.json", "trading/inflection_filter.py v2.1",
+                "trading/oi_history.json", "trading/inflection_filter.py — 독도국제무역 매매 정보 연구소",
                 "metaverse-gallery/news.json",
             ],
             "inflection_source": flt.get("_source") or "none",

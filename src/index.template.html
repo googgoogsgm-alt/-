@@ -1954,7 +1954,7 @@
   .ev-tile:active{transform:scale(.98)}
   .ev-tile .i{font-size:20px;line-height:1}
   .ev-tile b{font-size:13px;font-weight:900;color:var(--ink);letter-spacing:-.3px}
-  .ev-tile small{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .ev-tile small{font-size:10.5px;font-weight:700;color:var(--muted);word-break:keep-all;line-height:1.4}
   .ev-sec{margin-top:14px}
   .ev-sec h3{margin:0 0 7px;font-size:12px;font-weight:900;color:var(--ink-2);letter-spacing:.01em}
   .ev-bal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;
@@ -2476,7 +2476,7 @@
       <p class="sub">중앙홀 북쪽 벽 <b>명예의 전당</b>·<b>시세 챌린지 키오스크</b>, 메모판 옆 <b>타임캡슐 우체통</b>에서도 바로 열립니다.</p>
     </div>
     <div class="ev-hub">
-      <button type="button" class="ev-tile" data-ev="fame"><span class="i">🏆</span><b>변곡 명예의 전당</b><small>v2.1 실측 기록판</small></button>
+      <button type="button" class="ev-tile" data-ev="fame"><span class="i">🏆</span><b>변곡 명예의 전당</b><small>독도국제무역 매매 정보 연구소 실측 기록판</small></button>
       <button type="button" class="ev-tile" data-ev="predict"><span class="i">🎯</span><b>내일 시세 챌린지</b><small>DKD 걸고 방향 예측</small></button>
       <button type="button" class="ev-tile" data-ev="shop"><span class="i">🏷️</span><b>칭호·이펙트 상점</b><small>3D 이름표·오라 꾸미기</small></button>
       <button type="button" class="ev-tile" data-ev="capsule"><span class="i">🕰️</span><b>독도 타임캡슐</b><small>목표를 봉인하고 열기</small></button>
@@ -2490,7 +2490,7 @@
   <div class="sheet small ev-sheet">
     <button class="x" id="fame-close" aria-label="닫기">✕</button>
     <div class="head">
-      <span class="chip ev-chip">🏆 v2.1 실측 · 투명 원장</span>
+      <span class="chip ev-chip">🏆 독도국제무역 매매 정보 연구소 실측 · 투명 원장</span>
       <h2 id="fame-title">🏆 변곡 적중 명예의 전당</h2>
       <p class="sub">10년 비겹침 실측과 실시간 변곡 경보를 <b>맞은 것·틀린 것 모두</b> 그대로 적었습니다. 지어낸 수익률은 없습니다.</p>
     </div>
@@ -2559,7 +2559,7 @@
       <p class="sub">지금의 다짐이나 목표가를 적어 봉인하세요 · 기한이 되면 이 기기에서 열립니다 · <b>첫 봉인 +5 DKD</b>(1일 1회)</p>
     </div>
     <div class="ev-form">
-      <textarea id="cp-text" maxlength="200" placeholder="예: 12월 FOMC 뒤 골드가 3,800을 회복하면 v2.1을 그대로 운영하기"></textarea>
+      <textarea id="cp-text" maxlength="200" placeholder="예: 12월 FOMC 뒤 골드가 3,800을 회복하면 독도국제무역 매매 정보 연구소를 그대로 운영하기"></textarea>
       <div class="ev-opts" id="cp-when" style="margin-top:7px">
         <button type="button" class="ev-opt on" data-days="7">7일 후</button>
         <button type="button" class="ev-opt" data-days="30">1개월 후</button>
@@ -26709,7 +26709,7 @@
       rules: [
         'MACD 12·130·9', 'CCI 90 ±100', 'RSI 14', '이동평균 20/60/120/200일',
         '일봉 20·60일 · 주봉 12·26주 스윕', 'CFTC COT 52주', 'DXY 20일 역상관 확인 +1점',
-        'v2.1 2단 구조 3.0점 이상 일반 변곡 + ★ 고순도',
+        '독도국제무역 매매 정보 연구소 2단 구조 3.0점 이상 일반 변곡 + ★ 고순도',
         '역효과 차단 GC=F 매도 34.3% · ZN=F 매수 43.8%',
         '4종 특화 ZW/ZC · 3-2-1 크랙 · NG/HO · 6S WILLCO',
         '야후 롤오버 거래량 가드 · OI·만기 롤오버·FND/LTD',
@@ -26866,7 +26866,7 @@
         '· MACD 12·130·9 · CCI 90 ±100 · RSI 14\n' +
         '· 이동평균 20/60/120/200일 · 일봉 20·60일 / 주봉 12·26주 스윕\n' +
         '· CFTC COT 52주 · DXY 20일 역상관 확인 +1점\n' +
-        '· v2.1 2단 구조 — 3.0점 이상 일반 변곡, 그중 ★ 고순도 변곡\n' +
+        '· 독도국제무역 매매 정보 연구소 2단 구조 — 3.0점 이상 일반 변곡, 그중 ★ 고순도 변곡\n' +
         '· 역효과 차단(GC=F 매도 34.3% · ZN=F 매수 43.8%) · 4종 특화 필터(ZW/ZC · 3-2-1 크랙 · NG/HO · 6S WILLCO)\n' +
         '· 야후 롤오버 거래량 가드 · OI·만기 롤오버·FND/LTD 규칙 · Walk-Forward 55% 미만은 관망',
       moves: null
@@ -31059,8 +31059,8 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     🏆 전시관 4대 신기능 (?v=62 · 2026-12-05)
-       ① 변곡 적중 명예의 전당 — v2.1 10년 실측 + 실시간 변곡 경보 원장
+     🏆 전시관 4대 신기능 (?v=63 · 2026-12-05)
+       ① 변곡 적중 명예의 전당 — 독도국제무역 매매 정보 연구소 10년 실측 + 실시간 변곡 경보 원장
        ② 내일 시세 방향 챌린지 — DKD를 걸고 다음 영업일 방향 예측
        ③ DKD 칭호·이펙트 상점 — 머리 위 이름표 접두어 + 발밑 3D 이펙트
        ④ 독도 타임캡슐 — 메모판 옆 우체통에 다짐·목표가 봉인
@@ -31127,7 +31127,7 @@
   /* ── ① 명예의 전당 — 실제 실측 기록만 ─────────────────────────── */
   var FAME = {
     backtest: [
-      { lab: 'v2.1 기준선 단독', small: '10년 비겹침 · 현행 1차 수식 변곡', hit: '50.5%' },
+      { lab: '독도국제무역 매매 정보 연구소 기준선 단독', small: '10년 비겹침 · 현행 1차 수식 변곡', hit: '50.5%' },
       { lab: '역효과 차단 + 특화 필터', small: '골드 SELL·미10년 BUY 제외 + 종목별 4종', hit: '58.3%' },
       { lab: '★ 고순도 변곡만', small: '스윕 꼬리 · TD9+CCI · 연 약 7회', hit: '63.2%' }
     ],
@@ -31661,8 +31661,9 @@
     ctx.font = '900 42px ' + fontOf();
     ctx.fillText('🏆 변곡 적중 명예의 전당', W / 2, 92);
     ctx.fillStyle = '#9fb0c9';
-    ctx.font = '700 21px ' + fontOf();
-    ctx.fillText('v2.1 실측 · 맞은 것과 틀린 것을 함께 공개', W / 2, 126);
+    ctx.font = '700 19px ' + fontOf();
+    ctx.fillText('독도국제무역 매매 정보 연구소 실측', W / 2, 118);
+    ctx.fillText('맞은 것과 틀린 것을 함께 공개', W / 2, 144);
 
     var rows = [
       ['PA=F 팔라듐 · 12/01 매수 5.5점', '12/04 942.5 → +4.1%', '#4ad991'],
@@ -31670,7 +31671,7 @@
       ['★ 고순도 변곡 · 10년 실측', '적중 63.2% · 연 약 7회', '#e7cd77']
     ];
     for (var i = 0; i < rows.length; i++) {
-      var y = 190 + i * 74;
+      var y = 196 + i * 74;
       ctx.fillStyle = 'rgba(255,255,255,.05)';
       ctx.fillRect(40, y - 34, W - 80, 58);
       ctx.textAlign = 'left';
