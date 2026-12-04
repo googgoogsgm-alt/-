@@ -15639,7 +15639,7 @@
      [10, 36], [38, 36], [5, 22], [43, 23], [17, 13], [32, 13]].forEach(function (q) { p(q[0], q[1], GD); });
 
     /* ── 주둥이 (선글라스 아래, 턱 위) ── */
-    rr(12, 28, 24, 12, 3, '#f8f6f0');           // 흰 둥근 주둥이
+    rr(11, 28, 26, 12, 3, '#f8f6f0');           // 흰 둥근 주둥이
     f(18, 27, 12, 1, '#f8f6f0');                // 코 위 솟은 털
     f(13, 39, 22, 1, '#e6e1d7');                // 턱 그늘
     /* 볼선 — 주둥이 좌우 가장자리 그늘 */
@@ -15654,15 +15654,17 @@
     [[22, 33], [21, 33], [20, 34], [19, 34], [18, 35]].forEach(function (q) { p(q[0], q[1], '#1a1c20'); });
     [[25, 33], [26, 33], [27, 34], [28, 34], [29, 35]].forEach(function (q) { p(q[0], q[1], '#1a1c20'); });
     /* 앞니 두 개 — 검은 테 + 흰 이 + 가운데 세로선 */
-    rr(19, 34, 10, 6, 1, '#1a1c20');
-    rr(20, 35, 8, 4, 0, '#ffffff');
-    f(23, 35, 1, 4, '#1a1c20');
+    rr(18, 34, 12, 6, 1, '#ffffff');           // 흰 앞니 두 개
+    f(18, 39, 12, 1, '#1a1c20');               // 아래 테두리
+    p(17, 38, '#1a1c20'); p(30, 38, '#1a1c20');
+    f(23, 35, 2, 4, '#1a1c20');                // 이 사이 세로선
+    f(18, 34, 12, 1, '#ddd8ce');               // 윗 그늘
 
     /* ── 금테 픽셀 선글라스 (왼 x4~23 · 오른 x25~44 · y12~31) ── */
     function lens(x, y) {
       var w = 20, h = 20;
       rr(x, y, w, h, 4, GOLD);                          // 금테
-      rr(x + 2, y + 2, w - 4, h - 4, 3, LENS);          // 렌즈(16×16)
+      rr(x + 1, y + 1, w - 2, h - 2, 3, LENS);          // 렌즈(18×18, 금테 1칸)
       for (var i = 0; i < w; i++) {                     // 윗면 하이라이트
         if (Math.min(i, w - 1 - i) < 4) continue;
         p(x + i, y, GOLDL);
@@ -15671,20 +15673,19 @@
         if (Math.min(i2, w - 1 - i2) < 4) continue;
         p(x + i2, y + h - 1, GOLDD);
       }
-      var ix = x + 2, iy = y + 2;
-      /* 눈 —렌즈 속에서 반쯤 감긴 회색 눈 */
-      rr(ix + 2, iy + 3, 12, 8, 2, '#34373f');
-      f(ix + 4, iy + 4, 7, 5, '#0a0c0f');
-      f(ix + 3, iy + 10, 10, 1, '#4a4f58');
+      var ix = x + 1, iy = y + 1;
+      /* 눈 — 렌즈 속에서 반쯤 감긴 회색 눈 */
+      rr(ix + 3, iy + 4, 13, 9, 2, '#34373f');
+      f(ix + 5, iy + 5, 8, 6, '#0a0c0f');
+      f(ix + 4, iy + 12, 11, 1, '#4a4f58');
       /* 윗눈꺼풀 — 왼쪽 위를 덮는 얇은 흰 곡선 */
-      f(ix + 4, iy + 2, 5, 1, '#eef0f3');
-      p(ix + 3, iy + 3, '#eef0f3'); f(ix + 9, iy + 3, 2, 1, '#cfd1d6');
-      p(ix + 2, iy + 4, '#b9bcc3');
-      /* 렌즈 반사 — 왼쪽 위 대각선 글레어 */
-      p(ix + 2, iy + 2, '#f7f8fa'); p(ix + 1, iy + 3, '#e3e5ea'); p(ix + 1, iy + 4, '#9ea2ab');
+      f(ix + 5, iy + 3, 6, 1, '#eef0f3');
+      p(ix + 4, iy + 4, '#eef0f3'); f(ix + 11, iy + 4, 2, 1, '#cfd1d6');
+      p(ix + 3, iy + 5, '#b9bcc3');
+      p(ix + 5, iy + 5, '#e8eaef');
       /* 아래쪽 렌즈 반사 */
-      f(ix + 1, iy + 12, 14, 1, '#24282f');
-      f(ix + 2, iy + 13, 12, 1, '#1a1d22');
+      f(ix + 1, iy + 14, 16, 1, '#24282f');
+      f(ix + 2, iy + 15, 14, 1, '#1a1d22');
     }
     lens(4, 11); lens(25, 11);
     /* 브릿지 — 두 렌즈를 잇는 금색 코걸이 */
@@ -15866,18 +15867,18 @@
       var pivot = new THREE.Group();
       pivot.position.set(side * 0.142, HEAD_H - 0.01, 0);
       pivot.userData.baseZ = -side * 0.035;
-      var outer = box(0.185, 0.30, 0.14, grayMat);
+      var outer = box(0.20, 0.30, 0.142, grayMat);
       outer.position.y = 0.15; pivot.add(outer);
-      var shoulder = box(0.155, 0.05, 0.13, grayMat);      // 끝을 둥글게 깎는 계단
+      var shoulder = box(0.17, 0.05, 0.132, grayMat);      // 끝을 둥글게 깎는 계단
       shoulder.position.y = 0.325; pivot.add(shoulder);
-      var cap = box(0.11, 0.042, 0.115, grayMat);
+      var cap = box(0.125, 0.042, 0.118, grayMat);
       cap.position.y = 0.371; pivot.add(cap);
       /* 안쪽 연분홍 — 아래는 길게, 위는 둥글게 */
-      var inner = box(0.138, 0.26, 0.02, pinkMat);
+      var inner = box(0.15, 0.26, 0.02, pinkMat);
       inner.position.set(0, 0.145, 0.072); pivot.add(inner);
-      var innerHi = box(0.112, 0.05, 0.02, pinkMat);
+      var innerHi = box(0.122, 0.05, 0.02, pinkMat);
       innerHi.position.set(0, 0.30, 0.072); pivot.add(innerHi);
-      var innerTop = box(0.07, 0.03, 0.02, pinkMat);
+      var innerTop = box(0.078, 0.03, 0.02, pinkMat);
       innerTop.position.set(0, 0.34, 0.072); pivot.add(innerTop);
       pivot.rotation.z = pivot.userData.baseZ;
       head.add(pivot);
