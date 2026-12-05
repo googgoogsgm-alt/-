@@ -1076,8 +1076,11 @@ function twLiftPad(spec) {
   g.add(tag);
 
   // 문틀 충돌(문은 벽 안쪽이므로 얇게)
+  // 문틀 충돌 — 문이 향한 축에 맞춰 폭·깊이를 바꾼다(동/서향 문은 z 로 길게)
+  var faceX = Math.abs(Math.sin(spec.ry || 0)) > 0.5;
   state.colliders.push({ type: 'box', x: spec.x + Math.sin(spec.ry || 0) * 0.1,
-    z: spec.z + Math.cos(spec.ry || 0) * 0.1, hw: 1.5, hd: 0.28, level: spec.floor });
+    z: spec.z + Math.cos(spec.ry || 0) * 0.1,
+    hw: faceX ? 0.3 : 1.5, hd: faceX ? 1.5 : 0.3, level: spec.floor });
 
   TW.pads[spec.floor] = { x: spec.x, z: spec.z, floor: spec.floor, group: g, ring: ring, pad: pad };
   return g;
