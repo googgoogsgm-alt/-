@@ -5629,6 +5629,85 @@
     (state.plants = state.plants || []).push({ x: x, z: z, r: 0.58, h: 1.8 });
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🏢 회사 로고 — 프런트데스크 뒤쪽 남쪽 벽 중앙 (?v=65 · 2026-12-05)
+       · 회장님 지시: "회사 로고를 데스크 뒷쪽벽 잘 보이는 곳에 배치해"
+       · 자리: 데스크(중심 x=0) 정면 뒤, 환영 현수막(아랫변 4.90) 아래.
+               왼쪽의 📈 매매중인 상품 수익율 판(금장 액자 왼쪽 끝 x=2.04)과 0.5m 이상 떨어뜨린다.
+       · 그림: assets/dokdo_company_logo.png — 문구를 밝게 고친 최종본(회장님 지시).
+       · 금장/깔끔한 테두리 프레임으로 마감. 그림이 늦게 떠도 판이 비지 않게
+         먼저 '독도국제무역' 금색 글자를 그려 두고, 이미지가 오면 그 위에 그린다.
+     ══════════════════════════════════════════════════════════════════ */
+  var LOGO_POS = { x: -0.45, y: 3.00, z: 0, w: 3.50, h: 2.075 };   // z 는 함수 안에서 벽면에 맞춰 정한다
+
+  function buildCompanyLogo() {
+    var L = LOGO_POS;
+    L.z = HALL.z1 - WALL_T / 2 - 0.02;          // 벽면 안쪽 면(12.75) 바로 앞
+    var g = new THREE.Group();
+    g.position.set(L.x, L.y, L.z);
+    g.rotation.y = Math.PI;                     // 앞면이 중앙홀(-Z)을 본다
+    state.scene.add(g);
+
+    var plate = new THREE.Mesh(new THREE.BoxGeometry(L.w + 0.26, L.h + 0.26, 0.10),
+      new THREE.MeshStandardMaterial({ color: 0x0a1220, roughness: 0.55, metalness: 0.25 }));
+    plate.position.z = -0.055; g.add(plate);
+
+    // 금장 테두리 — 네 변을 따로 두어 모서리가 깔끔하게 물린다
+    var gold = new THREE.MeshStandardMaterial({ color: 0xf3c15a, emissive: 0x6b4c10, emissiveIntensity: 0.4, metalness: 0.9, roughness: 0.26 });
+    var goldIn = new THREE.MeshBasicMaterial({ color: 0xffeec2, toneMapped: false });
+    var t = 0.075, w = L.w + 0.19, h = L.h + 0.19;
+    [[0, h / 2 - t / 2, w, t], [0, -(h / 2 - t / 2), w, t],
+     [-(w / 2 - t / 2), 0, t, h - t * 2], [(w / 2 - t / 2), 0, t, h - t * 2]
+    ].forEach(function (b) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 0.11), gold);
+      m.position.set(b[0], b[1], 0.0); g.add(m);
+    });
+    var ft = 0.022, fw = L.w + 0.05, fh = L.h + 0.05;
+    [[0, fh / 2 - ft / 2, fw, ft], [0, -(fh / 2 - ft / 2), fw, ft],
+     [-(fw / 2 - ft / 2), 0, ft, fh - ft * 2], [(fw / 2 - ft / 2), 0, ft, fh - ft * 2]
+    ].forEach(function (b) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 0.04), goldIn);
+      m.position.set(b[0], b[1], 0.045); g.add(m);
+    });
+
+    // 로고 화면 — 늦게 떠도 비지 않게 먼저 글자를 그려 둔다
+    var cv = document.createElement('canvas');
+    cv.width = 1000; cv.height = Math.round(1000 * L.h / L.w);
+    var ctx = cv.getContext('2d');
+    function placeholder() {
+      var bg = ctx.createLinearGradient(0, 0, 0, cv.height);
+      bg.addColorStop(0, '#0b1526'); bg.addColorStop(1, '#081020');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e7cd77';
+      ctx.font = '900 ' + Math.round(cv.height * 0.22) + 'px ' + fontOf();
+      ctx.fillText('독도국제무역', cv.width / 2, cv.height * 0.46);
+      ctx.fillStyle = '#8fd3ff';
+      ctx.font = '800 ' + Math.round(cv.height * 0.085) + 'px ' + fontOf();
+      ctx.fillText('DOKDO INTERNATIONAL TRADE', cv.width / 2, cv.height * 0.68);
+    }
+    placeholder();
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
+    var screen = new THREE.Mesh(new THREE.PlaneGeometry(L.w, L.h),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    screen.position.z = 0.03; g.add(screen);
+
+    var img = new Image();
+    if (location.protocol !== 'file:') img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        tex.needsUpdate = true;
+      } catch (e) {}
+    };
+    img.onerror = function () {};
+    img.src = 'assets/dokdo_company_logo.png';
+
+    state.companyLogo = { group: g, mesh: screen, pos: L };
+  }
+
   function buildWorld() {
     var scene = state.scene;
     // 문 간판을 세우기 전에 구역 색·이름을 먼저 채운다(내장 데이터)
@@ -5732,6 +5811,9 @@
     welcome.rotation.y = Math.PI;
     scene.add(welcome);
     state.welcome = welcome;
+
+    // 🏢 회사 로고 (데스크 뒤쪽 남쪽 벽) — 환영 현수막 아래·데스크 정면 뒤
+    buildCompanyLogo();
 
     // ── 출입문 6개 + 큰 간판 + 전시실 마감 ──
     ROOMS.forEach(function (r) {
