@@ -428,6 +428,16 @@ python3 build.py                               # index.html 재빌드(내장 데
    TV 화면이 다음 접속부터 새 뉴스로 바뀝니다.
 - 손으로 바꿀 때: `news.json` 의 `meta.updated`·`items` 를 고치고 `python3 build.py` → 커밋·푸시.
 
+### 관리자(회장님) 본인 접속은 통계에서 빠진다 — `?v=66` (2026-12-05)
+
+- **웹**: `VISITS.shouldTrack()` 이 아래 경우 `false` → 입장 기록·닉네임 변경을 아예 보내지 않는다.
+  · 닉네임이 `재롱둥이`·`회장님` (저장 닉네임 `mg_chat_name_v1` 과 지금 이름표 둘 다 검사)
+  · 관리자 기기 — `verify_gallery_pin` 을 한 번이라도 통과하면 `localStorage.mg_admin_device_v1='1'` 을 남긴다(예전 회장님 인증 표시 `mg_chairman_verified_v1` 도 함께 인식). 새로고침·재접속으로 들어와도 자동 제외.
+  · 테스트·자동화·로컬 접속(`isTestClient()`) — 기존 그대로
+- **관리자 화면**: '최근 입장 기록'에서도 `재롱둥이`·`회장님` 행은 클라이언트에서 걸러 그리지 않는다.
+- **DB**: `supabase_exclude_admin_visits.sql` (한 번 실행) — `admin_get_visit_stats` 가 `재롱둥이`·`회장님` 행을 오늘/누적/고유/7일 추이/최근 목록 **모두**에서 뺀다. 같은 `visitor_id`(같은 브라우저)로 남은 옛 `방문자` 행도 함께 뺀다. `record_gallery_visit` 은 관리자 이름이면 행을 만들지 않는다. **표의 행은 지우지 않는다**(원래 `supabase_upgrade_visitors.sql` 을 다시 실행하면 되돌아간다).
+- 실행 전/후(2026-12-05 실측): 오늘 23회·고유 8명 → **5회·고유 5명**, 누적 471회·고유 186명 → **30회·고유 10명**.
+
 ### 검증
 ```bash
 python3 build.py
