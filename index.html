@@ -2100,14 +2100,20 @@
     font-size:12px;font-weight:900;letter-spacing:.01em;box-shadow:0 8px 24px rgba(6,14,26,.4);
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;cursor:pointer;white-space:nowrap}
   #tw-floor.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-  #tw-lift-btn{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(142px + env(safe-area-inset-bottom));z-index:12;
-    width:52px;height:52px;border-radius:50%;border:1.4px solid rgba(201,162,39,.9);cursor:pointer;
-    background:linear-gradient(140deg,#101f33,#1d3550);color:#f6e3a3;font-size:22px;
-    display:none;place-items:center;box-shadow:0 10px 26px rgba(6,14,26,.45)}
-  body.touch #tw-lift-btn{bottom:calc(154px + env(safe-area-inset-bottom))}
+  #tw-lift-btn{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(142px + env(safe-area-inset-bottom));z-index:31;
+    width:58px;height:58px;min-width:58px;min-height:58px;border-radius:50%;border:1.4px solid rgba(201,162,39,.9);cursor:pointer;
+    background:linear-gradient(140deg,#101f33,#1d3550);color:#f6e3a3;font-size:24px;
+    display:grid;place-items:center;box-shadow:0 10px 26px rgba(6,14,26,.45);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+  #tw-lift-btn::after{content:'';position:absolute;inset:-8px;border-radius:50%}  /* 손가락 닿는 넓이 70px */
+  #tw-lift-btn:active{transform:scale(.94)}
+  body.touch #tw-lift-btn{bottom:calc(158px + env(safe-area-inset-bottom))}
   /* 채팅 창을 펼치면 그 자리를 비켜 준다(단추가 대화창 위에 겹쳐 보이지 않게) */
   body:has(#chat.open) #tw-lift-btn{opacity:0;pointer-events:none}
   body.floor-tower #tw-lift-btn{display:grid}
+  /* 🏢 2층 이상(2F·120F·200F)에서는 지갑·보물찾기 배지를 걷어 화면을 시원하게 (?v=69) */
+  body.floor-2 #btn-dkd, body.floor-2 #btn-treasure,
+  body.floor-tower #btn-dkd, body.floor-tower #btn-treasure{display:none!important}
   #towerLift .sheet{max-width:520px}
   .twl-sheet{padding:18px 16px 16px;border-radius:22px}
   .twl-head{margin:2px 0 12px}
@@ -2149,14 +2155,7 @@
 <div id="vignette"></div>
 
 <div id="top">
-  <div class="brand">
-    <div class="logo">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M5 18V7l7 6 7-6v11" stroke="#c9a227" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    </div>
-    <div class="txt">
-      <b>독도국제무역.com에 방문을 환영합니다</b>
-      <span>국제상품 종목별 쇼츠 · 거래 참고 정보</span>
-    </div>
+  <div class="brand no-brand">
     <button type="button" id="btn-edit" aria-haspopup="dialog">✏️ 판넬 편집</button>
     <button type="button" id="btn-tower" title="200층 동도·서도 트윈 스카이 타워 전경 — 누르면 드론 시점, 다시 누르면 제자리" aria-pressed="false">🏙️ <span class="tw-full">타워 전경</span></button>
     <button type="button" id="btn-admin" aria-haspopup="dialog" title="관리자 전용 · 전시관 방문자 현황"><span class="ico">🔐</span><span class="full"> 관리자</span><span class="short"> 관리</span></button>
@@ -2191,7 +2190,6 @@
 
 
 <!-- 🩷 희망이 수행 모드 토글 — 관리자 인증(회장님) 뒤에만 보인다 -->
-<button type="button" id="heemang-follow" title="희망이 수행 모드를 켜거나 잠시 멈춥니다">🩷 희망이 수행 중</button>
 
 <!-- 첫 방문자 대화 시작 안내 — 상단 구역 바 아래, 버튼·캐릭터를 가리지 않는 자리 -->
 <div id="first-visit" role="status" aria-live="polite">
@@ -2224,13 +2222,10 @@
 <div id="fabs">
   <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 맨 위 · 잔액을 늘 보여 준다 -->
   <button class="fab" id="btn-dkd" aria-haspopup="dialog" title="독도코인(DKD) 지갑 — 잔액·출석·내역"><span class="ico">🪙</span><span class="dkd-hud" id="dkd-hud">0</span><em>DKD</em></button>
-  <!-- 🎁 보물찾기 진행 알약 — 화면을 가리지 않는 오른쪽 단추 줄의 맨 위 -->
-  <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="보물찾기 진행 상황과 힌트"><span class="ico">🎁</span><span class="tr-hud" id="tr-hud">0/8</span><em class="tr-today" id="tr-today">오늘 0/5</em></button>
   <button class="fab" id="btn-sit" style="display:none"><span class="ico">🪑</span><span id="sit-label">앉기</span></button>
   <button class="fab" id="btn-view"><span class="ico">👁</span><span id="view-label">1인칭</span></button>
-  <button class="fab" id="btn-gb"><span class="ico">📌</span>메모판</button>
-  <!-- 📈 수익율·챌린지 — 매매중인 상품 수익율·시세 챌린지·칭호 상점·타임캡슐을 한 창에서 -->
-  <button class="fab" id="btn-events" aria-haspopup="dialog" title="매매중인 상품 수익율 · 내일 시세 챌린지 · 칭호 상점 · 타임캡슐"><span class="ico">📈</span>수익율·챌린지</button>
+  <!-- 🎁 보물찾기 진행 알약 — 글자가 가장 길어서 단추 줄의 맨 아래에 두어 정렬이 안정적이다 -->
+  <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="보물찾기 진행 상황과 힌트"><span class="ico">🎁</span><span class="tr-hud" id="tr-hud">0/8</span><em class="tr-today" id="tr-today">오늘 0/5</em></button>
   <div id="greet" style="display:none">
     <button type="button" class="fab greet" id="btn-wave" title="손 흔들어 인사" aria-label="손 흔들어 인사"><span class="ico">👋</span>손흔들기</button>
     <button type="button" class="fab greet" id="btn-bow" title="꾸벅 인사" aria-label="꾸벅 인사"><span class="ico">🙇</span>인사</button>
@@ -2254,7 +2249,7 @@
       <p id="voice-msg">1층 중앙홀·전시실 방문자 음성 대화 (같은 1층 방문자끼리 연결)</p>
       <div class="voice-row">
         <button id="voice-join" disabled>🎙️ 1층 음성 대화 켜기</button>
-        <button id="voice-goto-meeting" type="button">회의실 포털로 이동</button>
+        <button id="voice-goto-meeting" type="button">🛗 2층 회의실로 이동</button>
       </div>
     </div>
     <div class="chat-name-row">
@@ -3416,6 +3411,14 @@
       audio: 'on',
       hlsUrl: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8',
       src: 'Red Bull TV 공식', desc: '알프스 산악 스포츠부터 세계 이벤트까지 24시간 생방송 — 소리 있음' },
+    /* 🛰️ 우주 라이브 — NASA 공식 HLS(24시간 · CORS 허용). 4면이 실제 영상으로 움직인다.
+       NASA ISS 지구 생중계(유튜브)는 [📺 실시간 방송] 창에서 본다. (?v=69 지시) */
+    { key: 'space', emoji: '🛰️', name: '우주 ISS', en: 'SPACE · NASA LIVE', city: '국제우주정거장 · 지구 궤도',
+      tz: 'UTC', tzName: 'UTC', color: '#26386b',
+      audio: 'on',
+      hlsUrl: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8',
+      yt: 'ROboUHfPUrU',
+      src: 'NASA 공식 라이브(NASA TV · ISS HD)', desc: '지구 궤도에서 내려다보는 우주정거장 — NASA 생중계' },
 
     /* ↓ 여기부터는 유튜브 라이브 — 4면 영상은 아니고 [📺] 창에서 생방송으로 본다 */
     { key: 'iss', emoji: '🛰️', name: '우주정거장', en: 'ISS · EARTH FROM ORBIT', city: '국제우주정거장 · 고도 400km',
@@ -3458,6 +3461,7 @@
     { id: 'tahoe', cam: 'tahoe', emoji: '🏔️', label: '레이크 타호' },
     { id: 'berlin', cam: 'berlin', emoji: '🇩🇪', label: '베를린 DW' },
     { id: 'salzburg', cam: 'salzburg', emoji: '⛷️', label: '레드불 TV' },
+    { id: 'space', cam: 'space', emoji: '🛰️', label: '🛰️ 우주 ISS' },
     { id: 'iss', cam: 'iss', emoji: '🛰️', label: '우주정거장 ISS', ytOnly: true },
     { id: 'ny', cam: 'ny', emoji: '🗽', label: '미국 뉴욕', ytOnly: true },
     { id: 'venice', cam: 'venice', emoji: '🇮🇹', label: '유럽 베네치아', ytOnly: true },
@@ -3499,10 +3503,13 @@
   /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50 · 오락실 39 · 미술관 54 ·
      라운지 70 · 동쪽 새 구역의 복도 56 · 쉼터 50 · 카페 68) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
+    /* 🏖️ 1층 야외 해변 데크 — 유리문 밖(x>24.4)은 z 상한을 두지 않고 남쪽 끝(80)까지 열어 둔다.
+       (?v=69) 예전에는 이 예외가 z>13.2 안에만 있어, 산책로 z<13.2 구간에서 상한이
+       12.4(WORLD.z1)로 걸려 테라스 ↔ 동쪽 산책로가 중간에서 끊겼다 — 데크의 반쪽이 막혀 보였다. */
+    if (state.floor === 1 && x > 24.4) return 80 - 0.6;
     if (z != null && z > 13.2) {
-      /* 🏖️ 야외 해변 데크 — 동쪽 산책로(x>45.6)·남쪽 테라스(x>25.2)는 z=80 까지 열어 둔다 */
-      if (x > 45.6) return 80 - 0.6;
-      if (x > 25.2 && z > 41.5) return 80 - 0.6;
+      /* 🏖️ 야외 해변 데크 — 남쪽 테라스·남동 코트·동쪽 산책로가 한 바닥으로 이어져
+         데크 전체(x>24.4)를 z=80 까지 걸어 다닐 수 있다(위 첫 줄에서 처리한다). */
       /* ☕ 수다 카페(동쪽 새 구역 · z 56~68) — 문 폭 안이면 카페 끝까지, 카페 안이면 카페 끝까지
          (문 앞 1.4m 부터 열어 두어 복도의 z 상한 55.4 에 걸리지 않고 걸어 들어간다) */
       if (Math.abs(x - CAFE.door.at) <= CAFE.door.w / 2 - 0.25 && z > CAFE.z0 - 1.4) return CAFE.z1 - 0.6;
@@ -6420,6 +6427,7 @@
     item: null,                 // 지금 4면에 걸린 캠 항목(LIVE_CAM_ITEMS)
     video: null, hls: null, playing: false, videoCam: null, videoSrc: '',
     thumbs: {}, thumbAt: 0, lastClock: 0, lastPaintKey: '', wantSound: true,
+    poster: null, posterAt: 0, retries: 0,
     err: '', log: []
   };
 
@@ -6710,7 +6718,13 @@
     ctx.clearRect(0, 0, W, H);
 
     var thumb = R.thumbs[item.id] || R.thumbs[cam.key];
-    if (thumb) {
+    if (R.poster) {
+      // 실제 스트림에서 떠 둔 프레임 — '준비 중' 대신 진짜 화면을 보여 준다
+      var pw = R.poster.width, ph = R.poster.height;
+      var psc = Math.max(W / pw, H / ph);
+      ctx.drawImage(R.poster, (W - pw * psc) / 2, (H - ph * psc) / 2, pw * psc, ph * psc);
+      ctx.fillStyle = 'rgba(3,8,16,.18)'; ctx.fillRect(0, 0, W, H);
+    } else if (thumb) {
       var iw = thumb.width, ih = thumb.height;
       var sc = Math.max(W / iw, H / ih);
       ctx.drawImage(thumb, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
@@ -6807,6 +6821,18 @@
     R.videoSrc = '';
     R.retried = false;
     if (R.video) { try { R.video.pause(); } catch (e) {} }
+  }
+
+  /* 지금 화면(프레임)을 한 장 떠서 '준비 중' 대신 보여 줄 사진으로 둔다 */
+  function liveRoomGrab(v) {
+    var R = LIVE_ROOM;
+    if (!v || !v.videoWidth) return false;
+    var c = R.poster || document.createElement('canvas');
+    var w = 960, h = Math.round(960 * v.videoHeight / v.videoWidth);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    try { c.getContext('2d').drawImage(v, 0, 0, w, h); } catch (e) { return false; }
+    R.poster = c; R.posterAt = performance.now();
+    return true;
   }
 
   /* 4면 UV 를 지금 영상의 화면비에 맞춰 다시 깐다 — 4:3 교통 캠도 위아래로 덜 잘리게 */
@@ -6940,11 +6966,19 @@
     };
     v.addEventListener('playing', started);
     v.addEventListener('timeupdate', started);
+    // 첫 프레임이 디코딩되면 바로 한 장 떠서 4면에 보여 준다(재생 전 '준비 중' 구간을 없앤다)
+    v.addEventListener('loadeddata', function () {
+      if (!R.video || R.video !== v || R.videoSrc !== url) return;
+      if (liveRoomGrab(v) && !R.playing) paintLiveRoom();
+    });
   }
 
   /* 캠 선택 — 4면 전체가 그 캠으로 즉시 바뀐다 */
-  function liveCamShow(id) {
+  function liveCamShow(id, isRetry) {
     var item = liveCamItem(id) || LIVE_CAM_ITEMS[0];
+    var prev = LIVE_ROOM.item ? LIVE_ROOM.item.id : null;
+    if (!isRetry) { LIVE_ROOM.retries = 0; }
+    if (prev !== item.id) LIVE_ROOM.poster = null;      // 캠을 바꾸면 이전 캠의 정지 화면은 버린다
     LIVE_ROOM.item = item;
     var cam = liveCamOf(item.cam);
     if (liveCamHasVideo(item)) liveRoomShowVideo(cam, item.hls);
@@ -7173,11 +7207,22 @@
     if (LIVE_AUDIO.ctx && state.avatar && inLiveLounge(state.avatar.position.x, state.avatar.position.z)) {
       LIVE_AUDIO.update(state.avatar.position.x, state.avatar.position.z, state.yaw);
     }
-    // 첫 화면이 18초 넘게 안 오면 한 번만 다시 붙여 본다(라이브 창을 놓치는 경우)
-    if (!R.playing && R.videoSrc && now - (R.startAt || 0) > 26000 && !R.retried) {
-      R.retried = true;
-      var it0 = R.item;
-      if (it0 && liveCamHasVideo(it0)) { logLive('retry'); liveCamShow(it0.id); }
+    // 첫 화면이 늦게 와도 기다린다 — 버퍼가 조금이라도 차 있으면 재시작하지 않는다.
+    // (?v=69) 예전에는 26초마다 무조건 다시 붙여, 첫 프레임이 막 도착한 스트림을
+    //         버리고 또 새로 연결하느라 영원히 '실시간 화면 준비 중'에 머물렀다.
+    if (!R.playing && R.videoSrc && liveCamHasVideo(R.item)) {
+      var vR = R.video;
+      var bufEnd = (vR && vR.buffered && vR.buffered.length) ? vR.buffered.end(vR.buffered.length - 1) : 0;
+      var noData = !vR || (vR.readyState === 0 && bufEnd <= 0.001);
+      if (noData && now - (R.startAt || 0) > 30000 && (R.retries || 0) < 2) {
+        R.retries = (R.retries || 0) + 1;
+        logLive('retry' + R.retries);
+        liveCamShow(R.item.id, true);
+      }
+      // 재생이 막혀도(자동재생 정책·저사양) 버퍼에 프레임이 있으면 그 장면을 2초마다 갱신해 보여 준다
+      if (vR && vR.readyState >= 2 && now - (R.posterAt || 0) > 2000) {
+        if (liveRoomGrab(vR)) paintLiveRoom();
+      }
     }
     // 🎧 연결 뒤 오래 멈춰 있으면 원음 경로로 되돌린다(0.2초짜리 끊김에 반응하지 않게 3초 기준)
     if (R.playing && R.video && LIVE_AUDIO.ctx && LIVE_AUDIO.on && !LIVE_AUDIO.failed) {
@@ -14236,6 +14281,16 @@
     cargo2.scale.setScalar(0.78);
     group.add(cargo2);
     ships.push({ g: cargo2, r: 620, az0: 2.30, sp: 0.0028, dir: 1, bob: 0.7, ph: 3.4, len: 92 });
+    /* 🏖️ 1층 해변 데크의 동쪽 바다 — 데크에서 바라보면 배가 실제로 지나간다 (?v=69).
+       동쪽(az≈1.2~1.9) 항로에 여객선·화물선을 한 척씩 더 두어 속도·항로가 서로 다르다. */
+    var ferry2 = makeFerry();
+    ferry2.scale.setScalar(0.86);
+    group.add(ferry2);
+    ships.push({ g: ferry2, r: 196, az0: 1.12, sp: 0.0064, dir: 1, bob: 0.42, ph: 1.3, len: 74 });
+    var cargo3 = makeCargoShip();
+    cargo3.scale.setScalar(0.64);
+    group.add(cargo3);
+    ships.push({ g: cargo3, r: 318, az0: 2.02, sp: -0.0031, dir: -1, bob: 0.62, ph: 5.2, len: 92 });
     // 배는 실내 조명을 그대로 받아 하얗게 뜨므로 한 단계 더 눌러 실제 원거리 색으로
     ships.forEach(function (s) {
       s.g.traverse(function (o) {
@@ -14342,8 +14397,7 @@
   function buildBirds(group) {
     var birds = [];
     var n = 11;                                  // 시야가 산만하지 않게 10~12마리
-    for (var i = 0; i < n; i++) {
-      var scale = 0.72 + Math.random() * 0.43;   // 0.72~1.15 — 가까이 지나가도 갈매기로 보이는 크기
+    for (var i = 0; i < n; i++) {      var scale = 0.72 + Math.random() * 0.43;   // 0.72~1.15 — 가까이 지나가도 갈매기로 보이는 크기
       var b = makeGull(scale);
       group.add(b);
       // 반경 34~115m · 실제 갈매기 유영 속도 1.8~4.2m/s 가 되도록 각속도를 잡는다
@@ -14363,6 +14417,30 @@
         glide: 0.16 + Math.random() * 0.08,        // 활공 시 살짝 V자(≈9~14°) — 아래에서도 새로 보인다
         dr: (Math.random() - 0.5) * 1.6,
         roll: 0.12 + Math.random() * 0.04          // 선회 기울임 0.12~0.16rad
+      });
+    }
+    /* 🏖️ 1층 해변 데크 바로 위 — 천천히 선회하는 갈매기 4마리 (?v=69).
+       데크(눈높이 1.9m)에서 고개를 들면 갈매기가 실제로 날아 지나간다. */
+    for (var j = 0; j < 4; j++) {
+      var sc2 = 0.82 + Math.random() * 0.3;
+      var g2 = makeGull(sc2);
+      group.add(g2);
+      var r2 = 44 + Math.random() * 52;
+      var sp2 = Math.min(0.052, Math.max(0.026, (2.2 + Math.random() * 1.8) / r2));
+      birds.push({
+        g: g2,
+        az: Math.random() * Math.PI * 2,
+        r: r2,
+        y: SEA_Y + 3.4 + Math.random() * 3.6,      // 수면 위 3~7m — 데크에서 눈에 잡히는 높이
+        sp: sp2 * (Math.random() < 0.5 ? 1 : -1),
+        ph: Math.random() * 6.28,
+        flap: 2.5 + Math.random() * 0.6,
+        flapOn: 1.6 + Math.random() * 1.4,
+        glideOn: 3.4 + Math.random() * 3.0,
+        rw: 0.44 + Math.random() * 0.14,
+        glide: 0.17 + Math.random() * 0.09,
+        dr: (Math.random() - 0.5) * 2.2,
+        roll: 0.13 + Math.random() * 0.05
       });
     }
     return birds;
@@ -15226,6 +15304,133 @@
   };
 
   /* ══════════════════════════════════════════════════════════════════
+     🏖️ 야외 해변 데크 전용 — 조용한 잔파도 소리 (?v=69)
+     ──────────────────────────────────────────────────────────────
+     · 데크(1층 바깥)에 나갔을 때만 들린다. 실내(1층 전시관·2층·120F·200F)로
+       들어오면 1.6초에 걸쳐 부드럽게 사그라든다.
+     · 갈색 노이즈를 낮은 저역통과로 다듬고, 5~7초 주기의 LFO 두 겹으로
+       '밀려왔다 빠지는' 잔물결을 만든다(파도 부딪치는 소리 아님 — 은은하게).
+     · 사용자가 '창밖 소리'(VISTA_STATE.sound)를 끄면 함께 꺼진다.
+     · 모바일 브라우저는 첫 터치·키 입력 뒤에 AudioContext 를 resume 한다.
+     ══════════════════════════════════════════════════════════════════ */
+  var DECK_SURF = {
+    ctx: null, master: null, noise: null, layers: [], running: false, want: false,
+    LEVEL: 0.075,             // 실내 환경음(0.13)보다 한 단계 더 조용하게
+    lastResume: 0,
+
+    ensure: function () {
+      if (DECK_SURF.ctx) return DECK_SURF.ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      var ctx = new AC();
+      DECK_SURF.ctx = ctx;
+      var master = ctx.createGain();
+      master.gain.value = 0.0001;
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 620;      // 데크의 잔물결 — 치찰음 없이 낮게
+      lp.Q.value = 0.35;
+      master.connect(lp); lp.connect(ctx.destination);
+      DECK_SURF.master = master;
+
+      // 12초 갈색 노이즈 루프(마지막 1.4초를 시작부와 크로스페이드해 이음새 제거)
+      var sr = ctx.sampleRate, len = Math.floor(sr * 12), fade = Math.floor(sr * 1.4);
+      var buf = ctx.createBuffer(2, len, sr);
+      for (var ch = 0; ch < 2; ch++) {
+        var tmp = new Float32Array(len + fade), last = 0, peak = 0;
+        for (var i = 0; i < len + fade; i++) {
+          last = (last + 0.018 * (Math.random() * 2 - 1)) / 1.018;
+          tmp[i] = last;
+          if (Math.abs(last) > peak) peak = Math.abs(last);
+        }
+        var k = peak > 1e-6 ? 0.7 / peak : 1;
+        var d = buf.getChannelData(ch);
+        for (var j = 0; j < len; j++) d[j] = tmp[j] * k;
+        for (var f = 0; f < fade; f++) {
+          var m = f / fade;
+          d[f] = (tmp[f] * m + tmp[len + f] * (1 - m)) * k;
+        }
+      }
+      DECK_SURF.noise = buf;
+
+      function layer(period, depth, rate, cutoff) {
+        var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate;
+        var fo = ctx.createBiquadFilter(); fo.type = 'lowpass';
+        fo.frequency.value = cutoff; fo.Q.value = 0.6;
+        var g = ctx.createGain(); g.gain.value = 0.06;
+        var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 1 / period;
+        var lfoG = ctx.createGain(); lfoG.gain.value = depth;
+        lfo.connect(lfoG); lfoG.connect(g.gain);
+        var lfoF = ctx.createGain(); lfoF.gain.value = 120;
+        lfo.connect(lfoF); lfoF.connect(fo.frequency);
+        s.connect(fo); fo.connect(g); g.connect(master);
+        s.start(); lfo.start();
+        return { src: s, g: g, f: fo, lfo: lfo, period: period };
+      }
+      DECK_SURF.layers = [layer(6.4, 0.055, 0.95, 420), layer(5.2, 0.045, 1.04, 340)];
+      return ctx;
+    },
+
+    start: function () {
+      if (!VISTA_STATE.sound) { DECK_SURF.want = false; return; }
+      var ctx = DECK_SURF.ensure();
+      if (!ctx || !DECK_SURF.master) return;
+      var resume = (ctx.state === 'suspended') ? ctx.resume() : Promise.resolve();
+      resume.then(function () {
+        if (!DECK_SURF.want) return;
+        var t = ctx.currentTime;
+        DECK_SURF.master.gain.cancelScheduledValues(t);
+        DECK_SURF.master.gain.setValueAtTime(Math.max(0.0001, DECK_SURF.master.gain.value), t);
+        DECK_SURF.master.gain.linearRampToValueAtTime(DECK_SURF.LEVEL, t + 2.6);   // 천천히 밀려오듯
+        DECK_SURF.running = true;
+      }).catch(function () { DECK_SURF.running = false; });
+    },
+
+    stop: function () {
+      var ctx = DECK_SURF.ctx;
+      DECK_SURF.running = false;
+      if (!ctx || !DECK_SURF.master) return;
+      var t = ctx.currentTime;
+      try {
+        DECK_SURF.master.gain.cancelScheduledValues(t);
+        DECK_SURF.master.gain.setValueAtTime(Math.max(0.0001, DECK_SURF.master.gain.value), t);
+        DECK_SURF.master.gain.linearRampToValueAtTime(0.0001, t + 1.6);   // 실내로 들어가면 부드럽게 사라짐
+      } catch (e) {}
+    },
+
+    /* 매 프레임 — 데크에 서 있는가 + 소리 설정이 켜져 있는가 */
+    tick: function () {
+      var onDeck = !!(state.floor === 1 && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position));
+      var want = !!(onDeck && VISTA_STATE.sound && !state.seated);
+      if (want === DECK_SURF.want) return;
+      DECK_SURF.want = want;
+      if (want) DECK_SURF.start(); else DECK_SURF.stop();
+    },
+
+    /* 첫 터치·키 입력에서 AudioContext 를 깨운다(모바일 자동재생 정책) */
+    unlock: function () {
+      DECK_SURF.lastResume = Date.now();
+      if (!DECK_SURF.ctx || !DECK_SURF.want) return;
+      if (DECK_SURF.ctx.state === 'suspended') DECK_SURF.ctx.resume().catch(function () {});
+    },
+
+    state: function () {
+      var c = DECK_SURF.ctx;
+      return {
+        created: !!c, running: !!DECK_SURF.running, want: !!DECK_SURF.want,
+        ctx: c ? c.state : 'none',
+        gain: c && DECK_SURF.master ? +DECK_SURF.master.gain.value.toFixed(4) : 0,
+        level: DECK_SURF.LEVEL,
+        periods: DECK_SURF.layers.map(function (l) { return l.period; }),
+        onDeck: !!(state.floor === 1 && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position)),
+        soundPref: !!VISTA_STATE.sound, floor: state.floor
+      };
+    }
+  };
+  document.addEventListener('pointerdown', DECK_SURF.unlock, { passive: true });
+  document.addEventListener('keydown', DECK_SURF.unlock);
+
+  /* ══════════════════════════════════════════════════════════════════
      창밖 야외 대형 파노라마 라이브 스크린 — 바다 위에 '실제로 세운' 옥외 스크린
      ──────────────────────────────────────────────────────────────
      · 북쪽 통유리(z=-5) 바깥 53m, 수면(SEA_Y) 위 2.4m 에 16:9 화면(26 × 14.6m).
@@ -15567,8 +15772,15 @@
   function updateDokdoVista(dt) {
     if (!state.vistaGroup) return;
     var on = state.floor === 2;
-    if (!on) return;
+    /* 🏖️ 1층 야외 해변 데크에서도 바다·배·갈매기가 실제로 움직인다 (?v=69).
+       2층 창밖용 바다 셰이더·독도 LIVE 화면은 그대로 2층에서만 돌리고,
+       데크에서는 지나가는 배와 느리게 나는 갈매기만 이어서 움직인다. */
+    var deck = state.floor === 1 && !!TW.deckMode;
+    if (!on && !deck) return;
     var t = state.elapsed;
+    if (state.vistaShips) updateShips(state.vistaShips, dt, t);
+    if (state.vistaBirds) updateBirds(state.vistaBirds, dt, t);
+    if (!on) return;
     var sea = state.vistaSea;
     if (sea && sea.material.uniforms) sea.material.uniforms.uTime.value = t;
     var isl = state.vistaIsland;
@@ -15730,10 +15942,9 @@
     state.colliders.push({ type: 'box', x: cx, z: R.z0, hw: w / 2, hd: 0.22, level: 2 });
     state.colliders.push({ type: 'box', x: cx, z: R.z1, hw: w / 2, hd: 0.22, level: 2 });
 
-    // 포털 — 회의실(중앙홀) 한 쪽만. 1층 중앙홀의 '회의실' 문은 삭제했다
-    // (2026-12-06 지시: "회의실은 엘리베이터로 올라 갈수 있으니 1층에 설치된 회의실문 삭제해")
+    // 포털 — 2층에서 중앙홀로 내려가던 포털은 삭제했다(2026-12-06 ?v=69 지시:
+    // "2층에서 중앙홀로 내려가는 포털도 삭제해" — 2층은 엘리베이터로 오르내린다)
     state.portals = [];
-    buildPortal('meeting');
     buildDokdoVista();      // 창밖 동해·독도·선박·갈매기·독도 LIVE(2층 전용 레이어)
     return g;
   }
@@ -17635,6 +17846,11 @@
   function updateCamera(dt) {
     if (!state.avatar) return;
     var cam = state.camera;
+    /* 🏢 고층(120F·200F) 바닥 지글거림 방지 — 깊이 버퍼 정밀도를 높이기 위해 near 를 올린다.
+       (2026-12-06 ?v=69 지시: 713m 높이 바닥이 흔들린다 · 폰 16비트 깊이 버퍼)
+       16비트 기준 20m 거리 정밀도: near 0.1 → 61mm, near 0.7 → 7.6mm 로 좋아진다. */
+    var wantNear = (state.floor === 120 || state.floor === 200) ? 0.7 : 0.25;
+    if (Math.abs(cam.near - wantNear) > 0.001) { cam.near = wantNear; cam.updateProjectionMatrix(); }
     /* 🏙️ 타워 외관 전경 시점(검증·관람용) — state.towerCam 이 있으면 그 자리에 고정 */
     if (state.towerCam) {
       var tc = state.towerCam;
@@ -18091,17 +18307,9 @@
         el.classList.add('show');
         return;
       }
-      var d2 = Math.hypot(p.x - PORTAL.meeting.x, p.z - PORTAL.meeting.z);
-      if (d2 < PORTAL.meeting.r) {
-        state.nearPortal = 'meeting';
-        if ($('near-text').textContent !== '↩️ 중앙홀 포털 · 눌러서 내려가기') {
-          $('near-text').textContent = '↩️ 중앙홀 포털 · 눌러서 내려가기';
-        }
-        el.classList.add('show');
-      } else {
-        state.nearPortal = null;
-        el.classList.remove('show');
-      }
+      // (2026-12-06 ?v=69) 2층 → 중앙홀 포털 삭제 — 이 자리에는 안내 알약 없이 지나간다
+      state.nearPortal = null;
+      el.classList.remove('show');
       return;
     }
     var myRoom = roomIdAt(p.x, p.z);
@@ -26262,8 +26470,10 @@
       if (!state.dragging) return;
       state.dragging = false;
       canvas.classList.remove('dragging');
-      var quick = performance.now() - downT < 700;
-      if (state.dragDist < 10 && quick) {
+      var quick = performance.now() - downT < 900;
+      /* 📱 손가락은 탭 중에도 10px 넘게 흘러간다 — 터치에서는 허용 폭을 넉넉히(24px) */
+      var slack = (e && e.pointerType === 'touch') ? 24 : 10;
+      if (state.dragDist < slack && quick) {
         var hit = pickAt(e.clientX, e.clientY);
         if (hit) tryOpen(hit);
       }
@@ -26381,7 +26591,7 @@
       if (state.seated) standUp();
       else if (state.sitCandidate != null) sitOn(state.sitCandidate);
     });
-    $('btn-gb').addEventListener('click', openGuestbook);
+    if ($('btn-gb')) $('btn-gb').addEventListener('click', openGuestbook);
     // 인사 단추 — 누르면 바로 제스처 + 말풍선 + 실시간 전파
     $('btn-wave').addEventListener('click', function () { greetMe('wave'); });
     $('btn-bow').addEventListener('click', function () { greetMe('bow'); });
@@ -26559,6 +26769,7 @@
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
+    DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
     updateMeetingHud();
     broadcastState(false);
@@ -26794,13 +27005,14 @@
     return true;
   }
 
-  /* 가까운 피클 비서 찾기 — 2.4m 안 */
+  /* 가까운 피클 비서 찾기 — 2.4m 안 (방 앞 피클은 1층에만 있다) */
   function nearestPickle(p) {
     var best = null, bestD = 2.4;
     if (HEEMANG.fig) {
       var hd = Math.hypot(p.x - HEEMANG.fig.group.position.x, p.z - HEEMANG.fig.group.position.z);
       if (hd < bestD) { bestD = hd; best = { kind: 'pickle', who: 'heemang', zone: '', label: '희망이' }; }
     }
+    if (state.floor !== 1) return best;      // ?v=69 — 1층 방 앞 희망이는 1층에서만 안내한다
     for (var id in ROOM_PICKLES) {
       var it = ROOM_PICKLES[id];
       if (!it || !it.fig) continue;
@@ -26953,10 +27165,19 @@
     }
 
     // 방 피클 — 문 앞 6.5m 부터 그 방을 소개하며 손을 흔든다(피클마다 12초 쿨다운 · 9.5m 밖으로 나가면 초기화)
+    // 🚫 1층 방 앞 피클은 1층에 있을 때만 인사한다 — 2층·120F·200F 에서는 말풍선·목소리가 절대 나지 않게
+    //    (2층 회의실 좌표가 1층 문 앞과 겹쳐 x,z 거리만으로는 2층에서도 인사가 터지던 문제 · 2026-12-06 ?v=69)
     var avP = state.avatar ? state.avatar.position : null;
+    var greetFloor1 = (state.floor === 1);
     for (var id in ROOM_PICKLES) {
       var it = ROOM_PICKLES[id];
       if (!it || !it.fig) continue;
+      if (!greetFloor1) {
+        it.lastGreetAt = null; it.greetUntil = 0;
+        it.fig.group.rotation.y = it.baseYaw + Math.sin(state.elapsed * 0.7 + id.length) * 0.10;
+        animatePickle(it.fig, dt, state.elapsed + id.length, 0);
+        continue;
+      }
       if (avP) {
         var rdx = avP.x - it.fig.group.position.x;
         var rdz = avP.z - it.fig.group.position.z;
@@ -32593,6 +32814,8 @@ TW.Y200TOP = TW.Y200 + 4.4;                       // 717.6 — 200층 천장
 TW.SPIRE_TOP = TW.Y200TOP + 50;                   // 첨탑 끝
 TW.WING_TOP = TW.Y120;
 TW.MAIN_CZ = -22;
+/* ☀️ 야외 데크 바다의 해 방향(라디안, 정북=0) — 2층 창밖(VISTA.sunAz)과 같은 오후 햇살 */
+var TW_SUN_AZ = -0.52;
 
 TW.BRIDGE = { x0: -45.5, x1: 45.5, z0: -38, z1: -6, h: 4.2, y: TW.Y120 };
 TW.OFFICE = { x0: -16, x1: 16, z0: -34, z1: -10, h: 4.4, y: TW.Y200 };
@@ -32632,7 +32855,7 @@ function towerName(f) {
   return '1F 전시관·복합문화공간';
 }
 function towerSpawn(f) {
-  if (f === 120) return { x: -41.2, z: TW.MAIN_CZ, yaw: Math.PI / 2, pitch: 0.10 };
+  if (f === 120) return { x: -38.2, z: TW.MAIN_CZ, yaw: Math.PI / 2, pitch: 0.06 };   // 서쪽 벽에서 7m 안쪽 — 3인칭 카메라가 벽에 끼지 않는다(?v=69)
   if (f === 200) return { x: 12.2, z: -24, yaw: -Math.PI / 2, pitch: 0.06 };
   if (f === 2) return { x: -5.6, z: 4.6, yaw: Math.PI / 2, pitch: 0.08 };
   return { x: -10.4, z: -7.9, yaw: Math.PI, pitch: 0.08 };   // 1F — 엘리베이터 앞에서 중앙홀을 바라본다
@@ -32828,21 +33051,19 @@ function buildTwinTower() {
       g.add(fin);
     });
 
-    /* 물밑 암반 스커트 — 동해에서 솟은 바위 뿌리처럼 */
-    var skirt = new THREE.Mesh(twTaperedBoxGeo(TW.WING_W + 22, TW.WING_D + 26, TW.WING_W + 2.0, TW.WING_D + 3.0, 7.5, 2, 8),
+    /* 물밑 암반 스커트 — 동해에서 솟은 바위 뿌리처럼.
+       (?v=69) 예전에는 폭 49m 로 부풀어 동쪽 산책로(x 46~66) 위를 2.6~10.1m 높이로
+       덮어 '회색 천장막'처럼 보였다 — 발코니 밖으로 삐져나오지 않게 줄이고
+       타워 중심 쪽으로 당겨 건물 안쪽에만 머물게 한다. */
+    var skirtX = cx - side * 3;
+    var skirt = new THREE.Mesh(twTaperedBoxGeo(TW.WING_W + 4, TW.WING_D + 22, TW.WING_W + 1.0, TW.WING_D + 3.0, 7.5, 2, 8),
       new THREE.MeshStandardMaterial({ color: 0x2f3a44, roughness: 1.0, metalness: 0.05, flatShading: true }));
-    skirt.position.set(cx, TW.SEA - 6.4, TW.WING_CZ);
+    skirt.position.set(skirtX, TW.SEA - 6.4, TW.WING_CZ);
     g.add(skirt);
 
-    /* 수면 포말 링 */
-    var ring = new THREE.Mesh(new THREE.RingGeometry(TW.WING_W * 0.62, TW.WING_W * 1.35, 40),
-      new THREE.MeshBasicMaterial({ color: 0xdff3ff, transparent: true, opacity: 0.34,
-        side: THREE.DoubleSide, depthWrite: false, fog: false }));
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(cx, TW.SEA + 0.12, TW.WING_CZ);
-    g.add(ring);
-    if (!TW.foam) TW.foam = [];
-    TW.foam.push(ring);
+    /* 수면 포말 링 — (?v=69) 삭제: 수면(9m)이 1층 데크보다 위라, 데크에서 보면
+       9m 높이의 반투명 흰 타원이 하늘·독도·타워를 가로질렀다("반투명 타원형 동그라미 삭제"). */
+    TW.foam = TW.foam || [];
   });
 
   /* ── ② 120층 스카이 브릿지 : 두 타워를 잇는 거대한 통유리 다리 ── */
@@ -33496,12 +33717,13 @@ function buildSkyOffice200() {
       유리판은 바닥과·서로 겹쳤다 — 2026-12-06 지적. 이제 바닥은 한 곳에만 있다.) */
   var glassZ0 = -21;                  // 이 선부터 남쪽이 유리바닥
   g.add(twBox(ew, 0.34, glassZ0 - E.z0, cx, Y - 0.17, (E.z0 + glassZ0) / 2, LM.blackMarble));
-  // 유리바닥 — 폭 3등분 판을 빈틈없이 이어 붙인다(겹침 0 · 윗면 Y-0.01)
+  // 유리바닥 — 폭 3등분 판을 빈틈없이 이어 붙인다(겹침 0 · 윗면 Y-0.09 — 대리석과 0.09m 띄워
+  // 713m 고도에서 폰 깊이 버퍼가 두 면을 섞어 지글거리지 않게 한다 · 2026-12-06 ?v=69)
   for (var gi2 = 0; gi2 < 3; gi2++) {
     var px0 = E.x0 + gi2 * (ew / 3), pw = ew / 3;
-    g.add(twBox(pw - 0.02, 0.06, E.z1 - glassZ0, px0 + pw / 2, Y - 0.04, (glassZ0 + E.z1) / 2, M.glassFloor));
+    g.add(twBox(pw - 0.02, 0.06, E.z1 - glassZ0, px0 + pw / 2, Y - 0.12, (glassZ0 + E.z1) / 2, M.glassFloor));
   }
-  // 금장 격자 — 유리 윗면보다 0.04m 위에 얹어 겹치지 않게
+  // 금장 격자 — 유리 윗면보다 0.15m 위에 얹어 겹치지 않게
   for (var gx = E.x0; gx <= E.x1 + 0.01; gx += ew / 3) {
     g.add(twBox(0.14, 0.08, E.z1 - glassZ0, gx, Y + 0.06, (glassZ0 + E.z1) / 2, M.gold));
   }
@@ -33547,25 +33769,8 @@ function buildSkyOffice200() {
   g.add(plateTag);
   state.colliders.push({ type: 'box', x: 0, z: dz, hw: 3.6, hd: 1.1, level: 200 });
 
-  // 의장(회장 의자) + 방문객 의자 2
-  var chair = new THREE.Group();
-  chair.position.set(0, Y, dz - 1.5);
-  chair.rotation.y = Math.PI;
-  chair.add(twBox(1.0, 0.16, 0.95, 0, 0.52, 0, M.fabric));
-  chair.add(twBox(1.0, 1.15, 0.16, 0, 1.05, 0.42, M.fabric));
-  chair.add(twBox(0.14, 0.6, 0.9, -0.5, 0.82, 0, M.goldDark));
-  chair.add(twBox(0.14, 0.6, 0.9, 0.5, 0.82, 0, M.goldDark));
-  chair.add(twCyl(0, 0, 0.1, 0.1, 0.44, 10, M.gold, 0.1));
-  g.add(chair);
-  [-1.6, 1.6].forEach(function (vx) {
-    var vc = new THREE.Group();
-    vc.position.set(vx, Y, dz - 2.9);
-    vc.add(twBox(0.9, 0.14, 0.85, 0, 0.48, 0, M.fabric2));
-    vc.add(twBox(0.9, 0.9, 0.14, 0, 0.95, -0.38, M.fabric2));
-    vc.add(twCyl(0, 0, 0.08, 0.1, 0.4, 10, M.gold, 0.08));
-    g.add(vc);
-    state.colliders.push({ type: 'circle', x: vx, z: dz - 2.9, r: 0.55, level: 200 });
-  });
+  // 의장 — (2026-12-06 ?v=69 지시: "의자 2개 삭제 → 멋진 회전의자 1개로") 간단한 의자·방문객 의자는 걷어 내고
+  // 아래 가죽 임원용 회전의자(5발 바퀴·금장 팔걸이) 한 대만 남긴다. (자리 겹침 방지)
 
   /* 황금 지구본 — 서쪽, 360° 전망대 쪽 */
   var gx2 = -10.6, gz2 = -22.5;
@@ -33990,6 +34195,12 @@ function towerRide(to) {
     var sp = towerSpawn(to);
     teleport({ x: sp.x, z: sp.z, yaw: sp.yaw, pitch: sp.pitch, floor: to });
     toast('🛗 ' + towerFace(to) + ' ' + towerName(to).replace(/^\d+F\s*/, '') + ' 도착', 2800);
+    /* 📺 120F 에 도착하면 마지막 유튜브 영상을 소리와 함께 자동 재생 (엘리베이터 버튼 탭 = 사용자 제스처) */
+    if (to === 120) {
+      setTimeout(function () { try { tw120AutoResume(); } catch (e) {} }, 700);
+    } else if (typeof tw120Close === 'function' && !$('tw120Modal').classList.contains('hidden')) {
+      tw120Close();        // 다른 층으로 내려가면 소리도 정지
+    }
   }
   function step() {
     var k = Math.min(1, (performance.now() - t0) / dur);
@@ -34034,11 +34245,16 @@ function updateTower(dt) {
   }
   if (TW.globe) TW.globe.rotation.y += dt * 0.12;
 
+  /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다 */
+  if (TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
+    TW.lowerSea.material.uniforms.uTime.value = t;
+  }
+
   /* 🏖️ 야외 데크에 서면 바깥 시야(OUT_LAYER)를 켠다 — 타워·동해·독도가 보인다.
      1층 실내로 돌아오면 원래대로(가까운 것만) 되돌린다. */
   if (state.floor === 1 && state.avatar) {
     var a = state.avatar.position;
-    var onDeck = (a.x > 25.2) || (a.x > 24.2 && a.z > 41.5);
+    var onDeck = (a.x > 24.6);
     if (onDeck !== TW.deckMode) {
       TW.deckMode = onDeck;
       var cam = state.camera;
@@ -34052,9 +34268,26 @@ function updateTower(dt) {
         for (var li = 0; li < TW.lights.length; li++) TW.lights[li].visible = true;
         if (TW.clouds) TW.clouds.visible = false;
         if (state.vistaSea) state.vistaSea.visible = false;   // 수면(9m)이 데크 위를 덮지 않게
+        /* (?v=69) 2층 창밖 바깥 풍경(구름·바위·태양 글로우·옥외 라이브 스크린)은 12m 높이 창에서
+           보도록 만든 것이라, 1층 데크(0m)에서는 하늘을 가로지르는 회백색 타원·천장막처럼 보인다.
+           데크에서는 하늘 돔과 독도만 남기고 나머지는 잠시 감춘다. */
+        if (state.vistaGroup) {
+          TW.deckHidden = [];
+          for (var vi = 0; vi < state.vistaGroup.children.length; vi++) {
+            var ch = state.vistaGroup.children[vi];
+            if (!ch.visible) continue;
+            if (vi === 0) continue;                       // 하늘 돔
+            if (ch === state.vistaIsland) continue;        // 독도
+            ch.visible = false; TW.deckHidden.push(ch);
+          }
+        }
       } else {
         setVistaFloor(1);
         if (state.vistaSea) state.vistaSea.visible = true;
+        if (state.vistaClouds) {
+          for (var vj = 0; vj < state.vistaClouds.length; vj++) state.vistaClouds[vj].visible = true;
+        }
+        if (DOKDO_LIVE.structure) DOKDO_LIVE.structure.visible = true;
         if (typeof towerApplyFloor === 'function') towerApplyFloor(1);
       }
     }
@@ -34154,7 +34387,25 @@ function buildTwinSkyTower() {
     if (e.target === ov && performance.now() - state.modalOpenedAt > 400) closeTowerLift();
   });
   var fab = $('tw-lift-btn');
-  if (fab) fab.addEventListener('click', openTowerLift);
+  if (fab) {
+    /* 📱 한 번 탭으로 바로 열린다 (?v=69) — pointerdown 에서 잡고 stopPropagation 해
+       캔버스 드래그·조이스틱에 터치를 빼앗기지 않게 한다. 뒤따르는 click 은 0.6초 안이면 무시. */
+    var lastLiftTap = 0;
+    var liftTap = function (e) {
+      if (e && e.cancelable) e.preventDefault();
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (e && e.stopImmediatePropagation) e.stopImmediatePropagation();
+      var now = performance.now();
+      if (now - lastLiftTap < 600) return;
+      lastLiftTap = now;
+      if (TW_LIFT.riding) return;
+      if (document.body.classList.contains('modal-open') && !$('towerLift').classList.contains('hidden')) return;
+      openTowerLift();
+    };
+    fab.addEventListener('pointerdown', liftTap);
+    fab.addEventListener('touchstart', liftTap, { passive: false });
+    fab.addEventListener('click', liftTap);
+  }
   var badge = $('tw-floor');
   if (badge) badge.addEventListener('click', openTowerLift);
   var tv = $('btn-tower');
@@ -34564,20 +34815,44 @@ function luxOffice(g, R, Y) {
     g.add(plate);
     g.add(twBox(1.58, 0.05, 0.24, p[0], Y + 1.26, dz + 0.74, M.champagne));
   });
-  // 가죽 임원용 의자 — 등받이 높은 집무 의장
+  // 🪑 회장님 집무용 최고급 회전의자 — 높은 가죽 등받이 · 금장 팔걸이 · 5발 바퀴 다리 (한 대만)
   var ch = new THREE.Group();
   ch.position.set(0, Y, dz - 1.7);
   ch.rotation.y = Math.PI;
-  ch.add(twBox(1.15, 0.18, 1.05, 0, 0.56, 0, M.leather));
-  ch.add(twBox(1.15, 1.5, 0.2, 0, 1.28, 0.46, M.leather));
-  ch.add(twBox(1.05, 0.12, 0.16, 0, 2.02, 0.42, M.champagne));
+  ch.add(twBox(1.16, 0.20, 1.06, 0, 0.56, 0, M.leather));                  // 좌판
+  ch.add(twBox(1.16, 1.62, 0.22, 0, 1.34, 0.47, M.leather));                 // 높은 등받이
+  ch.add(twBox(1.02, 0.10, 0.18, 0, 2.12, 0.44, M.champagne));              // 등받이 상단 금장
+  ch.add(twBox(0.10, 1.40, 0.16, -0.55, 1.30, 0.44, M.champagne));          // 등받이 금장 테두리
+  ch.add(twBox(0.10, 1.40, 0.16, 0.55, 1.30, 0.44, M.champagne));
+  ch.add(twBox(0.86, 0.14, 0.22, 0, 1.98, 0.30, M.leather));                // 머리 받침
   [-1, 1].forEach(function (s) {
-    ch.add(twBox(0.16, 0.56, 1.0, s * 0.58, 0.86, 0, M.leather));
-    ch.add(twBox(0.2, 0.05, 1.02, s * 0.58, 1.14, 0, M.champagne));
+    ch.add(twBox(0.18, 0.60, 1.00, s * 0.60, 0.88, 0, M.leather));          // 팔걸이 쿠션
+    ch.add(twBox(0.22, 0.06, 1.02, s * 0.60, 1.20, 0, M.champagne));         // 금장 팔걸이 상판
+    ch.add(twCyl(s * 0.60, 0.44, 0.045, 0.62, 0.30, 8, M.champagne, 0.045)); // 팔걸이 기둥
   });
-  ch.add(twCyl(0, 0, 0.12, 0.1, 0.46, 10, M.brass, 0.1));
-  ch.add(twCyl(0, 0, 0.42, 0.02, 0.06, 16, M.champagne, 0.42));
+  ch.add(twCyl(0, 0, 0.13, 0.10, 0.46, 12, M.brass, 0.13));                  // 회전 축
+  ch.add(twCyl(0, 0, 0.44, 0.02, 0.07, 18, M.champagne, 0.44));              // 5발 중심 허브
+  for (var wl = 0; wl < 5; wl++) {
+    var wa = (Math.PI * 2 * wl) / 5;
+    var leg = twBox(0.62, 0.05, 0.12, 0, 0.08, 0, M.champagne);
+    leg.position.set(Math.sin(wa) * 0.30, 0.09, Math.cos(wa) * 0.30);
+    leg.rotation.y = wa;
+    ch.add(leg);
+    ch.add(twCyl(Math.sin(wa) * 0.60, Math.cos(wa) * 0.60, 0.055, 0.0, 0.09, 10, M.brass, 0.055));   // 바퀴
+  }
   g.add(ch);
+  /* 앉을 수 있게 — CHAIRS 등록 + 누르기용 투명 프록시 */
+  (function () {
+    var idx = CHAIRS.length;
+    CHAIRS.push({ x: 0, z: dz - 1.7, y: Y, ry: 0, kind: 'office' });
+    var proxy = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.9, 10),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    proxy.position.set(0, 1.0, 0);
+    proxy.userData.hit = { kind: 'chair', index: idx };
+    ch.add(proxy);
+    state.pickable.push(proxy);
+    state.colliders.push({ type: 'circle', x: 0, z: dz - 1.7, r: 0.62, level: 200 });
+  })();
 
   /* ③ 응접 세트 — 벨벳 소파 + 1인 체어 2 + 대리석 테이블 */
   luxSofa(g, 0, R.z0 + 6.4, Y, 5.0, 0, M.velvet);
@@ -34631,8 +34906,11 @@ function luxOffice(g, R, Y) {
     고개를 들어 200층 트윈 스카이 타워를 올려다볼 수 있게")
    ──────────────────────────────────────────────────────────────────────────
    · 동쪽 복도(z 50~56) 끝 벽(x=25)에 유리문을 내고, 그 밖으로 해변 데크.
-   · 데크는 남쪽 테라스(x 24.4~66, z 42~80) + 동쪽 산책로(x 46~66, z -43~42).
+   · 데크는 남쪽 테라스(x 24.4~66, z 42~80) + 남동 코트(x 24.4~46, z 13.2~42)
+     + 동쪽 산책로(x 46~66, z -43~42) — 세 구역이 한 바닥으로 이어져 데크 전체를 걷는다.
      산책로 북쪽 끝(z≈-21)이 두 타워 바로 옆 — 고개를 들어 올려다보는 자리.
+     (2026-12-06 ?v=69 지시: "데크가 반만 걸어갈 수 있고 반이 막혀" → 세 구역을 모두 열고
+      테라스와 산책로 사이 남동쪽 빈 자리를 코트로 메워 끊김 없이 걸리게 했다)를
    · 수면(SEA_Y=9)보다 아래(1층 바닥 y=0)라, 데크에서 보이는 '아래 바다'를
      따로 한 장(y=-0.35) 깔아 수평선이 비지 않게 한다(위에서 보면 수면이 덮는다).
    ══════════════════════════════════════════════════════════════════════════ */
@@ -34673,10 +34951,11 @@ function buildSeasideDeck() {
   deckMat.color.set(0x8f8a80).convertSRGBToLinear();
   deckMat.map.repeat.set(14, 18);
 
-  /* ① 남쪽 테라스 · 동쪽 산책로 바닥 */
+  /* ① 남쪽 테라스 · 남동 코트 · 동쪽 산책로 바닥 — 세 구역이 한 바닥으로 이어진다 */
   var terra = { x0: 24.4, x1: 66, z0: 42, z1: 80 };
+  var court = { x0: 24.4, x1: 46, z0: 13.2, z1: 42 };
   var prom = { x0: 46, x1: 66, z0: -43, z1: 42 };
-  [[terra, 13, 12], [prom, 6, 26]].forEach(function (b) {
+  [[terra, 13, 12, terra.z1], [court, 7, 9, court.z0], [prom, 6, 26, prom.z1]].forEach(function (b) {
     var r = b[0];
     var mat = deckMat.clone();
     mat.map = deckMat.map.clone();
@@ -34690,12 +34969,104 @@ function buildSeasideDeck() {
     g.add(twBox(r.x1 - r.x0, 0.06, 0.18, (r.x0 + r.x1) / 2, DECK_Y + 0.02, r.z1, M.champagne));
   });
 
-  /* ② 아래 바다 — 데크에서 수평선이 비지 않게(y=-0.35) */
+  /* ② 아래 바다 — 데크에서 수평선이 비지 않게(y=-0.35) + 잔파도가 울렁이는 실제 물결
+     (2026-12-06 ?v=69 지시: "데크에선 바다도 움직임이 전혀 없어 잔파도들이 울렁이는 바다로")
+     · 큰 너울 2겹 + 잔물결 3겹을 해석적 법선으로 계산해 햇빛 윤슬·수심색·포말까지 한 번에 낸다.
+     · 데크 가장자리(남 테라스·남동 코트·동 산책로) 바로 밖 2.6m 띠에 잔잔한 흰 포말이
+       밀려왔다 빠지며 부서진다. 지오메트리는 상자를 두지 않고 평면 한 장(드로우콜 1). */
+  function twSeaWaveMat() {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uDeep: { value: new THREE.Color(0x0a3a58) },
+        uMid: { value: new THREE.Color(0x14739b) },
+        uCrest: { value: new THREE.Color(0x55c3d8) },
+        uHorizon: { value: new THREE.Color(0xb9d7e6) },
+        uSunXZ: { value: new THREE.Vector2(Math.sin(TW_SUN_AZ), -Math.cos(TW_SUN_AZ)).normalize() }
+      },
+      vertexShader: [
+        'varying vec3 vWorld;',
+        'void main() {',
+        '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+        '  vec2 q = wp.xz;',
+        '  float near = 1.0 - smoothstep(40.0, 260.0, length(cameraPosition.xz - q));',
+        '  wp.y += near * (sin(q.x * 0.55 + q.y * 0.31) * 0.035 + sin(q.x * 0.27 - q.y * 0.19) * 0.045);',
+        '  vWorld = wp.xyz;',
+        '  gl_Position = projectionMatrix * viewMatrix * wp;',
+        '}',
+      ].join('\n'),
+      fragmentShader: [
+        'precision highp float;',
+        'uniform float uTime;',
+        'uniform vec3 uDeep, uMid, uCrest, uHorizon;',
+        'uniform vec2 uSunXZ;',
+        'varying vec3 vWorld;',
+        'float boxD(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }',
+        'void main() {',
+        '  vec2 p = vWorld.xz;',
+        '  float t = uTime;',
+        '  vec3 toCam = cameraPosition - vWorld;',
+        '  float dist = length(toCam.xz);',
+        '  float near = 1.0 - smoothstep(50.0, 420.0, dist);',
+        '  float amp = mix(0.25, 1.0, near);',
+        '  // 큰 너울 — 20~40m 파장이 천천히 밀려온다',
+        '  float s1 = sin(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
+        '  float s2 = sin(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
+        '  float swell = s1 * 0.55 + s2 * 0.45;',
+        '  // 잔물결 — 데크 가까이에서만 또렷하게 (멀리서는 별이 깜박이지 않게 약하게)',
+        '  float r1 = sin(p.x * 1.15 + p.y * 0.86 - t * 1.45) * sin(p.x * 0.74 - p.y * 1.05 + t * 1.15);',
+        '  float r2 = sin(p.x * 2.05 - p.y * 1.62 + t * 2.05);',
+        '  // 해석적 법선 — 물결의 기울기를 그대로 반사에 쓴다',
+        '  float nx = 0.0, nz = 0.0;',
+        '  nx += 0.075 * 0.55 * cos(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
+        '  nz += 0.052 * 0.55 * cos(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
+        '  nx += 0.041 * 0.45 * cos(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
+        '  nz -= 0.063 * 0.45 * cos(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
+        '  nx += amp * 0.28 * cos(p.x * 1.15 + p.y * 0.86 - t * 1.45);',
+        '  nz += amp * 0.24 * cos(p.x * 0.74 - p.y * 1.05 + t * 1.15);',
+        '  nx += amp * 0.16 * cos(p.x * 2.05 - p.y * 1.62 + t * 2.05);',
+        '  vec3 N = normalize(vec3(-nx * 2.6, 1.0, -nz * 2.6));',
+        '  vec3 V = normalize(toCam);',
+        '  // 수심 그라데이션 — 가까울수록 짙은 코발트, 멀수록 청록·하늘빛',
+        '  vec3 col = mix(uDeep, uMid, clamp(0.48 + 0.30 * swell + 0.14 * near * (r1 * 0.5 + 0.5), 0.0, 1.0));',
+        '  col = mix(col, uCrest, clamp(swell - 0.26, 0.0, 1.0) * 0.55 * (0.35 + 0.65 * near));',
+        '  float fres = pow(1.0 - clamp(dot(V, N), 0.0, 1.0), 4.0);',
+        '  col = mix(col, uHorizon, fres * 0.48);',
+        '  // 햇빛 윤슬 — 태양 방향 띠에서 가늘게 반짝',
+        '  vec3 D = normalize(vWorld - cameraPosition);',
+        '  float align = pow(max(0.0, dot(normalize(D.xz + vec2(0.0001)), normalize(uSunXZ))), 5.0);',
+        '  vec3 L = normalize(vec3(uSunXZ.x, 0.52, uSunXZ.y));',
+        '  vec3 H = normalize(L + V);',
+        '  float spec = pow(max(dot(N, H), 0.0), 90.0);',
+        '  float sparkle = smoothstep(0.55, 1.0, r1 * 0.5 + 0.5) * smoothstep(0.35, 1.0, r2 * 0.5 + 0.5);',
+        '  col += vec3(1.0, 0.97, 0.88) * spec * sparkle * (0.55 + 0.45 * align) * 1.35 * (0.35 + 0.65 * near);',
+        '  // 백파 — 드문드문 길게 늘어진 거품 줄기',
+        '  float capN = sin(p.x * 0.31 + p.y * 0.22 + t * 0.75) * sin(p.x * 0.17 - p.y * 0.29 + t * 0.93);',
+        '  col = mix(col, vec3(0.86, 0.93, 0.97), smoothstep(0.94, 1.0, capN) * 0.16 * (0.25 + 0.75 * near));',
+        '  // 데크 가장자리 포말 — 세 구역(테라스·코트·산책로) 바로 밖 2.6m 띠',
+        '  float dT = boxD(p, vec2(45.2, 61.0), vec2(20.8, 19.0));',
+        '  float dC = boxD(p, vec2(35.2, 27.6), vec2(10.8, 14.4));',
+        '  float dP = boxD(p, vec2(56.0, -0.5), vec2(10.0, 42.5));',
+        '  float dD = min(min(dT, dC), dP);',
+        '  float band = smoothstep(2.6, 0.0, dD) * step(-0.4, dD);',
+        '  float foamN = sin(p.x * 1.9 + p.y * 1.2 + t * 1.35) * sin(p.x * 0.9 - p.y * 1.7 + t * 1.05);',
+        '  float foam = band * smoothstep(0.05, 0.85, foamN * 0.5 + 0.5);',
+        '  float edge = smoothstep(0.85, 0.0, dD) * step(-0.4, dD);',
+        '  col = mix(col, vec3(0.94, 0.98, 1.0), clamp(foam * 0.85 + edge * 0.55 * (0.6 + 0.4 * sin(t * 1.6 + p.x * 0.8)), 0.0, 0.92));',
+        '  // 먼 바다는 수평선 안개로 잦아든다',
+        '  col = mix(col, uHorizon, smoothstep(260.0, 2200.0, dist) * 0.92);',
+        '  gl_FragColor = vec4(col, 1.0);',
+        '}',
+      ].join('\n'),
+      fog: false
+    });
+  }
+
   if (!TW.lowerSea) {
-    var sea = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600),
-      new THREE.MeshBasicMaterial({ color: 0x14506e, toneMapped: false }));
+    var sea = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600, 120, 120), twSeaWaveMat());
     sea.rotation.x = -Math.PI / 2;
     sea.position.set(10, -0.35, 0);
+    sea.name = 'deck-sea';
     g.add(sea);
     TW.lowerSea = sea;
   }
@@ -34725,6 +35096,25 @@ function buildSeasideDeck() {
   rail(46, -43, 66, -43);     // 북쪽 끝
   rail(46, -43, 46, -11);     // 산책로 서쪽(건물 밖 구간)
   rail(24.4, 68.5, 24.4, 80); // 테라스 서쪽(카페 남쪽)
+  rail(24.4, 13.6, 24.4, 36); // 남동 코트 서쪽(영화관·노래방 뒤편 빈 자리와 경계)
+
+  /* ③-b 🔒 데크 ↔ 실내 경계 — 오직 동쪽 복도 끝 유리문(x=25 · z 51.1~54.9)으로만 드나든다.
+     (2026-12-06 ?v=69 지시: "데크에서 건물 외벽 틈새를 뚫고 내부 빈 공간으로 들어가 갇혔다")
+     데크가 닿는 건물 외벽을 콜라이더로 빈틈없이 막는다. 난간 콜라이더보다 길게 잡아
+     난간 끝과 벽 사이 0.5m 틈으로도 빠져나가지 못하게 한다. */
+  function sealDeckEdge(x0, z0, x1, z1) {
+    state.colliders.push({
+      type: 'box',
+      x: (x0 + x1) / 2, z: (z0 + z1) / 2,
+      hw: Math.abs(x1 - x0) / 2 + 0.1, hd: Math.abs(z1 - z0) / 2 + 0.1, level: 1
+    });
+  }
+  sealDeckEdge(24.4, 13.1, 24.4, 49.9);   // 코트·테라스 서쪽(복도 북벽까지)
+  sealDeckEdge(24.4, 68.4, 24.4, 80.2);   // 테라스 서쪽(카페 남벽~남쪽 끝)
+  sealDeckEdge(24.3, 13.1, 46, 13.1);     // 코트 북쪽(1층 건물 남벽)
+  sealDeckEdge(17.2, 13.1, 17.2, 42);     // 영화관 동쪽 벽 뒤편 — 빈 공간으로 새지 않게
+  sealDeckEdge(11.2, 35.2, 11.2, 50);     // 노래방 동쪽 벽 뒤편
+  sealDeckEdge(11.2, 35.2, 17.2, 35.2);   // 영화관·노래방 사이 빈 틈
 
   /* ④ 가로등 6개 · 벤치 3개 · 화분 · 파라솔 테이블 */
   [[30, 46], [30, 74], [50, 70], [62, 60], [62, 20], [54, -38]].forEach(function (p) {
@@ -34810,7 +35200,7 @@ function buildSeasideDeck() {
 /* 데크(야외) 판정 — updateTower·pitchRange·안내가 함께 쓴다 */
 function twOnDeck(p) {
   if (!p) return false;
-  return (p.x > 25.2) || (p.x > 24.2 && p.z > 41.5);
+  return (p.x > 24.6);
 }
 
 /* 🏙️ 데크 전망 스폿 — 1인칭으로 고개를 들어 200층을 올려다본다 */
@@ -34905,12 +35295,55 @@ function tw120Play(id, title, keep) {
   if (keep && prev === String(id)) return;
   p.setAttribute('data-id', String(id));
   p.classList.remove('hidden');
+  var origin = (location.origin && location.origin !== 'null') ? location.origin : 'https://googgoogsgm-alt.github.io';
+  /* 📺 모바일에서도 소리가 나게 — mute 없이 autoplay + IFrame API(enablejsapi) 로
+     로드 직후 unMute·setVolume·playVideo 를 직접 보낸다(?v=69). */
   p.innerHTML = '<iframe id="tw120-frame" src="https://www.youtube.com/embed/' + encodeURIComponent(id) +
-    '?autoplay=1&playsinline=1&rel=0" title="유튜브 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>';
+    '?autoplay=1&mute=0&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(origin) +
+    '" title="유튜브 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>';
   twYtSetVideo(id, title);
+  tw120Unmute();
+  try {
+    localStorage.setItem('mg_tw120_yt', JSON.stringify({ id: String(id), title: String(title || '') }));
+  } catch (e) {}
   var res = $('tw120-res');
   if (res) res.classList.add('hidden');
   toast('📺 120F 대형 화면에 「' + String(title || '유튜브 영상').slice(0, 24) + '」 을 걸었습니다', 3000);
+}
+
+/* 🔉 유튜브 플레이어에 '소리 켜고 재생' 명령을 몇 차례 보낸다(로드 타이밍 차이 대응) */
+function tw120Unmute() {
+  var f = $('tw120-frame');
+  if (!f || !f.contentWindow) return;
+  var send = function (func, args) {
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) {}
+  };
+  [300, 900, 1800, 3000].forEach(function (ms) {
+    setTimeout(function () {
+      var f2 = $('tw120-frame');
+      if (!f2 || !f2.contentWindow) return;
+      send('unMute', []);
+      send('setVolume', [90]);
+      send('playVideo', []);
+    }, ms);
+  });
+}
+
+/* 🛗 120F 도착 시 — 마지막으로 틀었던 유튜브가 있으면 소리까지 자동 재생(?v=69 지시) */
+function tw120AutoResume() {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('mg_tw120_yt') || 'null'); } catch (e) { saved = null; }
+  var id = (TW_YT.id || (saved && saved.id) || '');
+  if (!id) return false;
+  var title = TW_YT.title || (saved && saved.title) || '유튜브 영상';
+  if (!TW_YT.id) twYtSetVideo(id, title);
+  var m = $('tw120Modal');
+  if (!m) return false;
+  m.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  state.modalOpenedAt = performance.now();
+  tw120Play(id, title, false);
+  return true;
 }
 function tw120Paint(items, msg) {
   var list = $('tw120-list');
@@ -35120,6 +35553,33 @@ function bindTowerScreen() {
         goEntrance: goEntrance,
         goKaraoke: goKaraoke,
         teleport: teleport,
+        /* 🚶 실제 이동 계산(충돌 밀어내기 + 층·데크 경계 클램프)으로 한 구간을 걸어 본다 — 검증용 */
+        walkTest: function (from, to, opt) {
+          opt = opt || {};
+          if (!state.avatar) return null;
+          var keep = state.avatar.position.clone();
+          var p = new THREE.Vector3(from.x, state.floorY, from.z);
+          var speed = opt.speed || 7.6, dt = 1 / 60, maxT = opt.maxT || 90;
+          var t = 0, stuckT = 0, last = p.clone(), hitWall = null;
+          while (t < maxT) {
+            var dx = to.x - p.x, dz = to.z - p.z;
+            var d = Math.hypot(dx, dz);
+            if (d < 0.9) break;
+            p.x += (dx / d) * speed * dt;
+            p.z += (dz / d) * speed * dt;
+            pushOutOfColliders(p);
+            t += dt;
+            if (Math.hypot(p.x - last.x, p.z - last.z) < 0.0015) {
+              stuckT += dt;
+              if (stuckT > 1.2 && !hitWall) hitWall = [+p.x.toFixed(2), +p.z.toFixed(2)];
+              if (stuckT > 2.0) break;
+            } else stuckT = 0;
+            last.copy(p);
+          }
+          state.avatar.position.copy(keep);
+          var dist = Math.hypot(to.x - p.x, to.z - p.z);
+          return { reached: dist < 1.4, end: [+p.x.toFixed(2), +p.z.toFixed(2)], dist: +dist.toFixed(2), seconds: +t.toFixed(1), stuckAt: hitWall };
+        },
         goRoom: goRoom,
         goDesk: goDesk,
         desk: {
@@ -35217,6 +35677,8 @@ function bindTowerScreen() {
         livecam: {
           items: LIVE_CAM_ITEMS, cams: LIVE_CAMS, lounge: LIVE_LOUNGE, go: goLiveLounge, room: LIVE_ROOM,
           open: openLiveCam, close: closeLiveCam, select: liveCamShow, modalSelect: liveCamSelect,
+          /* 🏖️ 야외 해변 데크 — 잔파도 소리·바다 상태 검증용() */
+          surf: { state: function () { return DECK_SURF.state(); }, on: function () { DECK_SURF.want = true; DECK_SURF.start(); }, off: function () { DECK_SURF.want = false; DECK_SURF.stop(); } },
           cur: function () { return LIVE_ROOM.item ? LIVE_ROOM.item.id : null; },
           faces: function () {
             return LIVE_ROOM.faces.map(function (f) {
