@@ -33455,6 +33455,10 @@ function buildBridgeScreen(g, R, Y) {
 
   state.colliders.push({ type: 'box', x: sx + 0.1, z: sz, hw: 0.45, hd: SW / 2 + 0.6, level: 120 });
   g.add(grp);
+  /* 첫 프레임에 캔버스 텍스처가 비어(검게) 보이는 경우가 있어,
+     화면이 뜬 뒤 한 번 더 그려 확실히 올린다(2026-12-06). */
+  setTimeout(function () { twYtDrawPoster(null); }, 1500);
+  setTimeout(function () { if (TW_YT.tex) TW_YT.tex.needsUpdate = true; }, 3000);
   return grp;
 }
 
