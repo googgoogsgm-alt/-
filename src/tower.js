@@ -1506,8 +1506,9 @@ function updateTower(dt) {
           for (var vi = 0; vi < state.vistaGroup.children.length; vi++) {
             var ch = state.vistaGroup.children[vi];
             if (!ch.visible) continue;
-            if (vi === 0) continue;                       // 하늘 돔
-            if (ch === state.vistaIsland) continue;        // 독도
+            /* 하늘 돔(반지름 1000m 넘는 구)과 독도만 남기고 나머지는 잠시 감춘다 */
+            if (ch.isMesh && ch.geometry && ch.geometry.type === 'SphereGeometry' && ch.scale.x >= 1000) continue;
+            if (ch === state.vistaIsland) continue;
             ch.visible = false; TW.deckHidden.push(ch);
           }
         }

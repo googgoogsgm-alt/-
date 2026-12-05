@@ -3410,7 +3410,6 @@
     { key: 'space', emoji: '🛰️', name: '우주 ISS', en: 'SPACE · NASA LIVE', city: '국제우주정거장 · 지구 궤도',
       tz: 'UTC', tzName: 'UTC', color: '#26386b',
       audio: 'on',
-      hlsUrl: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8',
       yt: 'ROboUHfPUrU',
       src: 'NASA 공식 라이브(NASA TV · ISS HD)', desc: '지구 궤도에서 내려다보는 우주정거장 — NASA 생중계' },
 
@@ -3455,7 +3454,7 @@
     { id: 'tahoe', cam: 'tahoe', emoji: '🏔️', label: '레이크 타호' },
     { id: 'berlin', cam: 'berlin', emoji: '🇩🇪', label: '베를린 DW' },
     { id: 'salzburg', cam: 'salzburg', emoji: '⛷️', label: '레드불 TV' },
-    { id: 'space', cam: 'space', emoji: '🛰️', label: '🛰️ 우주 ISS' },
+    { id: 'space', cam: 'space', emoji: '🛰️', label: '🛰️ 우주 ISS', ytFace: true },
     { id: 'iss', cam: 'iss', emoji: '🛰️', label: '우주정거장 ISS', ytOnly: true },
     { id: 'ny', cam: 'ny', emoji: '🗽', label: '미국 뉴욕', ytOnly: true },
     { id: 'venice', cam: 'venice', emoji: '🇮🇹', label: '유럽 베네치아', ytOnly: true },
@@ -7227,6 +7226,15 @@
         if (now - R._stallAt > 10000) { R._stallAt = 0; LIVE_AUDIO.rollback(); return; }
       } else { R._stallAt = 0; R._lastTime = ct; }
     }
+    /* 🛰️ 유튜브 라이브 캠(우주 ISS) — 12초마다 지금 화면 썸네일을 새로 받아 4면을 갱신 */
+    if (R.item && (!R.playing) && (liveCamOf(R.item.cam) || {}).yt && now - (R.ytFaceAt || 0) > 12000) {
+      R.ytFaceAt = now;
+      var camF = liveCamOf(R.item.cam);
+      var imF = new Image();
+      imF.crossOrigin = 'anonymous';
+      imF.onload = function () { R.thumbs[camF.key] = imF; if (!R.playing) paintLiveRoom(); };
+      imF.src = 'https://i.ytimg.com/vi/' + camF.yt + '/maxresdefault.jpg?t=' + Math.floor(now / 12000);
+    }
     if (now - R.lastClock < 1000) return;
     R.lastClock = now;
     if (R.playing) return;                     // 실제 영상이 돌 때는 캔버스를 다시 그리지 않는다
@@ -8626,7 +8634,8 @@
     if (!box || box.dataset.done) return;
     box.dataset.done = '1';
     LIVE_CAM_ITEMS.forEach(function (item) {
-      if (item.ytOnly || !liveCamHasVideo(item)) return;   // 4면이 실제로 움직이는 캠만 단추로 건다
+      if (item.ytOnly) return;
+      if (!liveCamHasVideo(item) && !item.ytFace) return;   // HLS 캠 + 유튜브 라이브(우주 ISS) 단추
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lcb-cam';
