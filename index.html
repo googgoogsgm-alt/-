@@ -33633,15 +33633,14 @@ function towerRide(to) {
   var t0 = performance.now();
   var dur = (to === 200) ? 2500 : (to === 120 ? 1800 : 1200);   // 1F·2F 1.2초 · 120F 1.8초 · 200F 2.5초
   if (fromN === to) dur = 420;
-  function step() {
-    var k = Math.min(1, (performance.now() - t0) / dur);
-    var e = 1 - Math.pow(1 - k, 2.4);
-    var n = Math.round(fromLabel + (to - fromLabel) * e);
-    odo.textContent = n + 'F';
-    bar.style.height = Math.round(e * 100) + '%';
-    if (k < 1) { requestAnimationFrame(step); return; }
-    // 도착 — 층 전환 + 그 층 발코니로
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    // 도착 — 층 전환 + 그 층 엘리베이터 앞으로
     $('towerLift').classList.add('hidden');
+    $('twl-body').classList.remove('hidden');
+    $('twl-ride').classList.add('hidden');
     document.body.classList.remove('modal-open');
     TW_LIFT.riding = false;
     setFloor(to);
@@ -33649,7 +33648,18 @@ function towerRide(to) {
     teleport({ x: sp.x, z: sp.z, yaw: sp.yaw, pitch: sp.pitch, floor: to });
     toast('🛗 ' + towerFace(to) + ' ' + towerName(to).replace(/^\d+F\s*/, '') + ' 도착', 2800);
   }
+  function step() {
+    var k = Math.min(1, (performance.now() - t0) / dur);
+    var e = 1 - Math.pow(1 - k, 2.4);
+    var n = Math.round(fromLabel + (to - fromLabel) * e);
+    odo.textContent = n + 'F';
+    bar.style.height = Math.round(e * 100) + '%';
+    if (k < 1) { requestAnimationFrame(step); return; }
+    finish();
+  }
   requestAnimationFrame(step);
+  // 화면이 백그라운드라 rAF 가 멈춰도 카운트업 시간이 지나면 반드시 도착한다
+  setTimeout(finish, dur + 700);
 }
 
 /* ══════════════════════════════════════════════════════════════
