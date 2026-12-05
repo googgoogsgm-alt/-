@@ -25,17 +25,17 @@ var TW = {
   beacon: null, signMat: null, night: null
 };
 TW.Y120 = TW.SEA + 120 * TW.FLOOR_H;              // 429.0 — 120층 스카이 브릿지 바닥
-TW.Y120TOP = TW.Y120 + 4.2;                       // 433.2 — 브릿지 천장 = 중앙 타워 시작
-TW.Y200 = TW.Y120TOP + 80 * TW.FLOOR_H;           // 713.2 — 200층 집무실 바닥
-TW.Y200TOP = TW.Y200 + 4.4;                       // 717.6 — 200층 천장
+TW.Y120TOP = TW.Y120 + 8.6;                       // (?v=69) 브릿지 천장(8.6m 대공간) = 중앙 타워 시작
+TW.Y200 = TW.Y120TOP + 80 * TW.FLOOR_H;           // 200층 집무실 바닥
+TW.Y200TOP = TW.Y200 + 8.8;                       // (?v=69) 집무실 천장 8.8m
 TW.SPIRE_TOP = TW.Y200TOP + 50;                   // 첨탑 끝
 TW.WING_TOP = TW.Y120;
 TW.MAIN_CZ = -22;
 /* ☀️ 야외 데크 바다의 해 방향(라디안, 정북=0) — 2층 창밖(VISTA.sunAz)과 같은 오후 햇살 */
 var TW_SUN_AZ = -0.52;
 
-TW.BRIDGE = { x0: -45.5, x1: 45.5, z0: -38, z1: -6, h: 4.2, y: TW.Y120 };
-TW.OFFICE = { x0: -16, x1: 16, z0: -34, z1: -10, h: 4.4, y: TW.Y200 };
+TW.BRIDGE = { x0: -45.5, x1: 45.5, z0: -38, z1: -6, h: 8.6, y: TW.Y120 };   // (?v=69) 4.2 → 8.6m 대공간
+TW.OFFICE = { x0: -16, x1: 16, z0: -34, z1: -10, h: 8.8, y: TW.Y200 };      // (?v=69) 4.4 → 8.8m 대공간
 /* 200F 집무실의 '진짜' 바닥·벽 끝 — 크라운 통유리(x ±19 · z -36/-8) 바로 안쪽.
    가구 배치는 TW.OFFICE 기준을 그대로 쓰고, 바닥·천장·충돌만 이 끝까지 넓혀
    창가까지 걸어가 바다를 내려다볼 수 있게 한다(2026-12-06 지시). */
@@ -385,15 +385,16 @@ function buildTwinTower() {
   [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
     g.add(twBox(0.4, chh, 0.4, q[0] * cw / 2, TW.Y200 + chh / 2, TW.MAIN_CZ + q[1] * cd / 2, gold));
   });
-  // 크라운 창틀 — 4m 간격의 가는 금장 기둥(벽처럼 보이지 않게)
-  for (var mx = -cw / 2 + 2.4; mx <= cw / 2 - 2.3; mx += 4.2) {
+  // 크라운 창틀 — (?v=69 지시) 시야를 가로지르던 노란 금장 기둥을 걷어 내고
+  // 어두운 구조 기둥만 12m 간격으로 남긴다(완전 통유리 파노라마).
+  for (var mx = -cw / 2 + 6; mx <= cw / 2 - 5.9; mx += 12) {
     [-1, 1].forEach(function (sd) {
-      g.add(twBox(0.3, chh, 0.3, mx, TW.Y200 + chh / 2, TW.MAIN_CZ + sd * cd / 2, gold));
+      g.add(twBox(0.34, chh, 0.34, mx, TW.Y200 + chh / 2, TW.MAIN_CZ + sd * cd / 2, stone));
     });
   }
-  for (var mz = -cd / 2 + 2.4; mz <= cd / 2 - 2.3; mz += 4.2) {
+  for (var mz = -cd / 2 + 6; mz <= cd / 2 - 5.9; mz += 12) {
     [-1, 1].forEach(function (sd) {
-      g.add(twBox(0.3, chh, 0.3, sd * cw / 2, TW.Y200 + chh / 2, TW.MAIN_CZ + mz, gold));
+      g.add(twBox(0.34, chh, 0.34, sd * cw / 2, TW.Y200 + chh / 2, TW.MAIN_CZ + mz, stone));
     });
   }
   // 크라운 안쪽 따뜻한 불빛(외관 레이어) — 멀리서도 펜트하우스가 켜져 보인다.
@@ -698,13 +699,12 @@ function buildSkyBridge120() {
     g.add(twBox(5.4, 0.09, 0.24, lx + 3, Y + R.h - 0.26, cz, M.lamp));
   }
 
-  /* 벽 — 통유리(바깥 유리 외피 안쪽에 금장 창틀만 세운다) */
+  /* 벽 — 통유리(바깥 유리 외피 안쪽에 구조 기둥만) — (?v=69 지시) 창을 가로지르던
+     금장 창틀 기둥·허리 높이 금장 난간 바를 모두 걷어 완전 통유리 파노라마로 만든다. */
   [R.z0, R.z1].forEach(function (z) {
-    for (var bx = R.x0 + 3; bx < R.x1; bx += 6) {
-      g.add(twBox(0.22, R.h - 0.4, 0.22, bx, Y + (R.h - 0.4) / 2, z, M.gold));
+    for (var bx = R.x0 + 6; bx < R.x1; bx += 12) {
+      g.add(twBox(0.26, R.h - 0.3, 0.26, bx, Y + (R.h - 0.3) / 2, z, M.goldDark));
     }
-    // 유리 난간(허리 높이) — 창턱
-    g.add(twBox(w, 0.16, 0.3, cx, Y + 1.02, z, M.goldDark));
   });
   [R.x0, R.x1].forEach(function (x) {
     g.add(twBox(0.22, R.h - 0.4, 0.22, x, Y + (R.h - 0.4) / 2, R.z0, M.gold));
@@ -766,7 +766,7 @@ function buildSkyBridge120() {
   /* 벽면 조명 6개 — 금빛 벽등. (?v=69 지시) 유리창 한가운데 떠 있던 것을
      창틀 기둥(6m 간격 금장 기둥) 위치로 옮겨 기둥에 붙게 했다. */
   var pillarX = [];
-  for (var pbx = R.x0 + 3; pbx < R.x1; pbx += 6) pillarX.push(pbx);
+  for (var pbx = R.x0 + 6; pbx < R.x1; pbx += 12) pillarX.push(pbx);
   function snapPillar(x) {
     var best = pillarX[0], bd = 1e9;
     for (var pi = 0; pi < pillarX.length; pi++) {
@@ -871,9 +871,9 @@ function twYtSetVideo(id, title) {
 
 function buildBridgeScreen(g, R, Y) {
   var M = twLuxMats();
-  var SW = 6.4, SH = SW * 9 / 16;          // 6.4m × 3.6m — 16:9 대형 화면
-  var sx = 30, sz = (R.z0 + R.z1) / 2 + 7;  // 동쪽 라운지 · 통유리 바닥 띠를 막지 않는 자리
-  var base = 0.42;
+  var SW = 13.8, SH = SW * 9 / 16;         // 13.8m × 7.76m — (?v=69) 벽면을 가득 채우는 초대형 16:9
+  var sx = R.x1 - 0.55, sz = (R.z0 + R.z1) / 2;   // 동쪽 끝 유리창가 벽면 — 중앙 동선을 비운다
+  var base = 0.55;
   var grp = new THREE.Group();
   grp.name = 'bridge-youtube-screen';
   TW_YT.group = grp;
@@ -910,12 +910,12 @@ function buildBridgeScreen(g, R, Y) {
   led.position.set(sx - 0.2, Y + base - 0.03, sz);
   grp.add(led);
   var tag = makeNameTag('📺 유튜브 대형 화면 · 눌러서 영상 불러오기');
-  tag.position.set(sx - 0.4, Y + base + SH + 0.75, sz);
+  tag.position.set(sx - 0.4, Y + base + SH + 0.55, sz);
   grp.add(tag);
 
   // 화면 쪽 따뜻한 조명 하나(주변 럭셔리 소품이 죽지 않게)
-  var pl = new THREE.PointLight(0xffe2bb, 0.4, 18, 2);
-  pl.position.set(sx - 2.4, Y + 2.6, sz);
+  var pl = new THREE.PointLight(0xffe2bb, 0.4, 22, 2);
+  pl.position.set(sx - 3.2, Y + 4.2, sz);
   grp.add(pl);
 
   state.colliders.push({ type: 'box', x: sx + 0.1, z: sz, hw: 0.45, hd: SW / 2 + 0.6, level: 120 });
