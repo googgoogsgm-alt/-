@@ -722,8 +722,24 @@
     border:0;cursor:pointer;font-family:inherit;font-size:12px;font-weight:900;color:#eaf0fa;
     background:var(--navy-solid);border-radius:999px;padding:8px 12px;box-shadow:var(--shadow);white-space:nowrap}
   #btn-admin:active{transform:scale(.96)}
+  /* 🏙️ 타워 전경 — 200층 트윈 스카이 타워를 바다 위 드론 시점으로 */
+  #btn-tower{pointer-events:auto;flex:0 0 auto;display:flex;align-items:center;gap:4px;
+    border:1.3px solid rgba(201,162,39,.75);cursor:pointer;font-family:inherit;font-size:12px;font-weight:900;color:#f6e3a3;
+    background:linear-gradient(140deg,#101f33,#1d3550);border-radius:999px;padding:8px 12px;box-shadow:var(--shadow);white-space:nowrap}
+  #btn-tower:active{transform:scale(.96)}
+  #btn-tower.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00;border-color:#f6e3a3}
+  body.tower-view #btn-tower{box-shadow:0 0 0 3px rgba(201,162,39,.35), var(--shadow)}
+  body.tower-view #top,body.tower-view #near,body.tower-view #hint{pointer-events:none}
+  body.tower-view #chat-toggle,body.tower-view #fabs{opacity:.25;pointer-events:none}
+  #tw-view-note{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:14;padding:10px 18px;border-radius:999px;border:1.3px solid rgba(201,162,39,.8);
+    background:rgba(9,17,29,.9);color:#f6e3a3;font-size:12px;font-weight:900;letter-spacing:.01em;
+    opacity:0;pointer-events:none;transition:opacity .3s ease;white-space:nowrap;box-shadow:0 10px 30px rgba(4,10,20,.45)}
+  #tw-view-note.show{opacity:1}
   #btn-admin .ico,#btn-admin .full,#btn-admin .short{color:#eaf0fa;opacity:1;font-size:12px;font-weight:900;text-shadow:none}
   #btn-admin .short{display:none}
+  #btn-tower .tw-full{display:inline}
+  @media (max-width:1080px){ #btn-tower .tw-full{display:none} #btn-tower{padding:8px 10px} }
   #editor .sheet{max-width:760px}
   #editor .head h2{font-size:20px}
   .e-tickers{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;
@@ -2028,6 +2044,53 @@
     .ev-tile{padding:10px}
     .ev-tile b{font-size:12px}
   }
+  /* ═══ 🛗 200층 트윈 스카이 타워 — 엘리베이터 층 선택 창 ═══ */
+  body.floor-tower #zones{display:none}
+  #tw-floor{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px);
+    z-index:13;padding:8px 15px;border-radius:999px;border:1.3px solid rgba(201,162,39,.85);
+    background:linear-gradient(140deg,rgba(10,22,38,.94),rgba(18,38,62,.94));color:#f6e3a3;
+    font-size:12px;font-weight:900;letter-spacing:.01em;box-shadow:0 8px 24px rgba(6,14,26,.4);
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;cursor:pointer;white-space:nowrap}
+  #tw-floor.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  #tw-lift-btn{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:13;
+    width:52px;height:52px;border-radius:50%;border:1.4px solid rgba(201,162,39,.9);cursor:pointer;
+    background:linear-gradient(140deg,#101f33,#1d3550);color:#f6e3a3;font-size:22px;
+    display:none;place-items:center;box-shadow:0 10px 26px rgba(6,14,26,.45)}
+  body.floor-tower #tw-lift-btn{display:grid}
+  #towerLift .sheet{max-width:520px}
+  .twl-sheet{padding:18px 16px 16px;border-radius:22px}
+  .twl-head{margin:2px 0 12px}
+  .twl-chip{background:linear-gradient(140deg,#0f1f33,#223a58);color:#f6e3a3;border:1.3px solid rgba(201,162,39,.7)}
+  .twl-head h2{margin:9px 0 4px;font-size:19px;letter-spacing:-.3px}
+  .twl-sub{margin:0;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .twl-sub b{color:#8a6d1f}
+  .twl-list{display:grid;gap:8px}
+  .twl-item{display:flex;align-items:center;gap:11px;width:100%;cursor:pointer;text-align:left;
+    border:1.4px solid var(--line);border-radius:15px;padding:12px 13px;background:#fff;
+    font-family:inherit;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+  .twl-item:active{transform:scale(.985)}
+  .twl-item .twl-emoji{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    font-size:19px;background:linear-gradient(140deg,#0f1f33,#26405f)}
+  .twl-item .twl-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .twl-item .twl-txt b{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
+  .twl-item .twl-txt i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.35}
+  .twl-item .twl-go{flex:0 0 auto;font-size:11px;font-weight:900;padding:6px 10px;border-radius:999px;
+    background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00}
+  .twl-item.on{border-color:#c9a227;background:linear-gradient(140deg,#fffdf6,#fdf6e2)}
+  .twl-item.on .twl-go{background:#0f1724;color:#f6e3a3}
+  .twl-note{margin:12px 0 0;font-size:10px;font-weight:700;color:#8b96a8;line-height:1.55}
+  #twl-ride{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px}
+  .twl-odo{font-size:56px;font-weight:900;letter-spacing:-2px;color:#0f1724;font-variant-numeric:tabular-nums;
+    text-shadow:0 2px 0 #f6e3a3, 0 0 26px rgba(201,162,39,.45)}
+  .twl-track{position:relative;width:16px;height:120px;border-radius:999px;background:#eef1f6;
+    border:1.3px solid var(--line);overflow:hidden;display:flex;align-items:flex-end}
+  .twl-track i{display:block;width:100%;height:0%;border-radius:999px;
+    background:linear-gradient(180deg,#f6e3a3,#c9a227);transition:height .08s linear}
+  .twl-status{margin:0;font-size:11.5px;font-weight:900;color:#8a6d1f}
+  @media (max-width:430px){
+    .twl-odo{font-size:46px}
+    .twl-track{height:96px}
+  }
 </style>
 </head>
 <body>
@@ -2044,6 +2107,7 @@
       <span>국제상품 종목별 쇼츠 · 거래 참고 정보</span>
     </div>
     <button type="button" id="btn-edit" aria-haspopup="dialog">✏️ 판넬 편집</button>
+    <button type="button" id="btn-tower" title="200층 동도·서도 트윈 스카이 타워 전경 — 누르면 드론 시점, 다시 누르면 제자리" aria-pressed="false">🏙️ <span class="tw-full">타워 전경</span></button>
     <button type="button" id="btn-admin" aria-haspopup="dialog" title="관리자 전용 · 전시관 방문자 현황"><span class="ico">🔐</span><span class="full"> 관리자</span><span class="short"> 관리</span></button>
   </div>
   <div id="zones"></div>
@@ -3054,6 +3118,31 @@
   </div>
 </div>
 
+<!-- 🛗 200층 동도·서도 트윈 스카이 타워 — 층 표시 · 엘리베이터 단추 · 층 선택 창 -->
+<div id="tw-floor" role="button" tabindex="0" aria-label="현재 층 · 눌러서 엘리베이터">120F · 스카이 브릿지 카페</div>
+<button id="tw-lift-btn" type="button" aria-label="초고속 엘리베이터 층 고르기" title="초고속 엘리베이터">🛗</button>
+
+<div id="towerLift" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="twl-title">
+  <div class="sheet small twl-sheet">
+    <button class="x" id="twl-close" aria-label="닫기">✕</button>
+    <div class="twl-head">
+      <span class="chip twl-chip">🛗 초고속 엘리베이터</span>
+      <h2 id="twl-title">동도·서도 트윈 스카이 타워</h2>
+      <p class="twl-sub">200층 · 층당 3.5m · 지금 <b id="twl-now">1F</b></p>
+    </div>
+    <div id="twl-body">
+      <div class="twl-list" id="twl-list"></div>
+      <p class="twl-note">1F·2F는 약 1.2초, 120F는 약 1.8초, 200F는 약 2.5초 만에 도착해 그 층 엘리베이터 앞에 섭니다. 120F는 두 타워를 잇는 스카이 브릿지, 200F는 회장님 스카이워크 집무실입니다.</p>
+    </div>
+    <div id="twl-ride" class="hidden">
+      <div class="twl-odo" id="twl-odo">1F</div>
+      <div class="twl-track"><i id="twl-bar"></i></div>
+      <p class="twl-status" id="twl-status">상승 중</p>
+    </div>
+  </div>
+</div>
+
+<div id="tw-view-note">🏙️ 타워 전경 — 다시 누르면 제자리로 돌아갑니다</div>
 <div id="toast"></div>
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;margin:0">이 전시관은 자바스크립트가 필요합니다.</p></noscript>
@@ -3114,7 +3203,7 @@
   var BOOTH_SIGN_W = BOOTH_SPAN - 0.12;
   var WALL_T = 0.5;
   var DOOR_W = 4.4, DOOR_H = 3.5;
-  var WORLD = { x0: -56, x1: 46, z0: -44, z1: 13 };
+  var WORLD = { x0: -56, x1: 68, z0: -44, z1: 13 };   // x1=68 — 🏖️ 동쪽 해변 데크까지 걷는 범위
 
   /* ═══════════════════════════════════════════════════════════════
      🎬 1층 남쪽 「문화공간」 — 긴 중앙 통로 + 왼쪽 독립 방 2개
@@ -3329,6 +3418,9 @@
      라운지 70 · 동쪽 새 구역의 복도 56 · 쉼터 50 · 카페 68) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
     if (z != null && z > 13.2) {
+      /* 🏖️ 야외 해변 데크 — 동쪽 산책로(x>45.6)·남쪽 테라스(x>25.2)는 z=80 까지 열어 둔다 */
+      if (x > 45.6) return 80 - 0.6;
+      if (x > 25.2 && z > 41.5) return 80 - 0.6;
       /* ☕ 수다 카페(동쪽 새 구역 · z 56~68) — 문 폭 안이면 카페 끝까지, 카페 안이면 카페 끝까지
          (문 앞 1.4m 부터 열어 두어 복도의 z 상한 55.4 에 걸리지 않고 걸어 들어간다) */
       if (Math.abs(x - CAFE.door.at) <= CAFE.door.w / 2 - 0.25 && z > CAFE.z0 - 1.4) return CAFE.z1 - 0.6;
@@ -5719,10 +5811,11 @@
     MAT.gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.75 });
     MAT.goldDark = new THREE.MeshStandardMaterial({ color: 0x8a6c1c, roughness: 0.42, metalness: 0.6 });
 
-    // 바닥 — 중앙홀 + 6개 전시실을 한 장으로 덮는다
-    var floor = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.x1 - WORLD.x0, WORLD.z1 - WORLD.z0), MAT.floor);
+    // 바닥 — 중앙홀 + 6개 전시실을 한 장으로 덮는다(야외 해변 데크는 tower.js 가 따로 깐다)
+    var FL = { x0: -56, x1: 46, z0: -44, z1: 13 };
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(FL.x1 - FL.x0, FL.z1 - FL.z0), MAT.floor);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.set((WORLD.x0 + WORLD.x1) / 2, 0, (WORLD.z0 + WORLD.z1) / 2);
+    floor.position.set((FL.x0 + FL.x1) / 2, 0, (FL.z0 + FL.z1) / 2);
     scene.add(floor);
 
     // ── 벽체 ──
@@ -7308,7 +7401,8 @@
     scene.add(floor);
 
     // 벽 — 동쪽 끝(x=25)과 방 사이 빈 구간
-    buildWallRun({ axis: 'z', at: W.x1, from: W.z0, to: W.z1, h: W.h, mat: wallMat, baseMat: baseMat });
+    buildWallRun({ axis: 'z', at: W.x1, from: W.z0, to: W.z1, h: W.h, mat: wallMat, baseMat: baseMat,
+      doors: [{ at: 53.0, w: 3.8, h: 3.6 }] });   // 🏖️ 동쪽 끝 → 야외 해변 데크
     buildWallRun({ axis: 'x', at: W.z0, from: KARAOKE_ROOM.x1, to: SHELTER.x0, h: W.h, mat: wallMat, baseMat: baseMat });
     buildWallRun({ axis: 'x', at: W.z0, from: SHELTER.x1, to: W.x1, h: W.h, mat: wallMat, baseMat: baseMat });
     buildWallRun({ axis: 'x', at: W.z1, from: LIVE_LOUNGE.x1, to: CAFE.x0, h: W.h, mat: wallMat, baseMat: baseMat });
@@ -15435,15 +15529,22 @@
   function setVistaFloor(f) {
     if (!state.camera) return;
     var cam = state.camera;
-    if (f === 2) {
+    var outdoors = (f === 2 || (typeof twIsTower === 'function' && twIsTower(f)));
+    if (outdoors) {
       if (state.scene) {
         state.floorFog1 = state.floorFog1 || state.scene.fog;
         state.scene.fog = new THREE.Fog(0xcfe1f0, 240, 3000);   // 독도(380m)가 해무에 묻히지 않게
       }
       cam.layers.enable(OUT_LAYER);
       if (cam.far !== 3200) { cam.far = 3200; cam.updateProjectionMatrix(); }
-      if (VISTA_STATE.mode === '3d') { DOKDO_LIVE.stop(true); DOKDO_LIVE.mode = '3d'; DOKDO_LIVE.applyVisibility(); }
-      else DOKDO_LIVE.start(VISTA_STATE.mode);
+      if (f === 2) {
+        if (VISTA_STATE.mode === '3d') { DOKDO_LIVE.stop(true); DOKDO_LIVE.mode = '3d'; DOKDO_LIVE.applyVisibility(); }
+        else DOKDO_LIVE.start(VISTA_STATE.mode);
+      } else {
+        // 120F·200F — 옥외 라이브 스크린은 끄고 3D 동해·독도 파노라마만
+        DOKDO_LIVE.stop(false);
+        if (state.vistaIsland) state.vistaIsland.visible = true;
+      }
       if (VISTA_STATE.sound) AMBIENCE.start(); else AMBIENCE.stop();
     } else {
       if (state.scene && state.floorFog1) state.scene.fog = state.floorFog1;
@@ -17178,7 +17279,7 @@
 
   function teleport(view) {
     if (!view || !state.avatar) return;
-    setFloor(view.floor === 2 ? 2 : 1);      // 층을 명시하지 않으면 1층(중앙홀)로 본다
+    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
     state.avatar.position.set(view.x, state.floorY, view.z);
     state.yaw = view.yaw;
     state.pitch = view.pitch != null ? view.pitch : 0.14;
@@ -17192,8 +17293,8 @@
      층이 바뀌면 음성을 먼저 끊어 1층 대화와 2층 회의 음성이 절대 섮이지 않게 하고,
      곧바로 hello/broadcast 로 새 room(1층 gallery · 2층 meeting)을 알린다. */
   function setFloor(n) {
-    var f = (n === 2) ? 2 : 1;
-    var y = f === 2 ? FLOOR2_Y : 0;
+    var f = (n === 2 || n === 120 || n === 200) ? n : 1;
+    var y = towerFloorY(f);
     var changed = state.floor !== f;
     var room = f === 2 ? 'meeting' : 'gallery';
     if (VOICE.active && (changed || VOICE.room !== room)) VOICE.leave();   // 층이 바뀌면 음성 자동 퇴장
@@ -17206,6 +17307,8 @@
     if (state.camPos) state.camPos.y = changed ? (y + 2.0) : state.camPos.y;
     if (f === 1 && state.meeting) state.meeting = null;
     if (changed) state.nearPortal = null;
+    state.nearLift = null;
+    if (typeof towerApplyFloor === 'function') towerApplyFloor(f);   // 🏗️ 120F·200F 조명·구름·층 배지
     updateMeetingHud();
     setVistaFloor(f);       // 창밖 풍경·안개·독도 LIVE·환경음을 층에 맞춘다
     updateHallVoice();
@@ -17232,6 +17335,8 @@
   /* 상하 시선 한계 — 앉아서는 천장·테이블까지 넉넉히 돌린다 */
   function pitchRange() {
     if (isFreeSeat(state.seated ? CHAIRS[state.seated.index] : null)) return [-0.95, 1.05];
+    /* 🏖️ 야외 데크·1인칭에서는 200층 꼭대기까지 고개를 들 수 있다 */
+    if (state.firstPerson && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position)) return [-1.45, 1.0];
     return state.firstPerson ? [-0.9, 0.9] : [-0.25, 1.05];
   }
   function clampPitch(v) { var r = pitchRange(); return clamp(v, r[0], r[1]); }
@@ -17240,7 +17345,7 @@
   function sitOn(index) {
     var c = CHAIRS[index];
     if (!c || !state.avatar) return;
-    setFloor(c.y === FLOOR2_Y ? 2 : 1);       // 의자가 있는 층으로 맞춘다(2층 의자에서 1층으로 떨어지지 않게)
+    setFloor(towerFloorAtY(c.y) === 2 ? 2 : towerFloorAtY(c.y));       // 의자가 있는 층으로 맞춘다(2층 의자에서 1층으로 떨어지지 않게)
     state.seated = { index: index };
     state.avatar.position.set(c.x, state.floorY, c.z);
     state.avatar.rotation.y = c.ry;
@@ -17291,8 +17396,8 @@
   /* ── 이동 · 카메라 ────────────────────────────── */
   /* 충돌체는 층(c.level, 기본 1)으로 나뉘다. 2층 회의실로 올라가면 중앙홀의
      카운터·기둥·전시실 벽이 발을 막지 않고, 반대로도 섞이지 않는다. */
-  function colliderLevel(c) { return c && c.level === 2 ? 2 : 1; }
-  function currentLevel() { return state.floor === 2 ? 2 : 1; }
+  function colliderLevel(c) { return c && c.level ? c.level : 1; }
+  function currentLevel() { return state.floor; }
 
   function blockedAt(x, z, margin) {
     var lv = currentLevel();
@@ -17446,6 +17551,21 @@
   function updateCamera(dt) {
     if (!state.avatar) return;
     var cam = state.camera;
+    /* 🏙️ 타워 외관 전경 시점(검증·관람용) — state.towerCam 이 있으면 그 자리에 고정 */
+    if (state.towerCam) {
+      var tc = state.towerCam;
+      if (tc.orbit) {
+        tc.az += dt * 0.11;                       // 바다 위를 천천히 선회하는 드론 시점
+        cam.position.set(tc.look[0] + Math.sin(tc.az) * tc.dist, tc.y,
+                         tc.look[2] + Math.cos(tc.az) * tc.dist);
+        cam.lookAt(tc.look[0], tc.look[1], tc.look[2]);
+      } else {
+        cam.position.set(tc.p[0], tc.p[1], tc.p[2]);
+        cam.lookAt(tc.t[0], tc.t[1], tc.t[2]);
+      }
+      if (Math.abs(cam.fov - tc.fov) > 0.1) { cam.fov = tc.fov; cam.updateProjectionMatrix(); }
+      return;
+    }
     var a = state.avatar.position;
     var eyeY = 1.16 + a.y;   // 로봇 눈 높이(약 1.16m)
     var seatNow = state.seated ? CHAIRS[state.seated.index] : null;
@@ -17470,7 +17590,7 @@
     var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
     var sinY = Math.sin(state.yaw), cosY = Math.cos(state.yaw);
     var fY = state.floorY || 0;                 // 층 바닥 높이(1층 0 · 2층 회의실 12.0)
-    var camLow = 1.1 + fY, camHigh = (state.floor === 2 ? FLOOR2_Y + MEETING_ROOM.h - 0.7 : 5.9);
+    var camLow = 1.1 + fY, camHigh = fY + towerCeilH(state.floor) - 0.7;
     // 카메라는 어깨 위(≈1.9m)에서 살짝 내려다보고, 시선은 아바타 앞쪽을 향한다
     // 화면 오른쪽 단위 벡터 = (-cos yaw, 0, sin yaw)  (yaw = π 일 때 +X)
     var rightX = -cosY, rightZ = sinY;
@@ -17657,6 +17777,7 @@
     else if (hit.kind === 'cafe-chat') cafeChatOpen();
     else if (hit.kind === 'treasure') trOpen(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
+    else if (hit.kind === 'elevator') openTowerLift();
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -17697,6 +17818,38 @@
     artRefreshFab();
     if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false; state.nearLiveCam = null; return; }
     var p = state.avatar.position;
+    /* 🛗 초고속 엘리베이터 — 어느 층에서든 문 앞 3.4m 안이면 가장 먼저 안내 */
+    if (state.nearLift) {
+      state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
+      state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
+      var ltxt = '🛗 초고속 엘리베이터 · 눌러서 층 고르기';
+      if ($('near-text').textContent !== ltxt) $('near-text').textContent = ltxt;
+      el.classList.add('show');
+      return;
+    }
+    /* 🏖️ 야외 데크 전망 스폿 — E 로 1인칭 고개 들기 */
+    if (state.floor === 1 && typeof twOnDeck === 'function' && twOnDeck(p) &&
+        Math.hypot(p.x - 54, p.z + 21) < 4.5) {
+      state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
+      state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
+      var dktxt = '🏙️ 고개를 들어 200층을 올려다보기 · 눌러서 1인칭';
+      if ($('near-text').textContent !== dktxt) $('near-text').textContent = dktxt;
+      el.classList.add('show');
+      return;
+    }
+    /* 🏗️ 120F·200F — 전망대·카페 안내만 띄운다(1층 부스·피클 알약이 새지 않게) */
+    if (typeof twIsTower === 'function' && twIsTower(state.floor)) {
+      state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
+      state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
+      state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
+      state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+      var ttxt = (state.floor === 120)
+        ? '🌉 스카이 브릿지 카페 · 창밖 동해와 유리 바닥'
+        : '👑 200F 스카이워크 · 🧭 방위·거리 안내판을 읽어 보세요';
+      if ($('near-text').textContent !== ttxt) $('near-text').textContent = ttxt;
+      el.classList.add('show');
+      return;
+    }
     // 🎬 1층 남쪽 문화공간 — 긴 통로 · 왼쪽 첫 방 영화관 · 두 번째 방 노래방 · 서쪽 오락실
     if (state.floor !== 2 && inCulture(p.x, p.z)) {
       state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
@@ -25881,6 +26034,8 @@
       var k = e.key.toLowerCase();
       var tagName = (e.target && e.target.tagName) || '';
       if (k === 'escape') {
+        // 🏙️ 타워 전경 시점에서는 먼저 제자리로 돌아온다
+        if (state.towerCam) { towerView(null); return; }
         // 🎬 영화관 전체화면에서는 먼저 전체화면만 닫는다
         if (document.body.classList.contains('cn-fs')) {
           var fsE = document.fullscreenElement || document.webkitFullscreenElement;
@@ -25907,6 +26062,7 @@
         if (!$('predictModal').classList.contains('hidden')) { hideOverlay('predictModal'); return; }
         if (!$('dkdShopModal').classList.contains('hidden')) { hideOverlay('dkdShopModal'); return; }
         if (!$('capsuleModal').classList.contains('hidden')) { hideOverlay('capsuleModal'); return; }
+        if (!$('towerLift').classList.contains('hidden')) { closeTowerLift(); return; }
         if (!$('dkd-modal').classList.contains('hidden')) { hideOverlay('dkd-modal'); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
@@ -25914,6 +26070,11 @@
       if (tagName === 'INPUT' || tagName === 'TEXTAREA') return;
       if (document.body.classList.contains('modal-open')) return;
       if (k === 'e' || k === 'enter') {
+        if (state.floor === 1 && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position) &&
+            Math.hypot(state.avatar.position.x - 54, state.avatar.position.z + 21) < 4.5) {
+          towerLookUp(); e.preventDefault(); return;
+        }
+        if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
         if (state.nearFame) { evtOpen('hallOfFameModal'); e.preventDefault(); return; }
         if (state.nearKiosk) { evtOpen('predictModal'); e.preventDefault(); return; }
@@ -26300,16 +26461,16 @@
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
+    updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
     updateMeetingHud();
     broadcastState(false);
 
     var modalOpen = document.body.classList.contains('modal-open');
     if (!modalOpen) {
-      updateMovement(dt);
+      if (!state.towerCam) updateMovement(dt);   // 🏙️ 전경 시점에서는 캐릭터를 그 자리에 둔다
       updateCamera(dt);
-      updateNearHint();
-      updateSitHint();
+      if (!state.towerCam) { updateNearHint(); updateSitHint(); }
       // 📌 메모판은 앞·뒤 양면이 각자의 방향을 향해 서 있는 물리 판이므로 돌리지 않는다
     }
     /* 🎬 영화관 방 안·감상 중이면 오른쪽 보물찾기·1인칭·메모판 단추를 감춘다 */
@@ -32297,6 +32458,11 @@
 
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     🏗️ 200층 동도·서도 트윈 스카이 타워 (src/tower.js)
+     빌드할 때 이 자리에 src/tower.js 내용이 들어간다 — 같은 스코프를 쓴다.
+     ══════════════════════════════════════════════════════════════ */
+/*__TOWER_JS__*/
 
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
@@ -32306,6 +32472,7 @@
     buildWorld();
     buildKiosk();
     buildEventArea();     // 📈 매매중인 상품 수익율 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
+    buildTwinSkyTower();  // 🏗️ 200층 동도·서도 트윈 스카이 타워 — 외관·120F 브릿지·200F 집무실·🛗 엘리베이터
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
@@ -32482,6 +32649,21 @@
         },
         HALL: HALL,
         ROOMS: ROOMS,
+        // 🏗️ 200층 동도·서도 트윈 스카이 타워 — 검증·디버그용
+        tower: {
+          info: function () {
+            return { floor: state.floor, floorY: state.floorY, y120: TW.Y120, y200: TW.Y200,
+                     pads: Object.keys(TW.pads).map(function (k) { return { floor: +k, x: TW.pads[k].x, z: TW.pads[k].z }; }),
+                     colliders: { 120: state.colliders.filter(function (c) { return c.level === 120; }).length,
+                                  200: state.colliders.filter(function (c) { return c.level === 200; }).length } };
+          },
+          go: function (n) { setFloor(n); var sp = towerSpawn(n); teleport({ x: sp.x, z: sp.z, yaw: sp.yaw, pitch: sp.pitch, floor: n }); },
+          ride: towerRide, open: openTowerLift, close: closeTowerLift,
+          near: function () { return state.nearLift ? state.nearLift.floor : null; },
+          view: towerView,
+          at: function () { return state.avatar ? { x: +state.avatar.position.x.toFixed(2), y: +state.avatar.position.y.toFixed(2), z: +state.avatar.position.z.toFixed(2) } : null; },
+          name: towerName
+        },
         // 🎬 1층 무료 영화관 — 검증·디버그용
         cinema: {
           info: CINEMA, films: CINEMA_FILMS, cats: CINEMA_CATS, chairs: CHAIRS,
