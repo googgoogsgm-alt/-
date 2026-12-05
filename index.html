@@ -18831,6 +18831,7 @@
       return this.rest('rpc/verify_gallery_pin', { method: 'POST', body: { pin_input: pin } })
         .then(function (res) {
           var ok = res === true || res === 'true' || (Array.isArray(res) && res[0] === true);
+          if (ok) adminDeviceMark();     // 관리자 PIN을 통과한 기기 — 다음 접속부터 방문자 통계에서 뺀다
           return { ok: ok, mode: 'supabase' };
         })
         .catch(function (e) { return { ok: false, error: 'net', mode: 'supabase', detail: e.detail }; });
@@ -29632,6 +29633,28 @@
      · 통계: verify_gallery_pin 통과 뒤 admin_get_visit_stats(pin)
      · 일반 방문자 화면에는 인원수·오늘·누적을 어디에도 그리지 않는다
      ══════════════════════════════════════════════════════════════════ */
+  /* ── 관리자(회장님) 본인 접속은 방문자 통계에서 뺀다 ──────────────────
+     · 닉네임이 '재롱둥이'·'회장님' 인 접속
+     · 관리자 PIN(verify_gallery_pin)을 한 번이라도 통과한 기기 — localStorage 에 남겨
+       새로고침·재접속으로 들어와도 바로 제외된다(예전 회장님 인증 표시도 같이 본다)
+     세는 기준은 VISITS.shouldTrack() 한 곳 — 입장 기록·닉네임 변경이 모두 여기를 거친다. */
+  var ADMIN_VISIT_NAMES = ['재롱둥이', '회장님'];
+  var ADMIN_DEVICE_KEY = 'mg_admin_device_v1';
+  function isAdminVisitName(name) {
+    var n = String(name || '').trim();
+    if (!n) return false;
+    for (var i = 0; i < ADMIN_VISIT_NAMES.length; i++) if (ADMIN_VISIT_NAMES[i] === n) return true;
+    return false;
+  }
+  function adminDeviceRemembered() {
+    try { if (localStorage.getItem(ADMIN_DEVICE_KEY) === '1') return true; } catch (e) {}
+    try { if (localStorage.getItem('mg_chairman_verified_v1') === '1') return true; } catch (e) {}
+    return false;
+  }
+  function adminDeviceMark() {
+    try { if (localStorage.getItem(ADMIN_DEVICE_KEY) !== '1') localStorage.setItem(ADMIN_DEVICE_KEY, '1'); } catch (e) {}
+  }
+
   var VISITS = {
     SID_KEY: 'dokdo_visit_session_v1',
     VID_KEY: 'dokdo_visitor_id_v1',
@@ -29665,13 +29688,17 @@
         return r || {};
       });
     },
-    /* 방문자 통계에 넣을 접속인가 — 테스트·자동화·로컬 접속은 세지 않는다.
-       판단은 isTestClient() 한 곳에서 한다(실시간 접속자·presence 와 같은 기준).
-       file:// · localhost/127.0.0.1/::1 · Playwright 등 자동 브라우저(navigator.webdriver) ·
-       ?notrack=1 또는 ?test=1 (이 탭 동안 유지, ?notrack=0 으로 해제) ·
-       localStorage/sessionStorage 의 mg_notrack=1 (예전 dokdo_notrack_v1) */
+    /* 방문자 통계에 넣을 접속인가 — 테스트·자동화·로컬 접속과 관리자(회장님) 본인은 세지 않는다.
+       · isTestClient() : file:// · localhost/127.0.0.1/::1 · Playwright 등 자동 브라우저(navigator.webdriver) ·
+         ?notrack=1 또는 ?test=1 (이 탭 동안 유지, ?notrack=0 으로 해제) ·
+         localStorage/sessionStorage 의 mg_notrack=1 (예전 dokdo_notrack_v1)
+       · 관리자 기기(mg_admin_device_v1 / 예전 회장님 인증 표시) — PIN 을 한 번 통과한 기기
+       · 닉네임이 '재롱둥이'·'회장님' (저장된 닉네임·지금 떠 있는 이름표 둘 다 본다) */
     shouldTrack: function () {
-      return !isTestClient();
+      if (isTestClient()) return false;
+      if (adminDeviceRemembered()) return false;
+      if (isAdminVisitName(ownName()) || isAdminVisitName(savedChatName())) return false;
+      return true;
     },
     /* 방문 1회 기록 — 같은 탭에서는 새로고침·방 이동으로 다시 세지 않는다 */
     log: function () {
@@ -29796,7 +29823,9 @@
 
     var recent = $('ad-recent');
     if (recent) {
-      var rw = (ok && r.recent) || [];
+      var rw = ((ok && r.recent) || []).filter(function (x) {   // 재롱둥이·회장님 행은 목록에서도 뺀다
+        return !isAdminVisitName(x && x.name);
+      });
       if (!rw.length) {
         recent.innerHTML = '<li class="empty">아직 기록이 없습니다</li>';
       } else {
