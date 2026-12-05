@@ -33027,7 +33027,7 @@ function buildTwinTower() {
   g.add(buildUlleungdo());
 
   /* ── ⑦ 조명 : 이 층에 올라왔을 때만 켠다(1층은 그대로) ── */
-  var sunL = new THREE.DirectionalLight(0xfff2da, 0.30);
+  var sunL = new THREE.DirectionalLight(0xfff2da, 0.24);
   sunL.position.set(Math.sin(VISTA.sunAz) * 120, TW.Y200 + 160, TW.MAIN_CZ - Math.cos(VISTA.sunAz) * 120);
   sunL.layers.enable(OUT_LAYER);
   sunL.visible = false;
@@ -33176,8 +33176,8 @@ function twRoomMats() {
   return twSrgbMats({
     // 바닥·상판은 거칠게 — 반들반들하면 옆으로 길게 볼 때 하늘빛이 거울처럼 반사돼
     // 넓은 바닥이 온통 뿌옇게 빛났다(2026-12-06 지적). 거칠기↑·금속성↓로 없앤다.
-    marble: new THREE.MeshStandardMaterial({ color: 0x101a29, roughness: 0.78, metalness: 0.04 }),
-    marble2: new THREE.MeshStandardMaterial({ color: 0x1a2436, roughness: 0.8, metalness: 0.04 }),
+    marble: new THREE.MeshStandardMaterial({ color: 0x101a29, roughness: 0.92, metalness: 0.02 }),
+    marble2: new THREE.MeshStandardMaterial({ color: 0x1a2436, roughness: 0.9, metalness: 0.02 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xd8b344, roughness: 0.3, metalness: 0.4,
       emissive: 0x3a2a08, emissiveIntensity: 0.5 }),
     goldDark: new THREE.MeshStandardMaterial({ color: 0x9a7a22, roughness: 0.42, metalness: 0.34,
