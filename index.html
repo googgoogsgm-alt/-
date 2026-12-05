@@ -33546,11 +33546,24 @@ function buildSkyBridge120() {
   g.add(barTag);
   state.colliders.push({ type: 'box', x: barX, z: R.z0 + 2.4, hw: 4.7, hd: 0.7, level: 120 });
 
-  /* 벽면 조명 6개 — 금빛 벽등 */
-  [[-24, R.z0 + 0.25], [-8, R.z0 + 0.25], [10, R.z0 + 0.25], [-16, R.z1 - 0.25], [4, R.z1 - 0.25], [24, R.z1 - 0.25]].forEach(function (l) {
-    g.add(twBox(0.7, 0.22, 0.14, l[0], Y + 2.5, l[1], M.gold));
-    var b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), M.lamp);
-    b.position.set(l[0], Y + 2.4, l[1] + (l[1] > cz ? -0.16 : 0.16));
+  /* 벽면 조명 6개 — 금빛 벽등. (?v=69 지시) 유리창 한가운데 떠 있던 것을
+     창틀 기둥(6m 간격 금장 기둥) 위치로 옮겨 기둥에 붙게 했다. */
+  var pillarX = [];
+  for (var pbx = R.x0 + 3; pbx < R.x1; pbx += 6) pillarX.push(pbx);
+  function snapPillar(x) {
+    var best = pillarX[0], bd = 1e9;
+    for (var pi = 0; pi < pillarX.length; pi++) {
+      var dd = Math.abs(pillarX[pi] - x);
+      if (dd < bd) { bd = dd; best = pillarX[pi]; }
+    }
+    return best;
+  }
+  [[-24, R.z0], [-8, R.z0], [10, R.z0], [-16, R.z1], [4, R.z1], [24, R.z1]].forEach(function (l) {
+    var px = snapPillar(l[0]);
+    var near = (l[1] < cz) ? R.z0 + 0.13 : R.z1 - 0.13;   // 기둥 안쪽 면에 붙인다
+    g.add(twBox(0.34, 0.26, 0.10, px, Y + 2.5, near, M.gold));
+    var b = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), M.lamp);
+    b.position.set(px, Y + 2.40, near + (l[1] < cz ? 0.09 : -0.09));
     g.add(b);
   });
 
