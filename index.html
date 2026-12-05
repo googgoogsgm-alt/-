@@ -729,8 +729,56 @@
   #btn-tower:active{transform:scale(.96)}
   #btn-tower.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00;border-color:#f6e3a3}
   body.tower-view #btn-tower{box-shadow:0 0 0 3px rgba(201,162,39,.35), var(--shadow)}
-  body.tower-view #top,body.tower-view #near,body.tower-view #hint{pointer-events:none}
-  body.tower-view #chat-toggle,body.tower-view #fabs{opacity:.25;pointer-events:none}
+  /* 🏙️ 타워 전경 — 건물을 가리는 HUD 는 모두 숨기고, 구석의 작은 ✕ 하나만 남긴다
+     (2026-12-06 지시: "상단 타워 전경을 누르면 단추 2개가 건물을 가려 가리지 않게") */
+  body.tower-view #top,
+  body.tower-view #near,
+  body.tower-view #hint,
+  body.tower-view #zones,
+  body.tower-view #fabs,
+  body.tower-view #chat,
+  body.tower-view #stick,
+  body.tower-view #tw-floor,
+  body.tower-view #tw-lift-btn,
+  body.tower-view #first-visit,
+  body.tower-view #greet,
+  body.tower-view #lcBar,
+  body.tower-view #cfBar,
+  body.tower-view #shBar,
+  body.tower-view #heemang-follow{display:none !important}
+  #tw-view-close{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));
+    z-index:16;width:38px;height:38px;border-radius:50%;cursor:pointer;display:none;place-items:center;
+    border:1.4px solid rgba(201,162,39,.85);background:rgba(9,17,29,.72);color:#f6e3a3;
+    font-size:17px;font-weight:900;box-shadow:0 6px 18px rgba(4,10,20,.4);opacity:.85}
+  #tw-view-close:active{transform:scale(.94)}
+  body.tower-view #tw-view-close{display:grid}
+  /* 📺 120F 유튜브 대형 화면 창 */
+  #tw120Modal .sheet{max-width:760px}
+  .tw120-sheet{padding:18px 16px 16px;border-radius:22px}
+  .tw120-head h2{margin:8px 0 4px;font-size:19px;letter-spacing:-.3px}
+  .tw120-head .sub{margin:0 0 12px;font-size:11.5px;font-weight:700;line-height:1.5;color:var(--muted)}
+  .tw120-chip{background:linear-gradient(140deg,#0f1f33,#223a58);color:#f6e3a3;border:1.3px solid rgba(201,162,39,.7)}
+  .tw120-player{position:relative;width:100%;aspect-ratio:16/9;background:#04070d;border-radius:14px;overflow:hidden;margin:0 0 12px}
+  .tw120-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .tw120-row{display:flex;gap:7px;align-items:center}
+  .tw120-input{flex:1 1 auto;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
+    font-family:inherit;font-size:13px;color:var(--ink);background:#fff;outline:none}
+  .tw120-input:focus{border-color:var(--gold)}
+  .tw120-go{flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:900;color:#241c00;
+    background:var(--gold);border-radius:12px;padding:11px 13px;white-space:nowrap}
+  .tw120-go:active{transform:scale(.97)}
+  .tw120-res{margin:12px 0 0;padding:10px;border-radius:14px;background:#0d1a2b;border:1px solid rgba(201,162,39,.35)}
+  .tw120-reshead{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#eaf4ff;font-size:12px;font-weight:900}
+  .tw120-resx{margin-left:auto;width:26px;height:26px;border:0;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#cfd8e8;font-weight:900}
+  .tw120-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;max-height:42vh;overflow:auto}
+  .tw120-card{display:flex;flex-direction:column;gap:5px;border:0;padding:0;background:none;cursor:pointer;text-align:left}
+  .tw120-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;display:block;background:#16243a}
+  .tw120-card b{font-size:11px;font-weight:800;color:#e8eef8;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .tw120-card i{font-style:normal;font-size:10px;color:#8fa8c2}
+  .tw120-yt{display:inline-block;margin-top:9px;font-size:11px;font-weight:900;color:#8fc0ff;text-decoration:none}
+  .tw120-note{margin:12px 0 0;font-size:10px;font-weight:700;line-height:1.55;color:#8b96a8}
   #tw-view-note{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
     z-index:14;padding:10px 18px;border-radius:999px;border:1.3px solid rgba(201,162,39,.8);
     background:rgba(9,17,29,.9);color:#f6e3a3;font-size:12px;font-weight:900;letter-spacing:.01em;
@@ -2052,10 +2100,13 @@
     font-size:12px;font-weight:900;letter-spacing:.01em;box-shadow:0 8px 24px rgba(6,14,26,.4);
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;cursor:pointer;white-space:nowrap}
   #tw-floor.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-  #tw-lift-btn{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:13;
+  #tw-lift-btn{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(142px + env(safe-area-inset-bottom));z-index:12;
     width:52px;height:52px;border-radius:50%;border:1.4px solid rgba(201,162,39,.9);cursor:pointer;
     background:linear-gradient(140deg,#101f33,#1d3550);color:#f6e3a3;font-size:22px;
     display:none;place-items:center;box-shadow:0 10px 26px rgba(6,14,26,.45)}
+  body.touch #tw-lift-btn{bottom:calc(154px + env(safe-area-inset-bottom))}
+  /* 채팅 창을 펼치면 그 자리를 비켜 준다(단추가 대화창 위에 겹쳐 보이지 않게) */
+  body:has(#chat.open) #tw-lift-btn{opacity:0;pointer-events:none}
   body.floor-tower #tw-lift-btn{display:grid}
   #towerLift .sheet{max-width:520px}
   .twl-sheet{padding:18px 16px 16px;border-radius:22px}
@@ -3121,6 +3172,8 @@
 <!-- 🛗 200층 동도·서도 트윈 스카이 타워 — 층 표시 · 엘리베이터 단추 · 층 선택 창 -->
 <div id="tw-floor" role="button" tabindex="0" aria-label="현재 층 · 눌러서 엘리베이터">120F · 스카이 브릿지 카페</div>
 <button id="tw-lift-btn" type="button" aria-label="초고속 엘리베이터 층 고르기" title="초고속 엘리베이터">🛗</button>
+<!-- 🏙️ 타워 전경을 닫는 작은 단추 — 전경 모드에서만 이 하나만 남는다 -->
+<button id="tw-view-close" type="button" aria-label="타워 전경 닫고 제자리로" title="타워 전경 닫기 (제자리로)">✕</button>
 
 <div id="towerLift" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="twl-title">
   <div class="sheet small twl-sheet">
@@ -3142,8 +3195,31 @@
   </div>
 </div>
 
-<div id="tw-view-note">🏙️ 타워 전경 — 다시 누르면 제자리로 돌아갑니다</div>
+<div id="tw-view-note">🏙️ 타워 전경 — 오른쪽 위 ✕ 를 누르면 제자리로 돌아갑니다</div>
 <div id="toast"></div>
+
+<!-- 📺 120F 스카이 브릿지 — 유튜브 대형 화면 (화면을 누르면 열린다) -->
+<div id="tw120Modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tw120-title">
+  <div class="sheet tw120-sheet">
+    <button class="x" id="tw120-close" aria-label="닫기">✕</button>
+    <div class="tw120-head">
+      <span class="chip tw120-chip">📺 120F 유튜브 대형 화면</span>
+      <h2 id="tw120-title">동해를 보며 유튜브를 띄워 보세요</h2>
+      <p class="sub">유튜브 주소·영상 ID 또는 검색어를 넣으면 이 자리에서 바로 재생되고, 3D 화면에는 그 영상의 그림이 걸립니다.</p>
+    </div>
+    <div id="tw120-player" class="tw120-player hidden"></div>
+    <div class="tw120-row">
+      <input id="tw120-url" class="tw120-input" maxlength="300" placeholder="유튜브 주소 · 영상 ID · 검색어 (예: 독도, 국제상품)" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="tw120-go" id="tw120-go">🔍 검색 / 열기</button>
+    </div>
+    <div class="tw120-res hidden" id="tw120-res">
+      <div class="tw120-reshead"><b id="tw120-restitle">🔍 검색 결과</b><button type="button" class="tw120-resx" id="tw120-resclose" aria-label="검색 결과 닫기">✕</button></div>
+      <div class="tw120-list" id="tw120-list"></div>
+      <a class="tw120-yt" id="tw120-ytlink" href="https://www.youtube.com/" target="_blank" rel="noopener">↗ 유튜브에서 직접 찾기</a>
+    </div>
+    <p class="tw120-note">🔊 소리는 이 창에서 납니다 — 브라우저가 막으면 플레이어의 🔊 를 한 번 눌러 주세요 · 화면을 끄려면 ✕ 를 누르세요.</p>
+  </div>
+</div>
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;margin:0">이 전시관은 자바스크립트가 필요합니다.</p></noscript>
 
@@ -5416,7 +5492,7 @@
     scene.fog = new THREE.Fog(0xdfe6f1, 62, 120);
     state.scene = scene;
 
-    var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
+    var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 300);
     camera.position.set(0, 2.5, 0.4);     // 남쪽 프런트데스크·환영 배너를 정면에 두는 시작 시점
     state.camera = camera;
     state.clock = new THREE.Clock();
@@ -13700,7 +13776,7 @@
       }));
       var az = (Math.random() * Math.PI * 2);
       var dist = 700 + Math.random() * 900;
-      var y = SEA_Y + 300 + Math.random() * 340;
+      var y = SEA_Y + 60 + Math.random() * 110;    // 120F(429m)·200F(713m) 창높이보다 훨씬 아래
       sp.position.set(Math.sin(az) * dist, y, -Math.cos(az) * dist);
       var w = 240 + Math.random() * 320;
       sp.scale.set(w, w * 0.44, 1);
@@ -15539,7 +15615,9 @@
     if (outdoors) {
       if (state.scene) {
         state.floorFog1 = state.floorFog1 || state.scene.fog;
-        state.scene.fog = new THREE.Fog(0xcfe1f0, 240, 3000);   // 독도(380m)가 해무에 묻히지 않게
+        /* 120F·200F 는 실내다 — 안개를 걸면 91m 브릿지·집무실 안까지 뿌옇게 덮인다.
+           고층에서는 안개를 끄고(2026-12-06 지적), 2층 창밖만 옅은 해무를 둔다. */
+        state.scene.fog = (f === 120 || f === 200) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
       }
       cam.layers.enable(OUT_LAYER);
       if (cam.far !== 3200) { cam.far = 3200; cam.updateProjectionMatrix(); }
@@ -15652,9 +15730,9 @@
     state.colliders.push({ type: 'box', x: cx, z: R.z0, hw: w / 2, hd: 0.22, level: 2 });
     state.colliders.push({ type: 'box', x: cx, z: R.z1, hw: w / 2, hd: 0.22, level: 2 });
 
-    // 포털 2개 — 중앙홀(회의실) · 회의실(중앙홀)
+    // 포털 — 회의실(중앙홀) 한 쪽만. 1층 중앙홀의 '회의실' 문은 삭제했다
+    // (2026-12-06 지시: "회의실은 엘리베이터로 올라 갈수 있으니 1층에 설치된 회의실문 삭제해")
     state.portals = [];
-    buildPortal('hall');
     buildPortal('meeting');
     buildDokdoVista();      // 창밖 동해·독도·선박·갈매기·독도 LIVE(2층 전용 레이어)
     return g;
@@ -17784,6 +17862,7 @@
     else if (hit.kind === 'treasure') trOpen(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
     else if (hit.kind === 'elevator') openTowerLift();
+    else if (hit.kind === 'yt120') tw120Open();
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -17849,9 +17928,14 @@
       state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
       state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
       state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+      state.nearYt120 = false;
       var ttxt = (state.floor === 120)
         ? '🌉 스카이 브릿지 카페 · 창밖 동해와 유리 바닥'
         : '👑 200F 스카이워크 · 🧭 방위·거리 안내판을 읽어 보세요';
+      if (state.floor === 120 && Math.hypot(p.x - 30, p.z + 15) < 6.2) {
+        state.nearYt120 = true;
+        ttxt = '📺 유튜브 대형 화면 · 눌러서 영상 불러오기';
+      }
       if ($('near-text').textContent !== ttxt) $('near-text').textContent = ttxt;
       el.classList.add('show');
       return;
@@ -18011,18 +18095,8 @@
     var myRoom = roomIdAt(p.x, p.z);
     var best = null, bestD = 8;              // 같은 방 부스는 8m 안에서만
     var camDir = new THREE.Vector3(Math.sin(state.yaw), 0, Math.cos(state.yaw));
-    // 🏛️ 중앙홀 동쪽 '회의실' 포털 — 가까이 서면 입장 안내 알약(누르면 입장 인증 창)
-    var dph = Math.hypot(p.x - PORTAL.hall.x, p.z - PORTAL.hall.z);
-    if (dph < PORTAL.hall.r) {
-      state.nearPortal = 'hall';
-      state.near = null; state.nearTV = null; state.nearDesk = null;
-      if ($('near-text').textContent !== '🏛️ 회의실 포털 · 눌러서 입장(직원 전용)') {
-        $('near-text').textContent = '🏛️ 회의실 포털 · 눌러서 입장(직원 전용)';
-      }
-      el.classList.add('show');
-      return;
-    }
     state.nearPortal = null;
+    // (1층 중앙홀의 '회의실' 포털은 2026-12-06 삭제 — 회의실은 엘리베이터로 올라간다)
     // 📈 매매중인 상품 수익율(데스크 좌측 벽) · 🎯 시세 챌린지 키오스크 · 🕰️ 타임캡슐 우체통 — 가까이 서면 열기 안내
     if (Math.hypot(p.x - EVT_POS.fame.x, p.z - EVT_POS.fame.z) < 4.2) {
       state.nearFame = true;
@@ -26069,6 +26143,7 @@
         if (!$('dkdShopModal').classList.contains('hidden')) { hideOverlay('dkdShopModal'); return; }
         if (!$('capsuleModal').classList.contains('hidden')) { hideOverlay('capsuleModal'); return; }
         if (!$('towerLift').classList.contains('hidden')) { closeTowerLift(); return; }
+        if (!$('tw120Modal').classList.contains('hidden')) { tw120Close(); return; }
         if (!$('dkd-modal').classList.contains('hidden')) { hideOverlay('dkd-modal'); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
@@ -26081,6 +26156,7 @@
           towerLookUp(); e.preventDefault(); return;
         }
         if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
+        if (state.nearYt120) { tw120Open(); e.preventDefault(); return; }
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
         if (state.nearFame) { evtOpen('hallOfFameModal'); e.preventDefault(); return; }
         if (state.nearKiosk) { evtOpen('predictModal'); e.preventDefault(); return; }
@@ -26268,6 +26344,7 @@
     $('btn-view').addEventListener('click', toggleView);
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
+      if (state.nearYt120) { tw120Open(); return; }
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
       if (state.nearArcade) { openArcade(state.nearArcade.id); return; }
       if (state.nearArt) { artAct(state.nearArt.kind, state.nearArt.slot); return; }
@@ -30420,12 +30497,13 @@
       goDesk();
       setTimeout(function () { openDeskModal('lua'); }, 520);
     });
-    // 채팅 음성 탭 → 회의실 포털로
+    // 채팅 음성 탭 → 1층 엘리베이터 앞(회의실은 엘리베이터로 올라간다)
     var vg = $('voice-goto-meeting');
     if (vg) vg.addEventListener('click', function () {
       closeChat();
-      teleport({ x: PORTAL.hallLanding.x, z: PORTAL.hallLanding.z, yaw: Math.PI / 2, pitch: 0.05 });
-      toast('🏛️ 회의실 포털 앞입니다 — 포털을 누르고 이름·입장 코드를 입력하세요', 3600);
+      teleport({ x: -10.4, z: -8.2, yaw: 0, pitch: 0.05 });
+      setTimeout(openTowerLift, 380);
+      toast('🛗 초고속 엘리베이터로 2층 회의실에 올라가세요', 3600);
     });
     // 목소리 응답 토글 · 정지
     var dv = $('dm-voice');
@@ -32504,6 +32582,10 @@ TW.MAIN_CZ = -22;
 
 TW.BRIDGE = { x0: -45.5, x1: 45.5, z0: -38, z1: -6, h: 4.2, y: TW.Y120 };
 TW.OFFICE = { x0: -16, x1: 16, z0: -34, z1: -10, h: 4.4, y: TW.Y200 };
+/* 200F 집무실의 '진짜' 바닥·벽 끝 — 크라운 통유리(x ±19 · z -36/-8) 바로 안쪽.
+   가구 배치는 TW.OFFICE 기준을 그대로 쓰고, 바닥·천장·충돌만 이 끝까지 넓혀
+   창가까지 걸어가 바다를 내려다볼 수 있게 한다(2026-12-06 지시). */
+TW.OFFICE_EDGE = { x0: -18.7, x1: 18.7, z0: -35.7, z1: -8.3 };
 
 /* ── 층 번호 도우미 ─────────────────────────────────────────── */
 function twIsTower(f) { return f === 120 || f === 200; }
@@ -32753,14 +32835,26 @@ function buildTwinTower() {
   var B = TW.BRIDGE;
   var bw = B.x1 - B.x0, bd = B.z1 - B.z0;
   var bridgeGlass = new THREE.MeshStandardMaterial({
-    color: 0xcdeeff, roughness: 0.05, metalness: 0.04, transparent: true, opacity: 0.20,
+    color: 0xcdeeff, roughness: 0.05, metalness: 0.04, transparent: true, opacity: 0.10,
     side: THREE.DoubleSide, depthWrite: false
   });
-  // 바닥 슬래브(불투명) — 유리벽 아래를 받친다
-  g.add(twBox(bw + 1.6, 1.0, bd + 1.6, 0, B.y - 0.5, (B.z0 + B.z1) / 2, stone));
+  // 바닥 슬래브(불투명) — 유리벽 아래를 받친다. 가운데 통유리 바닥 띠는 비워 두어야
+  // 발밑으로 429m 아래 동해가 보인다(2026-12-06 — 예전엔 슬래브 윗면이 바닥과 같은
+  // 높이에 깔려 유리 바닥이 흰 돌판으로만 보였다).
+  var gh = 1.7;
+  /* 슬래브는 바닥보다 2m 아래로 — 6cm 만 띄우면 먼 거리에서 깊이 버퍼가 구분하지 못해
+     (특히 폰 GPU 16비트 깊이) 돌판이 바닥을 뚫고 얼룩덜룩 비친다. */
+  var slabY = B.y - 2.5;                   // 윗면 Y-2.0
+  var slabN0 = B.z0 - 0.8, slabN1 = TW.MAIN_CZ - gh;
+  var slabS0 = TW.MAIN_CZ + gh, slabS1 = B.z1 + 0.8;
+  g.add(twBox(bw + 1.6, 1.0, slabN1 - slabN0, 0, slabY, (slabN0 + slabN1) / 2, stone));
+  g.add(twBox(bw + 1.6, 1.0, slabS1 - slabS0, 0, slabY, (slabS0 + slabS1) / 2, stone));
   g.add(twBox(bw + 2.0, 0.24, bd + 2.0, 0, B.y - 1.02, (B.z0 + B.z1) / 2, gold));
-  // 유리 외피
-  g.add(twBox(bw, B.h, bd, 0, B.y + B.h / 2, (B.z0 + B.z1) / 2, bridgeGlass));
+  // 유리 외피 — 속이 찬 상자가 아니라 벽 4장(안에서 한 겹만 보이게 · 2026-12-06)
+  g.add(twBox(bw, B.h, 0.12, 0, B.y + B.h / 2, B.z0, bridgeGlass));
+  g.add(twBox(bw, B.h, 0.12, 0, B.y + B.h / 2, B.z1, bridgeGlass));
+  g.add(twBox(0.12, B.h, bd, B.x0, B.y + B.h / 2, (B.z0 + B.z1) / 2, bridgeGlass));
+  g.add(twBox(0.12, B.h, bd, B.x1, B.y + B.h / 2, (B.z0 + B.z1) / 2, bridgeGlass));
   // 천장 슬래브 + 금장 띠
   g.add(twBox(bw + 1.2, 0.5, bd + 1.2, 0, B.y + B.h + 0.25, (B.z0 + B.z1) / 2, roofMat));
   g.add(twBox(bw + 1.5, 0.2, bd + 1.5, 0, B.y + B.h + 0.55, (B.z0 + B.z1) / 2, gold));
@@ -32816,7 +32910,7 @@ function buildTwinTower() {
   /* ── ④ 200층 관측 크라운 : 통유리 + 금장 골조(내부 집무실이 그대로 비친다) ── */
   var O = TW.OFFICE;
   var crownGlass = new THREE.MeshStandardMaterial({
-    color: 0xd6f0ff, roughness: 0.04, metalness: 0.05, transparent: true, opacity: 0.24,
+    color: 0xdcf2ff, roughness: 0.04, metalness: 0.05, transparent: true, opacity: 0.10,
     side: THREE.DoubleSide, depthWrite: false
   });
   [gold, goldDark, stone, roofMat, bridgeGlass, crownGlass].forEach(function (m) {
@@ -32824,7 +32918,15 @@ function buildTwinTower() {
     if (m.emissive) m.emissive.convertSRGBToLinear();
   });
   var cw = 38, cd = 28, chh = TW.Y200TOP - TW.Y200;
-  g.add(twBox(cw, chh, cd, 0, TW.Y200 + chh / 2, TW.MAIN_CZ, crownGlass));
+  /* 통유리 크라운 — 예전에는 '속이 찬 유리 상자' 한 덩어리였다. 그러면 방 안에서
+     유리 앞면·뒷면을 두 번 통과해 온 방이 뿌옇게 덮였다(2026-12-06 지적).
+     벽 4장으로 바꿔 안에서는 한 겹만 보이게 한다. */
+  [[cw, 0.14, 0, -cd / 2], [cw, 0.14, 0, cd / 2]].forEach(function (q) {
+    g.add(twBox(q[0], chh, q[1], q[2], TW.Y200 + chh / 2, TW.MAIN_CZ + q[3], crownGlass));
+  });
+  [[0.14, cd, -cw / 2], [0.14, cd, cw / 2]].forEach(function (q) {
+    g.add(twBox(q[0], chh, q[1], q[2], TW.Y200 + chh / 2, TW.MAIN_CZ, crownGlass));
+  });
   g.add(twBox(cw + 1.4, 0.55, cd + 1.4, 0, TW.Y200 + chh + 0.28, TW.MAIN_CZ, roofMat));
   g.add(twBox(cw + 1.8, 0.22, cd + 1.8, 0, TW.Y200 + chh + 0.62, TW.MAIN_CZ, gold));
   g.add(twBox(cw + 1.1, 0.3, cd + 1.1, 0, TW.Y200 - 0.15, TW.MAIN_CZ, gold));
@@ -32842,12 +32944,14 @@ function buildTwinTower() {
       g.add(twBox(0.3, chh, 0.3, sd * cw / 2, TW.Y200 + chh / 2, TW.MAIN_CZ + mz, gold));
     });
   }
-  // 크라운 안쪽 따뜻한 불빛(외관 레이어) — 멀리서도 펜트하우스가 켜져 보인다
+  // 크라운 안쪽 따뜻한 불빛(외관 레이어) — 멀리서도 펜트하우스가 켜져 보인다.
+  //  · 실내에서 창밖을 볼 때 이 가산(Additive) 판이 시야 전체를 하얗게 덮어
+  //    울릉도·바다가 뿌옇게 보였다(2026-12-06). 밝기를 크게 낮추고 유리 밖으로 밀었다.
   [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (d) {
     var gp = new THREE.Mesh(new THREE.PlaneGeometry(d[0] ? cd - 3 : cw - 3, chh - 1.4),
-      new THREE.MeshBasicMaterial({ color: 0xffcf8a, transparent: true, opacity: 0.30, side: THREE.DoubleSide,
+      new THREE.MeshBasicMaterial({ color: 0xffcf8a, transparent: true, opacity: 0.10, side: THREE.DoubleSide,
         depthWrite: false, toneMapped: false }));
-    gp.position.set(d[0] * (cw / 2 - 0.35), TW.Y200 + chh / 2, TW.MAIN_CZ + d[1] * (cd / 2 - 0.35));
+    gp.position.set(d[0] * (cw / 2 + 0.16), TW.Y200 + chh / 2, TW.MAIN_CZ + d[1] * (cd / 2 + 0.16));
     gp.rotation.y = d[0] ? Math.PI / 2 : 0;
     g.add(gp);
   });
@@ -32916,6 +33020,12 @@ function buildTwinTower() {
   /* ── ⑥ 200층 유리바닥 아래 구름 바다 ── */
   g.add(buildTowerClouds());
 
+  /* ── ⑥-b 서북서(288°) 수평선의 울릉도 — 200F 집무실·전망대 창밖으로 보인다 ──
+     (2026-12-06 지시: "집무실에서 울릉도가 보이게 해")
+     실제 거리 87km 를 그대로 두면 너무 작으므로, 방위는 그대로 두고
+     1.85km 앞에 실제 크기 비율(산 높이 984m : 거리 87km)로 세워 두었다. */
+  g.add(buildUlleungdo());
+
   /* ── ⑦ 조명 : 이 층에 올라왔을 때만 켠다(1층은 그대로) ── */
   var sunL = new THREE.DirectionalLight(0xfff2da, 0.30);
   sunL.position.set(Math.sin(VISTA.sunAz) * 120, TW.Y200 + 160, TW.MAIN_CZ - Math.cos(VISTA.sunAz) * 120);
@@ -32948,21 +33058,107 @@ function buildTwinTower() {
   return g;
 }
 
-/* 200층 유리바닥 아래로 흐르는 구름 — 200층에서만 보인다 */
+/* ══════════════════════════════════════════════════════════════
+   🏝️ 울릉도 — 200F 창밖 서북서(288°) 수평선
+   ══════════════════════════════════════════════════════════════ */
+function buildUlleungdo() {
+  var az = 288 * Math.PI / 180, dist = 2000;
+  var grp = new THREE.Group();
+  grp.name = 'ulleungdo';
+  grp.position.set(Math.sin(az) * dist, TW.SEA, TW.MAIN_CZ - Math.cos(az) * dist);
+  grp.rotation.y = az;          // 섬의 남북축을 방위에 맞춘다
+
+  /* 먼 섬은 실내 조명을 받으면 하얗게 타서 사라진다 — 빛을 받지 않는 재질로
+     짙은 숲 색을 그대로 칠한다(하늘과 확실히 구분되는 실루엣). */
+  function tint(mesh, color) {
+    var m = new THREE.MeshBasicMaterial({ color: color, toneMapped: false });
+    m.color.convertSRGBToLinear();      // 이 앱은 출력이 sRGB — hex 그대로 쓰면 훨씬 밝게 나온다
+    mesh.material = m;
+    return mesh;
+  }
+
+  // 섬 밑동 — 물에 잠긴 넓은 암반
+  var base = tint(makeRockMesh(240, 2.7, 1.15, 0.32, 0.92, 0x141d17, 0x2a3a26), 0x22392a);
+  base.position.set(0, -40, 0);
+  grp.add(base);
+
+  function peak(x, z, r, h, seed, tone) {
+    var sp = tint(makeSpire(r, h, seed, 0x1b2a1f, 0x3d5535), tone || 0x2c4632);
+    sp.position.set(x, 4, z);
+    grp.add(sp);
+    var moss = new THREE.Mesh(new THREE.SphereGeometry(r * 0.62, 12, 8),
+      new THREE.MeshBasicMaterial({ color: tone === 0x3c5a3c ? 0x44704a : 0x3a5f42, toneMapped: false }));
+    moss.material.color.convertSRGBToLinear();
+    moss.scale.set(1.1, 0.36, 1.0);
+    moss.position.set(x, 4 + h * 0.88, z);
+    grp.add(moss);
+    return sp;
+  }
+  // 성인봉(984m) 중심 — 200F 눈높이(713m)에서 수평선 바로 아래에 걸리도록 키웠다
+  peak(0, -10, 120, 640, 4.1, 0x2c4632);
+  peak(-88, 26, 92, 470, 6.3, 0x263d2c);
+  peak(92, 10, 82, 400, 8.2, 0x34503a);
+  peak(40, 56, 62, 310, 10.4, 0x2a4331);
+  peak(-50, -56, 55, 260, 12.6, 0x3c5a3c);
+
+  // 죽도(동쪽 작은 섬) + 해안 암초 몇 개
+  var juk = tint(makeSpire(34, 86, 15.2, 0x1b2a1f, 0x3d5535), 0x2a4331);
+  juk.position.set(196, 2, -18);
+  grp.add(juk);
+  for (var i = 0; i < 12; i++) {
+    var a = (i / 12) * Math.PI * 2 + 0.4;
+    var rr = 200 + Math.random() * 70;
+    var rk = tint(makeRockMesh(14 + Math.random() * 14, 20 + i, 1.2, 0.7, 1.0, 0x1a241b, 0x33452c), 0x28402e);
+    rk.position.set(Math.cos(a) * rr, -6, Math.sin(a) * rr * 0.7);
+    grp.add(rk);
+  }
+  // 등대 불빛 — 어느 밤에도 섬이 있다는 것을 알린다
+  var lh = new THREE.Mesh(new THREE.SphereGeometry(6.0, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xfff0c0, toneMapped: false }));
+  lh.position.set(170, 46, 34);
+  grp.add(lh);
+
+  // 이름표 — 멀리서도 읽히게 크게
+  var cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 128;
+  var c = cv.getContext('2d');
+  c.fillStyle = 'rgba(8,16,26,.72)';
+  c.beginPath(); c.roundRect ? c.roundRect(8, 26, 496, 76, 38) : c.rect(8, 26, 496, 76);
+  c.fill();
+  c.strokeStyle = 'rgba(201,162,39,.85)'; c.lineWidth = 3; c.stroke();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#f6e3a3';
+  c.font = '900 46px "Pretendard","Apple SD Gothic Neo",sans-serif';
+  c.fillText('🏝️ 울릉도 · 약 87km', 256, 58);
+  c.fillStyle = '#9fb4cc';
+  c.font = '700 24px "Pretendard","Apple SD Gothic Neo",sans-serif';
+  c.fillText('서북서 288°', 256, 88);
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  var tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  tag.scale.set(210, 52.5, 1);
+  tag.position.set(0, 740, 0);
+  grp.add(tag);
+  return grp;
+}
+
+/* 200F 유리바닥 아래로 흐르는 구름 — 200층에서만 보인다.
+   눈높이(713m) 가까이 떠 있으면 창밖이 뿌옇게 덮이므로 60m 이상 아래로 내리고
+   크기·불투명도도 줄여 '구름 바다'로만 보이게 한다(2026-12-06). */
 function buildTowerClouds() {
   var grp = new THREE.Group();
   grp.name = 'skywalk-clouds';
   for (var i = 0; i < 18; i++) {
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({
       map: makeCloudTexture(120 + i),
-      transparent: true, opacity: 0.26 + Math.random() * 0.24,
+      transparent: true, opacity: 0.16 + Math.random() * 0.16,
       depthWrite: false, fog: false, toneMapped: false
     }));
     var az = Math.random() * Math.PI * 2;
-    var dist = 26 + Math.random() * 150;
-    sp.position.set(Math.sin(az) * dist, TW.Y200 - 24 - Math.random() * 90, TW.MAIN_CZ - Math.cos(az) * dist);
-    var w = 70 + Math.random() * 130;
-    sp.scale.set(w, w * 0.36, 1);
+    var dist = 90 + Math.random() * 260;
+    sp.position.set(Math.sin(az) * dist, TW.Y200 - 70 - Math.random() * 110, TW.MAIN_CZ - Math.cos(az) * dist);
+    var w = 60 + Math.random() * 90;
+    sp.scale.set(w, w * 0.34, 1);
     sp.userData.az = az;
     sp.userData.dist = dist;
     sp.userData.sp = 0.004 + Math.random() * 0.006;
@@ -32978,8 +33174,10 @@ function buildTowerClouds() {
    ══════════════════════════════════════════════════════════════ */
 function twRoomMats() {
   return twSrgbMats({
-    marble: new THREE.MeshStandardMaterial({ color: 0x101a29, roughness: 0.32, metalness: 0.22 }),
-    marble2: new THREE.MeshStandardMaterial({ color: 0x1a2436, roughness: 0.4, metalness: 0.16 }),
+    // 바닥·상판은 거칠게 — 반들반들하면 옆으로 길게 볼 때 하늘빛이 거울처럼 반사돼
+    // 넓은 바닥이 온통 뿌옇게 빛났다(2026-12-06 지적). 거칠기↑·금속성↓로 없앤다.
+    marble: new THREE.MeshStandardMaterial({ color: 0x101a29, roughness: 0.78, metalness: 0.04 }),
+    marble2: new THREE.MeshStandardMaterial({ color: 0x1a2436, roughness: 0.8, metalness: 0.04 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xd8b344, roughness: 0.3, metalness: 0.4,
       emissive: 0x3a2a08, emissiveIntensity: 0.5 }),
     goldDark: new THREE.MeshStandardMaterial({ color: 0x9a7a22, roughness: 0.42, metalness: 0.34,
@@ -32992,7 +33190,9 @@ function twRoomMats() {
       side: THREE.DoubleSide, depthWrite: false
     }),
     glassFloor: new THREE.MeshStandardMaterial({
-      color: 0xbfe6f7, roughness: 0.02, metalness: 0.06, transparent: true, opacity: 0.26,
+      // 유리 바닥 — 거울처럼 매끈하면 옆으로 길게 볼 때 천장 조명이 그대로 반사돼
+      // 바닥 가운데가 하얗게 타 버린다. 살짝 거칠게 해 '유리' 느낌은 살리고 반사만 죽인다.
+      color: 0xbfe6f7, roughness: 0.42, metalness: 0.02, transparent: true, opacity: 0.16,
       side: THREE.DoubleSide, depthWrite: false
     }),
     lamp: new THREE.MeshBasicMaterial({ color: 0xffe6b8, toneMapped: false }),
@@ -33013,20 +33213,20 @@ function buildSkyBridge120() {
   var w = R.x1 - R.x0, d = R.z1 - R.z0, cx = 0, cz = (R.z0 + R.z1) / 2;
 
   /* 바닥 — 검푸른 대리석 + 가운데 통유리 바닥(발밑으로 429m 아래 바다) */
-  g.add(twBox(w, 0.34, d, cx, Y - 0.17, cz, M.marble));
-  // 금장 인레이 라인
-  for (var ix = R.x0 + 4; ix < R.x1; ix += 8) g.add(twBox(0.16, 0.36, d - 0.4, ix, Y - 0.16, cz, M.gold));
-  // 유리 바닥 4판 (가운데 통로) — 아래가 훤히 보인다
-  var glassPanels = [[-26, -12], [-2, 14], [18, 32], [-14, -4]];
-  glassPanels.forEach(function (p) {
-    var gw = p[1] - p[0];
-    var pane = twBox(gw, 0.06, 3.4, (p[0] + p[1]) / 2, Y + 0.03, cz, M.glassFloor);
-    g.add(pane);
-    g.add(twBox(gw + 0.3, 0.12, 0.16, (p[0] + p[1]) / 2, Y + 0.06, cz - 1.7, M.gold));
-    g.add(twBox(gw + 0.3, 0.12, 0.16, (p[0] + p[1]) / 2, Y + 0.06, cz + 1.7, M.gold));
-  });
+  /* 바닥 — 검푸른 대리석. 가운데 3.4m 띠는 대리석을 아예 비우고 통유리 한 판만 깐다.
+     (예전엔 대리석·유리·금장 인레이가 같은 높이에 겹쳤고 유리판 두 장은 x=-14~-12
+     구간에서 서로 겹쳐, 걸을 때마다 발밑이 지글지글 떨렸다 — 2026-12-06 지적)
+     이제 바닥면은 한 곳에만 존재하고, 유리·경계석은 0.04m 이상 띄어 겹침이 0이다. */
+  var glassHalf = 1.7;
+  g.add(twBox(w, 0.34, (cz - glassHalf) - R.z0, cx, Y - 0.17, (R.z0 + cz - glassHalf) / 2, M.marble));
+  g.add(twBox(w, 0.34, R.z1 - (cz + glassHalf), cx, Y - 0.17, ((cz + glassHalf) + R.z1) / 2, M.marble));
+  // 통유리 한 판 — 윗면 Y-0.01(발밑보다 살짝 아래) · 대리석과 맞닿기만 하고 겹치지 않는다
+  g.add(twBox(w - 0.2, 0.06, glassHalf * 2, cx, Y - 0.04, cz, M.glassFloor));
+  // 유리 양옆 금장 경계석 — 바닥에서 0.03m 띄우고, 유리와는 0.10m 떼어 겹침 0
+  g.add(twBox(w - 0.1, 0.08, 0.22, cx, Y + 0.07, cz - glassHalf - 0.11, M.gold));
+  g.add(twBox(w - 0.1, 0.08, 0.22, cx, Y + 0.07, cz + glassHalf + 0.11, M.gold));
   var glTag = makeNameTag('🪟 유리 바닥 · 발밑 429m 동해');
-  glTag.position.set(-24, Y + 1.5, cz + 1.9);
+  glTag.position.set(-24, Y + 1.5, cz + 2.9);
   g.add(glTag);
 
   /* 천장 — 짙은 월넛 마감 + 금장 들보 + 조명 띠 */
@@ -33078,19 +33278,9 @@ function buildSkyBridge120() {
     state.colliders.push({ type: 'circle', x: t.x, z: t.z, r: 0.62, level: 120 });
   });
 
-  /* 카페 소파 4개 — 통유리 창가 */
-  [[-20, R.z0 + 1.5, 0], [-6, R.z0 + 1.5, 0], [16, R.z1 - 1.5, Math.PI], [27, R.z1 - 1.5, Math.PI]].forEach(function (s) {
-    var sg = new THREE.Group();
-    sg.position.set(s[0], Y, s[1]);
-    sg.rotation.y = s[2];
-    sg.add(twBox(3.2, 0.42, 1.15, 0, 0.24, 0, M.fabric2));
-    sg.add(twBox(3.2, 0.62, 0.24, 0, 0.62, -0.48, M.fabric));
-    [-1.45, 1.45].forEach(function (sx) {
-      sg.add(twBox(0.22, 0.5, 1.1, sx, 0.5, 0, M.fabric));
-    });
-    g.add(sg);
-    state.colliders.push({ type: 'box', x: s[0], z: s[1], hw: 1.7, hd: 0.62, level: 120 });
-  });
+  /* 카페 소파 — 💎 벨벳 소파(luxBridge)만 한 자리에 하나씩 놓는다.
+     (예전엔 여기 기본 소파 4개 + luxBridge 벨벳 소파 4개가 같은 자리에 겹쳐
+      '긴 의자가 두 개씩' 보였다 — 2026-12-06 지적) */
 
   /* 앉을 수 있는 카페 의자 — 테이블마다 2개(창가 쪽) */
   tables.forEach(function (t, i) {
@@ -33113,18 +33303,13 @@ function buildSkyBridge120() {
     });
   });
 
-  /* 바(BAR) 카운터 — 서쪽 끝, 엘리베이터 반대편 */
-  var barX = R.x1 - 8;
-  g.add(twBox(9.0, 1.06, 1.1, barX, Y + 0.53, R.z0 + 2.2, M.walnut));
-  g.add(twBox(9.3, 0.12, 1.35, barX, Y + 1.08, R.z0 + 2.2, M.marble2));
-  g.add(twBox(9.3, 0.05, 1.35, barX, Y + 1.15, R.z0 + 2.2, M.gold));
-  for (var bx2 = barX - 4; bx2 <= barX + 4; bx2 += 4) {
-    g.add(twBox(0.1, 0.9, 0.9, bx2, Y + 0.5, R.z0 + 2.2, M.goldDark));
-  }
+  /* 바(BAR) — 💎 luxBridge 가 만드는 골드 림 카운터 하나만 쓴다(예전 기본 카운터와
+     같은 자리에 겹쳐 있어 무거운 나무 덩어리로 보였다 — 2026-12-06 정리) */
+  var barX = R.x1 - 9;
   var barTag = makeNameTag('☕ 120F 전망 카페 · 독도가 보이는 창');
-  barTag.position.set(barX, Y + 2.05, R.z0 + 2.6);
+  barTag.position.set(barX, Y + 2.05, R.z0 + 3.1);
   g.add(barTag);
-  state.colliders.push({ type: 'box', x: barX, z: R.z0 + 2.2, hw: 4.7, hd: 0.7, level: 120 });
+  state.colliders.push({ type: 'box', x: barX, z: R.z0 + 2.4, hw: 4.7, hd: 0.7, level: 120 });
 
   /* 벽면 조명 6개 — 금빛 벽등 */
   [[-24, R.z0 + 0.25], [-8, R.z0 + 0.25], [10, R.z0 + 0.25], [-16, R.z1 - 0.25], [4, R.z1 - 0.25], [24, R.z1 - 0.25]].forEach(function (l) {
@@ -33141,7 +33326,136 @@ function buildSkyBridge120() {
   state.colliders.push({ type: 'box', x: R.x1, z: cz, hw: 0.24, hd: d / 2, level: 120 });
 
   luxBridge(g, R, Y);     // 💎 대리석·벨벳·샴페인골드·샹들리에 최고급 소품
+  buildBridgeScreen(g, R, Y);   // 📺 유튜브 대형 화면(촛불 탁자 자리 대신 동쪽 라운지)
   return g;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📺 120F 유튜브 대형 화면 — 방문자가 주소/검색으로 영상을 불러 재생
+   (2026-12-06 지시: "촛불이 놓여 있는 긴 탁자 삭제 하고 거기에 유튜브 화면
+    불러 올수 있게 대형 화면 설치해")
+   · 3D 화면에는 iframe 을 넣을 수 없어(미술관 판넬과 같은 규칙) 화면에는
+     유튜브 썸네일 + 제목 + 재생 표시를 그리고, 실제 재생은 누르면 열리는
+     창(tw120Modal)의 유튜브 플레이어에서 한다.
+   ══════════════════════════════════════════════════════════════ */
+var TW_YT = { id: null, title: '', cv: null, ctx: null, tex: null, mesh: null, group: null };
+
+function twYtDrawPoster(im) {
+  var T = TW_YT;
+  if (!T.ctx) return;
+  var cv = T.cv, c = T.ctx, W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  if (im) {
+    // 썸네일을 화면에 꽉 채운다(16:9)
+    var s = Math.max(W / im.width, H / im.height);
+    var dw = im.width * s, dh = im.height * s;
+    c.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    // 아래쪽에 제목 띠
+    var bg = c.createLinearGradient(0, H * 0.5, 0, H);
+    bg.addColorStop(0, 'rgba(4,10,18,0)'); bg.addColorStop(1, 'rgba(4,10,18,.94)');
+    c.fillStyle = bg; c.fillRect(0, H * 0.45, W, H * 0.55);
+    c.beginPath(); c.arc(96, H * 0.82, 42, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(226,32,44,.95)'; c.fill();
+    c.beginPath(); c.moveTo(82, H * 0.82 - 20); c.lineTo(120, H * 0.82); c.lineTo(82, H * 0.82 + 20);
+    c.closePath(); c.fillStyle = '#fff'; c.fill();
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = '#fff3cf';
+    c.font = '900 44px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    c.fillText('▶ 유튜브 재생 중', 156, H * 0.78);
+    c.fillStyle = 'rgba(226,240,255,.92)';
+    c.font = '700 30px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    c.fillText((T.title || '유튜브 영상').slice(0, 40), 156, H * 0.89);
+  } else {
+    var g = c.createLinearGradient(0, 0, W * 0.7, H);
+    g.addColorStop(0, '#0f3350'); g.addColorStop(0.45, '#1d6a9c'); g.addColorStop(1, '#08141f');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // 은은한 금장 격자
+    c.strokeStyle = 'rgba(201,162,39,.20)'; c.lineWidth = 2;
+    for (var x = 0; x <= W; x += W / 12) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+    for (var y = 0; y <= H; y += H / 7) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(246,227,163,.92)';
+    c.font = '900 26px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    c.fillText('120F SKY BRIDGE · 독도국제무역.com', 40, 46);
+    // 가운데 큰 재생 단추
+    c.beginPath(); c.arc(W / 2, H * 0.40, 82, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(226,32,44,.95)'; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 5; c.stroke();
+    c.beginPath(); c.moveTo(W / 2 - 26, H * 0.40 - 38); c.lineTo(W / 2 + 42, H * 0.40);
+    c.lineTo(W / 2 - 26, H * 0.40 + 38); c.closePath(); c.fillStyle = '#fff'; c.fill();
+    c.textAlign = 'center';
+    c.fillStyle = '#ffffff';
+    c.font = '900 58px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    c.fillText('유튜브 대형 화면', W / 2, H * 0.66);
+    c.fillStyle = 'rgba(226,240,255,.92)';
+    c.font = '700 28px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    c.fillText('화면을 누르면 유튜브 주소·검색어로 영상을 불러옵니다', W / 2, H * 0.78);
+  }
+  if (T.tex) T.tex.needsUpdate = true;
+}
+function twYtSetVideo(id, title) {
+  TW_YT.id = String(id || '');
+  TW_YT.title = String(title || '유튜브 영상');
+  twYtDrawPoster(null);
+  if (!TW_YT.id) return;
+  var im = new Image();
+  im.crossOrigin = 'anonymous';
+  im.onload = function () { if (TW_YT.id === String(id)) twYtDrawPoster(im); };
+  im.src = 'https://i.ytimg.com/vi/' + TW_YT.id + '/hqdefault.jpg';
+}
+
+function buildBridgeScreen(g, R, Y) {
+  var M = twLuxMats();
+  var SW = 6.4, SH = SW * 9 / 16;          // 6.4m × 3.6m — 16:9 대형 화면
+  var sx = 30, sz = (R.z0 + R.z1) / 2 + 7;  // 동쪽 라운지 · 통유리 바닥 띠를 막지 않는 자리
+  var base = 0.42;
+  var grp = new THREE.Group();
+  grp.name = 'bridge-youtube-screen';
+  TW_YT.group = grp;
+
+  // 화면 — 서쪽(-x)을 향해 홀을 바라본다
+  var cv = document.createElement('canvas');
+  cv.width = 1024; cv.height = 576;
+  TW_YT.cv = cv; TW_YT.ctx = cv.getContext('2d');
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = maxAniso;
+  TW_YT.tex = tex;
+  twYtDrawPoster(null);
+  var panel = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  panel.position.set(sx - 0.13, Y + base + SH / 2, sz);
+  panel.rotation.y = -Math.PI / 2;
+  panel.userData.hit = { kind: 'yt120' };
+  state.pickable.push(panel);
+  grp.add(panel);
+  TW_YT.mesh = panel;
+
+  // 금장 액자 + 월넛 본체 + 받침대
+  grp.add(twBox(0.26, SH + 0.5, 0.3, sx, Y + base + SH / 2, sz - SW / 2 - 0.1, M.champagne));
+  grp.add(twBox(0.26, SH + 0.5, 0.3, sx, Y + base + SH / 2, sz + SW / 2 + 0.1, M.champagne));
+  grp.add(twBox(0.34, 0.24, SW + 0.5, sx, Y + base + SH + 0.22, sz, M.champagne));
+  grp.add(twBox(0.34, 0.24, SW + 0.5, sx, Y + base - 0.12, sz, M.brass));
+  grp.add(twBox(0.42, SH + 0.7, SW + 0.7, sx + 0.24, Y + base + SH / 2, sz, M.walnut));
+  grp.add(twBox(0.7, 0.42, SW + 1.0, sx + 0.1, Y + base - 0.34, sz, M.blackMarble));
+  grp.add(twBox(0.72, 0.06, SW + 0.9, sx + 0.1, Y + base - 0.14, sz, M.champagne));
+  // 화면 아래 LED 라인 + 푯말
+  var led = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, SW - 0.2),
+    new THREE.MeshBasicMaterial({ color: 0xffe6bd, toneMapped: false }));
+  led.position.set(sx - 0.2, Y + base - 0.03, sz);
+  grp.add(led);
+  var tag = makeNameTag('📺 유튜브 대형 화면 · 눌러서 영상 불러오기');
+  tag.position.set(sx - 0.4, Y + base + SH + 0.75, sz);
+  grp.add(tag);
+
+  // 화면 쪽 따뜻한 조명 하나(주변 럭셔리 소품이 죽지 않게)
+  var pl = new THREE.PointLight(0xffe2bb, 0.4, 18, 2);
+  pl.position.set(sx - 2.4, Y + 2.6, sz);
+  grp.add(pl);
+
+  state.colliders.push({ type: 'box', x: sx + 0.1, z: sz, hw: 0.45, hd: SW / 2 + 0.6, level: 120 });
+  g.add(grp);
+  return grp;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -33155,18 +33469,26 @@ function buildSkyOffice200() {
   scene.add(g);
   TW.officeGroup = g;
   var w = R.x1 - R.x0, d = R.z1 - R.z0, cx = 0, cz = (R.z0 + R.z1) / 2;
+  var E = TW.OFFICE_EDGE;           // 진짜 바닥·천장 끝(크라운 유리 바로 안쪽)
+  var ew = E.x1 - E.x0, ed = E.z1 - E.z0, ecz = (E.z0 + E.z1) / 2;
+  var LM = twLuxMats();
 
-  /* 바닥 — 북쪽(집무실)은 대리석, 남쪽 1/3은 통유리 스카이워크 */
+  /* 바닥 — 북쪽(집무실)은 검은 대리석 한 겹, 남쪽은 통유리 스카이워크.
+     (예전에는 대리석 바닥 위에 검은 대리석 판을 0.004m 차이로 또 깔아 지글거렸고,
+      유리판은 바닥과·서로 겹쳤다 — 2026-12-06 지적. 이제 바닥은 한 곳에만 있다.) */
   var glassZ0 = -21;                  // 이 선부터 남쪽이 유리바닥
-  g.add(twBox(w, 0.34, glassZ0 - R.z0, cx, Y - 0.17, (R.z0 + glassZ0) / 2, M.marble));
-  // 유리바닥 판 3장 + 금장 격자
+  g.add(twBox(ew, 0.34, glassZ0 - E.z0, cx, Y - 0.17, (E.z0 + glassZ0) / 2, LM.blackMarble));
+  // 유리바닥 — 폭 3등분 판을 빈틈없이 이어 붙인다(겹침 0 · 윗면 Y-0.01)
   for (var gi2 = 0; gi2 < 3; gi2++) {
-    var px0 = R.x0 + gi2 * (w / 3), pw = w / 3;
-    g.add(twBox(pw - 0.12, 0.05, R.z1 - glassZ0 - 0.1, px0 + pw / 2, Y + 0.02, (glassZ0 + R.z1) / 2, M.glassFloor));
+    var px0 = E.x0 + gi2 * (ew / 3), pw = ew / 3;
+    g.add(twBox(pw - 0.02, 0.06, E.z1 - glassZ0, px0 + pw / 2, Y - 0.04, (glassZ0 + E.z1) / 2, M.glassFloor));
   }
-  for (var gx = R.x0; gx <= R.x1; gx += w / 3) g.add(twBox(0.14, 0.1, R.z1 - glassZ0, gx, Y + 0.05, (glassZ0 + R.z1) / 2, M.gold));
-  g.add(twBox(w, 0.12, 0.16, cx, Y + 0.06, glassZ0, M.gold));
-  g.add(twBox(w, 0.12, 0.16, cx, Y + 0.06, R.z1 - 0.1, M.gold));
+  // 금장 격자 — 유리 윗면보다 0.04m 위에 얹어 겹치지 않게
+  for (var gx = E.x0; gx <= E.x1 + 0.01; gx += ew / 3) {
+    g.add(twBox(0.14, 0.08, E.z1 - glassZ0, gx, Y + 0.06, (glassZ0 + E.z1) / 2, M.gold));
+  }
+  g.add(twBox(ew, 0.08, 0.16, cx, Y + 0.06, glassZ0, M.gold));
+  g.add(twBox(ew, 0.08, 0.16, cx, Y + 0.06, E.z1 - 0.08, M.gold));
   var skyTag = makeNameTag('🪟 스카이워크 — 발밑으로 구름과 동해 700m');
   skyTag.position.set(0, Y + 1.55, glassZ0 + 1.6);
   g.add(skyTag);
@@ -33177,11 +33499,11 @@ function buildSkyOffice200() {
   });
   ceilMat2.map.repeat.set(5, 3);
   ceilMat2.color.convertSRGBToLinear();
-  g.add(twBox(w, 0.26, d, cx, Y + R.h - 0.13, cz, ceilMat2));
-  for (var lx2 = R.x0 + 4; lx2 < R.x1; lx2 += 8) {
-    g.add(twBox(0.26, 0.18, d - 0.6, lx2, Y + R.h - 0.28, cz, M.goldDark));
+  g.add(twBox(ew, 0.26, ed, cx, Y + R.h - 0.13, ecz, ceilMat2));
+  for (var lx2 = E.x0 + 4; lx2 < E.x1; lx2 += 8) {
+    g.add(twBox(0.26, 0.18, ed - 0.6, lx2, Y + R.h - 0.28, ecz, M.goldDark));
   }
-  g.add(twBox(w - 2, 0.09, 0.3, cx, Y + R.h - 0.24, cz, M.lamp));
+  g.add(twBox(ew - 2, 0.09, 0.3, cx, Y + R.h - 0.24, ecz, M.lamp));
 
   /* 집무 데스크 — 북쪽 벽 앞, 남쪽(스카이워크)을 바라본다 */
   var dz = R.z0 + 2.6;
@@ -33248,7 +33570,7 @@ function buildSkyOffice200() {
   g.add(globeTag);
   state.colliders.push({ type: 'circle', x: gx2, z: gz2, r: 0.6, level: 200 });
 
-  /* 회사 로고 패널 — 데스크 뒤(북쪽 벽) */
+  /* 회사 로고 패널 — 데스크 뒤 통유리 쪽으로 더 물려 의장에 걸리지 않게 */
   var logoW = 6.4, logoH = 1.9;
   var logo = new THREE.Mesh(new THREE.PlaneGeometry(logoW, logoH),
     new THREE.MeshBasicMaterial({
@@ -33258,14 +33580,14 @@ function buildSkyOffice200() {
       ], { W: 1280, H: 380, bg: '#08111d' }),
       toneMapped: false
     }));
-  logo.position.set(0, Y + 2.9, R.z0 + 0.12);
+  logo.position.set(0, Y + 2.9, E.z0 + 0.16);
   g.add(logo);
-  g.add(twBox(logoW + 0.4, 0.1, 0.1, 0, Y + 3.9, R.z0 + 0.16, M.gold));
-  g.add(twBox(logoW + 0.4, 0.1, 0.1, 0, Y + 1.9, R.z0 + 0.16, M.gold));
+  g.add(twBox(logoW + 0.4, 0.1, 0.1, 0, Y + 3.9, E.z0 + 0.2, M.gold));
+  g.add(twBox(logoW + 0.4, 0.1, 0.1, 0, Y + 1.9, E.z0 + 0.2, M.gold));
 
   /* 360° 전망대 — 남쪽 스카이워크 가장자리 금장 난간(유리) */
-  g.add(twBox(w - 0.6, 0.1, 0.14, cx, Y + 1.05, glassZ0 - 0.05, M.gold));
-  for (var rxx = R.x0 + 1; rxx < R.x1; rxx += 3) {
+  g.add(twBox(ew - 0.6, 0.1, 0.14, cx, Y + 1.05, glassZ0 - 0.05, M.gold));
+  for (var rxx = E.x0 + 1; rxx < E.x1; rxx += 3) {
     g.add(twBox(0.08, 1.05, 0.08, rxx, Y + 0.52, glassZ0 - 0.05, M.goldDark));
   }
   var obsTag = makeNameTag('🧭 360° 전망대 · 동해 · 독도');
@@ -33285,11 +33607,12 @@ function buildSkyOffice200() {
     state.colliders.push({ type: 'circle', x: t[0], z: t[1], r: 0.4, level: 200 });
   });
 
-  /* 벽·난간 충돌 (level 200) */
-  state.colliders.push({ type: 'box', x: cx, z: R.z0, hw: w / 2, hd: 0.24, level: 200 });
-  state.colliders.push({ type: 'box', x: cx, z: R.z1, hw: w / 2, hd: 0.24, level: 200 });
-  state.colliders.push({ type: 'box', x: R.x0, z: cz, hw: 0.24, hd: d / 2, level: 200 });
-  state.colliders.push({ type: 'box', x: R.x1, z: cz, hw: 0.24, hd: d / 2, level: 200 });
+  /* 벽·난간 충돌 (level 200) — 크라운 통유리 바로 앞까지 걸어갈 수 있게 넓혔다
+     (2026-12-06 지시: "집무실에서 창가에 가까이 갈 수 없어") */
+  state.colliders.push({ type: 'box', x: cx, z: E.z0, hw: ew / 2, hd: 0.1, level: 200 });
+  state.colliders.push({ type: 'box', x: cx, z: E.z1, hw: ew / 2, hd: 0.1, level: 200 });
+  state.colliders.push({ type: 'box', x: E.x0, z: cz, hw: 0.1, hd: ed / 2, level: 200 });
+  state.colliders.push({ type: 'box', x: E.x1, z: cz, hw: 0.1, hd: ed / 2, level: 200 });
   // 유리바닥 난간(넘어가지 않게) — 다만 스카이워크 자체는 걸어 들어간다
   luxOffice(g, R, Y);     // 💎 월넛·검은대리석·가죽 의장·샹들리에 최고급 소품
   return g;
@@ -33425,27 +33748,29 @@ function buildSkyCompassSign(g, Y, M) {
   var roseRing = new THREE.Mesh(new THREE.RingGeometry(3.45, 3.62, 64),
     new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.75, side: THREE.DoubleSide, toneMapped: false }));
   roseRing.rotation.x = -Math.PI / 2;
-  roseRing.position.set(0, Y + 0.11, -16.4);
+  roseRing.position.set(0, Y + 0.16, -16.4);   // 나침반 판과 0.06m 띄워 겹침 0
   g.add(roseRing);
 
-  /* ② 방위·거리 안내판 — 남쪽 유리벽 앞에 세워 홀(북쪽)을 향한다 */
-  var boardW = 4.6, boardH = 3.27;   // 900:640 비율
+  /* ② 방위·거리 안내판 — 남쪽 유리벽 앞에 세워 홀(북쪽)을 향한다.
+     천장(4.4m)을 뚫지 않게 크기를 0.8배로 줄였다(2026-12-06 지시) */
+  var boardW = 3.66, boardH = 2.61;   // 900:640 비율
   var plane = new THREE.Mesh(new THREE.PlaneGeometry(boardW, boardH),
     new THREE.MeshBasicMaterial({ map: twBearingBoardCanvas(), toneMapped: false }));
   var board = new THREE.Group();
   board.position.set(-8.2, Y, -11.2);
   board.rotation.y = Math.PI;        // 앞면이 홀(-Z)을 향한다
+  var boardY0 = 0.72;               // 받침 위에 얹는 높이
   // 기둥 + 금장 액자
-  board.add(twBox(boardW + 0.36, boardH + 0.36, 0.16, 0, 1.05 + boardH / 2, 0.06, M.walnut));
-  board.add(twBox(boardW + 0.44, 0.10, 0.22, 0, 1.05 + boardH + 0.20, 0.06, M.gold));
-  board.add(twBox(boardW + 0.44, 0.10, 0.22, 0, 1.02, 0.06, M.gold));
+  board.add(twBox(boardW + 0.34, boardH + 0.34, 0.16, 0, boardY0 + boardH / 2, 0.06, M.walnut));
+  board.add(twBox(boardW + 0.42, 0.09, 0.22, 0, boardY0 + boardH + 0.18, 0.06, M.gold));
+  board.add(twBox(boardW + 0.42, 0.09, 0.22, 0, boardY0 - 0.02, 0.06, M.gold));
   [-1, 1].forEach(function (s) {
-    board.add(twBox(0.16, 1.1, 0.16, s * (boardW / 2 - 0.2), 0.55, 0, M.goldDark));
+    board.add(twBox(0.15, boardY0, 0.15, s * (boardW / 2 - 0.2), boardY0 / 2, 0, M.goldDark));
   });
-  plane.position.set(0, 1.05 + boardH / 2, 0.15);
+  plane.position.set(0, boardY0 + boardH / 2, 0.15);
   board.add(plane);
   var tag = makeNameTag('🧭 방위 · 거리 안내판');
-  tag.position.set(0, 1.05 + boardH + 0.95, 0.1);
+  tag.position.set(0, boardY0 + boardH + 0.72, 0.1);
   board.add(tag);
   g.add(board);
   state.colliders.push({ type: 'box', x: -8.2, z: -11.2, hw: boardW / 2, hd: 0.3, level: 200 });
@@ -33791,7 +34116,7 @@ function toggleTowerView() {
   if (btn) { btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); }
   if (note) note.classList.add('show');
   setTimeout(function () { if (note) note.classList.remove('show'); }, 5200);
-  toast('🏙️ 200층 동도·서도 트윈 스카이 타워 전경 — 다시 누르면 제자리', 3600);
+  toast('🏙️ 200층 동도·서도 트윈 스카이 타워 전경 — 오른쪽 위 ✕ 로 제자리', 3600);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -33816,6 +34141,9 @@ function buildTwinSkyTower() {
   if (badge) badge.addEventListener('click', openTowerLift);
   var tv = $('btn-tower');
   if (tv) tv.addEventListener('click', toggleTowerView);
+  var tvc = $('tw-view-close');
+  if (tvc) tvc.addEventListener('click', toggleTowerView);
+  bindTowerScreen();      // 📺 120F 유튜브 대형 화면 창
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -33890,9 +34218,9 @@ function twLuxMats() {
   if (TW_LUX) return TW_LUX;
   var blackMarble = new THREE.MeshStandardMaterial({
     map: twMarbleTexture('#10161f', 'rgba(214,226,240,.75)', 0.6),
-    roughness: 0.14, metalness: 0.42
+    roughness: 0.62, metalness: 0.16
   });
-  blackMarble.map.repeat.set(3, 2);
+  blackMarble.map.repeat.set(8, 4);
   var ivory = new THREE.MeshStandardMaterial({
     map: twMarbleTexture('#e9e2d3', 'rgba(150,132,104,.55)', 2.3),
     roughness: 0.22, metalness: 0.12
@@ -34098,12 +34426,8 @@ function luxBridge(g, R, Y) {
   var M = twLuxMats();
   var w = R.x1 - R.x0, d = R.z1 - R.z0, cz = (R.z0 + R.z1) / 2;
 
-  /* ① 대리석 바닥 리본 — 가운데 스카이워크 좌우로 아이보리 대리석 띠 */
-  g.add(twBox(w - 1.2, 0.03, 2.2, 0, Y + 0.005, R.z0 + 2.4, M.ivory));
-  g.add(twBox(w - 1.2, 0.03, 2.2, 0, Y + 0.005, R.z1 - 2.4, M.ivory));
-  [-1, 1].forEach(function (s) {
-    g.add(twBox(w - 1.2, 0.035, 0.12, 0, Y + 0.01, cz + s * 2.6, M.champagne));
-  });
+  /* ① 대리석 바닥 — 예전의 아이보리 대리석 리본·금장 라인은 바닥면과 0.005m 차이로
+     겹쳐 걸을 때마다 지글지글 떨렸다(2026-12-06 지적). 바닥은 한 겹만 남긴다. */
 
   /* ② 통유리 바닥 난간 — 금장 기둥 + 강화유리 판 */
   glassRail(g, -20, -6, Y, cz - 1.9, R.z0, M);
@@ -34122,15 +34446,13 @@ function luxBridge(g, R, Y) {
   luxStool(g, barX, barZ + 1.15, Y);
   luxStool(g, barX + 2.4, barZ + 1.15, Y);
 
-  /* ④ 벨벳 라운지 소파 + 대리석 티 테이블 */
+  /* ④ 벨벳 라운지 소파 — 자리마다 하나씩(2026-12-06 지적: 기본 소파와 겹쳐 두 개로 보임)
+     · 촛불이 놓여 있던 긴 대리석 탁자(luxTable) 4개는 삭제했다.
+       그 자리에는 동쪽 라운지에 📺 유튜브 대형 화면(buildBridgeScreen)을 세웠다. */
   luxSofa(g, -22, R.z0 + 2.6, Y, 4.6, 0, M.velvet);
   luxSofa(g, -8, R.z0 + 2.6, Y, 4.6, 0, M.velvetWine);
   luxSofa(g, 16, R.z1 - 2.6, Y, 4.6, Math.PI, M.velvet);
   luxSofa(g, 27, R.z1 - 2.6, Y, 4.2, Math.PI, M.velvetWine);
-  luxTable(g, -22, R.z0 + 4.6, Y, 3.0, 1.5);
-  luxTable(g, -8, R.z0 + 4.6, Y, 3.0, 1.5);
-  luxTable(g, 16, R.z1 - 4.6, Y, 3.0, 1.5);
-  luxTable(g, 27, R.z1 - 4.6, Y, 2.7, 1.4);
 
   /* ⑤ 관엽식물 · 오브제 */
   [[-30, R.z0 + 1.3], [-30, R.z1 - 1.3], [-1.5, R.z0 + 1.2], [10.5, R.z1 - 1.2],
@@ -34146,11 +34468,11 @@ function luxBridge(g, R, Y) {
   luxChandelier(g, 0, Y + R.h - 1.1, cz, 1.7);
   luxChandelier(g, 18, Y + R.h - 1.1, cz, 1.5);
 
-  /* ⑦ 따뜻한 조명 2개 — 검은 대리석이 죽지 않게 */
-  var l1 = new THREE.PointLight(0xffd9a8, 0.55, 34, 2);
+  /* ⑦ 따뜻한 조명 2개 — 검은 대리석이 죽지 않게(거칠기를 올려 반사를 줄인 대신 은은하게) */
+  var l1 = new THREE.PointLight(0xffd9a8, 0.36, 30, 2);
   l1.position.set(-16, Y + R.h - 1.0, cz);
   g.add(l1);
-  var l2 = new THREE.PointLight(0xffe2bb, 0.5, 34, 2);
+  var l2 = new THREE.PointLight(0xffe2bb, 0.32, 30, 2);
   l2.position.set(16, Y + R.h - 1.0, cz);
   g.add(l2);
 
@@ -34183,12 +34505,13 @@ function luxOffice(g, R, Y) {
   var w = R.x1 - R.x0, cz = (R.z0 + R.z1) / 2;
   var glassZ0 = -19;
 
-  /* ① 바닥 — 검은 대리석 + 월넛 테두리 + 금장 몰딩(유리바닥 둘레) */
-  g.add(twBox(w - 0.4, 0.03, glassZ0 - R.z0 - 0.4, 0, Y + 0.004, (R.z0 + glassZ0) / 2, M.blackMarble));
-  g.add(twBox(w - 0.3, 0.09, 0.18, 0, Y + 0.05, glassZ0 + 0.12, M.walnut));
-  g.add(twBox(w - 0.3, 0.03, 0.06, 0, Y + 0.1, glassZ0 + 0.12, M.champagne));
+  /* ① 바닥 — 검은 대리석은 바닥 자체(buildSkyOffice200)가 이미 그 재질이다.
+     여기서 또 얹어 바닥과 겹쳤다(2026-12-06). 월넛 테두리·금장 몰딩만 남긴다. */
+  var E2 = TW.OFFICE_EDGE, ew2 = E2.x1 - E2.x0;
+  g.add(twBox(ew2 - 0.3, 0.09, 0.18, 0, Y + 0.08, glassZ0 + 0.12, M.walnut));
+  g.add(twBox(ew2 - 0.3, 0.03, 0.06, 0, Y + 0.13, glassZ0 + 0.12, M.champagne));
   [-1, 1].forEach(function (s) {
-    g.add(twBox(0.18, 0.09, R.z1 - glassZ0, s * (w / 2 - 0.2), Y + 0.05, (glassZ0 + R.z1) / 2, M.walnut));
+    g.add(twBox(0.18, 0.09, E2.z1 - glassZ0, s * (ew2 / 2 - 0.2), Y + 0.08, (glassZ0 + E2.z1) / 2, M.walnut));
   });
 
   /* ② 집무 데스크 업그레이드 — 월넛+골드 엣지·듀얼 모니터·황금 명패·가죽 의장 */
@@ -34268,19 +34591,19 @@ function luxOffice(g, R, Y) {
   luxLed(g, w - 2.0, 0.06, 0, Y + R.h - 0.28, glassZ0 - 0.4);
   luxChandelier(g, -4.6, Y + R.h - 1.0, cz - 1.2, 1.35);
   luxChandelier(g, 4.6, Y + R.h - 1.0, cz - 1.2, 1.35);
-  var p1 = new THREE.PointLight(0xffd9a8, 0.6, 30, 2);
+  var p1 = new THREE.PointLight(0xffd9a8, 0.42, 28, 2);
   p1.position.set(0, Y + R.h - 1.1, R.z0 + 6.0);
   g.add(p1);
-  var p2 = new THREE.PointLight(0xffe6c4, 0.45, 26, 2);
+  var p2 = new THREE.PointLight(0xffe6c4, 0.32, 24, 2);
   p2.position.set(0, Y + R.h - 1.1, glassZ0 + 1.0);
   g.add(p2);
 
-  /* ⑥ 방위·거리 표지판을 금장+유리 스탠드로 감싼다 */
+  /* ⑥ 방위·거리 표지판을 금장+유리 스탠드로 감싼다(표지판 축소(3.66×2.61)에 맞춤) */
   if (TW.bearingBoard) {
     var b = TW.bearingBoard;
-    b.add(twBox(5.0, 0.12, 0.5, 0, 0.06, 0.1, M.champagne));       // 유리 받침
-    b.add(twBox(5.0, 0.06, 0.06, 0, 3.55, 0.22, M.glass));
-    luxLed(b, 4.8, 0.05, 0, 4.05, 0.24);
+    b.add(twBox(4.0, 0.1, 0.5, 0, 0.04, 0.1, M.champagne));       // 유리 받침
+    b.add(twBox(4.0, 0.05, 0.06, 0, 3.45, 0.22, M.glass));
+    luxLed(b, 3.9, 0.05, 0, 3.62, 0.24);
   }
 }
 
@@ -34530,6 +34853,129 @@ function buildPodiumFacade() {
     w.rotation.y = Math.PI / 2;
     g.add(w);
   }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📺 120F 유튜브 대형 화면 — 창(모달) 연결
+   · 주소/영상 ID → 바로 재생, 검색어 → 유튜브 검색 결과 카드
+   · 고른 영상은 3D 화면(썸네일+제목)에 걸리고, 실제 재생은 이 창의
+     유튜브 플레이어에서 한다(3D 평면에는 iframe 을 넣을 수 없다).
+   ══════════════════════════════════════════════════════════════ */
+var TW_YT_SEARCH = { seq: 0, busy: false, q: '' };
+
+function tw120Open() {
+  if (!$('tw120Modal')) return;
+  var url = $('tw120-url');
+  if (url && TW_YT.id && !url.value) url.value = '';
+  $('tw120Modal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  state.modalOpenedAt = performance.now();
+  if (TW_YT.id) tw120Play(TW_YT.id, TW_YT.title, true);
+}
+function tw120Close() {
+  var m = $('tw120Modal');
+  if (!m) return;
+  m.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  var p = $('tw120-player');
+  if (p) { p.classList.add('hidden'); p.innerHTML = ''; }   // 재생 중이던 소리를 끊는다
+}
+function tw120Play(id, title, keep) {
+  var p = $('tw120-player');
+  if (!p || !id) return;
+  var prev = p.getAttribute('data-id');
+  if (keep && prev === String(id)) return;
+  p.setAttribute('data-id', String(id));
+  p.classList.remove('hidden');
+  p.innerHTML = '<iframe id="tw120-frame" src="https://www.youtube.com/embed/' + encodeURIComponent(id) +
+    '?autoplay=1&playsinline=1&rel=0" title="유튜브 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>';
+  twYtSetVideo(id, title);
+  var res = $('tw120-res');
+  if (res) res.classList.add('hidden');
+  toast('📺 120F 대형 화면에 「' + String(title || '유튜브 영상').slice(0, 24) + '」 을 걸었습니다', 3000);
+}
+function tw120Paint(items, msg) {
+  var list = $('tw120-list');
+  if (!list) return;
+  list.innerHTML = '';
+  if (!items || !items.length) {
+    var p = document.createElement('p');
+    p.className = 'tw120-note';
+    p.textContent = msg || '검색 결과가 없습니다 — ↗ 유튜브에서 직접 찾아 주소를 붙여 넣어 주세요.';
+    list.appendChild(p);
+    return;
+  }
+  items.forEach(function (o) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tw120-card';
+    b.innerHTML = '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + o.id + '/mqdefault.jpg">' +
+      '<b></b><i></i>';
+    b.querySelector('b').textContent = String(o.title || '유튜브 영상');
+    b.querySelector('i').textContent = String(o.channel || '') + (o.dur ? ' · ' + o.dur : '');
+    b.addEventListener('click', function () { tw120Play(o.id, o.title); });
+    list.appendChild(b);
+  });
+}
+function tw120Search(q) {
+  q = String(q || '').trim();
+  if (!q) { toast('유튜브 주소 또는 검색어를 넣어 주세요', 2400); return; }
+  TW_YT_SEARCH.q = q;
+  TW_YT_SEARCH.seq++;
+  var seq = TW_YT_SEARCH.seq;
+  var box = $('tw120-res'), title = $('tw120-restitle'), link = $('tw120-ytlink');
+  if (!box) return;
+  box.classList.remove('hidden');
+  if (title) title.textContent = '🔍 「' + q + '」 검색';
+  if (link) {
+    link.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+    link.textContent = '↗ 유튜브에서 「' + q + '」 검색 결과 열기';
+  }
+  tw120Paint([], '유튜브에서 찾는 중입니다…');
+  var qs = '/search?q=' + encodeURIComponent(q) + '&filter=videos&region=KR';
+  var i = 0;
+  function next() {
+    if (seq !== TW_YT_SEARCH.seq) return;
+    if (i >= CN_PIPED.length) { tw120Paint([], '지금은 유튜브 검색이 응답하지 않습니다 — ↗ 유튜브에서 찾아 주소를 붙여 넣어 주세요.'); return; }
+    cnFetchJson(CN_PIPED[i++] + qs, 7000).then(function (d) {
+      if (seq !== TW_YT_SEARCH.seq) return;
+      var items = ((d && d.items) || []).filter(function (it) {
+        return it && it.type === 'stream' && /[?&]v=[A-Za-z0-9_-]{11}/.test(String(it.url || ''));
+      }).slice(0, 24).map(function (it) {
+        var m = String(it.url || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+        return { id: m ? m[1] : '', title: it.title, channel: it.uploaderName || '', dur: cnFmtDur(it.duration) };
+      }).filter(function (o) { return o.id; });
+      if (!items.length) { next(); return; }
+      tw120Paint(items);
+    }).catch(function () { if (seq === TW_YT_SEARCH.seq) next(); });
+  }
+  next();
+}
+function tw120Submit() {
+  var el = $('tw120-url');
+  var raw = el ? String(el.value || '').trim() : '';
+  if (!raw) { toast('유튜브 주소 또는 검색어를 넣어 주세요', 2400); return; }
+  var id = cnParseId(raw);
+  if (id) { tw120Play(id, '직접 입력한 영상'); return; }
+  if (/^(https?:\/\/|www\.)/i.test(raw)) { toast('유튜브(youtube.com · youtu.be) 주소를 넣어 주세요', 2800); return; }
+  tw120Search(raw);
+}
+function bindTowerScreen() {
+  var m = $('tw120Modal');
+  if (!m) return;
+  var cl = $('tw120-close');
+  if (cl) cl.addEventListener('click', tw120Close);
+  m.addEventListener('click', function (e) {
+    if (e.target === m && performance.now() - state.modalOpenedAt > 400) tw120Close();
+  });
+  var go = $('tw120-go');
+  if (go) go.addEventListener('click', tw120Submit);
+  var url = $('tw120-url');
+  if (url) url.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); tw120Submit(); }
+  });
+  var x = $('tw120-resclose');
+  if (x) x.addEventListener('click', function () { $('tw120-res').classList.add('hidden'); });
 }
 
 

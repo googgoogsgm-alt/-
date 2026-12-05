@@ -729,8 +729,56 @@
   #btn-tower:active{transform:scale(.96)}
   #btn-tower.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00;border-color:#f6e3a3}
   body.tower-view #btn-tower{box-shadow:0 0 0 3px rgba(201,162,39,.35), var(--shadow)}
-  body.tower-view #top,body.tower-view #near,body.tower-view #hint{pointer-events:none}
-  body.tower-view #chat-toggle,body.tower-view #fabs{opacity:.25;pointer-events:none}
+  /* 🏙️ 타워 전경 — 건물을 가리는 HUD 는 모두 숨기고, 구석의 작은 ✕ 하나만 남긴다
+     (2026-12-06 지시: "상단 타워 전경을 누르면 단추 2개가 건물을 가려 가리지 않게") */
+  body.tower-view #top,
+  body.tower-view #near,
+  body.tower-view #hint,
+  body.tower-view #zones,
+  body.tower-view #fabs,
+  body.tower-view #chat,
+  body.tower-view #stick,
+  body.tower-view #tw-floor,
+  body.tower-view #tw-lift-btn,
+  body.tower-view #first-visit,
+  body.tower-view #greet,
+  body.tower-view #lcBar,
+  body.tower-view #cfBar,
+  body.tower-view #shBar,
+  body.tower-view #heemang-follow{display:none !important}
+  #tw-view-close{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));
+    z-index:16;width:38px;height:38px;border-radius:50%;cursor:pointer;display:none;place-items:center;
+    border:1.4px solid rgba(201,162,39,.85);background:rgba(9,17,29,.72);color:#f6e3a3;
+    font-size:17px;font-weight:900;box-shadow:0 6px 18px rgba(4,10,20,.4);opacity:.85}
+  #tw-view-close:active{transform:scale(.94)}
+  body.tower-view #tw-view-close{display:grid}
+  /* 📺 120F 유튜브 대형 화면 창 */
+  #tw120Modal .sheet{max-width:760px}
+  .tw120-sheet{padding:18px 16px 16px;border-radius:22px}
+  .tw120-head h2{margin:8px 0 4px;font-size:19px;letter-spacing:-.3px}
+  .tw120-head .sub{margin:0 0 12px;font-size:11.5px;font-weight:700;line-height:1.5;color:var(--muted)}
+  .tw120-chip{background:linear-gradient(140deg,#0f1f33,#223a58);color:#f6e3a3;border:1.3px solid rgba(201,162,39,.7)}
+  .tw120-player{position:relative;width:100%;aspect-ratio:16/9;background:#04070d;border-radius:14px;overflow:hidden;margin:0 0 12px}
+  .tw120-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .tw120-row{display:flex;gap:7px;align-items:center}
+  .tw120-input{flex:1 1 auto;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
+    font-family:inherit;font-size:13px;color:var(--ink);background:#fff;outline:none}
+  .tw120-input:focus{border-color:var(--gold)}
+  .tw120-go{flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:900;color:#241c00;
+    background:var(--gold);border-radius:12px;padding:11px 13px;white-space:nowrap}
+  .tw120-go:active{transform:scale(.97)}
+  .tw120-res{margin:12px 0 0;padding:10px;border-radius:14px;background:#0d1a2b;border:1px solid rgba(201,162,39,.35)}
+  .tw120-reshead{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#eaf4ff;font-size:12px;font-weight:900}
+  .tw120-resx{margin-left:auto;width:26px;height:26px;border:0;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#cfd8e8;font-weight:900}
+  .tw120-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;max-height:42vh;overflow:auto}
+  .tw120-card{display:flex;flex-direction:column;gap:5px;border:0;padding:0;background:none;cursor:pointer;text-align:left}
+  .tw120-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;display:block;background:#16243a}
+  .tw120-card b{font-size:11px;font-weight:800;color:#e8eef8;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .tw120-card i{font-style:normal;font-size:10px;color:#8fa8c2}
+  .tw120-yt{display:inline-block;margin-top:9px;font-size:11px;font-weight:900;color:#8fc0ff;text-decoration:none}
+  .tw120-note{margin:12px 0 0;font-size:10px;font-weight:700;line-height:1.55;color:#8b96a8}
   #tw-view-note{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
     z-index:14;padding:10px 18px;border-radius:999px;border:1.3px solid rgba(201,162,39,.8);
     background:rgba(9,17,29,.9);color:#f6e3a3;font-size:12px;font-weight:900;letter-spacing:.01em;
@@ -2052,10 +2100,13 @@
     font-size:12px;font-weight:900;letter-spacing:.01em;box-shadow:0 8px 24px rgba(6,14,26,.4);
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;cursor:pointer;white-space:nowrap}
   #tw-floor.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-  #tw-lift-btn{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:13;
+  #tw-lift-btn{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(142px + env(safe-area-inset-bottom));z-index:12;
     width:52px;height:52px;border-radius:50%;border:1.4px solid rgba(201,162,39,.9);cursor:pointer;
     background:linear-gradient(140deg,#101f33,#1d3550);color:#f6e3a3;font-size:22px;
     display:none;place-items:center;box-shadow:0 10px 26px rgba(6,14,26,.45)}
+  body.touch #tw-lift-btn{bottom:calc(154px + env(safe-area-inset-bottom))}
+  /* 채팅 창을 펼치면 그 자리를 비켜 준다(단추가 대화창 위에 겹쳐 보이지 않게) */
+  body:has(#chat.open) #tw-lift-btn{opacity:0;pointer-events:none}
   body.floor-tower #tw-lift-btn{display:grid}
   #towerLift .sheet{max-width:520px}
   .twl-sheet{padding:18px 16px 16px;border-radius:22px}
@@ -3121,6 +3172,8 @@
 <!-- 🛗 200층 동도·서도 트윈 스카이 타워 — 층 표시 · 엘리베이터 단추 · 층 선택 창 -->
 <div id="tw-floor" role="button" tabindex="0" aria-label="현재 층 · 눌러서 엘리베이터">120F · 스카이 브릿지 카페</div>
 <button id="tw-lift-btn" type="button" aria-label="초고속 엘리베이터 층 고르기" title="초고속 엘리베이터">🛗</button>
+<!-- 🏙️ 타워 전경을 닫는 작은 단추 — 전경 모드에서만 이 하나만 남는다 -->
+<button id="tw-view-close" type="button" aria-label="타워 전경 닫고 제자리로" title="타워 전경 닫기 (제자리로)">✕</button>
 
 <div id="towerLift" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="twl-title">
   <div class="sheet small twl-sheet">
@@ -3142,8 +3195,31 @@
   </div>
 </div>
 
-<div id="tw-view-note">🏙️ 타워 전경 — 다시 누르면 제자리로 돌아갑니다</div>
+<div id="tw-view-note">🏙️ 타워 전경 — 오른쪽 위 ✕ 를 누르면 제자리로 돌아갑니다</div>
 <div id="toast"></div>
+
+<!-- 📺 120F 스카이 브릿지 — 유튜브 대형 화면 (화면을 누르면 열린다) -->
+<div id="tw120Modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tw120-title">
+  <div class="sheet tw120-sheet">
+    <button class="x" id="tw120-close" aria-label="닫기">✕</button>
+    <div class="tw120-head">
+      <span class="chip tw120-chip">📺 120F 유튜브 대형 화면</span>
+      <h2 id="tw120-title">동해를 보며 유튜브를 띄워 보세요</h2>
+      <p class="sub">유튜브 주소·영상 ID 또는 검색어를 넣으면 이 자리에서 바로 재생되고, 3D 화면에는 그 영상의 그림이 걸립니다.</p>
+    </div>
+    <div id="tw120-player" class="tw120-player hidden"></div>
+    <div class="tw120-row">
+      <input id="tw120-url" class="tw120-input" maxlength="300" placeholder="유튜브 주소 · 영상 ID · 검색어 (예: 독도, 국제상품)" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="tw120-go" id="tw120-go">🔍 검색 / 열기</button>
+    </div>
+    <div class="tw120-res hidden" id="tw120-res">
+      <div class="tw120-reshead"><b id="tw120-restitle">🔍 검색 결과</b><button type="button" class="tw120-resx" id="tw120-resclose" aria-label="검색 결과 닫기">✕</button></div>
+      <div class="tw120-list" id="tw120-list"></div>
+      <a class="tw120-yt" id="tw120-ytlink" href="https://www.youtube.com/" target="_blank" rel="noopener">↗ 유튜브에서 직접 찾기</a>
+    </div>
+    <p class="tw120-note">🔊 소리는 이 창에서 납니다 — 브라우저가 막으면 플레이어의 🔊 를 한 번 눌러 주세요 · 화면을 끄려면 ✕ 를 누르세요.</p>
+  </div>
+</div>
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;margin:0">이 전시관은 자바스크립트가 필요합니다.</p></noscript>
 
@@ -5410,7 +5486,7 @@
     scene.fog = new THREE.Fog(0xdfe6f1, 62, 120);
     state.scene = scene;
 
-    var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
+    var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 300);
     camera.position.set(0, 2.5, 0.4);     // 남쪽 프런트데스크·환영 배너를 정면에 두는 시작 시점
     state.camera = camera;
     state.clock = new THREE.Clock();
@@ -13694,7 +13770,7 @@
       }));
       var az = (Math.random() * Math.PI * 2);
       var dist = 700 + Math.random() * 900;
-      var y = SEA_Y + 300 + Math.random() * 340;
+      var y = SEA_Y + 60 + Math.random() * 110;    // 120F(429m)·200F(713m) 창높이보다 훨씬 아래
       sp.position.set(Math.sin(az) * dist, y, -Math.cos(az) * dist);
       var w = 240 + Math.random() * 320;
       sp.scale.set(w, w * 0.44, 1);
@@ -15533,7 +15609,9 @@
     if (outdoors) {
       if (state.scene) {
         state.floorFog1 = state.floorFog1 || state.scene.fog;
-        state.scene.fog = new THREE.Fog(0xcfe1f0, 240, 3000);   // 독도(380m)가 해무에 묻히지 않게
+        /* 120F·200F 는 실내다 — 안개를 걸면 91m 브릿지·집무실 안까지 뿌옇게 덮인다.
+           고층에서는 안개를 끄고(2026-12-06 지적), 2층 창밖만 옅은 해무를 둔다. */
+        state.scene.fog = (f === 120 || f === 200) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
       }
       cam.layers.enable(OUT_LAYER);
       if (cam.far !== 3200) { cam.far = 3200; cam.updateProjectionMatrix(); }
@@ -15646,9 +15724,9 @@
     state.colliders.push({ type: 'box', x: cx, z: R.z0, hw: w / 2, hd: 0.22, level: 2 });
     state.colliders.push({ type: 'box', x: cx, z: R.z1, hw: w / 2, hd: 0.22, level: 2 });
 
-    // 포털 2개 — 중앙홀(회의실) · 회의실(중앙홀)
+    // 포털 — 회의실(중앙홀) 한 쪽만. 1층 중앙홀의 '회의실' 문은 삭제했다
+    // (2026-12-06 지시: "회의실은 엘리베이터로 올라 갈수 있으니 1층에 설치된 회의실문 삭제해")
     state.portals = [];
-    buildPortal('hall');
     buildPortal('meeting');
     buildDokdoVista();      // 창밖 동해·독도·선박·갈매기·독도 LIVE(2층 전용 레이어)
     return g;
@@ -17778,6 +17856,7 @@
     else if (hit.kind === 'treasure') trOpen(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
     else if (hit.kind === 'elevator') openTowerLift();
+    else if (hit.kind === 'yt120') tw120Open();
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -17843,9 +17922,14 @@
       state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
       state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
       state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+      state.nearYt120 = false;
       var ttxt = (state.floor === 120)
         ? '🌉 스카이 브릿지 카페 · 창밖 동해와 유리 바닥'
         : '👑 200F 스카이워크 · 🧭 방위·거리 안내판을 읽어 보세요';
+      if (state.floor === 120 && Math.hypot(p.x - 30, p.z + 15) < 6.2) {
+        state.nearYt120 = true;
+        ttxt = '📺 유튜브 대형 화면 · 눌러서 영상 불러오기';
+      }
       if ($('near-text').textContent !== ttxt) $('near-text').textContent = ttxt;
       el.classList.add('show');
       return;
@@ -18005,18 +18089,8 @@
     var myRoom = roomIdAt(p.x, p.z);
     var best = null, bestD = 8;              // 같은 방 부스는 8m 안에서만
     var camDir = new THREE.Vector3(Math.sin(state.yaw), 0, Math.cos(state.yaw));
-    // 🏛️ 중앙홀 동쪽 '회의실' 포털 — 가까이 서면 입장 안내 알약(누르면 입장 인증 창)
-    var dph = Math.hypot(p.x - PORTAL.hall.x, p.z - PORTAL.hall.z);
-    if (dph < PORTAL.hall.r) {
-      state.nearPortal = 'hall';
-      state.near = null; state.nearTV = null; state.nearDesk = null;
-      if ($('near-text').textContent !== '🏛️ 회의실 포털 · 눌러서 입장(직원 전용)') {
-        $('near-text').textContent = '🏛️ 회의실 포털 · 눌러서 입장(직원 전용)';
-      }
-      el.classList.add('show');
-      return;
-    }
     state.nearPortal = null;
+    // (1층 중앙홀의 '회의실' 포털은 2026-12-06 삭제 — 회의실은 엘리베이터로 올라간다)
     // 📈 매매중인 상품 수익율(데스크 좌측 벽) · 🎯 시세 챌린지 키오스크 · 🕰️ 타임캡슐 우체통 — 가까이 서면 열기 안내
     if (Math.hypot(p.x - EVT_POS.fame.x, p.z - EVT_POS.fame.z) < 4.2) {
       state.nearFame = true;
@@ -26063,6 +26137,7 @@
         if (!$('dkdShopModal').classList.contains('hidden')) { hideOverlay('dkdShopModal'); return; }
         if (!$('capsuleModal').classList.contains('hidden')) { hideOverlay('capsuleModal'); return; }
         if (!$('towerLift').classList.contains('hidden')) { closeTowerLift(); return; }
+        if (!$('tw120Modal').classList.contains('hidden')) { tw120Close(); return; }
         if (!$('dkd-modal').classList.contains('hidden')) { hideOverlay('dkd-modal'); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
@@ -26075,6 +26150,7 @@
           towerLookUp(); e.preventDefault(); return;
         }
         if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
+        if (state.nearYt120) { tw120Open(); e.preventDefault(); return; }
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
         if (state.nearFame) { evtOpen('hallOfFameModal'); e.preventDefault(); return; }
         if (state.nearKiosk) { evtOpen('predictModal'); e.preventDefault(); return; }
@@ -26262,6 +26338,7 @@
     $('btn-view').addEventListener('click', toggleView);
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
+      if (state.nearYt120) { tw120Open(); return; }
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
       if (state.nearArcade) { openArcade(state.nearArcade.id); return; }
       if (state.nearArt) { artAct(state.nearArt.kind, state.nearArt.slot); return; }
@@ -30414,12 +30491,13 @@
       goDesk();
       setTimeout(function () { openDeskModal('lua'); }, 520);
     });
-    // 채팅 음성 탭 → 회의실 포털로
+    // 채팅 음성 탭 → 1층 엘리베이터 앞(회의실은 엘리베이터로 올라간다)
     var vg = $('voice-goto-meeting');
     if (vg) vg.addEventListener('click', function () {
       closeChat();
-      teleport({ x: PORTAL.hallLanding.x, z: PORTAL.hallLanding.z, yaw: Math.PI / 2, pitch: 0.05 });
-      toast('🏛️ 회의실 포털 앞입니다 — 포털을 누르고 이름·입장 코드를 입력하세요', 3600);
+      teleport({ x: -10.4, z: -8.2, yaw: 0, pitch: 0.05 });
+      setTimeout(openTowerLift, 380);
+      toast('🛗 초고속 엘리베이터로 2층 회의실에 올라가세요', 3600);
     });
     // 목소리 응답 토글 · 정지
     var dv = $('dm-voice');
