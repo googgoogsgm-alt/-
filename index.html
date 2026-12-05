@@ -17900,6 +17900,7 @@
     state.nearArcade = null;
     state.nearArt = null;
     state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
+    state.nearMeetJoin = false;
     artRefreshFab();
     if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false; state.nearLiveCam = null; return; }
     var p = state.avatar.position;
@@ -18079,6 +18080,17 @@
         return;
       }
       state.nearTreasure = null;
+      /* 🎙️ 회의실 음성회의 — 1층 '회의실' 문을 없앴으니(2026-12-06) 엘리베이터로 올라온
+         이 자리(회의 테이블)에서 직원 코드로 바로 입장할 수 있게 한다. */
+      if (!state.meeting && Math.hypot(p.x - MEETING.cx, p.z - MEETING.cz) < 4.6) {
+        state.nearMeetJoin = true;
+        state.nearPortal = null;
+        if ($('near-text').textContent !== '🎙️ 회의실 음성회의 · 눌러서 입장(직원 코드)') {
+          $('near-text').textContent = '🎙️ 회의실 음성회의 · 눌러서 입장(직원 코드)';
+        }
+        el.classList.add('show');
+        return;
+      }
       var d2 = Math.hypot(p.x - PORTAL.meeting.x, p.z - PORTAL.meeting.z);
       if (d2 < PORTAL.meeting.r) {
         state.nearPortal = 'meeting';
@@ -26157,6 +26169,7 @@
         }
         if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
         if (state.nearYt120) { tw120Open(); e.preventDefault(); return; }
+        if (state.nearMeetJoin) { openMeetingGate(); e.preventDefault(); return; }
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
         if (state.nearFame) { evtOpen('hallOfFameModal'); e.preventDefault(); return; }
         if (state.nearKiosk) { evtOpen('predictModal'); e.preventDefault(); return; }
@@ -26344,6 +26357,7 @@
     $('btn-view').addEventListener('click', toggleView);
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
+      if (state.nearMeetJoin) { openMeetingGate(); return; }
       if (state.nearYt120) { tw120Open(); return; }
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
       if (state.nearArcade) { openArcade(state.nearArcade.id); return; }
