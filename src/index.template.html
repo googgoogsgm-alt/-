@@ -2493,7 +2493,7 @@
     <div class="head">
       <span class="chip ev-chip">📈 1층 중앙홀 · 수익율과 참여</span>
       <h2 id="ev-title">📈 수익율·챌린지</h2>
-      <p class="sub">프런트데스크 좌측 벽 <b>매매중인 상품 수익율</b> 판·<b>시세 챌린지 키오스크</b>, 메모판 옆 <b>타임캡슐 우체통</b>에서도 바로 열립니다.</p>
+      <p class="sub">프런트데스크 좌측 벽 <b>매매중인 상품 수익율</b> 판·<b>시세 챌린지 키오스크</b>, 중앙홀 북쪽 벽 <b>타임캡슐 우체통</b>에서도 바로 열립니다.</p>
     </div>
     <div class="ev-hub">
       <button type="button" class="ev-tile" data-ev="fame"><span class="i">📈</span><b>매매중인 상품 수익율</b><small>연구소 실제 진입일·가격 · 매일 자동 계산</small></button>
@@ -5716,10 +5716,13 @@
 
     // (라운지 테이블·의자·바닥 링은 2층 회의실로 옮겼다 — buildMeetingLounge)
 
-    // 입구 벽 배너 ('독도국제무역.com에 방문을 환영합니다') — 무료 영화관 출입문(x=-5.5)과 큰 간판(x -8.2~-2.8)을 피해 동쪽으로
-    var welcome = new THREE.Mesh(new THREE.PlaneGeometry(10.0, 1.9),
-      new THREE.MeshBasicMaterial({ map: makeBannerTexture('독도국제무역.com에 방문을 환영합니다', '국제상품 3D 전시관 · 6개 전시실 · @재롱둥이-r4y', 10.0 / 1.9), toneMapped: false }));
-    welcome.position.set(2.55, 4.98, HALL.z1 - WALL_T / 2 - 0.03);
+    /* 입구 벽 배너 ('독도국제무역.com에 방문을 환영합니다') — 무료 영화관 출입문(x=-5.5)과 큰 간판(x -8.2~-2.8)을 피해 동쪽으로
+       (2026-12-05 ?v=65 지시) 천장 가까이 최대한 올리고 크기를 약간 줄였다 — 아래에 수익율 판을 더 크게 내리기 위해서다:
+       10.0×1.9 → 8.45×1.60, 윗변 6.50(천장 6.6까지 10cm), 아랫변 4.90. */
+    var WELCOME_W = 8.45, WELCOME_H = 1.60;
+    var welcome = new THREE.Mesh(new THREE.PlaneGeometry(WELCOME_W, WELCOME_H),
+      new THREE.MeshBasicMaterial({ map: makeBannerTexture('독도국제무역.com에 방문을 환영합니다', '국제상품 3D 전시관 · 6개 전시실 · @재롱둥이-r4y', WELCOME_W / WELCOME_H), toneMapped: false }));
+    welcome.position.set(2.55, 5.70, HALL.z1 - WALL_T / 2 - 0.03);
     welcome.rotation.y = Math.PI;
     scene.add(welcome);
     state.welcome = welcome;
@@ -26212,6 +26215,7 @@
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
+    updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
     updateMeetingHud();
     broadcastState(false);
@@ -30271,10 +30275,12 @@
   var TR_FOUND_KEY = 'mg_treasure_found_v1', TR_DAILY_KEY = 'mg_treasure_daily_v1';
 
   /* 🗓️ 보물상자 후보 자리 — 충돌 검사(blockedAt)로 걸어 다닐 수 있음을 확인한 좌표만 모았다.
-     방마다 여러 자리를 두고, 매일 그중 8개를 뽑아 쓴다(최소 간격 · 문 앞 4m 이내 제외). */
+     방마다 여러 자리를 두고, 매일 그중 8개를 뽑아 쓴다(최소 간격 · 문 앞 4m 이내 제외).
+     ※ (2026-12-05 ?v=65 지시) 중앙홀 **남쪽 데스크·수익율 판 앞(z>=7 이면서 x>=0, 예전 (7.8,10.8))** 은
+        상자가 놓이면 판과 데스크 시야를 가리므로 후보에서 빼고 동쪽(10.8,-3.0)으로 옮겼다. 이 구역은 다시 넣지 않는다. */
   var TR_SPOTS = [
     { x: -11.2, z: -1.2, floor: 1, where: '1층 중앙홀 · 서쪽' },
-    { x: 7.8, z: 10.8, floor: 1, where: '1층 중앙홀 · 동남쪽' },
+    { x: 10.8, z: -3.0, floor: 1, where: '1층 중앙홀 · 동쪽' },
     { x: 9.8, z: -8.2, floor: 1, where: '1층 중앙홀 · 동북쪽' },
     { x: -9.2, z: 10.8, floor: 1, where: '1층 중앙홀 · 서남쪽' },
     { x: 0.8, z: 0.8, floor: 1, where: '1층 중앙홀 · 가운데' },
@@ -31088,7 +31094,7 @@
        ① 📈 매매중인 상품 수익율 — 연구소가 실제 진입한 날짜·가격 + 매일 최신 시세로 계산한 수익률·수익 금액
        ② 내일 시세 방향 챌린지 — DKD를 걸고 다음 영업일 방향 예측
        ③ DKD 칭호·이펙트 상점 — 머리 위 이름표 접두어 + 발밑 3D 이펙트
-       ④ 독도 타임캡슐 — 메모판 옆 우체통에 다짐·목표가 봉인
+       ④ 독도 타임캡슐 — 중앙홀 북쪽 벽 우체통에 다짐·목표가 봉인
      ──────────────────────────────────────────────────────────────
      · 수치는 trading/forecast_latest.json(2026-12-04 14:02 KST)과
        trading/overseas-futures-system.md 의 '검증된 실측'만 쓴다. 지어낸 값 없음.
@@ -31096,11 +31102,14 @@
      ══════════════════════════════════════════════════════════════════ */
   var EVT3D = { fame: null, kiosk: null, capsule: null };
   /* 📈 매매중인 상품 수익율 판 — 남쪽 프런트데스크의 왼쪽 벽면(방문자가 데스크를 볼 때 왼쪽 = +X).
-     중앙홀 남쪽 벽 안쪽 면(z=12.75)에 붙이고, 카운터·환영 배너·타임캡슐을 가리지 않는 높이에 크게 건다. */
+     중앙홀 남쪽 벽 안쪽 면(z=12.75)에 붙이고, 카운터·환영 배너를 가리지 않는 높이에 크게 건다.
+     (2026-12-05 ?v=65) 5.30×2.00 → 5.66×2.97m 로 아래로 더 크게. 위아래 실측:
+       · 아랫변 y=1.28 — 카운터 상판(1.06)·바닥 UI 를 가리지 않는다(타임캡슐 우체통은 ?v=65 에 북쪽 벽으로 옮겨 판 앞이 완전히 트였다).
+       · 윗변 y=4.25 + 상단 LED 라이트 바(→4.67) — 환영 배너 아랫변 4.90 과 0.23m 여유. */
   var EVT_POS = {
-    fame:    { x: 5.35, z: 12.67, y: 2.90, w: 5.30, h: 2.00 },   // 데스크 좌측 벽 — 대형 수익율 판
+    fame:    { x: 5.15, z: 12.67, y: 2.765, w: 5.66, h: 2.97 },  // 데스크 좌측 벽 — 대형 수익율 판
     kiosk:   { x: -3.6,  z: -8.9 },      // 중앙홀 북쪽 독립 시세 챌린지 키오스크
-    capsule: { x: 8.3,   z: 12.2 }       // 남동쪽 메모판 옆 우체통
+    capsule: { x: 2.6,   z: -10.35 }     // (2026-12-05 ?v=65 지시) 수익율 판·데스크 앞에서 치워 중앙홀 **북쪽 벽**(돌문 사이 빈 벽, 옛 명예의 전당 자리 옆)으로
   };
 
   /* ── 기준 시세 — prices.json 이 있으면 그것으로 덮어쓴다 ───────── */
@@ -31228,103 +31237,153 @@
       .catch(function () {});
   }
 
-  /* 대형 판 캔버스 — 종목·방향·진입일·진입가 → 현재가·수익률·수익 금액을 큼직하게 */
+  /* 대형 판 캔버스(1600×840) — 종목·방향·진입일·진입가 → 현재가·수익률·수익 금액을 초대형으로.
+     (2026-12-05 ?v=65) 아래로 커진 판 높이를 그대로 써서, 멀리 입구에 서 있어도 숫자가 꽂히게 다시 그렸다:
+       ① 상단 제목 + ● LIVE 자동집계 뱃지(빨간 점 발광)  ② 고대비 초대형 숫자  ③ 맨 아래 금색 강조 바에 총 합계 */
   function pnlPaint(cv) {
     var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
-    var g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#0a1524'); g.addColorStop(.55, '#12233a'); g.addColorStop(1, '#0d1a2c');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    var rg = ctx.createRadialGradient(W * 0.28, H * 0.1, 20, W * 0.28, H * 0.1, W * 0.55);
-    rg.addColorStop(0, 'rgba(201,162,39,.20)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#c9a227'; ctx.fillRect(0, 0, W, 9);
-    ctx.strokeStyle = 'rgba(201,162,39,.55)'; ctx.lineWidth = 3;
-    ctx.strokeRect(12, 20, W - 24, H - 32);
-
-    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#f3d98b';
-    ctx.font = '900 50px ' + fontOf();
-    ctx.fillText('📈 매매중인 상품 수익율', 44, 74);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#b9c8de';
-    ctx.font = '700 19px ' + fontOf();
-    ctx.fillText('독도국제무역 매매 정보 연구소 · 1계약 기준 자동 계산', W - 44, 68);
-    ctx.strokeStyle = 'rgba(201,162,39,.45)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(36, 96); ctx.lineTo(W - 36, 96); ctx.stroke();
-
-    ctx.font = '700 18px ' + fontOf();
-    ctx.fillStyle = '#8fa3bf';
-    ctx.textAlign = 'left';
-    ctx.fillText('종목 · 방향', 56, 128);
-    ctx.fillText('진입일 · 진입가', 430, 128);
-    ctx.fillText('현재가', 700, 128);
-    ctx.textAlign = 'right';
-    ctx.fillText('수익률', 1090, 128);
-    ctx.fillText('수익금액(1계약)', W - 56, 128);
-
-    var rows = (PNL.positions || []).slice(0, 2);
-    for (var i = 0; i < rows.length; i++) {
-      var p = rows[i], top = 142 + i * 130, up = (+p.return_pct || 0) >= 0;
-      var tone = up ? '#4ad991' : '#ff7b72';
-      ctx.fillStyle = 'rgba(255,255,255,.055)';
-      ctx.fillRect(40, top, W - 80, 118);
-      ctx.fillStyle = tone; ctx.fillRect(40, top, 6, 118);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 38px ' + fontOf();
-      ctx.fillText(String(p.name || p.id || ''), 62, top + 46);
-      ctx.fillStyle = String((p.side || 'buy')) === 'sell' ? '#ffb0a6' : '#8fd3ff';
-      ctx.font = '900 21px ' + fontOf();
-      ctx.fillText(pnlSide(p) + ' · ' + String(p.contract || p.id || ''), 64, top + 82);
-
-      ctx.fillStyle = '#cfd8e8';
-      ctx.font = '700 22px ' + fontOf();
-      ctx.fillText(pnlDateShort(p.entry_date), 430, top + 40);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 27px ' + fontOf();
-      ctx.fillText(pnlPx(p.entry_price), 430, top + 82);
-
-      ctx.fillStyle = '#8fa3bf';
-      ctx.font = '700 18px ' + fontOf();
-      ctx.fillText('현재 ' + String(p.asof || '').replace(/^\d{4}-/, ''), 700, top + 40);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 31px ' + fontOf();
-      ctx.fillText(pnlPx(p.price), 700, top + 84);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#8fa3bf';
-      ctx.font = '700 18px ' + fontOf();
-      ctx.fillText('수익률', 1090, top + 40);
-      ctx.fillStyle = tone;
-      ctx.font = '900 46px ' + fontOf();
-      ctx.fillText(pnlPct(p.return_pct), 1094, top + 86);
-
-      ctx.fillStyle = '#8fa3bf';
-      ctx.font = '700 18px ' + fontOf();
-      ctx.fillText('1계약 손익', W - 56, top + 40);
-      ctx.fillStyle = tone;
-      ctx.font = '900 40px ' + fontOf();
-      ctx.fillText(pnlUsd(p.pnl_usd), W - 54, top + 84);
+    var FONT = fontOf();
+    var GOLD = '#f5b942';
+    function fitFont(text, size, weight, maxW) {
+      var s = size;
+      while (s > 16) {
+        ctx.font = weight + ' ' + s + 'px ' + FONT;
+        if (ctx.measureText(text).width <= maxW) break;
+        s -= 2;
+      }
+      ctx.font = weight + ' ' + s + 'px ' + FONT;
+      return s;
     }
 
-    var t = PNL.totals || pnlTotals(PNL.positions);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#8fa3bf';
-    ctx.font = '700 18px ' + fontOf();
-    ctx.fillText('기준 ' + String(PNL.asof || '—') + ' · 자동 계산', 56, 442);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#cfd8e8';
-    ctx.font = '700 18px ' + fontOf();
-    ctx.fillText('매매중 ' + (t.count || 0) + '건 합계', 1090, 442);
-    ctx.fillStyle = (+t.pnl_usd || 0) >= 0 ? '#4ad991' : '#ff7b72';
-    ctx.font = '900 30px ' + fontOf();
-    ctx.fillText(pnlUsd(t.pnl_usd), W - 54, 446);
+    /* ── 바탕 ── */
+    var g = ctx.createLinearGradient(0, 0, W * 0.3, H);
+    g.addColorStop(0, '#081524'); g.addColorStop(.55, '#12243c'); g.addColorStop(1, '#060f1c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W * 0.2, 0, 40, W * 0.2, 0, W * 0.75);
+    rg.addColorStop(0, 'rgba(245,185,66,.26)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = GOLD; ctx.fillRect(0, 0, W, 15);
+    ctx.strokeStyle = 'rgba(245,185,66,.5)'; ctx.lineWidth = 4;
+    ctx.strokeRect(17, 23, W - 34, H - 46);
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#7f93b0';
-    ctx.font = '700 17px ' + fontOf();
-    ctx.fillText('판을 누르면 상세 · 진입일·진입가는 연구소가 실제로 진입한 기록 그대로', W / 2, 486);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+    /* ── 제목 ── */
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,196,80,.6)'; ctx.shadowBlur = 28;
+    ctx.fillStyle = '#ffe6a6';
+    ctx.font = '900 76px ' + FONT;
+    ctx.fillText('📈 매매중인 상품 수익율', 56, 106);
+    ctx.restore();
+
+    /* ── ● LIVE 자동집계 뱃지 ── */
+    var bx = 1192, by = 44, bw = 360, bh = 74;
+    roundRect(ctx, bx, by, bw, bh, 37);
+    ctx.fillStyle = 'rgba(255,72,58,.16)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,116,100,.9)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,60,44,1)'; ctx.shadowBlur = 26;
+    ctx.beginPath(); ctx.arc(bx + 44, by + bh / 2, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff4b3e'; ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#ffe2dc'; ctx.font = '900 36px ' + FONT;
+    ctx.fillText('LIVE', bx + 74, by + 51);
+    ctx.fillStyle = '#ffb4a8'; ctx.font = '800 30px ' + FONT;
+    ctx.fillText('자동집계', bx + 164, by + 51);
+
+    /* ── 부제 ── */
+    ctx.fillStyle = '#9fb4d0'; ctx.font = '800 30px ' + FONT;
+    ctx.fillText('독도국제무역 매매 정보 연구소 · 1계약 기준 · 진입일·진입가는 실제 기록 그대로', 58, 160);
+
+    /* ── 구분선 ── */
+    var lg = ctx.createLinearGradient(48, 0, W - 48, 0);
+    lg.addColorStop(0, 'rgba(245,185,66,.85)'); lg.addColorStop(.5, 'rgba(245,185,66,.35)'); lg.addColorStop(1, 'rgba(245,185,66,.1)');
+    ctx.strokeStyle = lg; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(48, 186); ctx.lineTo(W - 48, 186); ctx.stroke();
+
+    /* ── 열 이름 ── */
+    ctx.fillStyle = '#8ea4c2'; ctx.font = '800 26px ' + FONT;
+    ctx.textAlign = 'left';
+    ctx.fillText('종목 · 방향', 70, 228);
+    ctx.fillText('진입일 · 진입가', 452, 228);
+    ctx.fillText('현재가', 726, 228);
+    ctx.textAlign = 'right';
+    ctx.fillText('수익률', 1232, 228);
+    ctx.fillText('수익금액(1계약)', 1546, 228);
+
+    /* ── 상품 행 — 초대형 숫자 ── */
+    var rows = (PNL.positions || []).slice(0, 2);
+    for (var i = 0; i < rows.length; i++) {
+      var p = rows[i], top = 240 + i * 236, up = (+p.return_pct || 0) >= 0;
+      var tone = up ? '#3ff09a' : '#ff7b72';
+      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.045)' : 'rgba(255,255,255,.08)';
+      ctx.fillRect(48, top, W - 96, 224);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(48, top, W - 96, 224);
+      ctx.fillStyle = tone; ctx.fillRect(48, top, 13, 224);
+      ctx.strokeStyle = 'rgba(245,185,66,.22)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(48, top, W - 96, 224);
+
+      /* 종목 · 방향 */
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      fitFont(String(p.name || p.id || ''), 58, '900', 340);
+      ctx.fillText(String(p.name || p.id || ''), 72, top + 66);
+      ctx.fillStyle = String((p.side || 'buy')) === 'sell' ? '#ffb0a6' : '#8fd3ff';
+      ctx.font = '900 30px ' + FONT;
+      ctx.fillText(pnlSide(p) + ' · ' + String(p.contract || p.id || ''), 74, top + 118);
+
+      /* 진입일 · 진입가 */
+      ctx.fillStyle = '#cfd8e8'; ctx.font = '800 30px ' + FONT;
+      ctx.fillText(pnlDateShort(p.entry_date), 452, top + 60);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 52px ' + FONT;
+      ctx.fillText(pnlPx(p.entry_price), 452, top + 130);
+
+      /* 현재가 */
+      ctx.fillStyle = '#8ea4c2'; ctx.font = '700 23px ' + FONT;
+      ctx.fillText(String(p.asof || '').replace(/^\d{4}-/, ''), 726, top + 58);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 52px ' + FONT;
+      ctx.fillText(pnlPx(p.price), 726, top + 130);
+
+      /* 수익률 */
+      ctx.textAlign = 'right';
+      ctx.fillStyle = tone;
+      ctx.save();
+      ctx.shadowColor = tone; ctx.shadowBlur = 24;
+      ctx.font = '900 78px ' + FONT;
+      ctx.fillText(pnlPct(p.return_pct), 1232, top + 142);
+      ctx.restore();
+
+      /* 수익금액(1계약) */
+      ctx.save();
+      ctx.shadowColor = tone; ctx.shadowBlur = 18;
+      ctx.font = '900 64px ' + FONT;
+      ctx.fillText(pnlUsd(p.pnl_usd), 1546, top + 140);
+      ctx.restore();
+    }
+
+    /* ── 맨 아래 — 진한 금색 강조 바에 총 합계 ── */
+    var t = PNL.totals || pnlTotals(PNL.positions);
+    var sum = +t.pnl_usd || 0;
+    var bg = ctx.createLinearGradient(48, 0, W - 48, 0);
+    bg.addColorStop(0, '#ffe79b'); bg.addColorStop(.42, '#f7c04a'); bg.addColorStop(1, '#c78c1c');
+    ctx.save();
+    ctx.shadowColor = 'rgba(245,185,66,.75)'; ctx.shadowBlur = 30;
+    roundRect(ctx, 48, 708, W - 96, 100, 12);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,246,214,.85)'; ctx.lineWidth = 2.5;
+    roundRect(ctx, 48, 708, W - 96, 100, 12); ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#15243c'; ctx.font = '900 40px ' + FONT;
+    ctx.fillText('매매중 ' + (t.count || 0) + '건 합계', 84, 754);
+    ctx.fillStyle = 'rgba(21,36,60,.72)'; ctx.font = '800 24px ' + FONT;
+    ctx.fillText('기준 ' + String(PNL.asof || '—') + ' · 1계약 자동 계산', 84, 788);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = sum >= 0 ? '#0b2a1c' : '#5e120a';
+    ctx.font = '900 76px ' + FONT;
+    ctx.fillText(pnlUsd(sum), 1520, 784);
   }
 
   function evRenderPnl() {
@@ -31912,31 +31971,154 @@
     ctx.fillText('화면을 눌러 시작', W / 2, H - 30);
   }
 
+  /* ── 📈 매매중인 상품 수익율 판 — 금빛 후광 텍스처(한 번만 만든다) ───────────
+     액자 바로 바깥만 금빛으로 번지고, 액자 안쪽(화면)은 완전히 비어 있게 그린다. */
+  var FAME_HALO_TEX = null;
+  function makeFameHaloTexture(EW, EH) {
+    if (FAME_HALO_TEX) return FAME_HALO_TEX;
+    var PW = EW + 1.2, PH = EH + 1.0;               // 후광 판의 실제 크기(m) — 액자보다 좌우 0.6·위아래 0.5 큼
+    var cv = document.createElement('canvas');
+    cv.width = 512; cv.height = Math.round(512 * PH / PW);
+    var ctx = cv.getContext('2d');
+    var mx = cv.width * ((PW - EW) / 2) / PW, my = cv.height * ((PH - EH) / 2) / PH;
+    function ring() {
+      roundRect(ctx, mx, my, cv.width - mx * 2, cv.height - my * 2, 28);
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,182,62,.95)';
+    ctx.shadowBlur = 34;
+    ctx.strokeStyle = 'rgba(255,186,72,.42)';
+    ctx.lineWidth = 26;
+    ring(); ctx.stroke(); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,228,158,.34)';
+    ctx.lineWidth = 8;
+    ring(); ctx.stroke();
+    FAME_HALO_TEX = new THREE.CanvasTexture(cv);
+    FAME_HALO_TEX.encoding = THREE.sRGBEncoding;
+    return FAME_HALO_TEX;
+  }
+
+  /* 금장 액자·LED 바 발광의 아주 느린 숨쉬기 — 어두운 홀에서 판이 살아 있는 보석함처럼 보인다 */
+  var FAME_GLOW = { t: 0, mats: [], light: null };
+
+  function updateFameGlow(dt) {
+    if (!FAME_GLOW.mats.length) return;
+    FAME_GLOW.t += dt;
+    var k = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(FAME_GLOW.t * 0.85));   // 0.84 ~ 1.00 로 천천히
+    for (var i = 0; i < FAME_GLOW.mats.length; i++) {
+      var m = FAME_GLOW.mats[i];
+      m.emissiveIntensity = (m.userData.baseEmissive || 0.9) * k;
+    }
+    if (FAME_GLOW.light) FAME_GLOW.light.intensity = 0.56 + 0.10 * k;
+  }
+
   function buildEventArea() {
-    /* ① 📈 매매중인 상품 수익율 — 남쪽 프런트데스크 왼쪽 벽에 크게 */
+    /* ① 📈 매매중인 상품 수익율 — 남쪽 프런트데스크 왼쪽 벽에 크게
+       (2026-12-05 ?v=65 회장님 지시) "매매중인 상품 수익율이 우리회사 자랑이자 정보의 믿음을 주는 핵심 포인트"
+       → 아래로 더 크게(5.66×2.97m) + 눈에 확 띄게:
+         ① 두꺼운 입체 금장 액자(발광)  ② 판 상단 전용 LED 라이트 바 + 포인트 조명
+         ③ 액자 둘레 금빛 후광  ④ 모서리 금장 보석 4개  ⑤ 아주 느린 발광 숨쉬기 */
+    var F = EVT_POS.fame;
     var fame = new THREE.Group();
-    fame.position.set(EVT_POS.fame.x, EVT_POS.fame.y, EVT_POS.fame.z);
+    fame.position.set(F.x, F.y, F.z);
     fame.rotation.y = Math.PI;              // 판 앞면이 -Z(중앙홀 안쪽)을 본다
     state.scene.add(fame);
 
-    var fFrame = new THREE.Mesh(new THREE.BoxGeometry(EVT_POS.fame.w + 0.24, EVT_POS.fame.h + 0.24, 0.10), MAT.dark);
-    fFrame.position.z = -0.05;
-    fFrame.userData.hit = { kind: 'fame' };
-    fame.add(fFrame);
-    var fTrim = new THREE.Mesh(new THREE.BoxGeometry(EVT_POS.fame.w + 0.10, EVT_POS.fame.h + 0.10, 0.02), MAT.gold);
-    fTrim.position.z = 0.003; fame.add(fTrim);
+    var goldLit = new THREE.MeshStandardMaterial({ color: 0xffd47c, emissive: 0xf5b942, emissiveIntensity: 0.95, metalness: 0.92, roughness: 0.18 });
+    var goldDeep = new THREE.MeshStandardMaterial({ color: 0x9b7620, emissive: 0x6b4c10, emissiveIntensity: 0.5, metalness: 0.85, roughness: 0.34 });
+    var edgeLit = new THREE.MeshBasicMaterial({ color: 0xfff0c4, toneMapped: false });
+    var jewelLit = new THREE.MeshBasicMaterial({ color: 0xfff8e0, toneMapped: false });
+    var lampLit = new THREE.MeshBasicMaterial({ color: 0xfff6dc, toneMapped: false });
+
+    // 뒤판 — 벽에 살짝 파묻혀 액자가 벽에서 도드라져 보이게
+    var fBack = new THREE.Mesh(new THREE.BoxGeometry(F.w + 0.66, F.h + 0.66, 0.18), MAT.dark);
+    fBack.position.z = -0.10;
+    fBack.userData.hit = { kind: 'fame' };
+    fame.add(fBack); state.pickable.push(fBack);
+
+    // ③ 금빛 후광 — 액자 바깥으로 번지는 빛(가운데는 비어 화면을 가리지 않는다)
+    var halo = new THREE.Mesh(new THREE.PlaneGeometry(F.w + 1.2, F.h + 1.0),
+      new THREE.MeshBasicMaterial({ map: makeFameHaloTexture(F.w, F.h), transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    halo.position.z = 0.055;
+    fame.add(halo);
+
+    // ① 입체 금장 액자 — 바깥 어두운 베벨 → 두꺼운 금장 → 안쪽 밝은 테두리
+    function frameRing(inset, thick, depth, zPos, mat, hit) {
+      var w = F.w + inset * 2, h = F.h + inset * 2;
+      [[0, h / 2 - thick / 2, w, thick], [0, -(h / 2 - thick / 2), w, thick],
+       [-(w / 2 - thick / 2), 0, thick, h - thick * 2], [(w / 2 - thick / 2), 0, thick, h - thick * 2]
+      ].forEach(function (b) {
+        var m = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], depth), mat);
+        m.position.set(b[0], b[1], zPos);
+        if (hit) { m.userData.hit = { kind: 'fame' }; state.pickable.push(m); }
+        fame.add(m);
+      });
+    }
+    frameRing(0.28, 0.09, 0.15, -0.045, goldDeep, true);    // 바깥 어두운 베벨
+    frameRing(0.21, 0.185, 0.17, 0.0, goldLit, true);       // 두꺼운 금장 — 이 액자가 빛난다
+    frameRing(0.055, 0.058, 0.07, 0.035, edgeLit, false);   // 화면에 붙은 밝은 테두리
+
+    // ④ 모서리 금장 보석 4개
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (c) {
+      var jw = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), jewelLit);
+      jw.position.set(c[0] * (F.w / 2 + 0.125), c[1] * (F.h / 2 + 0.125), 0.075);
+      fame.add(jw);
+    });
+
+    // 화면 — 캔버스 1600×840 (판 비율과 같게)
     var fCv = document.createElement('canvas');
-    fCv.width = 1400; fCv.height = 528;
+    fCv.width = 1600; fCv.height = 840;
     pnlPaint(fCv);
     var fTex = new THREE.CanvasTexture(fCv);
     fTex.encoding = THREE.sRGBEncoding; fTex.anisotropy = maxAniso;
-    var fScreen = new THREE.Mesh(new THREE.PlaneGeometry(EVT_POS.fame.w, EVT_POS.fame.h),
+    var fScreen = new THREE.Mesh(new THREE.PlaneGeometry(F.w, F.h),
       new THREE.MeshBasicMaterial({ map: fTex, toneMapped: false }));
     fScreen.position.z = 0.02;
     fScreen.userData.hit = { kind: 'fame' };
     fame.add(fScreen);
     PNL.cv = fCv; PNL.tex = fTex;           // positions.json 을 읽으면 이 판을 다시 그린다
-    state.pickable.push(fFrame, fScreen);
+    state.pickable.push(fScreen);
+
+    /* ② 판 상단 전용 LED 라이트 바 + 좌우 포인트 스포트 조명 (액자 바로 위에 붙인다) */
+    var barY = F.h / 2 + 0.28 + 0.075;      // 액자 윗변 바로 위
+    var barW = F.w * 0.90;
+    var barBody = new THREE.Mesh(new THREE.BoxGeometry(barW + 0.16, 0.15, 0.17), MAT.dark);
+    barBody.position.set(0, barY, 0.02);
+    barBody.userData.hit = { kind: 'fame' };
+    fame.add(barBody); state.pickable.push(barBody);
+    var barLamp = new THREE.Mesh(new THREE.BoxGeometry(barW, 0.075, 0.09), lampLit);
+    barLamp.position.set(0, barY - 0.075, 0.075);
+    barLamp.userData.hit = { kind: 'fame' };
+    fame.add(barLamp); state.pickable.push(barLamp);
+    // 바 양 끝 고정 브래킷
+    [-1, 1].forEach(function (s) {
+      var br = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.09), goldDeep);
+      br.position.set(s * (barW / 2 + 0.02), barY - 0.02, -0.03);
+      fame.add(br);
+      // 작은 스포트 헤드(아래를 향해 기울인 렌즈)
+      var head = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.14, 16), MAT.dark);
+      head.position.set(s * (barW / 2 - 0.22), barY - 0.12, 0.14);
+      head.rotation.x = -0.55;
+      fame.add(head);
+      var lens = new THREE.Mesh(new THREE.CircleGeometry(0.062, 16), lampLit);
+      lens.position.set(s * (barW / 2 - 0.22), barY - 0.19, 0.175);
+      lens.rotation.x = -0.55 - Math.PI / 2;
+      fame.add(lens);
+    });
+
+    /* 판 앞을 따뜻하게 비추는 실제 조명 — 어두운 중앙홀에서 이 자리만 환하게 */
+    var fameLight = new THREE.PointLight(0xffd79a, 0.62, 8.5, 2);
+    fameLight.position.set(F.x, F.y + F.h / 2 + 0.55, F.z - 1.15);
+    state.scene.add(fameLight);
+
+    FAME_GLOW.mats = [goldLit];
+    goldLit.userData.baseEmissive = 0.95;
+    goldDeep.userData.baseEmissive = 0.5;
+    FAME_GLOW.mats.push(goldDeep);
+    FAME_GLOW.light = fameLight;
+
     EVT3D.fame = fame;
 
     /* (2026-12-05 지시) 중앙홀 북쪽 벽에 걸려 있던 '변곡 적중 명예의 전당' 판은 완전히 삭제했다.
@@ -31971,9 +32153,11 @@
     state.colliders.push({ type: 'circle', x: EVT_POS.kiosk.x, z: EVT_POS.kiosk.z, r: 0.46 });
     EVT3D.kiosk = kg;
 
-    /* ④ 타임캡슐 우체통 (메모판 옆) */
+    /* ④ 타임캡슐 우체통 — (2026-12-05 ?v=65 지시) 수익율 판 앞에서 치워 중앙홀 북쪽 벽(돌문 사이 빈 벽)으로 옮겼다.
+       투입구가 홀 안쪽(+Z)을 보게 180° 돌린다. */
     var cg = new THREE.Group();
     cg.position.set(EVT_POS.capsule.x, 0, EVT_POS.capsule.z);
+    cg.rotation.y = Math.PI;
     state.scene.add(cg);
     var cFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.24, 0.07, 24), MAT.dark);
     cFoot.position.y = 0.035; cg.add(cFoot);
