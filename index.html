@@ -33029,8 +33029,18 @@ function buildSkyBridge120() {
   glTag.position.set(-24, Y + 1.5, cz + 1.9);
   g.add(glTag);
 
-  /* 천장 — 금장 격자 + 조명 띠 */
-  g.add(twBox(w, 0.28, d, cx, Y + R.h - 0.14, cz, M.marble2));
+  /* 천장 — 짙은 월넛 마감 + 금장 들보 + 조명 띠 */
+  var ceilMat = new THREE.MeshStandardMaterial({
+    map: twMarbleTexture('#241a12', 'rgba(150,120,80,.35)', 3.3), roughness: 0.55, metalness: 0.18
+  });
+  ceilMat.map.repeat.set(6, 2);
+  ceilMat.color.convertSRGBToLinear();
+  g.add(twBox(w, 0.28, d, cx, Y + R.h - 0.14, cz, ceilMat));
+  for (var cbx = R.x0 + 9; cbx < R.x1; cbx += 13) {
+    g.add(twBox(0.3, 0.34, d - 0.4, cbx, Y + R.h - 0.32, cz, M.goldDark));
+  }
+  g.add(twBox(w - 0.5, 0.26, 0.3, cx, Y + R.h - 0.34, cz - d / 4, M.goldDark));
+  g.add(twBox(w - 0.5, 0.26, 0.3, cx, Y + R.h - 0.34, cz + d / 4, M.goldDark));
   for (var lx = R.x0 + 6; lx < R.x1; lx += 12) {
     g.add(twBox(0.34, 0.2, d - 0.6, lx, Y + R.h - 0.32, cz, M.goldDark));
     g.add(twBox(5.4, 0.09, 0.24, lx + 3, Y + R.h - 0.26, cz, M.lamp));
@@ -33161,8 +33171,13 @@ function buildSkyOffice200() {
   skyTag.position.set(0, Y + 1.55, glassZ0 + 1.6);
   g.add(skyTag);
 
-  /* 천장 — 금장 격자 + 조명 */
-  g.add(twBox(w, 0.26, d, cx, Y + R.h - 0.13, cz, M.marble2));
+  /* 천장 — 짙은 월넛 마감 + 금장 들보 + 조명 */
+  var ceilMat2 = new THREE.MeshStandardMaterial({
+    map: twMarbleTexture('#241a12', 'rgba(150,120,80,.35)', 1.7), roughness: 0.55, metalness: 0.18
+  });
+  ceilMat2.map.repeat.set(5, 3);
+  ceilMat2.color.convertSRGBToLinear();
+  g.add(twBox(w, 0.26, d, cx, Y + R.h - 0.13, cz, ceilMat2));
   for (var lx2 = R.x0 + 4; lx2 < R.x1; lx2 += 8) {
     g.add(twBox(0.26, 0.18, d - 0.6, lx2, Y + R.h - 0.28, cz, M.goldDark));
   }
