@@ -5700,6 +5700,7 @@
         ctx.clearRect(0, 0, cv.width, cv.height);
         ctx.drawImage(img, 0, 0, cv.width, cv.height);
         tex.needsUpdate = true;
+        if (state.companyLogo) state.companyLogo.loaded = true;   // 검증용 — 로고 그림이 실제로 올라왔는지
       } catch (e) {}
     };
     img.onerror = function () {};
