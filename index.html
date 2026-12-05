@@ -33189,10 +33189,10 @@ function twRoomMats() {
       color: 0xcbeaff, roughness: 0.04, metalness: 0.04, transparent: true, opacity: 0.14,
       side: THREE.DoubleSide, depthWrite: false
     }),
-    glassFloor: new THREE.MeshStandardMaterial({
-      // 유리 바닥 — 거울처럼 매끈하면 옆으로 길게 볼 때 천장 조명이 그대로 반사돼
-      // 바닥 가운데가 하얗게 타 버린다. 살짝 거칠게 해 '유리' 느낌은 살리고 반사만 죽인다.
-      color: 0xbfe6f7, roughness: 0.62, metalness: 0.02, transparent: true, opacity: 0.18,
+    // 유리 바닥 — 빛을 받는 Standard 재질이면 옆으로 길게 볼 때 천장 조명이 거울처럼
+    // 반사돼 바닥 가운데가 하얗게 탔다(2026-12-06). 반사가 없는 Basic + 반투명으로 바꾼다.
+    glassFloor: new THREE.MeshBasicMaterial({
+      color: 0x9ed4ea, transparent: true, opacity: 0.22,
       side: THREE.DoubleSide, depthWrite: false
     }),
     lamp: new THREE.MeshBasicMaterial({ color: 0xffe6b8, toneMapped: false }),
