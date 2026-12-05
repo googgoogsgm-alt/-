@@ -1943,9 +1943,10 @@
     .dkd-amt b{font-size:26px}
     .dkd-ledger{max-height:34vh}
   }
-  /* ══ 🏆 4대 신기능 — 명예의 전당 · 챌린지 · 상점 · 타임캡슐 ══════════ */
+  /* ══ 4대 신기능 — 📈 매매중인 상품 수익율 · 챌린지 · 상점 · 타임캡슐 ══════════ */
   body.in-cinema #btn-events{display:none!important}
   .ev-sheet{max-width:560px}
+  .ev-sheet .sub{word-break:keep-all}
   .ev-chip{background:linear-gradient(135deg,#8a6d1f,#c9a227);color:#fff}
   .ev-hub{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 10px}
   .ev-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.4px solid var(--line);
@@ -2002,6 +2003,25 @@
     font-size:11px;font-weight:900;color:var(--ink-2);cursor:pointer}
   .ev-mini.on{background:#0f1724;color:#fff;border-color:#0f1724}
   .ev-dday{font-size:10px;font-weight:900;color:#8a6d1f}
+  /* 📈 매매중인 상품 수익율 — 큰 숫자 카드 */
+  .pnl-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 2px;
+    padding:11px 13px;border-radius:14px;background:linear-gradient(140deg,#0f1b2d,#22344f);border:1.3px solid #c9a227}
+  .pnl-total span{font-size:11.5px;font-weight:900;color:#cfd8e8}
+  .pnl-total b{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+  .pnl-total b.up{color:#5fe0a4} .pnl-total b.down{color:#ff9b91}
+  .pnl-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  .pnl-list li{padding:10px 12px;border-radius:13px;background:#fff;border:1.2px solid var(--line)}
+  .pnl-list .top{display:flex;align-items:center;gap:7px}
+  .pnl-list .nm{flex:1 1 auto;min-width:0;font-size:13px;font-weight:900;color:var(--ink)}
+  .pnl-list .nm small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
+  .pnl-list .side{flex:0 0 auto;font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;background:#eef3fb;color:#1f4d8f}
+  .pnl-list .side.sell{background:#fdeeec;color:#a33125}
+  .pnl-list .rt{flex:0 0 auto;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+  .pnl-list .rt.up,.pnl-list .cell b.up{color:#1f7a4a} .pnl-list .rt.down,.pnl-list .cell b.down{color:#b03a2e}
+  .pnl-list .bot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
+  .pnl-list .cell{font-size:10px;font-weight:700;color:var(--muted);line-height:1.3}
+  .pnl-list .cell b{display:block;font-size:12.5px;font-weight:900;color:var(--ink-2);margin-top:1px;font-variant-numeric:tabular-nums}
+  .pnl-list li.empty{text-align:center;padding:14px 10px;font-size:11px;font-weight:700;color:var(--muted)}
   @media (max-width:430px){
     #eventsModal .sheet,#hallOfFameModal .sheet,#predictModal .sheet,#dkdShopModal .sheet,#capsuleModal .sheet{padding:15px 13px 14px}
     .ev-list li{grid-template-columns:48px minmax(0,1fr) auto}
@@ -2094,8 +2114,8 @@
   <button class="fab" id="btn-sit" style="display:none"><span class="ico">🪑</span><span id="sit-label">앉기</span></button>
   <button class="fab" id="btn-view"><span class="ico">👁</span><span id="view-label">1인칭</span></button>
   <button class="fab" id="btn-gb"><span class="ico">📌</span>메모판</button>
-  <!-- 🏆 명예·챌린지 — 명예의 전당·시세 챌린지·칭호 상점·타임캡슐을 한 창에서 -->
-  <button class="fab" id="btn-events" aria-haspopup="dialog" title="명예의 전당 · 내일 시세 챌린지 · 칭호 상점 · 타임캡슐"><span class="ico">🏆</span>명예·챌린지</button>
+  <!-- 📈 수익율·챌린지 — 매매중인 상품 수익율·시세 챌린지·칭호 상점·타임캡슐을 한 창에서 -->
+  <button class="fab" id="btn-events" aria-haspopup="dialog" title="매매중인 상품 수익율 · 내일 시세 챌린지 · 칭호 상점 · 타임캡슐"><span class="ico">📈</span>수익율·챌린지</button>
   <div id="greet" style="display:none">
     <button type="button" class="fab greet" id="btn-wave" title="손 흔들어 인사" aria-label="손 흔들어 인사"><span class="ico">👋</span>손흔들기</button>
     <button type="button" class="fab greet" id="btn-bow" title="꾸벅 인사" aria-label="꾸벅 인사"><span class="ico">🙇</span>인사</button>
@@ -2465,18 +2485,18 @@
 </div>
 
 <!-- ══ 🏆 4대 신기능 — 이름·챌린지·상점·타임캡슐 ══════════════════════
-     · 모두 1층 중앙홀의 3D 물체(명예의 전당 판·챌린지 키오스크·타임캡슐 우체통)에서 직접 열린다.
+     · 모두 1층 중앙홀의 3D 물체(매매중인 상품 수익율 판·챌린지 키오스크·타임캡슐 우체통)에서 직접 열린다.
      · 지갑(🪙) 안의 바로가기와 오른쪽 🏆 단추로도 같은 창이 열린다. -->
 <div id="eventsModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ev-title">
   <div class="sheet small ev-sheet">
     <button class="x" id="ev-close" aria-label="닫기">✕</button>
     <div class="head">
-      <span class="chip ev-chip">🏆 1층 중앙홀 · 기록과 참여</span>
-      <h2 id="ev-title">🏆 명예·챌린지</h2>
-      <p class="sub">중앙홀 북쪽 벽 <b>명예의 전당</b>·<b>시세 챌린지 키오스크</b>, 메모판 옆 <b>타임캡슐 우체통</b>에서도 바로 열립니다.</p>
+      <span class="chip ev-chip">📈 1층 중앙홀 · 수익율과 참여</span>
+      <h2 id="ev-title">📈 수익율·챌린지</h2>
+      <p class="sub">프런트데스크 좌측 벽 <b>매매중인 상품 수익율</b> 판·<b>시세 챌린지 키오스크</b>, 메모판 옆 <b>타임캡슐 우체통</b>에서도 바로 열립니다.</p>
     </div>
     <div class="ev-hub">
-      <button type="button" class="ev-tile" data-ev="fame"><span class="i">🏆</span><b>변곡 명예의 전당</b><small>독도국제무역 매매 정보 연구소 실측 기록판</small></button>
+      <button type="button" class="ev-tile" data-ev="fame"><span class="i">📈</span><b>매매중인 상품 수익율</b><small>연구소 실제 진입일·가격 · 매일 자동 계산</small></button>
       <button type="button" class="ev-tile" data-ev="predict"><span class="i">🎯</span><b>내일 시세 챌린지</b><small>DKD 걸고 방향 예측</small></button>
       <button type="button" class="ev-tile" data-ev="shop"><span class="i">🏷️</span><b>칭호·이펙트 상점</b><small>3D 이름표·오라 꾸미기</small></button>
       <button type="button" class="ev-tile" data-ev="capsule"><span class="i">🕰️</span><b>독도 타임캡슐</b><small>목표를 봉인하고 열기</small></button>
@@ -2485,24 +2505,29 @@
   </div>
 </div>
 
-<!-- 🏆 변곡 적중 명예의 전당 -->
+<!-- 📈 매매중인 상품 수익율 — 연구소 실제 진입 기록 + 최신 시세 자동 계산 -->
 <div id="hallOfFameModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fame-title">
   <div class="sheet small ev-sheet">
     <button class="x" id="fame-close" aria-label="닫기">✕</button>
     <div class="head">
-      <span class="chip ev-chip">🏆 독도국제무역 매매 정보 연구소 실측 · 투명 원장</span>
-      <h2 id="fame-title">🏆 변곡 적중 명예의 전당</h2>
-      <p class="sub">10년 비겹침 실측과 실시간 변곡 경보를 <b>맞은 것·틀린 것 모두</b> 그대로 적었습니다. 지어낸 수익률은 없습니다.</p>
+      <span class="chip ev-chip">📈 독도국제무역 매매 정보 연구소 · 1계약 기준</span>
+      <h2 id="fame-title">📈 매매중인 상품 수익율</h2>
+      <p class="sub">연구소가 실제로 진입한 <b>날짜와 가격</b>을 그대로 적고, 매일 최신 시세로 <b>수익률</b>과 <b>1계약 수익 금액</b>을 자동 계산합니다.</p>
     </div>
+    <div class="pnl-total" id="pnl-total"><span>매매중 합계 · 1계약 기준</span><b>—</b></div>
     <section class="ev-sec">
-      <h3>10년 실측 — 기준선에서 고순도까지</h3>
-      <div class="ev-stats" id="fame-back"></div>
+      <h3>매매중인 상품</h3>
+      <ul class="pnl-list" id="pnl-list"></ul>
     </section>
+    <p class="ev-note" id="pnl-note">기준 시세 —</p>
     <section class="ev-sec">
-      <h3>실시간 변곡 경보 원장</h3>
+      <h3>참고 — 지난 변곡 경보 스냅숏(매매중 아님)</h3>
       <ul class="ev-list" id="fame-list"></ul>
     </section>
-    <p class="ev-note">결과는 경보 방향에 유리하면 <b>+</b>, 불리하면 <b>−</b> · 각 기록은 경보 뒤 측정 시점의 스냅숏(시세 기준 <b>2026-12-04 14:02 KST</b>) · 출처 <b>trading/forecast_latest.json</b> · <b>trading/overseas-futures-system.md</b></p>
+    <section class="ev-sec">
+      <h3>참고 — 연구소 10년 실측</h3>
+      <div class="ev-stats" id="fame-back"></div>
+    </section>
   </div>
 </div>
 
@@ -17753,11 +17778,11 @@
       return;
     }
     state.nearPortal = null;
-    // 🏆 명예의 전당(북벽) · 🎯 시세 챌린지 키오스크 · 🕰️ 타임캡슐 우체통 — 가까이 서면 열기 안내
-    if (Math.hypot(p.x - EVT_POS.fame.x, p.z - EVT_POS.fame.z) < 3.0) {
+    // 📈 매매중인 상품 수익율(데스크 좌측 벽) · 🎯 시세 챌린지 키오스크 · 🕰️ 타임캡슐 우체통 — 가까이 서면 열기 안내
+    if (Math.hypot(p.x - EVT_POS.fame.x, p.z - EVT_POS.fame.z) < 4.2) {
       state.nearFame = true;
-      if ($('near-text').textContent !== '🏆 변곡 명예의 전당 · 눌러서 기록 보기') {
-        $('near-text').textContent = '🏆 변곡 명예의 전당 · 눌러서 기록 보기';
+      if ($('near-text').textContent !== '📈 매매중인 상품 수익율 · 눌러서 자세히') {
+        $('near-text').textContent = '📈 매매중인 상품 수익율 · 눌러서 자세히';
       }
       el.classList.add('show');
       return;
@@ -31059,8 +31084,8 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     🏆 전시관 4대 신기능 (?v=63 · 2026-12-05)
-       ① 변곡 적중 명예의 전당 — 독도국제무역 매매 정보 연구소 10년 실측 + 실시간 변곡 경보 원장
+     🏆 전시관 4대 신기능 (?v=64 · 2026-12-05)
+       ① 📈 매매중인 상품 수익율 — 연구소가 실제 진입한 날짜·가격 + 매일 최신 시세로 계산한 수익률·수익 금액
        ② 내일 시세 방향 챌린지 — DKD를 걸고 다음 영업일 방향 예측
        ③ DKD 칭호·이펙트 상점 — 머리 위 이름표 접두어 + 발밑 3D 이펙트
        ④ 독도 타임캡슐 — 메모판 옆 우체통에 다짐·목표가 봉인
@@ -31070,9 +31095,11 @@
      · DKD·챌린지·상점·캡슐 기록은 이 브라우저(localStorage)에만 저장된다.
      ══════════════════════════════════════════════════════════════════ */
   var EVT3D = { fame: null, kiosk: null, capsule: null };
+  /* 📈 매매중인 상품 수익율 판 — 남쪽 프런트데스크의 왼쪽 벽면(방문자가 데스크를 볼 때 왼쪽 = +X).
+     중앙홀 남쪽 벽 안쪽 면(z=12.75)에 붙이고, 카운터·환영 배너·타임캡슐을 가리지 않는 높이에 크게 건다. */
   var EVT_POS = {
-    fame:    { x: 0,     z: -10.72 },    // 중앙홀 북쪽 벽면(안쪽 면 z=-10.75) 바로 앞 (지수·금리 문 사이)
-    kiosk:   { x: -3.6,  z: -8.9 },      // 명예의 전당 앞 독립 키오스크
+    fame:    { x: 5.35, z: 12.67, y: 2.90, w: 5.30, h: 2.00 },   // 데스크 좌측 벽 — 대형 수익율 판
+    kiosk:   { x: -3.6,  z: -8.9 },      // 중앙홀 북쪽 독립 시세 챌린지 키오스크
     capsule: { x: 8.3,   z: 12.2 }       // 남동쪽 메모판 옆 우체통
   };
 
@@ -31124,7 +31151,218 @@
     return (n > 0 ? '+' : (n < 0 ? '−' : '')) + Math.abs(n).toFixed(1) + '%';
   }
 
-  /* ── ① 명예의 전당 — 실제 실측 기록만 ─────────────────────────── */
+  /* ── ① 📈 매매중인 상품 수익율 — 실제 진입 기록 + 매일 자동 계산 ──────
+     · 진입일·진입가는 연구소가 실제로 진입한 값 그대로 둔다(화면에서 고치지 않는다).
+     · 최신 시세·수익률·1계약 수익 금액은 positions.json(prices.py 가 09:30 점검마다 갱신)에서 읽는다.
+     · 파일을 못 읽을 때(오프라인 file://)만 아래 내장값(2026-12-05 03:20 KST 기준)을 쓴다. */
+  var PNL = {
+    asof: '2026-12-05 09:23 KST',
+    generated_at: '2026-12-05 09:41 KST',
+    lab: '독도국제무역 매매 정보 연구소',
+    basis: '1계약 기준 · 진입가 대비 최신 시세로 매일 자동 계산',
+    positions: [
+      { id: 'PAH27', name: '팔라듐', ticker: 'PA=F', contract: 'PAH27', side: 'buy',
+        entry_date: '2026-12-01', entry_price: 905.0, price: 966.5, return_pct: 6.80, pnl_usd: 6150.0,
+        multiplier: 100, unit: 'USD/oz', price_key: 'PA=F', asof: '2026-12-05 06:59 KST', alert: '12/01 매수 5.5점' },
+      { id: 'NGF27', name: '천연가스', ticker: 'NG=F', contract: 'NGF27', side: 'buy',
+        entry_date: '2026-12-04', entry_price: 3.689, price: 3.557, return_pct: -3.58, pnl_usd: -1320.0,
+        multiplier: 10000, unit: 'USD/MMBtu', price_key: 'NG=F', asof: '2026-12-05 03:19 KST', alert: '12/04 매수 5.5점' }
+    ],
+    totals: { count: 2, pnl_usd: 4830.0, win: 1, lose: 1 }
+  };
+  PNL.cv = null; PNL.tex = null;
+
+  function pnlPx(n) {
+    n = +n;
+    if (!isFinite(n)) return '—';
+    try {
+      if (Math.abs(n) >= 1000) return n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      if (Math.abs(n) >= 100) return n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+      if (Math.abs(n) >= 1) return n.toFixed(3);
+      return n.toFixed(5);
+    } catch (e) { return String(n); }
+  }
+  function pnlPct(v) {
+    v = +v || 0;
+    return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toFixed(2) + '%';
+  }
+  function pnlUsd(v) {
+    v = +v || 0;
+    var s;
+    try { s = Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); } catch (e) { s = String(Math.abs(v)); }
+    return (v > 0 ? '+$' : (v < 0 ? '−$' : '$')) + s;
+  }
+  function pnlSide(p) { return String((p && p.side) || 'buy').toLowerCase() === 'sell' ? '매도' : '매수'; }
+  function pnlDateShort(d) {
+    var s = String(d || '');
+    return s || '—';
+  }
+  function pnlTotals(list) {
+    var live = (list || []).filter(function (p) { return isFinite(+p.pnl_usd); });
+    return {
+      count: live.length,
+      pnl_usd: Math.round(live.reduce(function (a, p) { return a + (+p.pnl_usd); }, 0) * 100) / 100,
+      win: live.filter(function (p) { return +p.pnl_usd > 0; }).length,
+      lose: live.filter(function (p) { return +p.pnl_usd < 0; }).length
+    };
+  }
+
+  function pnlApply(d) {
+    if (!d || !Array.isArray(d.positions) || !d.positions.length) return false;
+    if (d.asof) PNL.asof = String(d.asof);
+    if (d.generated_at) PNL.generated_at = String(d.generated_at);
+    if (d.lab) PNL.lab = String(d.lab);
+    if (d.basis) PNL.basis = String(d.basis);
+    PNL.positions = d.positions;
+    PNL.totals = d.totals && isFinite(+d.totals.pnl_usd) ? d.totals : pnlTotals(d.positions);
+    if (PNL.cv) { pnlPaint(PNL.cv); if (PNL.tex) PNL.tex.needsUpdate = true; }
+    if ($('hallOfFameModal') && !$('hallOfFameModal').classList.contains('hidden')) evRenderPnl();
+    return true;
+  }
+
+  function pnlLoad() {
+    if (location.protocol === 'file:') return;
+    fetch('positions.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { pnlApply(d); })
+      .catch(function () {});
+  }
+
+  /* 대형 판 캔버스 — 종목·방향·진입일·진입가 → 현재가·수익률·수익 금액을 큼직하게 */
+  function pnlPaint(cv) {
+    var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0a1524'); g.addColorStop(.55, '#12233a'); g.addColorStop(1, '#0d1a2c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W * 0.28, H * 0.1, 20, W * 0.28, H * 0.1, W * 0.55);
+    rg.addColorStop(0, 'rgba(201,162,39,.20)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c9a227'; ctx.fillRect(0, 0, W, 9);
+    ctx.strokeStyle = 'rgba(201,162,39,.55)'; ctx.lineWidth = 3;
+    ctx.strokeRect(12, 20, W - 24, H - 32);
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#f3d98b';
+    ctx.font = '900 50px ' + fontOf();
+    ctx.fillText('📈 매매중인 상품 수익율', 44, 74);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#b9c8de';
+    ctx.font = '700 19px ' + fontOf();
+    ctx.fillText('독도국제무역 매매 정보 연구소 · 1계약 기준 자동 계산', W - 44, 68);
+    ctx.strokeStyle = 'rgba(201,162,39,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(36, 96); ctx.lineTo(W - 36, 96); ctx.stroke();
+
+    ctx.font = '700 18px ' + fontOf();
+    ctx.fillStyle = '#8fa3bf';
+    ctx.textAlign = 'left';
+    ctx.fillText('종목 · 방향', 56, 128);
+    ctx.fillText('진입일 · 진입가', 430, 128);
+    ctx.fillText('현재가', 700, 128);
+    ctx.textAlign = 'right';
+    ctx.fillText('수익률', 1090, 128);
+    ctx.fillText('수익금액(1계약)', W - 56, 128);
+
+    var rows = (PNL.positions || []).slice(0, 2);
+    for (var i = 0; i < rows.length; i++) {
+      var p = rows[i], top = 142 + i * 130, up = (+p.return_pct || 0) >= 0;
+      var tone = up ? '#4ad991' : '#ff7b72';
+      ctx.fillStyle = 'rgba(255,255,255,.055)';
+      ctx.fillRect(40, top, W - 80, 118);
+      ctx.fillStyle = tone; ctx.fillRect(40, top, 6, 118);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 38px ' + fontOf();
+      ctx.fillText(String(p.name || p.id || ''), 62, top + 46);
+      ctx.fillStyle = String((p.side || 'buy')) === 'sell' ? '#ffb0a6' : '#8fd3ff';
+      ctx.font = '900 21px ' + fontOf();
+      ctx.fillText(pnlSide(p) + ' · ' + String(p.contract || p.id || ''), 64, top + 82);
+
+      ctx.fillStyle = '#cfd8e8';
+      ctx.font = '700 22px ' + fontOf();
+      ctx.fillText(pnlDateShort(p.entry_date), 430, top + 40);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 27px ' + fontOf();
+      ctx.fillText(pnlPx(p.entry_price), 430, top + 82);
+
+      ctx.fillStyle = '#8fa3bf';
+      ctx.font = '700 18px ' + fontOf();
+      ctx.fillText('현재 ' + String(p.asof || '').replace(/^\d{4}-/, ''), 700, top + 40);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 31px ' + fontOf();
+      ctx.fillText(pnlPx(p.price), 700, top + 84);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#8fa3bf';
+      ctx.font = '700 18px ' + fontOf();
+      ctx.fillText('수익률', 1090, top + 40);
+      ctx.fillStyle = tone;
+      ctx.font = '900 46px ' + fontOf();
+      ctx.fillText(pnlPct(p.return_pct), 1094, top + 86);
+
+      ctx.fillStyle = '#8fa3bf';
+      ctx.font = '700 18px ' + fontOf();
+      ctx.fillText('1계약 손익', W - 56, top + 40);
+      ctx.fillStyle = tone;
+      ctx.font = '900 40px ' + fontOf();
+      ctx.fillText(pnlUsd(p.pnl_usd), W - 54, top + 84);
+    }
+
+    var t = PNL.totals || pnlTotals(PNL.positions);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#8fa3bf';
+    ctx.font = '700 18px ' + fontOf();
+    ctx.fillText('기준 ' + String(PNL.asof || '—') + ' · 자동 계산', 56, 442);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#cfd8e8';
+    ctx.font = '700 18px ' + fontOf();
+    ctx.fillText('매매중 ' + (t.count || 0) + '건 합계', 1090, 442);
+    ctx.fillStyle = (+t.pnl_usd || 0) >= 0 ? '#4ad991' : '#ff7b72';
+    ctx.font = '900 30px ' + fontOf();
+    ctx.fillText(pnlUsd(t.pnl_usd), W - 54, 446);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7f93b0';
+    ctx.font = '700 17px ' + fontOf();
+    ctx.fillText('판을 누르면 상세 · 진입일·진입가는 연구소가 실제로 진입한 기록 그대로', W / 2, 486);
+  }
+
+  function evRenderPnl() {
+    var ul = $('pnl-list');
+    if (ul) {
+      var list = PNL.positions || [];
+      ul.innerHTML = list.length ? list.map(function (p) {
+        var up = (+p.return_pct || 0) >= 0, tone = up ? 'up' : 'down';
+        return '<li><div class="top">' +
+          '<span class="nm">' + dkdEsc(p.name || p.id) +
+          '<small>' + dkdEsc(p.contract || p.id) + ' · ' + dkdEsc(pnlDateShort(p.entry_date)) + ' 진입' +
+          (p.alert ? ' · ' + dkdEsc(p.alert) : '') + '</small></span>' +
+          '<span class="side' + (String(p.side) === 'sell' ? ' sell' : '') + '">' + pnlSide(p) + '</span>' +
+          '<span class="rt ' + tone + '">' + pnlPct(p.return_pct) + '</span></div>' +
+          '<div class="bot">' +
+          '<div class="cell">진입가<b>' + pnlPx(p.entry_price) + '</b></div>' +
+          '<div class="cell">현재가<b>' + pnlPx(p.price) + '</b></div>' +
+          '<div class="cell">1계약 손익<b class="' + tone + '">' + pnlUsd(p.pnl_usd) + '</b></div>' +
+          '</div></li>';
+      }).join('') : '<li class="empty">매매중인 상품이 없습니다</li>';
+    }
+    var tot = $('pnl-total');
+    if (tot) {
+      var t = PNL.totals || pnlTotals(PNL.positions);
+      var b = tot.querySelector('b');
+      if (b) {
+        b.textContent = pnlUsd(t.pnl_usd) + ' · ' + (t.count || 0) + '건';
+        b.className = (+t.pnl_usd || 0) >= 0 ? 'up' : 'down';
+      }
+    }
+    var note = $('pnl-note');
+    if (note) {
+      note.innerHTML = '기준 시세 <b>' + evtEsc(PNL.asof || '—') + '</b> · ' + evtEsc(PNL.basis || '') +
+        ' · 진입 기록은 실제 진입일·가격 그대로이고, 가격·수익률만 매일 자동으로 갱신됩니다.';
+    }
+  }
+
+  /* ── 참고 — 지난 경보·10년 실측(매매중 아님) ─────────────────── */
   var FAME = {
     backtest: [
       { lab: '독도국제무역 매매 정보 연구소 기준선 단독', small: '10년 비겹침 · 현행 1차 수식 변곡', hit: '50.5%' },
@@ -31553,7 +31791,7 @@
 
   /* ── 창 열기·닫기·연결 ──────────────────────────────────────── */
   function evtOpen(id) {
-    if (id === 'hallOfFameModal') evRenderFame();
+    if (id === 'hallOfFameModal') { evRenderPnl(); evRenderFame(); }
     else if (id === 'predictModal') { predSettle(true); evRenderPredict(); }
     else if (id === 'dkdShopModal') { shopLoad(); evRenderShop(); }
     else if (id === 'capsuleModal') evRenderCapsule();
@@ -31645,50 +31883,10 @@
     });
 
     evLoadPrices();
+    pnlLoad();          // 📈 매매중인 상품 수익율 — 진입 기록 + 최신 시세 자동 계산값
   }
 
-  /* ── 중앙홀 3D 물체 — 명예의 전당 판 · 챌린지 키오스크 · 타임캡슐 우체통 ── */
-  function evFamePaint(cv) {
-    var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
-    var g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#0d1626'); g.addColorStop(1, '#1c2c48');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#c9a227'; ctx.fillRect(0, 0, W, 9);
-    ctx.strokeStyle = 'rgba(201,162,39,.55)'; ctx.lineWidth = 4;
-    ctx.strokeRect(16, 26, W - 32, H - 46);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#f3d98b';
-    ctx.font = '900 42px ' + fontOf();
-    ctx.fillText('🏆 변곡 적중 명예의 전당', W / 2, 92);
-    ctx.fillStyle = '#9fb0c9';
-    ctx.font = '700 19px ' + fontOf();
-    ctx.fillText('독도국제무역 매매 정보 연구소 실측', W / 2, 118);
-    ctx.fillText('맞은 것과 틀린 것을 함께 공개', W / 2, 144);
-
-    var rows = [
-      ['PA=F 팔라듐 · 12/01 매수 5.5점', '12/04 942.5 → +4.1%', '#4ad991'],
-      ['NGF27 천연가스 · 11/25 매수 8.5점', '3.491 → −5.0% (미적중)', '#ff7b72'],
-      ['★ 고순도 변곡 · 10년 실측', '적중 63.2% · 연 약 7회', '#e7cd77']
-    ];
-    for (var i = 0; i < rows.length; i++) {
-      var y = 196 + i * 74;
-      ctx.fillStyle = 'rgba(255,255,255,.05)';
-      ctx.fillRect(40, y - 34, W - 80, 58);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#dfe7f5';
-      ctx.font = '800 22px ' + fontOf();
-      ctx.fillText(rows[i][0], 56, y);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = rows[i][2];
-      ctx.font = '900 22px ' + fontOf();
-      ctx.fillText(rows[i][1], W - 56, y);
-    }
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#8fa3bf';
-    ctx.font = '700 18px ' + fontOf();
-    ctx.fillText('판을 누르면 전체 기록 · 결과는 방향에 유리하면 +, 불리하면 −', W / 2, H - 26);
-  }
-
+  /* ── 중앙홀 3D 물체 — 📈 매매중인 상품 수익율 판(데스크 좌측 벽) · 챌린지 키오스크 · 타임캡슐 우체통 ── */
   function evKioskPaint(cv) {
     var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
     var g = ctx.createLinearGradient(0, 0, 0, H);
@@ -31715,30 +31913,34 @@
   }
 
   function buildEventArea() {
-    /* ① 서쪽 벽 명예의 전당 판 */
+    /* ① 📈 매매중인 상품 수익율 — 남쪽 프런트데스크 왼쪽 벽에 크게 */
     var fame = new THREE.Group();
-    fame.position.set(EVT_POS.fame.x, 2.6, EVT_POS.fame.z);
-    fame.rotation.y = 0;                    // 판 앞면이 +Z(중앙홀 안쪽)를 본다
+    fame.position.set(EVT_POS.fame.x, EVT_POS.fame.y, EVT_POS.fame.z);
+    fame.rotation.y = Math.PI;              // 판 앞면이 -Z(중앙홀 안쪽)을 본다
     state.scene.add(fame);
 
-    var fFrame = new THREE.Mesh(new THREE.BoxGeometry(3.34, 2.10, 0.09), MAT.dark);
+    var fFrame = new THREE.Mesh(new THREE.BoxGeometry(EVT_POS.fame.w + 0.24, EVT_POS.fame.h + 0.24, 0.10), MAT.dark);
     fFrame.position.z = -0.05;
     fFrame.userData.hit = { kind: 'fame' };
     fame.add(fFrame);
-    var fTrim = new THREE.Mesh(new THREE.BoxGeometry(3.20, 1.96, 0.02), MAT.gold);
+    var fTrim = new THREE.Mesh(new THREE.BoxGeometry(EVT_POS.fame.w + 0.10, EVT_POS.fame.h + 0.10, 0.02), MAT.gold);
     fTrim.position.z = 0.003; fame.add(fTrim);
     var fCv = document.createElement('canvas');
-    fCv.width = 720; fCv.height = 436;
-    evFamePaint(fCv);
+    fCv.width = 1400; fCv.height = 528;
+    pnlPaint(fCv);
     var fTex = new THREE.CanvasTexture(fCv);
     fTex.encoding = THREE.sRGBEncoding; fTex.anisotropy = maxAniso;
-    var fScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.08, 1.86),
+    var fScreen = new THREE.Mesh(new THREE.PlaneGeometry(EVT_POS.fame.w, EVT_POS.fame.h),
       new THREE.MeshBasicMaterial({ map: fTex, toneMapped: false }));
     fScreen.position.z = 0.02;
     fScreen.userData.hit = { kind: 'fame' };
     fame.add(fScreen);
+    PNL.cv = fCv; PNL.tex = fTex;           // positions.json 을 읽으면 이 판을 다시 그린다
     state.pickable.push(fFrame, fScreen);
     EVT3D.fame = fame;
+
+    /* (2026-12-05 지시) 중앙홀 북쪽 벽에 걸려 있던 '변곡 적중 명예의 전당' 판은 완전히 삭제했다.
+       북쪽 벽은 비워 두고, 수익율 판은 이 데스크 좌측 벽 한 곳에만 건다. */
 
     /* ② 챌린지 키오스크 (독립 스탠드) */
     var kg = new THREE.Group();
@@ -31807,7 +32009,7 @@
     initLights();
     buildWorld();
     buildKiosk();
-    buildEventArea();     // 🏆 명예의 전당 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
+    buildEventArea();     // 📈 매매중인 상품 수익율 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
@@ -32335,6 +32537,13 @@
           open: evtOpen,
           close: function (id) { hideOverlay(id); },
           fame: evRenderFame,
+          pnl: function () {
+            return { asof: PNL.asof, generated_at: PNL.generated_at, basis: PNL.basis,
+                     positions: PNL.positions, totals: PNL.totals,
+                     pos: EVT_POS.fame, mesh: !!EVT3D.fame };
+          },
+          pnlRender: evRenderPnl,
+          pnlLoad: pnlLoad,
           prices: function () { dkdLoad(); return { asof: PRICES.asof, items: PRICES.items }; },
           shop: function () {
             shopLoad(); dkdLoad();
