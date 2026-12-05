@@ -644,7 +644,7 @@ function twRoomMats() {
     glassFloor: new THREE.MeshStandardMaterial({
       // 유리 바닥 — 거울처럼 매끈하면 옆으로 길게 볼 때 천장 조명이 그대로 반사돼
       // 바닥 가운데가 하얗게 타 버린다. 살짝 거칠게 해 '유리' 느낌은 살리고 반사만 죽인다.
-      color: 0xbfe6f7, roughness: 0.42, metalness: 0.02, transparent: true, opacity: 0.16,
+      color: 0xbfe6f7, roughness: 0.62, metalness: 0.02, transparent: true, opacity: 0.18,
       side: THREE.DoubleSide, depthWrite: false
     }),
     lamp: new THREE.MeshBasicMaterial({ color: 0xffe6b8, toneMapped: false }),
