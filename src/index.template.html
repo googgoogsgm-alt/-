@@ -93,6 +93,14 @@
   body.in-cinema #btn-sit{padding:6px 10px;min-height:32px;font-size:11px;border-radius:12px;opacity:.88;gap:5px}
   #fabs > .fab, #greet > .fab{pointer-events:auto}
   #greet{pointer-events:none}
+  /* (?v=70) 오른쪽 단추 줄은 위에서 아래로 작은 것 → 큰 것 순서(피라미드)로 쌓는다.
+     1인칭(가장 좁음) → 앉기 → DKD → 보물찾기(가장 넓음) → 인사 줄.
+     층·방과 상관없이 같은 순서를 유지해 들쭉날쭉하지 않게 한다. */
+  #fabs > #btn-view{order:1}
+  #fabs > #btn-sit{order:2}
+  #fabs > #btn-dkd{order:3}
+  #fabs > #btn-treasure{order:4}
+  #fabs > #greet{order:5}
   .fab{border:0;cursor:pointer;font-family:inherit;font-weight:700;color:var(--ink);
     background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-radius:14px;padding:9px 13px;font-size:12.5px;
     box-shadow:var(--shadow);display:flex;align-items:center;gap:7px;transition:transform .12s ease}
@@ -2114,6 +2122,12 @@
   /* 🏢 2층 이상(2F·120F·200F)에서는 지갑·보물찾기 배지를 걷어 화면을 시원하게 (?v=69) */
   body.floor-2 #btn-dkd, body.floor-2 #btn-treasure,
   body.floor-tower #btn-dkd, body.floor-tower #btn-treasure{display:none!important}
+  /* (?v=70) 🪙 DKD · 🎁 보물찾기 · 🛗 엘리베이터는 1층 본관(중앙홀·6개 국제상품 전시방)에서만.
+     복합문화공간(통로·영화관·노래방·오락실·미술관·라이브캠·쉼터·수다카페)과 야외 해변 데크는
+     body.annex — 오른쪽 아래에는 👁 1인칭만 남는다. */
+  body.annex #btn-dkd, body.annex #btn-treasure{display:none!important}
+  body.annex #tw-lift-btn{display:none!important}
+  body.annex #tw-floor{display:none!important}
   #towerLift .sheet{max-width:520px}
   .twl-sheet{padding:18px 16px 16px;border-radius:22px}
   .twl-head{margin:2px 0 12px}
@@ -2220,11 +2234,11 @@
 <div id="stick"><div class="knob">✥</div></div>
 
 <div id="fabs">
-  <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 맨 위 · 잔액을 늘 보여 준다 -->
+  <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 가운데 · 잔액을 늘 보여 준다 (?v=70) -->
   <button class="fab" id="btn-dkd" aria-haspopup="dialog" title="독도코인(DKD) 지갑 — 잔액·출석·내역"><span class="ico">🪙</span><span class="dkd-hud" id="dkd-hud">0</span><em>DKD</em></button>
   <button class="fab" id="btn-sit" style="display:none"><span class="ico">🪑</span><span id="sit-label">앉기</span></button>
   <button class="fab" id="btn-view"><span class="ico">👁</span><span id="view-label">1인칭</span></button>
-  <!-- 🎁 보물찾기 진행 알약 — 글자가 가장 길어서 단추 줄의 맨 아래에 두어 정렬이 안정적이다 -->
+  <!-- 🎁 보물찾기 진행 알약 — 글자가 가장 길어서 단추 줄의 맨 아래에 두어 정렬이 안정적이다 (?v=70) -->
   <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="보물찾기 진행 상황과 힌트"><span class="ico">🎁</span><span class="tr-hud" id="tr-hud">0/8</span><em class="tr-today" id="tr-today">오늘 0/5</em></button>
   <div id="greet" style="display:none">
     <button type="button" class="fab greet" id="btn-wave" title="손 흔들어 인사" aria-label="손 흔들어 인사"><span class="ico">👋</span>손흔들기</button>
@@ -14304,6 +14318,10 @@
   }
 
   function updateShips(ships, dt, elapsed) {
+    /* 🏖️ (?v=70) 데크에 서 있을 때는 수면이 0m 근처(TW.SEA_DECK)인데 배는 2층 창밖 수면(9m)에
+       맞춰져 있어 하늘에 떠 보였다 — 데크에서는 배를 데크 수면까지 내려 흘수선(선체 아래
+       빨간 부분 중간·흰 흘수선 띠 바로 아래)을 수면에 걸치게 한다. 실내로 돌아오면 원래 수면으로. */
+    var seaLevel = (state.floor === 1 && TW && TW.deckMode) ? TW.SEA_DECK : SEA_Y;
     /* 라이브 송출 중에는 야외 스크린 '앞' 수역(z > 스크린)으로 배가 나오지 않게 한다.
        항로(r ≥ 262m)는 스크린(58m)보다 훨씬 뒤라 화면을 가리지 않고,
        혹시 앞 코스로 들어오면 그 배만 잠시 감춰 방송 화면 시야를 100% 지킨다. */
@@ -14312,7 +14330,7 @@
     for (var i = 0; i < ships.length; i++) {
       var s = ships[i], az = s.az0 + elapsed * s.sp;
       var rr = s.r;
-      s.g.position.set(Math.sin(az) * rr, SEA_Y + Math.sin(elapsed * 0.55 + s.ph) * s.bob, -Math.cos(az) * rr);
+      s.g.position.set(Math.sin(az) * rr, seaLevel + Math.sin(elapsed * 0.55 + s.ph) * s.bob, -Math.cos(az) * rr);
       var heading = Math.atan2(-Math.sin(az) * s.sp, Math.cos(az) * s.sp);
       s.g.rotation.y = heading;
       s.g.rotation.x = Math.sin(elapsed * 0.42 + s.ph) * 0.012;
@@ -15318,8 +15336,8 @@
      ══════════════════════════════════════════════════════════════════ */
   var DECK_SURF = {
     ctx: null, master: null, noise: null, layers: [], running: false, want: false,
-    LEVEL: 0.075,             // 실내 환경음(0.13)보다 한 단계 더 조용하게
-    lastResume: 0,
+    LEVEL: 0.18,              // (?v=70) 폰 스피커에서도 분명히 들리며 거슬리지 않는 잔파도 레벨
+    lastResume: 0, lastTry: 0,
 
     ensure: function () {
       if (DECK_SURF.ctx) return DECK_SURF.ctx;
@@ -15331,8 +15349,8 @@
       master.gain.value = 0.0001;
       var lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 620;      // 데크의 잔물결 — 치찰음 없이 낮게
-      lp.Q.value = 0.35;
+      lp.frequency.value = 1050;     // (?v=70) 620Hz→1050Hz — 너무 먹먹해 들리지 않던 소리를 살린다
+      lp.Q.value = 0.45;
       master.connect(lp); lp.connect(ctx.destination);
       DECK_SURF.master = master;
 
@@ -15359,32 +15377,34 @@
       function layer(period, depth, rate, cutoff) {
         var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate;
         var fo = ctx.createBiquadFilter(); fo.type = 'lowpass';
-        fo.frequency.value = cutoff; fo.Q.value = 0.6;
-        var g = ctx.createGain(); g.gain.value = 0.06;
+        fo.frequency.value = cutoff; fo.Q.value = 0.7;
+        var g = ctx.createGain(); g.gain.value = 0.34;   // (?v=70) 0.06 → 0.34 — 마스터와 함께 들리게
         var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 1 / period;
         var lfoG = ctx.createGain(); lfoG.gain.value = depth;
         lfo.connect(lfoG); lfoG.connect(g.gain);
-        var lfoF = ctx.createGain(); lfoF.gain.value = 120;
+        var lfoF = ctx.createGain(); lfoF.gain.value = 160;
         lfo.connect(lfoF); lfoF.connect(fo.frequency);
         s.connect(fo); fo.connect(g); g.connect(master);
         s.start(); lfo.start();
         return { src: s, g: g, f: fo, lfo: lfo, period: period };
       }
-      DECK_SURF.layers = [layer(6.4, 0.055, 0.95, 420), layer(5.2, 0.045, 1.04, 340)];
+      /* 두 겹의 잔물결 — 6.4초·4.6초 주기로 밀려왔다 빠지는 파도 소리 */
+      DECK_SURF.layers = [layer(6.4, 0.11, 0.95, 780), layer(4.6, 0.085, 1.04, 600)];
       return ctx;
     },
 
     start: function () {
-      if (!VISTA_STATE.sound) { DECK_SURF.want = false; return; }
+      DECK_SURF.want = true;
       var ctx = DECK_SURF.ensure();
       if (!ctx || !DECK_SURF.master) return;
+      DECK_SURF.lastTry = Date.now();
       var resume = (ctx.state === 'suspended') ? ctx.resume() : Promise.resolve();
       resume.then(function () {
         if (!DECK_SURF.want) return;
         var t = ctx.currentTime;
         DECK_SURF.master.gain.cancelScheduledValues(t);
         DECK_SURF.master.gain.setValueAtTime(Math.max(0.0001, DECK_SURF.master.gain.value), t);
-        DECK_SURF.master.gain.linearRampToValueAtTime(DECK_SURF.LEVEL, t + 2.6);   // 천천히 밀려오듯
+        DECK_SURF.master.gain.linearRampToValueAtTime(DECK_SURF.LEVEL, t + 2.2);   // 천천히 밀려오듯
         DECK_SURF.running = true;
       }).catch(function () { DECK_SURF.running = false; });
     },
@@ -15404,17 +15424,30 @@
     /* 매 프레임 — 데크에 서 있는가 + 소리 설정이 켜져 있는가 */
     tick: function () {
       var onDeck = !!(state.floor === 1 && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position));
-      var want = !!(onDeck && VISTA_STATE.sound && !state.seated);
-      if (want === DECK_SURF.want) return;
-      DECK_SURF.want = want;
-      if (want) DECK_SURF.start(); else DECK_SURF.stop();
+      /* (?v=70) 데크의 잔파도는 2층 '창밖 소리' 설정과 무관하게 데크에서는 늘 들린다
+         (그 설정이 꺼져 있어서 데크에서 아무 소리도 안 났다) */
+      var want = !!(onDeck && !state.seated);
+      if (want !== DECK_SURF.want) {
+        DECK_SURF.want = want;
+        if (want) DECK_SURF.start(); else DECK_SURF.stop();
+        return;
+      }
+      /* 자동재생 제한으로 멈춰 있거나(resume 대기·상태 suspended) 아직 안 켜졌으면 다시 건다 */
+      if (want && (!DECK_SURF.running || (DECK_SURF.ctx && DECK_SURF.ctx.state !== 'running'))) {
+        var now = Date.now();
+        if (now - DECK_SURF.lastTry > 1500) DECK_SURF.start();
+      }
     },
 
-    /* 첫 터치·키 입력에서 AudioContext 를 깨운다(모바일 자동재생 정책) */
+    /* 첫 터치·클릭·키 입력에서 AudioContext 를 깨운다(모바일 자동재생 정책) */
     unlock: function () {
       DECK_SURF.lastResume = Date.now();
-      if (!DECK_SURF.ctx || !DECK_SURF.want) return;
-      if (DECK_SURF.ctx.state === 'suspended') DECK_SURF.ctx.resume().catch(function () {});
+      if (!DECK_SURF.ctx) {
+        if (DECK_SURF.want) DECK_SURF.start();     // 데크에 먼저 서 있고 나중에 처음 손을 댄 경우
+        return;
+      }
+      if (DECK_SURF.ctx.state !== 'running') DECK_SURF.ctx.resume().catch(function () {});
+      if (DECK_SURF.want && !DECK_SURF.running) DECK_SURF.start();
     },
 
     state: function () {
@@ -15430,8 +15463,9 @@
       };
     }
   };
-  document.addEventListener('pointerdown', DECK_SURF.unlock, { passive: true });
-  document.addEventListener('keydown', DECK_SURF.unlock);
+  ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, DECK_SURF.unlock, { passive: true });
+  });
 
   /* ══════════════════════════════════════════════════════════════════
      창밖 야외 대형 파노라마 라이브 스크린 — 바다 위에 '실제로 세운' 옥외 스크린
@@ -15835,7 +15869,8 @@
         state.scene.fog = (f === 120 || f === 200) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
       }
       cam.layers.enable(OUT_LAYER);
-      if (cam.far !== 3200) { cam.far = 3200; cam.updateProjectionMatrix(); }
+      var wantFar = (f === 200) ? 3000 : 3200;
+      if (cam.far !== wantFar) { cam.far = wantFar; cam.updateProjectionMatrix(); }
       if (f === 2) {
         if (VISTA_STATE.mode === '3d') { DOKDO_LIVE.stop(true); DOKDO_LIVE.mode = '3d'; DOKDO_LIVE.applyVisibility(); }
         else DOKDO_LIVE.start(VISTA_STATE.mode);
@@ -17666,16 +17701,22 @@
       state.camLook.set(eye0.x + Math.sin(c.ry) * 4.2,
                         state.floorY + eye0.y - Math.sin(state.pitch) * 4.2,
                         eye0.z + Math.cos(c.ry) * 4.2);
+    } else if (c.kind === 'office') {
+      /* 👑 200F 회전의자 — 앉는 순간부터 눈높이로 책상·스카이워크를 바로 본다
+         (의자 등받이·모니터·회사 판넬이 시야를 가리지 않는다). */
+      state.pitch = -0.02;
+      state.camPos.set(c.x, state.floorY + 1.64, c.z + 0.86);
+      state.camLook.set(c.x, state.floorY + 1.64, c.z + 5.2);
     } else {
-      state.camPos.set(c.x - Math.sin(c.ry) * 1.9, state.floorY + 1.75, c.z - Math.cos(c.ry) * 1.9);
       state.camLook.set(c.x + Math.sin(c.ry) * 1.9, state.floorY + 1.0, c.z + Math.cos(c.ry) * 1.9);
     }
     updateCamera(1);
     toast(state.floor === 2 ? '🪑 2층 회의실 좌석에 앉았습니다 — 움직이면 일어납니다'
                             : (c.kind === 'cinema' ? '🎬 영화관 좌석에 앉았습니다 — 스크린을 누르면 영화가 열립니다'
+                                                   : (c.kind === 'office' ? '👑 회장님 회전의자에 앉았습니다 — 눈앞에 책상과 스카이워크가 탁 트입니다'
                                                    : (c.kind === 'shelter' ? '🛋️ 소파에 앉았습니다 — 화면을 끌어 주위를 둘러보고, 아래 단추로 클래식·빗소리를 골라 보세요'
                                                                           : (c.kind === 'cafe' ? '☕ 테이블에 앉았습니다 — 화면을 끌어 주위를 둘러보고, 🎙️ 음성·💬 채팅으로 이야기해 보세요'
-                                                                                               : '🪑 미팅 라운지에 앉았습니다 — 움직이면 일어납니다'))), 3200);
+                                                                                               : '🪑 미팅 라운지에 앉았습니다 — 움직이면 일어납니다')))), 3200);
   }
 
   function standUp() {
@@ -17852,7 +17893,7 @@
     /* 🏢 고층(120F·200F) 바닥 지글거림 방지 — 깊이 버퍼 정밀도를 높이기 위해 near 를 올린다.
        (2026-12-06 ?v=69 지시: 713m 높이 바닥이 흔들린다 · 폰 16비트 깊이 버퍼)
        16비트 기준 20m 거리 정밀도: near 0.1 → 61mm, near 0.7 → 7.6mm 로 좋아진다. */
-    var wantNear = (state.floor === 120 || state.floor === 200) ? 0.7 : 0.25;
+    var wantNear = (state.floor === 200) ? 1.3 : ((state.floor === 120) ? 1.15 : 0.25);
     if (Math.abs(cam.near - wantNear) > 0.001) { cam.near = wantNear; cam.updateProjectionMatrix(); }
     /* 🏙️ 타워 외관 전경 시점(검증·관람용) — state.towerCam 이 있으면 그 자리에 고정 */
     if (state.towerCam) {
@@ -17875,6 +17916,10 @@
     var sitFree = isFreeSeat(seatNow);   // 📚 소파 · ☕ 카페 의자 — 앉아서 자유롭게 둘러보는 자리
 
     if (state.firstPerson) {
+      /* (?v=70) 1인칭에서는 내 아바타를 항상 감춘다 — 어떤 경로로 1인칭이 되었든
+         카메라가 머리 속에 들어가면 눈·머리 구가 화면 가운데 하늘에 흰 초승달·회백색 원반처럼
+         비쳤다(야외 데크 하늘 초승달의 정체). */
+      if (state.avatar && state.avatar.visible) state.avatar.visible = false;
       var fpos;
       if (sitFree) { var eyeP = seatEye(seatNow); fpos = new THREE.Vector3(eyeP.x, eyeP.y + a.y, eyeP.z); }
       else fpos = new THREE.Vector3(a.x, eyeY, a.z);
@@ -17961,6 +18006,17 @@
        시선은 스크린 정중앙에 고정한다. */
     var seatC = state.seated ? CHAIRS[state.seated.index] : null;
     var cinemaSeat = !!(seatC && seatC.kind === 'cinema' && !state.firstPerson);
+    /* 👑 (?v=70) 200F 회장님 회전의자 — 등 뒤 판넬·모니터·의자 등받이가 시야를 막지 않도록
+       앉은 자리 눈높이에서 책상·스카이워크를 바라본다(화면을 끌면 좌우로 돌아본다). */
+    var officeSeat = !!(seatC && seatC.kind === 'office' && !state.firstPerson);
+    if (officeSeat) {
+      var oyaw = state.yaw, ocs = Math.cos(state.pitch), osn = Math.sin(state.pitch);
+      desired.set(seatC.x + Math.sin(oyaw) * 0.86, a.y + 1.64, seatC.z + Math.cos(oyaw) * 0.86);
+      focus.set(desired.x + Math.sin(oyaw) * ocs * 4.8,
+                a.y + 1.64 - osn * 4.8,
+                desired.z + Math.cos(oyaw) * ocs * 4.8);
+      if (focus.y < a.y + 0.4) focus.y = a.y + 0.4;
+    }
     /* 📚 쉼터 소파 · ☕ 카페 의자 — 소파 등받이·테이블에 가리지 않게 앉은 자리 눈높이에서
        앞을 바라보는 시점(카메라는 몸 앞쪽, 아바타는 화면 뒤로) */
     if (sitFree && !state.firstPerson && !cinemaSeat) {
@@ -18132,14 +18188,17 @@
       el.classList.add('show');
       return;
     }
-    /* 🏖️ 야외 데크 전망 스폿 — E 로 1인칭 고개 들기 */
-    if (state.floor === 1 && typeof twOnDeck === 'function' && twOnDeck(p) &&
-        Math.hypot(p.x - 54, p.z + 21) < 4.5) {
+    /* 🏖️ 야외 해변 데크 — 바깥에서는 안내 알약(복합문화공간·쉼터·카페 안내)을 띄우지 않는다.
+       (?v=70) 동쪽 복도(east wing) 알약이 발코니로 나와도 남아 "📚 클래식 쉼터 · ☕ 수다 카페"가
+       데크에서 따라다녔다. 데크에서는 보물찾기·구역 안내 없이 전망 스폿 안내만 남긴다. */
+    if (state.floor === 1 && typeof twOnDeck === 'function' && twOnDeck(p)) {
       state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
       state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
-      var dktxt = '🏙️ 고개를 들어 200층을 올려다보기 · 눌러서 1인칭';
-      if ($('near-text').textContent !== dktxt) $('near-text').textContent = dktxt;
-      el.classList.add('show');
+      state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
+      state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+      state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
+      /* (?v=70) 데크에서는 장소 소개 알약을 띄우지 않는다(전망 스폿은 E 로 그대로 동작). */
+      if (el.classList.contains('show')) el.classList.remove('show');
       return;
     }
     /* 🏗️ 120F·200F — 전망대·카페 안내만 띄운다(1층 부스·피클 알약이 새지 않게) */
@@ -18149,15 +18208,19 @@
       state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
       state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
       state.nearYt120 = false;
-      var ttxt = (state.floor === 120)
-        ? '🌉 스카이 브릿지 카페 · 창밖 동해와 유리 바닥'
-        : '👑 200F 스카이워크 · 🧭 방위·거리 안내판을 읽어 보세요';
+      var ttxt = null;
       if (state.floor === 120 && Math.hypot(p.x - 30, p.z + 15) < 6.2) {
         state.nearYt120 = true;
         ttxt = '📺 유튜브 대형 화면 · 눌러서 영상 불러오기';
       }
-      if ($('near-text').textContent !== ttxt) $('near-text').textContent = ttxt;
-      el.classList.add('show');
+      /* (?v=70) 층 이름·장소 소개 알약은 걷어낸다 — 위쪽 층 표시와 중복되고, 화면에는
+         실제로 누를 수 있는 것(유튜브 화면 등)만 남긴다. */
+      if (ttxt) {
+        if ($('near-text').textContent !== ttxt) $('near-text').textContent = ttxt;
+        el.classList.add('show');
+      } else if (el.classList.contains('show')) {
+        el.classList.remove('show');
+      }
       return;
     }
     // 🎬 1층 남쪽 문화공간 — 긴 통로 · 왼쪽 첫 방 영화관 · 두 번째 방 노래방 · 서쪽 오락실
@@ -18170,12 +18233,15 @@
         state.nearArt = null; state.nearLiveCam = null; state.nearCafe = false;
         var dsc = Math.hypot(p.x - SHELTER.console.x, p.z - SHELTER.console.z);
         state.nearShelter = dsc < 2.8;
-        var stxt = state.nearShelter
-          ? (shelterIsPlaying() ? '🎵 음악 멈추기' : '🎵 축음기 · 클래식 재생')
-          : (shelterIsPlaying() ? '🎵 음악 흐르는 중 · 아래 단추로 바꾸기'
-                                   : '📚 클래식 쉼터 · 아래 단추로 음악을 골라 보세요');
-        if ($('near-text').textContent !== stxt) $('near-text').textContent = stxt;
-        el.classList.add('show');
+        /* (?v=70) 축음기 바로 앞에서만 동작 알약 — 방 소개·팁 문구는 띄우지 않는다
+           (아래 음악 단추 바가 이미 무슨 일을 하는지 보여 준다) */
+        if (state.nearShelter) {
+          var stxt = shelterIsPlaying() ? '🎵 음악 멈추기' : '🎵 축음기 · 클래식 재생';
+          if ($('near-text').textContent !== stxt) $('near-text').textContent = stxt;
+          el.classList.add('show');
+        } else if (el.classList.contains('show')) {
+          el.classList.remove('show');
+        }
         return;
       }
       state.nearShelter = false;
@@ -18195,9 +18261,8 @@
       if (inEastWing(p.x, p.z)) {
         state.nearKaraoke = false; state.nearCinema = false; state.nearArcade = null;
         state.nearArt = null; state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
-        var wtxt = '📚 클래식 쉼터 · ☕ 수다 카페 — 왼쪽 문과 바로 아래 문';
-        if ($('near-text').textContent !== wtxt) $('near-text').textContent = wtxt;
-        el.classList.add('show');
+        /* (?v=70) 동쪽 복도 — 방 이름 안내 알약을 걷어낸다(문은 그대로 보인다) */
+        if (el.classList.contains('show')) el.classList.remove('show');
         return;
       }
       // 🌎 세계 라이브 캠 라운지 — 가까운 스크린 6m 안이면 그 캠 안내
@@ -18206,11 +18271,14 @@
         state.nearArt = null; state.nearLiveCam = liveCamNearest(p);
         var litem = liveCamItem(state.nearLiveCam);
         var lcam = litem ? liveCamOf(litem.cam) : null;
-        var ltxt = litem
-          ? (litem.emoji + ' ' + litem.label + ' 라이브 · 4면 전체가 이 캠 · 눌러서 크게 보기' + (lcam && lcam.audio === 'off' ? ' (무음)' : ''))
-          : '🌎 세계 라이브 캠 라운지 · 아래 단추로 캠을 고르세요';
-        if ($('near-text').textContent !== ltxt) $('near-text').textContent = ltxt;
-        el.classList.add('show');
+        /* (?v=70) 캠 바로 앞에서만 동작 알약 — 라운지 소개 문구는 띄우지 않는다 */
+        if (litem) {
+          var ltxt = litem.emoji + ' ' + litem.label + ' 라이브 · 4면 전체가 이 캠 · 눌러서 크게 보기' + (lcam && lcam.audio === 'off' ? ' (무음)' : '');
+          if ($('near-text').textContent !== ltxt) $('near-text').textContent = ltxt;
+          el.classList.add('show');
+        } else if (el.classList.contains('show')) {
+          el.classList.remove('show');
+        }
         return;
       }
       state.nearLiveCam = null;
@@ -18228,9 +18296,9 @@
           return;
         }
         if ($('near-text').textContent !== '🕹️ 오락실 · 게임기를 눌러 고르세요') {
-          $('near-text').textContent = '🕹️ 오락실 · 게임기를 눌러 고르세요';
+          /* (?v=70) 기기 앞이 아니면 소개 알약을 띄우지 않는다 */
         }
-        el.classList.add('show');
+        if (el.classList.contains('show')) el.classList.remove('show');
         return;
       }
       // 🎨 미술관 방 안 — 가까운 액자를 감상하거나 내 그림을 건다
@@ -18249,10 +18317,8 @@
           return;
         }
         state.nearArt = null;
-        if ($('near-text').textContent !== '🎨 미술관 · 액자에 다가가 눌러 보세요') {
-          $('near-text').textContent = '🎨 미술관 · 액자에 다가가 눌러 보세요';
-        }
-        el.classList.add('show');
+        /* (?v=70) 액자 앞이 아니면 소개 알약 없음 */
+        if (el.classList.contains('show')) el.classList.remove('show');
         return;
       }
       // 🎤 노래방 방 안 — 기기 3.4m 안이면 노래방 안내
@@ -24085,6 +24151,21 @@
     document.body.classList.toggle('in-cinema', inRoom);
   }
 
+  /* (?v=70) 복합문화공간·야외 해변 데크에서는 🪙 DKD · 🎁 보물찾기 · 🛗 엘리베이터 단추를 걷는다.
+     본관(1층 중앙홀·6개 국제상품 전시방)에서만 보이고, 2층·120F·200F는 기존 규칙대로 숨긴다.
+     보물상자·오락실 같은 실제 동작은 건드리지 않고 단추 표시(body.annex)만 제어한다. */
+  var ANNEX_ON = null;
+  function syncAnnexHud() {
+    var a = state.avatar && state.avatar.position;
+    var on = false;
+    if (a && state.floor === 1) {
+      on = (typeof twOnDeck === 'function' && twOnDeck(a)) || inCulture(a.x, a.z);
+    }
+    if (ANNEX_ON === on) return;
+    ANNEX_ON = on;
+    document.body.classList.toggle('annex', on);
+  }
+
   /* 감상 모드를 벗어날 때(전체화면·목록 복귀·종료) 인라인 좌표를 지워 원래 배치로 되돌린다 */
   function cnResetDockRect() {
     var p = $('cn-player');
@@ -26773,6 +26854,7 @@
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
+    syncAnnexHud();       // (?v=70) 복합문화공간·데크에서는 DKD·보물찾기·엘리베이터 단추를 걷는다
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
     updateMeetingHud();
     broadcastState(false);

@@ -24,6 +24,9 @@ var TW = {
   group: null, clouds: null, lights: [], pads: {}, foam: null,
   beacon: null, signMat: null, night: null
 };
+/* 🏖️ 야외 해변 데크의 바다 수면 높이 — 2층 창밖 바다(SEA=9m)와 다른 데크 전용 수면.
+   (?v=70) 배·갈매기·물보라도 데크에 있을 때는 이 수면을 기준으로 맞춰야 물 위에 떠 보인다. */
+TW.SEA_DECK = -0.35;
 TW.Y120 = TW.SEA + 120 * TW.FLOOR_H;              // 429.0 — 120층 스카이 브릿지 바닥
 TW.Y120TOP = TW.Y120 + 8.6;                       // (?v=69) 브릿지 천장(8.6m 대공간) = 중앙 타워 시작
 TW.Y200 = TW.Y120TOP + 80 * TW.FLOOR_H;           // 200층 집무실 바닥
@@ -946,7 +949,9 @@ function buildSkyOffice200() {
      (예전에는 대리석 바닥 위에 검은 대리석 판을 0.004m 차이로 또 깔아 지글거렸고,
       유리판은 바닥과·서로 겹쳤다 — 2026-12-06 지적. 이제 바닥은 한 곳에만 있다.) */
   var glassZ0 = -21;                  // 이 선부터 남쪽이 유리바닥
-  g.add(twBox(ew, 0.34, glassZ0 - E.z0, cx, Y - 0.17, (E.z0 + glassZ0) / 2, LM.blackMarble));
+  /* (?v=70) 대리석 슬래브를 아래로 두꺼게 — 윗면만 바닥면(Y)이고 아랫면은 1.2m 아래.
+     다른 바닥 판재와 0.35m 이상 떨어져 713m 높이에서도 깊이 버퍼가 섞이지 않는다. */
+  g.add(twBox(ew, 1.2, glassZ0 - E.z0, cx, Y - 0.6, (E.z0 + glassZ0) / 2, LM.blackMarble));
   // 유리바닥 — 폭 3등분 판을 빈틈없이 이어 붙인다(겹침 0 · 윗면 Y-0.09 — 대리석과 0.09m 띄워
   // 713m 고도에서 폰 깊이 버퍼가 두 면을 섞어 지글거리지 않게 한다 · 2026-12-06 ?v=69)
   for (var gi2 = 0; gi2 < 3; gi2++) {
@@ -976,26 +981,21 @@ function buildSkyOffice200() {
   g.add(twBox(ew - 2, 0.09, 0.3, cx, Y + R.h - 0.24, ecz, M.lamp));
 
   /* 집무 데스크 — 북쪽 벽 앞, 남쪽(스카이워크)을 바라본다 */
-  var dz = R.z0 + 2.6;
+  var dz = R.z0 + 4.2;   // (?v=70) 의장 뒤로 카메라가 물러날 자리를 남긴다(회사 판넬에 닿지 않게)
   g.add(twBox(7.0, 0.14, 2.0, 0, Y + 1.12, dz, M.marble2));
   g.add(twBox(7.1, 0.06, 2.1, 0, Y + 1.20, dz, M.gold));
   g.add(twBox(6.6, 0.98, 0.16, 0, Y + 0.57, dz + 0.98, M.walnut));
   [-3.2, 3.2].forEach(function (sx) {
     g.add(twBox(0.28, 1.1, 1.9, sx, Y + 0.55, dz, M.walnut));
   });
-  // 데스크 위 — 모니터·서류·황금 나침반
-  var mon = twBox(2.4, 1.0, 0.08, -1.2, Y + 1.9, dz - 0.2, M.dark);
-  g.add(mon);
-  var scr = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 0.9),
-    new THREE.MeshBasicMaterial({ map: twTextTexture([{ text: '독도국제무역.com', size: 92, color: '#ffe9b0' }], { W: 1024, H: 410, bg: '#08111d' }), toneMapped: false }));
-  scr.position.set(-1.2, Y + 1.9, dz - 0.155);
-  g.add(scr);
+  // 데스크 위 — (?v=70) 큰 모니터는 가죽 의자에 앉으면 정면을 막아 걷어낸다.
+  // 모니터·노트북은 luxOffice 가 책상 좌우 구석에 아담하게 놓는다. 가운데는 전망이 트이게 비운다.
   g.add(twCyl(1.2, dz - 0.15, 0.42, Y + 1.18, 0.05, 28, M.gold, 0.42));
   g.add(twCyl(1.2, dz - 0.15, 0.30, Y + 1.23, 0.02, 28, M.marble, 0.30));
   var needle = twBox(0.5, 0.03, 0.05, 1.2, Y + 1.26, dz - 0.15, M.goldDark);
   g.add(needle);
   var plateTag = makeNameTag('👑 회장님 집무 데스크');
-  plateTag.position.set(0, Y + 2.75, dz + 0.4);
+  plateTag.position.set(-3.9, Y + 2.35, dz + 0.4);
   g.add(plateTag);
   state.colliders.push({ type: 'box', x: 0, z: dz, hw: 3.6, hd: 1.1, level: 200 });
 
@@ -1192,16 +1192,23 @@ function twBearingBoardCanvas() {
 }
 
 function buildSkyCompassSign(g, Y, M) {
-  /* ① 바닥 나침반 — 스카이워크 가운데를 밟고 서서 방위를 본다 */
+  /* ① 바닥 나침반 — 스카이워크 가운데를 밟고 서서 방위를 본다.
+     (?v=70) 예전에는 금장 격자 윗면(Y+0.10)과 나침반 판이 정확히 같은 높이라
+     713m 높이에서 폰 깊이 버퍼가 두 면을 섞어 바닥에 움직이는 줄무늬가 남았다.
+     바닥 장식은 0.22m 이상 띄우고 polygonOffset + depthWrite:false 로 겹침을 없앤다. */
   var rose = new THREE.Mesh(new THREE.CircleGeometry(3.8, 64),
-    new THREE.MeshBasicMaterial({ map: twCompassCanvas(), transparent: true, toneMapped: false }));
+    new THREE.MeshBasicMaterial({ map: twCompassCanvas(), transparent: true, toneMapped: false,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   rose.rotation.x = -Math.PI / 2;
-  rose.position.set(0, Y + 0.10, -16.4);
+  rose.position.set(0, Y + 0.22, -16.4);
+  rose.renderOrder = 2;
   g.add(rose);
   var roseRing = new THREE.Mesh(new THREE.RingGeometry(3.45, 3.62, 64),
-    new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.75, side: THREE.DoubleSide, toneMapped: false }));
+    new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.75, side: THREE.DoubleSide, toneMapped: false,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   roseRing.rotation.x = -Math.PI / 2;
-  roseRing.position.set(0, Y + 0.16, -16.4);   // 나침반 판과 0.06m 띄워 겹침 0
+  roseRing.position.set(0, Y + 0.28, -16.4);   // 나침반 판과 0.06m 띄움
+  roseRing.renderOrder = 3;
   g.add(roseRing);
 
   /* ② 방위·거리 안내판 — 남쪽 유리벽 앞에 세워 홀(북쪽)을 향한다.
@@ -1474,6 +1481,9 @@ function updateTower(dt) {
     }
   }
   if (TW.globe) TW.globe.rotation.y += dt * 0.12;
+
+  /* 🐦 (?v=70) 야외 데크 갈매기 — 나는 7마리 선회·날갯짓, 앉은 2마리 두리번·숨쉬기 */
+  updateDeckGulls(dt);
 
   /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다 */
   if (TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
@@ -1859,9 +1869,27 @@ function luxTable(g, x, z, y, w, d, tall) {
 /* 바 스툴 — 가죽 시트 + 금장 기둥 */
 function luxStool(g, x, z, y) {
   var M = twLuxMats();
-  g.add(twCyl(x, z, 0.19, y, 0.12, 14, M.leather, 0.19));
-  g.add(twCyl(x, z, 0.05, y, 0.72, 10, M.brass, 0.05));
-  g.add(twCyl(x, z, 0.24, y, 0.04, 16, M.brass, 0.24));
+  /* (?v=70) 예전에는 좌석 판이 바닥 높이에 깔리고 기둥만 72cm 솓아,
+     "파라솔 의자가 엎어져 기둥만 삐죽 나와" 보였다. 이제 발받침 → 기둥 → 좌석 → 등받이 순서로
+     바닥 위에 바로 세운다(좌석 상면 y+0.74 · 등받이는 +z 쪽). */
+  g.add(twCyl(x, z, 0.24, y, 0.05, 18, M.brass, 0.245));            // ① 바닥 발판
+  g.add(twCyl(x, z, 0.045, y + 0.05, 0.58, 10, M.brass, 0.045));     // ② 금장 기둥
+  g.add(twCyl(x, z, 0.045, y + 0.30, 0.03, 12, M.brass, 0.15));     // ③ 발걸이 판
+  g.add(twCyl(x, z, 0.205, y + 0.63, 0.11, 20, M.leather, 0.215));   // ④ 좌석 쿠션(상면 y+0.74)
+  /* ⑤ 등받이 — 등 쪽(+z)으로 살짝 기운 쿠션과 금장 테 */
+  var back = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.055), M.leather);
+  back.position.set(x, y + 0.86, z + 0.185);
+  back.rotation.x = -0.10;
+  g.add(back);
+  var trim = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.030, 0.030), M.brass);
+  trim.position.set(x, y + 0.985, z + 0.170);
+  trim.rotation.x = -0.10;
+  g.add(trim);
+  [-1, 1].forEach(function (s) {
+    var post = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.26, 0.032), M.brass);
+    post.position.set(x + s * 0.145, y + 0.745, z + 0.175);
+    g.add(post);
+  });
 }
 
 /* 에스프레소 머신 — 크롬 바디 + 그룹 헤드 + 컵 */
@@ -2015,24 +2043,27 @@ function luxOffice(g, R, Y) {
   });
 
   /* ② 집무 데스크 업그레이드 — 월넛+골드 엣지·듀얼 모니터·황금 명패·가죽 의장 */
-  var dz = R.z0 + 2.6;
+  var dz = R.z0 + 4.2;   // (?v=70) 의장 뒤로 카메라가 물러날 자리를 남긴다(회사 판넬에 닿지 않게)
   var deskTop = new THREE.MeshStandardMaterial({
     map: twMarbleTexture('#2a1a10', 'rgba(200,170,120,.35)', 1.1), roughness: 0.3, metalness: 0.3
   });
   g.add(twBox(7.2, 0.1, 2.1, 0, Y + 1.16, dz, deskTop));
   g.add(twBox(7.3, 0.05, 2.2, 0, Y + 1.23, dz, M.champagne));
   g.add(twBox(7.3, 0.05, 2.2, 0, Y + 1.09, dz, M.brass));
-  // 듀얼 모니터
-  [-1.9, -0.15].forEach(function (mx) {
-    g.add(twBox(1.7, 0.96, 0.06, mx, Y + 1.86, dz - 0.3, M.leather));
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.86),
+  // 💻 (?v=70) 듀얼 모니터 — 예전 1.7×0.96m 판 2장이 의자 정면을 다 가렸다.
+  //    책상 좌우 구석으로 비키고, 낮고 슬림한 노트북형(0.66×0.40m)으로 줄여 가운데 전망을 비운다.
+  [-2.55, 2.55].forEach(function (mx) {
+    g.add(twBox(0.66, 0.40, 0.035, mx, Y + 1.42, dz - 0.34, M.leather));
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.345),
       new THREE.MeshBasicMaterial({
-        map: twTextTexture([{ text: mx < -1 ? '독도국제무역.com' : '국제상품 변곡', size: 76, color: '#ffe9b0' }],
+        map: twTextTexture([{ text: mx < 0 ? '독도국제무역.com' : '국제상품 변곡', size: 76, color: '#ffe9b0' }],
           { W: 1024, H: 540, bg: '#07121e' }), toneMapped: false
       }));
-    scr.position.set(mx, Y + 1.86, dz - 0.26);
+    scr.position.set(mx, Y + 1.42, dz - 0.32);
     g.add(scr);
-    g.add(twBox(0.4, 0.06, 0.24, mx, Y + 1.35, dz - 0.3, M.brass));
+    // 받침 — 책상 모서리로 살짝 돌려 놓는다(정면을 비스듬히 향해도 시야를 가리지 않게)
+    g.add(twBox(0.16, 0.16, 0.22, mx, Y + 1.29, dz - 0.30, M.brass));
+    g.add(twBox(0.40, 0.02, 0.20, mx, Y + 1.215, dz - 0.30, M.dark));
   });
   // 황금 명패 2개 — '회장님' · '독도국제무역.com'
   [[-3.05, '회장님'], [2.55, '독도국제무역.com']].forEach(function (p) {
@@ -2296,7 +2327,7 @@ function buildSeasideDeck() {
   if (!TW.lowerSea) {
     var sea = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600, 120, 120), twSeaWaveMat());
     sea.rotation.x = -Math.PI / 2;
-    sea.position.set(10, -0.35, 0);
+    sea.position.set(10, TW.SEA_DECK, 0);
     sea.name = 'deck-sea';
     g.add(sea);
     TW.lowerSea = sea;
@@ -2425,7 +2456,261 @@ function buildSeasideDeck() {
   g.add(twBox(0.16, 2.6, 0.16, 26.6, DECK_Y + 1.3, 46.2, M.brass));
   g.add(twBox(0.16, 2.6, 0.16, 30.2, DECK_Y + 1.3, 47.4, M.brass));
 
+  buildDeckGulls(g, DECK_Y);   // 🐦 (?v=70) 데크 하늘을 나는 갈매기 · 난간에 앉아 쉬는 갈매기
+
   return g;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🐦 (?v=70) 야외 해변 데크의 살아 있는 갈매기
+   ──────────────────────────────────────────────────────────────
+   · 나는 갈매기 7마리 — 데크 난간 바깥 바다 위·하늘(x 35~95 · y 4~16)을
+     천천히 선회하며 날갯짓/활공을 번갈아 한다.
+   · 앉은 갈매기 2마리 — 난간 기둥 꼭대기(y = DECK_Y + 1.2)에 발을 딛고 앉아
+     고개를 두리번거리고, 몸통이 숨쉬듯 오르내리며, 가끔 날개를 털어 움직인다.
+   · 둘 다 실제 갈매기 형태: 유선형 흰 몸통 · 회색 윗날개 · 검은 날개 끝 ·
+     노란 부리 · 눈 · 주황빛 다리.
+   ══════════════════════════════════════════════════════════════ */
+function deckGullMats() {
+  if (TW._gullMats) return TW._gullMats;
+  function m(c, r, mt) {
+    var x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: mt || 0 });
+    x.color.convertSRGBToLinear();
+    return x;
+  }
+  TW._gullMats = {
+    body: m(0xf7f9fb, 0.86, 0.02),      // 흰 가슴·몸통
+    back: m(0xc3ccd6, 0.88, 0.02),      // 회색 등·윗날개
+    tip: m(0x23282e, 0.80, 0.04),       // 검은 날개 끝
+    beak: m(0xf2c130, 0.45, 0.10),      // 노란 부리
+    leg: m(0xe8913a, 0.60, 0.05),       // 주황빛 다리·발
+    eye: m(0x11161c, 0.35, 0.20),
+    ring: m(0xd94b3a, 0.60, 0.0)        // 부리 끝 작은 붉은 점
+  };
+  return TW._gullMats;
+}
+
+/* 난간 기둥 위에 앉은 갈매기 — 발바닥이 로컬 y=0 에 닿는다(서 있는 자세) */
+function makePerchedGull(scale) {
+  var M = deckGullMats();
+  var g = new THREE.Group();
+  var S = scale || 1;
+
+  /* ① 다리·발 — 기둥 꼭대기에 딛는다(y 0~0.10) */
+  [-1, 1].forEach(function (sd) {
+    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.009, 0.10, 7), M.leg);
+    leg.position.set(0.015, 0.05, sd * 0.052);
+    g.add(leg);
+    var foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.014, 0.050), M.leg);
+    foot.position.set(0.045, 0.007, sd * 0.052);
+    g.add(foot);
+    [-1, 1].forEach(function (toe) {
+      var t = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.010, 0.012), M.leg);
+      t.position.set(0.075, 0.006, sd * 0.052 + toe * 0.014);
+      t.rotation.y = toe * 0.25;
+      g.add(t);
+    });
+  });
+
+  /* ② 몸통 — 유선형 흰 몸(가슴이 앞으로 나오고 꼬리는 뒤로 처진다) */
+  var bodyG = new THREE.Group();
+  bodyG.position.y = 0.235;
+  g.add(bodyG);
+  var body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 16), M.body);
+  body.scale.set(0.36, 0.20, 0.185);
+  body.rotation.z = 0.11;
+  bodyG.add(body);
+  /* 회색 윗등·어깨 덮개깃 */
+  var back = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 14), M.back);
+  back.scale.set(0.315, 0.135, 0.17);
+  back.position.set(-0.045, 0.042, 0);
+  back.rotation.z = 0.11;
+  bodyG.add(back);
+  /* 꼬리 — 뒤로 뻗어 살짝 내려간 깃 */
+  var tail = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.20, 6), M.back);
+  tail.rotation.z = Math.PI / 2 + 0.42;
+  tail.position.set(-0.245, -0.005, 0);
+  tail.scale.set(0.5, 1, 1.35);
+  bodyG.add(tail);
+  var tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.075, 6), M.tip);
+  tailTip.rotation.z = Math.PI / 2 + 0.42;
+  tailTip.position.set(-0.325, -0.035, 0);
+  tailTip.scale.set(0.42, 1, 1.2);
+  bodyG.add(tailTip);
+
+  /* ③ 접은 날개 — 몸통 옆에 붙은 회색 판, 끝은 검정 날개깃 */
+  var wings = [];
+  [-1, 1].forEach(function (sd) {
+    var wp = new THREE.Group();
+    wp.position.set(-0.005, 0.028, sd * 0.088);
+    var w = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), M.back);
+    w.scale.set(0.285, 0.090, 0.042);
+    w.rotation.z = 0.13;
+    wp.add(w);
+    var wt = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), M.tip);
+    wt.scale.set(0.105, 0.042, 0.036);
+    wt.position.set(-0.225, -0.032, 0);
+    wp.add(wt);
+    wp.userData.sd = sd;
+    bodyG.add(wp);
+    wings.push(wp);
+  });
+
+  /* ④ 목·머리 — 따로 묶어 두리번거리게 한다(몸통 위로 목을 세운다) */
+  var neck = new THREE.Group();
+  neck.position.set(0.105, 0.100, 0);
+  bodyG.add(neck);
+  var neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.052, 0.115, 10), M.body);
+  neckMesh.position.set(0.012, 0.045, 0);
+  neckMesh.rotation.z = -0.16;
+  neck.add(neckMesh);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 14), M.body);
+  head.scale.set(0.115, 0.112, 0.104);
+  head.position.set(0.030, 0.118, 0);
+  neck.add(head);
+  var crown = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 12), M.back);
+  crown.scale.set(0.100, 0.072, 0.098);
+  crown.position.set(0.018, 0.145, 0);
+  neck.add(crown);
+  var beak = new THREE.Mesh(new THREE.ConeGeometry(0.030, 0.115, 8), M.beak);
+  beak.rotation.z = -Math.PI / 2 - 0.06;
+  beak.position.set(0.125, 0.112, 0);
+  neck.add(beak);
+  var beakDot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 5), M.ring);
+  beakDot.position.set(0.163, 0.104, 0);
+  neck.add(beakDot);
+  [-1, 1].forEach(function (sd) {
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 8, 6), M.eye);
+    eye.position.set(0.070, 0.128, sd * 0.062);
+    neck.add(eye);
+    var eyeRing = new THREE.Mesh(new THREE.TorusGeometry(0.0175, 0.004, 6, 10), M.tip);
+    eyeRing.position.set(0.070, 0.128, sd * 0.062);
+    eyeRing.rotation.y = Math.PI / 2;
+    neck.add(eyeRing);
+  });
+
+  g.scale.setScalar(S);
+  g.userData.body = bodyG;
+  g.userData.neck = neck;
+  g.userData.wings = wings;
+  return g;
+}
+
+function buildDeckGulls(deckGroup, DECK_Y) {
+  if (TW.deckGulls) return;
+  var g = deckGroup;
+  var fly = [], perch = [];
+
+  /* ① 하늘을 나는 갈매기 7마리 — 난간 바깥 바다 위를 큰 원을 그리며 선회 */
+  var courses = [
+    { cx: 78, cz: 46, r: 11, y: 8.5 },
+    { cx: 82, cz: 30, r: 16, y: 12.0 },
+    { cx: 72, cz: 74, r: 13, y: 6.2 },
+    { cx: 52, cz: 94, r: 15, y: 9.6 },
+    { cx: 86, cz: 8, r: 19, y: 14.5 },
+    { cx: 62, cz: 88, r: 9, y: 4.6 },
+    { cx: 76, cz: 58, r: 7, y: 5.4 }
+  ];
+  for (var i = 0; i < courses.length; i++) {
+    var c = courses[i];
+    var s = 1.00 + (i % 3) * 0.18;
+    var bird = makeGull(s);
+    bird.userData.wings = bird.userData.wings || [];
+    g.add(bird);
+    fly.push({
+      g: bird, cx: c.cx, cz: c.cz, r: c.r, y: c.y,
+      az: (i * 1.31) % (Math.PI * 2),
+      sp: (2.0 + (i % 4) * 0.35) / c.r,       // 2.0~3.05 m/s — 실제 갈매기 유영 속도
+      ph: i * 0.9,
+      flap: 2.6 + (i % 3) * 0.3,
+      flapOn: 1.5 + (i % 4) * 0.4,
+      glideOn: 3.2 + (i % 3) * 1.1,
+      rw: 0.46 + (i % 3) * 0.05,
+      glide: 0.15 + (i % 3) * 0.03,
+      dr: 1.1 + (i % 4) * 0.5
+    });
+  }
+
+  /* ② 난간 기둥 위에 앉아 쉬는 갈매기 2마리 — 기둥 꼭대기 y = DECK_Y + 1.2 */
+  var postTop = DECK_Y + 1.2;
+  [
+    { x: 66, z: 50, face: Math.PI },          // 동쪽 난간 기둥 — 서쪽(데크 안)을 본다
+    { x: 52, z: 80, face: Math.PI / 2 }       // 남쪽 난간 기둥 — 북쪽(데크 안)을 본다
+  ].forEach(function (p, k) {
+    var bird = makePerchedGull(1.35 + k * 0.10);
+    bird.position.set(p.x, postTop, p.z);
+    bird.rotation.y = p.face;
+    g.add(bird);
+    perch.push({
+      g: bird, baseY: postTop, ph: k * 2.7,
+      lookPh: k * 1.9, ruffleAt: 3.4 + k * 4.1, ruffle: 0
+    });
+  });
+
+  TW.deckGulls = { fly: fly, perch: perch };
+}
+
+/* 매 프레임 — 나는 갈매기 선회·날갯짓, 앉은 갈매기 두리번·숨쉬기·날개 털기 */
+function updateDeckGulls(dt) {
+  var D = TW.deckGulls;
+  if (!D) return;
+  var t = state.elapsed;
+  for (var i = 0; i < D.fly.length; i++) {
+    var b = D.fly[i];
+    var az = b.az + t * b.sp;
+    var rr = b.r + Math.sin(t * 0.19 + b.ph) * b.dr;
+    var y = b.y + Math.sin(t * 0.31 + b.ph) * 0.9;
+    b.g.position.set(b.cx + Math.sin(az) * rr, y, b.cz - Math.cos(az) * rr);
+    /* 진행 방향을 보고, 원 안쪽으로 살짝 기운다 */
+    b.g.rotation.y = Math.atan2(-Math.sin(az), Math.cos(az));
+    b.g.rotation.z = 0.10 + Math.sin(t * 0.4 + b.ph) * 0.02;
+    b.g.rotation.x = Math.sin(t * 0.5 + b.ph) * 0.03;
+    /* 날갯짓 ↔ 활공 */
+    var P = b.flapOn + b.glideOn;
+    var u = ((t + b.ph) % P + P) % P;
+    var w = 0;
+    if (u < b.flapOn) {
+      var d = Math.min(u, b.flapOn - u);
+      var e = d >= 0.5 ? 1 : d / 0.5;
+      w = e * e * (3 - 2 * e);
+    }
+    var flapAng = Math.sin(t * b.flap + b.ph) * b.rw;
+    var glideAng = b.glide + Math.sin(t * 0.4 + b.ph) * 0.02;
+    var ang = glideAng + w * (flapAng - glideAng);
+    var wg = b.g.userData.wings;
+    if (wg && wg.length === 2) {
+      wg[0].rotation.x = ang * wg[0].userData.sign;
+      wg[1].rotation.x = ang * wg[1].userData.sign;
+    }
+  }
+  for (var j = 0; j < D.perch.length; j++) {
+    var p = D.perch[j], ud = p.g.userData;
+    /* 숨쉬듯 몸통이 아주 조금 오르내린다 */
+    p.g.position.y = p.baseY + Math.sin(t * 1.25 + p.ph) * 0.006;
+    /* 고개 두리번 — 좌우로 천천히 돌아보고, 가끔 아래를 쪼아 본다 */
+    var look = Math.sin(t * 0.52 + p.lookPh);
+    var turn = look * 0.62 + Math.sin(t * 1.7 + p.ph) * 0.05;
+    var peck = Math.max(0, Math.sin(t * 0.31 + p.ph) - 0.86) * 2.2;
+    ud.neck.rotation.y = turn;
+    ud.neck.rotation.x = peck * 0.55;
+    ud.neck.rotation.z = -peck * 0.25;
+    /* 가끔 날개를 살짝 털어 다듬는다 */
+    if (t > p.ruffleAt) {
+      p.ruffleAt = t + 8.5 + (j * 3.7);
+      p.ruffle = 0.001;
+    }
+    if (p.ruffle > 0) {
+      p.ruffle += dt;
+      var k = p.ruffle / 0.85;
+      if (k >= 1) { p.ruffle = 0; ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0; }
+      else {
+        var amp = Math.sin(k * Math.PI) * 0.42;
+        ud.wings[0].rotation.z = amp * ud.wings[0].userData.sd;
+        ud.wings[1].rotation.z = amp * ud.wings[1].userData.sd;
+        ud.body.rotation.x = Math.sin(k * Math.PI * 2) * 0.05;
+      }
+    }
+  }
 }
 
 /* 데크(야외) 판정 — updateTower·pitchRange·안내가 함께 쓴다 */
