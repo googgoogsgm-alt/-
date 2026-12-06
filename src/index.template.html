@@ -97,8 +97,8 @@
      1인칭(가장 좁음) → 앉기 → DKD → 보물찾기(가장 넓음) → 인사 줄.
      층·방과 상관없이 같은 순서를 유지해 들쭉날쭉하지 않게 한다. */
   #fabs > #btn-view{order:1}
-  #fabs > #btn-sit{order:2}
-  #fabs > #btn-dkd{order:3}
+  #fabs > #btn-dkd{order:2}
+  #fabs > #btn-sit{order:3}
   #fabs > #btn-treasure{order:4}
   #fabs > #greet{order:5}
   .fab{border:0;cursor:pointer;font-family:inherit;font-weight:700;color:var(--ink);
@@ -787,6 +787,16 @@
   .tw120-card i{font-style:normal;font-size:10px;color:#8fa8c2}
   .tw120-yt{display:inline-block;margin-top:9px;font-size:11px;font-weight:900;color:#8fc0ff;text-decoration:none}
   .tw120-note{margin:12px 0 0;font-size:10px;font-weight:700;line-height:1.55;color:#8b96a8}
+  /* (?v=70) 120F 유튜브 소리 — 숨기지 않고 렌더 트리에 살아 있는 작은 플레이어(2×2px) */
+  #yt120-audio{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.011;
+    pointer-events:none;z-index:0}
+  #yt120-audio iframe{width:2px;height:2px;border:0}
+  #yt120-sound{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(212px + env(safe-area-inset-bottom));
+    z-index:22;display:none;align-items:center;gap:6px;border:1.3px solid rgba(201,162,39,.85);border-radius:999px;
+    background:linear-gradient(140deg,#101f33,#1d3550);color:#f6e3a3;font-family:inherit;font-size:12px;font-weight:900;
+    padding:9px 14px;box-shadow:0 10px 26px rgba(6,14,26,.45);cursor:pointer}
+  #yt120-sound.show{display:inline-flex;animation:pulseSound 1.8s ease-in-out infinite}
+  body.touch #yt120-sound{bottom:calc(228px + env(safe-area-inset-bottom))}
   #tw-view-note{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
     z-index:14;padding:10px 18px;border-radius:999px;border:1.3px solid rgba(201,162,39,.8);
     background:rgba(9,17,29,.9);color:#f6e3a3;font-size:12px;font-weight:900;letter-spacing:.01em;
@@ -17704,9 +17714,9 @@
     } else if (c.kind === 'office') {
       /* 👑 200F 회전의자 — 앉는 순간부터 눈높이로 책상·스카이워크를 바로 본다
          (의자 등받이·모니터·회사 판넬이 시야를 가리지 않는다). */
-      state.pitch = -0.02;
-      state.camPos.set(c.x, state.floorY + 1.64, c.z + 0.86);
-      state.camLook.set(c.x, state.floorY + 1.64, c.z + 5.2);
+      state.pitch = 0.16;
+      state.camPos.set(c.x, state.floorY + 1.70, c.z + 0.80);
+      state.camLook.set(c.x, state.floorY + 1.05, c.z + 4.8);
     } else {
       state.camLook.set(c.x + Math.sin(c.ry) * 1.9, state.floorY + 1.0, c.z + Math.cos(c.ry) * 1.9);
     }
@@ -18011,11 +18021,11 @@
     var officeSeat = !!(seatC && seatC.kind === 'office' && !state.firstPerson);
     if (officeSeat) {
       var oyaw = state.yaw, ocs = Math.cos(state.pitch), osn = Math.sin(state.pitch);
-      desired.set(seatC.x + Math.sin(oyaw) * 0.86, a.y + 1.64, seatC.z + Math.cos(oyaw) * 0.86);
+      desired.set(seatC.x + Math.sin(oyaw) * 0.80, a.y + 1.70, seatC.z + Math.cos(oyaw) * 0.80);
       focus.set(desired.x + Math.sin(oyaw) * ocs * 4.8,
-                a.y + 1.64 - osn * 4.8,
+                a.y + 1.70 - osn * 4.8,
                 desired.z + Math.cos(oyaw) * ocs * 4.8);
-      if (focus.y < a.y + 0.4) focus.y = a.y + 0.4;
+      if (focus.y < a.y + 0.35) focus.y = a.y + 0.35;
     }
     /* 📚 쉼터 소파 · ☕ 카페 의자 — 소파 등받이·테이블에 가리지 않게 앉은 자리 눈높이에서
        앞을 바라보는 시점(카메라는 몸 앞쪽, 아바타는 화면 뒤로) */
@@ -18041,7 +18051,7 @@
       focus.set(S1.x, S1.y + a.y, S1.z);
     }
     /* 앉아서 볼 때는 극장 렌즈처럼 화각을 조금 넓혀 스크린이 잘리지 않게 */
-    var wantFov = (state.baseFov || 58) / (state.zoom || 1) + (cinemaSeat ? 6 : 0);
+    var wantFov = (state.baseFov || 58) / (state.zoom || 1) + (cinemaSeat ? 6 : 0) + (officeSeat ? 10 : 0);
     if (Math.abs(cam.fov - wantFov) > 0.15) { cam.fov = wantFov; cam.updateProjectionMatrix(); }
 
     var f = 1 - Math.exp(-9 * dt);
@@ -18210,17 +18220,10 @@
       state.nearYt120 = false;
       var ttxt = null;
       if (state.floor === 120 && Math.hypot(p.x - 30, p.z + 15) < 6.2) {
-        state.nearYt120 = true;
-        ttxt = '📺 유튜브 대형 화면 · 눌러서 영상 불러오기';
+        state.nearYt120 = true;      // E 키로 영상 고르기(단추 알약은 띄우지 않는다)
       }
-      /* (?v=70) 층 이름·장소 소개 알약은 걷어낸다 — 위쪽 층 표시와 중복되고, 화면에는
-         실제로 누를 수 있는 것(유튜브 화면 등)만 남긴다. */
-      if (ttxt) {
-        if ($('near-text').textContent !== ttxt) $('near-text').textContent = ttxt;
-        el.classList.add('show');
-      } else if (el.classList.contains('show')) {
-        el.classList.remove('show');
-      }
+      /* (?v=70) 층 이름·장소 소개 알약은 걷어낸다 — 위쪽 층 표시와 중복된다(120F·200F 공통). */
+      if (el.classList.contains('show')) el.classList.remove('show');
       return;
     }
     // 🎬 1층 남쪽 문화공간 — 긴 통로 · 왼쪽 첫 방 영화관 · 두 번째 방 노래방 · 서쪽 오락실
@@ -18428,7 +18431,8 @@
       return;
     }
     state.nearTreasure = null;
-    // 💁 프런트데스크 — 카운터 앞에 서면 '프런트데스크 질문하기' 알약
+    // 💁 프런트데스크 — (?v=70) 하단 알약은 걷어낸다. 다가서면 루아·도현 머리 위에 5초 말풍선이 뜨고,
+    //    캐릭터를 직접 누르거나 E 키로 대화를 연다.
     var ddx = DESK.cx - p.x, ddz = DESK.cz - p.z;
     var dDist = Math.hypot(ddx, ddz);
     var dFace = dDist > 0.01 ? (ddx / dDist) * camDir.x + (ddz / dDist) * camDir.z : 1;
@@ -18436,18 +18440,11 @@
       var dWho = Math.abs(p.x + DESK.hostX) <= Math.abs(p.x - DESK.hostX) ? 'lua' : 'dohyun';
       state.nearDesk = { who: dWho };
       state.near = null; state.nearTV = null;
-      if (el.classList.contains('show') && $('near-text').textContent === DESK_HINT) return;
-      $('near-text').textContent = DESK_HINT;
-      el.classList.add('show');
+      if (el.classList.contains('show')) el.classList.remove('show');
       return;
     }
     if (state.nearDesk) {
-      // 프런트데스크 안내에서 막 벗어났다 — 알약 글자를 비워 판넬·TV 안내가 새로 채우게 한다
       state.nearDesk = null;
-      if ($('near-text').textContent === DESK_HINT) {
-        $('near-text').textContent = '';
-        el.classList.remove('show');
-      }
     }
     // 🩷 피클 비서(희망이·방 안내) — 2.4m 안에 서면 대화 알약
     var pk = nearestPickle(p);
@@ -29966,6 +29963,8 @@
     radius: 4.0, near: 2.2, inside: false, last: -1e9, cooldown: 45000,
     gap: 6000, turn: 0, count: 0, lastEvent: null
   };
+  /* (?v=70) 데스크에 다가섰을 때만 5초 뜨는 안내 말풍선 상태 */
+  var DESK_TIP = { last: -1e9, turn: 0 };
   var DESK_GREET_LINES = {
     lua: [
       '안녕하세요! 독도국제무역 프런트데스크입니다. 무엇을 안내해 드릴까요?',
@@ -29996,6 +29995,18 @@
     var justIn = inside && !DESK_GREET.inside;
     DESK_GREET.inside = inside;
     if (!inside) return;
+    /* (?v=70) 데스크에 다가서면 루아·도현 머리 옆에 5초 안내 말풍선을 띄운다.
+       하단에 계속 떠 있던 '💬 루아·도현을 누르세요' 알약은 없앴다 — 직접 누르거나 E 키로 대화. */
+    if (justIn && now - DESK_TIP.last > 2000) {
+      DESK_TIP.last = now;
+      var twho = (DESK_TIP.turn++ % 2 === 0) ? 'lua' : 'dohyun';
+      var tfig = HOSTS[twho];
+      if (tfig) showBubble(tfig, twho === 'lua' ? '루아' : '도현', '궁금한 게 있으면 저를 눌러 보세요!');
+      hostGesture(twho, 'wave');
+      DESK_GREET.last = now;   // 같은 순간 인사말이 말풍선을 덮지 않게
+      state.lastDeskTip = { who: twho, text: '궁금한 게 있으면 저를 눌러 보세요!', at: now };
+      return;
+    }
     if (now - DESK_GREET.last < DESK_GREET.cooldown) return;
     if (now - DESK_GREET.last < DESK_GREET.gap) return;
     if (!(justIn || d < DESK_GREET.near)) return;

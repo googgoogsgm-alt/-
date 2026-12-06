@@ -1379,6 +1379,8 @@ function twLiftRenderList() {
       '<span class="twl-go">' + (here ? '지금 층' : '이동') + '</span>';
     b.addEventListener('click', function () {
       if (here) { closeTowerLift(); return; }
+      /* (?v=70) 사용자 터치 안에서 동기적으로 120F 유튜브 재생을 건다(모바일 자동재생 정책) */
+      if (f.n === 120) { try { tw120StartAudio(); } catch (e) {} }
       towerRide(f.n);
     });
     box.appendChild(b);
@@ -1432,11 +1434,16 @@ function towerRide(to) {
     var sp = towerSpawn(to);
     teleport({ x: sp.x, z: sp.z, yaw: sp.yaw, pitch: sp.pitch, floor: to });
     toast('🛗 ' + towerFace(to) + ' ' + towerName(to).replace(/^\d+F\s*/, '') + ' 도착', 2800);
-    /* 📺 120F 에 도착하면 마지막 유튜브 영상을 소리와 함께 자동 재생 (엘리베이터 버튼 탭 = 사용자 제스처) */
+    /* 📺 (?v=70) 120F 에 도착하면 유튜브가 실제로 재생된다 — 숨기지 않은 작은 플레이어에서
+       무음으로 먼저 재생을 보장하고 소리는 바로 unMute 시도(터치 제스처 안에서 시작됨).
+       다른 층으로 내려가면 정지한다. */
     if (to === 120) {
-      setTimeout(function () { try { tw120AutoResume(); } catch (e) {} }, 700);
-    } else if (typeof tw120Close === 'function' && !$('tw120Modal').classList.contains('hidden')) {
-      tw120Close();        // 다른 층으로 내려가면 소리도 정지
+      setTimeout(function () { try { tw120StartAudio(); } catch (e) {} }, 300);
+    } else {
+      try { tw120StopAudio(); } catch (e) {}
+      if (typeof tw120Close === 'function' && !$('tw120Modal').classList.contains('hidden')) {
+        tw120Close();        // 다른 층으로 내려가면 소리도 정지
+      }
     }
   }
   function step() {
@@ -1484,6 +1491,15 @@ function updateTower(dt) {
 
   /* 🐦 (?v=70) 야외 데크 갈매기 — 나는 7마리 선회·날갯짓, 앉은 2마리 두리번·숨쉬기 */
   updateDeckGulls(dt);
+
+  /* 📺 (?v=70) 120F 유튜브 — 재생 중이면 [🔊 유튜브 소리 켜기] 단추를 늘 보이게 유지한다.
+     (다른 코드가 style 을 건드려도 매 프레임 한 번 맞춰 둔다) */
+  if (TW_YT_AUDIO.soundBtn) {
+    var wantShow = TW_YT_AUDIO.on && state.floor === 120 && !TW_YT_AUDIO.userSound;
+    var disp = TW_YT_AUDIO.soundBtn.style.display;
+    if (wantShow && disp !== 'inline-flex') TW_YT_AUDIO.soundBtn.style.display = 'inline-flex';
+    else if (!wantShow && disp !== 'none') TW_YT_AUDIO.soundBtn.style.display = 'none';
+  }
 
   /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다 */
   if (TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
@@ -2787,6 +2803,111 @@ function buildPodiumFacade() {
    ══════════════════════════════════════════════════════════════ */
 var TW_YT_SEARCH = { seq: 0, busy: false, q: '' };
 
+/* ══════════════════════════════════════════════════════════════
+   📺 (?v=70) 120F 유튜브 소리 — 3D 판넬 뒤에서 실제로 재생되는 작은 플레이어
+   ──────────────────────────────────────────────────────────────
+   · 예전에는 썸네일 + '재생 중' 글자만 그려지고 소리는 모바일에서 늘 막혔다.
+   · iframe 을 display:none/0×0 으로 숨기면 브라우저가 재생을 멈춘다 — 그래서 2×2px 로
+     렌더 트리에 살려 두고(투명도 0.011), 엘리베이터의 120F 버튼 터치 안에서 동기적으로
+     autoplay 재생을 건다.
+   · 소리 있는 자동재생이 막히는 폰을 위해 무음(mute=1)으로 먼저 재생을 보장하고,
+     바로 unMute·setVolume 을 여러 번 보낸다. 그래도 무음이면 [🔊 유튜브 소리 켜기]
+     단추 하나로 즉시 소리가 난다.
+   ══════════════════════════════════════════════════════════════ */
+var TW_YT_AUDIO = {
+  DEFAULT_ID: 'jfKfPfyJRdk',
+  DEFAULT_TITLE: 'lofi hip hop radio — beats to relax/study to',
+  id: '', box: null, frame: null, soundBtn: null, on: false, muteTry: 0
+};
+
+function tw120SavedVideo() {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('mg_tw120_yt') || 'null'); } catch (e) { saved = null; }
+  var id = TW_YT.id || (saved && saved.id) || TW_YT_AUDIO.DEFAULT_ID;
+  var title = TW_YT.title || (saved && saved.title) || TW_YT_AUDIO.DEFAULT_TITLE;
+  return { id: String(id || ''), title: String(title || '유튜브 영상') };
+}
+
+/* [?] 120F 유튜브 소리 켜기 — 한 번 누르면 즉시 소리 */
+function tw120SoundBtn() {
+  if (TW_YT_AUDIO.soundBtn) return TW_YT_AUDIO.soundBtn;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'yt120-sound';
+  b.innerHTML = '🔊 유튜브 소리 켜기';
+  b.style.display = 'none';
+  b.addEventListener('click', function () {
+    tw120Cmd('unMute', []);
+    tw120Cmd('setVolume', [90]);
+    tw120Cmd('playVideo', []);
+    tw120Cmd('unMute', []);
+    TW_YT_AUDIO.userSound = true;      // 사용자가 직접 켰다 — 단추는 다시 띄우지 않는다
+    b.style.display = 'none';
+  });
+  document.body.appendChild(b);
+  TW_YT_AUDIO.soundBtn = b;
+  return b;
+}
+
+function tw120Cmd(func, args) {
+  var f = TW_YT_AUDIO.frame;
+  if (!f || !f.contentWindow) return;
+  try {
+    f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*');
+  } catch (e) {}
+}
+
+/* 사용자 터치(엘리베이터 120F 버튼) 안에서 동기적으로 불리는 함수 */
+function tw120StartAudio(force) {
+  var A = TW_YT_AUDIO;
+  var v = tw120SavedVideo();
+  if (!v.id) return false;
+  if (!TW_YT.id) twYtSetVideo(v.id, v.title);          // 3D 판넬에도 그 영상을 건다
+  /* 2×2 플레이어 — 숨기지 않고 화면 모서리에 살려 둔다 */
+  if (!A.box) {
+    var box = document.createElement('div');
+    box.id = 'yt120-audio';
+    document.body.appendChild(box);
+    A.box = box;
+  }
+  if (A.on && A.id === v.id && !force) {
+    tw120Cmd('playVideo', []);
+    return true;
+  }
+  A.id = v.id;
+  A.on = true;
+  var origin = (location.origin && location.origin !== 'null') ? location.origin : 'https://googgoogsgm-alt.github.io';
+  /* 무음 먼저(모바일 보장) → 바로 unMute 시도 */
+  A.box.innerHTML = '<iframe id="yt120-frame" src="https://www.youtube.com/embed/' + encodeURIComponent(v.id) +
+    '?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&loop=1&playlist=' + encodeURIComponent(v.id) +
+    '&enablejsapi=1&origin=' + encodeURIComponent(origin) +
+    '" title="120F 유튜브 소리" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>';
+  A.frame = A.box.querySelector('iframe');
+  A.muteTry = 0;
+  [80, 400, 1100, 2200, 3800].forEach(function (ms) {
+    setTimeout(function () {
+      if (!TW_YT_AUDIO.on) return;
+      tw120Cmd('playVideo', []);
+      tw120Cmd('unMute', []);
+      tw120Cmd('setVolume', [90]);
+    }, ms);
+  });
+  /* 무음으로라도 반드시 재생되게 — 소리 안내 단추를 띄워 둔다 */
+  tw120SoundBtn().style.display = 'inline-flex';   // 무음으로라도 재생 중 — 한 번 누르면 소리
+  return true;
+}
+
+function tw120StopAudio() {
+  var A = TW_YT_AUDIO;
+  A.userSound = false;
+  A.on = false;
+  A.id = '';
+  if (A.frame) { try { tw120Cmd('stopVideo', []); } catch (e) {} }
+  if (A.box) { A.box.innerHTML = ''; A.frame = null; }
+  if (A.soundBtn) A.soundBtn.style.display = 'none';
+}
+
+
 function tw120Open() {
   if (!$('tw120Modal')) return;
   var url = $('tw120-url');
@@ -2803,6 +2924,8 @@ function tw120Close() {
   document.body.classList.remove('modal-open');
   var p = $('tw120-player');
   if (p) { p.classList.add('hidden'); p.innerHTML = ''; }   // 재생 중이던 소리를 끊는다
+  /* (?v=70) 창을 닫으면 120F 에 있는 동안 작은 플레이어로 계속 재생 */
+  if (state.floor === 120) setTimeout(function () { try { tw120StartAudio(true); } catch (e) {} }, 260);
 }
 function tw120Play(id, title, keep) {
   var p = $('tw120-player');
@@ -2817,6 +2940,8 @@ function tw120Play(id, title, keep) {
   p.innerHTML = '<iframe id="tw120-frame" src="https://www.youtube.com/embed/' + encodeURIComponent(id) +
     '?autoplay=1&mute=0&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(origin) +
     '" title="유튜브 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>';
+  /* (?v=70) 창 플레이어가 소리를 내므로 뒤의 작은 플레이어는 잠시 멈춘다 */
+  try { if (typeof tw120StopAudio === 'function') tw120StopAudio(); } catch (e) {}
   twYtSetVideo(id, title);
   tw120Unmute();
   try {
@@ -2845,21 +2970,9 @@ function tw120Unmute() {
   });
 }
 
-/* 🛗 120F 도착 시 — 마지막으로 틀었던 유튜브가 있으면 소리까지 자동 재생(?v=69 지시) */
+/* 🛗 120F 도착 시 — 마지막으로 틀었던 유튜브를 자동 재생(?v=70: 창을 열지 않고 소리만) */
 function tw120AutoResume() {
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem('mg_tw120_yt') || 'null'); } catch (e) { saved = null; }
-  var id = (TW_YT.id || (saved && saved.id) || '');
-  if (!id) return false;
-  var title = TW_YT.title || (saved && saved.title) || '유튜브 영상';
-  if (!TW_YT.id) twYtSetVideo(id, title);
-  var m = $('tw120Modal');
-  if (!m) return false;
-  m.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  state.modalOpenedAt = performance.now();
-  tw120Play(id, title, false);
-  return true;
+  return tw120StartAudio();
 }
 function tw120Paint(items, msg) {
   var list = $('tw120-list');
