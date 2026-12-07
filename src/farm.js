@@ -386,6 +386,22 @@ function buildFarmGate(g) {
   [1, -1].forEach(function (s) {
     g.add(twBox(0.06, 0.06, 1.6, mid + s * 3.4, 3.9, G.z, M.woodLight));
   });
+  /* (?v=71) 문 아래 좌우 안내 — 폰의 좁은 화면에서도 두 상점 위치를 알 수 있게 */
+  [['← 🌱 씨앗·농기구 · 무료', -1, 41.9], ['🧺 농산물 매입 →', 1, 50.1]].forEach(function (t) {
+    var s = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.6),
+      new THREE.MeshBasicMaterial({
+        map: twTextTexture([{ text: t[0], size: 64, color: '#2a1b00' }],
+          { W: 720, H: 150, bg: '#f2d470', glow: false }),
+        toneMapped: false
+      }));
+    s.position.set(t[2], 2.28, G.z - 0.3);
+    s.rotation.y = Math.PI;
+    g.add(s);
+    var back = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.6),
+      new THREE.MeshBasicMaterial({ color: 0x3d2b18, toneMapped: false }));
+    back.position.set(t[2], 2.28, G.z - 0.26);
+    g.add(back);
+  });
 }
 
 /* ④ 상점 — 열린 부스(기둥·차양·카운터·간판·상인) */
