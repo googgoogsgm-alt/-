@@ -517,16 +517,16 @@ function labBuildStations(g, R, Y, M) {
     grp.add(twCyl(seatX, 0, 0.06, 0.02, 0.46, 8, M.steel2, 0.06));
 
     /* 연구 패널 — 벽 쪽에서 통로를 향해 서 있다 */
-    grp.add(twBox(0.08, 2.16, 1.86, panelX, 2.52, 0, M.navyDeep));
-    grp.add(twBox(0.05, 2.24, 0.05, panelX + xIn * 0.06, 2.52, -0.94, M.gold));
-    grp.add(twBox(0.05, 2.24, 0.05, panelX + xIn * 0.06, 2.52, 0.94, M.gold));
-    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 3.61, 0, M.gold));
-    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 1.44, 0, M.goldDark));
+    grp.add(twBox(0.08, 1.86, 1.86, panelX, 2.52, 0, M.navyDeep));
+    grp.add(twBox(0.05, 1.94, 0.05, panelX + xIn * 0.06, 2.52, -0.94, M.gold));
+    grp.add(twBox(0.05, 1.94, 0.05, panelX + xIn * 0.06, 2.52, 0.94, M.gold));
+    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 3.50, 0, M.gold));
+    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 1.54, 0, M.goldDark));
 
     var cv = document.createElement('canvas');
-    cv.width = 420; cv.height = 500;
+    cv.width = 512; cv.height = 512;
     var tex = labCanvasTex(cv);
-    var panel = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 2.07),
+    var panel = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 1.74),
       new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
     panel.position.set(panelX + xIn * 0.22, 2.52, 0);
     panel.rotation.y = ry;
@@ -535,7 +535,7 @@ function labBuildStations(g, R, Y, M) {
     state.pickable.push(panel);
 
     /* 데스크 위 모니터(작은 화면) — 같은 캔버스를 작게 */
-    var mon = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.46),
+    var mon = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5),
       new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
     mon.position.set(deskX + xIn * 0.12, 1.12, 0);
     mon.rotation.y = ry;
@@ -551,7 +551,7 @@ function labBuildStations(g, R, Y, M) {
 
     /* 스탠드 조명 — 패널 위 작은 금빛 */
     var sp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), M.lamp);
-    sp.position.set(panelX + xIn * 0.25, 3.74, 0);
+    sp.position.set(panelX + xIn * 0.25, 3.64, 0);
     grp.add(sp);
 
     LAB.stations.push({
@@ -567,7 +567,14 @@ function labBuildStations(g, R, Y, M) {
 function labDrawStation(st) {
   var slot = labSlotData(st.idx);
   var c = st.ctx, W = st.cv.width, H = st.cv.height;
+  c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, W, H);
+  /* 내용은 420×500 으로 짜여 있다 — POT(512×512) 캔버스에 비율 그대로 가운데 앉힌다 */
+  var kk = Math.min(W / 420, H / 500);
+  c.save();
+  c.translate((W - 420 * kk) / 2, (H - 500 * kk) / 2);
+  c.scale(kk, kk);
+  W = 420; H = 500;
   var bg = c.createLinearGradient(0, 0, 0, H);
   if (!slot || slot.status !== 'active') {
     bg.addColorStop(0, '#0b1520'); bg.addColorStop(1, '#101d28');
@@ -592,6 +599,7 @@ function labDrawStation(st) {
     c.lineWidth = 2;
     c.strokeRect(24, 24, W - 48, H - 48);
     c.setLineDash([]);
+    c.restore();
     st.tex.needsUpdate = true;
     return;
   }
@@ -677,6 +685,7 @@ function labDrawStation(st) {
     c.font = '700 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.fillText(t ? t.direction : '', x0 + 10, 448);
   });
+  c.restore();
   try { c.getImageData(0, 0, 1, 1); } catch (e) {}
   st.tex.needsUpdate = true;
 }
