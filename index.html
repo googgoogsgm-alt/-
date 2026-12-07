@@ -38900,17 +38900,17 @@ function labDrawStation(st) {
 /* 캔버스 텍스처를 GPU 에 한 번 더 올린다 — 실서버(네트워크가 느린 환경)에서 첫 업로드가
    빠져 전광판이 검게 남는 경우가 있어, 데이터를 그린 직후 몇 번 더 밀어 준다(2026-12-08). */
 function labRefreshTextures() {
-  if (LAB.board && LAB.board.tex) {
-    LAB.board.tex.needsUpdate = true;
-    if (LAB.board.mesh && LAB.board.mesh.material) LAB.board.mesh.material.needsUpdate = true;
-  }
+  /* 단순히 needsUpdate 만 켜면 이미 올라간 빈 텍스처가 그대로 남는 기기가 있다.
+     그림을 **다시 그리고**(캔버스 flush 포함) 머티리얼까지 다시 컴파일해 확실히 갱신한다. */
+  if (LAB.data) { try { labDrawBoard(); } catch (e) {} }
   for (var i = 0; i < LAB.stations.length; i++) {
     var st = LAB.stations[i];
     if (!st || !st.tex) continue;
-    st.tex.needsUpdate = true;
+    try { labDrawStation(st); } catch (e) {}
     if (st.panel && st.panel.material) st.panel.material.needsUpdate = true;
     if (st.monitor && st.monitor.material) st.monitor.material.needsUpdate = true;
   }
+  if (LAB.board && LAB.board.mesh && LAB.board.mesh.material) LAB.board.mesh.material.needsUpdate = true;
 }
 
 function labApplyData(d, src) {
