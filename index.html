@@ -132,7 +132,7 @@
   #boot-msg:empty{display:none}
 
   /* ── 모달 ───────────────────────────────── */
-  .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  .overlay{position:fixed;inset:0;z-index:33;display:flex;align-items:center;justify-content:center;
     padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
     background:rgba(9,14,24,.66);backdrop-filter:blur(9px);animation:fade .18s ease}
   @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -2217,6 +2217,10 @@
   body.touch #tw-lift-btn{bottom:calc(158px + env(safe-area-inset-bottom))}
   /* 채팅 창을 펼치면 그 자리를 비켜 준다(단추가 대화창 위에 겹쳐 보이지 않게) */
   body:has(#chat.open) #tw-lift-btn{opacity:0;pointer-events:none}
+  /* (?v=74) 어떤 창(모달)이 떠 있어도 좌측 🛗 엘리베이터 단추는 창 위로 떠오르지 않는다 —
+     120F 유튜브 대형 화면의 검색 입력창을 가리던 문제 수정(모달 z-index 위 → 모달 아래로) */
+  body.modal-open #tw-lift-btn,
+  body:has(.overlay:not(.hidden)) #tw-lift-btn{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
   body.floor-tower #tw-lift-btn{display:grid}
   /* 🏢 2층 이상(2F·120F·200F)에서는 지갑·보물찾기 배지를 걷어 화면을 시원하게 (?v=69) */
   body.floor-2 #btn-dkd, body.floor-2 #btn-treasure,
@@ -35887,14 +35891,26 @@ var TW_YT_SEARCH = { seq: 0, busy: false, q: '' };
      단추 하나로 즉시 소리가 난다.
    ══════════════════════════════════════════════════════════════ */
 var TW_YT_AUDIO = {
-  DEFAULT_ID: 'jfKfPfyJRdk',
-  DEFAULT_TITLE: 'lofi hip hop radio — beats to relax/study to',
+  /* (?v=74) 기본 영상 교체 — 예전 기본값 'jfKfPfyJRdk'(lofi girl 옛 24시간 라이브)는
+     방송이 끝나 "동영상을 재생할 수 없음 · 실시간 스트림 녹화를 볼 수 없습니다"가 떴다.
+     지금 임베드 재생이 되는 겨울 카페 재즈 플레이리스트(10시간, 중간광고 없음)로 바꾼다. */
+  DEFAULT_ID: 'V3nF8ag3jSg',
+  DEFAULT_TITLE: '겨울 카페 재즈 · Winter Jazz (10시간)',
+  /* 끝난 라이브 — 방문자 브라우저에 저장돼 있어도 새 기본 영상으로 갈아탄다 */
+  RETIRED_IDS: ['jfKfPfyJRdk', '5qap5aO4i9A'],
   id: '', box: null, frame: null, soundBtn: null, on: false, muteTry: 0
 };
 
 function tw120SavedVideo() {
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem('mg_tw120_yt') || 'null'); } catch (e) { saved = null; }
+  /* (?v=74) 저장된 영상이 이미 끝난 옛 기본 영상이면 버리고 새 기본 영상으로 */
+  var retired = TW_YT_AUDIO.RETIRED_IDS || [];
+  if (saved && saved.id && retired.indexOf(String(saved.id)) >= 0) {
+    try { localStorage.removeItem('mg_tw120_yt'); } catch (e) {}
+    saved = null;
+  }
+  if (TW_YT.id && retired.indexOf(String(TW_YT.id)) >= 0) TW_YT.id = '';
   var id = TW_YT.id || (saved && saved.id) || TW_YT_AUDIO.DEFAULT_ID;
   var title = TW_YT.title || (saved && saved.title) || TW_YT_AUDIO.DEFAULT_TITLE;
   return { id: String(id || ''), title: String(title || '유튜브 영상') };

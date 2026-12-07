@@ -2870,14 +2870,26 @@ var TW_YT_SEARCH = { seq: 0, busy: false, q: '' };
      단추 하나로 즉시 소리가 난다.
    ══════════════════════════════════════════════════════════════ */
 var TW_YT_AUDIO = {
-  DEFAULT_ID: 'jfKfPfyJRdk',
-  DEFAULT_TITLE: 'lofi hip hop radio — beats to relax/study to',
+  /* (?v=74) 기본 영상 교체 — 예전 기본값 'jfKfPfyJRdk'(lofi girl 옛 24시간 라이브)는
+     방송이 끝나 "동영상을 재생할 수 없음 · 실시간 스트림 녹화를 볼 수 없습니다"가 떴다.
+     지금 임베드 재생이 되는 겨울 카페 재즈 플레이리스트(10시간, 중간광고 없음)로 바꾼다. */
+  DEFAULT_ID: 'V3nF8ag3jSg',
+  DEFAULT_TITLE: '겨울 카페 재즈 · Winter Jazz (10시간)',
+  /* 끝난 라이브 — 방문자 브라우저에 저장돼 있어도 새 기본 영상으로 갈아탄다 */
+  RETIRED_IDS: ['jfKfPfyJRdk', '5qap5aO4i9A'],
   id: '', box: null, frame: null, soundBtn: null, on: false, muteTry: 0
 };
 
 function tw120SavedVideo() {
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem('mg_tw120_yt') || 'null'); } catch (e) { saved = null; }
+  /* (?v=74) 저장된 영상이 이미 끝난 옛 기본 영상이면 버리고 새 기본 영상으로 */
+  var retired = TW_YT_AUDIO.RETIRED_IDS || [];
+  if (saved && saved.id && retired.indexOf(String(saved.id)) >= 0) {
+    try { localStorage.removeItem('mg_tw120_yt'); } catch (e) {}
+    saved = null;
+  }
+  if (TW_YT.id && retired.indexOf(String(TW_YT.id)) >= 0) TW_YT.id = '';
   var id = TW_YT.id || (saved && saved.id) || TW_YT_AUDIO.DEFAULT_ID;
   var title = TW_YT.title || (saved && saved.title) || TW_YT_AUDIO.DEFAULT_TITLE;
   return { id: String(id || ''), title: String(title || '유튜브 영상') };

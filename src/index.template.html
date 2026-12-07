@@ -132,7 +132,7 @@
   #boot-msg:empty{display:none}
 
   /* ── 모달 ───────────────────────────────── */
-  .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  .overlay{position:fixed;inset:0;z-index:33;display:flex;align-items:center;justify-content:center;
     padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
     background:rgba(9,14,24,.66);backdrop-filter:blur(9px);animation:fade .18s ease}
   @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -2217,6 +2217,10 @@
   body.touch #tw-lift-btn{bottom:calc(158px + env(safe-area-inset-bottom))}
   /* 채팅 창을 펼치면 그 자리를 비켜 준다(단추가 대화창 위에 겹쳐 보이지 않게) */
   body:has(#chat.open) #tw-lift-btn{opacity:0;pointer-events:none}
+  /* (?v=74) 어떤 창(모달)이 떠 있어도 좌측 🛗 엘리베이터 단추는 창 위로 떠오르지 않는다 —
+     120F 유튜브 대형 화면의 검색 입력창을 가리던 문제 수정(모달 z-index 위 → 모달 아래로) */
+  body.modal-open #tw-lift-btn,
+  body:has(.overlay:not(.hidden)) #tw-lift-btn{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
   body.floor-tower #tw-lift-btn{display:grid}
   /* 🏢 2층 이상(2F·120F·200F)에서는 지갑·보물찾기 배지를 걷어 화면을 시원하게 (?v=69) */
   body.floor-2 #btn-dkd, body.floor-2 #btn-treasure,
