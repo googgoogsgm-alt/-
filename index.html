@@ -33382,7 +33382,10 @@ function buildTwinTower() {
   [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
     var x0 = q[0] * 22.5, z0 = TW.MAIN_CZ + q[1] * 15.6;
     var x1 = q[0] * 17.6, z1 = TW.MAIN_CZ + q[1] * 12.6;
-    var len = Math.hypot(mainH, x1 - x0, z1 - z0);
+    /* (?v=73) 기둥 길이를 0.9m 줄인다 — 기둥 단면(0.6m)이 살짝 기울어 있어 꼭대기 모서리가
+       200F 바닥면보다 8mm 솟아 있었고(집무실 네 모서리에 금색 조각), 그 면이 바닥과
+       스치며 지글거렸다. 양 끝을 0.45m씩 줄여 바닥·천장 안쪽에서 끝나게 한다. */
+    var len = Math.hypot(mainH, x1 - x0, z1 - z0) - 0.9;
     var fin2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, len, 0.6), gold);
     fin2.position.set((x0 + x1) / 2, TW.Y120TOP + mainH / 2, (z0 + z1) / 2);
     fin2.rotation.z = -Math.atan2(x1 - x0, mainH);
@@ -33415,7 +33418,23 @@ function buildTwinTower() {
   });
   g.add(twBox(cw + 1.4, 0.55, cd + 1.4, 0, TW.Y200 + chh + 0.28, TW.MAIN_CZ, roofMat));
   g.add(twBox(cw + 1.8, 0.22, cd + 1.8, 0, TW.Y200 + chh + 0.62, TW.MAIN_CZ, gold));
-  g.add(twBox(cw + 1.1, 0.3, cd + 1.1, 0, TW.Y200 - 0.15, TW.MAIN_CZ, gold));
+  /* (?v=73) 크라운 바닥 금장 띠 — 예전에는 39.1×29.1m 짜리 **속이 찬 판**을 200F 바닥면과
+     정확히 같은 높이(TW.Y200)에 깔았다. 집무실 검은 대리석 바닥(1.2m 슬래브)의 윗면과
+     두 면이 같은 평면에 놓여, 폰 GPU(16비트 깊이)에서 왼쪽 대리석 바닥이 물결처럼
+     지글거렸다(2026-12-07 지적: "집무실 왼쪽 바닥이 흔들려 오른쪽 바닥과 같게").
+     → 집무실 바닥이 깔린 안쪽(x ±18.7 · z -35.7~-8.3)은 판을 비우고, 밖에서 보이는
+        테두리 네 변 + 유리바닥(스카이워크) 구역만 남겨 겹치는 면을 0으로 만든다.
+        높이는 그대로(윗면 = 200F 바닥면)라 보이는 모습은 달라지지 않는다. */
+  var bandY = TW.Y200 - 0.15;                    // 윗면 = 200F 바닥면
+  var bandX = (cw + 1.1) / 2, bandZ = (cd + 1.1) / 2;   // 19.55 · 14.55
+  var ringW = 0.85;                              // 집무실 바닥(±18.7) 바깥 테두리 폭
+  g.add(twBox(ringW, 0.3, cd + 1.1, -(bandX - ringW / 2), bandY, TW.MAIN_CZ, gold));   // 서
+  g.add(twBox(ringW, 0.3, cd + 1.1, bandX - ringW / 2, bandY, TW.MAIN_CZ, gold));     // 동
+  g.add(twBox(37.4, 0.3, ringW, 0, bandY, TW.MAIN_CZ - bandZ + ringW / 2, gold)); // 북
+  g.add(twBox(37.4, 0.3, ringW, 0, bandY, TW.MAIN_CZ + bandZ - ringW / 2, gold)); // 남
+  /* 스카이워크(통유리 바닥) 구역만 판을 남긴다 — 유리판 윗면(Y-0.09)보다 0.09m 위라
+     겹치지 않고, 지금처럼 단정한 바닥으로 보인다. */
+  g.add(twBox(37.4, 0.3, 12.7, 0, bandY, -14.65, gold));
   [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
     g.add(twBox(0.4, chh, 0.4, q[0] * cw / 2, TW.Y200 + chh / 2, TW.MAIN_CZ + q[1] * cd / 2, gold));
   });
