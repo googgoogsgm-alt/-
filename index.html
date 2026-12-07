@@ -38896,9 +38896,16 @@ function labDrawStation(st) {
 /* 캔버스 텍스처를 GPU 에 한 번 더 올린다 — 실서버(네트워크가 느린 환경)에서 첫 업로드가
    빠져 전광판이 검게 남는 경우가 있어, 데이터를 그린 직후 몇 번 더 밀어 준다(2026-12-08). */
 function labRefreshTextures() {
-  if (LAB.board && LAB.board.tex) LAB.board.tex.needsUpdate = true;
+  if (LAB.board && LAB.board.tex) {
+    LAB.board.tex.needsUpdate = true;
+    if (LAB.board.mesh && LAB.board.mesh.material) LAB.board.mesh.material.needsUpdate = true;
+  }
   for (var i = 0; i < LAB.stations.length; i++) {
-    if (LAB.stations[i] && LAB.stations[i].tex) LAB.stations[i].tex.needsUpdate = true;
+    var st = LAB.stations[i];
+    if (!st || !st.tex) continue;
+    st.tex.needsUpdate = true;
+    if (st.panel && st.panel.material) st.panel.material.needsUpdate = true;
+    if (st.monitor && st.monitor.material) st.monitor.material.needsUpdate = true;
   }
 }
 
@@ -38913,6 +38920,7 @@ function labApplyData(d, src) {
   labRefreshTextures();
   setTimeout(labRefreshTextures, 600);
   setTimeout(labRefreshTextures, 2400);
+  setTimeout(labRefreshTextures, 5000);
   if (!$('labModal') || !$('labModal').classList.contains('hidden')) labRender();
 }
 
