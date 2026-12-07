@@ -38746,7 +38746,7 @@ function labBuildStations(g, R, Y, M) {
     grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 1.54, 0, M.goldDark));
 
     var cv = document.createElement('canvas');
-    cv.width = 512; cv.height = 512;
+    cv.width = 256; cv.height = 256;
     var tex = labCanvasTex(cv);
     var panel = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 1.74),
       new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
@@ -38791,7 +38791,7 @@ function labDrawStation(st) {
   var c = st.ctx, W = st.cv.width, H = st.cv.height;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, W, H);
-  /* 내용은 420×500 으로 짜여 있다 — POT(512×512) 캔버스에 비율 그대로 가운데 앉힌다 */
+  /* 내용은 420×500 으로 짜여 있다 — POT(256×256) 캔버스에 비율 그대로 가운데 앉힌다 */
   var kk = Math.min(W / 420, H / 500);
   c.save();
   c.translate((W - 420 * kk) / 2, (H - 500 * kk) / 2);
