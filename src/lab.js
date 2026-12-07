@@ -1,0 +1,1184 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   🔬 (?v=76) 3F 「독도국제무역 매매 정보 연구소」 변곡 연구실
+   ──────────────────────────────────────────────────────────────────────────
+   (2026-12-08 지시: "3층에 샌드박스에서 상품별 가격을 추격해 변곡점을 잡아내는
+    연구실을 만들려 하는데 … 매일 매일 가격을 추적 하여 변곡점 여부와 원인을
+    분석 하고 왜 그렇게 의견을 내는지 이유를 분명히 하고 1주후 1개월후 3개월후는
+    추세가 어떻게 될것 같다는 분석도 하게해 … 다른 상품이 계속 추가 되니 여유 있게
+    다른 상품 자리도 마련해 놓을것 … 부족한 점이 있으면 추후 변경할 수 있는 여지를")
+
+   · 자리  2층 회의실(바닥 12.0 · 천장 16.6) 바로 위 — 3층 바닥 19층(=SEA 9m + 3×3.5m).
+           기존 1·2층·120F·200F 와 겹치는 면이 하나도 없다.
+   · 구조  바깥(OUT_LAYER) = 기단 밴드·기둥·커튼월·지붕 · 안쪽(층 0) = 바닥·벽·연구대
+           안쪽은 3F 에 있을 때만 켠다(towerApplyFloor) — 1층 드로우콜을 늘리지 않는다.
+   · 바닥  판을 만든 직후 Box3 로 **윗면을 실측**해 TW.Y3_WALK 에 넣는다.
+           아바타가 바닥에 묻히거나 떠 보이지 않게(120F·200F 와 같은 규칙).
+   · 내용  북쪽 벽 전체 요약 레이더 전광판 + 좌우 18개 연구대
+           (앞 11석 = 추적 11종목, 뒤 7석 = 신규 상품 대기 슬롯).
+   · 데이터 lab_research.json 을 fetch 해서 그린다(없으면 빌드 내장값).
+           trading/export_lab_research.py 가 매일 갱신한다.
+   · 조작  연구대를 누르거나 다가가 E → 종목 상세 연구 리포트 창(판단 근거 +
+           1주·1개월·3개월 추세 + 기준선).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var LAB = {
+  group: null, ext: null, roof: null,
+  data: null, source: 'none', loading: false, promise: null,
+  stations: [], board: { cv: null, ctx: null, tex: null, mesh: null, scan: null, last: 0 },
+  cur: 0, WALK: 2.9, REACH: 6.0,
+  glowMats: []
+};
+
+/* ── 색·재질 ─────────────────────────────────────────────── */
+function labMats() {
+  if (LAB.M) return LAB.M;
+  function m(c, rough, metal, em, ei) {
+    var x = new THREE.MeshStandardMaterial({
+      color: c, roughness: rough == null ? 0.8 : rough, metalness: metal || 0,
+      emissive: em || 0x000000, emissiveIntensity: ei || 0
+    });
+    x.color.convertSRGBToLinear();
+    if (em) x.emissive.convertSRGBToLinear();
+    return x;
+  }
+  var floorTex = twMarbleTexture('#15243b', 'rgba(150,196,226,.28)', 1.7);
+  floorTex.repeat.set(7, 6);
+  var floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7, metalness: 0.1 });
+  floorMat.color.convertSRGBToLinear();
+  LAB.M = twSrgbMats({
+    navy: m(0x101a2c, 0.62, 0.18),
+    ceil: m(0x1b2740, 0.7, 0.2),
+    wall: m(0x1d2b44, 0.68, 0.2),
+    navyDeep: m(0x0a111d, 0.7, 0.12),
+    steel: m(0x2b3648, 0.42, 0.55),
+    steel2: m(0x1a2331, 0.5, 0.4),
+    floor: floorMat,
+    floorLine: new THREE.MeshBasicMaterial({ color: 0x5fd6d0, transparent: true, opacity: 0.42, toneMapped: false }),
+    gold: m(0xd8b344, 0.3, 0.42, 0x3a2a08, 0.5),
+    goldDark: m(0x9a7a22, 0.42, 0.34, 0x241a05, 0.4),
+    teal: m(0x18a5a0, 0.35, 0.3, 0x06413f, 0.9),
+    tealGlow: new THREE.MeshBasicMaterial({ color: 0x6ff2ea, toneMapped: false }),
+    lamp: new THREE.MeshBasicMaterial({ color: 0xffe9c6, toneMapped: false }),
+    desk: m(0x1d2739, 0.5, 0.35),
+    deskTop: m(0x2b3a52, 0.35, 0.45),
+    glass: new THREE.MeshStandardMaterial({
+      color: 0xcfeaff, roughness: 0.05, metalness: 0.03, transparent: true, opacity: 0.10,
+      side: THREE.DoubleSide, depthWrite: false
+    }),
+    screen: new THREE.MeshBasicMaterial({ color: 0x0b2b32, toneMapped: false }),
+    clear: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  });
+  return LAB.M;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🏗️ 바깥 — 2층 회의실 위에 얹히는 3층 매스(기단·기둥·유리·지붕)
+   OUT_LAYER 전용이라 1층 실내·2층 창에서는 보이지 않고,
+   해변 데크·타워 전경에서만 보인다(120F·200F 외관과 같은 규칙).
+   ══════════════════════════════════════════════════════════════ */
+function labBuildExterior() {
+  var R = TW.LAB, Y = R.y;
+  var g = new THREE.Group();
+  g.name = 'lab-3f-exterior';
+  state.scene.add(g);
+  LAB.ext = g;
+  var M = labMats();
+  var w = R.x1 - R.x0, d = R.z1 - R.z0, cx = (R.x0 + R.x1) / 2, cz = (R.z0 + R.z1) / 2;
+
+  /* 기단 — 2층 천장(16.6) 위에서 3층 바닥 **아래**까지. 2층 유리 상자보다 조금 넓다.
+     ⚠️ 기단·금장 띠의 윗면을 3층 바닥면(19.5)과 같은 높이에 두면 바닥과 정확히 겹쳐
+     폰 GPU 에서 바닥이 금빛으로 지글거린다 — 0.3m 아래에서 끝낸다. */
+  var bandBot = 16.94;
+  var bandH = Y - 0.3 - bandBot;
+  g.add(twBox(w + 0.9, bandH, d + 0.9, cx, bandBot + bandH / 2, cz, M.steel2));
+  g.add(twBox(w + 1.1, 0.16, d + 1.1, cx, Y - 0.62, cz, M.gold));
+  g.add(twBox(w + 1.1, 0.12, d + 1.1, cx, bandBot + 0.06, cz, M.goldDark));
+  /* 기단 띠 조명 — 밖에서 보면 3층이 또렷한 한 층으로 읽힌다 */
+  [bandBot + 0.42, Y - 0.92].forEach(function (ly) {
+    g.add(twBox(w + 1.02, 0.08, d + 1.02, cx, ly, cz, M.tealGlow));
+  });
+  for (var lx2 = R.x0 + 1.6; lx2 < R.x1; lx2 += 3.2) {
+    g.add(twBox(0.08, bandH - 0.7, 0.06, lx2, bandBot + bandH / 2, R.z1 + 0.48, M.goldDark));
+    g.add(twBox(0.06, bandH - 0.7, 0.08, R.x1 + 0.48, bandBot + bandH / 2, lx2 - 1.4, M.goldDark));
+  }
+
+  /* 기둥 — 1층 지붕(6.6)에서 기단까지. 2층 유리 상자(x ±8) 바깥이라 창을 가리지 않는다. */
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) {
+    var px = cx + q[0] * (w / 2 - 1.1), pz = cz + q[1] * (d / 2 - 1.1);
+    var h = (Y - 0.34) - 6.6;
+    g.add(twBox(0.72, h, 0.72, px, 6.6 + h / 2, pz, M.steel));
+    g.add(twBox(0.9, 0.16, 0.9, px, Y - 0.42, pz, M.gold));
+    g.add(twBox(0.9, 0.16, 0.9, px, 6.68, pz, M.goldDark));
+  });
+
+  /* 커튼월 — 4면 유리 + 금장 창틀 */
+  var H = R.h;
+  g.add(twBox(w, H, 0.1, cx, Y + H / 2, R.z0, M.glass));
+  g.add(twBox(w, H, 0.1, cx, Y + H / 2, R.z1, M.glass));
+  g.add(twBox(0.1, H, d, R.x0, Y + H / 2, cz, M.glass));
+  g.add(twBox(0.1, H, d, R.x1, Y + H / 2, cz, M.glass));
+  for (var bx = R.x0; bx <= R.x1 + 0.01; bx += 2.4) {
+    g.add(twBox(0.16, H, 0.16, bx, Y + H / 2, R.z0, M.goldDark));
+    g.add(twBox(0.16, H, 0.16, bx, Y + H / 2, R.z1, M.goldDark));
+  }
+  for (var bz = R.z0; bz <= R.z1 + 0.01; bz += 2.4) {
+    g.add(twBox(0.16, H, 0.16, R.x0, Y + H / 2, bz, M.goldDark));
+    g.add(twBox(0.16, H, 0.16, R.x1, Y + H / 2, bz, M.goldDark));
+  }
+
+  /* 지붕 + 금장 테두리 + 옥상 레이더 */
+  g.add(twBox(w + 1.2, 0.5, d + 1.2, cx, Y + H + 0.55, cz, M.navyDeep));
+  g.add(twBox(w + 1.5, 0.18, d + 1.5, cx, Y + H + 0.88, cz, M.gold));
+  var domeY = Y + H + 0.98;
+  g.add(twCyl(cx, cz, 1.5, domeY, 0.35, 20, M.steel, 1.5));
+  var dish = new THREE.Mesh(new THREE.SphereGeometry(1.15, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
+    new THREE.MeshStandardMaterial({ color: 0xd7dfe8, roughness: 0.42, metalness: 0.5, side: THREE.DoubleSide }));
+  dish.position.set(cx, domeY + 1.35, cz);
+  dish.rotation.x = Math.PI * 0.62;
+  g.add(dish);
+  g.add(twBox(0.14, 1.6, 0.14, cx, domeY + 0.8, cz, M.steel2));
+
+  /* 간판 — 남쪽·동쪽에서 보이게 */
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 0.92),
+    new THREE.MeshBasicMaterial({
+      map: twTextTexture([{ text: '3F  변곡 연구실 · 독도국제무역 매매 정보 연구소', size: 74, color: '#ffe9b0' }], { W: 1200, H: 120 }),
+      transparent: true, toneMapped: false
+    }));
+  sign.position.set(cx, Y + H + 1.35, R.z1 + 0.62);
+  g.add(sign);
+  var signE = sign.clone();
+  signE.position.set(R.x1 + 0.62, Y + H + 1.35, cz);
+  signE.rotation.y = Math.PI / 2;
+  g.add(signE);
+
+  /* 창가 실루엣 띠 — 밖에서 보면 3층이 '일하는 층'으로 보인다(안에서는 등지고 있어 안 보임) */
+  [[R.z1 + 0.06, 0], [R.x1 + 0.06, Math.PI / 2]].forEach(function (f, i) {
+    var strip = new THREE.Mesh(new THREE.PlaneGeometry(i === 0 ? w - 1.2 : d - 1.2, 1.15),
+      new THREE.MeshBasicMaterial({
+        map: labWindowStripTexture(), transparent: true, opacity: 0.9,
+        toneMapped: false, depthWrite: false, side: THREE.FrontSide
+      }));
+    strip.position.set(i === 0 ? cx : f[0], Y + 1.62, i === 0 ? f[0] : cz);
+    strip.rotation.y = f[1];
+    g.add(strip);
+  });
+
+  setLayerDeep(g, OUT_LAYER);
+  g.traverse(function (o) { if (o.isLight) o.layers.enable(OUT_LAYER); });
+  return g;
+}
+
+/* 밖에서 보는 3층 창가 — 책상·모니터·사람 실루엣 + 청록 조명 (캔버스 한 장) */
+function labWindowStripTexture() {
+  var W = 1024, H = 96, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var c = cv.getContext('2d');
+  var gr = c.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, 'rgba(9,26,34,.92)');
+  gr.addColorStop(1, 'rgba(6,18,26,.98)');
+  c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  for (var i = 0; i < 22; i++) {
+    var x = 14 + i * 46;
+    c.fillStyle = i % 3 === 0 ? 'rgba(111,242,234,.75)' : 'rgba(255,226,164,.55)';
+    c.fillRect(x, 26 + (i % 4) * 4, 26, 12);
+    c.fillStyle = 'rgba(120,180,205,.20)';
+    c.fillRect(x - 4, 44, 34, 30);
+    if (i % 2 === 0) {
+      c.fillStyle = 'rgba(150,205,225,.13)';
+      c.beginPath(); c.arc(x + 13, 40, 7, 0, Math.PI * 2); c.fill();
+    }
+  }
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🧪 안쪽 — 바닥 · 벽 · 레이더 전광판 · 연구대 18석
+   층 0 레이어 · 3F 에 있을 때만 보인다.
+   ══════════════════════════════════════════════════════════════ */
+function labBuildInterior() {
+  var R = TW.LAB, Y = R.y;
+  var g = new THREE.Group();
+  g.name = 'lab-3f-interior';
+  g.visible = false;
+  state.scene.add(g);
+  LAB.group = g;
+  TW.labGroup = g;
+  var M = labMats();
+  var w = R.x1 - R.x0, d = R.z1 - R.z0, cx = (R.x0 + R.x1) / 2, cz = (R.z0 + R.z1) / 2;
+
+  /* ── 바닥 — 한 겹만. 윗면 = 3층 걷는 높이 ── */
+  var slab = twBox(w, 0.5, d, cx, Y - 0.25, cz, M.floor);
+  g.add(slab);
+  g.updateMatrixWorld(true);
+  TW.Y3_WALK = Math.round(new THREE.Box3().setFromObject(slab).max.y * 1000) / 1000;
+
+  /* 바닥 인레이 — 통로 양옆 청록 라인 + 금장 테두리(겹친 면 없이 0.02m 띄움) */
+  g.add(twBox(w - 0.9, 0.02, 0.09, cx, Y + 0.012, cz, M.floorLine));
+  [-7.0, 7.0].forEach(function (x) {
+    g.add(twBox(0.07, 0.02, d - 1.4, x, Y + 0.012, cz, M.goldDark));
+  });
+  g.add(twBox(w - 1.2, 0.02, 0.06, cx, Y + 0.012, R.z0 + 0.7, M.goldDark));
+  g.add(twBox(w - 1.2, 0.02, 0.06, cx, Y + 0.012, R.z1 - 0.7, M.goldDark));
+  /* 가운데 데이터 링 — 통행을 막지 않는 바닥 그림 */
+  var ring = new THREE.Mesh(new THREE.RingGeometry(2.05, 2.22, 64),
+    new THREE.MeshBasicMaterial({ color: 0x4fd8d2, transparent: true, opacity: 0.42, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, Y + 0.014, 2.4);
+  g.add(ring);
+  var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.28, 64),
+    new THREE.MeshBasicMaterial({ color: 0x9be9e4, transparent: true, opacity: 0.3, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
+  ring2.rotation.x = -Math.PI / 2;
+  ring2.position.set(0, Y + 0.014, 2.4);
+  g.add(ring2);
+  LAB.rings = [ring, ring2];
+
+  /* ── 천장 — 너무 어둡지 않게 네이비 + 금장 들보 + LED 띠 ── */
+  var ceilMat = M.ceil;
+  g.add(twBox(w, 0.3, d, cx, Y + R.h - 0.15, cz, ceilMat));
+  for (var bx = R.x0 + 2.2; bx < R.x1; bx += 4.4) {
+    g.add(twBox(0.16, 0.26, d - 0.4, bx, Y + R.h - 0.44, cz, M.goldDark));
+  }
+  [-5.4, -2.4, 0.6, 3.6, 6.6].forEach(function (z) {
+    g.add(twBox(w - 2.2, 0.06, 0.2, cx, Y + R.h - 0.37, z, M.lamp));
+    var cove = new THREE.Mesh(new THREE.BoxGeometry(w - 3.0, 0.04, 0.9),
+      new THREE.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.22,
+        toneMapped: false, depthWrite: false }));
+    cove.position.set(cx, Y + R.h - 0.4, z + 0.62);
+    g.add(cove);
+  });
+
+  /* ── 벽 ── */
+  /* 북쪽(레이더 벽) · 남쪽(입구 벽) — 네이비 판 + 바닥 금장 + 천장 틸 LED */
+  var wallMat = M.wall;
+  g.add(twBox(w, R.h, 0.35, cx, Y + R.h / 2, R.z0, wallMat));
+  g.add(twBox(w, R.h, 0.35, cx, Y + R.h / 2, R.z1, wallMat));
+  [R.z0, R.z1].forEach(function (z) {
+    var fz = z === R.z0 ? z + 0.19 : z - 0.19;
+    g.add(twBox(w - 0.2, 0.06, 0.06, cx, Y + 0.06, fz, M.goldDark));
+    g.add(twBox(w - 0.2, 0.10, 0.05, cx, Y + R.h - 0.32, fz, M.tealGlow));
+    for (var wx = R.x0 + 2.4; wx < R.x1; wx += 3.2) {
+      g.add(twBox(0.06, 2.1, 0.04, wx, Y + 1.55, fz, M.steel2));
+    }
+  });
+  /* 동·서 — 아래 1m 네이비 띠 + 위는 통유리(바다·독도가 보인다) */
+  [R.x0, R.x1].forEach(function (x) {
+    var fx = x === R.x0 ? x + 0.2 : x - 0.2;
+    g.add(twBox(0.36, 1.0, d, x, Y + 0.5, cz, M.navy));
+    g.add(twBox(0.36, 0.06, d, x, Y + 1.03, cz, M.gold));
+    var gh = R.h - 1.12;
+    g.add(twBox(0.06, gh, d, x, Y + 1.06 + gh / 2, cz, M.glass));
+    for (var mz = R.z0 + 1.6; mz < R.z1; mz += 3.0) {
+      g.add(twBox(0.12, gh, 0.1, fx, Y + 1.06 + gh / 2, mz, M.goldDark));
+    }
+  });
+
+  /* 벽 충돌 — 3층(level 3) */
+  state.colliders.push({ type: 'box', x: R.x0, z: cz, hw: 0.3, hd: d / 2, level: 3 });
+  state.colliders.push({ type: 'box', x: R.x1, z: cz, hw: 0.3, hd: d / 2, level: 3 });
+  state.colliders.push({ type: 'box', x: cx, z: R.z0, hw: w / 2, hd: 0.3, level: 3 });
+  state.colliders.push({ type: 'box', x: cx, z: R.z1, hw: w / 2, hd: 0.3, level: 3 });
+  /* 연구대 줄 — 책상 띠를 통째로 막아 책상을 뚫고 지나가지 않게 */
+  state.colliders.push({ type: 'box', x: -7.55, z: cz, hw: 0.62, hd: 8.6, level: 3 });
+  state.colliders.push({ type: 'box', x: 7.55, z: cz, hw: 0.62, hd: 8.6, level: 3 });
+
+  /* ── 조명 — 3층에만. 바닥이 한 점만 타지 않게 위에서 넓게 ── */
+  var p1 = new THREE.PointLight(0xfff2e0, 0.55, 26, 1.6); p1.position.set(0, Y + R.h - 0.9, cz); g.add(p1);
+  var p2 = new THREE.PointLight(0x9ff0ea, 0.34, 18, 1.8); p2.position.set(0, Y + 2.4, R.z0 + 2.2); g.add(p2);
+  var hemi = new THREE.HemisphereLight(0xe8f6ff, 0x2c3f52, 0.85); hemi.position.set(0, Y + 4, cz); g.add(hemi);
+  var amb = new THREE.AmbientLight(0xa8c8dc, 0.28); g.add(amb);
+
+  labBuildBoard(g, R, Y, M);
+  labBuildStations(g, R, Y, M);
+
+  /* 입구 푯말 — 남쪽 벽 가운데(엘리베이터 문 위) */
+  var gateTag = makeNameTag('🔬 3F 변곡 연구실');
+  gateTag.position.set(0, Y + 3.62, R.z1 - 0.55);
+  g.add(gateTag);
+
+  return g;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📡 전체 요약 레이더 전광판 — 북쪽 벽
+   ══════════════════════════════════════════════════════════════ */
+function labBuildBoard(g, R, Y, M) {
+  var BW = 8.0, BH = 3.44;
+  var bx = 0, by = Y + 2.48, bz = R.z0 + 0.24;
+  /* 받침 판 + 금장 테두리 */
+  g.add(twBox(BW + 0.5, BH + 0.5, 0.16, bx, by, bz - 0.02, M.navyDeep));
+  g.add(twBox(BW + 0.6, 0.07, 0.24, bx, by + BH / 2 + 0.24, bz, M.gold));
+  g.add(twBox(BW + 0.6, 0.07, 0.24, bx, by - BH / 2 - 0.24, bz, M.gold));
+  g.add(twBox(BW + 0.6, 0.07, 0.24, bx, by + BH / 2 + 0.9, bz, M.goldDark));
+
+  var cv = document.createElement('canvas');
+  cv.width = 1400; cv.height = 602;
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = maxAniso;
+  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  mesh.position.set(bx, by, bz + 0.1);
+  g.add(mesh);
+  mesh.userData.hit = { kind: 'lab-board' };
+  state.pickable.push(mesh);
+  LAB.board.cv = cv; LAB.board.ctx = cv.getContext('2d'); LAB.board.tex = tex; LAB.board.mesh = mesh;
+
+  /* 스캔 라인 — 천천히 위아래로 훑는 레이더 */
+  var scan = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.1, 0.16),
+    new THREE.MeshBasicMaterial({ color: 0x7ff3ea, transparent: true, opacity: 0.22, toneMapped: false,
+      depthWrite: false, blending: THREE.AdditiveBlending }));
+  scan.position.set(bx, by - BH / 2 + 0.2, bz + 0.14);
+  g.add(scan);
+  LAB.board.scan = scan;
+
+  /* 제목 등 — 3D 글자 대신 작은 금빛 팻말 */
+  var tag = makeNameTag('📡 전체 요약 레이더 · 눌러서 열기');
+  tag.position.set(0, Y + R.h - 0.62, R.z0 + 0.75);
+  g.add(tag);
+
+  /* 좌우 액자 조명 */
+  [-1, 1].forEach(function (s) {
+    g.add(twBox(0.1, 0.1, 0.5, s * (BW / 2 + 0.6), Y + R.h - 0.3, R.z0 + 0.7, M.goldDark));
+    var sp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), M.lamp);
+    sp.position.set(s * (BW / 2 + 0.6), Y + R.h - 0.42, R.z0 + 0.95);
+    g.add(sp);
+  });
+}
+
+/* 전광판 그리기 — 데이터가 바뀔 때만 다시 그린다 */
+function labDrawBoard() {
+  var ctx = LAB.board.ctx;
+  if (!ctx) return;
+  var cv = LAB.board.cv, W = cv.width, H = cv.height;
+  var d = LAB.data;
+  var c = ctx;
+  var F = '900 %spx "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  function font(px) { return F.replace('%s', String(px)); }
+  c.clearRect(0, 0, W, H);
+  var bg = c.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#06121b');
+  bg.addColorStop(0.55, '#0a2231');
+  bg.addColorStop(1, '#061019');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(95,214,208,.09)';
+  c.lineWidth = 1;
+  for (var gx = 0; gx < W; gx += 34) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, H); c.stroke(); }
+  for (var gy = 0; gy < H; gy += 34) { c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke(); }
+  c.strokeStyle = 'rgba(216,179,68,.42)';
+  c.lineWidth = 3;
+  c.strokeRect(7, 7, W - 14, H - 14);
+
+  /* ── 머리 ── */
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillStyle = '#ffe9b0';
+  c.font = font(38);
+  c.fillText('🔬 독도국제무역 매매 정보 연구소', 30, 42);
+  c.fillStyle = '#7ff3ea';
+  c.font = font(24);
+  c.fillText('변곡 레이더 · 3F 변곡 연구실', 32, 80);
+  c.textAlign = 'right';
+  c.fillStyle = '#a9c6d8';
+  c.font = font(22);
+  c.fillText((d && d.meta && d.meta.generated_label) ? d.meta.generated_label + ' 기준' : '동기화 중…', W - 30, 40);
+  c.fillStyle = '#7fa6ba';
+  c.font = font(18);
+  c.fillText('매일 가격 추적 · 변곡 3.0점 · ★고순도 별도', W - 30, 76);
+
+  /* ── 요약 칩 ── */
+  var s = (d && d.summary) || {};
+  c.textAlign = 'left';
+  c.font = font(23);
+  var chips = [
+    ['🔴 천장 매도 ' + (s.sell || 0), '#ff8f8f'],
+    ['🟢 바닥 매수 ' + (s.buy || 0), '#7df0b0'],
+    ['⚪ 중립 ' + (s.watch || 0), '#c8d8e4'],
+    ['⏸ 보류 ' + (s.hold || 0), '#ffd479'],
+    ['★ 고순도 ' + (s.high_purity || 0), '#ffe9b0']
+  ];
+  var px = 32;
+  chips.forEach(function (ch) {
+    c.fillStyle = ch[1];
+    c.fillText(ch[0], px, 124);
+    px += c.measureText(ch[0]).width + 22;
+  });
+  c.strokeStyle = 'rgba(216,179,68,.30)';
+  c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(30, 148); c.lineTo(W - 30, 148); c.stroke();
+
+  /* ── 표 (한 줄에 종목 하나) ── */
+  var slots = (d && d.slots) || [];
+  var active = slots.filter(function (x) { return x.status === 'active'; });
+  var COL = { name: 32, price: 300, verdict: 560, h: 1000 };
+  var rowTop = 176, rowH = 37;
+  c.font = font(19);
+  c.fillStyle = 'rgba(160,200,220,.55)';
+  c.fillText('종목', COL.name, rowTop);
+  c.fillText('현재가', COL.price, rowTop);
+  c.fillText('변곡 판정', COL.verdict, rowTop);
+  c.fillText('1주', COL.h, rowTop);
+  c.fillText('1개월', COL.h + 72, rowTop);
+  c.fillText('3개월', COL.h + 152, rowTop);
+  active.slice(0, 11).forEach(function (st, i) {
+    var y0 = rowTop + 30 + i * rowH;
+    if (i % 2 === 0) {
+      c.fillStyle = 'rgba(120,190,220,.055)';
+      c.fillRect(24, y0 - rowH / 2 + 2, W - 48, rowH - 4);
+    }
+    var tone = (st.verdict && st.verdict.tone) || 'flat';
+    var vcol = tone === 'buy' ? '#7df0b0' : (tone === 'sell' ? '#ff8f8f' : (tone === 'hold' ? '#ffd479' : '#a9c6d8'));
+    var pos = labPositionOf(st);
+    c.fillStyle = '#eaf4fa';
+    c.font = font(24);
+    c.fillText((pos ? '📈 ' : '') + (st.name || st.symbol || ''), COL.name, y0);
+    c.fillStyle = '#cfe3ef';
+    c.font = font(22);
+    c.fillText(String(st.price_fmt || '—'), COL.price, y0);
+    c.fillStyle = vcol;
+    c.font = font(22);
+    c.fillText((st.verdict && st.verdict.emoji ? st.verdict.emoji + ' ' : '') +
+      ((st.verdict && st.verdict.label) || '—'), COL.verdict, y0);
+    ['1주', '1개월', '3개월'].forEach(function (h, k) {
+      var t = (st.trends || {})[h];
+      c.fillStyle = t ? (t.arrow === '↗' ? '#7df0b0' : (t.arrow === '↘' ? '#ff9d9d' : '#c8d8e4')) : '#61798a';
+      c.font = font(26);
+      c.fillText(t ? t.arrow : '·', COL.h + k * (k === 2 ? 152 : 72), y0);
+    });
+  });
+  if (!active.length) {
+    c.fillStyle = '#8fb6c8';
+    c.font = font(26);
+    c.fillText('연구 데이터를 동기화하는 중입니다…', 32, rowTop + 60);
+  }
+  LAB.board.tex.needsUpdate = true;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🪑 연구대 18석 — 좌우 각 9석
+   앞 11석 = 추적 종목, 뒤 7석 = 신규 상품 대기 슬롯
+   ══════════════════════════════════════════════════════════════ */
+function labBuildStations(g, R, Y, M) {
+  var cx = (R.x0 + R.x1) / 2, cz = (R.z0 + R.z1) / 2;
+  var zStart = -6.3, zStep = 1.9, per = 9;
+  LAB.stations = [];
+  for (var i = 0; i < LAB.BOOTHS; i++) {
+    var side = i < per ? -1 : 1;               // -1 서쪽 · +1 동쪽
+    var row = i % per;
+    var z = zStart + row * zStep;
+    var xIn = side < 0 ? 1 : -1;               // 안쪽(통로) 방향
+    var grp = new THREE.Group();
+    grp.position.set(0, Y, z);
+    g.add(grp);
+
+    var deskX = side * 7.6;
+    var panelX = side * 9.02;
+    var ry = side < 0 ? Math.PI / 2 : -Math.PI / 2;   // 평면이 통로(+/-x)를 향하게
+
+    /* 연구대 상판 + 다리 + 발판 */
+    grp.add(twBox(1.05, 0.07, 1.78, deskX, 0.79, 0, M.deskTop));
+    grp.add(twBox(0.95, 0.05, 1.7, deskX, 0.74, 0, M.desk));
+    [[-0.46, -0.78], [-0.46, 0.78], [0.46, -0.78], [0.46, 0.78]].forEach(function (q) {
+      grp.add(twBox(0.07, 0.74, 0.07, deskX + q[0], 0.37, q[1], M.steel2));
+    });
+    grp.add(twBox(0.9, 0.05, 0.5, deskX + xIn * 0.1, 0.16, 0, M.steel2));
+    /* 의자 — 통로 쪽에 낮게 */
+    var seatX = deskX + xIn * 0.95;
+    grp.add(twBox(0.46, 0.08, 0.46, seatX, 0.48, 0, M.desk));
+    grp.add(twBox(0.46, 0.42, 0.07, seatX - xIn * 0.2, 0.69, 0, M.deskTop));
+    grp.add(twCyl(seatX, 0, 0.06, 0.02, 0.46, 8, M.steel2, 0.06));
+
+    /* 연구 패널 — 벽 쪽에서 통로를 향해 서 있다 */
+    grp.add(twBox(0.1, 2.16, 1.86, panelX, 2.52, 0, M.navyDeep));
+    grp.add(twBox(0.05, 2.24, 0.05, panelX + xIn * 0.06, 2.52, -0.94, M.gold));
+    grp.add(twBox(0.05, 2.24, 0.05, panelX + xIn * 0.06, 2.52, 0.94, M.gold));
+    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 3.61, 0, M.gold));
+    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 1.44, 0, M.goldDark));
+
+    var cv = document.createElement('canvas');
+    cv.width = 420; cv.height = 500;
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = maxAniso;
+    var panel = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 2.07),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
+    panel.position.set(panelX + xIn * 0.075, 2.52, 0);
+    panel.rotation.y = ry;
+    panel.userData.hit = { kind: 'lab', slot: i };
+    grp.add(panel);
+    state.pickable.push(panel);
+
+    /* 데스크 위 모니터(작은 화면) — 같은 캔버스를 작게 */
+    var mon = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.46),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
+    mon.position.set(deskX + xIn * 0.12, 1.12, 0);
+    mon.rotation.y = ry;
+    mon.rotation.x = -0.16;
+    grp.add(mon);
+
+    /* 누르는 자리 — 책상·패널을 넓게 덮는 보이지 않는 상자 */
+    var pick = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 1.95), M.clear);
+    pick.position.set(side * 8.3, 1.7, 0);
+    pick.userData.hit = { kind: 'lab', slot: i };
+    grp.add(pick);
+    state.pickable.push(pick);
+
+    /* 스탠드 조명 — 패널 위 작은 금빛 */
+    var sp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), M.lamp);
+    sp.position.set(panelX + xIn * 0.25, 3.74, 0);
+    grp.add(sp);
+
+    LAB.stations.push({
+      idx: i, side: side, z: z, deskX: deskX, panelX: panelX,
+      group: grp, panel: panel, monitor: mon, cv: cv, ctx: cv.getContext('2d'), tex: tex,
+      anchor: { x: side * 5.95, z: z }
+    });
+  }
+  LAB.stations.forEach(function (st) { labDrawStation(st); });
+}
+
+/* 연구대 패널 한 장 그리기 */
+function labDrawStation(st) {
+  var slot = labSlotData(st.idx);
+  var c = st.ctx, W = st.cv.width, H = st.cv.height;
+  c.clearRect(0, 0, W, H);
+  var bg = c.createLinearGradient(0, 0, 0, H);
+  if (!slot || slot.status !== 'active') {
+    bg.addColorStop(0, '#0b1520'); bg.addColorStop(1, '#101d28');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(216,179,68,.45)';
+    c.lineWidth = 3; c.strokeRect(6, 6, W - 12, H - 12);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#8aa6b8';
+    c.font = '900 26px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText('신규 상품', W / 2, H / 2 - 54);
+    c.fillText('대기 슬롯', W / 2, H / 2 - 20);
+    c.fillStyle = '#4c6a7c';
+    c.font = '700 19px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText('SLOT ' + String(st.idx + 1).padStart(2, '0'), W / 2, H / 2 + 26);
+    c.fillStyle = '#3f5a6b';
+    c.font = '700 16px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText('상품이 추가되면 자동으로', W / 2, H - 92);
+    c.fillText('이 연구대가 켜집니다', W / 2, H - 66);
+    /* 점선 테두리 느낌 */
+    c.setLineDash([10, 8]);
+    c.strokeStyle = 'rgba(111,242,234,.35)';
+    c.lineWidth = 2;
+    c.strokeRect(24, 24, W - 48, H - 48);
+    c.setLineDash([]);
+    st.tex.needsUpdate = true;
+    return;
+  }
+  var v = slot.verdict || {};
+  var tone = v.tone || 'flat';
+  var accent = tone === 'buy' ? '#3fe08a' : (tone === 'sell' ? '#ff6b6b' : (tone === 'hold' ? '#ffc857' : '#7fd8e8'));
+  bg.addColorStop(0, '#08151f');
+  bg.addColorStop(1, '#0d2230');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.04)';
+  for (var ln = 0; ln < H; ln += 6) c.fillRect(0, ln, W, 1);
+  c.strokeStyle = accent; c.lineWidth = 3; c.strokeRect(5, 5, W - 10, H - 10);
+  /* 상단 */
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillStyle = '#7fd8e8';
+  c.font = '800 19px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText('SLOT ' + String(st.idx + 1).padStart(2, '0') + ' · ' + (slot.zone_name || ''), 22, 30);
+  c.textAlign = 'right';
+  c.fillStyle = '#8aa6b8';
+  c.font = '700 17px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText(slot.contract || slot.symbol || '', W - 22, 30);
+  /* 이름 */
+  c.textAlign = 'left';
+  c.fillStyle = '#ffffff';
+  c.font = '900 46px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText((slot.name || '').slice(0, 9), 22, 86);
+  c.fillStyle = '#7f9cb0';
+  c.font = '700 18px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText(slot.symbol || '', 24, 124);
+  /* 가격 */
+  c.fillStyle = '#eaf6ff';
+  c.font = '900 52px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText(slot.price_fmt || '—', 22, 186);
+  var chg = slot.change_pct;
+  c.fillStyle = (chg == null ? '#8aa6b8' : (chg > 0 ? '#3fe08a' : (chg < 0 ? '#ff8080' : '#c8d8e4')));
+  c.font = '800 24px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText(slot.change_spliced ? '월물 교체' :
+    (chg == null ? '—' : (chg > 0 ? '+' : '') + chg + '%'), 22, 228);
+  /* 판정 배지 */
+  c.fillStyle = accent;
+  c.globalAlpha = 0.16; c.fillRect(20, 254, W - 40, 62); c.globalAlpha = 1;
+  c.strokeStyle = accent; c.lineWidth = 2; c.strokeRect(20, 254, W - 40, 62);
+  c.fillStyle = accent;
+  c.font = '900 28px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText((v.emoji || '') + ' ' + (v.label || '—'), 34, 288);
+  /* 📈 매매중 표시 — 1층 수익률 판넬과 같은 positions.json */
+  var pos = labPositionOf(slot);
+  if (pos) {
+    var prt = +pos.return_pct;
+    c.fillStyle = '#ffd98a';
+    c.globalAlpha = 0.18; c.fillRect(20, 240, W - 40, 0); c.globalAlpha = 1;
+    c.fillStyle = '#ffd98a';
+    c.font = '900 20px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.textAlign = 'right';
+    c.fillText('📈 매매중 ' + (prt >= 0 ? '+' : '−') + Math.abs(isFinite(prt) ? prt : 0).toFixed(1) + '%', W - 22, 124);
+    c.textAlign = 'left';
+  }
+  /* 점수 */
+  c.fillStyle = '#9fc0d4';
+  c.font = '700 19px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText('매수 ' + (v.score && v.score.buy != null ? v.score.buy : '—') +
+    ' · 매도 ' + (v.score && v.score.sell != null ? v.score.sell : '—') +
+    ' (기준 ' + (v.score && v.score.threshold != null ? v.score.threshold : 3) + ')', 22, 342);
+  /* 추세 3칸 */
+  var hs = ['1주', '1개월', '3개월'];
+  var cw = (W - 44) / 3;
+  hs.forEach(function (h, k) {
+    var t = (slot.trends || {})[h];
+    var x0 = 22 + k * cw;
+    c.fillStyle = 'rgba(120,190,220,.10)';
+    c.fillRect(x0, 366, cw - 8, 104);
+    c.fillStyle = '#9fc0d4';
+    c.font = '800 17px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText(h, x0 + 10, 384);
+    var col = !t ? '#63798a' : (t.arrow === '↗' ? '#3fe08a' : (t.arrow === '↘' ? '#ff8080' : '#c8d8e4'));
+    c.fillStyle = col;
+    c.font = '900 34px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText(t ? t.arrow : '·', x0 + 10, 418);
+    c.fillStyle = '#dceaf4';
+    c.font = '800 19px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText(t ? t.p50_fmt : '—', x0 + 52, 416);
+    c.fillStyle = col;
+    c.font = '700 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText(t ? t.direction : '', x0 + 10, 448);
+  });
+  st.tex.needsUpdate = true;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🔄 데이터 — lab_research.json 을 읽어 연구대·전광판을 다시 그린다
+   ══════════════════════════════════════════════════════════════ */
+function labApplyData(d, src) {
+  if (!d || !d.slots) return;
+  /* 🔒 잠긴 기기에는 연구 데이터를 화면에 올리지 않는다 */
+  if (typeof labLocked === 'function' && labLocked()) return;
+  LAB.data = d;
+  LAB.source = src || 'file';
+  labDrawBoard();
+  for (var i = 0; i < LAB.stations.length; i++) labDrawStation(LAB.stations[i]);
+  if (!$('labModal') || !$('labModal').classList.contains('hidden')) labRender();
+}
+
+function labLoadData() {
+  /* 🔒 회장님 인증 전에는 lab_research.json 을 요청조차 하지 않는다.
+     (잠긴 동안의 빈 결과를 promise 에 켜시해 두지 않는다 - 인증 뒤 바로 다시 읽기 위해) */
+  if (typeof labLocked === 'function' && labLocked()) return Promise.resolve(null);
+  if (LAB.data) return Promise.resolve(LAB.data);
+  if (LAB.promise) return LAB.promise;
+  var fb = window.__LAB_FALLBACK__ || null;
+  if (fb) labApplyData(fb, 'builtin');
+  if (!window.fetch || location.protocol === 'file:') { LAB.promise = Promise.resolve(fb); return LAB.promise; }
+  LAB.loading = true;
+  LAB.promise = fetch('lab_research.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { labApplyData(d, 'file'); return d; })
+    .catch(function () { return fb; })
+    .then(function (d) { LAB.loading = false; return d; });
+  return LAB.promise;
+}
+
+function labSlotData(i) {
+  var sl = (LAB.data && LAB.data.slots) || [];
+  return sl[i] || null;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🔒 3F 회장님 전용 잠금
+   · 관리자 PIN을 통과한 기기(mg_admin_device_v1 / mg_chairman_verified_v1)만 입장.
+   · 엘리베이터·텔레포트·setFloor API 모두 labLocked() 한 곳을 거친다.
+   · 잠긴 동안에는 lab_research.json 도 읽지 않는다(화면·기억에 데이터를 올리지 않음).
+   ══════════════════════════════════════════════════════════════ */
+var LAB_LOCK = { KEY: 'mg_admin_device_v1', KEY2: 'mg_chairman_verified_v1', unlocked: false, busy: false, where: '' };
+
+function labLocked() {
+  if (LAB_LOCK.unlocked) return false;
+  try { if (localStorage.getItem(LAB_LOCK.KEY) === '1') return false; } catch (e) {}
+  try { if (localStorage.getItem(LAB_LOCK.KEY2) === '1') return false; } catch (e) {}
+  return true;
+}
+
+function labLockClose() {
+  var m = $('labLockModal');
+  if (m) hideOverlay('labLockModal');
+}
+
+function labRequireAdmin(where) {
+  if (!labLocked()) return true;
+  LAB_LOCK.where = where || '3F 변곡 연구실';
+  var msg = $('lab-lock-msg');
+  if (msg) msg.textContent = '🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)';
+  var pin = $('lab-lock-pin');
+  if (pin) pin.value = '';
+  if (!$('labLockModal')) { toast('🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)', 3200); return false; }
+  showOverlay('labLockModal');
+  setTimeout(function () { try { $('lab-lock-pin').focus(); } catch (e) {} }, 140);
+  return false;
+}
+
+function labLockSubmit() {
+  var el = $('lab-lock-pin');
+  if (!el || LAB_LOCK.busy) return;
+  var msg = $('lab-lock-msg');
+  var pin = (el.value || '').trim();
+  if (pin.length < 4) {
+    if (msg) msg.textContent = '관리자 PIN은 4자리 이상입니다.';
+    return;
+  }
+  LAB_LOCK.busy = true;
+  var btn = $('lab-lock-go');
+  if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+  function done(res) {
+    LAB_LOCK.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '🔓 인증'; }
+    if (!res || !res.ok) {
+      if (msg) msg.textContent = (res && res.error === 'net')
+        ? 'PIN 확인 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요.'
+        : '🔒 PIN이 맞지 않습니다. 회장님만 들어갈 수 있습니다.';
+      el.value = '';
+      return;
+    }
+    try { if (typeof adminDeviceMark === 'function') adminDeviceMark(); } catch (e) {}
+    try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {}
+    LAB_LOCK.unlocked = true;
+    if (msg) msg.textContent = '🔓 인증되었습니다 — 연구실로 안내합니다.';
+    if (msg) msg.style.color = '#7df0b0';
+    setTimeout(function () {
+      labLockClose();
+      if (msg) msg.style.color = '';
+      LAB.promise = null;
+      labLoadData();
+      towerRide(3);
+    }, 520);
+  }
+  try {
+    if (typeof PANELS !== 'undefined' && PANELS && PANELS.verify) {
+      PANELS.verify(pin).then(done).catch(function () { done({ ok: false, error: 'net' }); });
+    } else {
+      done({ ok: false, error: 'net' });
+    }
+  } catch (e) { done({ ok: false, error: 'net' }); }
+}
+
+function labLockBind() {
+  var m = $('labLockModal');
+  if (!m || m.__labLockBound) return;
+  m.__labLockBound = true;
+  var cl = $('lab-lock-close');
+  if (cl) cl.addEventListener('click', labLockClose);
+  m.addEventListener('click', function (e) {
+    if (e.target === m && performance.now() - state.modalOpenedAt > 400) labLockClose();
+  });
+  var go = $('lab-lock-go');
+  if (go) go.addEventListener('click', labLockSubmit);
+  var pin = $('lab-lock-pin');
+  if (pin) pin.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); labLockSubmit(); }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📈 1층 종목방·수익율 판넬 연동 — positions.json 한 곳만 쓴다
+   · 1층 📈 매매중인 상품 수익율 판(PNL)이 positions.json 을 읽어 들인다.
+   · 연구실은 같은 PNL.positions 를 그대로 참조해 진입일·진입가·수 익률·수익금을 보여 준다.
+   · 아직 PNL 이 없을 때(오프라인)는 lab_research.json 에 같이 내려온 position 값을 쓴다.
+   ══════════════════════════════════════════════════════════════ */
+function labPositions() {
+  try {
+    if (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions)) return PNL.positions;
+  } catch (e) {}
+  return [];
+}
+
+function labPositionOf(slot) {
+  if (!slot || slot.status !== 'active') return null;
+  var keys = [slot.symbol, slot.contract, slot.next_contract].filter(Boolean).map(function (k) {
+    return String(k).toUpperCase().trim();
+  });
+  var list = labPositions();
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    if (!p) continue;
+    var pk = [p.ticker, p.forecast_key, p.price_key, p.contract, p.id].filter(Boolean).map(function (k) {
+      return String(k).toUpperCase().trim();
+    });
+    for (var j = 0; j < pk.length; j++) {
+      if (keys.indexOf(pk[j]) >= 0) return p;
+    }
+  }
+  return slot.position || null;
+}
+
+/* positions.json 이 갱신되면(1층 판도 같은 순간에 갱신된다) 연구대 패널·창을 다시 그린다 */
+function labOnPositions() {
+  if (!LAB.stations.length) return;
+  for (var i = 0; i < LAB.stations.length; i++) labDrawStation(LAB.stations[i]);
+  if ($('labModal') && !$('labModal').classList.contains('hidden')) labRender();
+}
+
+/* 🔮 확장 여지 — 지금은 값만 만드는 초안(파일을 쓰지 않는다).
+   회장님이 연구실에서 진입을 결정하면 이 초안을 positions.json 에 추가하고
+   1층 수익율 판넬은 다음 새로고침(또는 labOnPositions)에서 그대로 따라온다.
+   (실제 반영은 이 함수를 저장 경로에 연결하면 된다 — 이번 버전에서는 연결하지 않았다.) */
+function labEntryDraft(slotIdx, side, entryPrice, entryDate) {
+  var s = labSlotData(slotIdx);
+  if (!s || s.status !== 'active') return null;
+  return {
+    id: (s.contract || s.symbol || '').replace(/[^A-Z0-9]/g, '') || ('POS' + (slotIdx + 1)),
+    name: s.name, ticker: s.symbol, contract: s.contract,
+    forecast_key: s.symbol, price_key: s.symbol,
+    side: side === 'sell' ? 'sell' : 'buy',
+    entry_date: entryDate || '', entry_price: entryPrice == null ? null : entryPrice,
+    alert: '연구실 ' + ((s.verdict && s.verdict.label) || '') + ' ' + ((s.verdict && s.verdict.score) ? (side === 'sell' ? s.verdict.score.sell : s.verdict.score.buy) : '') + '점',
+    unit: s.unit || '', price: s.price, source: 'lab_research.json'
+  };
+}
+
+function labPosCard(s) {
+  var p = labPositionOf(s);
+  if (!p) {
+    return '<div class="lab-pos none">' +
+      '<div class="ph">📈 매매중 아님 <span>연구실 관찰 대상</span></div>' +
+      '<p class="pn">진입이 결정되면 positions.json → 1층 종목방·수익률 판넬에 같은 원천으로 바로 반영됩니다.</p>' +
+    '</div>';
+  }
+  var rt = +p.return_pct;
+  var up = rt >= 0;
+  var pn = +p.pnl_usd;
+  function num(v, d) {
+    v = +v;
+    if (!isFinite(v)) return '—';
+    try { return v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d == null ? 2 : d }); }
+    catch (e) { return String(v); }
+  }
+  function usd(v) {
+    v = +v; if (!isFinite(v)) return '—';
+    var a; try { a = Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); } catch (e) { a = String(Math.abs(v)); }
+    return (v > 0 ? '+$' : (v < 0 ? '−$' : '$')) + a;
+  }
+  return '<div class="lab-pos">' +
+    '<div class="ph">📈 매매중 · ' + (String(p.side) === 'sell' ? '매도' : '매수') +
+      ' <span>1층 수익률 판넬과 같은 positions.json</span></div>' +
+    '<div class="pg">' +
+      '<div class="pc">진입일<b>' + labEsc(p.entry_date || '—') + '</b></div>' +
+      '<div class="pc">진입가 → 현재<b>' + num(p.entry_price, 3) + ' → ' + num(p.price, 3) + '</b></div>' +
+      '<div class="pc">수익률<b class="' + (up ? 'up' : 'down') + '">' + (up ? '+' : '−') + Math.abs(rt).toFixed(2) + '%</b></div>' +
+    '</div>' +
+    '<p class="pn">1계약 손익 <b>' + usd(pn) + '</b>' + (p.alert ? ' · ' + labEsc(p.alert) : '') +
+      ' · 진입 기록은 실제 진입일·가격 그대로이고 가격·수익률만 매일 자동 계산됩니다.</p>' +
+  '</div>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🧭 근접 · 조작
+   ══════════════════════════════════════════════════════════════ */
+function labNearest(x, z) {
+  if (state.floor !== 3) return null;
+  var best = null, bd = LAB.WALK;
+  for (var i = 0; i < LAB.stations.length; i++) {
+    var a = LAB.stations[i].anchor;
+    var d = Math.hypot(x - a.x, z - a.z);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function labNearBoard(x, z) {
+  return state.floor === 3 && Math.hypot(x - 0, z - (TW.LAB.z0 + 3.0)) < 4.2;
+}
+function labTrySlot(i) {
+  if (i == null) return;
+  var st = LAB.stations[i];
+  if (!st) return;
+  if (!state.avatar) { labOpen(i); return; }
+  var d = Math.hypot(state.avatar.position.x - st.anchor.x, state.avatar.position.z - st.anchor.z);
+  if (d > LAB.REACH) {
+    var sl = labSlotData(i);
+    toast('🔬 ' + ((sl && sl.name) || '연구대') + ' 앞으로 가까이 가서 눌러 주세요', 2400);
+    return;
+  }
+  labOpen(i);
+}
+
+/* 매 프레임 — 스캔 라인·바닥 링 */
+function updateLab(dt) {
+  if (!LAB.group) return;
+  if (state.floor !== 3) return;
+  var t = state.elapsed;
+  var sc = LAB.board.scan;
+  if (sc) {
+    var k = (Math.sin(t * 0.55) + 1) / 2;
+    sc.position.y = (TW.LAB.y + 2.48) - 1.72 + k * 3.44;
+    sc.material.opacity = 0.12 + 0.14 * Math.abs(Math.sin(t * 1.4));
+  }
+  if (LAB.rings) {
+    LAB.rings[0].material.opacity = 0.30 + 0.18 * Math.abs(Math.sin(t * 0.9));
+    LAB.rings[1].material.opacity = 0.20 + 0.14 * Math.abs(Math.sin(t * 0.9 + 1.2));
+    LAB.rings[0].rotation.z = t * 0.12;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🪟 종목 상세 연구 리포트 창
+   ══════════════════════════════════════════════════════════════ */
+var LAB_TONE_COLOR = { buy: '#1f8a52', sell: '#b33a3a', flat: '#3a5a72', hold: '#9a6a12', empty: '#5a6b7a' };
+
+function labEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m];
+  });
+}
+function labMoney(v) { return v == null ? '—' : String(v); }
+
+function labOpen(idx) {
+  LAB.cur = (idx == null ? 0 : idx);
+  if (!LAB.data) labLoadData();
+  labRender();
+  showOverlay('labModal');
+  var body = $('lab-body');
+  if (body) body.scrollTop = 0;
+}
+function labClose() { hideOverlay('labModal'); }
+
+function labTabHtml() {
+  var d = LAB.data || { slots: [] };
+  var out = ['<button type="button" class="lab-tab' + (LAB.cur === 0 ? ' on' : '') + '" data-slot="0">📡 전체 요약</button>'];
+  (d.slots || []).forEach(function (s, i) {
+    if (s.status !== 'active') return;
+    var tone = (s.verdict && s.verdict.tone) || 'flat';
+    out.push('<button type="button" class="lab-tab t-' + tone + (LAB.cur === i ? ' on' : '') + '" data-slot="' + i + '">' +
+      labEsc(s.name || s.symbol) + '</button>');
+  });
+  var empty = (d.slots || []).filter(function (s) { return s.status === 'empty'; }).length;
+  if (empty) out.push('<span class="lab-tab lab-tab-empty">+ 대기 ' + empty + '석</span>');
+  return out.join('');
+}
+
+function labRender() {
+  var d = LAB.data;
+  var tabs = $('lab-tabs'), body = $('lab-body'), title = $('lab-title'), sub = $('lab-sub');
+  if (!body) return;
+  if (tabs) tabs.innerHTML = labTabHtml();
+  if (!d) {
+    if (title) title.textContent = '연구 데이터 동기화 중';
+    if (sub) sub.textContent = 'lab_research.json 을 읽고 있습니다…';
+    body.innerHTML = '<div class="lab-loading">🔬 매일 가격 추적 데이터를 불러오는 중입니다…</div>';
+    return;
+  }
+  var meta = d.meta || {};
+  if (sub) {
+    sub.textContent = (meta.forecast_at ? '변곡 ' + (meta.inflection_at || '') + ' · 추세 ' + meta.forecast_at : '매일 자동 추적') +
+      (LAB.source === 'builtin' ? ' · 내장 데이터' : '');
+  }
+  if (LAB.cur === 0 || !(d.slots || [])[LAB.cur]) {
+    if (title) title.textContent = '전체 요약 레이더';
+    body.innerHTML = labOverviewHtml(d);
+  } else {
+    var s = d.slots[LAB.cur];
+    if (title) title.textContent = (s.name || s.symbol || '') + ' 상세 연구 리포트';
+    body.innerHTML = labReportHtml(s, d);
+  }
+}
+
+function labVerdictCard(s) {
+  var v = s.verdict || {};
+  var tone = v.tone || 'flat';
+  var sc = v.score || {};
+  var hp = v.high_purity ? '<span class="lab-hp">★ 고순도</span>' : '';
+  var chg = s.change_pct;
+  var chgTxt = s.change_spliced ? '월물 교체(비교 불가)'
+    : (chg == null ? '—' : (chg > 0 ? '▲ ' + chg + '%' : (chg < 0 ? '▼ ' + Math.abs(chg) + '%' : '0.00%')));
+  var chgCls = (chg == null || s.change_spliced) ? '' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : ''));
+  return '<div class="lab-card lab-verdict tone-' + tone + '">' +
+    '<div class="lv-top">' +
+      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + '</div>' +
+      '<div class="lv-conf">신뢰도 <b>' + labEsc(v.confidence || '—') + '</b></div>' +
+    '</div>' +
+    '<div class="lv-price"><b>' + labEsc(s.price_fmt || '—') + '</b>' +
+      '<span class="lv-unit">' + labEsc(s.unit || '') + '</span>' +
+      '<span class="lv-chg ' + chgCls + '">' + chgTxt + '</span></div>' +
+    '<div class="lv-meta">' +
+      '<span>' + labEsc(s.contract || '—') + (s.remaining_days != null ? ' · 잔존 ' + s.remaining_days + '거래일' : '') + '</span>' +
+      '<span>' + labEsc(s.price_date || '') + ' 종가 기준</span>' +
+    '</div>' +
+    '<div class="lv-score">' +
+      '<span class="sc buy">매수 <b>' + labMoney(sc.buy) + '</b></span>' +
+      '<span class="sc sell">매도 <b>' + labMoney(sc.sell) + '</b></span>' +
+      '<span class="sc thr">기준 <b>' + labMoney(sc.threshold) + '</b>점</span>' +
+    '</div>' +
+    (s.live ? '<p class="lv-live">참고 시세 <b>' + labEsc(s.live.fmt) + '</b> · ' + labEsc(s.live.time) + '</p>' : '') +
+  '</div>';
+}
+
+function labEvidenceHtml(s) {
+  var items = (s.reasons && s.reasons.items) || [];
+  if (!items.length) return '<p class="lab-empty">표시할 세부 근거가 없습니다.</p>';
+  return '<div class="lab-ev">' + items.map(function (e) {
+    return '<div class="lab-ev-row tone-' + (e.tone || 'flat') + '">' +
+      '<b>' + labEsc(e.label || '') + '</b>' +
+      '<span>' + labEsc(e.text || '') + '</span>' +
+      (e.score != null ? '<i>' + (e.score > 0 ? '+' : '') + e.score + '</i>' : '') +
+    '</div>';
+  }).join('') + '</div>';
+}
+
+function labTrendHtml(s) {
+  var hs = ['1주', '1개월', '3개월'];
+  var cards = hs.map(function (h) {
+    var t = (s.trends || {})[h];
+    if (!t) return '<div class="lab-tr none"><b>' + h + ' 후</b><span>자료 없음</span></div>';
+    var tone = t.arrow === '↗' ? 'buy' : (t.arrow === '↘' ? 'sell' : 'flat');
+    var hit = t.hit_pct == null ? '—' : t.hit_pct + '%';
+    var low = t.hit_pct != null && t.hit_pct < 55;
+    return '<div class="lab-tr tone-' + tone + '">' +
+      '<div class="tr-h"><b>' + h + ' 후</b><span>' + labEsc(t.period || '') + '</span></div>' +
+      '<div class="tr-dir">' + t.arrow + ' ' + labEsc(t.direction) + '</div>' +
+      '<div class="tr-p50">' + labEsc(t.p50_fmt) + '</div>' +
+      '<div class="tr-range">P10~P90<br><b>' + labEsc(t.p10_fmt) + ' ~ ' + labEsc(t.p90_fmt) + '</b></div>' +
+      '<div class="tr-foot"><span>상승확률 ' + (t.up_pct == null ? '—' : t.up_pct + '%') + '</span>' +
+        '<span class="' + (low ? 'warn' : '') + '">적중 ' + hit + '</span></div>' +
+    '</div>';
+  }).join('');
+  var notes = hs.map(function (h) {
+    var t = (s.trends || {})[h];
+    if (!t || !t.note) return '';
+    return '<li><b>' + h + '</b> ' + labEsc(t.note) + '</li>';
+  }).filter(Boolean).join('');
+  return '<div class="lab-trend">' + cards + '</div>' +
+    (notes ? '<ul class="lab-trend-note">' + notes + '</ul>' : '');
+}
+
+function labLevelsHtml(s) {
+  var L = s.levels || {};
+  function row(k, label, cls) {
+    if (L[k] == null) return '';
+    return '<div class="lab-lv ' + (cls || '') + '"><span>' + label + '</span><b>' + L[k] + '</b></div>';
+  }
+  var html = row('resistance', '저항 · 천장', 'sell') + row('support', '지지 · 바닥', 'buy') + row('stop', '무효화 · 손절', 'stop');
+  if (L.atr14 != null) html += '<div class="lab-lv"><span>ATR14</span><b>' + L.atr14 + (L.atr_pct != null ? ' · ' + L.atr_pct + '%' : '') + '</b></div>';
+  if (L.low_20 != null) html += '<div class="lab-lv"><span>20일 저점</span><b>' + L.low_20 + '</b></div>';
+  if (L.high_20 != null) html += '<div class="lab-lv"><span>20일 고점</span><b>' + L.high_20 + '</b></div>';
+  return html ? '<div class="lab-levels">' + html + '</div>' : '<p class="lab-empty">등록된 기준선이 없습니다.</p>';
+}
+
+function labReportHtml(s, d) {
+  if (s.status !== 'active') {
+    return '<div class="lab-card lab-empty-card">➕ <b>신규 상품 대기 슬롯</b><p>' +
+      labEsc(s.hint || '') + '</p><p class="lab-sub2">trading/watchlist.json 에 종목을 추가하고 export_lab_research.py 를 실행하면 이 자리가 자동으로 채워집니다.</p></div>';
+  }
+  var risks = (s.risks || []);
+  return labVerdictCard(s) +
+    labPosCard(s) +
+    '<div class="lab-card">' +
+      '<div class="lab-h">🧭 왜 이런 판단인가</div>' +
+      '<p class="lab-sum">' + labEsc((s.reasons && s.reasons.summary) || '') + '</p>' +
+      '<div class="lab-h2">세부 근거</div>' +
+      labEvidenceHtml(s) +
+    '</div>' +
+    '<div class="lab-card">' +
+      '<div class="lab-h">📈 1주 · 1개월 · 3개월 추세</div>' +
+      labTrendHtml(s) +
+    '</div>' +
+    '<div class="lab-card">' +
+      '<div class="lab-h">📏 핵심 기준선</div>' +
+      labLevelsHtml(s) +
+    '</div>' +
+    (risks.length ? '<div class="lab-card">' +
+      '<div class="lab-h">⚠️ 리스크 · 주의</div><ul class="lab-risk">' +
+      risks.map(function (r) { return '<li>' + labEsc(r) + '</li>'; }).join('') + '</ul></div>' : '') +
+    '<p class="lab-src">근거: ' + labEsc((d.meta && d.meta.indicators ? Object.keys(d.meta.indicators).map(function (k) { return d.meta.indicators[k]; }).join(' · ') : '')) + '</p>';
+}
+
+function labOverviewHtml(d) {
+  var meta = d.meta || {}, s = d.summary || {};
+  var slots = (d.slots || []).filter(function (x) { return x.status === 'active'; });
+  var macro = d.macro || {};
+  function mrow(name, m, unit) {
+    if (!m || !m.available) return '';
+    var ch = m.chg_1d_pct;
+    return '<div class="lab-macro-row"><span>' + name + '</span><b>' + m.close + (unit || '') + '</b>' +
+      '<i class="' + (ch > 0 ? 'up' : (ch < 0 ? 'down' : '')) + '">' + (ch == null ? '' : (ch > 0 ? '+' : '') + ch + '%') + '</i></div>';
+  }
+  var rows = slots.map(function (st, i) {
+    var v = st.verdict || {};
+    var tone = v.tone || 'flat';
+    var idx = (d.slots || []).indexOf(st);
+    var tr = ['1주', '1개월', '3개월'].map(function (h) {
+      var t = (st.trends || {})[h];
+      return t ? t.arrow : '·';
+    }).join(' ');
+    return '<button type="button" class="lab-ov-row tone-' + tone + '" data-slot="' + idx + '">' +
+      '<b>' + labEsc(st.name) + '</b>' +
+      '<span class="ov-p">' + labEsc(st.price_fmt) + '</span>' +
+      '<span class="ov-v">' + (v.emoji || '') + ' ' + labEsc(v.label || '') + '</span>' +
+      '<span class="ov-t">' + tr + '</span></button>';
+  }).join('');
+  return '<div class="lab-card lab-ov">' +
+      '<div class="lab-ov-head"><b>📡 ' + labEsc(s.headline || '') + '</b>' +
+      '<span>' + labEsc((meta.generated_label || '') + ' 기준 · 연구대 ' + (slots.length) + '/' + (d.slots_capacity || 18) + '석') + '</span></div>' +
+      '<div class="lab-ov-stats">' +
+        '<span class="st sell">천장 매도 <b>' + (s.sell || 0) + '</b></span>' +
+        '<span class="st buy">바닥 매수 <b>' + (s.buy || 0) + '</b></span>' +
+        '<span class="st flat">중립 <b>' + (s.watch || 0) + '</b></span>' +
+        '<span class="st hold">보류 <b>' + (s.hold || 0) + '</b></span>' +
+        '<span class="st hp">★고순도 <b>' + (s.high_purity || 0) + '</b></span>' +
+      '</div>' +
+      '<div class="lab-ov-tip">종목을 누르면 판단 이유와 추세 분석이 열립니다</div>' +
+      rows +
+    '</div>' +
+    '<div class="lab-card">' +
+      '<div class="lab-h">🌐 거시 환경</div>' +
+      mrow('달러인덱스', macro.dxy) + mrow('미 10년물 금리', macro.us10y, '%') + mrow('VIX', macro.vix) + mrow('WTI', macro.oil) +
+      (s.avg_hit ? '<div class="lab-avg">종목 평균 Walk-Forward 방향 적중률 · 1주 <b>' + (s.avg_hit['1주'] || '—') + '%</b> · 1개월 <b>' +
+        (s.avg_hit['1개월'] || '—') + '%</b> · 3개월 <b>' + (s.avg_hit['3개월'] || '—') + '%</b></div>' : '') +
+    '</div>' +
+    '<div class="lab-card lab-method">' +
+      '<div class="lab-h">🔬 연구 방식</div>' +
+      '<ul class="lab-method-list">' +
+        '<li><b>매일 추적</b> — 종가 확정 후 모든 등록 상품의 가격·지표·수급을 다시 계산합니다.</li>' +
+        '<li><b>변곡 판정</b> — MACD 12·130·9, CCI 90 ±100, RSI 14, 20/60일·주봉 스윕, COT 52주 백분위를 점수로 합산해 3.0점 이상이면 방향 변곡으로 봅니다.</li>' +
+        '<li><b>이유 공개</b> — 점수에 실제로 들어간 신호와 값을 그대로 보여 줍니다.</li>' +
+        '<li><b>추세 예측</b> — 1주·1개월·3개월 P10/P50/P90 분포와 Walk-Forward 적중률. 55% 미만은 신호로 쓰지 않고 관망합니다.</li>' +
+        '<li><b>확장</b> — 여유 연구대 ' + (s.empty_slots || 0) + '석. 상품을 추가하면 자동으로 켜집니다.</li>' +
+      '</ul>' +
+    '</div>' +
+    '<p class="lab-src">' + labEsc(meta.disclaimer || '') + '</p>';
+}
+
+function labBind() {
+  var m = $('labModal');
+  if (!m || m.__labBound) return;
+  m.__labBound = true;
+  var cl = $('lab-close');
+  if (cl) cl.addEventListener('click', labClose);
+  m.addEventListener('click', function (e) {
+    if (e.target === m && performance.now() - state.modalOpenedAt > 400) labClose();
+    var tab = e.target.closest ? e.target.closest('[data-slot]') : null;
+    if (tab) {
+      var i = parseInt(tab.getAttribute('data-slot'), 10);
+      if (!isNaN(i)) { LAB.cur = i; labRender(); var b = $('lab-body'); if (b) b.scrollTop = 0; }
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   시작 — buildTwinSkyTower 에서 호출
+   ══════════════════════════════════════════════════════════════ */
+function buildLabFloor() {
+  if (LAB.ext) return LAB.group;
+  LAB.BOOTHS = 18;
+  labBuildExterior();
+  labBuildInterior();
+  labBind();
+  labLockBind();
+  labLoadData();
+  return LAB.group;
+}

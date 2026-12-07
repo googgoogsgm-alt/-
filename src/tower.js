@@ -31,6 +31,10 @@ TW.Y120 = TW.SEA + 120 * TW.FLOOR_H;              // 429.0 — 120층 스카이 
 TW.Y120TOP = TW.Y120 + 8.6;                       // (?v=69) 브릿지 천장(8.6m 대공간) = 중앙 타워 시작
 TW.Y200 = TW.Y120TOP + 80 * TW.FLOOR_H;           // 200층 집무실 바닥
 TW.Y200TOP = TW.Y200 + 8.8;                       // (?v=69) 집무실 천장 8.8m
+/* 🔬 (?v=76) 3F 변곡 연구실 — 2층 회의실(바닥 12.0 · 천장 16.6) 바로 위.
+   SEA 9m + 3×3.5m = 19.5m. 1·2층·120F·200F 어느 것과도 겹치는 면이 없다. */
+TW.Y3 = TW.SEA + 3 * TW.FLOOR_H;                  // 19.5 — 3층 연구실 바닥
+TW.LAB = { x0: -9.5, x1: 9.5, z0: -8, z1: 10, h: 4.9, y: TW.Y3 };
 TW.SPIRE_TOP = TW.Y200TOP + 50;                   // 첨탑 끝
 TW.WING_TOP = TW.Y120;
 TW.MAIN_CZ = -22;
@@ -52,20 +56,24 @@ function twIsTower(f) { return f === 120 || f === 200; }
    (아바타가 바닥에 파묻히거나 떠 보이는 일이 없게) */
 TW.Y120_WALK = null;
 TW.Y200_WALK = null;
+TW.Y3_WALK = null;
 function towerFloorY(f) {
   if (f === 2) return FLOOR2_Y;
+  if (f === 3) return (TW.Y3_WALK != null ? TW.Y3_WALK : TW.Y3);
   if (f === 120) return (TW.Y120_WALK != null ? TW.Y120_WALK : TW.Y120);
   if (f === 200) return (TW.Y200_WALK != null ? TW.Y200_WALK : TW.Y200);
   return 0;
 }
 function towerFloorAtY(y) {
   if (Math.abs(y - FLOOR2_Y) < 0.01) return 2;
+  if (Math.abs(y - towerFloorY(3)) < 0.01) return 3;
   if (Math.abs(y - towerFloorY(120)) < 0.01) return 120;
   if (Math.abs(y - towerFloorY(200)) < 0.01) return 200;
   return 1;
 }
 function towerCeilH(f) {
   if (f === 2) return MEETING_ROOM.h;
+  if (f === 3) return TW.LAB.h;
   if (f === 120) return TW.BRIDGE.h;
   if (f === 200) return TW.OFFICE.h;
   return 5.9;
@@ -77,12 +85,14 @@ function towerFace(f) {
 function towerName(f) {
   if (f === 120) return '120F 스카이 브릿지 카페';
   if (f === 200) return '200F 회장님 스카이워크 집무실';
+  if (f === 3) return '3F 변곡 연구실 · 독도국제무역 매매 정보 연구소';
   if (f === 2) return '2F 오션뷰 회의실';
   return '1F 전시관·복합문화공간';
 }
 function towerSpawn(f) {
   if (f === 120) return { x: -38.2, z: TW.MAIN_CZ, yaw: Math.PI / 2, pitch: 0.06 };   // 서쪽 벽에서 7m 안쪽 — 3인칭 카메라가 벽에 끼지 않는다(?v=69)
   if (f === 200) return { x: 12.2, z: -24, yaw: -Math.PI / 2, pitch: 0.06 };
+  if (f === 3) return { x: 0, z: 5.6, yaw: Math.PI, pitch: 0.06 };   // 입구에서 두 걸음 안쪽 — 전광판을 정면으로
   if (f === 2) return { x: -5.6, z: 4.6, yaw: Math.PI / 2, pitch: 0.08 };
   return { x: -10.4, z: -7.9, yaw: Math.PI, pitch: 0.08 };   // 1F — 엘리베이터 앞에서 중앙홀을 바라본다
 }
@@ -1347,7 +1357,7 @@ function twLiftPad(spec) {
   // 층 표시등 — 지금 층이 밝게
   var disp = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.4),
     new THREE.MeshBasicMaterial({
-      map: twTextTexture([{ text: towerFace(spec.floor) + '  ▸ 120F · 200F', size: 96, color: '#ffe9b0' }],
+      map: twTextTexture([{ text: towerFace(spec.floor) + '  ▸ 1·2·3·120·200F', size: 88, color: '#ffe9b0' }],
         { W: 512, H: 180, bg: '#07121e' }),
       toneMapped: false
     }));
@@ -1393,6 +1403,7 @@ function twLiftPad(spec) {
 function buildLiftPads() {
   twLiftPad({ floor: 1, x: -10.4, z: -10.42, ry: 0 });              // 중앙홀 북서쪽 벽(입구에서 정면으로 보이는 자리)
   twLiftPad({ floor: 2, x: -7.68, z: 4.4, ry: Math.PI / 2 });        // 2층 회의실 서쪽 유리벽 앞
+  twLiftPad({ floor: 3, x: 0, z: 9.62, ry: Math.PI });               // (?v=76) 3F 연구실 남쪽 벽 — 중앙 통로 입구
   twLiftPad({ floor: 120, x: -44.2, z: TW.MAIN_CZ, ry: Math.PI / 2 }); // 브릿지 서쪽 끝
   twLiftPad({ floor: 200, x: 15.4, z: -25.0, ry: -Math.PI / 2 });      // 집무실 동쪽 벽
 }
@@ -1405,6 +1416,8 @@ var TW_LIFT_FLOORS = [
     desc: '중앙홀 · 6개 전시실 · 영화관 · 노래방 · 오락실 · 미술관' },
   { n: 2, emoji: '🌊', name: '2F 오션뷰 회의실',
     desc: '독도가 보이는 통유리 회의실 · 포털' },
+  { n: 3, emoji: '🔬', name: '3F 변곡 연구실 · 회장님 전용',
+    desc: '매일 가격 추적 · 변곡 판정 근거 · 1주/1개월/3개월 추세 · 18개 연구대' },
   { n: 120, emoji: '🌉', name: '120F 스카이 브릿지 카페',
     desc: '두 타워를 잇는 통유리 전망 카페 · 유리 바닥' },
   { n: 200, emoji: '👑', name: '200F 회장님 스카이워크 집무실',
@@ -1418,16 +1431,24 @@ function twLiftRenderList() {
   box.innerHTML = '';
   TW_LIFT_FLOORS.forEach(function (f) {
     var here = (state.floor === f.n);
+    var locked = (f.n === 3 && typeof labLocked === 'function' && labLocked());
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'twl-item' + (here ? ' on' : '');
+    b.className = 'twl-item' + (here ? ' on' : '') + (locked ? ' locked' : '');
     b.setAttribute('data-floor', String(f.n));
     b.innerHTML =
       '<span class="twl-emoji">' + f.emoji + '</span>' +
-      '<span class="twl-txt"><b>' + f.name + '</b><i>' + f.desc + '</i></span>' +
-      '<span class="twl-go">' + (here ? '지금 층' : '이동') + '</span>';
+      '<span class="twl-txt"><b>' + f.name + (locked ? ' 🔒' : '') + '</b><i>' +
+        (locked ? '회장님 전용 · 관리자 PIN이 필요합니다' : f.desc) + '</i></span>' +
+      '<span class="twl-go">' + (here ? '지금 층' : (locked ? '🔒 PIN' : '이동')) + '</span>';
     b.addEventListener('click', function () {
       if (here) { closeTowerLift(); return; }
+      /* 🔬 (?v=76) 3F 는 회장님 전용 — 인증된 기기만 바로 올라간다 */
+      if (locked) {
+        closeTowerLift();
+        if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
+        return;
+      }
       /* (?v=70) 사용자 터치 안에서 동기적으로 120F 유튜브 재생을 건다(모바일 자동재생 정책) */
       if (f.n === 120) { try { tw120StartAudio(); } catch (e) {} }
       towerRide(f.n);
@@ -1457,9 +1478,14 @@ function closeTowerLift() {
 /* 1F에서 200F까지 — 1.6초 카운트업으로 '초고속'을 보여 준다 */
 function towerRide(to) {
   if (TW_LIFT.riding) return;
-  if (!(to === 1 || to === 2 || to === 120 || to === 200)) return;
+  if (!(to === 1 || to === 2 || to === 3 || to === 120 || to === 200)) return;
+  /* 🔬 3F 회장님 전용 — 잠긴 기기는 엘리베이터가 움직이지 않는다 */
+  if (to === 3 && typeof labLocked === 'function' && labLocked()) {
+    if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
+    return;
+  }
   TW_LIFT.riding = true;
-  var fromN = (state.floor === 2) ? 2 : (state.floor === 120 ? 120 : (state.floor === 200 ? 200 : 1));
+  var fromN = (state.floor === 2) ? 2 : (state.floor === 3 ? 3 : (state.floor === 120 ? 120 : (state.floor === 200 ? 200 : 1)));
   var fromLabel = fromN;
   $('twl-body').classList.add('hidden');
   $('twl-ride').classList.remove('hidden');
@@ -1467,7 +1493,7 @@ function towerRide(to) {
   var bar = $('twl-bar');
   var odo = $('twl-odo');
   var t0 = performance.now();
-  var dur = (to === 200) ? 2500 : (to === 120 ? 1800 : 1200);   // 1F·2F 1.2초 · 120F 1.8초 · 200F 2.5초
+  var dur = (to === 200) ? 2500 : (to === 120 ? 1800 : 1200);   // 1F·2F·3F 1.2초 · 120F 1.8초 · 200F 2.5초
   if (fromN === to) dur = 420;
   var done = false;
   function finish() {
@@ -1613,11 +1639,15 @@ function updateTower(dt) {
 
 /* 층 전환 때 타워 조명·구름·외관 표시를 맞춘다 (setVistaFloor 에서 호출) */
 function towerApplyFloor(f) {
-  var on = twIsTower(f);
+  var tower = (f === 120 || f === 200);
+  var on = tower || f === 3;                 // 🔬 3F — 타워 외관 빛은 켜고 브릿지·집무실은 끈다
   for (var i = 0; i < TW.lights.length; i++) TW.lights[i].visible = on;
   if (TW.clouds) TW.clouds.visible = (f === 200);
-  if (TW.bridgeGroup) TW.bridgeGroup.visible = on;
-  if (TW.officeGroup) TW.officeGroup.visible = on;
+  if (TW.bridgeGroup) TW.bridgeGroup.visible = tower;
+  if (TW.officeGroup) TW.officeGroup.visible = tower;
+  /* 🔬 (?v=76) 3층 연구실 안쪽은 3F 에 있을 때만 — 1층 드로우콜을 늘리지 않는다 */
+  if (TW.labGroup) TW.labGroup.visible = (f === 3);
+  if (f === 3 && typeof labLoadData === 'function') { try { labLoadData(); } catch (e) {} }
   var badge = $('tw-floor');
   if (badge) {
     if (on) {
@@ -1686,6 +1716,7 @@ function buildTwinSkyTower() {
   buildTwinTower();       // 외관(두 날개 · 브릿지 · 중앙 타워 · 첨탑 · 사인)
   buildSkyBridge120();    // 120F 전망 카페 내부(+💎 럭셔리 소품)
   buildSkyOffice200();    // 200F 집무실·스카이워크 내부(+💎 럭셔리 소품)
+  buildLabFloor();        // 🔬 (?v=76) 3F 변곡 연구실 — 레이더 전광판·연구대 18석
   buildSeasideDeck();     // 🏖️ 1층 동쪽 야외 해변 데크 — 타워를 올려다보는 자리
   buildDokdoFarm();       // 🌾 (?v=71) 데크 남쪽으로 이어지는 독도 해변 농장(섬·부두·상점·논밭과수원)
   buildPodiumFacade();    // 🧱 1층 건물 바깥벽 석재 마감(데크에서 흰 민벽이 보이지 않게)

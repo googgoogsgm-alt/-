@@ -1164,6 +1164,161 @@
     .fs-stage{height:176px}
   }
 
+  /* ── 🔬 3F 변곡 연구실 (labModal · ?v=76) ─────────────────────────
+     네이비·틸·골드의 연구소 톤. 데이터가 많은 창이라 카드 단위로 끊어 읽는다.
+     모바일 412×915 에서 글자가 잘리지 않도록 모든 숫자는 tabular-nums + nowrap. */
+  #labModal{padding:calc(10px + env(safe-area-inset-top)) 9px calc(10px + env(safe-area-inset-bottom))}
+  #labModal .lab-sheet{max-width:620px;background:linear-gradient(180deg,#0a1725 0%,#0c1e2c 60%,#091520 100%);
+    color:#e6f2f8;border:1px solid #1b3b4c;box-shadow:0 26px 70px rgba(3,10,18,.6)}
+  #labModal .lab-sheet .x{background:rgba(255,255,255,.08);color:#d6e8f2;border:1px solid rgba(255,255,255,.12)}
+  .lab-chip{background:linear-gradient(135deg,#0f7d74,#0a3f4a);color:#eafffb}
+  #labModal h2{font-size:19px;margin:9px 0 2px;color:#f2f9ff;letter-spacing:-.2px;padding-right:38px}
+  .lab-sub{margin:2px 0 0;font-size:10.5px;font-weight:700;color:#7fa6ba;line-height:1.45}
+  .lab-tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin:9px -2px 4px;padding:2px 2px 6px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .lab-tabs::-webkit-scrollbar{display:none}
+  .lab-tab{flex:0 0 auto;border:1px solid rgba(120,200,220,.22);background:rgba(255,255,255,.04);color:#b9d4e2;
+    font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .lab-tab.on{background:linear-gradient(135deg,#12867c,#0b4b55);color:#ecfffb;border-color:#33c7bb}
+  .lab-tab.t-buy.on{background:linear-gradient(135deg,#16824f,#0b4a33);border-color:#3fe08a}
+  .lab-tab.t-sell.on{background:linear-gradient(135deg,#a03636,#5c1d1d);border-color:#ff8f8f}
+  .lab-tab.t-hold.on{background:linear-gradient(135deg,#a3741a,#5a3f0c);border-color:#ffc857}
+  .lab-tab-empty{color:#6f8ea1;border-style:dashed}
+  .lab-card{background:rgba(255,255,255,.045);border:1px solid rgba(120,200,220,.16);border-radius:16px;
+    padding:10px 11px;margin:8px 0}
+  .lab-h{font-size:12.5px;font-weight:900;color:#bfe6f0;margin:0 0 7px;letter-spacing:.2px}
+  .lab-h2{font-size:11px;font-weight:900;color:#7fa6ba;margin:9px 0 5px}
+  .lab-loading{padding:26px 8px;text-align:center;font-size:12.5px;font-weight:800;color:#8fb6c8}
+  .lab-empty{font-size:11.5px;color:#8fb6c8;margin:4px 0}
+  .lab-sub2{font-size:10.5px;color:#8fb6c8;line-height:1.5;margin:6px 0 0}
+  /* 판정 카드 */
+  .lab-verdict.tone-buy{border-color:rgba(63,224,138,.45);background:linear-gradient(160deg,rgba(20,90,58,.42),rgba(10,36,28,.5))}
+  .lab-verdict.tone-sell{border-color:rgba(255,107,107,.45);background:linear-gradient(160deg,rgba(110,32,32,.42),rgba(40,14,14,.5))}
+  .lab-verdict.tone-hold{border-color:rgba(255,200,87,.45);background:linear-gradient(160deg,rgba(96,68,14,.38),rgba(34,26,8,.5))}
+  .lab-verdict.tone-flat{border-color:rgba(127,216,232,.35)}
+  .lv-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lv-badge{font-size:14px;font-weight:900;color:#eafcff;line-height:1.3}
+  .tone-buy .lv-badge{color:#8cf2bb}.tone-sell .lv-badge{color:#ffb3b3}.tone-hold .lv-badge{color:#ffd98a}
+  .lab-hp{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:900;color:#ffe9b0;
+    border:1px solid rgba(255,233,176,.55);border-radius:999px;padding:1px 6px;vertical-align:2px}
+  .lv-conf{font-size:10px;font-weight:800;color:#8fb6c8;white-space:nowrap}
+  .lv-conf b{color:#cfe6f0}
+  .lv-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:7px 0 2px}
+  .lv-price b{font-size:27px;font-weight:900;color:#ffffff;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .lv-unit{font-size:10.5px;font-weight:800;color:#7fa6ba}
+  .lv-chg{font-size:12.5px;font-weight:900;color:#c8d8e4;font-variant-numeric:tabular-nums}
+  .lv-chg.up{color:#57e79b}.lv-chg.down{color:#ff9d9d}
+  .lv-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:#8fb6c8}
+  .lv-score{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+  .lv-score .sc{font-size:10.5px;font-weight:800;color:#b9d4e2;background:rgba(0,0,0,.22);
+    border:1px solid rgba(120,200,220,.18);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+  .lv-score .sc b{color:#eaf6ff;font-size:12px}
+  .lv-score .sc.buy b{color:#57e79b}.lv-score .sc.sell b{color:#ff9d9d}
+  .lv-live{margin:7px 0 0;font-size:10.5px;font-weight:700;color:#8fb6c8}
+  .lv-live b{color:#cfe6f0}
+  /* 요약·근거 */
+  .lab-sum{margin:0;font-size:12px;font-weight:700;color:#dceef7;line-height:1.55}
+  .lab-ev{display:flex;flex-direction:column;gap:5px}
+  .lab-ev-row{position:relative;display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:6px 8px 6px 12px;
+    border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(120,200,220,.10)}
+  .lab-ev-row::before{content:'';position:absolute;left:4px;top:8px;bottom:8px;width:3px;border-radius:2px;background:#5b7c90}
+  .lab-ev-row.tone-buy::before{background:#3fe08a}.lab-ev-row.tone-sell::before{background:#ff6b6b}
+  .lab-ev-row.tone-gold::before{background:#ffd167}.lab-ev-row.tone-warn::before{background:#ffab3d}
+  .lab-ev-row b{font-size:11px;font-weight:900;color:#cfe6f0}
+  .lab-ev-row span{grid-column:1;font-size:10.5px;font-weight:600;color:#9fbccb;line-height:1.45}
+  .lab-ev-row i{grid-row:1 / span 2;grid-column:2;align-self:center;font-style:normal;font-size:11.5px;font-weight:900;
+    color:#ffe9b0;font-variant-numeric:tabular-nums}
+  /* 추세 3단 */
+  .lab-trend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .lab-tr{border-radius:13px;padding:7px 7px 8px;background:rgba(0,0,0,.24);border:1px solid rgba(120,200,220,.14)}
+  .lab-tr.tone-buy{border-color:rgba(63,224,138,.35)}.lab-tr.tone-sell{border-color:rgba(255,107,107,.35)}
+  .tr-h{display:flex;align-items:baseline;justify-content:space-between;gap:3px}
+  .tr-h b{font-size:11px;font-weight:900;color:#dceef7}
+  .tr-h span{font-size:8.5px;font-weight:700;color:#6f8ea1;white-space:nowrap}
+  .tr-dir{font-size:10.5px;font-weight:900;color:#c8d8e4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lab-tr.tone-buy .tr-dir{color:#57e79b}.lab-tr.tone-sell .tr-dir{color:#ff9d9d}
+  .tr-p50{font-size:15px;font-weight:900;color:#ffffff;font-variant-numeric:tabular-nums;letter-spacing:-.4px;line-height:1.15}
+  .tr-range{font-size:8.5px;font-weight:700;color:#7fa6ba;line-height:1.35;margin-top:2px}
+  .tr-range b{color:#b9d4e2;font-size:9px;font-variant-numeric:tabular-nums}
+  .tr-foot{display:flex;flex-direction:column;gap:1px;margin-top:5px;font-size:8.5px;font-weight:800;color:#8fb6c8}
+  .tr-foot .warn{color:#ffc857}
+  .lab-tr.none{opacity:.55}
+  .lab-trend-note{margin:7px 0 0;padding-left:16px;font-size:10px;font-weight:700;color:#9fbccb;line-height:1.5}
+  .lab-trend-note li{margin:2px 0}
+  .lab-trend-note b{color:#cfe6f0}
+  /* 기준선 */
+  .lab-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .lab-lv{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:9px;
+    background:rgba(0,0,0,.22);border:1px solid rgba(120,200,220,.10)}
+  .lab-lv span{font-size:10px;font-weight:800;color:#8fb6c8}
+  .lab-lv b{font-size:12px;font-weight:900;color:#eaf6ff;font-variant-numeric:tabular-nums}
+  .lab-lv.sell b{color:#ff9d9d}.lab-lv.buy b{color:#57e79b}.lab-lv.stop b{color:#ffc857}
+  .lab-risk{margin:0;padding-left:16px;font-size:10.5px;font-weight:700;color:#ffc9a3;line-height:1.5}
+  .lab-risk li{margin:3px 0}
+  .lab-src{margin:9px 0 0;font-size:9.5px;font-weight:700;color:#6f8ea1;line-height:1.5}
+  /* 전체 요약 */
+  .lab-ov-head b{display:block;font-size:12.5px;font-weight:900;color:#dceef7;line-height:1.45}
+  .lab-ov-head span{display:block;font-size:9.5px;font-weight:700;color:#7fa6ba;margin-top:3px}
+  .lab-ov-stats{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 6px}
+  .lab-ov-stats .st{font-size:10px;font-weight:800;color:#b9d4e2;background:rgba(0,0,0,.24);border-radius:999px;
+    padding:4px 8px;border:1px solid rgba(120,200,220,.14)}
+  .lab-ov-stats .st b{font-size:11.5px;color:#eaf6ff}
+  .lab-ov-stats .st.sell b{color:#ff9d9d}.lab-ov-stats .st.buy b{color:#57e79b}
+  .lab-ov-stats .st.hold b{color:#ffd98a}.lab-ov-stats .st.hp b{color:#ffe9b0}
+  .lab-ov-tip{font-size:9.5px;font-weight:800;color:#6f8ea1;margin:0 0 6px}
+  .lab-ov-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;width:100%;
+    text-align:left;font-family:inherit;cursor:pointer;border:1px solid rgba(120,200,220,.12);border-radius:11px;
+    background:rgba(0,0,0,.2);padding:6px 9px 7px;margin:0 0 5px;color:#dceef7}
+  .lab-ov-row:active{transform:scale(.99)}
+  .lab-ov-row.tone-buy{border-left:3px solid #3fe08a}.lab-ov-row.tone-sell{border-left:3px solid #ff6b6b}
+  .lab-ov-row.tone-hold{border-left:3px solid #ffc857}.lab-ov-row.tone-flat{border-left:3px solid #5b7c90}
+  .lab-ov-row b{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov-p{grid-column:2;font-size:11.5px;font-weight:900;color:#dceaf4;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ov-v{grid-column:1;font-size:10px;font-weight:800;color:#9fbccb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov-t{grid-column:2;font-size:11px;font-weight:900;color:#cfe6f0;letter-spacing:1.5px;white-space:nowrap;text-align:right}
+  .lab-macro-row{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:8px;padding:5px 0;
+    border-bottom:1px dashed rgba(120,200,220,.10);font-size:10.5px;font-weight:800;color:#9fbccb}
+  .lab-macro-row b{font-size:12px;color:#eaf6ff;font-variant-numeric:tabular-nums}
+  .lab-macro-row i{font-style:normal;font-size:10px;font-weight:900;color:#8fb6c8;white-space:nowrap}
+  .lab-macro-row i.up{color:#57e79b}.lab-macro-row i.down{color:#ff9d9d}
+  .lab-avg{margin-top:7px;font-size:9.5px;font-weight:800;color:#8fb6c8;line-height:1.5}
+  .lab-avg b{color:#cfe6f0}
+  .lab-method-list{margin:0;padding-left:15px;font-size:10.5px;font-weight:700;color:#9fbccb;line-height:1.55}
+  .lab-method-list li{margin:3px 0}
+  .lab-method-list b{color:#cfe6f0}
+  .lab-pos{margin:8px 0 0;border:1px solid rgba(255,200,87,.35);background:rgba(96,68,14,.22);border-radius:14px;padding:8px 10px}
+  .lab-pos .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:900;color:#ffd98a}
+  .lab-pos .ph span{font-size:9.5px;font-weight:800;color:#c9b98a}
+  .lab-pos .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+  .lab-pos .pc{font-size:9px;font-weight:800;color:#b9a97c}
+  .lab-pos .pc b{display:block;font-size:12px;font-weight:900;color:#fff3d4;font-variant-numeric:tabular-nums}
+  .lab-pos .pc b.up{color:#7df0b0}.lab-pos .pc b.down{color:#ff9d9d}
+  .lab-pos .pn{margin:6px 0 0;font-size:9px;font-weight:700;color:#a89a72;line-height:1.45}
+  .lab-pos.none{border-color:rgba(120,200,220,.18);background:rgba(0,0,0,.2)}
+  .lab-pos.none .ph{color:#9fbccb}
+  .lab-pos.none .pn{color:#7fa6ba}
+  @media (max-width:392px){
+    .tr-p50{font-size:13.5px}.lv-price b{font-size:24px}.lab-trend{gap:5px}
+    .lab-ev-row span{font-size:10px}
+  }
+  /* 🔒 3F 회장님 전용 — 관리자 PIN */
+  #labLockModal .lab-lock-sheet{max-width:420px;background:linear-gradient(180deg,#0a1725,#0c1e2c);
+    color:#e6f2f8;border:1px solid #1b3b4c}
+  #labLockModal .lab-lock-sheet .x{background:rgba(255,255,255,.08);color:#d6e8f2;border:1px solid rgba(255,255,255,.12)}
+  .lab-lock-ico{font-size:30px;line-height:1;text-align:center;margin:4px 0 2px}
+  #labLockModal h2{font-size:18px;margin:3px 0 4px;text-align:center;color:#f2f9ff}
+  .lab-lock-sub{margin:0 0 9px;font-size:11px;font-weight:700;color:#8fb6c8;text-align:center;line-height:1.5}
+  .lab-lock-row{display:flex;gap:6px;margin:4px 0 0}
+  .lab-lock-row input{flex:1;min-width:0;border:1px solid #2a4a5c;background:#07131c;color:#eaf6ff;border-radius:12px;
+    padding:11px 12px;font-family:inherit;font-size:15px;font-weight:900;letter-spacing:3px;text-align:center}
+  .lab-lock-row button{border:0;border-radius:12px;padding:11px 14px;font-family:inherit;font-size:12.5px;font-weight:900;
+    color:#04231f;background:linear-gradient(135deg,#4fe0c8,#22a89a);cursor:pointer;white-space:nowrap}
+  .lab-lock-row button:disabled{opacity:.6}
+  .lab-lock-msg{margin:8px 0 0;font-size:10.5px;font-weight:800;color:#ffc857;text-align:center;min-height:14px;line-height:1.4}
+  .lab-lock-note{margin:9px 0 0;font-size:9.5px;font-weight:700;color:#6f8ea1;text-align:center;line-height:1.45}
+  .twl-item.locked{opacity:.92}
+  .twl-item.locked .twl-go{background:#5a3f0c;color:#ffd98a}
+
   /* ── 🌾 1층 해변 농장 (farmModal · ?v=71) ─────────────────────────
      입구 두 상점과 논·밭·과수원 칸을 누르면 열린다. 초록·흙빛 종이 질감으로
      전시관 다른 창(남색·금빛)과 구분하되 같은 .sheet 규칙을 그대로 쓴다. */
@@ -3449,6 +3604,36 @@
 </div>
 
 <div id="tw-view-note">🏙️ 타워 전경 — 오른쪽 위 ✕ 를 누르면 제자리로 돌아갑니다</div>
+
+<!-- 🔬 3F 변곡 연구실 — 종목 상세 연구 리포트 (?v=76) · 회장님 전용 -->
+<div id="labModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lab-title">
+  <div class="sheet lab-sheet">
+    <button class="x" id="lab-close" aria-label="닫기">✕</button>
+    <div class="lab-head">
+      <span class="chip lab-chip">🔬 3F 변곡 연구실</span>
+      <h2 id="lab-title">종목 상세 연구 리포트</h2>
+      <p class="lab-sub" id="lab-sub">독도국제무역 매매 정보 연구소 · 매일 가격 추적</p>
+    </div>
+    <div class="lab-tabs" id="lab-tabs"></div>
+    <div class="lab-body" id="lab-body"></div>
+  </div>
+</div>
+
+<!-- 🔒 3F 회장님 전용 — 관리자 PIN 인증 -->
+<div id="labLockModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lab-lock-title">
+  <div class="sheet lab-lock-sheet">
+    <button class="x" id="lab-lock-close" aria-label="닫기">✕</button>
+    <div class="lab-lock-ico">🔒</div>
+    <h2 id="lab-lock-title">회장님 전용 핵심 연구실</h2>
+    <p class="lab-lock-sub">3F 변곡 연구실은 우리 회사 핵심 연구실입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.</p>
+    <div class="lab-lock-row">
+      <input id="lab-lock-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="관리자 PIN" aria-label="관리자 PIN">
+      <button type="button" id="lab-lock-go">🔓 인증</button>
+    </div>
+    <p class="lab-lock-msg" id="lab-lock-msg">🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)</p>
+    <p class="lab-lock-note">인증한 기기는 이 브라우저에 기억되어 다음부터 바로 올라갈 수 있습니다.</p>
+  </div>
+</div>
 <div id="toast"></div>
 
 <!-- 📺 120F 스카이 브릿지 — 유튜브 대형 화면 (화면을 누르면 열린다) -->
@@ -3482,6 +3667,7 @@
 <script>window.__NEWS_FALLBACK__ = /*__NEWS_JSON__*/;</script>
 <script>window.__SECRETARY_BRIEF_FALLBACK__ = /*__SECRETARY_BRIEF_JSON__*/;</script>
 <script>window.__TREASURES_FALLBACK__ = /*__TREASURES_JSON__*/;</script>
+<script>window.__LAB_FALLBACK__ = /*__LAB_JSON__*/;</script>
 <script>
 (function () {
   'use strict';
@@ -16110,12 +16296,12 @@
   function setVistaFloor(f) {
     if (!state.camera) return;
     var cam = state.camera;
-    var outdoors = (f === 2 || (typeof twIsTower === 'function' && twIsTower(f)));
+    var outdoors = (f === 2 || f === 3 || (typeof twIsTower === 'function' && twIsTower(f)));
     if (outdoors) {
       if (state.scene) {
         state.floorFog1 = state.floorFog1 || state.scene.fog;
         /* 120F·200F 는 실내다 — 안개를 걸면 91m 브릿지·집무실 안까지 뿌옇게 덮인다.
-           고층에서는 안개를 끄고(2026-12-06 지적), 2층 창밖만 옅은 해무를 둔다. */
+           고층에서는 안개를 끄고(2026-12-06 지적), 2층·3층 창밖만 옅은 해무를 둔다. */
         state.scene.fog = (f === 120 || f === 200) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
       }
       cam.layers.enable(OUT_LAYER);
@@ -16125,11 +16311,13 @@
         if (VISTA_STATE.mode === '3d') { DOKDO_LIVE.stop(true); DOKDO_LIVE.mode = '3d'; DOKDO_LIVE.applyVisibility(); }
         else DOKDO_LIVE.start(VISTA_STATE.mode);
       } else {
-        // 120F·200F — 옥외 라이브 스크린은 끄고 3D 동해·독도 파노라마만
+        // 120F·200F·3F — 옥외 라이브 스크린은 끄고 3D 동해·독도 파노라마만
         DOKDO_LIVE.stop(false);
         if (state.vistaIsland) state.vistaIsland.visible = true;
       }
-      if (VISTA_STATE.sound) AMBIENCE.start(); else AMBIENCE.stop();
+      /* 🔬 3F 연구실은 실내다 — 2층 창밖 파도 소리를 이 층까지 끌고 오지 않는다 */
+      if (f === 3) AMBIENCE.stop();
+      else if (VISTA_STATE.sound) AMBIENCE.start(); else AMBIENCE.stop();
     } else {
       if (state.scene && state.floorFog1) state.scene.fog = state.floorFog1;
       cam.layers.disable(OUT_LAYER);
@@ -17862,7 +18050,7 @@
 
   function teleport(view) {
     if (!view || !state.avatar) return;
-    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
+    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
     state.avatar.position.set(view.x, state.floorY, view.z);
     state.yaw = view.yaw;
     state.pitch = view.pitch != null ? view.pitch : 0.14;
@@ -17876,7 +18064,14 @@
      층이 바뀌면 음성을 먼저 끊어 1층 대화와 2층 회의 음성이 절대 섮이지 않게 하고,
      곧바로 hello/broadcast 로 새 room(1층 gallery · 2층 meeting)을 알린다. */
   function setFloor(n) {
-    var f = (n === 2 || n === 120 || n === 200) ? n : 1;
+    /* 🔒 (?v=76) 3F 변곡 연구실은 회장님 전용 — PIN 인증 기기가 아니면 어떤 경로로도 올라갈 수 없다.
+       (엘리베이터·텔레포트·콘솔 API 모두 이 한 곳을 지나므로 여기서 막으면 다 막힌다.) */
+    if (n === 3 && typeof labLocked === 'function' && labLocked()) {
+      toast('🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)', 3000);
+      if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
+      return;
+    }
+    var f = (n === 2 || n === 3 || n === 120 || n === 200) ? n : 1;
     var y = towerFloorY(f);
     var changed = state.floor !== f;
     var room = f === 2 ? 'meeting' : 'gallery';
@@ -18393,6 +18588,8 @@
     else if (hit.kind === 'farm-shop') farmOpen(hit.shop);
     else if (hit.kind === 'farm-plot') farmOpen('plot', hit.plot);
     else if (hit.kind === 'fishing') fishTry(hit.spot);
+    else if (hit.kind === 'lab') labTrySlot(hit.slot);
+    else if (hit.kind === 'lab-board') labOpen(0);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -18432,6 +18629,8 @@
     state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
     state.nearMeetJoin = false;
     state.nearFishing = null;
+    state.nearLab = null;
+    state.nearLabBoard = false;
     artRefreshFab();
     if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false; state.nearLiveCam = null; return; }
     var p = state.avatar.position;
@@ -18473,6 +18672,33 @@
       state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
       state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
       /* (?v=70) 데크에서는 장소 소개 알약을 띄우지 않는다(전망 스폿은 E 로 그대로 동작). */
+      if (el.classList.contains('show')) el.classList.remove('show');
+      return;
+    }
+    /* 🔬 (?v=76) 3F 변곡 연구실 — 연구대 2.9m 안이면 종목 리포트, 전광판 앞이면 전체 요약 */
+    if (state.floor === 3 && typeof labNearest === 'function') {
+      state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
+      state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
+      state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
+      state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+      state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
+      state.nearFishing = null; state.nearYt120 = false;
+      var labIdx = labNearest(p.x, p.z);
+      if (labIdx != null) {
+        state.nearLab = labIdx;
+        var lslot = labSlotData(labIdx);
+        var ltxt2 = '🔬 ' + ((lslot && lslot.name) || ('연구대 ' + (labIdx + 1))) + ' · 눌러서 연구 리포트';
+        if ($('near-text').textContent !== ltxt2) $('near-text').textContent = ltxt2;
+        el.classList.add('show');
+        return;
+      }
+      if (labNearBoard(p.x, p.z)) {
+        state.nearLabBoard = true;
+        var btxt = '📡 전체 요약 레이더 · 눌러서 열기';
+        if ($('near-text').textContent !== btxt) $('near-text').textContent = btxt;
+        el.classList.add('show');
+        return;
+      }
       if (el.classList.contains('show')) el.classList.remove('show');
       return;
     }
@@ -26712,6 +26938,8 @@
         if (!$('tw120Modal').classList.contains('hidden')) { tw120Close(); return; }
         if (!$('dkd-modal').classList.contains('hidden')) { hideOverlay('dkd-modal'); return; }
         if (!$('farmModal').classList.contains('hidden')) { farmClose(); return; }
+        if (!$('labModal').classList.contains('hidden')) { labClose(); return; }
+        if (!$('labLockModal').classList.contains('hidden')) { labLockClose(); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
       }
@@ -26723,6 +26951,8 @@
           towerLookUp(); e.preventDefault(); return;
         }
         if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
+        if (state.nearLab != null) { labTrySlot(state.nearLab); e.preventDefault(); return; }
+        if (state.nearLabBoard) { labOpen(0); e.preventDefault(); return; }
         if (state.nearYt120) { tw120Open(); e.preventDefault(); return; }
         if (state.nearMeetJoin) { openMeetingGate(); e.preventDefault(); return; }
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
@@ -26914,7 +27144,10 @@
     $('btn-view').addEventListener('click', toggleView);
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
+      if (state.nearLift) { openTowerLift(); return; }
       if (state.nearMeetJoin) { openMeetingGate(); return; }
+      if (state.nearLab != null) { labTrySlot(state.nearLab); return; }
+      if (state.nearLabBoard) { labOpen(0); return; }
       if (state.nearFishing != null) { fishTry(state.nearFishing); return; }
       if (state.nearYt120) { tw120Open(); return; }
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
@@ -27116,6 +27349,7 @@
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
     updateFishing(dt);    // 🎣 낚시터 부표 둥실둥실·물결 링 퍼짐
+    updateLab(dt);        // 🔬 (?v=76) 3F 연구실 레이더 스캔·바닥 데이터 링
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
@@ -32182,6 +32416,8 @@
     PNL.totals = d.totals && isFinite(+d.totals.pnl_usd) ? d.totals : pnlTotals(d.positions);
     if (PNL.cv) { pnlPaint(PNL.cv); if (PNL.tex) PNL.tex.needsUpdate = true; }
     if ($('hallOfFameModal') && !$('hallOfFameModal').classList.contains('hidden')) evRenderPnl();
+    /* 🔬 (?v=76) 3F 연구실도 같은 positions.json 을 본다 — 갱신되면 연구대 패널도 다시 그린다 */
+    if (typeof labOnPositions === 'function') { try { labOnPositions(); } catch (e) {} }
     return true;
   }
 
@@ -33157,6 +33393,11 @@
      ══════════════════════════════════════════════════════════════ */
 /*__FISH_JS__*/
 
+  /* ══════════════════════════════════════════════════════════════
+     🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
+     ══════════════════════════════════════════════════════════════ */
+/*__LAB_JS__*/
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -33245,6 +33486,36 @@
       window.__gallery = {
         state: state,
         data: data,
+        // 🔬 (?v=76) 3F 변곡 연구실 — 잠금·데이터·연구대 상태(검증용)
+        lab: {
+          locked: function () { return labLocked(); },
+          unlock: function () { LAB_LOCK.unlocked = true; try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {} },
+          lock: function () { LAB_LOCK.unlocked = false; try { localStorage.removeItem(LAB_LOCK.KEY); localStorage.removeItem(LAB_LOCK.KEY2); } catch (e) {} },
+          prompt: function () { return labRequireAdmin('3F 변곡 연구실'); },
+          open: labOpen, close: labClose,
+          state: function () {
+            return {
+              floor: state.floor, floorY: state.floorY, walkY: TW.Y3_WALK,
+              built: !!LAB.group, visible: !!(TW.labGroup && TW.labGroup.visible),
+              source: LAB.source, hasData: !!LAB.data,
+              slots: (LAB.data && LAB.data.slots || []).length,
+              stations: LAB.stations.length,
+              pins: TW.pads[3] ? { x: TW.pads[3].x, z: TW.pads[3].z } : null
+            };
+          },
+          slot: function (i) { return labSlotData(i); },
+          panel: function (i) {
+            var st = LAB.stations[i];
+            if (!st) return null;
+            var d = st.ctx.getImageData(10, 10, 1, 1).data;
+            return { px: [d[0], d[1], d[2], d[3]], w: st.cv.width, h: st.cv.height,
+                     texW: st.tex.image ? st.tex.image.width : 0, needs: st.tex.needsUpdate };
+          },
+          pos: function (i) { return labPositionOf(labSlotData(i)); },
+          nearest: function () { return labNearest(state.avatar.position.x, state.avatar.position.z); },
+          go: function (n) { setFloor(n); },
+          reload: function () { LAB.promise = null; return labLoadData(); }
+        },
         // 📱 2~5번 판넬에 건 내 사진·동영상(검증용)
         panelMedia: {
           count: function () {
