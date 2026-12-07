@@ -38257,7 +38257,9 @@ var LAB = {
 function labCanvasTex(cv) {
   var t = new THREE.CanvasTexture(cv);
   t.encoding = THREE.sRGBEncoding;
-  t.anisotropy = maxAniso;
+  /* 밉맵이 없는 텍스처에 이방성 필터(maxAniso)를 걸면 일부 GPU(소프트웨어 렌더 포함)가
+     축소 구간에서 검게 샘플링한다 — 이방성은 1로 둔다. */
+  t.anisotropy = 1;
   t.generateMipmaps = false;
   t.minFilter = THREE.LinearFilter;
   t.magFilter = THREE.LinearFilter;
@@ -38562,6 +38564,7 @@ function labBuildBoard(g, R, Y, M) {
   mesh.userData.hit = { kind: 'lab-board' };
   state.pickable.push(mesh);
   LAB.board.cv = cv; LAB.board.ctx = cv.getContext('2d'); LAB.board.tex = tex; LAB.board.mesh = mesh;
+  labDrawBoard();      // 데이터가 오기 전 '동기화 중' 화면이라도 먼저 그려 둔다(검은 판 방지)
 
   /* 스캔 라인 — 천천히 위아래로 훑는 레이더 */
   var scan = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.1, 0.16),
