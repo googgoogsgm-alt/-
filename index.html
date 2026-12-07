@@ -1113,21 +1113,21 @@
   @keyframes fsWave{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-5px) scaleX(1.04)}}
   .fs-ring{position:absolute;left:50%;bottom:52px;border:2px solid rgba(235,250,255,.6);border-radius:50%;
     transform:translate(-50%,0);pointer-events:none;opacity:0}
-  .fs-ring.r1{width:34px;height:12px;animation:fsRing 1.9s ease-out infinite}
-  .fs-ring.r2{width:54px;height:18px;animation:fsRing 1.9s ease-out .6s infinite}
+  .fs-ring.r1{width:34px;height:12px;bottom:66px;animation:fsRing 1.9s ease-out infinite}
+  .fs-ring.r2{width:54px;height:18px;bottom:62px;animation:fsRing 1.9s ease-out .6s infinite}
   @keyframes fsRing{0%{transform:translate(-50%,0) scale(.5);opacity:.75}100%{transform:translate(-50%,0) scale(1.5);opacity:0}}
-  .fs-bob{position:absolute;left:50%;top:46%;width:14px;height:26px;border-radius:7px;z-index:2;
+  .fs-bob{position:absolute;left:50%;top:62%;width:14px;height:26px;border-radius:7px;z-index:2;
     background:linear-gradient(#e0503f 0 48%,#ffffff 48% 64%,#e0503f 64%);
     transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
   .fs-cast .fs-bob{animation:fsCastBob .7s ease-out}
   .fs-wait .fs-bob{animation:fsWaitBob 1.6s ease-in-out infinite}
   .fs-bite .fs-bob{animation:fsBite .16s linear infinite alternate}
   .fs-reel .fs-bob{animation:fsReel .5s ease-in forwards}
-  @keyframes fsCastBob{0%{top:4%;opacity:0}55%{top:34%;opacity:1}100%{top:46%;opacity:1}}
-  @keyframes fsWaitBob{0%,100%{top:46%}50%{top:48.5%}}
-  @keyframes fsBite{from{top:47%;transform:translate(-50%,-50%) rotate(-14deg)}
-    to{top:38%;transform:translate(-50%,-50%) rotate(14deg)}}
-  @keyframes fsReel{to{top:10%;opacity:0}}
+  @keyframes fsCastBob{0%{top:6%;opacity:0}55%{top:50%;opacity:1}100%{top:62%;opacity:1}}
+  @keyframes fsWaitBob{0%,100%{top:62%}50%{top:64.5%}}
+  @keyframes fsBite{from{top:63%;transform:translate(-50%,-50%) rotate(-14deg)}
+    to{top:54%;transform:translate(-50%,-50%) rotate(14deg)}}
+  @keyframes fsReel{to{top:14%;opacity:0}}
   .fs-status{position:absolute;left:9px;right:9px;bottom:8px;z-index:3;padding:7px 10px;border-radius:12px;
     background:rgba(6,34,48,.74);color:#eafaff;font-size:12px;font-weight:800;text-align:center;line-height:1.35}
   .fs-result{display:flex;gap:10px;align-items:center;border:1.5px solid #bfe3c4;background:#f2fdf4;
