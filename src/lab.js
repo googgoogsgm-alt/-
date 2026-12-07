@@ -29,6 +29,19 @@ var LAB = {
   glowMats: []
 };
 
+/* 캔버스 텍스처 — 연구실 화면은 1400×602·420×500 처럼 NPOT(2의 거듭제곱 아님)이라
+   폰 GPU 에서 밉맵을 만들지 못하면 **멀리서 검게** 보인다(2026-12-08 실서버에서 확인).
+   밉맵 없이 선형 필터로만 올린다 — 가까이서도 멀리서도 반드시 보이게. */
+function labCanvasTex(cv) {
+  var t = new THREE.CanvasTexture(cv);
+  t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = maxAniso;
+  t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  return t;
+}
+
 /* ── 색·재질 ─────────────────────────────────────────────── */
 function labMats() {
   if (LAB.M) return LAB.M;
@@ -188,10 +201,7 @@ function labWindowStripTexture() {
       c.beginPath(); c.arc(x + 13, 40, 7, 0, Math.PI * 2); c.fill();
     }
   }
-  var tex = new THREE.CanvasTexture(cv);
-  tex.encoding = THREE.sRGBEncoding;
-  tex.anisotropy = maxAniso;
-  return tex;
+  return labCanvasTex(cv);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -315,9 +325,7 @@ function labBuildBoard(g, R, Y, M) {
 
   var cv = document.createElement('canvas');
   cv.width = 1400; cv.height = 602;
-  var tex = new THREE.CanvasTexture(cv);
-  tex.encoding = THREE.sRGBEncoding;
-  tex.anisotropy = maxAniso;
+  var tex = labCanvasTex(cv);
   var mesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
     new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   mesh.position.set(bx, by, bz + 0.1);
@@ -498,9 +506,7 @@ function labBuildStations(g, R, Y, M) {
 
     var cv = document.createElement('canvas');
     cv.width = 420; cv.height = 500;
-    var tex = new THREE.CanvasTexture(cv);
-    tex.encoding = THREE.sRGBEncoding;
-    tex.anisotropy = maxAniso;
+    var tex = labCanvasTex(cv);
     var panel = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 2.07),
       new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
     panel.position.set(panelX + xIn * 0.075, 2.52, 0);
