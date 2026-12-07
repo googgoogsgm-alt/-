@@ -671,6 +671,15 @@ function labDrawStation(st) {
 /* ══════════════════════════════════════════════════════════════
    🔄 데이터 — lab_research.json 을 읽어 연구대·전광판을 다시 그린다
    ══════════════════════════════════════════════════════════════ */
+/* 캔버스 텍스처를 GPU 에 한 번 더 올린다 — 실서버(네트워크가 느린 환경)에서 첫 업로드가
+   빠져 전광판이 검게 남는 경우가 있어, 데이터를 그린 직후 몇 번 더 밀어 준다(2026-12-08). */
+function labRefreshTextures() {
+  if (LAB.board && LAB.board.tex) LAB.board.tex.needsUpdate = true;
+  for (var i = 0; i < LAB.stations.length; i++) {
+    if (LAB.stations[i] && LAB.stations[i].tex) LAB.stations[i].tex.needsUpdate = true;
+  }
+}
+
 function labApplyData(d, src) {
   if (!d || !d.slots) return;
   /* 🔒 잠긴 기기에는 연구 데이터를 화면에 올리지 않는다 */
@@ -679,6 +688,9 @@ function labApplyData(d, src) {
   LAB.source = src || 'file';
   labDrawBoard();
   for (var i = 0; i < LAB.stations.length; i++) labDrawStation(LAB.stations[i]);
+  labRefreshTextures();
+  setTimeout(labRefreshTextures, 600);
+  setTimeout(labRefreshTextures, 2400);
   if (!$('labModal') || !$('labModal').classList.contains('hidden')) labRender();
 }
 
@@ -1185,6 +1197,12 @@ function labBind() {
 /* ══════════════════════════════════════════════════════════════
    시작 — buildTwinSkyTower 에서 호출
    ══════════════════════════════════════════════════════════════ */
+function labOnEnter() {
+  if (typeof labLoadData === 'function') labLoadData();
+  setTimeout(labRefreshTextures, 400);
+  setTimeout(labRefreshTextures, 1600);
+}
+
 function buildLabFloor() {
   if (LAB.ext) return LAB.group;
   LAB.BOOTHS = 18;

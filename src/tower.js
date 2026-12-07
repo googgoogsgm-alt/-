@@ -1647,7 +1647,7 @@ function towerApplyFloor(f) {
   if (TW.officeGroup) TW.officeGroup.visible = tower;
   /* 🔬 (?v=76) 3층 연구실 안쪽은 3F 에 있을 때만 — 1층 드로우콜을 늘리지 않는다 */
   if (TW.labGroup) TW.labGroup.visible = (f === 3);
-  if (f === 3 && typeof labLoadData === 'function') { try { labLoadData(); } catch (e) {} }
+  if (f === 3 && typeof labOnEnter === 'function') { try { labOnEnter(); } catch (e) {} }
   var badge = $('tw-floor');
   if (badge) {
     if (on) {
