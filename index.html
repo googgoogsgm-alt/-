@@ -36003,7 +36003,10 @@ function tw120Open() {
   $('tw120Modal').classList.remove('hidden');
   document.body.classList.add('modal-open');
   state.modalOpenedAt = performance.now();
-  if (TW_YT.id) tw120Play(TW_YT.id, TW_YT.title, true);
+  /* (?v=74) 창을 열면 마지막 영상(없으면 기본 영상)이 바로 걸린다 — 빈 검은 화면 대신
+     기본 영상이 재생되므로 '기본 영상이 안 나온다'는 문제도 함께 막힌다. */
+  var v = tw120SavedVideo();
+  if (v.id) tw120Play(v.id, v.title, true);
 }
 function tw120Close() {
   var m = $('tw120Modal');
