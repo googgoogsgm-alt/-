@@ -467,6 +467,9 @@ function labDrawBoard() {
     c.font = font(26);
     c.fillText('연구 데이터를 동기화하는 중입니다…', 32, rowTop + 60);
   }
+  /* 캔버스 2D 그리기는 배치되어 있어, 그대로 올리면 GPU 가 **이전(빈) 그림**을 집어 갈 수 있다.
+     1픽셀을 읽어 캔버스를 확정(flush)한 뒤 올린다 — 실서버에서 전광판이 검게 남던 원인. */
+  try { c.getImageData(0, 0, 1, 1); } catch (e) {}
   LAB.board.tex.needsUpdate = true;
 }
 
@@ -665,6 +668,7 @@ function labDrawStation(st) {
     c.font = '700 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.fillText(t ? t.direction : '', x0 + 10, 448);
   });
+  try { c.getImageData(0, 0, 1, 1); } catch (e) {}
   st.tex.needsUpdate = true;
 }
 
