@@ -46,16 +46,22 @@ TW.OFFICE_EDGE = { x0: -18.7, x1: 18.7, z0: -35.7, z1: -8.3 };
 
 /* ── 층 번호 도우미 ─────────────────────────────────────────── */
 function twIsTower(f) { return f === 120 || f === 200; }
+/* 🌾(?v=71) 걷는 높이 = 바닥 슬래브 **실측 윗면**(Box3 max.y).
+   120F·200F 는 바닥 판을 아래로 두껍게 깔아 윗면만 바닥면이 되므로,
+   숫자를 두 번 적어 두면 어긋나기 쉽다 — 판을 만든 직후 실측해 이 값을 쓴다.
+   (아바타가 바닥에 파묻히거나 떠 보이는 일이 없게) */
+TW.Y120_WALK = null;
+TW.Y200_WALK = null;
 function towerFloorY(f) {
   if (f === 2) return FLOOR2_Y;
-  if (f === 120) return TW.Y120;
-  if (f === 200) return TW.Y200;
+  if (f === 120) return (TW.Y120_WALK != null ? TW.Y120_WALK : TW.Y120);
+  if (f === 200) return (TW.Y200_WALK != null ? TW.Y200_WALK : TW.Y200);
   return 0;
 }
 function towerFloorAtY(y) {
-  if (y === FLOOR2_Y) return 2;
-  if (y === TW.Y120) return 120;
-  if (y === TW.Y200) return 200;
+  if (Math.abs(y - FLOOR2_Y) < 0.01) return 2;
+  if (Math.abs(y - towerFloorY(120)) < 0.01) return 120;
+  if (Math.abs(y - towerFloorY(200)) < 0.01) return 200;
   return 1;
 }
 function towerCeilH(f) {
@@ -674,8 +680,16 @@ function buildSkyBridge120() {
      구간에서 서로 겹쳐, 걸을 때마다 발밑이 지글지글 떨렸다 — 2026-12-06 지적)
      이제 바닥면은 한 곳에만 존재하고, 유리·경계석은 0.04m 이상 띄어 겹침이 0이다. */
   var glassHalf = 1.7;
-  g.add(twBox(w, 0.34, (cz - glassHalf) - R.z0, cx, Y - 0.17, (R.z0 + cz - glassHalf) / 2, M.marble));
-  g.add(twBox(w, 0.34, R.z1 - (cz + glassHalf), cx, Y - 0.17, ((cz + glassHalf) + R.z1) / 2, M.marble));
+  var slabN = twBox(w, 0.34, (cz - glassHalf) - R.z0, cx, Y - 0.17, (R.z0 + cz - glassHalf) / 2, M.marble);
+  var slabS = twBox(w, 0.34, R.z1 - (cz + glassHalf), cx, Y - 0.17, ((cz + glassHalf) + R.z1) / 2, M.marble);
+  g.add(slabN);
+  g.add(slabS);
+  /* (?v=71) 바닥 윗면 실측 — 이 값이 곧 120F 를 걷는 높이(towerFloorY(120))가 된다.
+     (2026-12-07 지시: "120층 바닥에 몸이 묻히는것 … 바닥 윗면 실제 높이를 정확히 계산해
+      플레이어가 걷는 y 를 바닥 윗면과 정확히 일치시켜라") */
+  g.updateMatrixWorld(true);
+  var _bN = new THREE.Box3().setFromObject(slabN), _bS = new THREE.Box3().setFromObject(slabS);
+  TW.Y120_WALK = Math.round(Math.max(_bN.max.y, _bS.max.y) * 1000) / 1000;
   // 통유리 한 판 — 윗면 Y-0.01(발밑보다 살짝 아래) · 대리석과 맞닿기만 하고 겹치지 않는다
   g.add(twBox(w - 0.2, 0.06, glassHalf * 2, cx, Y - 0.04, cz, M.glassFloor));
   // 유리 양옆 금장 경계석 — 바닥에서 0.03m 띄우고, 유리와는 0.10m 떼어 겹침 0
@@ -760,11 +774,15 @@ function buildSkyBridge120() {
 
   /* 바(BAR) — 💎 luxBridge 가 만드는 골드 림 카운터 하나만 쓴다(예전 기본 카운터와
      같은 자리에 겹쳐 있어 무거운 나무 덩어리로 보였다 — 2026-12-06 정리) */
-  var barX = R.x1 - 9;
+  var barX = R.x1 - 9, barZ = R.z0 + 2.4;
   var barTag = makeNameTag('☕ 120F 전망 카페 · 독도가 보이는 창');
   barTag.position.set(barX, Y + 2.05, R.z0 + 3.1);
   g.add(barTag);
-  state.colliders.push({ type: 'box', x: barX, z: R.z0 + 2.4, hw: 4.7, hd: 0.7, level: 120 });
+  /* 🚪 (?v=71) 바 뒤(서비스 구역)는 방문자가 들어가지 않는다.
+     예전에는 카운터와 북쪽 유리벽 사이 1.4m 틈으로 걸어 들어가, 1.14m 높이 카운터가
+     아바타의 몸을 턱까지 가려 "바닥에 파묻힌" 것처럼 보였다(2026-12-07 지적).
+     카운터 블록을 벽까지 막아 손님은 늘 카운터 앞에 서게 한다. */
+  state.colliders.push({ type: 'box', x: barX, z: (R.z0 + (barZ + 0.86)) / 2, hw: 4.7, hd: ((barZ + 0.86) - R.z0) / 2, level: 120 });
 
   /* 벽면 조명 6개 — 금빛 벽등. (?v=69 지시) 유리창 한가운데 떠 있던 것을
      창틀 기둥(6m 간격 금장 기둥) 위치로 옮겨 기둥에 붙게 했다. */
@@ -951,7 +969,11 @@ function buildSkyOffice200() {
   var glassZ0 = -21;                  // 이 선부터 남쪽이 유리바닥
   /* (?v=70) 대리석 슬래브를 아래로 두꺼게 — 윗면만 바닥면(Y)이고 아랫면은 1.2m 아래.
      다른 바닥 판재와 0.35m 이상 떨어져 713m 높이에서도 깊이 버퍼가 섞이지 않는다. */
-  g.add(twBox(ew, 1.2, glassZ0 - E.z0, cx, Y - 0.6, (E.z0 + glassZ0) / 2, LM.blackMarble));
+  var slab200 = twBox(ew, 1.2, glassZ0 - E.z0, cx, Y - 0.6, (E.z0 + glassZ0) / 2, LM.blackMarble);
+  g.add(slab200);
+  /* (?v=71) 200F 대리석 바닥도 윗면을 실측해 걷는 높이로 쓴다 */
+  g.updateMatrixWorld(true);
+  TW.Y200_WALK = Math.round(new THREE.Box3().setFromObject(slab200).max.y * 1000) / 1000;
   // 유리바닥 — 폭 3등분 판을 빈틈없이 이어 붙인다(겹침 0 · 윗면 Y-0.09 — 대리석과 0.09m 띄워
   // 713m 고도에서 폰 깊이 버퍼가 두 면을 섞어 지글거리지 않게 한다 · 2026-12-06 ?v=69)
   for (var gi2 = 0; gi2 < 3; gi2++) {
@@ -1492,6 +1514,9 @@ function updateTower(dt) {
   /* 🐦 (?v=70) 야외 데크 갈매기 — 나는 7마리 선회·날갯짓, 앉은 2마리 두리번·숨쉬기 */
   updateDeckGulls(dt);
 
+  /* 🌾 (?v=71) 해변 농장 — 작물이 바람에 살랑이고 수확 표시가 떠오른다 */
+  if (typeof updateFarm === 'function') updateFarm(dt);
+
   /* 📺 (?v=70) 120F 유튜브 — 재생 중이면 [🔊 유튜브 소리 켜기] 단추를 늘 보이게 유지한다.
      (다른 코드가 style 을 건드려도 매 프레임 한 번 맞춰 둔다) */
   if (TW_YT_AUDIO.soundBtn) {
@@ -1635,6 +1660,7 @@ function buildTwinSkyTower() {
   buildSkyBridge120();    // 120F 전망 카페 내부(+💎 럭셔리 소품)
   buildSkyOffice200();    // 200F 집무실·스카이워크 내부(+💎 럭셔리 소품)
   buildSeasideDeck();     // 🏖️ 1층 동쪽 야외 해변 데크 — 타워를 올려다보는 자리
+  buildDokdoFarm();       // 🌾 (?v=71) 데크 남쪽으로 이어지는 독도 해변 농장(섬·부두·상점·논밭과수원)
   buildPodiumFacade();    // 🧱 1층 건물 바깥벽 석재 마감(데크에서 흰 민벽이 보이지 않게)
   buildLiftPads();        // 🛗 1F·2F·120F·200F 엘리베이터 패드
   var close = $('twl-close');
@@ -2370,7 +2396,9 @@ function buildSeasideDeck() {
     state.colliders.push({ type: 'box', x: cx, z: cz, hw: Math.abs(x1 - x0) / 2 + 0.12, hd: Math.abs(z1 - z0) / 2 + 0.12, level: 1 });
   }
   rail(66, -43, 66, 80);      // 동쪽 끝
-  rail(24.4, 80, 66, 80);     // 남쪽 끝
+  /* (?v=71) 남쪽 끝 난간은 농장 부두(x 41.6~50.4) 자리를 비워 두고 두 토막으로 나눈다 */
+  rail(24.4, 80, 41.2, 80);   // 남쪽 끝 — 부두 왼쪽
+  rail(50.8, 80, 66, 80);     // 남쪽 끝 — 부두 오른쪽
   rail(46, -43, 66, -43);     // 북쪽 끝
   rail(46, -43, 46, -11);     // 산책로 서쪽(건물 밖 구간)
   rail(24.4, 68.5, 24.4, 80); // 테라스 서쪽(카페 남쪽)

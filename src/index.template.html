@@ -1088,6 +1088,95 @@
   #desk-modal{padding:calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom))}
   /* 상담 창은 머리말과 입력칸(#dm-form)을 위·아래에 고정하고 대화 기록(.dm-log)만 줄고 늘게 한다.
      폰 글자 크기 확대·좁은 폭·키보드가 올라온 낮은 화면에서도 🎤·보내기가 화면 밖으로 밀리지 않는다. */
+  /* ── 🌾 1층 해변 농장 (farmModal · ?v=71) ─────────────────────────
+     입구 두 상점과 논·밭·과수원 칸을 누르면 열린다. 초록·흙빛 종이 질감으로
+     전시관 다른 창(남색·금빛)과 구분하되 같은 .sheet 규칙을 그대로 쓴다. */
+  #farmModal .fm-sheet{max-width:660px;background:linear-gradient(180deg,#fbfdf6,#f2f7ea)}
+  #farmModal .fm-sheet .x{background:#e6efe0;color:#2f4a33}
+  .fm-chip{background:linear-gradient(135deg,#2f7a3a,#1c4f27)}
+  .fm-head h2{font-size:20px;margin:9px 0 2px}
+  .fm-stats{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 0}
+  .fm-stat{font-size:11.5px;font-weight:800;color:#2a3b2a;background:#eaf4e2;border:1px solid #cfe3c0;
+    border-radius:999px;padding:5px 10px}
+  .fm-stat b{color:#1f5a2a;font-size:12.5px}
+  .fm-soldnote{margin:6px 0 2px;font-size:11px;font-weight:700;color:var(--muted)}
+  .fm-sect{margin:10px 0 0;padding:12px 12px 11px;border:1px solid #dde5d5;border-radius:16px;background:#fff}
+  .fm-sect-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .fm-sect-h b{font-size:13.5px;color:#1f3b25}
+  .fm-sect-h span{font-size:10.5px;font-weight:800;color:#6b7f6a}
+  .fm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .fm-tools{margin-top:7px}
+  .fm-item{display:flex;align-items:center;gap:8px;border:1px solid #e4ebdc;border-radius:13px;
+    padding:8px 9px;background:#fbfdf8;min-width:0}
+  .fm-item .em{font-size:21px;line-height:1;flex:0 0 auto}
+  .fm-item .nm{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1 1 auto}
+  .fm-item .nm b{font-size:12.5px;color:#1f3b25}
+  .fm-item .nm span{font-size:10px;font-weight:700;color:#6b7f6a;overflow-wrap:anywhere}
+  .fm-item .nm span b{font-size:10.5px;color:#1f6b34}
+  .fm-item button{margin-left:auto;flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-weight:900;
+    font-size:11.5px;color:#12351c;background:#bfe3a0;border-radius:10px;padding:8px 9px;white-space:nowrap}
+  .fm-item button:active{transform:scale(.96)}
+  .fm-item button:disabled{background:#e9eef4;color:#98a3b3;cursor:default}
+  .fm-item.gold{background:#fffaeb;border-color:#efdca6}
+  .fm-item.gold .nm b{color:#6b4f0d}
+  .fm-item.gold button{background:#f4d97a}
+  .fm-owned{margin-left:auto;flex:0 0 auto;font-size:10.5px;font-weight:900;color:#1f6b34;background:#eaf7e0;
+    border-radius:999px;padding:5px 9px}
+  .fm-empty{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;font-weight:700;color:#7a8574;line-height:1.5}
+  .fm-plotcard{margin:9px 0 2px;padding:12px;border-radius:16px;border:1.5px solid #cfe3c0;
+    background:linear-gradient(180deg,#f4fbe9,#e9f5da)}
+  .fm-pc-top{display:flex;gap:10px;align-items:center}
+  .fm-pc-top .em{font-size:29px;line-height:1}
+  .fm-pc-top b{display:block;font-size:14.5px;color:#16351d}
+  .fm-pc-top span{font-size:11.5px;font-weight:700;color:#4a5a44}
+  .fm-pc-crop{display:flex;gap:10px;align-items:center;margin-top:9px;padding:9px 10px;border-radius:12px;
+    background:rgba(255,255,255,.75);border:1px solid #d9e8cb}
+  .fm-pc-crop .em{font-size:24px;line-height:1}
+  .fm-pc-crop b{display:block;font-size:13px;color:#16351d}
+  .fm-pc-crop span{font-size:11px;font-weight:700;color:#5a6b53}
+  .fm-plant{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+  .fm-plant button{display:flex;flex-direction:column;gap:1px;align-items:flex-start;border:0;cursor:pointer;
+    font-family:inherit;font-weight:900;font-size:12.5px;color:#10351a;background:#c7e8ac;border-radius:12px;
+    padding:9px 11px;text-align:left}
+  .fm-plant button span{font-size:10px;font-weight:700;color:#4a5a44}
+  .fm-plant button:disabled{background:#e7ecdf;color:#98a08f;cursor:default}
+  .fm-cta{width:100%;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:13.5px;color:#12351c;
+    background:linear-gradient(135deg,#bfe3a0,#9ed07a);border-radius:12px;padding:12px;margin-top:8px}
+  .fm-cta:active{transform:scale(.985)}
+  .fm-cta:disabled{background:#e2e8dc;color:#9ea894;cursor:default}
+  .fm-hint{margin:8px 0 0;font-size:11px;font-weight:700;color:#5a6b53;line-height:1.5}
+  .fm-receipt{margin:9px 0 0;padding:10px 12px;border-radius:13px;border:1px solid #efdca6;background:#fffaeb;
+    display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:700;color:#6b4f0d}
+  .fm-receipt b{font-size:12.5px;color:#4a3606}
+  .fm-dex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .fm-dexc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;
+    border:1px dashed #d8e2ce;background:#fafcf6}
+  .fm-dexc .em{font-size:20px;line-height:1;filter:grayscale(1);opacity:.45}
+  .fm-dexc b{font-size:11px;color:#6b7f6a}
+  .fm-dexc span{font-size:9.5px;font-weight:800;color:#98a08f}
+  .fm-dexc.on{border:1px solid #9ed07a;background:#f0f9e6}
+  .fm-dexc.on .em{filter:none;opacity:1}
+  .fm-dexc.on b{color:#1f5a2a}
+  .fm-dexc.on span{color:#1f6b34}
+  .fm-foot{margin:11px 2px 0;font-size:10.5px;line-height:1.6;color:#77836f;font-weight:600}
+  .fm-foot b{color:#1f5a2a}
+  @media (max-width:760px){
+    #farmModal{align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+    #farmModal .fm-sheet{padding:14px 12px calc(12px + env(safe-area-inset-bottom));border-radius:18px;
+      max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+    .fm-head h2{font-size:18px}
+    .fm-sect{padding:10px 10px 9px}
+    .fm-grid{gap:6px}
+    .fm-item{padding:7px 8px;gap:6px}
+    .fm-item .em{font-size:19px}
+    .fm-item .nm b{font-size:12px}
+    .fm-item button{font-size:11px;padding:7px 8px}
+    .fm-dex{gap:5px}
+    .fm-dexc{padding:7px 3px}
+    .fm-dexc .em{font-size:18px}
+    .fm-dexc b{font-size:10.5px}
+  }
+
   #desk-modal .sheet.desk-sheet{max-width:680px;padding:16px 16px 12px;display:flex;flex-direction:column;
     overflow:hidden;min-height:0}
   @supports (height:100dvh){
@@ -3214,6 +3303,38 @@
   </div>
 </div>
 
+<!-- 🌾 1층 해변 농장 상점·밭 창 (?v=71) — 입구 두 상점과 논·밭·과수원 칸을 누르면 열린다 -->
+<div id="farmModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fm-title">
+  <div class="sheet fm-sheet">
+    <button class="x" id="fm-close" aria-label="닫기">✕</button>
+    <div class="fm-head">
+      <span class="chip fm-chip">🌾 1F 해변 농장</span>
+      <h2 id="fm-title">심고 · 물 주고 · 수확해서 파세요</h2>
+      <div class="fm-stats">
+        <span class="fm-stat">🪙 지갑 <b id="fm-bal">0</b> DKD</span>
+        <span class="fm-stat">🧺 오늘 판매 <b id="fm-sold">0/10</b>회</span>
+      </div>
+      <p class="fm-soldnote" id="fm-sold-note">오늘 10회 더 팔 수 있어요</p>
+    </div>
+    <div id="fm-plot" class="hidden"></div>
+    <div id="fm-receipt" class="fm-receipt hidden" aria-live="polite"></div>
+    <div class="fm-sect">
+      <div class="fm-sect-h"><b>🌱 씨앗·농기구 나눔 상점</b><span>누구나 무료</span></div>
+      <div class="fm-grid" id="fm-seeds"></div>
+      <div class="fm-grid fm-tools" id="fm-tools"></div>
+    </div>
+    <div class="fm-sect">
+      <div class="fm-sect-h"><b>🧺 농산물 매입 상점</b><span>1건당 수수료 2 DKD 공제</span></div>
+      <div class="fm-grid" id="fm-sell"></div>
+    </div>
+    <div class="fm-sect">
+      <div class="fm-sect-h"><b>📖 농산물 도감</b><span id="fm-dexnote">5종 수확 시 +15 DKD</span></div>
+      <div class="fm-dex" id="fm-dex"></div>
+    </div>
+    <p class="fm-foot">5종 모두 기본 매입가 <b>10 DKD</b> · 판매 1건마다 수수료 <b>2 DKD</b>를 빼고 지급합니다(실수령 <b>+8 DKD</b>). 10% 확률의 <b>황금 작물</b>은 매입가 2배(20 − 2 = <b>+18 DKD</b>)입니다. 판매는 한국 시간 자정 기준 하루 <b>10회</b>까지입니다.</p>
+  </div>
+</div>
+
 <div id="tw-view-note">🏙️ 타워 전경 — 오른쪽 위 ✕ 를 누르면 제자리로 돌아갑니다</div>
 <div id="toast"></div>
 
@@ -3520,6 +3641,12 @@
   /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50 · 오락실 39 · 미술관 54 ·
      라운지 70 · 동쪽 새 구역의 복도 56 · 쉼터 50 · 카페 68) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
+    /* 🌾 1층 해변 농장 — 데크 남쪽 난간 틈(부두)과 섬 안쪽은 남쪽 끝(133.2)까지 걷는다.
+       (?v=71) 농장이 없는 자리에서는 지금까지처럼 데크 상한(79.4)을 그대로 쓴다. */
+    if (typeof farmWalkMaxZ === 'function') {
+      var fz = farmWalkMaxZ(x, z);
+      if (fz != null) return fz;
+    }
     /* 🏖️ 1층 야외 해변 데크 — 유리문 밖(x>24.4)은 z 상한을 두지 않고 남쪽 끝(80)까지 열어 둔다.
        (?v=69) 예전에는 이 예외가 z>13.2 안에만 있어, 산책로 z<13.2 구간에서 상한이
        12.4(WORLD.z1)로 걸려 테라스 ↔ 동쪽 산책로가 중간에서 끊겼다 — 데크의 반쪽이 막혀 보였다. */
@@ -17761,7 +17888,6 @@
     }
     return false;
   }
-
   /* 충돌 밀어내기 — 벽·기둥 모서리에서 두 콜라이더가 번갈아 미는 미세 진동을 막기 위해
      더 이상 움직이지 않을 때까지(최대 3회) 반복해 한 프레임에 깔끔히 수렴시킨다. */
   function pushOutOfColliders(p) {
@@ -17948,7 +18074,10 @@
     var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
     var sinY = Math.sin(state.yaw), cosY = Math.cos(state.yaw);
     var fY = state.floorY || 0;                 // 층 바닥 높이(1층 0 · 2층 회의실 12.0)
-    var camLow = 1.1 + fY, camHigh = fY + towerCeilH(state.floor) - 0.7;
+    /* (?v=71) 고층(120F·200F)에서는 카메라를 아바타 어깨 위(2.05m)보다 낮추지 않는다.
+       예전 camLow(1.1m)는 120F 카운터·유리난간(1.14m)과 같은 높이라, 위를 올려다볼 때
+       카메라가 그 높이로 내려와 가구 윗면이 아바타 몸을 턱 밑에서 잘라 보였다. */
+    var camLow = (twIsTower(state.floor) ? 2.05 : 1.1) + fY, camHigh = fY + towerCeilH(state.floor) - 0.7;
     // 카메라는 어깨 위(≈1.9m)에서 살짝 내려다보고, 시선은 아바타 앞쪽을 향한다
     // 화면 오른쪽 단위 벡터 = (-cos yaw, 0, sin yaw)  (yaw = π 일 때 +X)
     var rightX = -cosY, rightZ = sinY;
@@ -18148,6 +18277,8 @@
     else if (hit.kind === 'chair') sitOn(hit.index);
     else if (hit.kind === 'elevator') openTowerLift();
     else if (hit.kind === 'yt120') tw120Open();
+    else if (hit.kind === 'farm-shop') farmOpen(hit.shop);
+    else if (hit.kind === 'farm-plot') farmOpen('plot', hit.plot);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -26446,6 +26577,7 @@
         if (!$('towerLift').classList.contains('hidden')) { closeTowerLift(); return; }
         if (!$('tw120Modal').classList.contains('hidden')) { tw120Close(); return; }
         if (!$('dkd-modal').classList.contains('hidden')) { hideOverlay('dkd-modal'); return; }
+        if (!$('farmModal').classList.contains('hidden')) { farmClose(); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
       }
@@ -32879,6 +33011,11 @@
      ══════════════════════════════════════════════════════════════ */
 /*__TOWER_JS__*/
 
+  /* ══════════════════════════════════════════════════════════════
+     🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
+     ══════════════════════════════════════════════════════════════ */
+/*__FARM_JS__*/
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -33000,6 +33137,24 @@
         realtime: { send: function (m) { try { REALTIME.send(m); } catch (e) {} }, mode: function () { return REALTIME.mode(); } },
         goTicker: goTicker,
         goEntrance: goEntrance,
+        /* 🌾 1층 해변 농장 — 검증용(상태·칸·열기·걷기 상한) */
+        farm: {
+          open: farmOpen, close: farmClose, act: farmAct,
+          state: function () { return FARM.st; },
+          defs: function () { return FARM.plotDefs; },
+          plots: function () {
+            return FARM.plots.map(function (p) {
+              return { idx: p.idx, kind: p.def.kind, no: p.def.no, x: p.def.x, z: p.def.z,
+                crop: p.state ? p.state.crop : null, ready: p.state ? p.state.ready : 0,
+                watered: p.state ? !!p.state.watered : false, shown: p.shown };
+            });
+          },
+          tick: farmTick,
+          walkMax: farmWalkMaxZ,
+          wallet: function () { return { balance: DKD.balance, log: DKD.log.slice(0, 4) }; },
+          sell: farmSell, harvest: farmHarvest, plant: farmPlant, water: farmWater,
+          grantAll: function () { farmGrantSeeds(null, 3); farmGrantTool('hoe'); farmGrantTool('can'); }
+        },
         goKaraoke: goKaraoke,
         teleport: teleport,
         /* 🚶 실제 이동 계산(충돌 밀어내기 + 층·데크 경계 클램프)으로 한 구간을 걸어 본다 — 검증용 */
@@ -33698,6 +33853,7 @@
         },
         floorInfo: function () {
           return { floor: state.floor, floorY: state.floorY,
+                   walk120: TW.Y120_WALK, walk200: TW.Y200_WALK,
                    avatarY: state.avatar ? +state.avatar.position.y.toFixed(2) : null,
                    seated: state.seated ? state.seated.index : null };
         },
