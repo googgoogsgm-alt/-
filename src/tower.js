@@ -254,16 +254,24 @@ function buildTwinTower() {
       map: tex, emissive: 0xffd9a0, emissiveMap: tex, emissiveIntensity: 0.42,
       roughness: 0.16, metalness: 0.72
     });
-    var h = TW.WING_TOP - TW.SEA;
+    /* (?v=72) 날개 타워 꼭대기는 120F 브릿지 바닥면(429.0)보다 **아래**에서 끝난다.
+       두 날개 꼭대기 지붕(반높이 0.25m)·금장 테두리(+0.42m)가 브릿지 바닥과 같은 높이에
+       놓여 있어, 브릿지 안에서 걷는 사람의 발밑으로 최대 0.53m 솟아 있었다.
+       (2026-12-07 지적: 120F 서·동쪽 끝에서 토끼 아바타가 목 아래까지 바닥에 묻혀 보임 —
+        서쪽 x -44~-20 · 동쪽 x 20~44 · z -37~-7 구역이 통째로 잠겨 있었다)
+       날개 꼭대기만 바닥면 0.12m 아래로 내려 실내로는 아무것도 솟지 않게 한다.
+       타워 외관 높이는 12cm 차이라 밖에서 보면 그대로다. */
+    var wTop = TW.WING_TOP - 0.12;                 // 428.88 — 브릿지 마루(429.0) 아래
+    var h = wTop - TW.SEA;
     var geo = twTaperedBoxGeo(TW.WING_W, TW.WING_D, TW.WING_W - 4.0, TW.WING_D - 5.0, h, 120, 8);
     var wing = new THREE.Mesh(geo, mat);
     wing.position.set(cx, TW.SEA, TW.WING_CZ);
     g.add(wing);
 
-    // 날개 꼭대기 지붕 + 금장 테두리
+    // 날개 꼭대기 지붕 + 금장 테두리 (모두 wTop 아래 — 브릿지 바닥을 뚫지 않는다)
     var topW = TW.WING_W - 4.0, topD = TW.WING_D - 5.0;
-    g.add(twBox(topW + 0.7, 0.5, topD + 0.7, cx, TW.WING_TOP, TW.WING_CZ, roofMat));
-    g.add(twBox(topW + 1.0, 0.22, topD + 1.0, cx, TW.WING_TOP + 0.42, TW.WING_CZ, gold));
+    g.add(twBox(topW + 0.7, 0.5, topD + 0.7, cx, wTop - 0.25, TW.WING_CZ, roofMat));
+    g.add(twBox(topW + 1.0, 0.22, topD + 1.0, cx, wTop - 0.13, TW.WING_CZ, gold));
 
     /* 모서리 금장 기둥 — 위로 갈수록 안쪽으로 오므라든다(4개 × 2타워 = 8개) */
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
