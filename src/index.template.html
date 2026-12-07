@@ -1088,6 +1088,82 @@
   #desk-modal{padding:calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom))}
   /* 상담 창은 머리말과 입력칸(#dm-form)을 위·아래에 고정하고 대화 기록(.dm-log)만 줄고 늘게 한다.
      폰 글자 크기 확대·좁은 폭·키보드가 올라온 낮은 화면에서도 🎤·보내기가 화면 밖으로 밀리지 않는다. */
+  /* ── 🎣 1층 해변 데크 낚시터 (fishModal · ?v=75) ───────────────────
+     데크·농장 부두의 낚시터 10곳을 누르면 열린다. 바다빛 종이 질감으로
+     전시관 다른 창(남색·금빛)·농장 창(초록)과 구분하되 같은 .sheet 규칙을 쓴다. */
+  #fishModal{padding:calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom))}
+  #fishModal .fs-sheet{max-width:560px;background:linear-gradient(180deg,#f4fbff,#e7f4fb);border:1px solid #cfe4ef}
+  #fishModal .fs-sheet .x{background:#e2f0f7;color:#14455c}
+  .fs-chip{background:linear-gradient(135deg,#0e6f96,#0a4560)}
+  .fs-head h2{font-size:20px;margin:9px 0 2px;color:#0d3346}
+  .fs-spot{margin:3px 0 0;font-size:11px;font-weight:700;color:#4f7486}
+  .fs-stats{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 0}
+  .fs-stat{font-size:11.5px;font-weight:800;color:#123c4f;background:#e4f4fb;border:1px solid #c2e0ee;
+    border-radius:999px;padding:5px 10px}
+  .fs-stat b{color:#0b5a78;font-size:12.5px}
+  .fs-stage{position:relative;height:196px;border-radius:18px;overflow:hidden;margin:10px 0 8px;
+    border:1px solid #b7dbea;background:linear-gradient(180deg,#d2ecf8 0%,#8ccbe3 34%,#2f8db2 70%,#0b587a 100%)}
+  .fs-sun{position:absolute;left:50%;top:16px;width:150px;height:150px;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(255,246,200,.85),rgba(255,246,200,0) 62%);pointer-events:none}
+  .fs-wave{position:absolute;left:-20%;right:-20%;height:26px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.38),rgba(255,255,255,0) 70%);
+    animation:fsWave 4.6s ease-in-out infinite}
+  .fs-wave.w1{bottom:38px;animation-delay:0s}
+  .fs-wave.w2{bottom:12px;height:34px;animation-delay:-2.2s;opacity:.8}
+  @keyframes fsWave{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-5px) scaleX(1.04)}}
+  .fs-ring{position:absolute;left:50%;bottom:52px;border:2px solid rgba(235,250,255,.6);border-radius:50%;
+    transform:translate(-50%,0);pointer-events:none;opacity:0}
+  .fs-ring.r1{width:34px;height:12px;animation:fsRing 1.9s ease-out infinite}
+  .fs-ring.r2{width:54px;height:18px;animation:fsRing 1.9s ease-out .6s infinite}
+  @keyframes fsRing{0%{transform:translate(-50%,0) scale(.5);opacity:.75}100%{transform:translate(-50%,0) scale(1.5);opacity:0}}
+  .fs-bob{position:absolute;left:50%;top:46%;width:14px;height:26px;border-radius:7px;z-index:2;
+    background:linear-gradient(#e0503f 0 48%,#ffffff 48% 64%,#e0503f 64%);
+    transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+  .fs-cast .fs-bob{animation:fsCastBob .7s ease-out}
+  .fs-wait .fs-bob{animation:fsWaitBob 1.6s ease-in-out infinite}
+  .fs-bite .fs-bob{animation:fsBite .16s linear infinite alternate}
+  .fs-reel .fs-bob{animation:fsReel .5s ease-in forwards}
+  @keyframes fsCastBob{0%{top:4%;opacity:0}55%{top:34%;opacity:1}100%{top:46%;opacity:1}}
+  @keyframes fsWaitBob{0%,100%{top:46%}50%{top:48.5%}}
+  @keyframes fsBite{from{top:47%;transform:translate(-50%,-50%) rotate(-14deg)}
+    to{top:38%;transform:translate(-50%,-50%) rotate(14deg)}}
+  @keyframes fsReel{to{top:10%;opacity:0}}
+  .fs-status{position:absolute;left:9px;right:9px;bottom:8px;z-index:3;padding:7px 10px;border-radius:12px;
+    background:rgba(6,34,48,.74);color:#eafaff;font-size:12px;font-weight:800;text-align:center;line-height:1.35}
+  .fs-result{display:flex;gap:10px;align-items:center;border:1.5px solid #bfe3c4;background:#f2fdf4;
+    border-radius:16px;padding:10px 12px;margin:6px 0}
+  .fs-result.pop{animation:fsPop .45s ease-out}
+  @keyframes fsPop{0%{transform:scale(.9);opacity:.4}70%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+  .fs-rc-emoji{font-size:34px;line-height:1}
+  .fs-rc-txt b{display:block;font-size:14px;color:#14512c}
+  .fs-rc-txt span{font-size:11px;font-weight:700;color:#4a6a55;line-height:1.4}
+  .fs-rc-txt span b{display:inline;font-size:11.5px;color:#1f6b34}
+  .fs-btn{width:100%;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:14.5px;
+    color:#fff;background:linear-gradient(135deg,#0e6f96,#0a4560);border-radius:14px;padding:12px 10px;
+    margin:8px 0 0;box-shadow:0 6px 16px rgba(10,69,96,.22)}
+  .fs-btn:active{transform:scale(.98)}
+  .fs-btn:disabled{background:#dbe7ee;color:#8aa2ae;box-shadow:none;cursor:default}
+  .fs-note{margin:7px 0 0;font-size:10.5px;font-weight:800;color:#5b7784;line-height:1.45;text-align:center}
+  .fs-sect{margin:9px 0 0;padding:10px;border:1px solid #d6e7f0;border-radius:16px;background:#fff}
+  .fs-sect-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .fs-sect-h b{font-size:13px;color:#0d3346}
+  .fs-sect-h span{font-size:10px;font-weight:800;color:#6d8794}
+  .fs-dex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .fs-dexc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;
+    border:1px solid #e2edf3;border-radius:12px;background:#f7fbfd}
+  .fs-dexc.on{border-color:#9fd3c0;background:#f0fbf6}
+  .fs-dexc .em{font-size:19px;line-height:1}
+  .fs-dexc b{font-size:10px;color:#234a5c;white-space:nowrap}
+  .fs-dexc .rw{font-size:9px;font-weight:900;color:#0b6b45}
+  .fs-dexc .ct{font-size:9px;font-weight:800;color:#7b93a0}
+  .fs-dexc.on .ct{color:#1f6b34}
+  .fs-foot{margin:9px 0 0;font-size:10px;font-weight:700;color:#6d8794;line-height:1.5;text-align:center}
+  @media (max-width:390px){
+    .fs-dex{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+    .fs-dexc b{font-size:9px}
+    .fs-stage{height:176px}
+  }
+
   /* ── 🌾 1층 해변 농장 (farmModal · ?v=71) ─────────────────────────
      입구 두 상점과 논·밭·과수원 칸을 누르면 열린다. 초록·흙빛 종이 질감으로
      전시관 다른 창(남색·금빛)과 구분하되 같은 .sheet 규칙을 그대로 쓴다. */
@@ -3336,6 +3412,39 @@
       <div class="fm-dex" id="fm-dex"></div>
     </div>
     <p class="fm-foot">5종 모두 기본 매입가 <b>10 DKD</b> · 판매 1건마다 수수료 <b>2 DKD</b>를 빼고 지급합니다(실수령 <b>+8 DKD</b>). 10% 확률의 <b>황금 작물</b>은 매입가 2배(20 − 2 = <b>+18 DKD</b>)입니다. 판매는 한국 시간 자정 기준 하루 <b>10회</b>까지입니다.</p>
+  </div>
+</div>
+
+<!-- 🎣 1층 해변 데크·농장 부두 낚시터 (?v=75) — 낚시터를 누르면 열린다 -->
+<div id="fishModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fs-title">
+  <div class="sheet fs-sheet">
+    <button class="x" id="fs-close" aria-label="닫기">✕</button>
+    <div class="fs-head">
+      <span class="chip fs-chip">🎣 1F 해변 데크 낚시터</span>
+      <h2 id="fs-title">낚시터 1번 · 바다낚시</h2>
+      <p class="fs-spot" id="fs-spot">낚시터 1 · 하루 10회 · 즉시 DKD 지급</p>
+      <div class="fs-stats">
+        <span class="fs-stat">🪙 지갑 <b id="fs-bal">0</b> DKD</span>
+        <span class="fs-stat">🎣 오늘 남은 낚시 <b id="fs-left">10/10회</b></span>
+      </div>
+    </div>
+    <div class="fs-stage" id="fs-stage">
+      <div class="fs-sun"></div>
+      <div class="fs-wave w1"></div>
+      <div class="fs-wave w2"></div>
+      <div class="fs-ring r1"></div>
+      <div class="fs-ring r2"></div>
+      <div class="fs-bob"></div>
+      <div class="fs-status" id="fs-status">찌를 던져 보세요</div>
+    </div>
+    <div id="fs-result" class="fs-result hidden" aria-live="polite"></div>
+    <button type="button" class="fs-btn" id="fs-cast">🎣 낚싯대 던지기</button>
+    <p class="fs-note" id="fs-note">하루 10회 · 한국 시간 자정(00:00)에 새로 채워집니다</p>
+    <div class="fs-sect">
+      <div class="fs-sect-h"><b>🐟 어종 · 보상</b><span id="fs-total">지금까지 0마리</span></div>
+      <div class="fs-dex" id="fs-dex"></div>
+    </div>
+    <p class="fs-foot">고등어 +5 · 볼락 +10 · 참치 +15 · 상어 +20 · 독도새우 +30 DKD — 잡는 즉시 지갑에 들어갑니다. 낚시는 한국 시간 자정 기준 하루 10회입니다.</p>
   </div>
 </div>
 
@@ -18283,6 +18392,7 @@
     else if (hit.kind === 'yt120') tw120Open();
     else if (hit.kind === 'farm-shop') farmOpen(hit.shop);
     else if (hit.kind === 'farm-plot') farmOpen('plot', hit.plot);
+    else if (hit.kind === 'fishing') fishTry(hit.spot);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -18321,6 +18431,7 @@
     state.nearArt = null;
     state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
     state.nearMeetJoin = false;
+    state.nearFishing = null;
     artRefreshFab();
     if (!state.avatar || state.firstPerson) { el.classList.remove('show'); state.near = null; state.nearPortal = null; state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false; state.nearLiveCam = null; return; }
     var p = state.avatar.position;
@@ -18332,6 +18443,25 @@
       if ($('near-text').textContent !== ltxt) $('near-text').textContent = ltxt;
       el.classList.add('show');
       return;
+    }
+    /* 🎣 해변 데크·농장 부두 낚시터 — 좌대 2.6m 안이면 번호와 남은 횟수를 알린다.
+       (상시 단추 없이 다가갔을 때만 뜨는 안내라 다른 HUD를 어지럽히지 않는다.) */
+    if (state.floor === 1 && typeof fishNearest === 'function') {
+      var fishIdx = fishNearest(p.x, p.z);
+      if (fishIdx != null) {
+        state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
+        state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
+        state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
+        state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+        state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
+        state.nearFishing = fishIdx;
+        var fLeft = fishLeft();
+        var ftxt = '🎣 낚시터 ' + (fishIdx + 1) + ' · 눌러서 낚시' +
+          (fLeft > 0 ? ' (오늘 ' + fLeft + '회 남음)' : ' (오늘 10회 완료)');
+        if ($('near-text').textContent !== ftxt) $('near-text').textContent = ftxt;
+        el.classList.add('show');
+        return;
+      }
     }
     /* 🏖️ 야외 해변 데크 — 바깥에서는 안내 알약(복합문화공간·쉼터·카페 안내)을 띄우지 않는다.
        (?v=70) 동쪽 복도(east wing) 알약이 발코니로 나와도 남아 "📚 클래식 쉼터 · ☕ 수다 카페"가
@@ -26785,6 +26915,7 @@
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
       if (state.nearMeetJoin) { openMeetingGate(); return; }
+      if (state.nearFishing != null) { fishTry(state.nearFishing); return; }
       if (state.nearYt120) { tw120Open(); return; }
       if (state.nearPortal) { portalAct(state.nearPortal); return; }
       if (state.nearArcade) { openArcade(state.nearArcade.id); return; }
@@ -26984,6 +27115,7 @@
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
+    updateFishing(dt);    // 🎣 낚시터 부표 둥실둥실·물결 링 퍼짐
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
@@ -33020,6 +33152,11 @@
      ══════════════════════════════════════════════════════════════ */
 /*__FARM_JS__*/
 
+  /* ══════════════════════════════════════════════════════════════
+     🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
+     ══════════════════════════════════════════════════════════════ */
+/*__FISH_JS__*/
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -33029,6 +33166,7 @@
     buildKiosk();
     buildEventArea();     // 📈 매매중인 상품 수익율 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
     buildTwinSkyTower();  // 🏗️ 200층 동도·서도 트윈 스카이 타워 — 외관·120F 브릿지·200F 집무실·🛗 엘리베이터
+    buildDokdoFishing();  // 🎣 (?v=75) 해변 데크·농장 부두 낚시터 10곳 — 좌대·낚싯대·부표·이름표
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
@@ -33158,6 +33296,27 @@
           wallet: function () { return { balance: DKD.balance, log: DKD.log.slice(0, 4) }; },
           sell: farmSell, harvest: farmHarvest, plant: farmPlant, water: farmWater,
           grantAll: function () { farmGrantSeeds(null, 3); farmGrantTool('hoe'); farmGrantTool('can'); }
+        },
+        /* 🎣 1층 해변 데크·농장 부두 낚시터 — 검증용 */
+        fishing: {
+          open: fishOpen, close: fishClose, cast: fishCast, trySpot: fishTry,
+          build: buildDokdoFishing,
+          spots: function () {
+            return FISH.spots.map(function (s) {
+              return { idx: s.idx, x: s.x, z: s.z, ry: s.ry, ax: s.anchor.x, az: s.anchor.z };
+            });
+          },
+          state: function () {
+            return { date: FISH.st ? FISH.st.date : '', casts: FISH.st ? FISH.st.casts : 0,
+              left: fishLeft(), phase: FISH.phase, busy: FISH.busy, cur: FISH.cur,
+              result: FISH.result ? { id: FISH.result.species.id, name: FISH.result.species.name,
+                reward: FISH.result.reward, balance: FISH.result.balance } : null,
+              dex: FISH.st ? FISH.st.dex : {}, total: FISH.st ? FISH.st.total : 0,
+              balance: DKD.balance };
+          },
+          near: function () { return state.avatar ? fishNearest(state.avatar.position.x, state.avatar.position.z) : null; },
+          nearest: fishNearest,
+          species: function () { return FISH.species.map(function (s) { return { id: s.id, name: s.name, reward: s.reward, pct: s.pct }; }); }
         },
         goKaraoke: goKaraoke,
         teleport: teleport,

@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(HERE, "src", "index.template.html")
 TOWER = os.path.join(HERE, "src", "tower.js")
 FARM = os.path.join(HERE, "src", "farm.js")
+FISH = os.path.join(HERE, "src", "fishing.js")
 THREE = os.path.join(HERE, "vendor", "three.min.js")
 DATA = os.path.join(HERE, "exhibits.json")
 CATALOG = os.path.join(HERE, "catalog.json")
@@ -52,6 +53,10 @@ def main():
         farm_js = f.read()
     if "</script" in farm_js.lower():
         raise SystemExit("src/farm.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
+    with open(FISH, encoding="utf-8") as f:
+        fish_js = f.read()
+    if "</script" in fish_js.lower():
+        raise SystemExit("src/fishing.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
     with open(THREE, encoding="utf-8") as f:
         three = f.read()
     data = _load_json(DATA)
@@ -99,6 +104,7 @@ def main():
             .replace("/*__THREE_JS__*/", three)
             .replace("/*__TOWER_JS__*/", tower_js)
             .replace("/*__FARM_JS__*/", farm_js)
+            .replace("/*__FISH_JS__*/", fish_js)
             .replace("/*__EXHIBITS_JSON__*/", _embed(data))
             .replace("/*__CATALOG_JSON__*/", _embed(catalog) if catalog else "null")
             .replace("/*__NEWS_JSON__*/", _embed(news) if news else "null")
