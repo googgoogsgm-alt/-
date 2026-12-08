@@ -18617,7 +18617,7 @@
     else if (hit.kind === 'farm-plot') farmOpen('plot', hit.plot);
     else if (hit.kind === 'fishing') fishTry(hit.spot);
     else if (hit.kind === 'lab') labTrySlot(hit.slot);
-    else if (hit.kind === 'lab-board') labOpen(0);
+    else if (hit.kind === 'lab-board') labOpen(-1);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -26980,7 +26980,7 @@
         }
         if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
         if (state.nearLab != null) { labTrySlot(state.nearLab); e.preventDefault(); return; }
-        if (state.nearLabBoard) { labOpen(0); e.preventDefault(); return; }
+        if (state.nearLabBoard) { labOpen(-1); e.preventDefault(); return; }
         if (state.nearYt120) { tw120Open(); e.preventDefault(); return; }
         if (state.nearMeetJoin) { openMeetingGate(); e.preventDefault(); return; }
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
@@ -27175,7 +27175,7 @@
       if (state.nearLift) { openTowerLift(); return; }
       if (state.nearMeetJoin) { openMeetingGate(); return; }
       if (state.nearLab != null) { labTrySlot(state.nearLab); return; }
-      if (state.nearLabBoard) { labOpen(0); return; }
+      if (state.nearLabBoard) { labOpen(-1); return; }
       if (state.nearFishing != null) { fishTry(state.nearFishing); return; }
       if (state.nearYt120) { tw120Open(); return; }
       if (state.nearPortal) { portalAct(state.nearPortal); return; }

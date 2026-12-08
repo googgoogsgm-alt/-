@@ -29,7 +29,7 @@ var LAB = {
   group: null, ext: null, roof: null,
   data: null, source: 'none', loading: false, promise: null,
   stations: [], board: { cv: null, ctx: null, tex: null, mesh: null, scan: null, last: 0 },
-  cur: 0, WALK: 2.9, REACH: 6.0,
+  cur: -1, WALK: 2.9, REACH: 6.0,
   glowMats: []
 };
 
@@ -1170,7 +1170,7 @@ function labEsc(s) {
 function labMoney(v) { return v == null ? '—' : String(v); }
 
 function labOpen(idx) {
-  LAB.cur = (idx == null ? 0 : idx);
+  LAB.cur = (idx == null ? -1 : idx);
   if (!LAB.data) labLoadData();
   labRender();
   showOverlay('labModal');
@@ -1181,7 +1181,7 @@ function labClose() { hideOverlay('labModal'); }
 
 function labTabHtml() {
   var d = LAB.data || { slots: [] };
-  var out = ['<button type="button" class="lab-tab' + (LAB.cur === 0 ? ' on' : '') + '" data-slot="0">📡 전체 요약</button>'];
+  var out = ['<button type="button" class="lab-tab' + (LAB.cur === -1 ? ' on' : '') + '" data-slot="-1">📡 전체 요약</button>'];
   (d.slots || []).forEach(function (s, i) {
     if (s.status !== 'active') return;
     var tone = (s.verdict && s.verdict.tone) || 'flat';
@@ -1209,7 +1209,7 @@ function labRender() {
     sub.textContent = (meta.forecast_at ? '변곡 ' + (meta.inflection_at || '') + ' · 추세 ' + meta.forecast_at : '매일 자동 추적') +
       (LAB.source === 'builtin' ? ' · 내장 데이터' : '');
   }
-  if (LAB.cur === 0 || !(d.slots || [])[LAB.cur]) {
+  if (LAB.cur === -1 || !(d.slots || [])[LAB.cur]) {
     if (title) title.textContent = '전체 요약 레이더';
     body.innerHTML = labOverviewHtml(d);
   } else {
