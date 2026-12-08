@@ -16761,12 +16761,20 @@
     GOLD: 0xf5c33c, RED: 0xa9110f, SHOE: 0x101013
   };
 
+  /* (?v=78) 안드로이드 폰이 2D <canvas> 메모리를 회수하면 CanvasTexture 가 **검게** 된다
+     (3층 토끼 얼굴·반다나·자켓 앞면이 통째로 검게 변한 원인).
+     캔버스를 한 번 픽셀로 떠서 DataTexture 로 넘긴다 — GPU 메모리만 쓰므로 캔버스 회수와 무관. */
   function rabbitTex(cv) {
-    var t = new THREE.CanvasTexture(cv);
+    var ctx = cv.getContext('2d');
+    var img = ctx.getImageData(0, 0, cv.width, cv.height);
+    var data = new Uint8Array(img.data.buffer.slice(0));
+    var t = new THREE.DataTexture(data, cv.width, cv.height, THREE.RGBAFormat);
+    t.flipY = true;
     t.encoding = THREE.sRGBEncoding;
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.NearestFilter;
     t.generateMipmaps = false;
+    t.needsUpdate = true;
     return t;
   }
   /* 픽셀 격자 캔버스 — gx·gy 는 칸 수, s 는 한 칸의 픽셀 크기 */
