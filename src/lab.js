@@ -19,6 +19,10 @@
            trading/export_lab_research.py 가 매일 갱신한다.
    · 조작  연구대를 누르거나 다가가 E → 종목 상세 연구 리포트 창(판단 근거 +
            1주·1개월·3개월 추세 + 기준선).
+   · 지시  (?v=77) 전광판 오른쪽 끝 「👑 회장님 지시」 열 — 매수/매도/해제를
+           리포트 창에서 터치하면 전광판·연구대 패널에 바로 반영되고 이 기기에 저장.
+           파일 쪽 기본값은 trading/chairman_orders.json → lab_research.json
+           의 chairman_order 이며, 이 기기에서 지정한 값이 있으면 그것이 우선한다.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -28,6 +32,126 @@ var LAB = {
   cur: 0, WALK: 2.9, REACH: 6.0,
   glowMats: []
 };
+
+/* ══════════════════════════════════════════════════════════════
+   👑 회장님 지시 (?v=77) — 매수 / 매도 / 해제
+   · 파일 기본값  trading/chairman_orders.json → lab_research.json 의 chairman_order
+   · 이 기기 지정값 localStorage(mg_chairman_orders_v1)이 있으면 그것이 이긴다.
+     'none' 은 「지시 없음」을 **이 기기에서 정한 값**이라는 뜻(파일값을 덮는다).
+   ══════════════════════════════════════════════════════════════ */
+var LAB_ORDER = { KEY: 'mg_chairman_orders_v1', map: null };
+
+function labOrderMap() {
+  if (LAB_ORDER.map) return LAB_ORDER.map;
+  var m = {};
+  try {
+    var raw = localStorage.getItem(LAB_ORDER.KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        for (var k in o) {
+          var v = o[k];
+          if (v === 'buy' || v === 'sell' || v === 'none') m[String(k).toUpperCase()] = v;
+        }
+      }
+    }
+  } catch (e) { m = {}; }
+  LAB_ORDER.map = m;
+  return m;
+}
+
+function labOrderKey(slot) {
+  if (!slot) return '';
+  return String(slot.symbol || slot.contract || '').toUpperCase().trim();
+}
+
+/* 이 종목의 **날것** 지시 — 'buy' · 'sell' · 'none'(이 기기에서 해제) · null(파일에도 없음) */
+function labOrderRaw(slot) {
+  if (!slot || slot.status !== 'active') return null;
+  var key = labOrderKey(slot);
+  var m = labOrderMap();
+  if (key && m[key]) return m[key];
+  var f = slot.chairman_order;
+  return (f === 'buy' || f === 'sell') ? f : null;
+}
+
+/* 이 종목의 회장님 지시 — 'buy' · 'sell' · null */
+function labOrderOf(slot) {
+  var raw = labOrderRaw(slot);
+  return (raw === 'buy' || raw === 'sell') ? raw : null;
+}
+
+function labOrderText(v) {
+  return v === 'buy' ? '🟢 매수' : (v === 'sell' ? '🔴 매도' : '—');
+}
+
+/* 회장님이 터치한 순간 — 저장하고 전광판·연구대·창을 다시 그린다 */
+function labSetOrder(i, val) {
+  var slot = labSlotData(i);
+  if (!slot || slot.status !== 'active') return false;
+  var key = labOrderKey(slot);
+  if (!key) return false;
+  var m = labOrderMap();
+  if (val === 'buy' || val === 'sell') m[key] = val;
+  else m[key] = 'none';
+  try { localStorage.setItem(LAB_ORDER.KEY, JSON.stringify(m)); } catch (e) {}
+  try { labRefreshTextures(); } catch (e) { labDrawBoard(); }
+  var modal = $('labModal');
+  if (modal && !modal.classList.contains('hidden')) {
+    var scroll = 0;
+    var body0 = $('lab-body');
+    if (body0) scroll = body0.scrollTop;
+    labRender();
+    var body1 = $('lab-body');
+    if (body1) body1.scrollTop = scroll;
+  }
+  var nm = slot.name || slot.symbol || '종목';
+  toast('👑 ' + nm + ' — ' + (val === 'buy' ? '🟢 매수' : (val === 'sell' ? '🔴 매도' : '지시 해제')) +
+    ' 지시를 전광판에 반영했습니다', 2400);
+  return true;
+}
+
+function labRoundRect(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+
+/* 지시 배지 — 전광판(중심 x) 한 칸. 지시가 없으면 연한 회색 '—' */
+function labOrderPill(c, cx, cy, ord, w, h) {
+  var F = '900 %spx "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  var fs = Math.round(h * 0.8);
+  c.save();
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  if (ord !== 'buy' && ord !== 'sell') {
+    c.fillStyle = 'rgba(150,185,200,.5)';
+    c.font = F.replace('%s', String(fs));
+    c.fillText('—', cx, cy);
+    c.restore();
+    return;
+  }
+  var buy = (ord === 'buy');
+  labRoundRect(c, cx - w / 2, cy - h / 2, w, h, h / 2);
+  c.fillStyle = buy ? 'rgba(63,224,138,.20)' : 'rgba(255,107,107,.20)';
+  c.fill();
+  c.strokeStyle = buy ? 'rgba(63,224,138,.62)' : 'rgba(255,107,107,.62)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.fillStyle = buy ? '#7df0b0' : '#ff8f8f';
+  c.font = F.replace('%s', String(fs));
+  c.fillText(buy ? '🟢 매수' : '🔴 매도', cx, cy + 1);
+  c.restore();
+}
 
 /* 캔버스 텍스처 — 연구실 화면은 1400×602·420×500 처럼 NPOT(2의 거듭제곱 아님)이라
    폰 GPU 에서 밉맵을 만들지 못하면 **멀리서 검게** 보인다(2026-12-08 실서버에서 확인).
@@ -430,19 +554,33 @@ function labDrawBoard() {
   c.lineWidth = 1.5;
   c.beginPath(); c.moveTo(30, 148); c.lineTo(W - 30, 148); c.stroke();
 
-  /* ── 표 (한 줄에 종목 하나) ── */
+  /* ── 표 (한 줄에 종목 하나) ──
+     (?v=77) 컬럼: 종목 | 현재가 | 변곡 판정 | 1주 | 1개월 | 3개월 | 👑 회장님 지시
+     머리글과 데이터는 **같은 x** 를 쓴다 — 3개월 머리글과 화살표가 따로 놀았던 문제 수정. */
   var slots = (d && d.slots) || [];
   var active = slots.filter(function (x) { return x.status === 'active'; });
-  var COL = { name: 32, price: 300, verdict: 560, h: 1000 };
+  var COL = {
+    name: 32, price: 286, verdict: 528,
+    h1: 800, h2: 890, h3: 980,
+    order: 1152, orderW: 104, sep: 1074
+  };
   var rowTop = 176, rowH = 37;
+  var rowBottom = rowTop + 30 + (Math.max(1, Math.min(11, active.length)) - 1) * rowH + 22;
   c.font = font(19);
   c.fillStyle = 'rgba(160,200,220,.55)';
   c.fillText('종목', COL.name, rowTop);
   c.fillText('현재가', COL.price, rowTop);
   c.fillText('변곡 판정', COL.verdict, rowTop);
-  c.fillText('1주', COL.h, rowTop);
-  c.fillText('1개월', COL.h + 72, rowTop);
-  c.fillText('3개월', COL.h + 152, rowTop);
+  c.fillText('1주', COL.h1, rowTop);
+  c.fillText('1개월', COL.h2, rowTop);
+  c.fillText('3개월', COL.h3, rowTop);
+  c.textAlign = 'center';
+  c.fillStyle = 'rgba(255,233,176,.82)';
+  c.fillText('👑 회장님 지시', COL.order, rowTop);
+  c.textAlign = 'left';
+  c.strokeStyle = 'rgba(216,179,68,.26)';
+  c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(COL.sep, rowTop - 12); c.lineTo(COL.sep, rowBottom); c.stroke();
   active.slice(0, 11).forEach(function (st, i) {
     var y0 = rowTop + 30 + i * rowH;
     if (i % 2 === 0) {
@@ -462,12 +600,13 @@ function labDrawBoard() {
     c.font = font(22);
     c.fillText((st.verdict && st.verdict.emoji ? st.verdict.emoji + ' ' : '') +
       ((st.verdict && st.verdict.label) || '—'), COL.verdict, y0);
-    ['1주', '1개월', '3개월'].forEach(function (h, k) {
-      var t = (st.trends || {})[h];
+    [[COL.h1, '1주'], [COL.h2, '1개월'], [COL.h3, '3개월']].forEach(function (hh) {
+      var t = (st.trends || {})[hh[1]];
       c.fillStyle = t ? (t.arrow === '↗' ? '#7df0b0' : (t.arrow === '↘' ? '#ff9d9d' : '#c8d8e4')) : '#61798a';
       c.font = font(26);
-      c.fillText(t ? t.arrow : '·', COL.h + k * (k === 2 ? 152 : 72), y0);
+      c.fillText(t ? t.arrow : '·', hh[0], y0);
     });
+    labOrderPill(c, COL.order, y0, labOrderOf(st), COL.orderW, 24);
   });
   if (!active.length) {
     c.fillStyle = '#8fb6c8';
@@ -645,6 +784,25 @@ function labDrawStation(st) {
   c.fillStyle = accent;
   c.font = '900 28px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillText((v.emoji || '') + ' ' + (v.label || '—'), 34, 288);
+  /* 👑 회장님 지시 배지 — (?v=77) 판정 배지 오른쪽, 전광판과 같은 색 */
+  var ord = labOrderOf(slot);
+  if (ord) {
+    var ow = 128, oh = 40, ox = W - 20 - ow, oy = 265;
+    var buyO = (ord === 'buy');
+    c.save();
+    labRoundRect(c, ox, oy, ow, oh, 12);
+    c.fillStyle = buyO ? 'rgba(63,224,138,.22)' : 'rgba(255,107,107,.22)';
+    c.fill();
+    c.strokeStyle = buyO ? 'rgba(63,224,138,.72)' : 'rgba(255,107,107,.72)';
+    c.lineWidth = 2;
+    c.stroke();
+    c.fillStyle = buyO ? '#8cf2bb' : '#ffb3b3';
+    c.font = '900 23px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(buyO ? '🟢 매수' : '🔴 매도', ox + ow / 2, oy + oh / 2 + 1);
+    c.restore();
+  }
   /* 📈 매매중 표시 — 1층 수익률 판넬과 같은 positions.json */
   var pos = labPositionOf(slot);
   if (pos) {
@@ -707,6 +865,21 @@ function labRefreshTextures() {
     if (st.monitor && st.monitor.material) st.monitor.material.needsUpdate = true;
   }
   if (LAB.board && LAB.board.mesh && LAB.board.mesh.material) LAB.board.mesh.material.needsUpdate = true;
+}
+
+/* 캔버스부터 다시 그리고 **텍스처만** 다시 올린다(머티리얼 재컴파일 없이).
+   폰이 화면 밖 2D 캔버스를 메모리에서 들추면 검은 판이 남는다 — 3층에 있는 동안
+   주기적으로 이 함수를 불러 스스로 회복하게 한다(2026-12-08). */
+function labRepaintTextures() {
+  if (!LAB.data) return;
+  try { labDrawBoard(); } catch (e) {}
+  if (LAB.board && LAB.board.tex) LAB.board.tex.needsUpdate = true;
+  for (var i = 0; i < LAB.stations.length; i++) {
+    var st = LAB.stations[i];
+    if (!st || !st.tex) continue;
+    try { labDrawStation(st); } catch (e) {}
+    st.tex.needsUpdate = true;
+  }
 }
 
 function labApplyData(d, src) {
@@ -968,6 +1141,9 @@ function updateLab(dt) {
   if (!LAB.group) return;
   if (state.floor !== 3) return;
   var t = state.elapsed;
+  /* (?v=77) 20초마다 전광판·연구대를 다시 그려 올린다 — 폰이 캔버스를 덜어 내도 낫는다 */
+  if (LAB.repaintAt == null) LAB.repaintAt = t + 20;
+  if (t > LAB.repaintAt) { LAB.repaintAt = t + 20; try { labRepaintTextures(); } catch (e) {} }
   var sc = LAB.board.scan;
   if (sc) {
     var k = (Math.sin(t * 0.55) + 1) / 2;
@@ -1124,6 +1300,51 @@ function labLevelsHtml(s) {
   return html ? '<div class="lab-levels">' + html + '</div>' : '<p class="lab-empty">등록된 기준선이 없습니다.</p>';
 }
 
+/* 👑 회장님 지시 카드 — 상세 리포트 맨 위에 둔다(판정 카드 바로 아래) */
+function labOrderCardHtml(s) {
+  var idx = (LAB.data && LAB.data.slots || []).indexOf(s);
+  var raw = labOrderRaw(s);
+  var ord = labOrderOf(s);
+  function btn(k, label, cls) {
+    var on = (raw === k);
+    return '<button type="button" class="lab-ord-btn ' + cls + (on ? ' on' : '') +
+      '" data-order="' + k + '" data-oslot="' + idx + '" aria-pressed="' +
+      (on ? 'true' : 'false') + '">' + label + '</button>';
+  }
+  return '<div class="lab-card lab-ord">' +
+    '<div class="lab-h"><span>👑 회장님 지시</span>' +
+      '<span class="lab-ord-now ' + (ord || 'none') + '">' + labOrderText(ord) + '</span></div>' +
+    '<div class="lab-ord-btns">' + btn('buy', '🟢 매수', 'buy') + btn('sell', '🔴 매도', 'sell') +
+      btn('none', '해제', 'none') + '</div>' +
+    '<p class="lab-sub2">터치하면 3층 전광판과 연구대 패널에 바로 반영되고 이 기기에 저장됩니다. 파일 기본값은 trading/chairman_orders.json 입니다.</p>' +
+  '</div>';
+}
+
+/* 전체 요약 — 종목마다 한 줄로 바로 지정(11종목도 한눈에) */
+function labOrderListHtml(d) {
+  var slots = (d.slots || []).filter(function (x) { return x.status === 'active'; });
+  if (!slots.length) return '';
+  var rows = slots.map(function (st) {
+    var idx = (d.slots || []).indexOf(st);
+    var raw = labOrderRaw(st);
+    var ord = labOrderOf(st);
+    function btn(k, label, cls) {
+      var on = (raw === k);
+      return '<button type="button" class="lab-ord-btn ' + cls + (on ? ' on' : '') +
+        '" data-order="' + k + '" data-oslot="' + idx + '">' + label + '</button>';
+    }
+    return '<div class="lab-ord-item">' +
+      '<b>' + labEsc(st.name || st.symbol) + '</b>' +
+      '<span class="lab-ord-btns">' + btn('buy', '매수', 'buy') + btn('sell', '매도', 'sell') +
+        btn('none', '해제', 'none') + '</span>' +
+    '</div>';
+  }).join('');
+  return '<div class="lab-card lab-ord">' +
+    '<div class="lab-h"><span>👑 회장님 지시 — 종목별 바로 지정</span></div>' +
+    '<div class="lab-ord-list">' + rows + '</div>' +
+  '</div>';
+}
+
 function labReportHtml(s, d) {
   if (s.status !== 'active') {
     return '<div class="lab-card lab-empty-card">➕ <b>신규 상품 대기 슬롯</b><p>' +
@@ -1131,6 +1352,7 @@ function labReportHtml(s, d) {
   }
   var risks = (s.risks || []);
   return labVerdictCard(s) +
+    labOrderCardHtml(s) +
     labPosCard(s) +
     '<div class="lab-card">' +
       '<div class="lab-h">🧭 왜 이런 판단인가</div>' +
@@ -1166,15 +1388,17 @@ function labOverviewHtml(d) {
     var v = st.verdict || {};
     var tone = v.tone || 'flat';
     var idx = (d.slots || []).indexOf(st);
+    var ord = labOrderOf(st);
     var tr = ['1주', '1개월', '3개월'].map(function (h) {
       var t = (st.trends || {})[h];
       return t ? t.arrow : '·';
     }).join(' ');
-    return '<button type="button" class="lab-ov-row tone-' + tone + '" data-slot="' + idx + '">' +
+    return '<div class="lab-ov-row tone-' + tone + '" data-slot="' + idx + '" role="button" tabindex="0">' +
       '<b>' + labEsc(st.name) + '</b>' +
       '<span class="ov-p">' + labEsc(st.price_fmt) + '</span>' +
+      '<span class="ov-o ' + (ord || 'none') + '">' + labOrderText(ord) + '</span>' +
       '<span class="ov-v">' + (v.emoji || '') + ' ' + labEsc(v.label || '') + '</span>' +
-      '<span class="ov-t">' + tr + '</span></button>';
+      '<span class="ov-t">' + tr + '</span></div>';
   }).join('');
   return '<div class="lab-card lab-ov">' +
       '<div class="lab-ov-head"><b>📡 ' + labEsc(s.headline || '') + '</b>' +
@@ -1186,9 +1410,10 @@ function labOverviewHtml(d) {
         '<span class="st hold">보류 <b>' + (s.hold || 0) + '</b></span>' +
         '<span class="st hp">★고순도 <b>' + (s.high_purity || 0) + '</b></span>' +
       '</div>' +
-      '<div class="lab-ov-tip">종목을 누르면 판단 이유와 추세 분석이 열립니다</div>' +
+      '<div class="lab-ov-tip">종목을 누르면 판단 이유와 추세 분석이 열립니다 · 오른쪽 끝 👑 가 회장님 지시</div>' +
       rows +
     '</div>' +
+    labOrderListHtml(d) +
     '<div class="lab-card">' +
       '<div class="lab-h">🌐 거시 환경</div>' +
       mrow('달러인덱스', macro.dxy) + mrow('미 10년물 금리', macro.us10y, '%') + mrow('VIX', macro.vix) + mrow('WTI', macro.oil) +
@@ -1216,6 +1441,16 @@ function labBind() {
   if (cl) cl.addEventListener('click', labClose);
   m.addEventListener('click', function (e) {
     if (e.target === m && performance.now() - state.modalOpenedAt > 400) labClose();
+    /* 👑 회장님 지시 버튼 — 종목 열기보다 먼저 가로챈다 */
+    var ob = e.target.closest ? e.target.closest('[data-order]') : null;
+    if (ob) {
+      e.preventDefault();
+      e.stopPropagation();
+      var k = ob.getAttribute('data-order');
+      var oi = parseInt(ob.getAttribute('data-oslot'), 10);
+      if (!isNaN(oi)) labSetOrder(oi, k);
+      return;
+    }
     var tab = e.target.closest ? e.target.closest('[data-slot]') : null;
     if (tab) {
       var i = parseInt(tab.getAttribute('data-slot'), 10);
@@ -1229,8 +1464,23 @@ function labBind() {
    ══════════════════════════════════════════════════════════════ */
 function labOnEnter() {
   if (typeof labLoadData === 'function') labLoadData();
+  labWatchContext();
   setTimeout(labRefreshTextures, 400);
   setTimeout(labRefreshTextures, 1600);
+}
+
+/* GPU 컨텍스트가 한 번 끊겼다 돌아오면 three.js 가 **지금 캔버스**를 다시 올린다.
+   그사이 브라우저가 메모리를 아끼려고 화면 밖 2D 캔버스(전광판·연구대)의 내용을
+   덜어 냈다면 검은 판이 그대로 남는다 — 복구되면 한 번 더 그려 준다(2026-12-08). */
+function labWatchContext() {
+  var r = (typeof state !== 'undefined') ? state.renderer : null;
+  var cv = r && r.domElement;
+  if (!cv || cv.__labCtxBound) return;
+  cv.__labCtxBound = true;
+  cv.addEventListener('webglcontextrestored', function () {
+    setTimeout(labRefreshTextures, 300);
+    setTimeout(labRefreshTextures, 1400);
+  });
 }
 
 function buildLabFloor() {
@@ -1240,6 +1490,7 @@ function buildLabFloor() {
   labBuildInterior();
   labBind();
   labLockBind();
+  labWatchContext();
   labLoadData();
   return LAB.group;
 }

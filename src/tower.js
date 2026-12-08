@@ -85,7 +85,7 @@ function towerFace(f) {
 function towerName(f) {
   if (f === 120) return '120F 스카이 브릿지 카페';
   if (f === 200) return '200F 회장님 스카이워크 집무실';
-  if (f === 3) return '3F 변곡 연구실 · 독도국제무역 매매 정보 연구소';
+  if (f === 3) return '변곡 연구실';
   if (f === 2) return '2F 오션뷰 회의실';
   return '1F 전시관·복합문화공간';
 }
@@ -1651,7 +1651,9 @@ function towerApplyFloor(f) {
   var badge = $('tw-floor');
   if (badge) {
     if (on) {
-      badge.textContent = towerFace(f) + ' · ' + towerName(f).replace(/^\d+F\s*/, '');
+      /* (?v=77) 3F 는 「🔬 3F 변곡 연구실」로 짧게 — 긴 이름이 오른쪽 위 🔐 관리 단추를 가리던 문제 */
+      badge.textContent = (f === 3) ? '🔬 3F 변곡 연구실'
+        : towerFace(f) + ' · ' + towerName(f).replace(/^\d+F\s*/, '');
       badge.classList.add('show');
     } else badge.classList.remove('show');
   }

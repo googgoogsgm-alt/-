@@ -1266,16 +1266,42 @@
   .lab-ov-stats .st.sell b{color:#ff9d9d}.lab-ov-stats .st.buy b{color:#57e79b}
   .lab-ov-stats .st.hold b{color:#ffd98a}.lab-ov-stats .st.hp b{color:#ffe9b0}
   .lab-ov-tip{font-size:9.5px;font-weight:800;color:#6f8ea1;margin:0 0 6px}
-  .lab-ov-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;width:100%;
+  .lab-ov-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:2px 8px;width:100%;
     text-align:left;font-family:inherit;cursor:pointer;border:1px solid rgba(120,200,220,.12);border-radius:11px;
     background:rgba(0,0,0,.2);padding:6px 9px 7px;margin:0 0 5px;color:#dceef7}
   .lab-ov-row:active{transform:scale(.99)}
   .lab-ov-row.tone-buy{border-left:3px solid #3fe08a}.lab-ov-row.tone-sell{border-left:3px solid #ff6b6b}
   .lab-ov-row.tone-hold{border-left:3px solid #ffc857}.lab-ov-row.tone-flat{border-left:3px solid #5b7c90}
-  .lab-ov-row b{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ov-p{grid-column:2;font-size:11.5px;font-weight:900;color:#dceaf4;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .ov-v{grid-column:1;font-size:10px;font-weight:800;color:#9fbccb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ov-t{grid-column:2;font-size:11px;font-weight:900;color:#cfe6f0;letter-spacing:1.5px;white-space:nowrap;text-align:right}
+  .lab-ov-row b{grid-column:1;grid-row:1;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov-p{grid-column:2;grid-row:1;font-size:11.5px;font-weight:900;color:#dceaf4;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ov-v{grid-column:1;grid-row:2;font-size:10px;font-weight:800;color:#9fbccb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov-t{grid-column:2;grid-row:2;font-size:11px;font-weight:900;color:#cfe6f0;letter-spacing:1.5px;white-space:nowrap;text-align:right}
+  /* 👑 회장님 지시 (?v=77) — 전광판 오른쪽 끝 열 */
+  .ov-o{grid-column:3;grid-row:1 / span 2;align-self:center;justify-self:end;font-size:10px;font-weight:900;
+    white-space:nowrap;padding:3px 6px;border-radius:8px;border:1px solid rgba(120,200,220,.18);color:#8fb6c8}
+  .ov-o.buy{color:#7df0b0;border-color:rgba(63,224,138,.5);background:rgba(63,224,138,.14)}
+  .ov-o.sell{color:#ff8f8f;border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.14)}
+  .lab-ord{border-color:rgba(255,233,176,.42);background:linear-gradient(160deg,rgba(60,50,16,.5),rgba(14,20,28,.55))}
+  .lab-ord .lab-h{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ffe9b0}
+  .lab-ord-now{font-size:11px;font-weight:900;color:#8fb6c8}
+  .lab-ord-now.buy{color:#7df0b0}.lab-ord-now.sell{color:#ff8f8f}.lab-ord-now.none{color:#8fb6c8}
+  .lab-ord-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 3px}
+  .lab-ord-btn{border:1px solid rgba(120,200,220,.22);background:rgba(0,0,0,.26);color:#c8d8e4;
+    font-family:inherit;font-size:12px;font-weight:900;padding:9px 4px;border-radius:11px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;min-height:38px}
+  .lab-ord-btn.buy{color:#8cf2bb;border-color:rgba(63,224,138,.45)}
+  .lab-ord-btn.buy.on{background:linear-gradient(135deg,#16824f,#0b4a33);border-color:#3fe08a;color:#eafff2}
+  .lab-ord-btn.sell{color:#ffb3b3;border-color:rgba(255,107,107,.45)}
+  .lab-ord-btn.sell.on{background:linear-gradient(135deg,#a03636,#5c1d1d);border-color:#ff8f8f;color:#fff0f0}
+  .lab-ord-btn.none.on{background:rgba(120,200,220,.18);border-color:#7fd8e8;color:#eaf6ff}
+  .lab-ord-btn:active{transform:scale(.97)}
+  .lab-ord-list{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+  .lab-ord-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;background:rgba(0,0,0,.22);
+    border:1px solid rgba(120,200,220,.10)}
+  .lab-ord-item>b{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:900;color:#dceef7;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lab-ord-item .lab-ord-btns{grid-template-columns:repeat(3,auto);gap:4px;margin:0;flex:0 0 auto}
+  .lab-ord-item .lab-ord-btn{font-size:10.5px;padding:5px 7px;border-radius:8px;min-height:0}
   .lab-macro-row{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:8px;padding:5px 0;
     border-bottom:1px dashed rgba(120,200,220,.10);font-size:10.5px;font-weight:800;color:#9fbccb}
   .lab-macro-row b{font-size:12px;color:#eaf6ff;font-variant-numeric:tabular-nums}
@@ -2438,6 +2464,8 @@
     font-size:12px;font-weight:900;letter-spacing:.01em;box-shadow:0 8px 24px rgba(6,14,26,.4);
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;cursor:pointer;white-space:nowrap}
   #tw-floor.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  /* (?v=77) 층 배지는 오른쪽 위 단추 줄(✏️·🏙️·🔐) **아래**로 — 제목이 단추를 가리지 않게 */
+  body.floor-tower #tw-floor{top:calc(47px + env(safe-area-inset-top))}
   #tw-lift-btn{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(142px + env(safe-area-inset-bottom));z-index:31;
     width:58px;height:58px;min-width:58px;min-height:58px;border-radius:50%;border:1.4px solid rgba(201,162,39,.9);cursor:pointer;
     background:linear-gradient(140deg,#101f33,#1d3550);color:#f6e3a3;font-size:24px;
@@ -27675,6 +27703,12 @@
     // 층이 바뀌면 — 수행 중이면 회장님 뒤로, 아니면 그 층의 기본 자리로
     if (h.floor !== state.floor) {
       h.floor = state.floor;
+      /* (?v=77) 1층이 아닌 층으로 옴기면 떠 있던 안내 말풍선을 바로 거둔다
+         (1층 프런트데스크 안내가 3F 엘리베이터 단추를 가리던 문제) */
+      if (state.floor !== 1 && h.fig && h.fig.bubbleState) {
+        h.fig.bubbleState = null;
+        if (h.fig.bubble) { h.fig.bubble.sprite.visible = false; h.fig.bubble.sprite.material.opacity = 0; }
+      }
       if (h.following && state.avatar) {
         var t0 = heemangTarget();
         h.pos.set(t0.x, y, t0.z);
@@ -27735,8 +27769,10 @@
     h.fig.group.rotation.y = h.yaw;
     animatePickle(h.fig, dt, state.elapsed + 1.3, speed);
 
-    // 🩷 가까이 오면 먼저 인사한다 — 앉아서 기다리지만 않게 (반경 5.5m · 15초 쿨다운)
-    if (state.avatar && !h.fig.bubbleState) {
+    // 🩷 1층 프런트데스크에서 가까이 오면 먼저 인사한다 — 앉아서 기다리지만 않게 (반경 5.5m · 15초 쿨다운)
+    //    (?v=77) 이 인사는 **1층 프런트데스크 안내**다 — 2F·3F·120F·200F 에서는 뜨지 않는다
+    //    (층마다 x,z 가 겹쳐 3층에서도 1층 안내 말풍선이 뜨던 문제)
+    if (state.floor === 1 && state.avatar && !h.fig.bubbleState) {
       var aP = state.avatar.position;
       var nearH = Math.hypot(aP.x - h.pos.x, aP.z - h.pos.z);
       if (nearH < 5.5 && state.elapsed - (h.lastGreetAt == null ? -1e9 : h.lastGreetAt) > 15) {
@@ -33504,6 +33540,9 @@
             };
           },
           slot: function (i) { return labSlotData(i); },
+          order: function (i) { return labOrderOf(labSlotData(i)); },
+          orders: function () { return JSON.parse(JSON.stringify(labOrderMap())); },
+          setOrder: function (i, v) { return labSetOrder(i, v); },
           panel: function (i) {
             var st = LAB.stations[i];
             if (!st) return null;
@@ -33512,6 +33551,17 @@
                      texW: st.tex.image ? st.tex.image.width : 0, needs: st.tex.needsUpdate };
           },
           pos: function (i) { return labPositionOf(labSlotData(i)); },
+          boardPx: function (x, y) {
+            var ct = LAB.board.ctx;
+            if (!ct) return null;
+            var d = ct.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+            return [d[0], d[1], d[2], d[3]];
+          },
+          boardData: function () { return LAB.board.cv ? LAB.board.cv.toDataURL('image/png') : ''; },
+          panelData: function (i) {
+            var st = LAB.stations[i];
+            return st && st.cv ? st.cv.toDataURL('image/png') : '';
+          },
           nearest: function () { return labNearest(state.avatar.position.x, state.avatar.position.z); },
           go: function (n) { setFloor(n); },
           reload: function () { LAB.promise = null; return labLoadData(); }
