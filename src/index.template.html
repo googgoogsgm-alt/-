@@ -1375,6 +1375,91 @@
   .twl-item.locked{opacity:.92}
   .twl-item.locked .twl-go{background:#5a3f0c;color:#ffd98a}
 
+  /* ── 📜 27F 2027 매매일지 기록관 (j27Modal · ?v=81) ─────────────────
+     남색·금장 기록관 톤. 성적표 3칸 → 필터 → 일지 카드. 모바일 412×915 기준으로
+     모든 숫자는 tabular-nums, 카드 글씨는 두 줄까지만 보인다. */
+  #j27Modal{padding:calc(10px + env(safe-area-inset-top)) 9px calc(10px + env(safe-area-inset-bottom))}
+  #j27Modal .j27-sheet{max-width:640px;background:linear-gradient(180deg,#0a1526 0%,#0c1d30 60%,#08121e 100%);
+    color:#e8f3fa;border:1px solid #1d3b4d;box-shadow:0 26px 70px rgba(3,10,18,.6)}
+  #j27Modal .j27-sheet .x{background:rgba(255,255,255,.08);color:#dceaf4;border:1px solid rgba(255,255,255,.12)}
+  .j27-chip{background:linear-gradient(135deg,#8a6a17,#3c2c07);color:#ffe9b0}
+  #j27Modal h2{font-size:19px;margin:9px 0 2px;color:#f4faff;letter-spacing:-.2px;padding-right:38px}
+  .j27-sub{margin:2px 0 0;font-size:10.5px;font-weight:700;color:#8aa8ba;line-height:1.45}
+  .j27-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 2px}
+  .j27-sum>div{background:rgba(255,255,255,.05);border:1px solid rgba(201,162,39,.28);border-radius:14px;
+    padding:9px 4px;text-align:center;min-width:0}
+  .j27-sum b{display:block;font-size:20px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+  .j27-sum span{display:block;font-size:9.5px;font-weight:800;color:#93b3c6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .j27-tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin:9px -2px 4px;padding:2px 2px 6px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .j27-tabs::-webkit-scrollbar{display:none}
+  .j27-t{flex:0 0 auto;border:1px solid rgba(200,170,90,.28);background:rgba(255,255,255,.04);color:#d6c79b;
+    font-family:inherit;font-size:11.5px;font-weight:900;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .j27-t.on{background:linear-gradient(135deg,#9a7a1c,#5c4609);color:#fff6da;border-color:#e2c470}
+  .j27-t.on.win{background:linear-gradient(135deg,#16824f,#0b4a33);border-color:#3fe08a;color:#eafff4}
+  .j27-t.on.loss{background:linear-gradient(135deg,#a03636,#5c1d1d);border-color:#ff8f8f;color:#fff0f0}
+  .j27-t.add{background:linear-gradient(135deg,#1c6f66,#0d3f47);border-color:#39cdbf;color:#eafffb}
+  .j27-body{max-height:min(62vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 1px 6px}
+  .j27-grid{display:grid;grid-template-columns:1fr;gap:8px}
+  .j27-card{display:flex;gap:9px;align-items:stretch;width:100%;text-align:left;font-family:inherit;cursor:pointer;
+    background:rgba(255,255,255,.045);border:1px solid rgba(140,185,210,.2);border-radius:15px;padding:8px;color:#e8f3fa}
+  .j27-card.win{border-color:rgba(63,224,138,.5)}
+  .j27-card.loss{border-color:rgba(255,125,125,.5)}
+  .j27-card.hold{border-color:rgba(127,196,255,.45)}
+  .j27-thumb{position:relative;flex:0 0 108px;height:74px;border-radius:10px;overflow:hidden;background:#0a1420;
+    display:flex;align-items:center;justify-content:center}
+  .j27-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .j27-thumb i{font-size:22px;font-style:normal;opacity:.6}
+  .j27-badge{position:absolute;left:4px;bottom:4px;font-size:9.5px;font-weight:900;color:#0b1118;
+    background:rgba(255,255,255,.9);border-radius:999px;padding:1px 6px}
+  .j27-cinfo{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+  .j27-sym{font-size:14px;font-weight:900;color:#fff;letter-spacing:-.2px}
+  .j27-side{font-size:9.5px;font-weight:900;border-radius:999px;padding:1px 6px;border:1px solid}
+  .j27-side.buy{color:#7ef2b4;border-color:rgba(126,242,180,.55);background:rgba(20,90,60,.35)}
+  .j27-side.sell{color:#ff9d9d;border-color:rgba(255,157,157,.55);background:rgba(110,30,30,.35)}
+  .j27-line{flex:1 0 100%;font-size:10.5px;font-weight:800;color:#9dbccd;font-variant-numeric:tabular-nums}
+  .j27-pnl{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .j27-note1{flex:1 0 100%;font-size:10px;font-weight:700;color:#8fa8b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .j27-empty{padding:26px 10px;text-align:center;font-size:12px;font-weight:700;color:#8fb0c2;line-height:1.7}
+  /* 상세 */
+  .j27-detail{border:1px solid rgba(201,162,39,.5);border-radius:16px;padding:10px;background:rgba(255,255,255,.035)}
+  .j27-player{position:relative;width:100%;aspect-ratio:9/16;max-height:52vh;background:#000;border-radius:12px;overflow:hidden}
+  .j27-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .j27-photo{margin:2px 0 8px}
+  .j27-photo img{width:100%;border-radius:12px;display:block}
+  .j27-ytlink{display:inline-block;margin:6px 0 0;font-size:11px;font-weight:900;color:#ff9d9d;text-decoration:none}
+  .j27-dhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0 0}
+  .j27-dhead b{font-size:19px;font-weight:900;color:#fff;letter-spacing:-.3px}
+  .j27-res{font-size:10.5px;font-weight:900;border:1px solid;border-radius:999px;padding:2px 8px}
+  .j27-drow{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 8px;align-items:baseline;margin:8px 0 0;
+    font-size:10.5px;font-weight:800;color:#8fa8b8}
+  .j27-drow b{font-size:12px;font-weight:900;color:#dcecf6;font-variant-numeric:tabular-nums}
+  .j27-dpnl{font-size:30px;font-weight:900;letter-spacing:-.6px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+  .j27-dpnl i{font-size:10px;font-style:normal;font-weight:800;color:#8fa8b8;margin-left:7px}
+  .j27-dnote{margin:8px 0 0;border-top:1px dashed rgba(140,185,210,.22);padding-top:8px}
+  .j27-dnote b{font-size:10.5px;font-weight:900;color:#c8a94e}
+  .j27-dnote p{margin:4px 0 0;font-size:12px;font-weight:700;color:#dcecf6;line-height:1.6;white-space:pre-wrap}
+  .j27-dnote p i.dim{color:#7f97a6;font-style:normal}
+  .j27-dacts{display:flex;gap:6px;margin:11px 0 0;flex-wrap:wrap}
+  .j27-b{flex:1 1 0;min-width:80px;border:1px solid rgba(140,185,210,.28);background:rgba(255,255,255,.06);
+    color:#dcecf6;font-family:inherit;font-size:12px;font-weight:900;padding:10px 8px;border-radius:12px;cursor:pointer}
+  .j27-b.key{background:linear-gradient(135deg,#9a7a1c,#5c4609);border-color:#e2c470;color:#fff6da}
+  .j27-b.danger{background:rgba(120,32,32,.5);border-color:rgba(255,141,141,.5);color:#ffd9d9}
+  /* 작성·수정 */
+  .j27-form h3{margin:2px 0 8px;font-size:15px;font-weight:900;color:#ffe9b0}
+  .j27-form label{display:block;font-size:10.5px;font-weight:900;color:#93b3c6;margin:8px 0 0}
+  .j27-form input,.j27-form select,.j27-form textarea{display:block;width:100%;margin:4px 0 0;box-sizing:border-box;
+    border:1px solid #2a4a5c;background:#07131c;color:#eaf6ff;border-radius:11px;padding:9px 10px;
+    font-family:inherit;font-size:14px;font-weight:800}
+  .j27-form textarea{font-size:13px;line-height:1.5;resize:vertical;min-height:66px}
+  .j27-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .j27-file input{padding:7px;font-size:11px}
+  .j27-filehint{margin:4px 0 0;font-size:10px;font-weight:700;color:#8fa8b8}
+  .j27-pin input{letter-spacing:2px;text-align:center;max-width:200px}
+  .j27-pin-note{margin:5px 0 0;font-size:9.5px;font-weight:700;color:#7f97a6;line-height:1.45}
+  .j27-msg{margin:8px 0 0;font-size:11px;font-weight:900;color:#ffc857;min-height:15px;line-height:1.4}
+  @media (min-width:520px){ .j27-grid{grid-template-columns:1fr 1fr} }
+
   /* ── 🌾 1층 해변 농장 (farmModal · ?v=71) ─────────────────────────
      입구 두 상점과 논·밭·과수원 칸을 누르면 열린다. 초록·흙빛 종이 질감으로
      전시관 다른 창(남색·금빛)과 구분하되 같은 .sheet 규칙을 그대로 쓴다. */
@@ -3617,7 +3702,7 @@
 </div>
 
 <!-- 🛗 200층 동도·서도 트윈 스카이 타워 — 층 표시 · 엘리베이터 단추 · 층 선택 창 -->
-<div id="tw-floor" role="button" tabindex="0" aria-label="현재 층 · 눌러서 엘리베이터">120F · 스카이 브릿지 카페</div>
+<div id="tw-floor" role="button" tabindex="0" aria-label="현재 층 · 눌러서 엘리베이터">층 안내 · 눌러서 엘리베이터</div>
 <button id="tw-lift-btn" type="button" aria-label="초고속 엘리베이터 층 고르기" title="초고속 엘리베이터">🛗</button>
 <!-- 🏙️ 타워 전경을 닫는 작은 단추 — 전경 모드에서만 이 하나만 남는다 -->
 <button id="tw-view-close" type="button" aria-label="타워 전경 닫고 제자리로" title="타워 전경 닫기 (제자리로)">✕</button>
@@ -3739,6 +3824,21 @@
   </div>
 </div>
 <div id="toast"></div>
+
+<!-- 📜 27F 2027 매매일지 기록관 (?v=81) — 방문객은 읽기, 회장님은 PIN 후 작성 -->
+<div id="j27Modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="j27-title">
+  <div class="sheet j27-sheet">
+    <button class="x" id="j27-close" aria-label="닫기">✕</button>
+    <div class="j27-head">
+      <span class="chip j27-chip">📜 27F 2027 매매일지 기록관</span>
+      <h2 id="j27-title">2027 매매일지</h2>
+      <p class="j27-sub" id="j27-sub">독도국제무역 매매 정보 연구소 · 2027년 매매 승패 기록</p>
+    </div>
+    <div class="j27-sum" id="j27-sum"></div>
+    <div class="j27-tabs" id="j27-tabs"></div>
+    <div class="j27-body" id="j27-body"></div>
+  </div>
+</div>
 
 <!-- 📺 120F 스카이 브릿지 — 유튜브 대형 화면 (화면을 누르면 열린다) -->
 <div id="tw120Modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tw120-title">
@@ -16431,13 +16531,13 @@
   function setVistaFloor(f) {
     if (!state.camera) return;
     var cam = state.camera;
-    var outdoors = (f === 2 || f === 3 || (typeof twIsTower === 'function' && twIsTower(f)));
+    var outdoors = (f === 2 || f === 3 || f === 27 || (typeof twIsTower === 'function' && twIsTower(f)));
     if (outdoors) {
       if (state.scene) {
         state.floorFog1 = state.floorFog1 || state.scene.fog;
         /* 120F·200F 는 실내다 — 안개를 걸면 91m 브릿지·집무실 안까지 뿌옇게 덮인다.
            고층에서는 안개를 끄고(2026-12-06 지적), 2층·3층 창밖만 옅은 해무를 둔다. */
-        state.scene.fog = (f === 120 || f === 200) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
+        state.scene.fog = (f === 120 || f === 200 || f === 27) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
       }
       cam.layers.enable(OUT_LAYER);
       var wantFar = (f === 200) ? 3000 : 3200;
@@ -16450,8 +16550,8 @@
         DOKDO_LIVE.stop(false);
         if (state.vistaIsland) state.vistaIsland.visible = true;
       }
-      /* 🔬 3F 연구실은 실내다 — 2층 창밖 파도 소리를 이 층까지 끌고 오지 않는다 */
-      if (f === 3) AMBIENCE.stop();
+      /* 🔬 3F 연구실·📜 27F 기록관은 실내다 — 2층 창밖 파도 소리를 이 층까지 끌고 오지 않는다 */
+      if (f === 3 || f === 27) AMBIENCE.stop();
       else if (VISTA_STATE.sound) AMBIENCE.start(); else AMBIENCE.stop();
     } else {
       if (state.scene && state.floorFog1) state.scene.fog = state.floorFog1;
@@ -18201,7 +18301,7 @@
 
   function teleport(view) {
     if (!view || !state.avatar) return;
-    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
+    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 27 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
     state.avatar.position.set(view.x, state.floorY, view.z);
     state.yaw = view.yaw;
     state.pitch = view.pitch != null ? view.pitch : 0.14;
@@ -18222,7 +18322,7 @@
       if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
       return;
     }
-    var f = (n === 2 || n === 3 || n === 120 || n === 200) ? n : 1;
+    var f = (n === 2 || n === 3 || n === 27 || n === 120 || n === 200) ? n : 1;
     var y = towerFloorY(f);
     var changed = state.floor !== f;
     var room = f === 2 ? 'meeting' : 'gallery';
@@ -18741,6 +18841,9 @@
     else if (hit.kind === 'fishing') fishTry(hit.spot);
     else if (hit.kind === 'lab') labTrySlot(hit.slot);
     else if (hit.kind === 'lab-board') labOpen(-1);
+    else if (hit.kind === 'j27-panel') j27TrySlot(hit.slot);
+    else if (hit.kind === 'j27-board') j27OpenSummary();
+    else if (hit.kind === 'j27-filter') j27SetFilter(hit.f);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -18847,6 +18950,34 @@
         state.nearLabBoard = true;
         var btxt = '📡 전체 요약 레이더 · 눌러서 열기';
         if ($('near-text').textContent !== btxt) $('near-text').textContent = btxt;
+        el.classList.add('show');
+        return;
+      }
+      if (el.classList.contains('show')) el.classList.remove('show');
+      return;
+    }
+    /* 📜 (?v=81) 27F 2027 매매일지 기록관 — 판넬 3.1m 안이면 그 일지, 전광판 앞이면 연간 성적표 */
+    if (state.floor === 27 && typeof j27Nearest === 'function') {
+      state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
+      state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
+      state.nearKaraoke = false; state.nearArcade = null; state.nearArt = null;
+      state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+      state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
+      state.nearFishing = null; state.nearYt120 = false;
+      state.nearJ27 = null; state.nearJ27Board = false;
+      var jSlot = j27Nearest(p.x, p.z);
+      if (jSlot) {
+        state.nearJ27 = jSlot;
+        var je = j27Entry(jSlot);
+        var jtxt = '📜 ' + ((je && je.symbol) || ('일지 #' + String(jSlot).padStart(2, '0'))) + ' · 눌러서 일지 보기';
+        if ($('near-text').textContent !== jtxt) $('near-text').textContent = jtxt;
+        el.classList.add('show');
+        return;
+      }
+      if (j27NearBoard(p.x, p.z)) {
+        state.nearJ27Board = true;
+        var jbtxt = '📜 2027 연간 성적표 · 눌러서 열기';
+        if ($('near-text').textContent !== jbtxt) $('near-text').textContent = jbtxt;
         el.classList.add('show');
         return;
       }
@@ -26023,6 +26154,9 @@
 
     if (msg.type === 'cinema') { cnGroupReceive(msg); return; }
 
+    /* 📜 (?v=81) 27F 매매일지 — 다른 기기에서 회장님이 일지를 남기면 판넬을 다시 읽는다 */
+    if (msg.type === 'j27') { try { j27RealtimeHit(msg); } catch (e27) {} return; }
+
     /* 🪩 노래방 조명 — 같은 노래방에 있는 다른 사람이 노래 중이면 내 화면의 미러볼·LED 도 함께 돈다 */
     if (msg.type === 'karaoke-light') { karaokeLightReceive(msg); return; }
 
@@ -27095,6 +27229,7 @@
         if (!$('farmModal').classList.contains('hidden')) { farmClose(); return; }
         if (!$('labModal').classList.contains('hidden')) { labClose(); return; }
         if (!$('labLockModal').classList.contains('hidden')) { labLockClose(); return; }
+        if (!$('j27Modal').classList.contains('hidden')) { j27Close(); return; }
         if (!$('treasure-modal').classList.contains('hidden')) { hideOverlay('treasure-modal'); return; }
         if (!$('admin-modal').classList.contains('hidden')) { hideOverlay('admin-modal'); return; }
       }
@@ -27108,6 +27243,8 @@
         if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
         if (state.nearLab != null) { labTrySlot(state.nearLab); e.preventDefault(); return; }
         if (state.nearLabBoard) { labOpen(-1); e.preventDefault(); return; }
+        if (state.nearJ27) { j27TrySlot(state.nearJ27); e.preventDefault(); return; }
+        if (state.nearJ27Board) { j27OpenSummary(); e.preventDefault(); return; }
         if (state.nearYt120) { tw120Open(); e.preventDefault(); return; }
         if (state.nearMeetJoin) { openMeetingGate(); e.preventDefault(); return; }
         if (state.nearPortal) { portalAct(state.nearPortal); e.preventDefault(); return; }
@@ -27505,6 +27642,7 @@
     updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
     updateFishing(dt);    // 🎣 낚시터 부표 둥실둥실·물결 링 퍼짐
     updateLab(dt);        // 🔬 (?v=76) 3F 연구실 레이더 스캔·바닥 데이터 링
+    updateJ27(dt);        // 📜 (?v=81) 27F 매매일지 기록관 — 캔버스 되살리기
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
@@ -33724,6 +33862,11 @@
      ══════════════════════════════════════════════════════════════ */
 /*__LAB_JS__*/
 
+/* ══════════════════════════════════════════════════════════════
+     📜 27F 2027 매매일지 기록관 (src/journal27.js)
+     ══════════════════════════════════════════════════════════════ */
+/*__JOURNAL_JS__*/
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -33806,6 +33949,9 @@
         if (ok) PANELS.refreshAll();
         updateEditorStatus();
       });
+      /* 📜 (?v=81) 27F 매매일지 기록관 — 서버 설정(meta.realtime)이 준비된 지금 다시 읽는다.
+         (층은 boot 에서 먼저 지어지므로 그때는 state.data 가 비어 있어 서버를 못 본다) */
+      if (typeof j27Load === 'function') { try { j27Load(); } catch (e27) {} }
       // 첫 방문자에게 대화 시작 방법을 한 번 안내(닉네임 창이 떠 있으면 닫은 뒤에)
       setTimeout(function () { if (!state.nickOpen) showFirstVisitGuide(); }, 1500);
       // 🩷 이 브라우저에서 한 번 회장님 인증을 했으면 — 중앙홀에서 바로 알아보고 곁으로 온다
@@ -33856,6 +34002,30 @@
           nearest: function () { return labNearest(state.avatar.position.x, state.avatar.position.z); },
           go: function (n) { setFloor(n); },
           reload: function () { LAB.promise = null; return labLoadData(); }
+        },
+        /* 📜 (?v=81) 27F 2027 매매일지 기록관 — 검증용 */
+        journal27: {
+          state: function () {
+            return {
+              floor: state.floor, floorY: state.floorY, walkY: TW.Y27_WALK,
+              built: !!J27.group, visible: !!(TW.journalGroup && TW.journalGroup.visible),
+              source: J27.source, filter: J27.filter, admin: j27Admin(),
+              count: J27.entries.length, slots: J27.SLOTS, panels: J27.panels.length,
+              summary: j27Summary(),
+              pins: TW.pads[27] ? { x: TW.pads[27].x, z: TW.pads[27].z } : null
+            };
+          },
+          open: j27Open, close: j27Close, summaryOpen: j27OpenSummary,
+          setFilter: j27SetFilter, trySlot: j27TrySlot,
+          list: function () { return JSON.parse(JSON.stringify(J27.entries)); },
+          add: function (e, pin) { return j27SaveEntry(e, pin || J27.pin || ''); },
+          del: function (slot, pin) { return j27DeleteEntry(slot, pin || J27.pin || ''); },
+          near: function () { return j27Nearest(state.avatar.position.x, state.avatar.position.z); },
+          go: function (n) { setFloor(n); },
+          reload: function () { return j27Load(true); },
+          boardData: function () { return J27.board && J27.board.cv ? J27.board.cv.toDataURL('image/png') : ''; },
+          panelData: function (i) { var s = J27.panels[i]; return s && s.cv ? s.cv.toDataURL('image/png') : ''; },
+          view: function () { return { view: J27.view, cur: J27.cur, html: ($('j27-body') || {}).innerHTML || '' }; }
         },
         // 📱 2~5번 판넬에 건 내 사진·동영상(검증용)
         panelMedia: {
