@@ -20,9 +20,11 @@
    · 조작  연구대를 누르거나 다가가 E → 종목 상세 연구 리포트 창(판단 근거 +
            1주·1개월·3개월 추세 + 기준선).
    · 지시  (?v=77) 전광판 오른쪽 끝 「👑 회장님 지시」 열 — 매수/매도/해제를
-           리포트 창에서 터치하면 전광판·연구대 패널에 바로 반영되고 이 기기에 저장.
+           리포트 창에서 터치하면 전광판·연구대 패널에 바로 반영된다.
+           (?v=82) 이 기기(localStorage) + Supabase gallery_panels 에 함께 저장되어
+           다른 기기·방문자도 최신 지시를 본다(관리자 PIN 확인 기기에서만 서버 저장).
            파일 쪽 기본값은 trading/chairman_orders.json → lab_research.json
-           의 chairman_order 이며, 이 기기에서 지정한 값이 있으면 그것이 우선한다.
+           의 chairman_order 이며, 서버 저장값 > 이 기기값 > 파일값 순으로 이긴다.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -34,15 +36,27 @@ var LAB = {
 };
 
 /* ══════════════════════════════════════════════════════════════
-   👑 회장님 지시 (?v=77) — 매수 / 매도 / 해제
+   👑 회장님 지시 (?v=77 → 서버 공유 ?v=82) — 매수 / 매도 / 해제
    · 파일 기본값  trading/chairman_orders.json → lab_research.json 의 chairman_order
-   · 이 기기 지정값 localStorage(mg_chairman_orders_v1)이 있으면 그것이 이긴다.
-     'none' 은 「지시 없음」을 **이 기기에서 정한 값**이라는 뜻(파일값을 덮는다).
+   · 이 기기 지정값 localStorage(mg_chairman_orders_v1)
+   · 서버 공유    Supabase gallery_panels — ticker_id `labord<종목>`, title `L1|<종목>|buy|sell|none`
+                  (27F 매매일지와 같은 표·RPC 를 그대로 쓴다. 새 SQL 없음. 해제도 none 한 줄로 남긴다)
+                  PIN 이 확인된 기기에서만 저장되고, 다른 기기·방문자도 **서버값을 먼저** 본다.
+     'none' 은 「지시 없음」을 정한 값이라는 뜻(파일·로컬값을 덮는다).
    ══════════════════════════════════════════════════════════════ */
-var LAB_ORDER = { KEY: 'mg_chairman_orders_v1', map: null };
+var LAB_ORDER = {
+  KEY: 'mg_chairman_orders_v1',
+  PREFIX: 'labord',
+  TINY: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  map: null,      // 이 기기 + 서버를 합친 지금의 지시
+  srv: {},        // 서버(gallery_panels)에서 읽은 지시
+  pin: '',        // 이번 접속에서만 쓰는 관리자 PIN — 저장하지 않는다
+  pending: {},    // PIN 이 없어 서버에 아직 못 올린 지시
+  loading: false, loaded: false, busy: false
+};
 
-function labOrderMap() {
-  if (LAB_ORDER.map) return LAB_ORDER.map;
+/* 이 기기에 저장된 지시만 */
+function labOrderLocal() {
   var m = {};
   try {
     var raw = localStorage.getItem(LAB_ORDER.KEY);
@@ -55,9 +69,128 @@ function labOrderMap() {
         }
       }
     }
-  } catch (e) { m = {}; }
+  } catch (e) { return {}; }
+  return m;
+}
+function labOrderLocalWrite(m) {
+  try { localStorage.setItem(LAB_ORDER.KEY, JSON.stringify(m || {})); return true; } catch (e) { return false; }
+}
+
+/* 이 기기 + 서버 — **서버값이 이긴다**(단, 이번에 아직 못 올린 pending 은 이 기기값 유지) */
+function labOrderMap() {
+  if (LAB_ORDER.map) return LAB_ORDER.map;
+  var m = labOrderLocal();
+  for (var k in LAB_ORDER.srv) {
+    if (LAB_ORDER.pending[k]) continue;
+    m[k] = LAB_ORDER.srv[k];
+  }
   LAB_ORDER.map = m;
   return m;
+}
+
+/* ── 서버(gallery_panels) 읽기·쓰기 ─────────────────────────── */
+function labOrderRowId(key) {
+  return LAB_ORDER.PREFIX + String(key || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
+}
+function labOrderParseRow(r) {
+  if (!r || !r.ticker_id || r.kind === 'empty') return null;   // 지운 줄은 무시
+  var id = String(r.ticker_id);
+  if (id.indexOf(LAB_ORDER.PREFIX) !== 0) return null;
+  var t = String(r.title || '');
+  if (t.slice(0, 3) !== 'L1|') return null;
+  var p = t.split('|');
+  var sym = String(p[1] || '').toUpperCase().trim();
+  var v = String(p[2] || '').trim();
+  if (!sym || (v !== 'buy' && v !== 'sell' && v !== 'none')) return null;
+  return { key: sym, val: v, id: id };
+}
+function labOrderServerFetch() {
+  if (typeof PANELS === 'undefined' || !PANELS || !PANELS.online || !PANELS.online()) return Promise.resolve(null);
+  var q = 'gallery_panels?select=ticker_id,slot_no,title,kind&ticker_id=like.' + LAB_ORDER.PREFIX + '*';
+  return PANELS.rest(q).then(function (rows) { return rows || []; }).catch(function () { return null; });
+}
+function labOrderPush(key, val, pin) {
+  var id = labOrderRowId(key);
+  var body = {
+    pin_input: pin, p_ticker_id: id, p_slot_no: 2, p_video_id: null,
+    p_title: 'L1|' + String(key).toUpperCase() + '|' + val, p_kind: 'image', p_image_url: LAB_ORDER.TINY
+  };
+  return PANELS.rest('rpc/save_gallery_panel', { method: 'POST', body: body }).then(function (res) {
+    var r = (Object.prototype.toString.call(res) === '[object Array]') ? res[0] : res;
+    if (!r || !r.ok) throw new Error((r && r.error) || 'save');
+    return r;
+  });
+}
+
+/* 서버에서 지시를 읽어 합친다 — 3층에 들어올 때·새로고침 때 */
+function labOrderLoad(force) {
+  if (LAB_ORDER.loading) return Promise.resolve(LAB_ORDER.map);
+  if (LAB_ORDER.loaded && !force) return Promise.resolve(LAB_ORDER.map);
+  LAB_ORDER.loading = true;
+  return labOrderServerFetch().then(function (rows) {
+    LAB_ORDER.loading = false;
+    if (rows === null) {
+      /* 서버 설정(Supabase)이 아직 준비되기 전에 들어왔을 수 있다 — 2초 뒤 한 번 더 */
+      if (!LAB_ORDER.retried) {
+        LAB_ORDER.retried = true;
+        setTimeout(function () { try { labOrderLoad(true); } catch (e) {} }, 2000);
+      }
+      return LAB_ORDER.map;           // 지금 화면 유지
+    }
+    var srv = {};
+    (rows || []).forEach(function (r) {
+      var o = labOrderParseRow(r);
+      if (!o) return;
+      srv[o.key] = o.val;
+    });
+    LAB_ORDER.srv = srv;
+    LAB_ORDER.loaded = true;
+    LAB_ORDER.map = null;                              // 다시 합치게
+    labOrderMap();
+    try { labRefreshTextures(); } catch (e) { try { labDrawBoard(); } catch (e2) {} }
+    var modal = $('labModal');
+    if (modal && !modal.classList.contains('hidden')) labRender();
+    return LAB_ORDER.map;
+  });
+}
+
+/* PIN 확인 — 이번 접속 동안만 기억한다(저장하지 않는다) */
+function labOrderNeedPin() {
+  return !!(typeof PANELS !== 'undefined' && PANELS && PANELS.online && PANELS.online());
+}
+function labOrderPinSubmit() {
+  var el = $('lab-ord-pin');
+  var pin = (el && el.value ? String(el.value) : '').trim();
+  if (pin.length < 4) { toast('관리자 PIN은 4자리 이상입니다', 2200); return; }
+  LAB_ORDER.busy = true;
+  function fail(msg) {
+    LAB_ORDER.busy = false;
+    toast(msg || 'PIN이 맞지 않습니다', 2600);
+    labOrderRerender();
+  }
+  try {
+    PANELS.verify(pin).then(function (res) {
+      if (!res || !res.ok) return fail(res && res.error === 'net'
+        ? 'PIN 확인 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요.'
+        : '🔒 PIN이 맞지 않습니다 — 이 기기에만 저장됩니다.');
+      LAB_ORDER.pin = pin;
+      /* 아직 못 올린 지시를 차례로 서버에 올린다 */
+      var keys = Object.keys(LAB_ORDER.pending);
+      var chain = Promise.resolve();
+      keys.forEach(function (k) {
+        var v = LAB_ORDER.pending[k];
+        chain = chain.then(function () { return labOrderPush(k, v, pin); })
+          .then(function () { LAB_ORDER.srv[k] = v; delete LAB_ORDER.pending[k]; })
+          .catch(function () {});
+      });
+      chain.then(function () {
+        LAB_ORDER.busy = false;
+        var left = Object.keys(LAB_ORDER.pending).length;
+        toast(left ? 'PIN 확인됨 — 일부 지시는 서버 저장에 실패했습니다' : '🟢 회장님 지시를 서버에 공유했습니다 — 다른 기기에서도 보입니다', 2800);
+        labOrderRerender();
+      });
+    }).catch(function () { fail('PIN 확인 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요.'); });
+  } catch (e) { fail('PIN 확인 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요.'); }
 }
 
 function labOrderKey(slot) {
@@ -85,17 +218,8 @@ function labOrderText(v) {
   return v === 'buy' ? '🟢 매수' : (v === 'sell' ? '🔴 매도' : '—');
 }
 
-/* 회장님이 터치한 순간 — 저장하고 전광판·연구대·창을 다시 그린다 */
-function labSetOrder(i, val) {
-  var slot = labSlotData(i);
-  if (!slot || slot.status !== 'active') return false;
-  var key = labOrderKey(slot);
-  if (!key) return false;
-  var m = labOrderMap();
-  if (val === 'buy' || val === 'sell') m[key] = val;
-  else m[key] = 'none';
-  try { localStorage.setItem(LAB_ORDER.KEY, JSON.stringify(m)); } catch (e) {}
-  try { labRefreshTextures(); } catch (e) { labDrawBoard(); }
+function labOrderRerender() {
+  try { labRefreshTextures(); } catch (e) { try { labDrawBoard(); } catch (e2) {} }
   var modal = $('labModal');
   if (modal && !modal.classList.contains('hidden')) {
     var scroll = 0;
@@ -105,9 +229,47 @@ function labSetOrder(i, val) {
     var body1 = $('lab-body');
     if (body1) body1.scrollTop = scroll;
   }
+}
+
+/* 회장님이 터치한 순간 — 이 기기에 바로 저장하고, PIN 이 있으면 서버에도 올린다 */
+function labSetOrder(i, val) {
+  var slot = labSlotData(i);
+  if (!slot || slot.status !== 'active') return false;
+  var key = labOrderKey(slot);
+  if (!key) return false;
+  var m = labOrderMap();
+  var v = (val === 'buy' || val === 'sell') ? val : 'none';
+  m[key] = v;
+  labOrderLocalWrite(m);
+  labOrderRerender();
   var nm = slot.name || slot.symbol || '종목';
-  toast('👑 ' + nm + ' — ' + (val === 'buy' ? '🟢 매수' : (val === 'sell' ? '🔴 매도' : '지시 해제')) +
-    ' 지시를 전광판에 반영했습니다', 2400);
+  var label = (v === 'buy' ? '🟢 매수' : (v === 'sell' ? '🔴 매도' : '지시 해제'));
+
+  if (!labOrderNeedPin()) {
+    toast('👑 ' + nm + ' — ' + label + ' 지시를 전광판에 반영했습니다', 2400);
+    return true;
+  }
+  if (LAB_ORDER.pin) {
+    LAB_ORDER.busy = true;
+    labOrderPush(key, v, LAB_ORDER.pin).then(function () {
+      LAB_ORDER.busy = false;
+      LAB_ORDER.srv[key] = v;
+      delete LAB_ORDER.pending[key];
+      toast('👑 ' + nm + ' — ' + label + ' · 서버에 공유했습니다(다른 기기에서도 보입니다)', 2600);
+      labOrderRerender();
+    }).catch(function (e) {
+      LAB_ORDER.busy = false;
+      LAB_ORDER.pending[key] = v;
+      toast('👑 ' + nm + ' — ' + label + ' · 이 기기에는 저장했고 서버 공유는 실패(' +
+        ((e && e.message) === 'pin' ? 'PIN 불일치' : '연결') + ')했습니다', 3000);
+      labOrderRerender();
+    });
+    return true;
+  }
+  /* PIN 을 아직 모르면 — 이 기기에 저장해 두고, 창에 PIN 줄을 띄운다 */
+  LAB_ORDER.pending[key] = v;
+  toast('👑 ' + nm + ' — ' + label + ' · 이 기기에 저장했습니다. PIN을 넣으면 방문객 모두에게도 보입니다', 3000);
+  labOrderRerender();
   return true;
 }
 
@@ -978,6 +1140,7 @@ function labLockSubmit() {
     try { if (typeof adminDeviceMark === 'function') adminDeviceMark(); } catch (e) {}
     try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {}
     LAB_LOCK.unlocked = true;
+    LAB_ORDER.pin = pin;                       // 방금 넣은 PIN — 이번 접속 동안 서버 공유에 쓴다
     if (msg) msg.textContent = '🔓 인증되었습니다 — 연구실로 안내합니다.';
     if (msg) msg.style.color = '#7df0b0';
     setTimeout(function () {
@@ -985,6 +1148,7 @@ function labLockSubmit() {
       if (msg) msg.style.color = '';
       LAB.promise = null;
       labLoadData();
+      try { labOrderLoad(true); } catch (e) {}
       towerRide(3);
     }, 520);
   }
@@ -1172,6 +1336,8 @@ function labMoney(v) { return v == null ? '—' : String(v); }
 function labOpen(idx) {
   LAB.cur = (idx == null ? -1 : idx);
   if (!LAB.data) labLoadData();
+  /* (?v=82) 창을 열 때마다 서버에 공유된 👑 지시를 다시 읽는다 — 다른 기기에서 바뀌었을 수 있다 */
+  if (typeof labOrderLoad === 'function') { try { labOrderLoad(true); } catch (e) {} }
   labRender();
   showOverlay('labModal');
   var body = $('lab-body');
@@ -1300,6 +1466,22 @@ function labLevelsHtml(s) {
   return html ? '<div class="lab-levels">' + html + '</div>' : '<p class="lab-empty">등록된 기준선이 없습니다.</p>';
 }
 
+/* 서버 공유 상태 — PIN 입력줄 또는 공유 중 표시 (?v=82) */
+function labOrderSyncHtml() {
+  var online = (typeof PANELS !== 'undefined' && PANELS && PANELS.online && PANELS.online());
+  if (!online) return '<p class="lab-sub2">서버 연결이 없어 이 기기에만 저장됩니다. 파일 기본값은 trading/chairman_orders.json 입니다.</p>';
+  if (LAB_ORDER.busy) return '<p class="lab-sub2 lab-ord-sync">🔄 서버에 저장하는 중…</p>';
+  if (LAB_ORDER.pin) return '<p class="lab-sub2 lab-ord-sync on">🟢 서버 공유 중 — 다른 기기·방문자에게도 이 지시가 보입니다.</p>';
+  var left = Object.keys(LAB_ORDER.pending).length;
+  return '<div class="lab-ord-pinrow">' +
+      '<input id="lab-ord-pin" class="lab-ord-pin" type="password" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="관리자 PIN">' +
+      '<button type="button" class="lab-ord-btn srv" data-ordpin="1">서버에 공유</button>' +
+    '</div>' +
+    '<p class="lab-sub2">PIN을 넣으면 방문객 모두가 보는 서버에 저장됩니다(이번 접속 동안만 기억). ' +
+      '비워 두면 이 기기에만 남습니다. 파일 기본값은 trading/chairman_orders.json 입니다.' +
+      (left ? ' · 서버에 못 올린 지시 ' + left + '건' : '') + '</p>';
+}
+
 /* 👑 회장님 지시 카드 — 상세 리포트 맨 위에 둔다(판정 카드 바로 아래) */
 function labOrderCardHtml(s) {
   var idx = (LAB.data && LAB.data.slots || []).indexOf(s);
@@ -1316,7 +1498,7 @@ function labOrderCardHtml(s) {
       '<span class="lab-ord-now ' + (ord || 'none') + '">' + labOrderText(ord) + '</span></div>' +
     '<div class="lab-ord-btns">' + btn('buy', '🟢 매수', 'buy') + btn('sell', '🔴 매도', 'sell') +
       btn('none', '해제', 'none') + '</div>' +
-    '<p class="lab-sub2">터치하면 3층 전광판과 연구대 패널에 바로 반영되고 이 기기에 저장됩니다. 파일 기본값은 trading/chairman_orders.json 입니다.</p>' +
+    labOrderSyncHtml() +
   '</div>';
 }
 
@@ -1342,6 +1524,7 @@ function labOrderListHtml(d) {
   return '<div class="lab-card lab-ord">' +
     '<div class="lab-h"><span>👑 회장님 지시 — 종목별 바로 지정</span></div>' +
     '<div class="lab-ord-list">' + rows + '</div>' +
+    labOrderSyncHtml() +
   '</div>';
 }
 
@@ -1441,6 +1624,14 @@ function labBind() {
   if (cl) cl.addEventListener('click', labClose);
   m.addEventListener('click', function (e) {
     if (e.target === m && performance.now() - state.modalOpenedAt > 400) labClose();
+    /* 서버 공유 PIN — 지시 버튼보다 먼저 */
+    var pb = e.target.closest ? e.target.closest('[data-ordpin]') : null;
+    if (pb) {
+      e.preventDefault();
+      e.stopPropagation();
+      labOrderPinSubmit();
+      return;
+    }
     /* 👑 회장님 지시 버튼 — 종목 열기보다 먼저 가로챈다 */
     var ob = e.target.closest ? e.target.closest('[data-order]') : null;
     if (ob) {
@@ -1457,6 +1648,13 @@ function labBind() {
       if (!isNaN(i)) { LAB.cur = i; labRender(); var b = $('lab-body'); if (b) b.scrollTop = 0; }
     }
   });
+  /* 서버 공유 PIN — Enter 로 저장 */
+  m.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'lab-ord-pin') {
+      e.preventDefault();
+      labOrderPinSubmit();
+    }
+  });
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1464,6 +1662,7 @@ function labBind() {
    ══════════════════════════════════════════════════════════════ */
 function labOnEnter() {
   if (typeof labLoadData === 'function') labLoadData();
+  if (typeof labOrderLoad === 'function') labOrderLoad(true);    // 👑 서버에 공유된 지시도 같이 읽는다
   labWatchContext();
   setTimeout(labRefreshTextures, 400);
   setTimeout(labRefreshTextures, 1600);

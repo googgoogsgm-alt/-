@@ -1325,6 +1325,14 @@
   .lab-ord-btn.sell.on{background:linear-gradient(135deg,#a03636,#5c1d1d);border-color:#ff8f8f;color:#fff0f0}
   .lab-ord-btn.none.on{background:rgba(120,200,220,.18);border-color:#7fd8e8;color:#eaf6ff}
   .lab-ord-btn:active{transform:scale(.97)}
+  /* (?v=82) 서버 공유 — PIN 한 줄 */
+  .lab-ord-pinrow{display:flex;gap:6px;margin:5px 0 0}
+  .lab-ord-pin{flex:1;min-width:0;border:1px solid rgba(120,200,220,.28);background:rgba(3,12,20,.72);color:#eaf6ff;
+    border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:3px;text-align:center}
+  .lab-ord-pinrow .lab-ord-btn.srv{flex:0 0 auto;padding:9px 12px;font-size:11.5px;color:#9fe8ff;border-color:rgba(120,216,255,.5);
+    background:rgba(20,90,120,.28)}
+  .lab-ord-sync{margin:6px 0 0;font-size:9.5px;font-weight:800;color:#8fb6c8;line-height:1.45}
+  .lab-ord-sync.on{color:#7df0b0}
   .lab-ord-list{display:flex;flex-direction:column;gap:4px;margin-top:2px}
   .lab-ord-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;background:rgba(0,0,0,.22);
     border:1px solid rgba(120,200,220,.10)}
@@ -32666,9 +32674,12 @@
         multiplier: 100, unit: 'USD/oz', price_key: 'PA=F', asof: '2026-12-05 06:59 KST', alert: '12/01 매수 5.5점' },
       { id: 'NGF27', name: '천연가스', ticker: 'NG=F', contract: 'NGF27', side: 'buy',
         entry_date: '2026-12-04', entry_price: 3.689, price: 3.557, return_pct: -3.58, pnl_usd: -1320.0,
-        multiplier: 10000, unit: 'USD/MMBtu', price_key: 'NG=F', asof: '2026-12-05 03:19 KST', alert: '12/04 매수 5.5점' }
+        multiplier: 10000, unit: 'USD/MMBtu', price_key: 'NG=F', asof: '2026-12-05 03:19 KST', alert: '12/04 매수 5.5점' },
+      { id: '6AH27', name: '호주달러', ticker: '6A=F', contract: '6AH27', side: 'buy',
+        entry_date: '2026-12-09', entry_price: 0.65731, price: 0.65745, return_pct: 0.02, pnl_usd: 14.0,
+        multiplier: 100000, unit: 'USD/AUD', price_key: '6A=F', asof: '2026-12-09 종가', alert: '12/09 ★ 고순도 매수 4.5점' }
     ],
-    totals: { count: 2, pnl_usd: 4830.0, win: 1, lose: 1 }
+    totals: { count: 3, pnl_usd: 4844.0, win: 2, lose: 1 }
   };
   PNL.cv = null; PNL.tex = null;
 
@@ -32804,53 +32815,61 @@
     ctx.fillText('수익률', 1232, 228);
     ctx.fillText('수익금액(1계약)', 1546, 228);
 
-    /* ── 상품 행 — 초대형 숫자 ── */
-    var rows = (PNL.positions || []).slice(0, 2);
+    /* ── 상품 행 — 초대형 숫자 ──
+       (?v=82) 매매 건수가 늘어도 판 안에 다 들어오게 — 2건은 예전 크기 그대로(224px),
+       3건은 행 높이를 나눠 글자 크기를 같은 비율로 줄인다(145px · 0.65배). */
+    var rows = (PNL.positions || []).slice(0, 3);
+    var nRow = Math.max(1, rows.length);
+    var ROW_TOP = 240, ROW_FLOOR = 700, ROW_GAP = 12;
+    var rowH = (ROW_FLOOR - ROW_TOP - ROW_GAP * (nRow - 1)) / nRow;
+    var rk = Math.min(1, rowH / 224);
+    function rsz(px) { return Math.round(px * rk); }
+    function roff(px) { return Math.round(px * rk); }
     for (var i = 0; i < rows.length; i++) {
-      var p = rows[i], top = 240 + i * 236, up = (+p.return_pct || 0) >= 0;
+      var p = rows[i], top = ROW_TOP + i * (rowH + ROW_GAP), up = (+p.return_pct || 0) >= 0;
       var tone = up ? '#3ff09a' : '#ff7b72';
       ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.045)' : 'rgba(255,255,255,.08)';
-      ctx.fillRect(48, top, W - 96, 224);
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(48, top, W - 96, 224);
-      ctx.fillStyle = tone; ctx.fillRect(48, top, 13, 224);
+      ctx.fillRect(48, top, W - 96, rowH);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(48, top, W - 96, rowH);
+      ctx.fillStyle = tone; ctx.fillRect(48, top, 13, rowH);
       ctx.strokeStyle = 'rgba(245,185,66,.22)'; ctx.lineWidth = 1.5;
       ctx.strokeRect(48, top, W - 96, 224);
 
       /* 종목 · 방향 */
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      fitFont(String(p.name || p.id || ''), 58, '900', 340);
-      ctx.fillText(String(p.name || p.id || ''), 72, top + 66);
+      fitFont(String(p.name || p.id || ''), rsz(58), '900', 340);
+      ctx.fillText(String(p.name || p.id || ''), 72, top + roff(66));
       ctx.fillStyle = String((p.side || 'buy')) === 'sell' ? '#ffb0a6' : '#8fd3ff';
-      ctx.font = '900 30px ' + FONT;
-      ctx.fillText(pnlSide(p) + ' · ' + String(p.contract || p.id || ''), 74, top + 118);
+      ctx.font = '900 ' + rsz(30) + 'px ' + FONT;
+      ctx.fillText(pnlSide(p) + ' · ' + String(p.contract || p.id || ''), 74, top + roff(118));
 
       /* 진입일 · 진입가 */
-      ctx.fillStyle = '#cfd8e8'; ctx.font = '800 30px ' + FONT;
-      ctx.fillText(pnlDateShort(p.entry_date), 452, top + 60);
-      ctx.fillStyle = '#ffffff'; ctx.font = '900 52px ' + FONT;
-      ctx.fillText(pnlPx(p.entry_price), 452, top + 130);
+      ctx.fillStyle = '#cfd8e8'; ctx.font = '800 ' + rsz(30) + 'px ' + FONT;
+      ctx.fillText(pnlDateShort(p.entry_date), 452, top + roff(60));
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + rsz(52) + 'px ' + FONT;
+      ctx.fillText(pnlPx(p.entry_price), 452, top + roff(130));
 
       /* 현재가 */
-      ctx.fillStyle = '#8ea4c2'; ctx.font = '700 23px ' + FONT;
-      ctx.fillText(String(p.asof || '').replace(/^\d{4}-/, ''), 726, top + 58);
-      ctx.fillStyle = '#ffffff'; ctx.font = '900 52px ' + FONT;
-      ctx.fillText(pnlPx(p.price), 726, top + 130);
+      ctx.fillStyle = '#8ea4c2'; ctx.font = '700 ' + rsz(23) + 'px ' + FONT;
+      ctx.fillText(String(p.asof || '').replace(/^\d{4}-/, ''), 726, top + roff(58));
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + rsz(52) + 'px ' + FONT;
+      ctx.fillText(pnlPx(p.price), 726, top + roff(130));
 
       /* 수익률 */
       ctx.textAlign = 'right';
       ctx.fillStyle = tone;
       ctx.save();
       ctx.shadowColor = tone; ctx.shadowBlur = 24;
-      ctx.font = '900 78px ' + FONT;
-      ctx.fillText(pnlPct(p.return_pct), 1232, top + 142);
+      ctx.font = '900 ' + rsz(78) + 'px ' + FONT;
+      ctx.fillText(pnlPct(p.return_pct), 1232, top + roff(142));
       ctx.restore();
 
       /* 수익금액(1계약) */
       ctx.save();
       ctx.shadowColor = tone; ctx.shadowBlur = 18;
-      ctx.font = '900 64px ' + FONT;
-      ctx.fillText(pnlUsd(p.pnl_usd), 1546, top + 140);
+      ctx.font = '900 ' + rsz(64) + 'px ' + FONT;
+      ctx.fillText(pnlUsd(p.pnl_usd), 1546, top + roff(140));
       ctx.restore();
     }
 
@@ -34001,7 +34020,15 @@
           },
           nearest: function () { return labNearest(state.avatar.position.x, state.avatar.position.z); },
           go: function (n) { setFloor(n); },
-          reload: function () { LAB.promise = null; return labLoadData(); }
+          reload: function () { LAB.promise = null; return labLoadData(); },
+          /* 👑 (?v=82) 지시 서버 공유 — 검증용 */
+          srvOrders: function () { return JSON.parse(JSON.stringify(LAB_ORDER.srv)); },
+          pending: function () { return JSON.parse(JSON.stringify(LAB_ORDER.pending)); },
+          hasPin: function () { return !!LAB_ORDER.pin; },
+          setPin: function (p) { LAB_ORDER.pin = String(p || ''); return !!LAB_ORDER.pin; },
+          sync: function () { return labOrderLoad(true); },
+          push: function (key, val, pin) { return labOrderPush(key, val, pin); },
+          html: function () { return ($('lab-body') || {}).innerHTML || ''; }
         },
         /* 📜 (?v=81) 27F 2027 매매일지 기록관 — 검증용 */
         journal27: {
@@ -34588,6 +34615,7 @@
           },
           pnlRender: evRenderPnl,
           pnlLoad: pnlLoad,
+          pnlData: function () { return PNL.cv ? PNL.cv.toDataURL('image/png') : ''; },   // (?v=82) 판 텍스처 — 검증용
           prices: function () { dkdLoad(); return { asof: PRICES.asof, items: PRICES.items }; },
           shop: function () {
             shopLoad(); dkdLoad();

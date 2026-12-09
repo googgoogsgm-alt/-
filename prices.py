@@ -59,6 +59,22 @@ SEED_POSITIONS = [
         "multiplier_note": "NYMEX Natural Gas 10,000 MMBtu",
         "unit": "USD/MMBtu",
     },
+    {
+        "id": "6AH27",
+        "name": "호주달러",
+        "ticker": "6A=F",
+        "contract": "6AH27",
+        "forecast_key": "6A=F",
+        "price_key": "6A=F",
+        "price_contract": "next",      # 3월물 = forecast_latest.json contracts.next.close
+        "side": "buy",
+        "entry_date": "2026-12-09",
+        "entry_price": 0.65731,
+        "alert": "12/09 ★ 고순도 매수 4.5점",
+        "multiplier": 100000,
+        "multiplier_note": "CME Australian Dollar 100,000 AUD",
+        "unit": "USD/AUD",
+    },
 ]
 
 
@@ -97,9 +113,19 @@ def load_positions(path):
     }
 
 
-def price_of(syms, key):
-    """forecast_latest.json symbols 에서 실제 시세 하나 — (price, asof)."""
+def price_of(syms, key, contract=None):
+    """forecast_latest.json symbols 에서 실제 시세 하나 — (price, asof).
+
+    contract='next' 이면 그 종목의 **차근월물**(contracts.next.close)을 쓴다.
+    예) 호주달러 3월물(6AH27)은 6A=F 최근월물(6AZ26)이 아니라 contracts.next.close 가 맞다.
+    """
     s = syms.get(key) or {}
+    if contract in ("active", "next"):
+        c = (s.get("contracts") or {}).get(contract) or {}
+        cp = c.get("close")
+        if isinstance(cp, (int, float)):
+            d = fmt_time(c.get("date") or s.get("anchor_bar_date"))
+            return float(cp), (d + " 종가" if d else "")
     price = s.get("live_price")
     asof = fmt_time(s.get("live_time"))
     if not isinstance(price, (int, float)):
@@ -154,7 +180,8 @@ def main():
     pdoc = load_positions(a.positions)
     missing = []
     for p in pdoc.get("positions", []):
-        price, asof = price_of(syms, p.get("forecast_key") or p.get("price_key") or "")
+        price, asof = price_of(syms, p.get("forecast_key") or p.get("price_key") or "",
+                               p.get("price_contract"))
         direction = -1.0 if str(p.get("side", "buy")).lower() == "sell" else 1.0
         try:
             entry = float(p.get("entry_price"))
