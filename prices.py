@@ -113,17 +113,23 @@ def load_positions(path):
     }
 
 
-def price_of(syms, key, contract=None):
+def price_of(syms, key, contract=None, contract_code=None):
     """forecast_latest.json symbols 에서 실제 시세 하나 — (price, asof).
 
     contract='next' 이면 그 종목의 **차근월물**(contracts.next.close)을 쓴다.
     예) 호주달러 3월물(6AH27)은 6A=F 최근월물(6AZ26)이 아니라 contracts.next.close 가 맞다.
+    단 그 달이 이미 최근월물로 넘어왔으면(contract_code == contracts.active.symbol)
+    실제 체결되는 live_price 를 쓴다 — 월물 교체 뒤 옛 차근월물(6월물)을 따라가지 않게.
     """
     s = syms.get(key) or {}
     if contract in ("active", "next"):
         c = (s.get("contracts") or {}).get(contract) or {}
+        act = (s.get("contracts") or {}).get("active") or {}
+        cc = str(contract_code or "").upper().strip()
+        act_sym = str(act.get("symbol") or "").upper().split(".")[0]
+        is_front = bool(cc) and contract == "next" and act_sym == cc
         cp = c.get("close")
-        if isinstance(cp, (int, float)):
+        if not is_front and isinstance(cp, (int, float)):
             d = fmt_time(c.get("date") or s.get("anchor_bar_date"))
             return float(cp), (d + " 종가" if d else "")
     price = s.get("live_price")
@@ -181,7 +187,7 @@ def main():
     missing = []
     for p in pdoc.get("positions", []):
         price, asof = price_of(syms, p.get("forecast_key") or p.get("price_key") or "",
-                               p.get("price_contract"))
+                               p.get("price_contract"), p.get("contract"))
         direction = -1.0 if str(p.get("side", "buy")).lower() == "sell" else 1.0
         try:
             entry = float(p.get("entry_price"))
