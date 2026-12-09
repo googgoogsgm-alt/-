@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""실서버 ?v=82 — 3층 전광판 시점 스크린샷(412×915)."""
+"""실서버 ?v=82 — 3층 전광판 1인칭 시점 스크린샷(412×915)."""
 import os
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/workspace/.pw")
 os.environ.setdefault("LD_LIBRARY_PATH", "/workspace/.libs")
@@ -24,13 +24,18 @@ with sync_playwright() as p:
     pg.evaluate("() => { window.__gallery.lab.unlock(); window.__gallery.lab.go(3); }")
     pg.wait_for_function("() => window.__gallery.lab.state().hasData", timeout=90000)
     pg.wait_for_function("() => window.__gallery.state.floor === 3", timeout=60000)
-    pg.wait_for_timeout(4500)
-    for z, pitch, name in [(6.2, 0.11, "v82_3f_board.png"), (3.0, 0.16, "v82_3f_board_mid.png")]:
-        pg.evaluate("""(v) => { const s = window.__gallery.state;
-          s.towerCam = null; s.firstPerson = false;
-          s.avatar.position.set(0, s.floorY, v.z); s.yaw = Math.PI; s.pitch = v.p;
-          s.camPos.set(0, s.floorY + 2.4, v.z); }""", {"z": z, "p": pitch})
-        pg.wait_for_timeout(1600)
-        pg.screenshot(path=OUT + "/" + name)
-        print("shot", name, flush=True)
+    pg.wait_for_timeout(5000)
+    for z, pitch, name in [(-2.2, 0.10, "v82_3f_board.png"), (-5.0, 0.02, "v82_3f_board_close.png")]:
+        for _ in range(2):
+            pg.evaluate("""(v) => { const s = window.__gallery.state;
+              s.towerCam = null; s.firstPerson = true;
+              s.avatar.position.set(0, s.floorY, v.z); s.yaw = Math.PI; s.pitch = v.p;
+              s.camPos.set(0, s.floorY + 1.16, v.z); }""", {"z": z, "p": pitch})
+            pg.wait_for_timeout(900)
+        pg.wait_for_timeout(600)
+        try:
+            pg.screenshot(path=OUT + "/" + name, timeout=60000)
+            print("shot", name, pg.evaluate("() => window.__gallery.state.camera.position.toArray()"), flush=True)
+        except Exception as e:
+            print("shot fail", name, str(e)[:80], flush=True)
     b.close()
