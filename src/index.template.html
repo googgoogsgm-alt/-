@@ -18948,7 +18948,8 @@
       if (el.classList.contains('show')) el.classList.remove('show');
       return;
     }
-    /* 🔬 (?v=76) 3F 변곡 연구실 — 연구대 2.9m 안이면 종목 리포트, 전광판 앞이면 전체 요약 */
+    /* 🔬 (?v=76 → ?v=85) 3F 변곡 연구실 — 4.2m 안에서 **지금 화면 중앙에 보이는 판넬**의
+       종목 리포트(시선 연동), 전광판을 정면으로 보거나 그 앞이면 전체 요약 */
     if (state.floor === 3 && typeof labNearest === 'function') {
       state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
       state.nearPickle = null; state.nearTreasure = null; state.nearCinema = false;
@@ -34058,6 +34059,29 @@
             return cv.toDataURL('image/png');
           },
           nearest: function () { return labNearest(state.avatar.position.x, state.avatar.position.z); },
+          /* (?v=85) 시선 연동 검증용 — 화면에 비치는 판넬 순위 · 알약 문구 · 열린 리포트 */
+          view: function () {
+            var out = [], PT1 = new THREE.Vector3();
+            for (var i = 0; i < LAB.stations.length; i++) {
+              var st = LAB.stations[i];
+              if (!st.panel) continue;
+              var a = st.anchor;
+              st.panel.getWorldPosition(PT1);
+              var s = labScreenPos(PT1.x, PT1.y, PT1.z);
+              out.push({ i: i, name: (labSlotData(i) || {}).name || '',
+                d: +Math.hypot(state.avatar.position.x - a.x, state.avatar.position.z - a.z).toFixed(2),
+                sx: s ? +s.x.toFixed(2) : null, sy: s ? +s.y.toFixed(2) : null,
+                front: !!(s && s.front), vis: !!(s && s.vis), r: s ? +s.r.toFixed(2) : null });
+            }
+            var b = labBoardScreen();
+            return { nearLab: state.nearLab, nearLabBoard: state.nearLabBoard,
+                     text: ($('near-text') || {}).textContent || '',
+                     shown: !!($('near') && $('near').classList.contains('show')),
+                     board: b ? { sx: +b.x.toFixed(2), sy: +b.y.toFixed(2), r: +b.r.toFixed(2), dist: +b.dist.toFixed(2), vis: b.vis } : null,
+                     cam: { x: +state.camera.position.x.toFixed(2), y: +state.camera.position.y.toFixed(2), z: +state.camera.position.z.toFixed(2), fov: state.camera.fov, aspect: +state.camera.aspect.toFixed(3) },
+                     yaw: +state.yaw.toFixed(3), pitch: +state.pitch.toFixed(3),
+                     stations: out };
+          },
           go: function (n) { setFloor(n); },
           reload: function () { LAB.promise = null; return labLoadData(); },
           /* 👑 (?v=82) 지시 서버 공유 — 검증용 */

@@ -37,7 +37,7 @@ var LAB = {
   positions: null, positionsAsof: '', positionsAt: null,
   positionsLoading: false, positionsPromise: null,
   stations: [], board: { cv: null, ctx: null, tex: null, mesh: null, scan: null, last: 0 },
-  cur: -1, WALK: 2.9, REACH: 6.0,
+  cur: -1, WALK: 2.9, WALK_VIEW: 4.2, REACH: 6.0,
   glowMats: []
 };
 
@@ -1320,20 +1320,111 @@ function labPosCard(s) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   🧭 근접 · 조작
+   🧭 근접 · 조작 — (?v=85) 시선(카메라) 연동
+   ──────────────────────────────────────────────────────────────
+   3층 연구실은 좌우 벽에 판넬이 **마주 보고** 서 있고 z 간격이 1.9m 밖에 안 된다.
+   예전에는 아바타에서 각 연구대 anchor 까지의 직선 거리만 봤기 때문에, 호주달러(서쪽
+   z 7.0) 책상 곁에 서서 **비트코인(서쪽 z 8.9) 판넬을 정면으로 보고 있어도** 화면에는
+   비트코인이 가득한데 하단 알약은 '호주달러'로 떴다(2026-12-10 지시).
+   → 지금 카메라 화면 중앙에 가장 가까이 보이는 판넬을 고른다.
+     · 후보 = 아바타에서 anchor 까지 LAB.WALK_VIEW(4.2m) 안 — 판넬 앞 통로에서도 잡히게
+     · 판넬 중심 3D 좌표를 카메라 시선 기저로 투영해 NDC(-1~1) 로 바꾸고
+       화면 안(살짝 걸침 포함)에 들어온 것 중 중앙에 가장 가까운 것
+     · 반대편 벽 판넬(법선이 반대)은 시선에 걸려도 제외
+     · 화면에 보이는 판넬이 없을 때(바닥을 내려다볼 때 등)만 예전 거리 기준(2.9m)으로 폴백
+     · 전광판을 정면으로 보고 있으면 전광판이 우선
    ══════════════════════════════════════════════════════════════ */
-function labNearest(x, z) {
-  if (state.floor !== 3) return null;
-  var best = null, bd = LAB.WALK;
-  for (var i = 0; i < LAB.stations.length; i++) {
-    var a = LAB.stations[i].anchor;
-    var d = Math.hypot(x - a.x, z - a.z);
-    if (d < bd) { bd = d; best = i; }
+var LAB_V = { p: null, f: null, r: null, u: null, tv: 0.5, th: 0.5 };
+var LAB_PT1 = null, LAB_PT2 = null;
+
+/* 지금 카메라의 위치·앞·오른쪽·위 기저 — 렌더 전이어도 되는 quaternion 만 쓴다
+   (state.camera.matrixWorld 는 render 뒤에야 갱신되어 한 프레임 늦다). */
+function labCamBasis() {
+  var cam = state.camera;
+  if (!cam || !cam.quaternion || typeof THREE === 'undefined') return null;
+  if (!LAB_V.p) {
+    LAB_V.p = new THREE.Vector3(); LAB_V.f = new THREE.Vector3();
+    LAB_V.r = new THREE.Vector3(); LAB_V.u = new THREE.Vector3();
   }
-  return best;
+  LAB_V.p.copy(cam.position);
+  LAB_V.f.set(0, 0, -1).applyQuaternion(cam.quaternion);
+  LAB_V.r.set(1, 0, 0).applyQuaternion(cam.quaternion);
+  LAB_V.u.set(0, 1, 0).applyQuaternion(cam.quaternion);
+  var fov = (cam.fov || 58) * Math.PI / 180;
+  var asp = cam.aspect || ((window.innerWidth || 1) / (window.innerHeight || 1)) || 1;
+  LAB_V.tv = Math.tan(fov / 2) || 0.5;
+  LAB_V.th = LAB_V.tv * asp;
+  return LAB_V;
+}
+
+/* 점 (x,y,z) 가 지금 화면 어디에 보이는지 — NDC x·y · 깊이 · 화면 안 여부 */
+function labScreenPos(x, y, z) {
+  var b = labCamBasis();
+  if (!b) return null;
+  var rx = x - b.p.x, ry = y - b.p.y, rz = z - b.p.z;
+  var depth = rx * b.f.x + ry * b.f.y + rz * b.f.z;
+  var out = { x: 9, y: 9, depth: depth, front: false, vis: false, r: 9 };
+  if (depth <= 0.2) return out;                       // 카메라 뒤 — 보이지 않는다
+  var nx = ((rx * b.r.x + ry * b.r.y + rz * b.r.z) / depth) / b.th;
+  var ny = ((rx * b.u.x + ry * b.u.y + rz * b.u.z) / depth) / b.tv;
+  out.x = nx; out.y = ny; out.front = true;
+  out.vis = Math.abs(nx) <= 1 && Math.abs(ny) <= 1;
+  out.r = Math.hypot(nx, ny);                         // 화면 중앙(0,0)에서의 거리
+  return out;
+}
+
+/* 판넬이 카메라 쪽을 향하고 있는가 — 서쪽 판넬은 +x, 동쪽 판넬은 -x 가 정면 */
+function labPanelFaces(st, cam) {
+  if (!cam) return false;
+  return st.side < 0 ? cam.position.x > st.panelX : cam.position.x < st.panelX;
+}
+
+/* 전광판이 지금 화면에 보이면 그 화면 좌표 */
+function labBoardScreen() {
+  if (state.floor !== 3 || !LAB.board || !LAB.board.mesh) return null;
+  if (!LAB_PT2) LAB_PT2 = new THREE.Vector3();
+  LAB.board.mesh.getWorldPosition(LAB_PT2);
+  var s = labScreenPos(LAB_PT2.x, LAB_PT2.y, LAB_PT2.z);
+  if (!s) return null;
+  s.dist = LAB_PT2.distanceTo(state.camera.position);
+  return s;
+}
+
+/* 화면 밖으로 조금 걸친 판넬도 '보고 있는' 것으로 친다(폰 세로 화각이 좁아서) */
+var LAB_VIEW_GATE = 1.3;
+
+function labNearest(x, z) {
+  if (state.floor !== 3 || !LAB.stations || !LAB.stations.length) return null;
+  var cam = state.camera;
+  var near = null, nd = LAB.WALK;          // 폴백용 — 예전 그대로 거리 기준
+  var view = null, viewR = 9, viewScore = 9;
+  for (var i = 0; i < LAB.stations.length; i++) {
+    var st = LAB.stations[i], a = st.anchor;
+    var d = Math.hypot(x - a.x, z - a.z);
+    if (d < nd) { nd = d; near = i; }
+    if (!cam || !st.panel || d > LAB.WALK_VIEW) continue;
+    if (!labPanelFaces(st, cam)) continue;             // 반대편 벽 판넬 제외
+    if (!LAB_PT1) LAB_PT1 = new THREE.Vector3();
+    st.panel.getWorldPosition(LAB_PT1);
+    var s = labScreenPos(LAB_PT1.x, LAB_PT1.y, LAB_PT1.z);
+    if (!s || !s.front) continue;
+    if (Math.abs(s.x) > LAB_VIEW_GATE || Math.abs(s.y) > LAB_VIEW_GATE) continue;
+    var score = s.r + 0.02 * d;                        // 화면 중앙 우선 · 거의 같으면 가까운 쪽
+    if (score < viewScore) { viewScore = score; viewR = s.r; view = i; }
+  }
+  if (view != null) {
+    /* 전광판을 정면으로 보고 있으면 전광판이 이긴다 */
+    var bs = labBoardScreen();
+    if (bs && bs.front && bs.vis && bs.dist < 13 && bs.r < 0.55 && bs.r + 0.15 < viewR) return null;
+    return view;
+  }
+  return near;
 }
 function labNearBoard(x, z) {
-  return state.floor === 3 && Math.hypot(x - 0, z - (TW.LAB.z0 + 3.0)) < 4.2;
+  if (state.floor !== 3) return false;
+  if (Math.hypot(x - 0, z - (TW.LAB.z0 + 3.0)) < 4.2) return true;   // 예전 그대로 — 가까이 서면
+  var b = labBoardScreen();                                          // 정면으로 볼 때도
+  return !!(b && b.front && b.vis && b.dist < 13 && b.r < 0.55);
 }
 function labTrySlot(i) {
   if (i == null) return;
