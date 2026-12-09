@@ -1048,7 +1048,7 @@ function j27DetailHtml(e) {
   var rc = j27ResultColor(e.result);
   var media = '';
   if (e.yt) {
-    media = '<div class="j27-player"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(e.yt) +
+    media = '<div class="j27-player" style="background-image:url(https://i.ytimg.com/vi/' + encodeURIComponent(e.yt) + '/hqdefault.jpg)"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(e.yt) +
       '?rel=0&playsinline=1" title="2027 매매일지 쇼츠" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
       '<a class="j27-ytlink" href="https://www.youtube.com/shorts/' + encodeURIComponent(e.yt) + '" target="_blank" rel="noopener">↗ 유튜브에서 보기</a>';
   } else if (e.photo) {
