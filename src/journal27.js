@@ -896,7 +896,9 @@ function j27BuildPanels(g, R, Y, M) {
   for (var i = 0; i < J27.SLOTS; i++) {
     var west = i < 8;
     var k = west ? i : (i - 8);
-    var z = 1 + (k - 3.5) * pitch;
+    /* 슬롯 1번을 **입구(남쪽) 가까이**에 둔다 — 들어와 처음 보는 판넬이 가장 최근 일지가 되도록.
+       서쪽 벽 슬롯 1~8은 남→북, 동쪽 벽 슬롯 9~16도 남→북 순서. */
+    var z = 9.15 - k * pitch;
     var x = west ? R.x0 + 0.34 : R.x1 - 0.34;
     var ry = west ? Math.PI / 2 : -Math.PI / 2;
     var yc = Y + 2.2;
