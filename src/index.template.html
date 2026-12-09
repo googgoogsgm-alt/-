@@ -41,6 +41,21 @@
      → 창밖 야외 라이브 스크린 시야가 그만큼 넓어진다. 1층 복귀 시 클래스가 빠져 자동 복원. */
   body.floor-2 #top{display:none}
   #zones::-webkit-scrollbar{display:none}
+  /* 📍 (?v=80) 라이브캠 라운지에서는 구역 이동 줄을 접어 두고 이 작은 단추 하나만 남긴다.
+     누르면 구역 목록이 펼쳐지고, 구역을 고르거나 다시 누르면 접힌다. */
+  #zone-toggle{display:none;pointer-events:auto;flex:0 0 auto;align-items:center;gap:5px;cursor:pointer;
+    border:1.3px solid rgba(201,162,39,.75);font-family:inherit;font-size:12px;font-weight:900;color:#f6e3a3;
+    background:linear-gradient(140deg,#101f33,#1d3550);border-radius:999px;padding:7px 12px;
+    box-shadow:var(--shadow);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  #zone-toggle:active{transform:scale(.96)}
+  body.in-live-lounge #zone-toggle{display:flex}
+  /* 라이브캠 라운지 — 그 구역에 필요 없는 단추(판넬 편집·타워 전경·관리자)는 걷어 4면 화면을 가리지 않는다 */
+  body.in-live-lounge #btn-edit,
+  body.in-live-lounge #btn-tower,
+  body.in-live-lounge #btn-admin{display:none !important}
+  body.in-live-lounge #zones{display:none}
+  body.in-live-lounge.zones-open #zones{display:flex}
+  body.in-live-lounge #first-visit{display:none !important}
   .zone-btn{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;
     padding:8px 13px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);
     background:rgba(255,255,255,.86);backdrop-filter:blur(10px);box-shadow:0 3px 12px rgba(9,15,28,.14);
@@ -1923,14 +1938,28 @@
   @media (max-height:560px){ .shb-track,.cfb-btn{min-height:32px;font-size:11px;padding:6px 10px} }
 
   /* ── 🌎 세계 라이브 캠 라운지 — 라운지 안에서만 뜨는 캠 선택 단추 바 ──
-     방문자는 이 단추만 쓴다. 누르면 천장+3측벽 4면이 그 캠으로 바뀐다. */
+     방문자는 이 단추만 쓴다. 누르면 천장+3측벽 4면이 그 캠으로 바뀐다.
+     (?v=80) 기본은 지금 캠 이름만 보이는 작은 알약 — 누르면 채널 목록이 펼쳐진다.
+     4면 스크린을 가리지 않게 평소에는 한 줄만 남긴다. */
   #lcBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));
-    z-index:13;display:none;width:min(96vw,660px);padding:7px 8px;border-radius:14px;pointer-events:auto;
+    z-index:13;display:none;width:auto;max-width:min(96vw,660px);padding:5px 6px;border-radius:14px;pointer-events:auto;
     background:linear-gradient(180deg,rgba(6,14,26,.92),rgba(3,8,16,.95));
     border:1px solid rgba(127,227,255,.30);box-shadow:0 10px 26px rgba(2,6,12,.46), inset 0 1px 0 rgba(255,255,255,.05);
     backdrop-filter:blur(10px)}
   body.in-live-lounge #lcBar{display:block}
-  #lcBar .lcb-cams{display:flex;gap:6px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none}
+  #lcBar .lcb-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit;
+    font-size:12px;font-weight:900;color:#dff3ff;background:rgba(127,227,255,.10);
+    border:1.4px solid rgba(127,227,255,.42);border-radius:999px;padding:6px 12px;min-height:34px;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent}
+  #lcBar .lcb-toggle .em{font-size:14px}
+  #lcBar .lcb-toggle .cv{font-size:10px;opacity:.8;transition:transform .18s ease}
+  #lcBar .lcb-toggle:active{transform:scale(.97)}
+  #lcBar.lc-open{width:min(96vw,660px)}
+  #lcBar.lc-open .lcb-toggle{background:linear-gradient(160deg,#8fe6ff,#3fa8d8);color:#04202c;border-color:transparent}
+  #lcBar.lc-open .lcb-toggle .cv{transform:rotate(180deg)}
+  #lcBar .lcb-cams{display:none}
+  #lcBar.lc-open .lcb-cams{display:flex;margin-top:5px}
+  #lcBar .lcb-cams{gap:6px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none}
   #lcBar .lcb-cams::-webkit-scrollbar{display:none}
   #lcBar .lcb-cam{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-family:inherit;
     font-size:11.5px;font-weight:900;color:#cbdcee;background:rgba(255,255,255,.06);
@@ -1940,7 +1969,7 @@
   #lcBar .lcb-cam.on{background:linear-gradient(160deg,#8fe6ff,#3fa8d8);color:#04202c;border-color:transparent;
     box-shadow:0 4px 12px rgba(95,208,255,.28)}
   #lcBar .lcb-cam:active{transform:scale(.97)}
-  @media (max-width:760px){ #lcBar{bottom:calc(152px + env(safe-area-inset-bottom));width:calc(100vw - 16px)} }
+  @media (max-width:760px){ #lcBar{bottom:calc(152px + env(safe-area-inset-bottom))} }
   @media (max-height:560px){ #lcBar .lcb-cam{min-height:32px;font-size:11px;padding:6px 10px} }
   .lc-link{color:#8fe6ff;font-weight:900;text-decoration:underline}
 
@@ -2539,6 +2568,33 @@
     .twl-odo{font-size:46px}
     .twl-track{height:96px}
   }
+
+  /* ── 📱🖥️ (?v=80) 폰을 가로로 돌렸을 때 — 상단 HUD·여백을 접어 4면 화면 시야를 되찾는다
+     높이 520px 이하(가로 든 폰)에서는 로고 글자·힌트를 걷고, 단추를 한 줄로 낮춘다.
+     라이브캠 라운지의 캠 알약은 하단으로 내려 화면 가운데·상단을 가리지 않게 한다. */
+  @media (max-height:520px){
+    #top{padding:calc(3px + env(safe-area-inset-top)) 8px 2px;gap:3px}
+    .brand{min-height:26px;gap:6px}
+    .brand .txt{display:none}
+    .brand .logo{width:22px;height:22px;border-radius:7px}
+    .brand .logo svg{width:14px;height:14px}
+    #zones{padding:1px 2px 2px;gap:4px}
+    .zone-btn{padding:4px 9px;font-size:11px;min-height:26px;gap:4px}
+    .zone-btn .dot{width:6px;height:6px}
+    #btn-edit,#btn-admin,#btn-tower,#zone-toggle{padding:5px 9px;font-size:11px;min-height:26px}
+    #btn-admin .ico,#btn-edit .ico{font-size:11.5px}
+    body.touch #hint{display:none}
+    #toast{top:calc(52px + env(safe-area-inset-top));font-size:11px;padding:7px 12px;max-width:min(92vw,520px)}
+    body.touch #near{bottom:calc(10px + env(safe-area-inset-bottom));max-width:calc(100vw - 190px);
+      font-size:10.5px;padding:5px 10px}
+    #first-visit{top:calc(52px + env(safe-area-inset-top));padding:7px 9px;width:min(96vw,560px)}
+    #first-visit .fv-txt{font-size:11px;line-height:1.4}
+    #first-visit .fv-txt .fv-sub{display:none}
+    #lcBar{bottom:calc(44px + env(safe-area-inset-bottom));padding:4px 5px;border-radius:12px}
+    #lcBar .lcb-toggle{min-height:30px;font-size:11px;padding:5px 11px}
+    #lcBar .lcb-cam{min-height:30px;font-size:10.5px;padding:5px 10px}
+    #fabs .fab{padding:7px 10px;font-size:11px}
+  }
 </style>
 </head>
 <body>
@@ -2547,6 +2603,7 @@
 
 <div id="top">
   <div class="brand no-brand">
+    <button type="button" id="zone-toggle" aria-expanded="false" title="다른 구역으로 이동 — 구역 목록 펼치기/접기">📍 이동</button>
     <button type="button" id="btn-edit" aria-haspopup="dialog">✏️ 판넬 편집</button>
     <button type="button" id="btn-tower" title="200층 동도·서도 트윈 스카이 타워 전경 — 누르면 드론 시점, 다시 누르면 제자리" aria-pressed="false">🏙️ <span class="tw-full">타워 전경</span></button>
     <button type="button" id="btn-admin" aria-haspopup="dialog" title="관리자 전용 · 전시관 방문자 현황"><span class="ico">🔐</span><span class="full"> 관리자</span><span class="short"> 관리</span></button>
@@ -2557,6 +2614,10 @@
 <div id="near" role="button" tabindex="0"><span class="k">E</span><span id="near-text">판넬 열기</span></div>
 
 <div id="lcBar" role="toolbar" aria-label="세계 라이브 캠 선택">
+  <button type="button" id="lc-toggle" class="lcb-toggle" aria-expanded="false" aria-controls="lc-cams"
+    title="지금 캠 · 누르면 채널 목록">
+    <span class="em" id="lc-toggle-em">📡</span><span class="nm" id="lc-toggle-name">독도 동도</span><span class="cv">▾</span>
+  </button>
   <div class="lcb-cams" id="lc-cams"></div>
 </div>
 
@@ -7744,6 +7805,7 @@
     if (on !== LIVE_ROOM.barOn) {
       LIVE_ROOM.barOn = on;
       document.body.classList.toggle('in-live-lounge', on);
+      if (!on) { zoneBarOpen(false); liveCamBarOpen(false); }   // (?v=80) 나가면 펼쳤던 단추들도 접는다
       LIVE_AUDIO.setMuted(!on);                       // 🎧 라운지 밖에서는 자동으로 조용해진다
       if (LIVE_ROOM.video) {
         LIVE_ROOM.video.muted = !on ? true : !LIVE_ROOM.wantSound;
@@ -9118,8 +9180,33 @@
     var cam = liveCamOf(item.cam);
     var on = document.querySelectorAll('#lc-cams .lcb-cam');
     for (var i = 0; i < on.length; i++) on[i].classList.toggle('on', on[i].dataset.cam === item.id);
+    // (?v=80) 집힌 알약에는 지금 캠 이름만 적는다 — 평소 4면 화면을 가리지 않게
+    var em = $('lc-toggle-em'), nm = $('lc-toggle-name');
+    if (em) em.textContent = item.emoji || '📡';
+    if (nm) nm.textContent = item.label || '라이브 캠';
     // 라운지에는 캠 선택 단추만 — 지금 캠은 아래 안내 알약이 알려 준다
     if (cam && state.nearLiveCam) state.nearLiveCam = item.id;
+  }
+
+  /* (?v=80) 캠 알약 접기/펴기 — 처음에는 접혀 있어 4면 화면이 꽉 차게 보인다 */
+  function liveCamBarOpen(open) {
+    var bar = $('lcBar'), t = $('lc-toggle');
+    if (!bar) return;
+    var on = open == null ? !bar.classList.contains('lc-open') : !!open;
+    bar.classList.toggle('lc-open', on);
+    if (t) t.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) liveCamBarSync();
+  }
+
+  /* (?v=80) 구역 이동 줄 접기/펴기 — 라이브캠 라운지에서는 📍 이동 단추 하나만 남긴다 */
+  function zoneBarOpen(open) {
+    var t = $('zone-toggle');
+    var on = open == null ? !document.body.classList.contains('zones-open') : !!open;
+    document.body.classList.toggle('zones-open', on);
+    if (t) {
+      t.setAttribute('aria-expanded', on ? 'true' : 'false');
+      t.textContent = on ? '📍 닫기' : '📍 이동';
+    }
   }
 
   function buildLiveCamBar() {
@@ -9138,6 +9225,8 @@
         LIVE_AUDIO.tryStart();                 // 🎧 이 제스처에서 입체음향 그래프를 깨운다
         liveCamShow(item.id);                  // 4면(천장+3측벽)이 그 캠으로 바뀐다
         if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound;
+        liveCamBarOpen(false);                 // 고른 뒤에는 다시 작은 알약으로 접힌다
+        liveCamBarSync();
       });
       box.appendChild(b);
     });
@@ -9334,6 +9423,9 @@
     buildLiveCamTabs();          // 🌎 라운지: 캠 선택 단추만
     buildLiveCamBar();
     liveCamBarSync();
+    // (?v=80) 작은 캠 알약을 누르면 채널 목록이 펼쳐지고, 다시 누르면 접린다
+    var lct = $('lc-toggle');
+    if (lct) lct.addEventListener('click', function () { liveCamBarOpen(); });
     $('lc-close').addEventListener('click', closeLiveCam);
     $('liveCamModal').addEventListener('click', function (e) {
       if (e.target === $('liveCamModal') && performance.now() - state.modalOpenedAt > 400) closeLiveCam();
@@ -17901,6 +17993,14 @@
   function buildZoneBar(zones) {
     var bar = $('zones');
     bar.innerHTML = '';
+    /* (?v=80) 라이브캠 라운지에서 펼친 구역 목록은 구역을 고르면 다시 접힌다 */
+    if (!bar.dataset.autoClose) {
+      bar.dataset.autoClose = '1';
+      bar.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('.zone-btn') : null;
+        if (t) setTimeout(function () { if (document.body.classList.contains('zones-open')) zoneBarOpen(false); }, 80);
+      });
+    }
     var all = document.createElement('button');
     all.className = 'zone-btn ghost';
     all.textContent = '전체(중앙홀)';
@@ -26932,6 +27032,10 @@
     var btn = $('btn-edit');
     if (btn) btn.addEventListener('click', function () { openEditor(state.activeTicker, 0); });
 
+    /* (?v=80) 📍 이동 — 라이브캠 라운지에서 구역 목록을 접었다 펼치는 단추 */
+    var zt = $('zone-toggle');
+    if (zt) zt.addEventListener('click', function () { zoneBarOpen(); });
+
     var me = $('m-edit');
     if (me) me.addEventListener('click', function () {
       var tickerId = current.booth && current.booth.ticker.id;
@@ -33453,6 +33557,164 @@
 /*__FISH_JS__*/
 
   /* ══════════════════════════════════════════════════════════════
+     ⊖ (?v=80) 해변 농장·낚시터 방향 지시 푯말 — 길목 4곳
+     ──────────────────────────────────────────────────────────
+     처음 온 방문자가 중앙홀에서 해변 데크로 나가 농장·낚시터까지 헤매지 않도록,
+     나무 기둥 + 금장 판의 눈높이 푯말을 길가에 세운다.
+     · 화살표는 현장 기준으로 계산한다 — 푯말을 정면으로 보는 사람의 오른쪽/왼쪽/앞쪽에
+       해당하는 방향으로만 그려지므로, 지도와 반대로 거꾸로 가리킬 수 없다.
+       (판의 정면 normal → 보는 사람이 서 있는 방향, 그때의 오른쪽 축 = f×up)
+     · 위치는 벽턱·난간 쪽 길가로 잡아 동선·중앙 시야를 막지 않는다. 천장 매달기 없음.
+     ══════════════════════════════════════════════════════════════ */
+  var WAYFIND = [
+    /* ① 중앙홀 남쪽 문 옆(문 서쪽 벽턱) — 판은 북쪽(홀 안)을 본다 */
+    { id: 'hall', x: -9.55, z: 12.35, ry: Math.PI, w: 2.10, h: 0.92,
+      rows: [{ label: '해변 데크 · 농장 · 낚시터', emoji: '🌊', to: { x: -5.5, z: 17.0 } }],
+      sub: '복합문화공간 통로로 들어가 끝에서 왼쪽' },
+    /* ② 긴 통로 끝 동쪽 문(동쪽 복도 입구) 앞 — 판은 북쪽(내려오는 사람)을 본다 */
+    { id: 'corridor', x: -7.05, z: 51.15, ry: Math.PI, w: 1.95, h: 0.90,
+      rows: [{ label: '해변 데크 · 농장 · 낚시터', emoji: '🌊', to: { x: -2.4, z: 53.2 } }],
+      sub: '동쪽 문으로 들어가 곧장' },
+    /* ③ 동쪽 복도 끝 유리문 옆 — 판은 서쪽(복도를 걸어오는 사람)을 본다 */
+    { id: 'wing', x: 23.45, z: 50.95, ry: -Math.PI / 2, w: 1.95, h: 0.90,
+      rows: [{ label: '해변 데크 출구', emoji: '🌊', to: { x: 26.4, z: 53.0 } }],
+      sub: '농장 · 낚시터는 데크 남쪽' },
+    /* ④ 해변 데크 갈림길(부두 입구 바로 동쪽) — 판은 북쪽(데크로 나온 사람)을 본다 */
+    { id: 'deck', x: 51.8, z: 76.0, ry: Math.PI, w: 2.05, h: 1.16,
+      rows: [{ label: '해변 농장', emoji: '🌾', to: { x: 46.0, z: 88.7 } },
+             { label: '낚시터 1~10', emoji: '🎣', to: { x: 58.0, z: 79.4 } }],
+      sub: '부두로 들어가면 농장 입구' }
+  ];
+
+  /* 푯말 판 그림 — 화살표를 보는 사람 기준 화면 각도로 그린다(0°=앞, +90°=오른쪽) */
+  function wayfindPlateTexture(s) {
+    var W = 1024, H = Math.round(W * s.h / s.w);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var R = 26;
+    function rr(x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    }
+    var bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0b1a2e'); bg.addColorStop(.55, '#12283f'); bg.addColorStop(1, '#08131f');
+    rr(6, 6, W - 12, H - 12, R); c.fillStyle = bg; c.fill();
+    c.lineWidth = 9; c.strokeStyle = '#e7cd77'; c.stroke();
+    c.lineWidth = 2; c.strokeStyle = 'rgba(231,205,119,.35)';
+    rr(20, 20, W - 40, H - 40, R - 8); c.stroke();
+
+    /* 화살표 기하 — 위를 향한 굵은 화살표를 원점에 그린 뒤, 화면 각도만큼 돌린다 */
+    function arrow(cx, cy, size, rad) {
+      var tip = -size * 0.50, hb = -size * 0.16, tail = size * 0.50;
+      var hw = size * 0.34, sw = size * 0.13;
+      c.save(); c.translate(cx, cy); c.rotate(rad);
+      c.beginPath();
+      c.moveTo(0, tip);
+      c.lineTo(hw, hb);
+      c.lineTo(sw, hb);
+      c.lineTo(sw, tail);
+      c.lineTo(-sw, tail);
+      c.lineTo(-sw, hb);
+      c.lineTo(-hw, hb);
+      c.closePath();
+      c.lineJoin = 'round'; c.lineWidth = 10; c.strokeStyle = 'rgba(24,14,2,.88)'; c.stroke();
+      var ag = c.createLinearGradient(-hw, tip, hw, tail);
+      ag.addColorStop(0, '#fff6cf'); ag.addColorStop(.45, '#f4d67e'); ag.addColorStop(1, '#c9a227');
+      c.fillStyle = ag; c.fill();
+      c.restore();
+    }
+
+    var top = 30, bottom = s.sub ? H - 68 : H - 26;
+    var rows = s.rows;
+    var rowH = (bottom - top) / rows.length;
+    rows.forEach(function (row, i) {
+      var cy = top + rowH * (i + 0.5);
+      var rad = row.rad || 0;                     // 보는 사람 기준 화살표 화면 각도
+      var size = Math.min(rowH * 0.82, 200);
+      var rightSide = rad > 0.30;                 // 오른쪽 = 글자 뒤, 왼쪽·앞 = 글자 앞
+      var pad = 26;
+      var ax = rightSide ? W - pad - size * 0.40 : pad + size * 0.40;
+      var tx = rightSide ? W - pad - size * 0.92 : pad + size * 0.92;
+      var tw = rightSide ? (tx - pad - 6) : (W - pad - tx);
+      arrow(ax, cy, size, rad);
+
+      var text = row.emoji + ' ' + row.label;
+      var fs = Math.min(rowH * 0.58, 150);
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '900 ' + fs + 'px ' + fontOf();
+      while (fs > 30 && c.measureText(text).width > tw) {
+        fs -= 3; c.font = '900 ' + fs + 'px ' + fontOf();
+      }
+      c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 10;
+      c.fillStyle = '#f6fbff';
+      c.fillText(text, rightSide ? tx - tw / 2 : tx + tw / 2, cy + 2);
+      c.shadowBlur = 0;
+    });
+
+    if (s.sub) {
+      c.font = '800 44px ' + fontOf();
+      c.fillStyle = '#a8bed4'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(s.sub, W / 2, H - 38);
+    }
+
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  function wayfindBuild() {
+    var scene = state.scene;
+    var g = new THREE.Group();
+    g.name = 'wayfinding-signs';
+    scene.add(g);
+    var brass = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.34, metalness: 0.74 });
+    var wood = new THREE.MeshStandardMaterial({ color: 0x6d4b30, roughness: 0.86, metalness: 0.05 });
+    var backMat = new THREE.MeshStandardMaterial({ color: 0x0a1424, roughness: 0.62, metalness: 0.22 });
+    var n = new THREE.Vector3(), f = new THREE.Vector3(), right = new THREE.Vector3();
+    var up = new THREE.Vector3(0, 1, 0);
+
+    WAYFIND.forEach(function (s) {
+      /* 화살표 각도 — 이 푯말 앞에 서서 판을 보는 사람 기준 */
+      n.set(Math.sin(s.ry), 0, Math.cos(s.ry));       // 판의 정면이 향하는 쪽
+      f.copy(n).negate();                             // 보는 사람이 바라보는 쪽
+      right.crossVectors(f, up);                      // 보는 사람의 오른쪽
+      s.rows.forEach(function (row) {
+        var dx = row.to.x - s.x, dz = row.to.z - s.z;
+        var L = Math.hypot(dx, dz) || 1;
+        var d = new THREE.Vector3(dx / L, 0, dz / L);
+        row.rad = Math.atan2(d.dot(right), Math.max(-1, Math.min(1, d.dot(f))));
+      });
+
+      var SG = new THREE.Group();
+      SG.position.set(s.x, 0.02, s.z);
+      SG.rotation.y = s.ry;
+      g.add(SG);
+
+      var plateBottom = 1.34, plateCy = plateBottom + s.h / 2;
+      var base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.29, 0.07, 18), brass);
+      base.position.y = 0.035; SG.add(base);
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, plateBottom + 0.12, 12), wood);
+      post.position.y = (plateBottom + 0.12) / 2; SG.add(post);
+      var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.05, 12), brass);
+      collar.position.y = 0.12; SG.add(collar);
+
+      var back = new THREE.Mesh(new THREE.BoxGeometry(s.w + 0.07, s.h + 0.07, 0.07), backMat);
+      back.position.y = plateCy; SG.add(back);
+      var face = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h),
+        new THREE.MeshBasicMaterial({ map: wayfindPlateTexture(s), toneMapped: false }));
+      face.position.set(0, plateCy, 0.041);
+      SG.add(face);
+
+      state.colliders.push({ type: 'circle', x: s.x, z: s.z, r: 0.26 });
+      s.group = SG; s.face = face;
+    });
+    return g;
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
 /*__LAB_JS__*/
@@ -33467,6 +33729,7 @@
     buildEventArea();     // 📈 매매중인 상품 수익율 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
     buildTwinSkyTower();  // 🏗️ 200층 동도·서도 트윈 스카이 타워 — 외관·120F 브릿지·200F 집무실·🛗 엘리베이터
     buildDokdoFishing();  // 🎣 (?v=75) 해변 데크·농장 부두 낚시터 10곳 — 좌대·낚싯대·부표·이름표
+    wayfindBuild();       // ⊖ (?v=80) 해변 농장·낚시터 방향 지시 푯말 4곳(홀·통로·동쪽 복도·데크)
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
@@ -33664,6 +33927,23 @@
         },
         goKaraoke: goKaraoke,
         teleport: teleport,
+        /* ⊖ (?v=80) 해변 농장·낚시터 방향 지시 푯말 — 검증용 */
+        wayfind: {
+          signs: WAYFIND,
+          build: wayfindBuild,
+          list: function () {
+            return WAYFIND.map(function (s) {
+              var wp = new THREE.Vector3();
+              s.group.getWorldPosition(wp);
+              return { id: s.id, x: s.x, z: s.z, ry: +s.ry.toFixed(3),
+                world: [+wp.x.toFixed(2), +wp.y.toFixed(2), +wp.z.toFixed(2)],
+                rows: s.rows.map(function (r) {
+                  return { label: r.label, rad: +(r.rad * 180 / Math.PI).toFixed(1),
+                    to: r.to, dist: +Math.hypot(r.to.x - s.x, r.to.z - s.z).toFixed(1) };
+                }) };
+            });
+          }
+        },
         /* 🚶 실제 이동 계산(충돌 밀어내기 + 층·데크 경계 클램프)으로 한 구간을 걸어 본다 — 검증용 */
         walkTest: function (from, to, opt) {
           opt = opt || {};
@@ -33819,9 +34099,14 @@
               on: document.body.classList.contains('in-live-lounge'),
               chips: document.querySelectorAll('#lc-cams .lcb-cam').length,
               active: a ? a.textContent : '',
-              display: bar ? getComputedStyle(bar).display : 'none'
+              display: bar ? getComputedStyle(bar).display : 'none',
+              lcOpen: bar ? bar.classList.contains('lc-open') : false,
+              toggle: $('lc-toggle-name') ? $('lc-toggle-name').textContent : '',
+              zonesOpen: document.body.classList.contains('zones-open'),
+              zonesShown: $('zones') ? getComputedStyle($('zones')).display !== 'none' : false
             };
           },
+          barOpen: liveCamBarOpen, zoneBar: zoneBarOpen,
           sound: function () {
             var it = LIVE_ROOM.item, cam = it ? liveCamOf(it.cam) : null;
             return { want: LIVE_ROOM.wantSound, muted: LIVE_ROOM.video ? LIVE_ROOM.video.muted : null,
