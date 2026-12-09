@@ -18768,9 +18768,24 @@
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, state.camera);
     var hits = raycaster.intersectObjects(state.pickable, false);
-    if (!hits.length) return null;
     var lv = state.floorY || 0;
-    var labPick = null;      // (?v=84) 연구대의 투명 클릭 상자 — 진짜 판넬·모니터가 맞으면 그것이 이긴다
+    /* 🔬 (?v=86) 3F 변곡 연구실 — 투명 클릭 상자를 없애고 **화면에 보이는 판넬·모니터·전광판
+       네모 그대로** 판정한다(labPick2D). 누른 자리가 그 네모 안이면 그 종목이 100% 열린다. */
+    var lab2d = (state.floor === 3 && typeof labPick2D === 'function') ? labPick2D(clientX, clientY, rect) : null;
+    if (lab2d) {
+      /* 판넬보다 카메라에 **가까이** 있는 다른 물체(사람·아바타 등)가 화면에 있으면 그쪽을 먼저 내준다 */
+      for (var k = 0; k < hits.length; k++) {
+        var hk = hits[k], ok = hk.object && hk.object.userData && hk.object.userData.hit;
+        if (!ok) continue;
+        if (ok.kind === 'lab' || ok.kind === 'lab-board') continue;
+        var hy = hk.point ? hk.point.y : 0;
+        if (hy < lv - 1.4 || hy > lv + 5.0) continue;
+        if (hk.distance + 0.15 < (lab2d.dist || 0)) return ok;
+        break;
+      }
+      return lab2d;
+    }
+    if (!hits.length) return null;
     for (var i = 0; i < hits.length; i++) {
       // 다른 층(바닥·천장 너머)의 물체는 누르지 않은 것으로 본다
       var yy = hits[i].point ? hits[i].point.y : 0;
@@ -18782,19 +18797,9 @@
         var q = o.userData.quads[qi];
         return q ? { kind: 'slot', booth: q.booth, slot: q.slot } : null;
       }
-      if (o.userData.hit) {
-        /* (?v=84) 3F 연구대 투명 상자는 **가장 가까운 맞은 것이 아니다** —
-           대각선 시야에서 옆 슬롯 상자가 앞에 걸린다. 판넬·모니터(kind 'lab', isLabPick 아님)가
-           같은 층에서 맞았으면 그것을 먼저 내준다. 판넬은 슬롯마다 Z 로 떨어져 있어(0.04m 간격)
-           한 화면 픽셀이 두 판넬에 동시에 걸리지 않는다 — 누른 자리의 종목이 그대로 열린다. */
-        if (o.userData.hit.kind === 'lab' && o.userData.hit.isLabPick) {
-          if (!labPick) labPick = o.userData.hit;
-          continue;
-        }
-        return o.userData.hit;
-      }
+      if (o.userData.hit) return o.userData.hit;
     }
-    return labPick;
+    return null;
   }
 
   function nearestPanelHit() {
@@ -34115,6 +34120,26 @@
             });
           },
           pick: function (px, py) { try { return pickAt(px, py); } catch (e) { return { err: String(e) }; } },
+          /* (?v=86) 화면 2D 사각형 판정 검증용 — 판넬/모니터/전광판 네 꼭짓점의 화면 좌표 */
+          quad: function (i, which) {
+            var cv = state.renderer && state.renderer.domElement;
+            if (!cv) return null;
+            var rect = cv.getBoundingClientRect();
+            var o, hw, hh;
+            if (i === 'board') { o = LAB.board && LAB.board.mesh; hw = 4.0; hh = 2.0; }
+            else {
+              var st = LAB.stations[i];
+              if (!st) return null;
+              o = (which === 'mon') ? st.monitor : st.panel;
+              hw = hh = (which === 'mon') ? 0.28 : 0.92;
+            }
+            if (!o) return null;
+            var q = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+            if (!labQuadProject(o, hw, hh, rect, q)) return null;
+            return { corners: q.map(function (p) { return { x: +p.x.toFixed(1), y: +p.y.toFixed(1) }; }),
+                     rect: { w: rect.width, h: rect.height } };
+          },
+          pick2d: function (px, py) { try { return labPick2D(px, py); } catch (e) { return { err: String(e) }; } },
           html: function () { return ($('lab-body') || {}).innerHTML || ''; }
         },
         /* 📜 (?v=81) 27F 2027 매매일지 기록관 — 검증용 */

@@ -852,17 +852,10 @@ function labBuildStations(g, R, Y, M) {
     grp.add(mon);
     state.pickable.push(mon);
 
-    /* 누르는 자리 — 책상·패널을 덮는 보이지 않는 상자
-       (?v=84) 2.6×3.2×1.95 는 연구대 간 Z 간격(zStep 1.9)보다 커서 이웃 슬롯과 0.05m 씩
-       **겹쳤고**, 통로 쪽으로 2.6m 튀어나와 대각선 시야에서 비트코인(SLOT 09) 판넬을
-       눌러도 옆 슬롯(호주달러)의 상자가 레이저에 먼저 걸려 엉뚱한 종목이 열렸다(실기기 사진).
-       → 슬롯 폭 안쪽(1.66)으로 줄여 이웃과 0.24m 씩 떼고, 판넬·모니터가 맞으면 그쪽이
-       이기도록 pickAt() 이 isLabPick 을 뒤로 미룬다. */
-    var pick = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.7, 1.66), M.clear);
-    pick.position.set(side * 8.55, 1.75, 0);
-    pick.userData.hit = { kind: 'lab', slot: i, isLabPick: true };
-    grp.add(pick);
-    state.pickable.push(pick);
+    /* (?v=86) 보이지 않는 클릭 상자(pick)는 **없앴다** — 회장님이 3층 판넬을 누를 때마다
+       엉뚱한 종목이 열린 원인이다. 상자는 보이지 않으면서 책상·통로까지 덮고 있어, 화면에서
+       누른 자리와 레이저가 맞는 자리가 어긋났다. 이제 3층은 **눈에 보이는 판넬·모니터·전광판
+       네모 그대로** pickAt() 의 2D 사각형 판정(labPick2D)으로 종목을 고른다. */
 
     /* 스탠드 조명 — 패널 위 작은 금빛 */
     var sp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), M.lamp);
@@ -1377,6 +1370,93 @@ function labScreenPos(x, y, z) {
 function labPanelFaces(st, cam) {
   if (!cam) return false;
   return st.side < 0 ? cam.position.x > st.panelX : cam.position.x < st.panelX;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🎯 (?v=86) 3F — 화면에 보이는 **네모 그대로** 판정 (투명 클릭 상자 없음)
+   ──────────────────────────────────────────────────────────────
+   회장님 지시: "3층 판넬을 누를 때마다 엉뚱한 종목이 열린다 — 상자는 없애고 화면에 보이는
+   판넬 네모 그대로 눌리게 해라".
+   · 판넬(1.74×1.74)은 금색 테두리(1.94) 살짝 안쪽 ±0.92m, 책상 모니터는 ±0.28m,
+     전광판은 8.0×4.0m 의 **4꼭짓점을 카메라로 화면 2D 에 투영**해 만든 사각형으로 본다.
+   · 누른 점이 그 사각형 안이면(외적 부호 4변이 모두 같음) 그 판넬이다. 카메라에 가장 가까운
+     것 하나만 고르고, 판넬/모니터/전광판 **바깥 허공**은 아무것도 열지 않는다.
+   · 카메라 정면(판넬 법선 방향)을 향한 판넬만 후보 — 벽 반대편 판넬이 겹쳐 잡히지 않는다.
+   ══════════════════════════════════════════════════════════════ */
+var LAB_QV = null;
+
+/* obj 로컬 (x,y,0) 사각형 네 꼭짓점 → 화면 좌표(px). 카메라 뒤로 가는 꼭짓점이 있으면 null */
+function labQuadProject(obj, hw, hh, rect, out) {
+  if (typeof THREE === 'undefined' || !obj || !state.camera || !rect) return null;
+  var b = labCamBasis();
+  if (!b) return null;
+  if (!LAB_QV) LAB_QV = new THREE.Vector3();
+  var v = LAB_QV;
+  var local = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+  obj.updateWorldMatrix(true, false);
+  for (var k = 0; k < 4; k++) {
+    v.set(local[k][0], local[k][1], 0).applyMatrix4(obj.matrixWorld);
+    var depth = (v.x - b.p.x) * b.f.x + (v.y - b.p.y) * b.f.y + (v.z - b.p.z) * b.f.z;
+    if (depth <= 0.3) return null;                 // 카메라 바로 앞/뒤 — 사각형으로 판정하지 않는다
+    v.project(state.camera);
+    out[k].x = (v.x * 0.5 + 0.5) * rect.width + rect.left;
+    out[k].y = (-v.y * 0.5 + 0.5) * rect.height + rect.top;
+  }
+  return out;
+}
+
+/* 점이 볼록 사각형 안인가 — 네 변의 외적 부호가 모두 같은 쪽이면 안 */
+function labPointInQuad(px, py, q) {
+  var pos = false, neg = false;
+  for (var i = 0; i < 4; i++) {
+    var a = q[i], b2 = q[(i + 1) % 4];
+    var cr = (b2.x - a.x) * (py - a.y) - (b2.y - a.y) * (px - a.x);
+    if (cr > 0.0001) pos = true;
+    else if (cr < -0.0001) neg = true;
+    if (pos && neg) return false;
+  }
+  return true;
+}
+
+/* 3층에서 누른 화면 좌표 → { kind:'lab', slot } · { kind:'lab-board' } · null */
+function labPick2D(clientX, clientY, rect) {
+  if (state.floor !== 3 || !LAB.stations || !LAB.stations.length) return null;
+  var cam = state.camera;
+  if (!cam || typeof THREE === 'undefined') return null;
+  if (!rect) {
+    var cv = state.renderer && state.renderer.domElement;
+    if (!cv) return null;
+    rect = cv.getBoundingClientRect();
+  }
+  if (!rect.width || !rect.height) return null;
+  var best = null, bestD = Infinity;
+  var q = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+  var P = new THREE.Vector3();
+  for (var i = 0; i < LAB.stations.length; i++) {
+    var st = LAB.stations[i];
+    if (!labPanelFaces(st, cam)) continue;           // 벽 반대편 판넬은 보이지 않는다
+    /* 큰 판넬 — 금색 테두리 안쪽 ±0.92m (1.84×1.84) */
+    if (st.panel && labQuadProject(st.panel, 0.92, 0.92, rect, q) && labPointInQuad(clientX, clientY, q)) {
+      st.panel.getWorldPosition(P);
+      var d1 = cam.position.distanceTo(P);
+      if (d1 < bestD) { bestD = d1; best = { kind: 'lab', slot: i, dist: d1 }; }
+    }
+    /* 책상 위 작은 모니터 — ±0.28m */
+    if (st.monitor && labQuadProject(st.monitor, 0.28, 0.28, rect, q) && labPointInQuad(clientX, clientY, q)) {
+      st.monitor.getWorldPosition(P);
+      var d2 = cam.position.distanceTo(P);
+      if (d2 < bestD) { bestD = d2; best = { kind: 'lab', slot: i, dist: d2 }; }
+    }
+  }
+  /* 북쪽 벽 전광판 8.0×4.0 — 남쪽에서 볼 때만 */
+  if (LAB.board && LAB.board.mesh && TW && TW.LAB && cam.position.z > (TW.LAB.z0 + 0.86)) {
+    if (labQuadProject(LAB.board.mesh, 4.0, 2.0, rect, q) && labPointInQuad(clientX, clientY, q)) {
+      LAB.board.mesh.getWorldPosition(P);
+      var d3 = cam.position.distanceTo(P);
+      if (d3 < bestD) { bestD = d3; best = { kind: 'lab-board', dist: d3 }; }
+    }
+  }
+  return best;
 }
 
 /* 전광판이 지금 화면에 보이면 그 화면 좌표 */
