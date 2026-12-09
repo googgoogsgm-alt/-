@@ -34010,6 +34010,20 @@
                      texW: st.tex.image ? st.tex.image.width : 0, needs: st.tex.needsUpdate };
           },
           pos: function (i) { return labPositionOf(labSlotData(i)); },
+          /* (?v=83) 3층이 읽은 positions.json — 1층 판과 같은 원천인지 검증용 */
+          posSource: function () {
+            return {
+              fromPositions: Array.isArray(LAB.positions) ? LAB.positions.length : 0,
+              asof: LAB.positionsAsof || '',
+              pnl: (function () {
+                try { return (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions)) ? PNL.positions.length : 0; } catch (e) { return 0; }
+              })(),
+              list: (Array.isArray(LAB.positions) ? LAB.positions : []).map(function (p) {
+                return { id: p.id, price: p.price, return_pct: p.return_pct, pnl_usd: p.pnl_usd };
+              })
+            };
+          },
+          reloadPositions: function () { return labLoadPositions(true); },
           boardPx: function (x, y) {
             var ct = LAB.board.ctx;
             if (!ct) return null;
@@ -34020,6 +34034,17 @@
           panelData: function (i) {
             var st = LAB.stations[i];
             return st && st.cv ? st.cv.toDataURL('image/png') : '';
+          },
+          /* (?v=83) 연구대 패널을 원래 설계 크기(420×500)로 다시 그려 PNG 로 — 배지 겹침 검증용 */
+          panelBig: function (i, w, h) {
+            var st = LAB.stations[i];
+            if (!st) return '';
+            var cv = document.createElement('canvas');
+            cv.width = w || 420; cv.height = h || 500;
+            var fake = { idx: st.idx, cv: cv, ctx: cv.getContext('2d'),
+                         tex: { needsUpdate: false }, panel: null, monitor: null };
+            try { labDrawStation(fake); } catch (e) { return ''; }
+            return cv.toDataURL('image/png');
           },
           nearest: function () { return labNearest(state.avatar.position.x, state.avatar.position.z); },
           go: function (n) { setFloor(n); },

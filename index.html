@@ -38777,6 +38777,9 @@ function fishBind() {
            (앞 11석 = 추적 11종목, 뒤 7석 = 신규 상품 대기 슬롯).
    · 데이터 lab_research.json 을 fetch 해서 그린다(없으면 빌드 내장값).
            trading/export_lab_research.py 가 매일 갱신한다.
+           (?v=83) 📈 매매중 수익률은 1층 수익율 판넬과 **같은 positions.json** 을 직접 읽는다
+           (cache:'no-store', 연구실에 있는 동안 15분마다 다시 읽음) — lab_research.json 에
+           구워진 옛 position 값(+0.0%)에 멈춰 있지 않고, 1층과 같은 소수점 2자리(+0.10%)로 보인다.
    · 조작  연구대를 누르거나 다가가 E → 종목 상세 연구 리포트 창(판단 근거 +
            1주·1개월·3개월 추세 + 기준선).
    · 지시  (?v=77) 전광판 오른쪽 끝 「👑 회장님 지시」 열 — 매수/매도/해제를
@@ -38790,6 +38793,9 @@ function fishBind() {
 var LAB = {
   group: null, ext: null, roof: null,
   data: null, source: 'none', loading: false, promise: null,
+  /* (?v=83) 1층 📈 매매중 수익율 판넬과 **같은 positions.json** 을 연구실도 직접 읽는다 */
+  positions: null, positionsAsof: '', positionsAt: null,
+  positionsLoading: false, positionsPromise: null,
   stations: [], board: { cv: null, ctx: null, tex: null, mesh: null, scan: null, last: 0 },
   cur: -1, WALK: 2.9, REACH: 6.0,
   glowMats: []
@@ -39624,6 +39630,18 @@ function labBuildStations(g, R, Y, M) {
   LAB.stations.forEach(function (st) { labDrawStation(st); });
 }
 
+/* 글자가 주어진 폭을 넘으면 폰트를 줄여 한 줄에 앉힌다(?v=83) — 배지 겹침·글자 잘림 방지 */
+function labFitFont(c, text, maxW, weight, size, min) {
+  var fam = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  var s = size, floor = min || 14;
+  for (;;) {
+    c.font = weight + ' ' + s + 'px ' + fam;
+    if (c.measureText(text).width <= maxW || s <= floor) break;
+    s -= 1;
+  }
+  return s;
+}
+
 /* 연구대 패널 한 장 그리기 */
 function labDrawStation(st) {
   var slot = labSlotData(st.idx);
@@ -39682,11 +39700,16 @@ function labDrawStation(st) {
   c.fillStyle = '#8aa6b8';
   c.font = '700 17px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillText(slot.contract || slot.symbol || '', W - 22, 30);
-  /* 이름 */
+  /* 👑 회장님 지시 배지 — (?v=83) 이름 줄 오른쪽 빈 자리에 앉힌다.
+     판정 배지(아래) 오른쪽에 겹쳐 그리면 「바닥 매수 · ★고순도」 글자가 잘렸다(실기기 사진). */
+  var ord = labOrderOf(slot);
+  var ORD_W = 122, ORD_H = 34, ORD_CX = W - 20 - ORD_W / 2, ORD_CY = 86;
+  /* 이름 — 지시 배지가 있으면 그 왼쪽까지만 쓴다 */
   c.textAlign = 'left';
   c.fillStyle = '#ffffff';
-  c.font = '900 46px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.fillText((slot.name || '').slice(0, 9), 22, 86);
+  var nameTxt = (slot.name || '').slice(0, 9);
+  labFitFont(c, nameTxt, (ord ? ORD_CX - ORD_W / 2 - 14 : W - 22) - 22, '900', 46, 26);
+  c.fillText(nameTxt, 22, 86);
   c.fillStyle = '#7f9cb0';
   c.font = '700 18px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillText(slot.symbol || '', 24, 124);
@@ -39699,42 +39722,25 @@ function labDrawStation(st) {
   c.font = '800 24px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillText(slot.change_spliced ? '월물 교체' :
     (chg == null ? '—' : (chg > 0 ? '+' : '') + chg + '%'), 22, 228);
-  /* 판정 배지 */
+  /* 판정 배지 — (?v=83) 글자가 배지 폭을 넘으면 폰트를 줄여 한 줄에 앉힌다 */
   c.fillStyle = accent;
   c.globalAlpha = 0.16; c.fillRect(20, 254, W - 40, 62); c.globalAlpha = 1;
   c.strokeStyle = accent; c.lineWidth = 2; c.strokeRect(20, 254, W - 40, 62);
   c.fillStyle = accent;
-  c.font = '900 28px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.fillText((v.emoji || '') + ' ' + (v.label || '—'), 34, 288);
-  /* 👑 회장님 지시 배지 — (?v=77) 판정 배지 오른쪽, 전광판과 같은 색 */
-  var ord = labOrderOf(slot);
-  if (ord) {
-    var ow = 128, oh = 40, ox = W - 20 - ow, oy = 265;
-    var buyO = (ord === 'buy');
-    c.save();
-    labRoundRect(c, ox, oy, ow, oh, 12);
-    c.fillStyle = buyO ? 'rgba(63,224,138,.22)' : 'rgba(255,107,107,.22)';
-    c.fill();
-    c.strokeStyle = buyO ? 'rgba(63,224,138,.72)' : 'rgba(255,107,107,.72)';
-    c.lineWidth = 2;
-    c.stroke();
-    c.fillStyle = buyO ? '#8cf2bb' : '#ffb3b3';
-    c.font = '900 23px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(buyO ? '🟢 매수' : '🔴 매도', ox + ow / 2, oy + oh / 2 + 1);
-    c.restore();
-  }
-  /* 📈 매매중 표시 — 1층 수익률 판넬과 같은 positions.json */
+  var vTxt = (v.emoji || '') + ' ' + (v.label || '—');
+  labFitFont(c, vTxt, W - 20 - 14 - 34, '900', 28, 17);
+  c.fillText(vTxt, 34, 288);
+  /* 👑 회장님 지시 배지 — 전광판과 같은 색·모양(이름 줄 오른쪽) */
+  if (ord) labOrderPill(c, ORD_CX, ORD_CY, ord, ORD_W, ORD_H);
+  /* 📈 매매중 표시 — 1층 수익률 판넬과 같은 positions.json·같은 소수점 2자리(?v=83) */
   var pos = labPositionOf(slot);
   if (pos) {
     var prt = +pos.return_pct;
-    c.fillStyle = '#ffd98a';
-    c.globalAlpha = 0.18; c.fillRect(20, 240, W - 40, 0); c.globalAlpha = 1;
+    if (!isFinite(prt)) prt = 0;
     c.fillStyle = '#ffd98a';
     c.font = '900 20px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.textAlign = 'right';
-    c.fillText('📈 매매중 ' + (prt >= 0 ? '+' : '−') + Math.abs(isFinite(prt) ? prt : 0).toFixed(1) + '%', W - 22, 124);
+    c.fillText('📈 매매중 ' + (prt > 0 ? '+' : (prt < 0 ? '−' : '')) + Math.abs(prt).toFixed(2) + '%', W - 22, 124);
     c.textAlign = 'left';
   }
   /* 점수 */
@@ -39823,6 +39829,7 @@ function labLoadData() {
   /* 🔒 회장님 인증 전에는 lab_research.json 을 요청조차 하지 않는다.
      (잠긴 동안의 빈 결과를 promise 에 켜시해 두지 않는다 - 인증 뒤 바로 다시 읽기 위해) */
   if (typeof labLocked === 'function' && labLocked()) return Promise.resolve(null);
+  labLoadPositions();        // (?v=83) 1층 수익율 판넬과 같은 positions.json 도 함께
   if (LAB.data) return Promise.resolve(LAB.data);
   if (LAB.promise) return LAB.promise;
   var fb = window.__LAB_FALLBACK__ || null;
@@ -39945,10 +39952,44 @@ function labLockBind() {
    · 아직 PNL 이 없을 때(오프라인)는 lab_research.json 에 같이 내려온 position 값을 쓴다.
    ══════════════════════════════════════════════════════════════ */
 function labPositions() {
+  /* (?v=83) 연구실이 직접 읽은 positions.json 이 가장 먼저 — 1층 판과 같은 원천·같은 시각 */
+  if (Array.isArray(LAB.positions) && LAB.positions.length) return LAB.positions;
   try {
-    if (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions)) return PNL.positions;
+    if (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions) && PNL.positions.length) return PNL.positions;
   } catch (e) {}
   return [];
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📈 positions.json 직접 읽기 (?v=83)
+   · lab_research.json 에 구워진 진입 기록(position)은 만든 시점에 멈춰 있다.
+     1층 수익율 판넬은 1시간마다 갱신되는 positions.json 을 읽으므로, 3층도 같은 파일을
+     cache:'no-store' 로 읽어 return_pct·price 를 똑같이 맞춘다.
+   · 잠긴 기기(방문자)에는 요청조차 하지 않는다 — labLoadData 와 같은 규칙.
+   ══════════════════════════════════════════════════════════════ */
+function labLoadPositions(force) {
+  if (typeof labLocked === 'function' && labLocked()) return Promise.resolve(null);
+  if (LAB.positionsLoading) return LAB.positionsPromise || Promise.resolve(null);
+  if (LAB.positions && !force) return Promise.resolve(LAB.positions);
+  if (!window.fetch || location.protocol === 'file:') return Promise.resolve(null);
+  LAB.positionsLoading = true;
+  LAB.positionsPromise = fetch('positions.json?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      var list = (d && Array.isArray(d.positions)) ? d.positions : null;
+      if (!list || !list.length) return null;
+      LAB.positions = list;
+      LAB.positionsAsof = String(d.asof || d.generated_at || '');
+      LAB.positionsAt = Date.now();
+      return list;
+    })
+    .catch(function () { return null; })
+    .then(function (list) {
+      LAB.positionsLoading = false;
+      if (list) { try { labOnPositions(); } catch (e) {} }
+      return list;
+    });
+  return LAB.positionsPromise;
 }
 
 function labPositionOf(slot) {
@@ -40068,6 +40109,13 @@ function updateLab(dt) {
   /* (?v=77) 20초마다 전광판·연구대를 다시 그려 올린다 — 폰이 캔버스를 덜어 내도 낫는다 */
   if (LAB.repaintAt == null) LAB.repaintAt = t + 20;
   if (t > LAB.repaintAt) { LAB.repaintAt = t + 20; try { labRepaintTextures(); } catch (e) {} }
+  /* (?v=83) 1시간마다 새로 계산되는 positions.json — 연구실에 있는 동안 15분마다 다시 읽어
+     📈 매매중 수익률을 1층 판과 똑같이 따라가게 한다 */
+  if (LAB.positionsAt == null) LAB.positionsAt = Date.now();
+  if (Date.now() - LAB.positionsAt > 15 * 60 * 1000) {
+    LAB.positionsAt = Date.now();
+    if (typeof document === 'undefined' || !document.hidden) { try { labLoadPositions(true); } catch (e) {} }
+  }
   var sc = LAB.board.scan;
   if (sc) {
     var k = (Math.sin(t * 0.55) + 1) / 2;
@@ -41886,6 +41934,20 @@ function j27RealtimeHit(msg) {
                      texW: st.tex.image ? st.tex.image.width : 0, needs: st.tex.needsUpdate };
           },
           pos: function (i) { return labPositionOf(labSlotData(i)); },
+          /* (?v=83) 3층이 읽은 positions.json — 1층 판과 같은 원천인지 검증용 */
+          posSource: function () {
+            return {
+              fromPositions: Array.isArray(LAB.positions) ? LAB.positions.length : 0,
+              asof: LAB.positionsAsof || '',
+              pnl: (function () {
+                try { return (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions)) ? PNL.positions.length : 0; } catch (e) { return 0; }
+              })(),
+              list: (Array.isArray(LAB.positions) ? LAB.positions : []).map(function (p) {
+                return { id: p.id, price: p.price, return_pct: p.return_pct, pnl_usd: p.pnl_usd };
+              })
+            };
+          },
+          reloadPositions: function () { return labLoadPositions(true); },
           boardPx: function (x, y) {
             var ct = LAB.board.ctx;
             if (!ct) return null;
@@ -41896,6 +41958,17 @@ function j27RealtimeHit(msg) {
           panelData: function (i) {
             var st = LAB.stations[i];
             return st && st.cv ? st.cv.toDataURL('image/png') : '';
+          },
+          /* (?v=83) 연구대 패널을 원래 설계 크기(420×500)로 다시 그려 PNG 로 — 배지 겹침 검증용 */
+          panelBig: function (i, w, h) {
+            var st = LAB.stations[i];
+            if (!st) return '';
+            var cv = document.createElement('canvas');
+            cv.width = w || 420; cv.height = h || 500;
+            var fake = { idx: st.idx, cv: cv, ctx: cv.getContext('2d'),
+                         tex: { needsUpdate: false }, panel: null, monitor: null };
+            try { labDrawStation(fake); } catch (e) { return ''; }
+            return cv.toDataURL('image/png');
           },
           nearest: function () { return labNearest(state.avatar.position.x, state.avatar.position.z); },
           go: function (n) { setFloor(n); },
