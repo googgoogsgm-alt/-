@@ -1134,6 +1134,20 @@
     border-radius:16px;padding:10px 12px;margin:6px 0}
   .fs-result.pop{animation:fsPop .45s ease-out}
   @keyframes fsPop{0%{transform:scale(.9);opacity:.4}70%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+  /* (?v=79) 포획 순간 0.35초 손맛 타격감 — 낚시 화면(무대)이 짧게 흔들린다 */
+  .fs-stage.fs-hit{animation:fsHit .35s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes fsHit{
+    0%{transform:translate(0,0) rotate(0)}
+    15%{transform:translate(-3px,2px) rotate(-.6deg)}
+    30%{transform:translate(3px,-2px) rotate(.6deg)}
+    45%{transform:translate(-2px,1px) rotate(-.4deg)}
+    60%{transform:translate(2px,-1px) rotate(.35deg)}
+    80%{transform:translate(-1px,0) rotate(-.15deg)}
+    100%{transform:translate(0,0) rotate(0)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .fs-stage.fs-hit{animation:none}
+  }
   .fs-rc-emoji{font-size:34px;line-height:1}
   .fs-rc-txt b{display:block;font-size:14px;color:#14512c}
   .fs-rc-txt span{font-size:11px;font-weight:700;color:#4a6a55;line-height:1.4}
@@ -1158,6 +1172,7 @@
   .fs-dexc .ct{font-size:9px;font-weight:800;color:#7b93a0}
   .fs-dexc.on .ct{color:#1f6b34}
   .fs-foot{margin:9px 0 0;font-size:10px;font-weight:700;color:#6d8794;line-height:1.5;text-align:center}
+  .fs-foot .fs-vib{display:block;margin-top:3px;color:#0b6b8a}
   @media (max-width:390px){
     .fs-dex{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
     .fs-dexc b{font-size:9px}
@@ -3627,7 +3642,7 @@
       <div class="fs-sect-h"><b>🐟 어종 · 보상</b><span id="fs-total">지금까지 0마리</span></div>
       <div class="fs-dex" id="fs-dex"></div>
     </div>
-    <p class="fs-foot">고등어 +5 · 볼락 +10 · 참치 +15 · 상어 +20 · 독도새우 +30 DKD — 잡는 즉시 지갑에 들어갑니다. 낚시는 한국 시간 자정 기준 하루 10회입니다.</p>
+    <p class="fs-foot">고등어 +5 · 볼락 +10 · 참치 +15 · 상어 +20 · 독도새우 +30 DKD — 잡는 즉시 지갑에 들어갑니다. 낚시는 한국 시간 자정 기준 하루 10회입니다. <span class="fs-vib">📳 입질과 포획 순간, 어종에 맞는 손맛 진동이 옵니다(진동 지원 기기).</span></p>
   </div>
 </div>
 
@@ -37813,6 +37828,8 @@ function farmBind() {
    · 놀이  낚시터를 누르거나 다가가 E → 찌 던지기 → 1~1.5초 입질 대기 →
            챔질·릴링 → 어획 결과(모달). 잡는 순간 dkdReward() 로 즉시 지급.
    · 제한  한국 시간(Asia/Seoul) 자정 기준 하루 10회 — localStorage 'mg_fish_v1'
+   · 손맛  (?v=79) 진동(navigator.vibrate) — 던질 때 톡, 입질에 톡-톡, 포획에
+           어종 등급별 짜릿한 패턴. 포획 순간 낚시 화면이 0.35초 짧게 흔들린다.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var FISH = {
@@ -37824,14 +37841,38 @@ var FISH = {
   cur: -1, phase: 'idle', busy: false, result: null, timers: [], seq: 0
 };
 
-/* 🐟 어종 5종 — 흔한 물고기일수록 확률이 높고, 귀한 어종일수록 낮다(합 100%) */
+/* 🐟 어종 5종 — 흔한 물고기일수록 확률이 높고, 귀한 어종일수록 낮다(합 100%)
+   vib = (?v=79) 챔질·포획 순간의 진동 패턴(ms 켜짐/꺼짐 교대) — 등급이 높을수록 길고 짜릿하다 */
 FISH.species = [
-  { id: 'mackerel', name: '고등어', emoji: '🐟', reward: 5, pct: 34, color: '#8fbfd6' },
-  { id: 'rockfish', name: '볼락', emoji: '🐠', reward: 10, pct: 26, color: '#e39a6b' },
-  { id: 'tuna', name: '참치', emoji: '🐡', reward: 15, pct: 20, color: '#4f7fbf' },
-  { id: 'shark', name: '상어', emoji: '🦈', reward: 20, pct: 13, color: '#7d8b99' },
-  { id: 'shrimp', name: '독도새우', emoji: '🦐', reward: 30, pct: 7, color: '#d9534f' }
+  { id: 'mackerel', name: '고등어', emoji: '🐟', reward: 5, pct: 34, color: '#8fbfd6', vib: [80, 40, 120] },
+  { id: 'rockfish', name: '볼락', emoji: '🐠', reward: 10, pct: 26, color: '#e39a6b', vib: [100, 45, 160] },
+  { id: 'tuna', name: '참치', emoji: '🐡', reward: 15, pct: 20, color: '#4f7fbf', vib: [120, 40, 80, 40, 220] },
+  { id: 'shark', name: '상어', emoji: '🦈', reward: 20, pct: 13, color: '#7d8b99', vib: [150, 35, 100, 35, 150, 35, 280] },
+  { id: 'shrimp', name: '독도새우', emoji: '🦐', reward: 30, pct: 7, color: '#d9534f', vib: [90, 40, 90, 40, 140, 50, 320] }
 ];
+
+/* 📳 (?v=79) 손맛 진동 — Vibration API 가 없는 브라우저(아이폰 사파리 등)에서도 조용히 넘어간다 */
+function fishVibrate(pat) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      return navigator.vibrate(pat);
+    }
+  } catch (e) { /* 미지원·권한 없음 — 낚시는 진동 없이 그대로 진행 */ }
+  return false;
+}
+function fishVib(id) {
+  var s = fishSpecies(id);
+  return fishVibrate(s && s.vib ? s.vib : [80, 40, 120]);
+}
+/* 포획 순간 0.35초 타격감 — 낚시 화면(무대)이 짧게 흔들린다 */
+function fishHitFx() {
+  var st = $('fs-stage');
+  if (!st) return;
+  st.classList.remove('fs-hit');
+  void st.offsetWidth;
+  st.classList.add('fs-hit');
+  setTimeout(function () { st.classList.remove('fs-hit'); }, 420);
+}
 
 /* 10곳 — x·z 는 좌대 중심, ry 는 낚싯대가 향하는 바다 쪽 방향(로컬 +z) */
 FISH.defs = [
@@ -38140,6 +38181,7 @@ function fishCast() {
   FISH.save();
   fishRender();
   fishSetPhase('cast', '🎣 찌를 던졌습니다...');
+  fishVibrate([18]);                                   // (?v=79) 던진 순간의 가벼운 시작 피드백
   var seq = ++FISH.seq;
   fishLater(function () {
     if (seq !== FISH.seq) return;
@@ -38149,6 +38191,7 @@ function fishCast() {
   fishLater(function () {
     if (seq !== FISH.seq) return;
     fishSetPhase('bite', '입질! 지금 챔질!!');
+    fishVibrate([35, 60, 45]);                         // (?v=79) 톡-톡, 입질이 온 느낌
   }, biteAt);
   fishLater(function () {
     if (seq !== FISH.seq) return;
@@ -38183,6 +38226,8 @@ function fishResolve() {
   };
   FISH.busy = false;
   fishSetPhase('result', sp.emoji + ' ' + sp.name + '을(를) 낚았습니다! +' + dkdFmt(sp.reward) + ' DKD');
+  fishVib(sp.id);                                      // (?v=79) 어종 등급별 짜릿한 손맛
+  fishHitFx();                                         // (?v=79) 0.35초 타격감 흔들림
   fishRender(true);
 }
 
