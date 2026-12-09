@@ -847,12 +847,20 @@ function labBuildStations(g, R, Y, M) {
     mon.position.set(deskX + xIn * 0.12, 1.12, 0);
     mon.rotation.y = ry;
     mon.rotation.x = -0.16;
+    /* (?v=84) 모니터도 그 종목의 클릭 대상 — 예전에는 pickable 에 없어 눌러도 아무 일이 없었다 */
+    mon.userData.hit = { kind: 'lab', slot: i };
     grp.add(mon);
+    state.pickable.push(mon);
 
-    /* 누르는 자리 — 책상·패널을 넓게 덮는 보이지 않는 상자 */
-    var pick = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 1.95), M.clear);
-    pick.position.set(side * 8.3, 1.7, 0);
-    pick.userData.hit = { kind: 'lab', slot: i };
+    /* 누르는 자리 — 책상·패널을 덮는 보이지 않는 상자
+       (?v=84) 2.6×3.2×1.95 는 연구대 간 Z 간격(zStep 1.9)보다 커서 이웃 슬롯과 0.05m 씩
+       **겹쳤고**, 통로 쪽으로 2.6m 튀어나와 대각선 시야에서 비트코인(SLOT 09) 판넬을
+       눌러도 옆 슬롯(호주달러)의 상자가 레이저에 먼저 걸려 엉뚱한 종목이 열렸다(실기기 사진).
+       → 슬롯 폭 안쪽(1.66)으로 줄여 이웃과 0.24m 씩 떼고, 판넬·모니터가 맞으면 그쪽이
+       이기도록 pickAt() 이 isLabPick 을 뒤로 미룬다. */
+    var pick = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.7, 1.66), M.clear);
+    pick.position.set(side * 8.55, 1.75, 0);
+    pick.userData.hit = { kind: 'lab', slot: i, isLabPick: true };
     grp.add(pick);
     state.pickable.push(pick);
 

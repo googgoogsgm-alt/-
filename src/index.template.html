@@ -18770,6 +18770,7 @@
     var hits = raycaster.intersectObjects(state.pickable, false);
     if (!hits.length) return null;
     var lv = state.floorY || 0;
+    var labPick = null;      // (?v=84) 연구대의 투명 클릭 상자 — 진짜 판넬·모니터가 맞으면 그것이 이긴다
     for (var i = 0; i < hits.length; i++) {
       // 다른 층(바닥·천장 너머)의 물체는 누르지 않은 것으로 본다
       var yy = hits[i].point ? hits[i].point.y : 0;
@@ -18781,9 +18782,19 @@
         var q = o.userData.quads[qi];
         return q ? { kind: 'slot', booth: q.booth, slot: q.slot } : null;
       }
-      if (o.userData.hit) return o.userData.hit;
+      if (o.userData.hit) {
+        /* (?v=84) 3F 연구대 투명 상자는 **가장 가까운 맞은 것이 아니다** —
+           대각선 시야에서 옆 슬롯 상자가 앞에 걸린다. 판넬·모니터(kind 'lab', isLabPick 아님)가
+           같은 층에서 맞았으면 그것을 먼저 내준다. 판넬은 슬롯마다 Z 로 떨어져 있어(0.04m 간격)
+           한 화면 픽셀이 두 판넬에 동시에 걸리지 않는다 — 누른 자리의 종목이 그대로 열린다. */
+        if (o.userData.hit.kind === 'lab' && o.userData.hit.isLabPick) {
+          if (!labPick) labPick = o.userData.hit;
+          continue;
+        }
+        return o.userData.hit;
+      }
     }
-    return null;
+    return labPick;
   }
 
   function nearestPanelHit() {
@@ -34056,6 +34067,30 @@
           setPin: function (p) { LAB_ORDER.pin = String(p || ''); return !!LAB_ORDER.pin; },
           sync: function () { return labOrderLoad(true); },
           push: function (key, val, pin) { return labOrderPush(key, val, pin); },
+          /* (?v=84) 판넬·모니터 클릭 검증용 — 화면 좌표 · 레이 목록 · pickAt 결과 */
+          screen: function (i, which) {
+            var st = LAB.stations[i];
+            if (!st) return null;
+            var o = (which === 'mon') ? st.monitor : st.panel;
+            var p = new THREE.Vector3();
+            o.getWorldPosition(p);
+            p.project(state.camera);
+            var w = window.innerWidth, h = window.innerHeight;
+            var x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
+            return { x: +x.toFixed(1), y: +y.toFixed(1), z: +p.z.toFixed(3),
+                     on: p.z < 1 && x > 0 && x < w && y > 0 && y < h };
+          },
+          rays: function (px, py) {
+            var rc = new THREE.Raycaster();
+            var v2 = new THREE.Vector2((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1);
+            rc.setFromCamera(v2, state.camera);
+            return rc.intersectObjects(state.pickable, false).slice(0, 8).map(function (h) {
+              var u = h.object.userData.hit || {};
+              return { kind: u.kind, slot: (u.slot === undefined ? null : u.slot), isPick: !!u.isLabPick,
+                       d: +h.distance.toFixed(2), y: +h.point.y.toFixed(2) };
+            });
+          },
+          pick: function (px, py) { try { return pickAt(px, py); } catch (e) { return { err: String(e) }; } },
           html: function () { return ($('lab-body') || {}).innerHTML || ''; }
         },
         /* 📜 (?v=81) 27F 2027 매매일지 기록관 — 검증용 */
