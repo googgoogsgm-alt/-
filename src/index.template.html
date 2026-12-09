@@ -32817,8 +32817,10 @@
 
     /* ── 상품 행 — 초대형 숫자 ──
        (?v=82) 매매 건수가 늘어도 판 안에 다 들어오게 — 2건은 예전 크기 그대로(224px),
-       3건은 행 높이를 나눠 글자 크기를 같은 비율로 줄인다(145px · 0.65배). */
-    var rows = (PNL.positions || []).slice(0, 3);
+       3건·4건은 행 높이를 나눠 글자 크기를 같은 비율로 줄인다(3건 145px · 4건 107px).
+       4건을 넘기면 판에는 앞 4건을 그리고 나머지는 합계 줄에 '외 N건'으로 적는다. */
+    var rows = (PNL.positions || []).slice(0, 4);
+    var restN = Math.max(0, (PNL.positions || []).length - rows.length);
     var nRow = Math.max(1, rows.length);
     var ROW_TOP = 240, ROW_FLOOR = 700, ROW_GAP = 12;
     var rowH = (ROW_FLOOR - ROW_TOP - ROW_GAP * (nRow - 1)) / nRow;
@@ -32890,7 +32892,8 @@
     ctx.fillStyle = '#15243c'; ctx.font = '900 40px ' + FONT;
     ctx.fillText('매매중 ' + (t.count || 0) + '건 합계', 84, 754);
     ctx.fillStyle = 'rgba(21,36,60,.72)'; ctx.font = '800 24px ' + FONT;
-    ctx.fillText('기준 ' + String(PNL.asof || '—') + ' · 1계약 자동 계산', 84, 788);
+    ctx.fillText('기준 ' + String(PNL.asof || '—') + ' · 1계약 자동 계산' +
+      (restN ? ' · 외 ' + restN + '건은 목록에서' : ''), 84, 788);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = sum >= 0 ? '#0b2a1c' : '#5e120a';
