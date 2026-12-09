@@ -38428,11 +38428,11 @@ function fishBind() {
       rows: [{ label: '해변 데크 · 농장 · 낚시터', emoji: '🌊', to: { x: -5.5, z: 17.0 } }],
       sub: '복합문화공간 통로로 들어가 끝에서 왼쪽' },
     /* ② 긴 통로 끝 동쪽 문(동쪽 복도 입구) 앞 — 판은 북쪽(내려오는 사람)을 본다 */
-    { id: 'corridor', x: -7.05, z: 51.15, ry: Math.PI, w: 1.95, h: 0.90,
+    { id: 'corridor', x: -6.70, z: 51.15, ry: Math.PI, w: 1.95, h: 0.90,
       rows: [{ label: '해변 데크 · 농장 · 낚시터', emoji: '🌊', to: { x: -2.4, z: 53.2 } }],
       sub: '동쪽 문으로 들어가 곧장' },
     /* ③ 동쪽 복도 끝 유리문 옆 — 판은 서쪽(복도를 걸어오는 사람)을 본다 */
-    { id: 'wing', x: 23.45, z: 50.95, ry: -Math.PI / 2, w: 1.95, h: 0.90,
+    { id: 'wing', x: 23.45, z: 51.30, ry: -Math.PI / 2, w: 1.95, h: 0.90,
       rows: [{ label: '해변 데크 출구', emoji: '🌊', to: { x: 26.4, z: 53.0 } }],
       sub: '농장 · 낚시터는 데크 남쪽' },
     /* ④ 해변 데크 갈림길(부두 입구 바로 동쪽) — 판은 북쪽(데크로 나온 사람)을 본다 */
@@ -38454,11 +38454,11 @@ function fishBind() {
       c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
     }
     var bg = c.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#0b1a2e'); bg.addColorStop(.55, '#12283f'); bg.addColorStop(1, '#08131f');
+    bg.addColorStop(0, '#1a3550'); bg.addColorStop(.55, '#26496d'); bg.addColorStop(1, '#132a42');
     rr(6, 6, W - 12, H - 12, R); c.fillStyle = bg; c.fill();
-    c.lineWidth = 9; c.strokeStyle = '#e7cd77'; c.stroke();
-    c.lineWidth = 2; c.strokeStyle = 'rgba(231,205,119,.35)';
-    rr(20, 20, W - 40, H - 40, R - 8); c.stroke();
+    c.lineWidth = 11; c.strokeStyle = '#f2d67e'; c.stroke();
+    c.lineWidth = 2.5; c.strokeStyle = 'rgba(255,246,207,.55)';
+    rr(22, 22, W - 44, H - 44, R - 8); c.stroke();
 
     /* 화살표 기하 — 위를 향한 굵은 화살표를 원점에 그린 뒤, 화면 각도만큼 돌린다 */
     function arrow(cx, cy, size, rad) {
@@ -38527,7 +38527,7 @@ function fishBind() {
     scene.add(g);
     var brass = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.34, metalness: 0.74 });
     var wood = new THREE.MeshStandardMaterial({ color: 0x6d4b30, roughness: 0.86, metalness: 0.05 });
-    var backMat = new THREE.MeshStandardMaterial({ color: 0x0a1424, roughness: 0.62, metalness: 0.22 });
+    var backMat = new THREE.MeshStandardMaterial({ color: 0x3d2c1d, roughness: 0.72, metalness: 0.18 });
     var n = new THREE.Vector3(), f = new THREE.Vector3(), right = new THREE.Vector3();
     var up = new THREE.Vector3(0, 1, 0);
 
@@ -38558,6 +38558,11 @@ function fishBind() {
 
       var back = new THREE.Mesh(new THREE.BoxGeometry(s.w + 0.07, s.h + 0.07, 0.07), backMat);
       back.position.y = plateCy; SG.add(back);
+      /* 금장 마감 — 판 위·아래 테두리(뒤에서 봐도 나무·금장 스탠드로 보이게) */
+      [1, -1].forEach(function (sd) {
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(s.w + 0.11, 0.05, 0.11), brass);
+        trim.position.set(0, plateCy + sd * (s.h / 2 + 0.04), 0); SG.add(trim);
+      });
       var face = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h),
         new THREE.MeshBasicMaterial({ map: wayfindPlateTexture(s), toneMapped: false }));
       face.position.set(0, plateCy, 0.041);
