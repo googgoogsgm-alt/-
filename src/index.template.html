@@ -2579,6 +2579,8 @@
   .pnl-list .top{display:flex;align-items:center;gap:7px}
   .pnl-list .nm{flex:1 1 auto;min-width:0;font-size:13px;font-weight:900;color:var(--ink)}
   .pnl-list .nm small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
+  .pnl-list .nm small span{white-space:nowrap}   /* (?v=90) '진입' 같은 말이 줄 중간에서 끊기지 않게 — 구분점에서만 줄바꿈 */
+  .pnl-list .nm small span.ct{color:var(--ink-2);font-weight:900}   /* (?v=90) 월물 — 종목명 밑에 또렷하게 */
   .pnl-list .side{flex:0 0 auto;font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;background:#eef3fb;color:#1f4d8f}
   .pnl-list .side.sell{background:#fdeeec;color:#a33125}
   .pnl-list .rt{flex:0 0 auto;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -32726,6 +32728,22 @@
     return (v > 0 ? '+$' : (v < 0 ? '−$' : '$')) + s;
   }
   function pnlSide(p) { return String((p && p.side) || 'buy').toLowerCase() === 'sell' ? '매도' : '매수'; }
+  /* 📅 (?v=90) 회장님 지시 — "1층 수익율 게시판에 종목명 밑에 월물 기재 해".
+     계약 코드 끝 3자리 = [월 코드][연도 2자리] 이므로 PAH27 → "27년 3월물 (PAH27)" 로 풀어 쓴다.
+       F=1 G=2 H=3 J=4 K=5 M=6 N=7 Q=8 U=9 V=10 X=11 Z=12
+     이미 한국어 월물(contract_label·month_label)이 들어 있으면 그것을 먼저 쓰고,
+     알아보지 못하는 코드면 원래 코드 그대로 돌려준다(빈칸으로 지우지 않는다). */
+  var PNL_MONTH = { F: 1, G: 2, H: 3, J: 4, K: 5, M: 6, N: 7, Q: 8, U: 9, V: 10, X: 11, Z: 12 };
+  function pnlContractLabel(p) {
+    if (!p) return '';
+    var given = String(p.contract_label || p.month_label || '').trim();
+    if (given) return given;
+    var code = String(p.contract || p.id || '').trim().toUpperCase();
+    if (!code) return '';
+    var m = /([FGHJKMNQUVXZ])(\d{2})$/.exec(code);
+    if (!m) return code;
+    return m[2] + '년 ' + PNL_MONTH[m[1]] + '월물 (' + code + ')';
+  }
   function pnlDateShort(d) {
     var s = String(d || '');
     return s || '—';
@@ -32857,16 +32875,26 @@
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(48, top, W - 96, rowH);
       ctx.fillStyle = tone; ctx.fillRect(48, top, 13, rowH);
       ctx.strokeStyle = 'rgba(245,185,66,.22)'; ctx.lineWidth = 1.5;
-      ctx.strokeRect(48, top, W - 96, 224);
+      ctx.strokeRect(48, top, W - 96, rowH);            // (?v=90) 행 테두리도 행 높이에 맞춘다(예전 224 고정은 3·4건에서 삐져나왔다)
 
       /* 종목 · 방향 */
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
       fitFont(String(p.name || p.id || ''), rsz(58), '900', 340);
       ctx.fillText(String(p.name || p.id || ''), 72, top + roff(66));
+      /* (?v=90) 종목명 바로 밑 — 방향 · **월물(한국어)** · 코드.  예) 매수 · 27년 3월물 (PAH27)
+         오른쪽 '진입일·진입가' 열(x=452)을 넘지 않게 폭을 재어 글자 크기를 줄이고(16px 까지),
+         월물은 금색으로 도드라지게 그린다. */
+      var pSide = pnlSide(p), pLab = pnlContractLabel(p);
+      var pSubSize = fitFont(pSide + ' · ' + pLab, rsz(33), '900', 452 - 74 - 16);
+      ctx.font = '900 ' + pSubSize + 'px ' + FONT;
+      var pSubX = 74, pSubY = top + roff(118);
       ctx.fillStyle = String((p.side || 'buy')) === 'sell' ? '#ffb0a6' : '#8fd3ff';
-      ctx.font = '900 ' + rsz(30) + 'px ' + FONT;
-      ctx.fillText(pnlSide(p) + ' · ' + String(p.contract || p.id || ''), 74, top + roff(118));
+      ctx.fillText(pSide, pSubX, pSubY); pSubX += ctx.measureText(pSide).width;
+      ctx.fillStyle = 'rgba(186,204,230,.7)';
+      ctx.fillText(' · ', pSubX, pSubY); pSubX += ctx.measureText(' · ').width;
+      ctx.fillStyle = '#ffe1a3';
+      ctx.fillText(pLab, pSubX, pSubY);
 
       /* 진입일 · 진입가 */
       ctx.fillStyle = '#cfd8e8'; ctx.font = '800 ' + rsz(30) + 'px ' + FONT;
@@ -32931,8 +32959,8 @@
         var up = (+p.return_pct || 0) >= 0, tone = up ? 'up' : 'down';
         return '<li><div class="top">' +
           '<span class="nm">' + dkdEsc(p.name || p.id) +
-          '<small>' + dkdEsc(p.contract || p.id) + ' · ' + dkdEsc(pnlDateShort(p.entry_date)) + ' 진입' +
-          (p.alert ? ' · ' + dkdEsc(p.alert) : '') + '</small></span>' +
+          '<small><span class="ct">' + dkdEsc(pnlContractLabel(p)) + '</span><span> · ' + dkdEsc(pnlDateShort(p.entry_date)) + ' 진입</span>' +
+          (p.alert ? '<span> · ' + dkdEsc(p.alert) + '</span>' : '') + '</small></span>' +
           '<span class="side' + (String(p.side) === 'sell' ? ' sell' : '') + '">' + pnlSide(p) + '</span>' +
           '<span class="rt ' + tone + '">' + pnlPct(p.return_pct) + '</span></div>' +
           '<div class="bot">' +
