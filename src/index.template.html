@@ -16616,13 +16616,13 @@
   function setVistaFloor(f) {
     if (!state.camera) return;
     var cam = state.camera;
-    var outdoors = (f === 2 || f === 3 || f === 27 || (typeof twIsTower === 'function' && twIsTower(f)));
+    var outdoors = (f === 2 || f === 3 || f === 27 || f === 108 || (typeof twIsTower === 'function' && twIsTower(f)));
     if (outdoors) {
       if (state.scene) {
         state.floorFog1 = state.floorFog1 || state.scene.fog;
         /* 120F·200F 는 실내다 — 안개를 걸면 91m 브릿지·집무실 안까지 뿌옇게 덮인다.
            고층에서는 안개를 끄고(2026-12-06 지적), 2층·3층 창밖만 옅은 해무를 둔다. */
-        state.scene.fog = (f === 120 || f === 200 || f === 27) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
+        state.scene.fog = (f === 120 || f === 200 || f === 27 || f === 108) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
       }
       cam.layers.enable(OUT_LAYER);
       var wantFar = (f === 200) ? 3000 : 3200;
@@ -16636,7 +16636,7 @@
         if (state.vistaIsland) state.vistaIsland.visible = true;
       }
       /* 🔬 3F 연구실·📜 27F 기록관은 실내다 — 2층 창밖 파도 소리를 이 층까지 끌고 오지 않는다 */
-      if (f === 3 || f === 27) AMBIENCE.stop();
+      if (f === 3 || f === 27 || f === 108) AMBIENCE.stop();
       else if (VISTA_STATE.sound) AMBIENCE.start(); else AMBIENCE.stop();
     } else {
       if (state.scene && state.floorFog1) state.scene.fog = state.floorFog1;
@@ -18386,7 +18386,7 @@
 
   function teleport(view) {
     if (!view || !state.avatar) return;
-    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 27 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
+    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 27 || view.floor === 108 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
     state.avatar.position.set(view.x, state.floorY, view.z);
     state.yaw = view.yaw;
     state.pitch = view.pitch != null ? view.pitch : 0.14;
@@ -18407,7 +18407,7 @@
       if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
       return;
     }
-    var f = (n === 2 || n === 3 || n === 27 || n === 120 || n === 200) ? n : 1;
+    var f = (n === 2 || n === 3 || n === 27 || n === 108 || n === 120 || n === 200) ? n : 1;
     var y = towerFloorY(f);
     var changed = state.floor !== f;
     var room = f === 2 ? 'meeting' : 'gallery';
@@ -18967,6 +18967,11 @@
     else if (hit.kind === 'j27-filter') j27SetFilter(hit.f);
     else if (hit.kind === 'rankboard') RANK.open();
     else if (hit.kind === 'heal-sign') toast('🌊 선베드에 누워 1분(60초) 쉬면 하루 1회 +10 DKD', 3600);
+    /* 🕊️ (?v=94) 108F 마음 수련원 — 네 공간의 중심물을 직접 눌러 마음을 쉰다 */
+    else if (hit.kind === 'h108-buddha') h108Pick('buddha');
+    else if (hit.kind === 'h108-church') h108Pick('church');
+    else if (hit.kind === 'h108-chapel') h108Pick('chapel');
+    else if (hit.kind === 'h108-nature') h108Pick('nature');
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -34747,6 +34752,12 @@
      ══════════════════════════════════════════════════════════════ */
 /*__JOURNAL_JS__*/
 
+/* ══════════════════════════════════════════════════════════════
+     🕊️ 108F 독도 마음 수련원 (src/healing108.js)
+     — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
+     ══════════════════════════════════════════════════════════════ */
+/*__HEAL108_JS__*/
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -35259,6 +35270,20 @@
         /* 🏆 (?v=93) 주간 대어왕·농사왕 + 🌊 120F 힐링존 — 검증·디버그용 */
         rank: RANK,
         heal: HEAL,
+        /* 🕊️ (?v=94) 108F 독도 마음 수련원 — 검증·디버그용 */
+        heal108: {
+          state: function () { return { floor: state.floor, y108: TW.Y108, walk: TW.Y108_WALK,
+            act: H108.actKind, lit: +H108.lit.toFixed(2), bead: +H108.beadGroup.rotation.z.toFixed(2),
+            panels: { buddha: h108PanelText('buddha'), church: h108PanelText('church'),
+                      chapel: h108PanelText('chapel'), nature: h108PanelText('nature') },
+            amb: H108_AUD.running, ctx: H108_AUD.ctx ? H108_AUD.ctx.state : null,
+            group: !!H108.group, visible: H108.group ? H108.group.visible : null,
+            ext: !!H108.ext, hits: H108.hits, halo: H108.halo ? H108.halo.visible : null };
+          },
+          act: h108Pick,
+          quotes: H108.quotes,
+          panel: h108PanelText
+        },
         rankOpen: function () { RANK.open(); },
         ambience: function () { return AMBIENCE.state(); },
         goArtGallery: goArtGallery,

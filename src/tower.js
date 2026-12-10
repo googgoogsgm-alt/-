@@ -40,6 +40,11 @@ TW.LAB = { x0: -9.5, x1: 9.5, z0: -8, z1: 10, h: 4.9, y: TW.Y3 };
    겹치는 면이 하나도 없다. 해마다 28층·29층처럼 같은 방식으로 올릴 수 있다. */
 TW.Y27 = TW.SEA + 27 * TW.FLOOR_H;                // 103.5 — 27층 기록관 바닥
 TW.J27 = { x0: -12, x1: 12, z0: -10, z1: 12, h: 5.4, y: TW.Y27 };
+/* 🕊️ (?v=94) 108F 「독도 마음 수련원」 — SEA 9m + 108×3.5m = 387m.
+   두 날개 타워(안쪽 면 x ≈ ±20.3) 사이 허공에 매단 유리 상자. 27F(103.5m)·
+   120F(429m)와 겹치는 면이 하나도 없다. */
+TW.Y108 = TW.SEA + 108 * TW.FLOOR_H;              // 387.0 — 마음 수련원 바닥
+TW.H108 = { x0: -14.5, x1: 14.5, z0: -6, z1: 22, h: 6.4, y: TW.Y108 };
 TW.SPIRE_TOP = TW.Y200TOP + 50;                   // 첨탑 끝
 TW.WING_TOP = TW.Y120;
 TW.MAIN_CZ = -22;
@@ -63,10 +68,12 @@ TW.Y120_WALK = null;
 TW.Y200_WALK = null;
 TW.Y3_WALK = null;
 TW.Y27_WALK = null;
+TW.Y108_WALK = null;
 function towerFloorY(f) {
   if (f === 2) return FLOOR2_Y;
   if (f === 3) return (TW.Y3_WALK != null ? TW.Y3_WALK : TW.Y3);
   if (f === 27) return (TW.Y27_WALK != null ? TW.Y27_WALK : TW.Y27);
+  if (f === 108) return (TW.Y108_WALK != null ? TW.Y108_WALK : TW.Y108);
   if (f === 120) return (TW.Y120_WALK != null ? TW.Y120_WALK : TW.Y120);
   if (f === 200) return (TW.Y200_WALK != null ? TW.Y200_WALK : TW.Y200);
   return 0;
@@ -75,6 +82,7 @@ function towerFloorAtY(y) {
   if (Math.abs(y - FLOOR2_Y) < 0.01) return 2;
   if (Math.abs(y - towerFloorY(3)) < 0.01) return 3;
   if (Math.abs(y - towerFloorY(27)) < 0.01) return 27;
+  if (Math.abs(y - towerFloorY(108)) < 0.01) return 108;
   if (Math.abs(y - towerFloorY(120)) < 0.01) return 120;
   if (Math.abs(y - towerFloorY(200)) < 0.01) return 200;
   return 1;
@@ -83,6 +91,7 @@ function towerCeilH(f) {
   if (f === 2) return MEETING_ROOM.h;
   if (f === 3) return TW.LAB.h;
   if (f === 27) return TW.J27.h;
+  if (f === 108) return TW.H108.h;
   if (f === 120) return TW.BRIDGE.h;
   if (f === 200) return TW.OFFICE.h;
   return 5.9;
@@ -95,6 +104,7 @@ function towerName(f) {
   if (f === 120) return '120F 스카이 브릿지 카페';
   if (f === 200) return '200F 회장님 스카이워크 집무실';
   if (f === 27) return '27F 2027 매매일지 기록관';
+  if (f === 108) return '108F 독도 마음 수련원';
   if (f === 3) return '변곡 연구실';
   if (f === 2) return '2F 오션뷰 회의실';
   return '1F 전시관·복합문화공간';
@@ -103,6 +113,7 @@ function towerSpawn(f) {
   if (f === 120) return { x: -38.2, z: TW.MAIN_CZ, yaw: Math.PI / 2, pitch: 0.06 };   // 서쪽 벽에서 7m 안쪽 — 3인칭 카메라가 벽에 끼지 않는다(?v=69)
   if (f === 200) return { x: 12.2, z: -24, yaw: -Math.PI / 2, pitch: 0.06 };
   if (f === 27) return { x: 0, z: 5.6, yaw: Math.PI, pitch: 0.05 };   // 엘리베이터에서 세 걸음 안쪽 — 3인칭 카메라가 남쪽 벽에 닿지 않게
+  if (f === 108) return { x: 0, z: 18.8, yaw: Math.PI, pitch: 0.05 };  // (v=94) 마음 수련원 — 문 앞에서 로비를 바라본다
   if (f === 3) return { x: 0, z: 6.2, yaw: Math.PI, pitch: 0.13 };   // 입구에서 두 걸음 안쪽 — 전광판을 정면으로
   if (f === 2) return { x: -5.6, z: 4.6, yaw: Math.PI / 2, pitch: 0.08 };
   return { x: -10.4, z: -7.9, yaw: Math.PI, pitch: 0.08 };   // 1F — 엘리베이터 앞에서 중앙홀을 바라본다
@@ -1502,13 +1513,15 @@ function twLiftPad(spec) {
   g.add(twBox(0.05, H - 0.2, 0.14, 0, (H - 0.2) / 2 + 0.1, 0.05, gold));
 
   // 층 표시등 — 지금 층이 밝게
-  var disp = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.4),
+  var disp = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56),
     new THREE.MeshBasicMaterial({
-      map: twTextTexture([{ text: towerFace(spec.floor) + '  ▸ 1·2·3·27·120·200F', size: 88, color: '#ffe9b0' }],
-        { W: 512, H: 180, bg: '#07121e' }),
+      map: twTextTexture([
+        { text: towerFace(spec.floor), size: 92, color: '#ffe9b0' },
+        { text: '1·2·3·27·108·120·200F', size: 40, color: '#d8c08a' }
+      ], { W: 640, H: 250, bg: '#07121e' }),
       toneMapped: false
     }));
-  disp.position.set(0, H + 0.62, 0.09);
+  disp.position.set(0, H + 0.68, 0.09);
   g.add(disp);
 
   // 호출 패드 — 바닥 앞 금빛 원 + 발광 단추
@@ -1552,6 +1565,7 @@ function buildLiftPads() {
   twLiftPad({ floor: 2, x: -7.68, z: 4.4, ry: Math.PI / 2 });        // 2층 회의실 서쪽 유리벽 앞
   twLiftPad({ floor: 3, x: 0, z: 9.62, ry: Math.PI });               // (?v=76) 3F 연구실 남쪽 벽 — 중앙 통로 입구
   twLiftPad({ floor: 27, x: 0, z: 11.62, ry: Math.PI });             // (?v=81) 27F 매매일지 기록관 남쪽 벽
+  twLiftPad({ floor: 108, x: 0, z: 21.62, ry: Math.PI });            // (?v=94) 108F 마음 수련원 남쪽 벽
   twLiftPad({ floor: 120, x: -44.2, z: TW.MAIN_CZ, ry: Math.PI / 2 }); // 브릿지 서쪽 끝
   twLiftPad({ floor: 200, x: 15.4, z: -25.0, ry: -Math.PI / 2 });      // 집무실 동쪽 벽
 }
@@ -1568,6 +1582,8 @@ var TW_LIFT_FLOORS = [
     desc: '매일 가격 추적 · 변곡 판정 근거 · 1주/1개월/3개월 추세 · 18개 연구대' },
   { n: 27, emoji: '📜', name: '27F 2027 매매일지 기록관',
     desc: '2027년 매매 승패 기록 · 연간 성적표·승률 · 방문객 공개 관람' },
+  { n: 108, emoji: '🕊️', name: '108F 독도 마음 수련원',
+    desc: '불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실' },
   { n: 120, emoji: '🌉', name: '120F 스카이 브릿지 카페',
     desc: '두 타워를 잇는 통유리 전망 카페 · 유리 바닥' },
   { n: 200, emoji: '👑', name: '200F 회장님 스카이워크 집무실',
@@ -1628,7 +1644,7 @@ function closeTowerLift() {
 /* 1F에서 200F까지 — 1.6초 카운트업으로 '초고속'을 보여 준다 */
 function towerRide(to) {
   if (TW_LIFT.riding) return;
-  if (!(to === 1 || to === 2 || to === 3 || to === 27 || to === 120 || to === 200)) return;
+  if (!(to === 1 || to === 2 || to === 3 || to === 27 || to === 108 || to === 120 || to === 200)) return;
   /* 🔬 3F 회장님 전용 — 잠긴 기기는 엘리베이터가 움직이지 않는다 */
   if (to === 3 && typeof labLocked === 'function' && labLocked()) {
     if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
@@ -1636,7 +1652,7 @@ function towerRide(to) {
   }
   TW_LIFT.riding = true;
   var fromN = (state.floor === 2) ? 2 : (state.floor === 3 ? 3 : (state.floor === 27 ? 27 :
-    (state.floor === 120 ? 120 : (state.floor === 200 ? 200 : 1))));
+    (state.floor === 108 ? 108 : (state.floor === 120 ? 120 : (state.floor === 200 ? 200 : 1)))));
   var fromLabel = fromN;
   $('twl-body').classList.add('hidden');
   $('twl-ride').classList.remove('hidden');
@@ -1644,7 +1660,7 @@ function towerRide(to) {
   var bar = $('twl-bar');
   var odo = $('twl-odo');
   var t0 = performance.now();
-  var dur = (to === 200) ? 2500 : (to === 120 ? 1800 : 1200);   // 1F·2F·3F·27F 1.2초 · 120F 1.8초 · 200F 2.5초
+  var dur = (to === 200) ? 2500 : (to === 120 ? 1800 : (to === 108 ? 2100 : 1200));   // 108F 2.1초
   if (fromN === to) dur = 420;
   var done = false;
   function finish() {
@@ -1717,6 +1733,9 @@ function updateTower(dt) {
 
   /* 🐦 (?v=70) 야외 데크 갈매기 — 나는 7마리 선회·날갯짓, 앉은 2마리 두리번·숨쉬기 */
   updateDeckGulls(dt);
+
+  /* 🕊️ (?v=94) 108F 마음 수련원 — 염주·촛불·별빛·숨결 */
+  if (typeof h108Update === 'function') h108Update(dt);
 
   /* 🌾 (?v=71) 해변 농장 — 작물이 바람에 살랑이고 수확 표시가 떠오른다 */
   if (typeof updateFarm === 'function') updateFarm(dt);
@@ -1791,7 +1810,7 @@ function updateTower(dt) {
 /* 층 전환 때 타워 조명·구름·외관 표시를 맞춘다 (setVistaFloor 에서 호출) */
 function towerApplyFloor(f) {
   var tower = (f === 120 || f === 200);
-  var on = tower || f === 3 || f === 27;      // 🔬 3F · 📜 27F — 타워 외관 빛은 켜고 브릿지·집무실은 끈다
+  var on = tower || f === 3 || f === 27 || f === 108;      // 🔬 3F · 📜 27F · 🕊️ 108F — 타워 외관 빛은 켜고 브릿지·집무실은 끈다
   for (var i = 0; i < TW.lights.length; i++) TW.lights[i].visible = on;
   if (TW.clouds) TW.clouds.visible = (f === 200);
   if (TW.bridgeGroup) TW.bridgeGroup.visible = tower;
@@ -1802,13 +1821,18 @@ function towerApplyFloor(f) {
   /* 📜 (?v=81) 27층 매매일지 기록관 안쪽은 27F 에 있을 때만 */
   if (TW.journalGroup) TW.journalGroup.visible = (f === 27);
   if (f === 27 && typeof j27OnEnter === 'function') { try { j27OnEnter(); } catch (e) {} }
+  /* 🕊️ (?v=94) 108F 마음 수련원 — 안쪽은 108F 에 있을 때만, 나가면 소리를 정리한다 */
+  if (TW.healGroup) TW.healGroup.visible = (f === 108);
+  if (f === 108 && typeof h108OnEnter === 'function') { try { h108OnEnter(); } catch (e) {} }
+  else if (typeof h108OnLeave === 'function') { try { h108OnLeave(); } catch (e) {} }
   var badge = $('tw-floor');
   if (badge) {
     if (on) {
       /* (?v=77) 3F 는 「🔬 3F 변곡 연구실」로 짧게 — 긴 이름이 오른쪽 위 🔐 관리 단추를 가리던 문제 */
       badge.textContent = (f === 3) ? '🔬 3F 변곡 연구실'
         : (f === 27 ? '📜 27F 매매일지 기록관'
-        : towerFace(f) + ' · ' + towerName(f).replace(/^\d+F\s*/, ''));
+        : (f === 108 ? '🕊️ 108F 독도 마음 수련원'
+        : towerFace(f) + ' · ' + towerName(f).replace(/^\d+F\s*/, '')));
       badge.classList.add('show');
     } else badge.classList.remove('show');
   }
@@ -1875,6 +1899,7 @@ function buildTwinSkyTower() {
   buildSkyOffice200();    // 200F 집무실·스카이워크 내부(+💎 럭셔리 소품)
   buildLabFloor();        // 🔬 (?v=76) 3F 변곡 연구실 — 레이더 전광판·연구대 18석
   buildJournal27Floor();  // 📜 (?v=81) 27F 2027 매매일지 기록관 — 성적표 전광판·판넬 16개
+  buildHealing108Floor(); // 🕊️ (?v=94) 108F 독도 마음 수련원 — 불교·교회·성당·별빛 명상실
   buildSeasideDeck();     // 🏖️ 1층 동쪽 야외 해변 데크 — 타워를 올려다보는 자리
   buildDokdoFarm();       // 🌾 (?v=71) 데크 남쪽으로 이어지는 독도 해변 농장(섬·부두·상점·논밭과수원)
   buildPodiumFacade();    // 🧱 1층 건물 바깥벽 석재 마감(데크에서 흰 민벽이 보이지 않게)

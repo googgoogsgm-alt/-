@@ -25,6 +25,7 @@ FARM = os.path.join(HERE, "src", "farm.js")
 FISH = os.path.join(HERE, "src", "fishing.js")
 LAB = os.path.join(HERE, "src", "lab.js")
 JOURNAL = os.path.join(HERE, "src", "journal27.js")
+HEAL = os.path.join(HERE, "src", "healing108.js")
 THREE = os.path.join(HERE, "vendor", "three.min.js")
 DATA = os.path.join(HERE, "exhibits.json")
 CATALOG = os.path.join(HERE, "catalog.json")
@@ -67,6 +68,10 @@ def main():
         journal_js = f.read()
     if "</script" in journal_js.lower():
         raise SystemExit("src/journal27.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
+    with open(HEAL, encoding="utf-8") as f:
+        heal_js = f.read()
+    if "</script" in heal_js.lower():
+        raise SystemExit("src/healing108.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
     with open(THREE, encoding="utf-8") as f:
         three = f.read()
     data = _load_json(DATA)
@@ -119,6 +124,7 @@ def main():
             #    회장님 인증을 통과한 뒤 lab_research.json 을 그때 fetch 한다.
             .replace("/*__LAB_JS__*/", lab_js)
             .replace("/*__JOURNAL_JS__*/", journal_js)
+            .replace("/*__HEAL108_JS__*/", heal_js)
             .replace("/*__LAB_JSON__*/", "null")
             .replace("/*__EXHIBITS_JSON__*/", _embed(data))
             .replace("/*__CATALOG_JSON__*/", _embed(catalog) if catalog else "null")
