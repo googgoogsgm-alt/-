@@ -34513,14 +34513,14 @@
     },
     begin: function (c) {
       HEAL.load();
-      HEAL.on = true; HEAL.t = 0;
+      HEAL.on = true; HEAL.t = 0; HEAL.startMs = Date.now();
       HEAL.done = (HEAL.last === trKstDate());
       HEAL._chipKey = '';
       HEAL.chipShow(true);
       HEAL.paintChip();
     },
     end: function () {
-      HEAL.on = false; HEAL.t = 0; HEAL.done = false;
+      HEAL.on = false; HEAL.t = 0; HEAL.startMs = 0; HEAL.done = false;
       HEAL.chipShow(false);
     },
     chipShow: function (on) {
@@ -34550,7 +34550,8 @@
       }
       if (!HEAL.on) HEAL.begin(c);
       if (HEAL.done) return;
-      HEAL.t += dt;
+      /* 벽시계 기준 — 프레임이 느려도 '1분'은 1분 */
+      HEAL.t = (Date.now() - (HEAL.startMs || Date.now())) / 1000;
       HEAL.paintChip();
       if (HEAL.t >= HEAL.NEED) {
         HEAL.done = true;
