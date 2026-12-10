@@ -18775,7 +18775,7 @@
     raycaster.setFromCamera(pointer, state.camera);
     var hits = raycaster.intersectObjects(state.pickable, false);
     var lv = state.floorY || 0;
-    /* 🔬 (?v=86) 3F 변곡 연구실 — 투명 클릭 상자를 없애고 **화면에 보이는 판넬·모니터·전광판
+    /* 🔬 (?v=86→87) 3F 변곡 연구실 — 투명 클릭 상자를 없애고 **화면에 보이는 작은 판넬·전광판
        네모 그대로** 판정한다(labPick2D). 누른 자리가 그 네모 안이면 그 종목이 100% 열린다. */
     var lab2d = (state.floor === 3 && typeof labPick2D === 'function') ? labPick2D(clientX, clientY, rect) : null;
     if (lab2d) {
@@ -18798,6 +18798,11 @@
       if (yy < lv - 1.4 || yy > lv + 5.0) continue;
       var h = hits[i];
       var o = h.object;
+      /* (?v=87) 3층 판넬·전광판은 **화면 네모 판정(labPick2D)** 으로만 열린다.
+         레이저는 판넬 평면을 뒤에서도 맞히고(DoubleSide) 벽 너머까지 통과하므로, 허공을 누르면
+         보이지 않는 판넬이 열렸다. 여기서는 3층 lab 대상을 건너뛴다 — 허공은 아무것도 열지 않는다. */
+      if (state.floor === 3 && o.userData.hit &&
+          (o.userData.hit.kind === 'lab' || o.userData.hit.kind === 'lab-board')) continue;
       if (o.userData.quads) {
         var qi = Math.floor((h.faceIndex || 0) / 2);
         var q = o.userData.quads[qi];
@@ -38799,6 +38804,11 @@ function fishBind() {
            구워진 옛 position 값(+0.0%)에 멈춰 있지 않고, 1층과 같은 소수점 2자리(+0.10%)로 보인다.
    · 조작  연구대를 누르거나 다가가 E → 종목 상세 연구 리포트 창(판단 근거 +
            1주·1개월·3개월 추세 + 기준선).
+   · 판넬  (?v=87) 큰 종목별 판넬(1.74×1.74)·네이비 배경판·금색 테두리·스탠드 조명은 **삭제**.
+           책상 위 모니터를 벽(panelX) 눈높이 1.52m 로 옮겨 세운 **작은 판넬 0.60m** 하나만 남긴다
+           (이웃 슬롯 z 간격 1.9m → 판넬 사이 빈 공간 1.20m 이상). 책상·의자는 연구대 구조로 유지.
+   · 순서  (?v=87) 활성 종목은 **가나다 순**(localeCompare 'ko')으로 SLOT 01 부터 배치 —
+           전광판·작은 판넬·리포트 탭·클릭이 모두 같은 인덱스 하나를 쓴다(빈 대기 슬롯은 뒤).
    · 지시  (?v=77) 전광판 오른쪽 끝 「👑 회장님 지시」 열 — 매수/매도/해제를
            리포트 창에서 터치하면 전광판·연구대 패널에 바로 반영된다.
            (?v=82) 이 기기(localStorage) + Supabase gallery_panels 에 함께 저장되어
@@ -38815,6 +38825,9 @@ var LAB = {
   positionsLoading: false, positionsPromise: null,
   stations: [], board: { cv: null, ctx: null, tex: null, mesh: null, scan: null, last: 0 },
   cur: -1, WALK: 2.9, WALK_VIEW: 4.2, REACH: 6.0,
+  /* (?v=87) 벽에 세운 작은 판넬 — 화면 한 변 0.60m · 눈높이 1.52m · 클릭 판정 반폭 0.35m
+     (얇은 금색 테두리 0.695m 가장자리까지 눌리게 · 이웃 슬롯과 1.2m 이상 빈 공간) */
+  PANEL_SIZE: 0.60, PANEL_Y: 1.52, PANEL_HIT: 0.35,
   glowMats: []
 };
 
@@ -39600,48 +39613,37 @@ function labBuildStations(g, R, Y, M) {
     grp.add(twBox(0.46, 0.42, 0.07, seatX - xIn * 0.2, 0.69, 0, M.deskTop));
     grp.add(twCyl(seatX, 0, 0.06, 0.02, 0.46, 8, M.steel2, 0.06));
 
-    /* 연구 패널 — 벽 쪽에서 통로를 향해 서 있다 */
-    grp.add(twBox(0.08, 1.86, 1.86, panelX, 2.52, 0, M.navyDeep));
-    grp.add(twBox(0.05, 1.94, 0.05, panelX + xIn * 0.06, 2.52, -0.94, M.gold));
-    grp.add(twBox(0.05, 1.94, 0.05, panelX + xIn * 0.06, 2.52, 0.94, M.gold));
-    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 3.50, 0, M.gold));
-    grp.add(twBox(0.05, 0.05, 1.94, panelX + xIn * 0.06, 1.54, 0, M.goldDark));
+    /* (?v=87) 벽에 세운 **작은 판넬** — 회장님 지시대로 큰 판넬(1.74×1.74)·네이비 배경판·
+       금색 테두리 4변·스탠드 조명은 전부 지우고, 책상 위에 있던 모니터를 벽(panelX) 눈높이로
+       옮겨 똑바로 세웠다. 화면 0.60m · 테두리 0.695m — 이웃 슬롯(z 1.9m)과 1.2m 이상 떨어진다. */
+    var PS = LAB.PANEL_SIZE, PY = LAB.PANEL_Y;
+    grp.add(twBox(0.05, PS + 0.08, PS + 0.08, panelX, PY, 0, M.navyDeep));            // 얇은 받침판
+    grp.add(twBox(0.28, 0.04, 0.04, panelX - xIn * 0.15, PY, 0, M.steel2));          // 벽 고정 받침대
+    var fxp = panelX + xIn * 0.035, hsz = PS / 2 + 0.035;                            // 얇은 금색 테두리
+    grp.add(twBox(0.03, 0.025, PS + 0.07, fxp, PY + hsz, 0, M.gold));
+    grp.add(twBox(0.03, 0.025, PS + 0.07, fxp, PY - hsz, 0, M.gold));
+    grp.add(twBox(0.03, PS + 0.07, 0.025, fxp, PY, -hsz, M.gold));
+    grp.add(twBox(0.03, PS + 0.07, 0.025, fxp, PY, hsz, M.gold));
 
     var cv = document.createElement('canvas');
     cv.width = 256; cv.height = 256;
     var tex = labCanvasTex(cv);
-    var panel = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 1.74),
+    /* 벽에 세운 작은 판넬 = 이 종목의 화면. 통로(+/-x)를 향해 똑바로 선다(기울이지 않는다). */
+    var mon = new THREE.Mesh(new THREE.PlaneGeometry(PS, PS),
       new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
-    panel.position.set(panelX + xIn * 0.22, 2.52, 0);
-    panel.rotation.y = ry;
-    panel.userData.hit = { kind: 'lab', slot: i };
-    grp.add(panel);
-    state.pickable.push(panel);
-
-    /* 데스크 위 모니터(작은 화면) — 같은 캔버스를 작게 */
-    var mon = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5),
-      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
-    mon.position.set(deskX + xIn * 0.12, 1.12, 0);
+    mon.position.set(panelX + xIn * 0.06, PY, 0);
     mon.rotation.y = ry;
-    mon.rotation.x = -0.16;
-    /* (?v=84) 모니터도 그 종목의 클릭 대상 — 예전에는 pickable 에 없어 눌러도 아무 일이 없었다 */
     mon.userData.hit = { kind: 'lab', slot: i };
     grp.add(mon);
     state.pickable.push(mon);
 
-    /* (?v=86) 보이지 않는 클릭 상자(pick)는 **없앴다** — 회장님이 3층 판넬을 누를 때마다
-       엉뚱한 종목이 열린 원인이다. 상자는 보이지 않으면서 책상·통로까지 덮고 있어, 화면에서
-       누른 자리와 레이저가 맞는 자리가 어긋났다. 이제 3층은 **눈에 보이는 판넬·모니터·전광판
-       네모 그대로** pickAt() 의 2D 사각형 판정(labPick2D)으로 종목을 고른다. */
-
-    /* 스탠드 조명 — 패널 위 작은 금빛 */
-    var sp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), M.lamp);
-    sp.position.set(panelX + xIn * 0.25, 3.64, 0);
-    grp.add(sp);
+    /* (?v=86→87) 보이지 않는 클릭 상자(pick)는 두지 않는다 — 화면에서 누른 자리와 레이저가
+       어긋나 엉뚱한 종목이 열렸다. 3층은 **눈에 보이는 작은 판넬 네모와 전광판** 그대로
+       pickAt() 의 2D 사각형 판정(labPick2D)으로 종목을 고른다. */
 
     LAB.stations.push({
       idx: i, side: side, z: z, deskX: deskX, panelX: panelX,
-      group: grp, panel: panel, monitor: mon, cv: cv, ctx: cv.getContext('2d'), tex: tex,
+      group: grp, panel: null, monitor: mon, cv: cv, ctx: cv.getContext('2d'), tex: tex,
       anchor: { x: side * 5.95, z: z }
     });
   }
@@ -39807,7 +39809,6 @@ function labRefreshTextures() {
     var st = LAB.stations[i];
     if (!st || !st.tex) continue;
     try { labDrawStation(st); } catch (e) {}
-    if (st.panel && st.panel.material) st.panel.material.needsUpdate = true;
     if (st.monitor && st.monitor.material) st.monitor.material.needsUpdate = true;
   }
   if (LAB.board && LAB.board.mesh && LAB.board.mesh.material) LAB.board.mesh.material.needsUpdate = true;
@@ -39828,10 +39829,52 @@ function labRepaintTextures() {
   }
 }
 
+/* ══════════════════════════════════════════════════════════════
+   🔤 (?v=87) 종목 이름 **가나다 순** — 회장님 지시("가나다 순으로 배열해")
+   ──────────────────────────────────────────────────────────────
+   · 전광판(SLOT 01~11)·벽에 세운 작은 판넬·리포트 창 상단 탭·클릭/하단 알약이
+     모두 **같은 슬롯 인덱스** 하나를 쓰므로, 데이터를 읽는 순간 한 번만 정렬하면
+     네 곳이 자동으로 같은 순서가 된다(따로 정렬하지 않는다).
+   · 활성 종목만 가나다 순으로 SLOT 01 부터, 빈 대기 슬롯(SLOT 12~18)은 뒤에 그대로.
+   · 이름은 name_ko → name → symbol 순으로 쓰고, 한글이 없는 종목은 아래 별칭으로 읽는다
+     (WTI 는 국내에서 크루드오일로 읽히므로 '캐나다달러' 뒤·'팔라듐' 앞에 온다).
+   ══════════════════════════════════════════════════════════════ */
+var LAB_KO_ALIAS = { 'WTI': '크루드오일', 'CL=F': '크루드오일', 'CLF27': '크루드오일' };
+
+function labSortName(s) {
+  if (!s) return '';
+  var n = String(s.name_ko || s.name || s.symbol || '').trim();
+  if (!/[가-힣]/.test(n)) {
+    var al = LAB_KO_ALIAS[String(s.symbol || '').toUpperCase()] || LAB_KO_ALIAS[n.toUpperCase()];
+    if (al) n = al;
+  }
+  return n;
+}
+
+/* 활성 슬롯은 가나다 순으로 앞에, 빈 대기 슬롯은 원래 순서대로 뒤에 */
+function labSortSlots(list) {
+  if (!list || !list.length) return list;
+  var on = [], off = [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] && list[i].status === 'active') on.push({ s: list[i], i: i }); else off.push(list[i]);
+  }
+  on.sort(function (a, b) {
+    var c = 0;
+    try { c = labSortName(a.s).localeCompare(labSortName(b.s), 'ko'); } catch (e) { c = 0; }
+    return c !== 0 ? c : a.i - b.i;      // 같은 이름이면 원래 순서 그대로(안정 정렬)
+  });
+  var out = [];
+  for (var k = 0; k < on.length; k++) out.push(on[k].s);
+  for (var m = 0; m < off.length; m++) out.push(off[m]);
+  return out;
+}
+
 function labApplyData(d, src) {
   if (!d || !d.slots) return;
   /* 🔒 잠긴 기기에는 연구 데이터를 화면에 올리지 않는다 */
   if (typeof labLocked === 'function' && labLocked()) return;
+  /* (?v=87) 읽은 그대로 두지 않고 **가나다 순**으로 한 번 정렬해 둔다 */
+  if (Array.isArray(d.slots)) d = Object.assign({}, d, { slots: labSortSlots(d.slots.slice()) });
   LAB.data = d;
   LAB.source = src || 'file';
   labDrawBoard();
@@ -40150,15 +40193,14 @@ function labPanelFaces(st, cam) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   🎯 (?v=86) 3F — 화면에 보이는 **네모 그대로** 판정 (투명 클릭 상자 없음)
+   🎯 (?v=87) 3F — 벽에 세운 **작은 판넬 네모 그대로** 판정 (큰 판넬·투명 상자 없음)
    ──────────────────────────────────────────────────────────────
-   회장님 지시: "3층 판넬을 누를 때마다 엉뚱한 종목이 열린다 — 상자는 없애고 화면에 보이는
-   판넬 네모 그대로 눌리게 해라".
-   · 판넬(1.74×1.74)은 금색 테두리(1.94) 살짝 안쪽 ±0.92m, 책상 모니터는 ±0.28m,
-     전광판은 8.0×4.0m 의 **4꼭짓점을 카메라로 화면 2D 에 투영**해 만든 사각형으로 본다.
-   · 누른 점이 그 사각형 안이면(외적 부호 4변이 모두 같음) 그 판넬이다. 카메라에 가장 가까운
-     것 하나만 고르고, 판넬/모니터/전광판 **바깥 허공**은 아무것도 열지 않는다.
-   · 카메라 정면(판넬 법선 방향)을 향한 판넬만 후보 — 벽 반대편 판넬이 겹쳐 잡히지 않는다.
+   회장님 지시: "큰 판넬은 전부 지우고 앞에 작은 판넬을 벽에 세워라".
+   · 후보는 **벽에 세운 작은 판넬(monitor 0.60m · 얇은 금색 테두리 0.695m)** 과 북쪽 전광판 둘뿐.
+   · 판넬 네 모서리를 카메라로 화면 2D 에 투영한 사각형 안(테두리 바로 안쪽 반폭 0.35m)을
+     누르면 그 종목이다 — 눈에 보이는 네모와 정확히 같다.
+   · 여러 판넬 네모에 걸리면(사선에서 앞뒤로 겹칠 때) 카메라에 가장 가까운 하나.
+     어느 판넬 네모에도 없는 **허공·바닥·책상**은 아무것도 열지 않는다.
    ══════════════════════════════════════════════════════════════ */
 var LAB_QV = null;
 
@@ -40211,15 +40253,10 @@ function labPick2D(clientX, clientY, rect) {
   var P = new THREE.Vector3();
   for (var i = 0; i < LAB.stations.length; i++) {
     var st = LAB.stations[i];
-    if (!labPanelFaces(st, cam)) continue;           // 벽 반대편 판넬은 보이지 않는다
-    /* 큰 판넬 — 금색 테두리 안쪽 ±0.92m (1.84×1.84) */
-    if (st.panel && labQuadProject(st.panel, 0.92, 0.92, rect, q) && labPointInQuad(clientX, clientY, q)) {
-      st.panel.getWorldPosition(P);
-      var d1 = cam.position.distanceTo(P);
-      if (d1 < bestD) { bestD = d1; best = { kind: 'lab', slot: i, dist: d1 }; }
-    }
-    /* 책상 위 작은 모니터 — ±0.28m */
-    if (st.monitor && labQuadProject(st.monitor, 0.28, 0.28, rect, q) && labPointInQuad(clientX, clientY, q)) {
+    if (!labPanelFaces(st, cam)) continue;           // 벽 반대쪽 판넬은 보이지 않는다
+    /* (?v=87) 벽에 세운 작은 판넬 하나뿐 — 보이는 화면(0.60m)+얇은 테두리 안쪽 0.35m */
+    if (st.monitor && labQuadProject(st.monitor, LAB.PANEL_HIT, LAB.PANEL_HIT, rect, q) &&
+        labPointInQuad(clientX, clientY, q)) {
       st.monitor.getWorldPosition(P);
       var d2 = cam.position.distanceTo(P);
       if (d2 < bestD) { bestD = d2; best = { kind: 'lab', slot: i, dist: d2 }; }
@@ -40259,10 +40296,10 @@ function labNearest(x, z) {
     var st = LAB.stations[i], a = st.anchor;
     var d = Math.hypot(x - a.x, z - a.z);
     if (d < nd) { nd = d; near = i; }
-    if (!cam || !st.panel || d > LAB.WALK_VIEW) continue;
-    if (!labPanelFaces(st, cam)) continue;             // 반대편 벽 판넬 제외
+    if (!cam || !st.monitor || d > LAB.WALK_VIEW) continue;
+    if (!labPanelFaces(st, cam)) continue;             // 벽 반대쪽 판넬 제외
     if (!LAB_PT1) LAB_PT1 = new THREE.Vector3();
-    st.panel.getWorldPosition(LAB_PT1);
+    st.monitor.getWorldPosition(LAB_PT1);              // (?v=87) 벽에 세운 작은 판넬의 위치
     var s = labScreenPos(LAB_PT1.x, LAB_PT1.y, LAB_PT1.z);
     if (!s || !s.front) continue;
     if (Math.abs(s.x) > LAB_VIEW_GATE || Math.abs(s.y) > LAB_VIEW_GATE) continue;
@@ -42172,9 +42209,9 @@ function j27RealtimeHit(msg) {
             var out = [], PT1 = new THREE.Vector3();
             for (var i = 0; i < LAB.stations.length; i++) {
               var st = LAB.stations[i];
-              if (!st.panel) continue;
+              if (!st.monitor) continue;
               var a = st.anchor;
-              st.panel.getWorldPosition(PT1);
+              st.monitor.getWorldPosition(PT1);
               var s = labScreenPos(PT1.x, PT1.y, PT1.z);
               out.push({ i: i, name: (labSlotData(i) || {}).name || '',
                 d: +Math.hypot(state.avatar.position.x - a.x, state.avatar.position.z - a.z).toFixed(2),
@@ -42199,11 +42236,12 @@ function j27RealtimeHit(msg) {
           setPin: function (p) { LAB_ORDER.pin = String(p || ''); return !!LAB_ORDER.pin; },
           sync: function () { return labOrderLoad(true); },
           push: function (key, val, pin) { return labOrderPush(key, val, pin); },
-          /* (?v=84) 판넬·모니터 클릭 검증용 — 화면 좌표 · 레이 목록 · pickAt 결과 */
+          /* (?v=87) 벽에 세운 작은 판넬 클릭 검증용 — 화면 좌표 · 레이 목록 · pickAt 결과 */
           screen: function (i, which) {
             var st = LAB.stations[i];
             if (!st) return null;
-            var o = (which === 'mon') ? st.monitor : st.panel;
+            var o = (which === 'big' && st.panel) ? st.panel : st.monitor;
+            if (!o) return null;
             var p = new THREE.Vector3();
             o.getWorldPosition(p);
             p.project(state.camera);
@@ -42223,7 +42261,7 @@ function j27RealtimeHit(msg) {
             });
           },
           pick: function (px, py) { try { return pickAt(px, py); } catch (e) { return { err: String(e) }; } },
-          /* (?v=86) 화면 2D 사각형 판정 검증용 — 판넬/모니터/전광판 네 꼭짓점의 화면 좌표 */
+          /* (?v=87) 화면 2D 사각형 판정 검증용 — 작은 판넬/전광판 네 꼭짓점의 화면 좌표 */
           quad: function (i, which) {
             var cv = state.renderer && state.renderer.domElement;
             if (!cv) return null;
@@ -42233,8 +42271,8 @@ function j27RealtimeHit(msg) {
             else {
               var st = LAB.stations[i];
               if (!st) return null;
-              o = (which === 'mon') ? st.monitor : st.panel;
-              hw = hh = (which === 'mon') ? 0.28 : 0.92;
+              o = (which === 'big' && st.panel) ? st.panel : st.monitor;
+              hw = hh = LAB.PANEL_HIT;
             }
             if (!o) return null;
             var q = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
@@ -42243,6 +42281,12 @@ function j27RealtimeHit(msg) {
                      rect: { w: rect.width, h: rect.height } };
           },
           pick2d: function (px, py) { try { return labPick2D(px, py); } catch (e) { return { err: String(e) }; } },
+          /* (?v=87) 슬롯 순서(가나다) 검증용 — 데이터 순서 그대로의 이름 목록 */
+          names: function () {
+            return ((LAB.data && LAB.data.slots) || []).map(function (s) {
+              return { n: s.status === 'active' ? (s.name || s.symbol || '') : null, st: s.status };
+            });
+          },
           html: function () { return ($('lab-body') || {}).innerHTML || ''; }
         },
         /* 📜 (?v=81) 27F 2027 매매일지 기록관 — 검증용 */

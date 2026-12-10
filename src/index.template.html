@@ -18769,7 +18769,7 @@
     raycaster.setFromCamera(pointer, state.camera);
     var hits = raycaster.intersectObjects(state.pickable, false);
     var lv = state.floorY || 0;
-    /* 🔬 (?v=86) 3F 변곡 연구실 — 투명 클릭 상자를 없애고 **화면에 보이는 판넬·모니터·전광판
+    /* 🔬 (?v=86→87) 3F 변곡 연구실 — 투명 클릭 상자를 없애고 **화면에 보이는 작은 판넬·전광판
        네모 그대로** 판정한다(labPick2D). 누른 자리가 그 네모 안이면 그 종목이 100% 열린다. */
     var lab2d = (state.floor === 3 && typeof labPick2D === 'function') ? labPick2D(clientX, clientY, rect) : null;
     if (lab2d) {
@@ -18792,6 +18792,11 @@
       if (yy < lv - 1.4 || yy > lv + 5.0) continue;
       var h = hits[i];
       var o = h.object;
+      /* (?v=87) 3층 판넬·전광판은 **화면 네모 판정(labPick2D)** 으로만 열린다.
+         레이저는 판넬 평면을 뒤에서도 맞히고(DoubleSide) 벽 너머까지 통과하므로, 허공을 누르면
+         보이지 않는 판넬이 열렸다. 여기서는 3층 lab 대상을 건너뛴다 — 허공은 아무것도 열지 않는다. */
+      if (state.floor === 3 && o.userData.hit &&
+          (o.userData.hit.kind === 'lab' || o.userData.hit.kind === 'lab-board')) continue;
       if (o.userData.quads) {
         var qi = Math.floor((h.faceIndex || 0) / 2);
         var q = o.userData.quads[qi];
@@ -34069,9 +34074,9 @@
             var out = [], PT1 = new THREE.Vector3();
             for (var i = 0; i < LAB.stations.length; i++) {
               var st = LAB.stations[i];
-              if (!st.panel) continue;
+              if (!st.monitor) continue;
               var a = st.anchor;
-              st.panel.getWorldPosition(PT1);
+              st.monitor.getWorldPosition(PT1);
               var s = labScreenPos(PT1.x, PT1.y, PT1.z);
               out.push({ i: i, name: (labSlotData(i) || {}).name || '',
                 d: +Math.hypot(state.avatar.position.x - a.x, state.avatar.position.z - a.z).toFixed(2),
@@ -34096,11 +34101,12 @@
           setPin: function (p) { LAB_ORDER.pin = String(p || ''); return !!LAB_ORDER.pin; },
           sync: function () { return labOrderLoad(true); },
           push: function (key, val, pin) { return labOrderPush(key, val, pin); },
-          /* (?v=84) 판넬·모니터 클릭 검증용 — 화면 좌표 · 레이 목록 · pickAt 결과 */
+          /* (?v=87) 벽에 세운 작은 판넬 클릭 검증용 — 화면 좌표 · 레이 목록 · pickAt 결과 */
           screen: function (i, which) {
             var st = LAB.stations[i];
             if (!st) return null;
-            var o = (which === 'mon') ? st.monitor : st.panel;
+            var o = (which === 'big' && st.panel) ? st.panel : st.monitor;
+            if (!o) return null;
             var p = new THREE.Vector3();
             o.getWorldPosition(p);
             p.project(state.camera);
@@ -34120,7 +34126,7 @@
             });
           },
           pick: function (px, py) { try { return pickAt(px, py); } catch (e) { return { err: String(e) }; } },
-          /* (?v=86) 화면 2D 사각형 판정 검증용 — 판넬/모니터/전광판 네 꼭짓점의 화면 좌표 */
+          /* (?v=87) 화면 2D 사각형 판정 검증용 — 작은 판넬/전광판 네 꼭짓점의 화면 좌표 */
           quad: function (i, which) {
             var cv = state.renderer && state.renderer.domElement;
             if (!cv) return null;
@@ -34130,8 +34136,8 @@
             else {
               var st = LAB.stations[i];
               if (!st) return null;
-              o = (which === 'mon') ? st.monitor : st.panel;
-              hw = hh = (which === 'mon') ? 0.28 : 0.92;
+              o = (which === 'big' && st.panel) ? st.panel : st.monitor;
+              hw = hh = LAB.PANEL_HIT;
             }
             if (!o) return null;
             var q = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
@@ -34140,6 +34146,12 @@
                      rect: { w: rect.width, h: rect.height } };
           },
           pick2d: function (px, py) { try { return labPick2D(px, py); } catch (e) { return { err: String(e) }; } },
+          /* (?v=87) 슬롯 순서(가나다) 검증용 — 데이터 순서 그대로의 이름 목록 */
+          names: function () {
+            return ((LAB.data && LAB.data.slots) || []).map(function (s) {
+              return { n: s.status === 'active' ? (s.name || s.symbol || '') : null, st: s.status };
+            });
+          },
           html: function () { return ($('lab-body') || {}).innerHTML || ''; }
         },
         /* 📜 (?v=81) 27F 2027 매매일지 기록관 — 검증용 */
