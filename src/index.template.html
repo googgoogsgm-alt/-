@@ -32691,6 +32691,212 @@
     totals: { count: 3, pnl_usd: 4844.0, win: 2, lose: 1 }
   };
   PNL.cv = null; PNL.tex = null;
+  /* (?v=92) 3F 「👑 회장님 지시」 연동 상태
+     · raw      : positions.json 의 진입 기록 그대로(1시간 자동 갱신이 채운 최신가 포함)
+     · labOrders: Supabase gallery_panels `labord*` 줄 — 종목 뿌리(root)별 매수/매도/해제 + 진입가·진입일·월물
+     · prices   : prices.json 공개 기준가(3F 자료를 못 읽는 방문자 기기에서도 값이 보이게)
+     · live     : lab_research.json 최신가(회장님 인증 기기에서만 읽는다)
+     화면에 그리는 PNL.positions 는 이 셋을 **합친 결과**다(pnlMerge). */
+  PNL.raw = null; PNL.labOrders = {}; PNL.prices = {}; PNL.live = {}; PNL.loadSeq = 0;
+
+  /* 11종목 표준 계약 단위 — 1계약이 1포인트(1단위) 움직일 때의 손익(USD).
+     trading/watchlist.json·position_guardrails.json 과 같은 값이며, 3F에서 새로 지시한 종목도
+     1F 게시판에서 수익률·1계약 수익금을 정확히 계산하려면 여기 값이 필요하다. */
+  var PNL_SYM = {
+    'PA':  { name: '팔라듐',     mult: 100,    unit: 'USD/oz',    contract: 'PAH27' },
+    'NG':  { name: '천연가스',   mult: 10000,  unit: 'USD/MMBtu', contract: 'NGF27' },
+    '6A':  { name: '호주달러',   mult: 100000, unit: 'USD/AUD',   contract: '6AH27' },
+    '6C':  { name: '캐나다달러', mult: 100000, unit: 'USD/CAD',   contract: '6CH27' },
+    '6S':  { name: '스위스프랑', mult: 125000, unit: 'USD/CHF',   contract: '6SH27' },
+    'GC':  { name: '골드',       mult: 100,    unit: 'USD/oz',    contract: 'GCZ26' },
+    'CL':  { name: 'WTI',        mult: 1000,   unit: 'USD/bbl',   contract: 'CLF27' },
+    'ZW':  { name: '소맥',       mult: 50,     unit: 'USD/bu',    contract: 'ZWH27' },
+    'HE':  { name: '돈육',       mult: 400,    unit: 'USD/lb',    contract: 'HEG27' },
+    'BTC': { name: '비트코인',   mult: 5,      unit: 'USD',       contract: 'BTCZ26' },
+    'ZN':  { name: '미 10년물',  mult: 1000,   unit: 'pt',        contract: 'ZNH27' }
+  };
+
+  /* 종목 뿌리 — 'PA=F'·'PAH27'·'PAH27.NYM' 을 모두 'PA' 로, '6A=F'·'6AH27' 을 '6A' 로 맞춘다.
+     (3F은 심볼(PA=F·NGF27.NYM), 1F positions.json 은 월물(PAH27)·티커(NG=F)를 섞어 쓰기 때문) */
+  function pnlRoot(sym) {
+    var t = String(sym || '').toUpperCase().trim();
+    if (!t) return '';
+    t = t.replace(/\.(NYM|CME|CMX|CBT|NYB|COM)$/, '');
+    var i = t.indexOf('=');
+    if (i > 0) return t.slice(0, i);
+    var m = /^(.+?)([FGHJKMNQUVXZ])(\d{2})$/.exec(t);
+    return m ? m[1] : t;
+  }
+  function pnlMultOf(root, fallback) {
+    var s = PNL_SYM[root];
+    return (s && +s.mult) || (+fallback) || 1;
+  }
+  /* 3F 지시 줄(L1|종목|side|진입가|진입일|월물) — 옛 3부분(L1|종목|side)도 그대로 읽는다 */
+  function pnlLabParseRow(r) {
+    if (!r || !r.ticker_id || r.kind === 'empty') return null;
+    if (String(r.ticker_id).indexOf('labord') !== 0) return null;
+    var t = String(r.title || '');
+    if (t.slice(0, 3) !== 'L1|') return null;
+    var p = t.split('|');
+    var key = String(p[1] || '').toUpperCase().trim();
+    var val = String(p[2] || '').trim();
+    if (!key || (val !== 'buy' && val !== 'sell' && val !== 'none')) return null;
+    var price = (p[3] != null && p[3] !== '' && isFinite(+p[3])) ? +p[3] : null;
+    return { key: key, val: val, price: price, date: String(p[4] || '').trim(),
+             contract: String(p[5] || '').trim() };
+  }
+  function pnlLabFetch() {
+    if (typeof PANELS === 'undefined' || !PANELS || !PANELS.online || !PANELS.online()) return Promise.resolve(null);
+    return PANELS.rest('gallery_panels?select=ticker_id,title,kind&ticker_id=like.labord*')
+      .then(function (rows) {
+        var out = {};
+        (rows || []).forEach(function (r) {
+          var o = pnlLabParseRow(r);
+          if (!o) return;
+          var root = pnlRoot(o.key);
+          if (root) out[root] = o;
+        });
+        return out;
+      })
+      .catch(function () { return null; });
+  }
+  /* 회장님 인증 기기에서만 3F 연구 자료의 최신가를 읽는다(방문자 기기에는 요청조차 하지 않는다) */
+  function pnlLabLiveFetch() {
+    if (location.protocol === 'file:' || !window.fetch) return Promise.resolve(null);
+    try { if (typeof labLocked === 'function' && labLocked()) return Promise.resolve(null); } catch (e) {}
+    return fetch('lab_research.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var out = {};
+        ((d && d.slots) || []).forEach(function (s) {
+          if (!s || s.status !== 'active') return;
+          var root = pnlRoot(s.symbol || s.contract);
+          if (!root) return;
+          var lv = s.live || {};
+          var px = (isFinite(+lv.price) && +lv.price > 0) ? +lv.price
+                 : ((isFinite(+s.price) && +s.price > 0) ? +s.price : null);
+          if (px == null) return;
+          out[root] = { price: px, asof: String(lv.time || s.price_date || ''), contract: s.contract || '' };
+        });
+        return out;
+      })
+      .catch(function () { return null; });
+  }
+  /* 새로 지시된 종목의 최신가 — 3F 자료 → prices.json → (없으면) null */
+  function pnlQuoteOf(root, fallback) {
+    var a = PNL.live[root];
+    if (a && isFinite(+a.price) && +a.price > 0) return { price: +a.price, asof: a.asof || '' };
+    var b = PNL.prices[root];
+    if (b && isFinite(+b.price) && +b.price > 0) return { price: +b.price, asof: b.asof || '' };
+    if (fallback != null && isFinite(+fallback) && +fallback > 0) return { price: +fallback, asof: '' };
+    return null;
+  }
+  function pnlRecalc(it) {
+    var ep = +it.entry_price, px = +it.price;
+    if (!isFinite(ep) || !ep || !isFinite(px) || !px) return it;
+    var diff = (String(it.side) === 'sell') ? (ep - px) : (px - ep);
+    it.return_pct = Math.round((diff / ep) * 10000) / 100;
+    it.pnl_usd = Math.round(diff * (+it.multiplier || 1) * 100) / 100;
+    return it;
+  }
+
+  /* ── positions.json + 3F 지시 합치기 (?v=92) ──────────────────────
+      positions.json 의 진입 기록이 기준 — 실제 진입가·진입일·목표·손절선은 그대로 둔다.
+      3F에서 [해제](none)한 종목은 이 판에서 내린다.
+      3F에서 방향을 뒤집어 새로 누른 종목은 3F이 기록한 진입가·진입일로 새 줄을 만든다.
+      positions.json 에 아예 없는 종목(3F에서 새로 매수·매도)도 1F에 올린다. */
+  function pnlMerge() {
+    var base = Array.isArray(PNL.raw) ? PNL.raw : [];
+    var out = [], seen = {}, i, p, root, o, it, k;
+
+    function decorate(x, r) {
+      var s = PNL_SYM[r];
+      if (!+x.multiplier) x.multiplier = pnlMultOf(r, 1);
+      if (s && !x.unit) x.unit = s.unit;
+      if (!x.contract && s) x.contract = s.contract;
+      if (!x.contract_label) x.contract_label = pnlContractLabel(x);
+      return x;
+    }
+
+    for (i = 0; i < base.length; i++) {
+      p = base[i];
+      if (!p) continue;
+      root = pnlRoot(p.ticker || p.contract || p.id || p.name);
+      if (root) seen[root] = 1;
+      o = root ? PNL.labOrders[root] : null;
+      if (o && o.val === 'none') continue;                 // 3F 해제 — 1F에서 내린다
+      it = {};
+      for (k in p) it[k] = p[k];
+      if (o && (o.val === 'buy' || o.val === 'sell')) {
+        it.lab = 1;
+        if (o.val !== String(it.side || 'buy')) {
+          /* 방향을 뒤집은 새 진입 — 3F이 누른 순간의 진입가·진입일로 새 줄(목표·손절선은 새로) */
+          var q = pnlQuoteOf(root, +it.price);
+          it.side = o.val;
+          it.entry_price = (o.price != null) ? o.price : (q ? q.price : +it.entry_price);
+          it.entry_date = o.date || it.entry_date || '';
+          it.alert = '3F ' + (o.val === 'buy' ? '🟢 매수' : '🔴 매도') + ' 지시';
+          delete it.target1; delete it.target2; delete it.stop_loss;
+          delete it.guard_status; delete it.guard_detail; delete it.guard_asof; delete it.distance_pct;
+          if (q) { it.price = q.price; it.asof = q.asof || it.asof || ''; }
+        }
+        if (o.contract) it.contract = o.contract;
+      }
+      decorate(it, root);
+      pnlRecalc(it);
+      out.push(it);
+    }
+    /* positions.json 에 없는 종목 — 3F에서 새로 매수·매도한 것 */
+    Object.keys(PNL.labOrders).forEach(function (r) {
+      var oo = PNL.labOrders[r];
+      if (!oo || (oo.val !== 'buy' && oo.val !== 'sell') || seen[r]) return;
+      var s = PNL_SYM[r] || {};
+      var q2 = pnlQuoteOf(r, oo.price);
+      var ep = (oo.price != null) ? oo.price : (q2 ? q2.price : null);
+      var item = {
+        id: String(oo.contract || r).replace(/[^A-Z0-9]/g, '') || ('LAB' + r),
+        name: s.name || oo.key || r,
+        ticker: oo.key || r,
+        contract: oo.contract || s.contract || '',
+        side: oo.val,
+        entry_date: oo.date || '',
+        entry_price: ep,
+        multiplier: pnlMultOf(r, 1),
+        unit: s.unit || '',
+        price_key: oo.key || r,
+        alert: '3F ' + (oo.val === 'buy' ? '🟢 매수' : '🔴 매도') + ' 지시',
+        asof: q2 ? (q2.asof || '3F 지시') : '3F 지시',
+        price: q2 ? q2.price : null,
+        lab: 1
+      };
+      decorate(item, r);
+      pnlRecalc(item);
+      out.push(item);
+    });
+    PNL.positions = out;
+    PNL.totals = pnlTotals(out);
+    return out;
+  }
+  function pnlRepaint() {
+    if (PNL.cv) { pnlPaint(PNL.cv); if (PNL.tex) PNL.tex.needsUpdate = true; }
+    if ($('hallOfFameModal') && !$('hallOfFameModal').classList.contains('hidden')) evRenderPnl();
+  }
+  /* 3F 버튼이 부르는 함수 — 누른 즉시 1F 게시판을 다시 계산·다시 그린다 (?v=92) */
+  function pnlOnLabOrder(key, val, price, date, contract) {
+    var root = pnlRoot(key);
+    if (!root) return false;
+    PNL.labOrders = PNL.labOrders || {};
+    PNL.labOrders[root] = { key: String(key || '').toUpperCase().trim(), val: val,
+                            price: (price == null || !isFinite(+price)) ? null : +price,
+                            date: String(date || ''), contract: String(contract || '') };
+    /* 방금 누른 종목의 값이 아직 없으면 그 순간 시세를 최신가로 써 둔다(내려가서 바로 보이게) */
+    if (val !== 'none' && price != null && isFinite(+price) && +price > 0 && !(PNL.live[root] && +PNL.live[root].price > 0)) {
+      PNL.live[root] = { price: +price, asof: (date ? date + ' ' : '') + '3F 지시' };
+    }
+    pnlMerge();
+    pnlRepaint();
+    return true;
+  }
 
   function pnlPx(n) {
     n = +n;
@@ -32744,26 +32950,58 @@
   }
 
   function pnlApply(d) {
-    if (!d || !Array.isArray(d.positions) || !d.positions.length) return false;
+    if (!d || !Array.isArray(d.positions)) return false;
     if (d.asof) PNL.asof = String(d.asof);
     if (d.generated_at) PNL.generated_at = String(d.generated_at);
     if (d.lab) PNL.lab = String(d.lab);
     if (d.basis) PNL.basis = String(d.basis);
-    PNL.positions = d.positions;
-    PNL.totals = d.totals && isFinite(+d.totals.pnl_usd) ? d.totals : pnlTotals(d.positions);
-    if (PNL.cv) { pnlPaint(PNL.cv); if (PNL.tex) PNL.tex.needsUpdate = true; }
-    if ($('hallOfFameModal') && !$('hallOfFameModal').classList.contains('hidden')) evRenderPnl();
+    PNL.raw = d.positions;
+    pnlMerge();
+    pnlRepaint();
     /* 🔬 (?v=76) 3F 연구실도 같은 positions.json 을 본다 — 갱신되면 연구대 패널도 다시 그린다 */
     if (typeof labOnPositions === 'function') { try { labOnPositions(); } catch (e) {} }
     return true;
   }
 
+  /* (?v=92) positions.json + prices.json + 3F 지시(labord*) + (회장님 기기면) 연구실 최신가를
+     한 번에 읽어 합친다. 하나가 실패해도 나머지로 그린다 — 판이 비어 보이면 안 된다. */
   function pnlLoad() {
-    if (location.protocol === 'file:') return;
-    fetch('positions.json?v=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { pnlApply(d); })
-      .catch(function () {});
+    if (location.protocol === 'file:') return Promise.resolve(false);
+    var seq = ++PNL.loadSeq;
+    var jPos = fetch('positions.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var jPri = fetch('prices.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var jOrd = pnlLabFetch();
+    var jLab = pnlLabLiveFetch();
+    return Promise.all([jPos, jPri, jOrd, jLab]).then(function (res) {
+      if (seq !== PNL.loadSeq) return false;          // 더 새로운 읽기가 있으면 이 결과는 버린다
+      var d = res[0], pr = res[1], ord = res[2], lv = res[3];
+      if (pr && pr.items) {
+        var pm = {};
+        Object.keys(pr.items).forEach(function (sym) {
+          var it = pr.items[sym];
+          var root = pnlRoot(sym);
+          if (!root || !it || !isFinite(+it.price)) return;
+          pm[root] = { price: +it.price, asof: String(it.asof || ''), name: it.name || '' };
+        });
+        PNL.prices = pm;
+      }
+      if (lv) PNL.live = lv;
+      if (ord) PNL.labOrders = ord;                   // 읽기 실패(null)면 지금 값을 유지한다
+      if (d) {
+        if (d.asof) PNL.asof = String(d.asof);
+        if (d.generated_at) PNL.generated_at = String(d.generated_at);
+        if (d.lab) PNL.lab = String(d.lab);
+        if (d.basis) PNL.basis = String(d.basis);
+        PNL.raw = Array.isArray(d.positions) ? d.positions : PNL.raw;
+      }
+      if (PNL.raw == null && ord == null) return false;
+      pnlMerge();
+      pnlRepaint();
+      if (d && typeof labOnPositions === 'function') { try { labOnPositions(); } catch (e) {} }
+      return true;
+    });
   }
 
   /* 대형 판 캔버스(1600×840) — 종목·방향·진입일·진입가 → 현재가·수익률·수익 금액을 초대형으로.
@@ -32967,7 +33205,8 @@
     var note = $('pnl-note');
     if (note) {
       note.innerHTML = '기준 시세 <b>' + evtEsc(PNL.asof || '—') + '</b> · ' + evtEsc(PNL.basis || '') +
-        ' · 진입 기록은 실제 진입일·가격 그대로이고, 가격·수익률만 매일 자동으로 갱신됩니다.';
+        ' · 진입 기록은 실제 진입일·가격 그대로이고, 가격·수익률만 매일 자동으로 갱신됩니다.' +
+        ' 3F에서 매수·매도를 누르면 즉시 이 목록에 올라옵니다.';
     }
   }
 
@@ -34035,7 +34274,13 @@
           },
           slot: function (i) { return labSlotData(i); },
           order: function (i) { return labOrderOf(labSlotData(i)); },
-          orders: function () { return JSON.parse(JSON.stringify(labOrderMap())); },
+          orders: function () {
+            var m = labOrderMap(), o = {};
+            for (var k in m) o[k] = labOrderVal(m[k]);
+            return o;
+          },
+          /* (?v=92) 진입가·진입일·월물까지 — 1F 게시판 연동 검증용 */
+          orderData: function () { return JSON.parse(JSON.stringify(labOrderMap())); },
           setOrder: function (i, v) { return labSetOrder(i, v); },
           panel: function (i) {
             var st = LAB.stations[i];
@@ -34108,7 +34353,12 @@
           go: function (n) { setFloor(n); },
           reload: function () { LAB.promise = null; return labLoadData(); },
           /* 👑 (?v=82) 지시 서버 공유 — 검증용 */
-          srvOrders: function () { return JSON.parse(JSON.stringify(LAB_ORDER.srv)); },
+          srvOrders: function () {
+            var o = {};
+            for (var k in LAB_ORDER.srv) o[k] = labOrderVal(LAB_ORDER.srv[k]);
+            return o;
+          },
+          srvOrderData: function () { return JSON.parse(JSON.stringify(LAB_ORDER.srv)); },
           pending: function () { return JSON.parse(JSON.stringify(LAB_ORDER.pending)); },
           hasPin: function () { return !!LAB_ORDER.pin; },
           setPin: function (p) { LAB_ORDER.pin = String(p || ''); return !!LAB_ORDER.pin; },

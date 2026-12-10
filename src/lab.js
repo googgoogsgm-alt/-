@@ -80,6 +80,36 @@ var LAB_ORDER = {
   loading: false, loaded: false, busy: false
 };
 
+/* (?v=92) 지시 값은 문자열('buy'·'sell'·'none')과 객체({v,p,d,c}) 둘 다 받는다.
+   · 문자열  : v=82 이전에 이 기기에 저장된 값·파일 기본값(lab_research.json chairman_order)과 그대로 호환
+   · 객체    : 3F에서 누른 순간의 진입가(p)·진입일(d)·월물(c)을 함께 남겨
+               1F 「매매중인 상품 수익율」 게시판이 그대로 받아 쓸 수 있게 한다 */
+function labOrderNorm(v) {
+  if (v == null) return null;
+  if (typeof v === 'string') {
+    return (v === 'buy' || v === 'sell' || v === 'none') ? { v: v, p: null, d: '', c: '' } : null;
+  }
+  if (typeof v === 'object') {
+    var s = String(v.v || v.val || '');
+    if (s !== 'buy' && s !== 'sell' && s !== 'none') return null;
+    return {
+      v: s,
+      p: (v.p == null || !isFinite(+v.p)) ? null : +v.p,
+      d: String(v.d || ''),
+      c: String(v.c || '')
+    };
+  }
+  return null;
+}
+function labOrderVal(v) {
+  var n = labOrderNorm(v);
+  return n ? n.v : null;
+}
+/* 오늘 날짜(KST, YYYY-MM-DD) — 3F 버튼을 누른 날을 진입일로 적는다 */
+function labTodayKst() {
+  try { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); } catch (e) { return ''; }
+}
+
 /* 이 기기에 저장된 지시만 */
 function labOrderLocal() {
   var m = {};
@@ -89,8 +119,8 @@ function labOrderLocal() {
       var o = JSON.parse(raw);
       if (o && typeof o === 'object') {
         for (var k in o) {
-          var v = o[k];
-          if (v === 'buy' || v === 'sell' || v === 'none') m[String(k).toUpperCase()] = v;
+          var n = labOrderNorm(o[k]);
+          if (n) m[String(k).toUpperCase()] = n;
         }
       }
     }
@@ -117,6 +147,7 @@ function labOrderMap() {
 function labOrderRowId(key) {
   return LAB_ORDER.PREFIX + String(key || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
 }
+/* 서버 줄 제목 — L1|종목|side|진입가|진입일|월물(옛 3부분도 그대로 읽는다) */
 function labOrderParseRow(r) {
   if (!r || !r.ticker_id || r.kind === 'empty') return null;   // 지운 줄은 무시
   var id = String(r.ticker_id);
@@ -127,7 +158,9 @@ function labOrderParseRow(r) {
   var sym = String(p[1] || '').toUpperCase().trim();
   var v = String(p[2] || '').trim();
   if (!sym || (v !== 'buy' && v !== 'sell' && v !== 'none')) return null;
-  return { key: sym, val: v, id: id };
+  var price = (p[3] != null && p[3] !== '' && isFinite(+p[3])) ? +p[3] : null;
+  return { key: sym, val: v, price: price, date: String(p[4] || '').trim(),
+           contract: String(p[5] || '').trim(), id: id };
 }
 function labOrderServerFetch() {
   if (typeof PANELS === 'undefined' || !PANELS || !PANELS.online || !PANELS.online()) return Promise.resolve(null);
@@ -135,10 +168,17 @@ function labOrderServerFetch() {
   return PANELS.rest(q).then(function (rows) { return rows || []; }).catch(function () { return null; });
 }
 function labOrderPush(key, val, pin) {
+  var n = labOrderNorm(val) || { v: 'none', p: null, d: '', c: '' };
   var id = labOrderRowId(key);
+  /* (?v=92) 매수·매도는 누른 순간의 진입가·진입일(+월물)을 같이 남긴다 → 1F 게시판이 그대로 계산에 쓴다 */
+  var title = 'L1|' + String(key).toUpperCase() + '|' + n.v;
+  if (n.v !== 'none' && n.p != null && isFinite(+n.p)) {
+    title += '|' + n.p + '|' + (n.d || labTodayKst());
+    if (n.c) title += '|' + n.c;
+  }
   var body = {
     pin_input: pin, p_ticker_id: id, p_slot_no: 2, p_video_id: null,
-    p_title: 'L1|' + String(key).toUpperCase() + '|' + val, p_kind: 'image', p_image_url: LAB_ORDER.TINY
+    p_title: title, p_kind: 'image', p_image_url: LAB_ORDER.TINY
   };
   return PANELS.rest('rpc/save_gallery_panel', { method: 'POST', body: body }).then(function (res) {
     var r = (Object.prototype.toString.call(res) === '[object Array]') ? res[0] : res;
@@ -166,7 +206,7 @@ function labOrderLoad(force) {
     (rows || []).forEach(function (r) {
       var o = labOrderParseRow(r);
       if (!o) return;
-      srv[o.key] = o.val;
+      srv[o.key] = { v: o.val, p: o.price, d: o.date, c: o.contract };   // (?v=92) 진입가·진입일까지 같이
     });
     LAB_ORDER.srv = srv;
     LAB_ORDER.loaded = true;
@@ -228,9 +268,23 @@ function labOrderRaw(slot) {
   if (!slot || slot.status !== 'active') return null;
   var key = labOrderKey(slot);
   var m = labOrderMap();
-  if (key && m[key]) return m[key];
+  if (key && m[key]) {
+    var v = labOrderVal(m[key]);
+    if (v) return v;
+  }
   var f = slot.chairman_order;
   return (f === 'buy' || f === 'sell') ? f : null;
+}
+
+/* 이 종목에 적힌 진입 기록 — {v, p, d, c} (없으면 null). 1F 게시판·토스트가 같이 쓴다 */
+function labOrderRecordOf(slot) {
+  if (!slot || slot.status !== 'active') return null;
+  var key = labOrderKey(slot);
+  var m = labOrderMap();
+  var n = key ? labOrderNorm(m[key]) : null;
+  if (n) return n;
+  var v = labOrderRaw(slot);
+  return v ? { v: v, p: null, d: '', c: '' } : null;
 }
 
 /* 이 종목의 회장님 지시 — 'buy' · 'sell' · null */
@@ -256,7 +310,45 @@ function labOrderRerender() {
   }
 }
 
-/* 회장님이 터치한 순간 — 이 기기에 바로 저장하고, PIN 이 있으면 서버에도 올린다 */
+/* 3F에서 누른 순간의 진입 기록을 만든다 (?v=92)
+   · 이미 1F 게시판(positions.json)에 **같은 방향**으로 보유 중인 종목 → 그 실제 진입가를 그대로 쓴다
+   · 신규(또는 반대 방향으로 뒤집기) → 지금 시세(화면 live → 판정 종가 → prices.json)
+   · 날짜는 회장님 지시대로 **누른 날(오늘, KST)**. 이미 보유 중인 종목의 1F 표시는 positions.json 의
+     실제 진입일을 그대로 쓰므로 화면이 흔들리지 않는다. */
+function labSlotQuote(slot) {
+  if (!slot) return null;
+  var lv = slot.live || {};
+  if (isFinite(+lv.price) && +lv.price > 0) return +lv.price;
+  if (isFinite(+slot.price) && +slot.price > 0) return +slot.price;
+  try {
+    if (typeof PRICES !== 'undefined' && PRICES && PRICES.items) {
+      var it = PRICES.items[slot.symbol];
+      if (it && isFinite(+it.price) && +it.price > 0) return +it.price;
+    }
+  } catch (e) {}
+  return null;
+}
+function labOrderRecord(slot, v) {
+  var today = labTodayKst();
+  var rec = { v: v, p: null, d: today, c: String(slot.contract || slot.next_contract || '') };
+  var pos = null;
+  try { pos = labPositionOf(slot); } catch (e) {}
+  var cur = labSlotQuote(slot);
+  if (pos && String(pos.side || 'buy') === v && isFinite(+pos.entry_price) && +pos.entry_price > 0) {
+    rec.p = +pos.entry_price;                       // 실제 진입가 유지
+    if (pos.contract) rec.c = pos.contract;
+    return rec;
+  }
+  if (cur != null) {
+    var dec = +slot.decimals;
+    rec.p = isFinite(dec) ? +(+cur).toFixed(dec) : +cur;
+  } else if (pos && isFinite(+pos.price) && +pos.price > 0) {
+    rec.p = +pos.price;
+  }
+  return rec;
+}
+
+/* 회장님이 터치한 순간 — 이 기기에 바로 저장하고, 1F 게시판을 즉시 갱신하고, PIN 이 있으면 서버에도 올린다 */
 function labSetOrder(i, val) {
   var slot = labSlotData(i);
   if (!slot || slot.status !== 'active') return false;
@@ -264,36 +356,40 @@ function labSetOrder(i, val) {
   if (!key) return false;
   var m = labOrderMap();
   var v = (val === 'buy' || val === 'sell') ? val : 'none';
-  m[key] = v;
+  var rec = (v === 'none') ? { v: 'none', p: null, d: labTodayKst(), c: '' } : labOrderRecord(slot, v);
+  m[key] = rec;
   labOrderLocalWrite(m);
   labOrderRerender();
+  /* (?v=92) 1F 「매매중인 상품 수익율」 게시판 — 누른 즉시 다시 계산·다시 그리기 */
+  try { if (typeof pnlOnLabOrder === 'function') pnlOnLabOrder(key, rec.v, rec.p, rec.d, rec.c); } catch (e) {}
   var nm = slot.name || slot.symbol || '종목';
   var label = (v === 'buy' ? '🟢 매수' : (v === 'sell' ? '🔴 매도' : '지시 해제'));
+  var where = (v === 'none') ? '1F 게시판에서 내렸습니다' : '1F 「매매중인 상품 수익율」 게시판에 올렸습니다';
 
   if (!labOrderNeedPin()) {
-    toast('👑 ' + nm + ' — ' + label + ' 지시를 전광판에 반영했습니다', 2400);
+    toast('👑 ' + nm + ' — ' + label + ' · ' + where, 2400);
     return true;
   }
   if (LAB_ORDER.pin) {
     LAB_ORDER.busy = true;
-    labOrderPush(key, v, LAB_ORDER.pin).then(function () {
+    labOrderPush(key, rec, LAB_ORDER.pin).then(function () {
       LAB_ORDER.busy = false;
-      LAB_ORDER.srv[key] = v;
+      LAB_ORDER.srv[key] = rec;
       delete LAB_ORDER.pending[key];
-      toast('👑 ' + nm + ' — ' + label + ' · 서버에 공유했습니다(다른 기기에서도 보입니다)', 2600);
+      toast('👑 ' + nm + ' — ' + label + ' · ' + where + ' (서버 공유 완료)', 2600);
       labOrderRerender();
     }).catch(function (e) {
       LAB_ORDER.busy = false;
-      LAB_ORDER.pending[key] = v;
-      toast('👑 ' + nm + ' — ' + label + ' · 이 기기에는 저장했고 서버 공유는 실패(' +
+      LAB_ORDER.pending[key] = rec;
+      toast('👑 ' + nm + ' — ' + label + ' · 이 기기와 1F 게시판에는 반영, 서버 공유는 실패(' +
         ((e && e.message) === 'pin' ? 'PIN 불일치' : '연결') + ')했습니다', 3000);
       labOrderRerender();
     });
     return true;
   }
   /* PIN 을 아직 모르면 — 이 기기에 저장해 두고, 창에 PIN 줄을 띄운다 */
-  LAB_ORDER.pending[key] = v;
-  toast('👑 ' + nm + ' — ' + label + ' · 이 기기에 저장했습니다. PIN을 넣으면 방문객 모두에게도 보입니다', 3000);
+  LAB_ORDER.pending[key] = rec;
+  toast('👑 ' + nm + ' — ' + label + ' · ' + where + '. PIN을 넣으면 방문객 모두에게도 보입니다', 3000);
   labOrderRerender();
   return true;
 }
@@ -1292,15 +1388,23 @@ function labPositionOf(slot) {
   var keys = [slot.symbol, slot.contract, slot.next_contract].filter(Boolean).map(function (k) {
     return String(k).toUpperCase().trim();
   });
-  var list = labPositions();
-  for (var i = 0; i < list.length; i++) {
-    var p = list[i];
-    if (!p) continue;
-    var pk = [p.ticker, p.forecast_key, p.price_key, p.contract, p.id].filter(Boolean).map(function (k) {
-      return String(k).toUpperCase().trim();
-    });
-    for (var j = 0; j < pk.length; j++) {
-      if (keys.indexOf(pk[j]) >= 0) return p;
+  /* (?v=92) positions.json 원본 다음에 **1F 게시판이 합친 목록**(3F 지시 포함)도 본다 —
+     3F에서 방금 매수한 종목이 연구대 카드에서도 바로 '매매중'으로 보이도록 */
+  var lists = [labPositions()];
+  try {
+    if (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions) && PNL.positions.length) lists.push(PNL.positions);
+  } catch (e) {}
+  for (var l = 0; l < lists.length; l++) {
+    var list = lists[l] || [];
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p) continue;
+      var pk = [p.ticker, p.forecast_key, p.price_key, p.contract, p.id].filter(Boolean).map(function (k) {
+        return String(k).toUpperCase().trim();
+      });
+      for (var j = 0; j < pk.length; j++) {
+        if (keys.indexOf(pk[j]) >= 0) return p;
+      }
     }
   }
   return slot.position || null;
@@ -1355,7 +1459,7 @@ function labPosCard(s) {
   }
   return '<div class="lab-pos">' +
     '<div class="ph">📈 매매중 · ' + (String(p.side) === 'sell' ? '매도' : '매수') +
-      ' <span>1층 수익률 판넬과 같은 positions.json</span></div>' +
+      ' <span>1층 수익률 판넬과 같은 원천</span></div>' +
     '<div class="pg">' +
       '<div class="pc">진입일<b>' + labEsc(p.entry_date || '—') + '</b></div>' +
       '<div class="pc">진입가 → 현재<b>' + num(p.entry_price, 3) + ' → ' + num(p.price, 3) + '</b></div>' +
@@ -1757,6 +1861,22 @@ function labOrderSyncHtml() {
       (left ? ' · 서버에 못 올린 지시 ' + left + '건' : '') + '</p>';
 }
 
+/* (?v=92) 3F에서만 새로 진입한 종목의 기록 — 1F 게시판에 그대로 올라간 진입가·진입일 */
+function labOrderEntryHtml(s, raw) {
+  if (raw !== 'buy' && raw !== 'sell') return '';
+  var rec = labOrderRecordOf(s);
+  if (!rec || rec.p == null) return '';
+  var posNow = null;
+  try { posNow = labPositionOf(s); } catch (e) {}
+  if (posNow) return '';                 // 이미 1F 게시판에 실제 보유 기록이 있으면 그쪽이 정본
+  var dec = +s.decimals;
+  var pv = +rec.p;
+  try { pv = pv.toLocaleString('en-US', {
+    minimumFractionDigits: isFinite(dec) ? dec : 2, maximumFractionDigits: isFinite(dec) ? dec : 2 }); } catch (e) { pv = String(rec.p); }
+  return '<p class="lab-sub2 lab-ord-ent">3F 기록 · ' + (rec.v === 'buy' ? '🟢 매수' : '🔴 매도') +
+    ' 진입가 ' + labEsc(pv) + (rec.d ? ' · ' + labEsc(rec.d) : '') + '</p>';
+}
+
 /* 👑 회장님 지시 카드 — 상세 리포트 맨 위에 둔다(판정 카드 바로 아래) */
 function labOrderCardHtml(s) {
   var idx = (LAB.data && LAB.data.slots || []).indexOf(s);
@@ -1773,6 +1893,8 @@ function labOrderCardHtml(s) {
       '<span class="lab-ord-now ' + (ord || 'none') + '">' + labOrderText(ord) + '</span></div>' +
     '<div class="lab-ord-btns">' + btn('buy', '🟢 매수', 'buy') + btn('sell', '🔴 매도', 'sell') +
       btn('none', '해제', 'none') + '</div>' +
+    labOrderEntryHtml(s, raw) +
+    '<p class="lab-sub2">누르는 즉시 1F 「매매중인 상품 수익율」 게시판에 올라가고, 해제하면 내려갑니다.</p>' +
     labOrderSyncHtml() +
   '</div>';
 }
