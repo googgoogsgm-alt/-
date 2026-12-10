@@ -23,8 +23,11 @@
    · 조작  연구대를 누르거나 다가가 E → 종목 상세 연구 리포트 창(판단 근거 +
            1주·1개월·3개월 추세 + 기준선).
    · 판넬  (?v=87) 큰 종목별 판넬(1.74×1.74)·네이비 배경판·금색 테두리·스탠드 조명은 **삭제**.
-           책상 위 모니터를 벽(panelX) 눈높이 1.52m 로 옮겨 세운 **작은 판넬 0.60m** 하나만 남긴다
-           (이웃 슬롯 z 간격 1.9m → 판넬 사이 빈 공간 1.20m 이상). 책상·의자는 연구대 구조로 유지.
+           책상 위 모니터를 벽(panelX) 눈높이로 옮겨 세운 **벽 판넬 하나**만 남긴다.
+           (?v=88) 회장님 "화면을 좀더 키워 너무작아 안보여" — 화면 한 변 0.60m → **1.15m**
+           (가로·세로 약 1.9배, 면적 약 3.7배) · 눈높이 1.52m → 1.58m.
+           이웃 슬롯 z 간격 1.9m 에 테두리 포함 1.23m → 판넬 사이 빈 공간 0.67m, 겹치지 않는다.
+           책상·의자는 연구대 구조로 유지.
    · 순서  (?v=87) 활성 종목은 **가나다 순**(localeCompare 'ko')으로 SLOT 01 부터 배치 —
            전광판·작은 판넬·리포트 탭·클릭이 모두 같은 인덱스 하나를 쓴다(빈 대기 슬롯은 뒤).
    · 지시  (?v=77) 전광판 오른쪽 끝 「👑 회장님 지시」 열 — 매수/매도/해제를
@@ -43,9 +46,11 @@ var LAB = {
   positionsLoading: false, positionsPromise: null,
   stations: [], board: { cv: null, ctx: null, tex: null, mesh: null, scan: null, last: 0 },
   cur: -1, WALK: 2.9, WALK_VIEW: 4.2, REACH: 6.0,
-  /* (?v=87) 벽에 세운 작은 판넬 — 화면 한 변 0.60m · 눈높이 1.52m · 클릭 판정 반폭 0.35m
-     (얇은 금색 테두리 0.695m 가장자리까지 눌리게 · 이웃 슬롯과 1.2m 이상 빈 공간) */
-  PANEL_SIZE: 0.60, PANEL_Y: 1.52, PANEL_HIT: 0.35,
+  /* (?v=88) 벽에 세운 판넬 — 화면 한 변 1.15m · 눈높이 1.58m · 클릭 판정 반폭 0.62m
+     (v=87 의 0.60m·1.52m·0.35m 를 확대 — 폰에서도 종목명·현재가·판정이 한눈에 보이게)
+     · 1.15 = 0.60 × 1.9 → 면적 3.7배. 이웃 슬롯 z 간격 1.9m, 테두리 포함 1.23m → 빈 공간 0.67m 로 절대 겹치지 않는다.
+     · 0.62 = PANEL_SIZE/2 + 0.045 → 보이는 화면+얇은 금색 테두리(1.23m) 가장자리와 정확히 일치 */
+  PANEL_SIZE: 1.15, PANEL_Y: 1.58, PANEL_HIT: 0.62,
   glowMats: []
 };
 
@@ -831,9 +836,10 @@ function labBuildStations(g, R, Y, M) {
     grp.add(twBox(0.46, 0.42, 0.07, seatX - xIn * 0.2, 0.69, 0, M.deskTop));
     grp.add(twCyl(seatX, 0, 0.06, 0.02, 0.46, 8, M.steel2, 0.06));
 
-    /* (?v=87) 벽에 세운 **작은 판넬** — 회장님 지시대로 큰 판넬(1.74×1.74)·네이비 배경판·
+    /* (?v=87) 벽에 세운 판넬 — 회장님 지시대로 큰 판넬(1.74×1.74)·네이비 배경판·
        금색 테두리 4변·스탠드 조명은 전부 지우고, 책상 위에 있던 모니터를 벽(panelX) 눈높이로
-       옮겨 똑바로 세웠다. 화면 0.60m · 테두리 0.695m — 이웃 슬롯(z 1.9m)과 1.2m 이상 떨어진다. */
+       옮겨 똑바로 세웠다. (?v=88) "화면을 좀더 키워 너무작아 안보여" — 화면 0.60m → 1.15m ·
+       눈높이 1.52m → 1.58m · 테두리 포함 1.23m — 이웃 슬롯(z 1.9m)과 0.67m 떨어진다. */
     var PS = LAB.PANEL_SIZE, PY = LAB.PANEL_Y;
     grp.add(twBox(0.05, PS + 0.08, PS + 0.08, panelX, PY, 0, M.navyDeep));            // 얇은 받침판
     grp.add(twBox(0.28, 0.04, 0.04, panelX - xIn * 0.15, PY, 0, M.steel2));          // 벽 고정 받침대
@@ -844,7 +850,8 @@ function labBuildStations(g, R, Y, M) {
     grp.add(twBox(0.03, PS + 0.07, 0.025, fxp, PY, hsz, M.gold));
 
     var cv = document.createElement('canvas');
-    cv.width = 256; cv.height = 256;
+    /* (?v=88) 판넬이 1.15m 로 커져 옛 256px 텍스처는 흐려진다 — 512px 로 올려 글자를 또렷하게 */
+    cv.width = 512; cv.height = 512;
     var tex = labCanvasTex(cv);
     /* 벽에 세운 작은 판넬 = 이 종목의 화면. 통로(+/-x)를 향해 똑바로 선다(기울이지 않는다). */
     var mon = new THREE.Mesh(new THREE.PlaneGeometry(PS, PS),
@@ -1414,8 +1421,8 @@ function labPanelFaces(st, cam) {
    🎯 (?v=87) 3F — 벽에 세운 **작은 판넬 네모 그대로** 판정 (큰 판넬·투명 상자 없음)
    ──────────────────────────────────────────────────────────────
    회장님 지시: "큰 판넬은 전부 지우고 앞에 작은 판넬을 벽에 세워라".
-   · 후보는 **벽에 세운 작은 판넬(monitor 0.60m · 얇은 금색 테두리 0.695m)** 과 북쪽 전광판 둘뿐.
-   · 판넬 네 모서리를 카메라로 화면 2D 에 투영한 사각형 안(테두리 바로 안쪽 반폭 0.35m)을
+   · 후보는 **벽에 세운 판넬(monitor 1.15m · 얇은 금색 테두리 1.23m)** 과 북쪽 전광판 둘뿐.
+   · 판넬 네 모서리를 카메라로 화면 2D 에 투영한 사각형 안(테두리 바로 안쪽 반폭 0.62m)을
      누르면 그 종목이다 — 눈에 보이는 네모와 정확히 같다.
    · 여러 판넬 네모에 걸리면(사선에서 앞뒤로 겹칠 때) 카메라에 가장 가까운 하나.
      어느 판넬 네모에도 없는 **허공·바닥·책상**은 아무것도 열지 않는다.
@@ -1472,7 +1479,7 @@ function labPick2D(clientX, clientY, rect) {
   for (var i = 0; i < LAB.stations.length; i++) {
     var st = LAB.stations[i];
     if (!labPanelFaces(st, cam)) continue;           // 벽 반대쪽 판넬은 보이지 않는다
-    /* (?v=87) 벽에 세운 작은 판넬 하나뿐 — 보이는 화면(0.60m)+얇은 테두리 안쪽 0.35m */
+    /* (?v=88) 벽에 세운 판넬 하나뿐 — 보이는 화면(1.15m)+얇은 금색 테두리 가장자리 반폭 0.62m */
     if (st.monitor && labQuadProject(st.monitor, LAB.PANEL_HIT, LAB.PANEL_HIT, rect, q) &&
         labPointInQuad(clientX, clientY, q)) {
       st.monitor.getWorldPosition(P);
