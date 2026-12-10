@@ -1075,6 +1075,10 @@ function h108BuildChapel(g, M, Y) {
   var glow = new THREE.PointLight(0xffb060, 0.35, 9, 1.9);
   glow.position.set(kx, Y + 1.9, kz);
   g.add(glow);
+  /* 제대 위 작은 등불 — 촛불 빛이 제대 앞면까지 닿게 */
+  var alt = new THREE.PointLight(0xffd9a8, 0.5, 7.5, 1.7);
+  alt.position.set(ax + 0.9, Y + 2.1, cz);
+  g.add(alt);
   H108.candleLight = glow;
   var flameHit = twBox(1.7, 1.9, 0.7, kx, Y + 0.95, kz, M.brass);
   flameHit.visible = false;
