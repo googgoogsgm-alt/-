@@ -1230,6 +1230,16 @@
   .tone-buy .lv-badge{color:#8cf2bb}.tone-sell .lv-badge{color:#ffb3b3}.tone-hold .lv-badge{color:#ffd98a}
   .lab-hp{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:900;color:#ffe9b0;
     border:1px solid rgba(255,233,176,.55);border-radius:999px;padding:1px 6px;vertical-align:2px}
+  /* (?v=92) 빨간 「진입」 — 시스템 진입 조건을 모두 갖춘 종목 */
+  .lab-entry{display:inline-block;margin-left:6px;font-size:11px;font-weight:900;letter-spacing:1px;
+    color:#ff5a4a;vertical-align:1px}
+  .lab-entry.on{color:#fff;background:#e01b10;border:1px solid rgba(255,120,110,.9);border-radius:999px;
+    padding:1px 8px;box-shadow:0 0 10px rgba(255,40,26,.55)}
+  .lab-entrycard.on{border-color:rgba(255,70,55,.6);background:linear-gradient(160deg,rgba(90,16,12,.45),rgba(30,8,6,.5))}
+  .lab-entryrows{display:grid;gap:3px;margin:3px 0 2px}
+  .lab-entryrows .r{font-size:11.5px;font-weight:800;color:#c9dbe6}
+  .lab-entryrows .r b{font-weight:900}
+  .lab-entryrows .r b.ok{color:#57e79b}.lab-entryrows .r b.no{color:#ff7b72}
   .lv-conf{font-size:10px;font-weight:800;color:#8fb6c8;white-space:nowrap}
   .lv-conf b{color:#cfe6f0}
   .lv-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:7px 0 2px}
@@ -32746,19 +32756,30 @@
              contract: String(p[5] || '').trim() };
   }
   function pnlLabFetch() {
-    if (typeof PANELS === 'undefined' || !PANELS || !PANELS.online || !PANELS.online()) return Promise.resolve(null);
-    return PANELS.rest('gallery_panels?select=ticker_id,title,kind&ticker_id=like.labord*')
-      .then(function (rows) {
-        var out = {};
-        (rows || []).forEach(function (r) {
-          var o = pnlLabParseRow(r);
-          if (!o) return;
-          var root = pnlRoot(o.key);
-          if (root) out[root] = o;
-        });
-        return out;
-      })
-      .catch(function () { return null; });
+    var tries = 0;
+    function once() {
+      if (typeof PANELS === 'undefined' || !PANELS || !PANELS.online || !PANELS.online()) {
+        /* (?v=92) 첫 로딩 때는 exhibits.json(서버 설정)이 아직 안 와 PANELS 가 꺼져 있을 수 있다
+           — 최대 약 6초까지 기다렸다가 한 번 더 본다(방문자 기기도 서버 지시를 받게) */
+        if (tries++ < 10) {
+          return new Promise(function (res) { setTimeout(res, 600); }).then(once);
+        }
+        return null;
+      }
+      return PANELS.rest('gallery_panels?select=ticker_id,title,kind&ticker_id=like.labord*')
+        .then(function (rows) {
+          var out = {};
+          (rows || []).forEach(function (r) {
+            var o = pnlLabParseRow(r);
+            if (!o) return;
+            var root = pnlRoot(o.key);
+            if (root) out[root] = o;
+          });
+          return out;
+        })
+        .catch(function () { return null; });
+    }
+    return Promise.resolve().then(once);
   }
   /* 회장님 인증 기기에서만 3F 연구 자료의 최신가를 읽는다(방문자 기기에는 요청조차 하지 않는다) */
   function pnlLabLiveFetch() {
@@ -34281,6 +34302,19 @@
           },
           /* (?v=92) 진입가·진입일·월물까지 — 1F 게시판 연동 검증용 */
           orderData: function () { return JSON.parse(JSON.stringify(labOrderMap())); },
+          /* (?v=92) 진입 조건 판정 — 검증용 */
+          entry: function (i) { return labEntrySignal(labSlotData(i)); },
+          entries: function () {
+            var out = [];
+            ((LAB.data && LAB.data.slots) || []).forEach(function (x, i) {
+              if (!x || x.status !== 'active') return;
+              var e = labEntrySignal(x);
+              out.push({ slot: i, name: x.name, symbol: x.symbol, side: e.side, on: e.on,
+                         score: e.score, thr: e.thr, rr: e.rr, rrOk: e.rrOk,
+                         macroOpp: e.macroOpp, flowOpp: e.flowOpp, purity: e.purity, note: e.note });
+            });
+            return out;
+          },
           setOrder: function (i, v) { return labSetOrder(i, v); },
           panel: function (i) {
             var st = LAB.stations[i];
@@ -34351,6 +34385,12 @@
                      stations: out };
           },
           go: function (n) { setFloor(n); },
+          refresh: function () {
+            try { labRefreshTextures(); } catch (e) {}
+            var m = $('labModal');
+            if (m && !m.classList.contains('hidden')) labRender();
+            return true;
+          },
           reload: function () { LAB.promise = null; return labLoadData(); },
           /* 👑 (?v=82) 지시 서버 공유 — 검증용 */
           srvOrders: function () {

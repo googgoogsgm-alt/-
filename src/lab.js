@@ -297,6 +297,89 @@ function labOrderText(v) {
   return v === 'buy' ? '🟢 매수' : (v === 'sell' ? '🔴 매도' : '—');
 }
 
+/* ══════════════════════════════════════════════════════════════
+   🎯 (?v=92) 「진입」 표기 — 조건을 다 갖춘 종목만 빨간 글씨로
+   ──────────────────────────────────────────────────────────────
+   회장님 지시: "3층 연구소에서 위 조건이 맞는 종목이 나오면 진입 이라고 빨간색 글씨로 표기해"
+   ※ 아래 👑 매수/매도 버튼(사람이 누르는 지시)과는 별개 — **시스템이 계산한 조건**이다.
+
+   ① ★ 고순도 변곡 — 엔진(export_lab_research.py)이 이미 판정한 verdict.high_purity
+      (5.0점 이상 + 바닥 긴 꼬리 지지 / 천장 과열 신호 겹침)가 이 방향에 붙어 있으면 진입.
+   ② 일반 변곡 — 점수가 기준(보통 3.0) 이상이면서 아래 세 가지를 **모두** 갖출 때만 진입:
+      · 거시 : 달러인덱스·미10년·VIX 중 이 방향을 거스르는 신호가 없다
+      · 수급 : COT·일별 OI 중 이 방향을 거스르는 신호가 없다(차근월물 OI ‘주의’는 제외)
+      · 손익비: 목표(매수=저항 · 매도=지지)까지 거리 / 손절(levels.stop)까지 거리 ≥ 1.2
+   ══════════════════════════════════════════════════════════════ */
+var LAB_ENTRY = { RR_MIN: 1.2, SCORE_MIN: 3.0 };
+
+function labEntrySignal(slot) {
+  var out = { on: false, side: '', purity: false, score: null, thr: LAB_ENTRY.SCORE_MIN,
+              macroOpp: 0, flowOpp: 0, rr: null, rrOk: false, scoreOk: false, note: '' };
+  if (!slot || slot.status !== 'active') return out;
+  var v = slot.verdict || {};
+  var sc = v.score || {};
+  var side = (v.side === 'buy' || v.side === 'sell') ? v.side : '';
+  if (sc.threshold != null && isFinite(+sc.threshold)) out.thr = +sc.threshold;
+  if (!side || v.hold) return out;
+  out.side = side;
+  out.score = isFinite(+sc[side]) ? +sc[side] : 0;
+  var opp = side === 'buy' ? 'sell' : 'buy';
+  var its = (slot.reasons && slot.reasons.items) || [];
+  its.forEach(function (e) {
+    if (!e || !e.tone) return;
+    if (e.kind === 'macro' && e.tone === opp) out.macroOpp++;
+    /* ‘warn’(차근월물 OI 비중·롤오버)은 방향을 거스르는 신호가 아니다 */
+    if (e.kind === 'flow' && e.tone === opp) out.flowOpp++;
+  });
+  /* 손익비 — 목표(매수=저항 / 매도=지지)와 손절(levels.stop) */
+  var L = slot.levels || {};
+  var px = +slot.price;
+  var tgt = side === 'buy' ? +L.resistance : +L.support;
+  var stp = +L.stop;
+  if (isFinite(px) && isFinite(tgt) && isFinite(stp)) {
+    var reward = side === 'buy' ? (tgt - px) : (px - tgt);
+    var risk = side === 'buy' ? (px - stp) : (stp - px);
+    if (risk > 0) out.rr = Math.round((reward / risk) * 100) / 100;
+  }
+  out.rrOk = (out.rr != null && out.rr >= LAB_ENTRY.RR_MIN);
+  out.scoreOk = out.score >= out.thr;
+  out.purity = !!(v.high_purity && (v.purity_sides || []).indexOf(side) >= 0);
+  if (out.purity) {
+    out.on = true;
+    out.note = '★ 고순도 변곡 — 5.0점 이상 + 꼬리·과열 겹침';
+    return out;
+  }
+  out.on = out.scoreOk && out.macroOpp === 0 && out.flowOpp === 0 && out.rrOk;
+  if (out.on) out.note = '점수 ' + out.score + '점 · 거시·수급 지지 · 손익비 ' + out.rr;
+  return out;
+}
+
+/* 리포트 창 ‘🎯 진입 조건’ 카드 — 왜 진입인지 / 왜 아닌지 그대로 보여 준다 */
+function labEntryCardHtml(s) {
+  var e = labEntrySignal(s);
+  if (!e.side) return '';
+  function mark(ok) {
+    return '<b class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓' : '✕') + '</b>';
+  }
+  var rrTxt = (e.rr == null) ? '—' : e.rr.toFixed(2);
+  return '<div class="lab-card lab-entrycard' + (e.on ? ' on' : '') + '">' +
+    '<div class="lab-h"><span>🎯 진입 조건</span>' +
+      '<span class="lab-entry' + (e.on ? ' on' : '') + '">' + (e.on ? '진입' : '미충족') + '</span></div>' +
+    '<div class="lab-entryrows">' +
+      '<div class="r">' + mark(e.scoreOk) + ' 점수 <b>' + labMoney(e.score) + '</b> / 기준 ' + labMoney(e.thr) + '점</div>' +
+      (e.purity ? '<div class="r">' + mark(true) + ' ★ 고순도 변곡(5.0점 이상 + 꼬리·과열 겹침)</div>' : '') +
+      '<div class="r">' + mark(e.macroOpp === 0) + ' 거시(달러인덱스·금리·VIX) 거스르는 신호 ' + e.macroOpp + '개</div>' +
+      '<div class="r">' + mark(e.flowOpp === 0) + ' 수급(COT·OI) 거스르는 신호 ' + e.flowOpp + '개</div>' +
+      '<div class="r">' + mark(e.rrOk) + ' 손익비 <b>' + rrTxt + '</b> / 기준 ' + LAB_ENTRY.RR_MIN + '</div>' +
+    '</div>' +
+    '<p class="lab-sub2">' + (e.on
+      ? (e.purity
+        ? '★ 고순도 변곡(5.0점 이상 + 꼬리·과열 겹침)이라 진입으로 표기합니다 — 전광판·판넬·이 창에 빨간 「진입」.'
+        : '점수·거시·수급·손익비를 모두 갖췄습니다 — 전광판·판넬·이 창에 빨간 「진입」으로 표기됩니다.')
+      : '진입 조건 전체를 갖춘 종목만 빨간 「진입」으로 표기합니다(매수·매도 방향 지시와는 별개).') + '</p>' +
+  '</div>';
+}
+
 function labOrderRerender() {
   try { labRefreshTextures(); } catch (e) { try { labDrawBoard(); } catch (e2) {} }
   var modal = $('labModal');
@@ -814,7 +897,7 @@ function labDrawBoard() {
   c.fillText((d && d.meta && d.meta.generated_label) ? d.meta.generated_label + ' 기준' : '동기화 중…', W - 30, 40);
   c.fillStyle = '#7fa6ba';
   c.font = font(18);
-  c.fillText('매일 가격 추적 · 변곡 3.0점 · ★고순도 별도', W - 30, 76);
+  c.fillText('매일 가격 추적 · 변곡 3.0점 · 빨간 「진입」 = 시스템 진입 조건 충족', W - 30, 76);
 
   /* ── 요약 칩 ── */
   var s = (d && d.summary) || {};
@@ -825,7 +908,12 @@ function labDrawBoard() {
     ['🟢 바닥 매수 ' + (s.buy || 0), '#7df0b0'],
     ['⚪ 중립 ' + (s.watch || 0), '#c8d8e4'],
     ['⏸ 보류 ' + (s.hold || 0), '#ffd479'],
-    ['★ 고순도 ' + (s.high_purity || 0), '#ffe9b0']
+    ['★ 고순도 ' + (s.high_purity || 0), '#ffe9b0'],
+    ['🎯 진입 ' + (function () {
+      var n = 0;
+      ((d && d.slots) || []).forEach(function (x) { if (x && x.status === 'active' && labEntrySignal(x).on) n++; });
+      return n;
+    })(), '#ff5a4a']
   ];
   var px = 32;
   chips.forEach(function (ch) {
@@ -876,6 +964,16 @@ function labDrawBoard() {
     c.fillStyle = '#eaf4fa';
     c.font = font(24);
     c.fillText((pos ? '📈 ' : '') + (st.name || st.symbol || ''), COL.name, y0);
+    /* (?v=92) 진입 조건 충족 — 종목명과 현재가 사이에 **빨간 「진입」** */
+    if (labEntrySignal(st).on) {
+      c.save();
+      c.textAlign = 'right';
+      c.shadowColor = 'rgba(255,40,26,.95)'; c.shadowBlur = 14;
+      c.fillStyle = '#ff2b1c';
+      c.font = font(23);
+      c.fillText('진입', COL.price - 12, y0 + 1);
+      c.restore();
+    }
     c.fillStyle = '#cfe3ef';
     c.font = font(22);
     c.fillText(String(st.price_fmt || '—'), COL.price, y0);
@@ -1072,6 +1170,18 @@ function labDrawStation(st) {
   c.font = '800 24px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillText(slot.change_spliced ? '월물 교체' :
     (chg == null ? '—' : (chg > 0 ? '+' : '') + chg + '%'), 22, 228);
+  /* (?v=92) 진입 조건 충족 — 판넬 오른쪽 위(가격 줄)에 **빨간 「진입」**
+     (아래 '+' + '변동% 줄·판정 배지와 겹치지 않게 가격 줄 오른쪽 빈 자리에 악힌다) */
+  if (labEntrySignal(slot).on) {
+    c.save();
+    c.textAlign = 'right';
+    c.shadowColor = 'rgba(255,40,26,.95)'; c.shadowBlur = 18;
+    c.fillStyle = '#ff2b1c';
+    c.font = '900 42px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText('진입', W - 22, 188);
+    c.restore();
+    c.textAlign = 'left';
+  }
   /* 판정 배지 — (?v=83) 글자가 배지 폭을 넘으면 폰트를 줄여 한 줄에 앉힌다 */
   c.fillStyle = accent;
   c.globalAlpha = 0.16; c.fillRect(20, 254, W - 40, 62); c.globalAlpha = 1;
@@ -1769,13 +1879,16 @@ function labVerdictCard(s) {
   var tone = v.tone || 'flat';
   var sc = v.score || {};
   var hp = v.high_purity ? '<span class="lab-hp">★ 고순도</span>' : '';
+  /* (?v=92) 진입 조건 충족 — 판정 배지 옆에 **빨간 「진입」** */
+  var ent = labEntrySignal(s);
+  var entChip = ent.on ? '<span class="lab-entry on">진입</span>' : '';
   var chg = s.change_pct;
   var chgTxt = s.change_spliced ? '월물 교체(비교 불가)'
     : (chg == null ? '—' : (chg > 0 ? '▲ ' + chg + '%' : (chg < 0 ? '▼ ' + Math.abs(chg) + '%' : '0.00%')));
   var chgCls = (chg == null || s.change_spliced) ? '' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : ''));
   return '<div class="lab-card lab-verdict tone-' + tone + '">' +
     '<div class="lv-top">' +
-      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + '</div>' +
+      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + entChip + '</div>' +
       '<div class="lv-conf">신뢰도 <b>' + labEsc(v.confidence || '—') + '</b></div>' +
     '</div>' +
     '<div class="lv-price"><b>' + labEsc(s.price_fmt || '—') + '</b>' +
@@ -1932,6 +2045,7 @@ function labReportHtml(s, d) {
   }
   var risks = (s.risks || []);
   return labVerdictCard(s) +
+    labEntryCardHtml(s) +
     labOrderCardHtml(s) +
     labPosCard(s) +
     '<div class="lab-card">' +
