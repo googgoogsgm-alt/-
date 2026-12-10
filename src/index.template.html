@@ -767,8 +767,7 @@
   body.tower-view #greet,
   body.tower-view #lcBar,
   body.tower-view #cfBar,
-  body.tower-view #shBar,
-  body.tower-view #heemang-follow{display:none !important}
+  body.tower-view #shBar{display:none !important}
   #tw-view-close{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));
     z-index:16;width:38px;height:38px;border-radius:50%;cursor:pointer;display:none;place-items:center;
     border:1.4px solid rgba(201,162,39,.85);background:rgba(9,17,29,.72);color:#f6e3a3;
@@ -1587,7 +1586,7 @@
     box-shadow:0 4px 14px rgba(244,155,180,.26)}
   .dm-pick[data-who="heemang"].on .dm-role{color:#c05a75}
   .dm-pick[data-who="heemang"] .dm-face{filter:saturate(1.1)}
-  /* 👑 회장님 인증 · 수행 모드 — 희망이가 열려 있을 때만 보인다 */
+  /* 👑 회장님 인증 — 희망이가 열려 있을 때만 보인다 */
   #dm-chair{display:none;border:1.4px solid #f0c4d2;background:#fff;cursor:pointer;
     font-family:inherit;font-size:11px;font-weight:900;color:#a33549;border-radius:999px;padding:5px 10px;
     align-items:center;gap:4px;white-space:nowrap}
@@ -1602,15 +1601,7 @@
   #dm-chair-row button{border:0;cursor:pointer;font-family:inherit;font-size:11px;font-weight:900;
     color:#fff;background:#e8607a;border-radius:9px;padding:7px 11px}
   #dm-chair-row .dm-chair-msg{flex:1 1 120px;min-width:0;font-size:10.5px;font-weight:800;color:#a33549;line-height:1.35}
-  /* 희망이 수행 모드 토글 — 관리자 인증 뒤에만 보이는 작은 알약 */
-  #heemang-follow{position:fixed;left:calc(10px + env(safe-area-inset-left));top:46%;z-index:12;display:none;
-    align-items:center;gap:5px;border:1.4px solid #f0c4d2;cursor:pointer;font-family:inherit;font-size:11.5px;
-    font-weight:900;color:#a33549;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-radius:999px;
-    padding:7px 11px;box-shadow:0 4px 14px rgba(9,15,28,.16);white-space:nowrap;
-    transform:translateY(-50%)}
-  #heemang-follow.show{display:inline-flex}
-  #heemang-follow.off{color:#6b7688;border-color:#cfd8e6;background:rgba(255,255,255,.9)}
-  body.touch #heemang-follow{font-size:11px;padding:6px 10px;top:42%}
+  /* 🩷 (?v=91) 희망이 '수행 중' 알약은 폐지 — 희망이는 200층 회장실에서 대기만 한다 */
   #desk-modal.heemang .dm-top{flex-wrap:wrap;gap:5px;justify-content:flex-start}
   #desk-modal.heemang .dm-top #dm-chair{margin-left:auto}
 
@@ -2736,7 +2727,7 @@
 </div>
 
 
-<!-- 🩷 희망이 수행 모드 토글 — 관리자 인증(회장님) 뒤에만 보인다 -->
+<!-- (?v=91) 희망이 수행 모드 토글 삭제 — 희망이는 200층 회장실에서 대기한다 -->
 
 <!-- 첫 방문자 대화 시작 안내 — 상단 구역 바 아래, 버튼·캐릭터를 가리지 않는 자리 -->
 <div id="first-visit" role="status" aria-live="polite">
@@ -2826,7 +2817,7 @@
         <button type="button" class="dm-convo" id="dm-convo" aria-pressed="false" title="켜면 대답이 끝난 뒤 자동으로 다시 듣습니다. 말로 끊고 바로 물어도 됩니다">🗣️ 연속 대화</button>
         <button type="button" class="dm-voice on" id="dm-voice" aria-pressed="true" title="희망이·루아·도현의 목소리 답변을 켜거나 끕니다">🔊 목소리 응답 ON</button>
         <button type="button" class="dm-voice" id="dm-stop" title="지금 나오는 목소리를 멈춥니다">⏹ 정지</button>
-        <button type="button" id="dm-chair" title="관리자 PIN으로 회장님 인증 · 희망이 수행 모드">👑 회장님 인증</button>
+        <button type="button" id="dm-chair" title="관리자 PIN으로 회장님 인증 · 희망이는 200층 회장실에서 대기">👑 회장님 인증</button>
       </div>
     </div>
     <div id="dm-chair-row">
@@ -19251,12 +19242,18 @@
     if (state.nearDesk) {
       state.nearDesk = null;
     }
-    // 🩷 피클 비서(희망이·방 안내) — 2.4m 안에 서면 대화 알약
+    // 🩷 피클 비서 — 방 안내 피클은 2.4m 안에서 대화 알약
+    //    (?v=91) 회장님 지시 "화면 아래 희망이와 대화버튼 삭제해" — 희망이 앞에서는 알약을 절대 띄우지 않는다
+    //    (희망이 캐릭터를 직접 누르거나 다가가면 말풍선으로 반긴다 · E 키는 그대로)
     var pk = nearestPickle(p);
     if (pk) {
       state.nearPickle = pk;
       state.near = null; state.nearTV = null; state.nearDesk = null; state.nearPortal = null;
-      var ptxt = pk.who === 'heemang' ? '🩷 희망이와 대화' : '🩷 ' + pk.label + '와 대화';
+      if (pk.who === 'heemang') {
+        if (el.classList.contains('show')) el.classList.remove('show');
+        return;
+      }
+      var ptxt = '🩷 ' + pk.label + '와 대화';
       if ($('near-text').textContent !== ptxt) $('near-text').textContent = ptxt;
       el.classList.add('show');
       return;
@@ -27657,7 +27654,7 @@
     updateGreetings();
     updateBubbles(dt);
     updateHosts(dt);      // 프런트데스크 두 캐릭터
-    updateHeemang(dt);    // 🩷 희망이(피클 비서) · 수행 모드
+    updateHeemang(dt);    // 🩷 희망이(피클 비서) · 200층 회장실 대기
     updateNewsTV(dt);
     updatePortals(dt);    // 회의실 ↔ 중앙홀 포털 링 회전
     updateDokdoVista(dt); // 창밖 동해 물결·선박·갈매기·독도 LIVE(2층에서만)
@@ -27738,9 +27735,10 @@
   /* ══════════════════════════════════════════════════════════════════
      🩷 희망이 — 독도국제무역 회장님 전담 AI 비서 (분홍 'ㅈ' 피클)
      ──────────────────────────────────────────────────────────────
-     · 1층 중앙홀 프런트데스크 옆, 2층에서는 회의실 안에 기본으로 서 있다.
-     · 관리자 PIN 인증(🔐 관리 · 2층 회의실 PIN · 상담 창 👑)을 한 번 하면
-       회장님 수행 모드 — 회장님 곁(뒤 오른쪽 1.35m)을 따라다니며 모든 층을 함께 간다.
+     · (?v=91) 회장님 지시 "희망이 나 따라 다니지 말고 회장실에 대기 하게 해"
+       → 200층 회장실(집무실)에만 있다. 1층·2층·3층·27층·120층에서는 모습도 말풍선도 없고
+         따라다니지 않는다. 200층 회장실에 오르면 그 자리에서 반긴다.
+     · 관리자 PIN 인증(🔐 관리 · 2층 회의실 PIN · 상담 창 👑)은 그대로 — 인증해도 따라다니지 않는다.
      · PIN 원문은 저장하지 않는다. localStorage 에는 '인증했다'는 표시(1)만 둔다.
      · 브리프(secretary_brief.json)는 매일 09:30 동기화된 국제상품 분석 데이터다.
      ══════════════════════════════════════════════════════════════════ */
@@ -27766,13 +27764,15 @@
     id: 'heemang',
     fig: null, group: null, proxy: null,
     adminUnlocked: false,      // 관리자 PIN 인증을 한 번이라도 통과했는가
-    isChairman: false,         // 지금 이 방문자가 회장님인가(수행 모드의 기준)
-    following: false,          // 수행 모드 켜짐
+    isChairman: false,         // 지금 이 방문자가 회장님인가
+    following: false,          // (?v=91) 따라다니기 폐지 — 늘 false. 회장실에서 대기만 한다
     arrived: false,            // 이번 접속에서 이미 맞이했는가
-    floor: 1,
-    pos: null, yaw: Math.PI, speed: 0,
-    homeHall: { x: 3.7, z: 9.8, ry: Math.PI },
-    home2F: { x: -4.2, z: -2.2, ry: 0.983 }
+    floor: 200,
+    pos: null, yaw: 0.92, speed: 0,
+    /* 🩷 (?v=91) 회장님 지시 "희망이 나 따라 다니지 말고 회장실에 대기 하게 해"
+       → 서 있는 곳은 200층 회장실 한 곳뿐. 집무 데스크 오른쪽 옆, 응접 소파 쪽을 바라보는
+         자리 — 회장님이 엘리베이터에서 들어와 데스크로 걷는 동선을 막지 않는다. */
+    home200: { x: 5.75, z: -27.55, ry: 1.05 }
   };
   var ROOM_PICKLES = {};       // { fx: {fig, zone, ...}, ... }
   var PICKLE_ROOMS = [
@@ -27784,28 +27784,15 @@
     { zone: 'ags', name: '농축산물 · 희망이', short: '농축산물' }
   ];
 
+  /* (?v=91) 희망이의 자리 — 200층 회장실 하나뿐 */
   function heemangHome() {
-    return state.floor === 2 ? HEEMANG.home2F : HEEMANG.homeHall;
+    return HEEMANG.home200;
   }
 
-  /* 방문자 뒤 오른쪽 1.35m — 수행 모드의 목표 지점
-     🚫 복합문화공간(긴 통로·영화관·노래방·오락실 = z > 13)에는 따라 들어가지 않는다.
-        회장님이 문화공간으로 들어가면 희망이는 문 앞(z ≤ 12.2)에서 멈춰 대기하고,
-        중앙홀·종목방으로 돌아오면 다시 곁으로 수행한다. */
-  var HOPE_GATE_Z = 12.2;
+  /* 회장님을 따라다니지 않는다 — 목표 지점은 늘 회장실의 대기 자리다.
+     (검증 API 호환용으로 이름만 남긴다) */
   function heemangTarget() {
-    var a = state.avatar;
-    if (!a) return { x: 0, z: 4.5 };
-    var ry = a.rotation.y;
-    var fx = Math.sin(ry), fz = Math.cos(ry);
-    var rx = -Math.cos(ry), rz = Math.sin(ry);
-    var tx = a.position.x - fx * 1.25 + rx * 0.42;
-    var tz = a.position.z - fz * 1.25 + rz * 0.42;
-    if (tz > HOPE_GATE_Z || a.position.z > 13.0) {
-      tx = clamp(a.position.x, CORRIDOR.x0 + 0.7, CORRIDOR.x1 - 0.7);
-      tz = HOPE_GATE_Z;
-    }
-    return { x: tx, z: tz };
+    return { x: HEEMANG.home200.x, z: HEEMANG.home200.z };
   }
 
   function heemangSay(text, speak) {
@@ -27829,95 +27816,104 @@
   }
 
   function heemangUpdateChip() {
+    /* (?v=91) '🩷 희망이 수행 중' 알약은 폐지 — 어떤 경우에도 띄우지 않는다 */
     var b = $('heemang-follow');
-    if (b) {
-      b.classList.toggle('show', !!HEEMANG.adminUnlocked);
-      b.classList.toggle('off', !HEEMANG.following);
-      b.textContent = HEEMANG.following ? '🩷 희망이 수행 중' : '🩷 희망이 대기';
-    }
+    if (b) b.classList.remove('show');
     var c = $('dm-chair');
     if (c) {
-      c.classList.toggle('on', !!HEEMANG.isChairman && HEEMANG.following);
-      c.textContent = HEEMANG.isChairman
-        ? (HEEMANG.following ? '🩷 수행 중 · 끄기' : '🩷 수행 시작')
-        : '👑 회장님 인증';
+      c.classList.toggle('on', !!HEEMANG.isChairman);
+      c.textContent = HEEMANG.isChairman ? '👑 회장님 인증됨' : '👑 회장님 인증';
+      c.title = HEEMANG.isChairman
+        ? '회장님으로 인증되었습니다 · 희망이는 200층 회장실에서 대기합니다'
+        : '관리자 PIN으로 회장님 인증 · 희망이 200층 회장실';
     }
   }
 
-  /* 희망이를 지금 층의 목표 지점에 바로 세운다(층 이동·첫 등장) */
+  /* 희망이를 지정 자리에 바로 세운다(층 이동·첫 등장) */
   function heemangSnapTo(x, z) {
     if (!HEEMANG.fig) return;
     HEEMANG.pos.set(x, state.floorY, z);
     HEEMANG.fig.group.position.copy(HEEMANG.pos);
   }
 
-  /* 회장님 맞이 — 중앙홀 입구(z=4.5)에 나타나 곧바로 곁으로 걸어온다 */
-  function heemangArrival(reason) {
-    if (!HEEMANG.fig) return;
-    var a = state.avatar;
-    if (state.floor === 1) {
-      var sx = a ? clamp(a.position.x + 2.3, HALL.x0 + 1.2, HALL.x1 - 1.2) : 2.3;
-      heemangSnapTo(sx, 4.5);
-    } else {
-      var t = heemangTarget();
-      heemangSnapTo(t.x + 1.2, t.z + 1.2);
-    }
-    HEEMANG.yaw = Math.atan2((a ? a.position.x : 0) - HEEMANG.pos.x,
-                             (a ? a.position.z : 4.5) - HEEMANG.pos.z);
-    HEEMANG.fig.group.rotation.y = HEEMANG.yaw;
-    HEEMANG.following = true;
-    heemangUpdateChip();
-    heemangSay('회장님, 오셨습니까! 바로 곁에서 수행하겠습니다.');
-    toast('🩷 희망이 — 회장님, 오셨습니까! 바로 곁에서 수행하겠습니다', 4200);
-    HEEMANG.arrived = true;
+  /* (?v=91) 회장실 대기 자리로 바로 세운다 */
+  function heemangSnapTo200() {
+    var hm = HEEMANG.home200;
+    heemangSnapTo(hm.x, hm.z);
+    HEEMANG.yaw = hm.ry;
+    if (HEEMANG.fig) HEEMANG.fig.group.rotation.y = hm.ry;
   }
 
-  /* 관리자 PIN 통과 → 회장님 인증 · 수행 모드 */
+  /* 🩷 200층 회장실에서 반기는 인사 — 말풍선 + 손 흔들기 + 목소리 */
+  function heemangGreet(chairman) {
+    var fig = HEEMANG.fig;
+    if (!fig || state.floor !== 200) return;
+    var line = chairman
+      ? '회장님, 오셨습니까! 200층 회장실에서 대기하고 있었습니다.'
+      : '안녕하세요! 희망이입니다. 200층 회장실에서 회장님을 기다리고 있었어요.';
+    try { if (fig.parts) fig.parts.emote = { kind: 'wave', t: 0, dur: 2.2 }; } catch (e) {}
+    heemangSay(line);
+  }
+
+  /* 회장님 맞이 — 이제 따라다니지 않고 200층 회장실에서 반긴다 */
+  function heemangArrival(reason) {
+    if (!HEEMANG.fig) return;
+    HEEMANG.following = false;
+    heemangUpdateChip();
+    heemangSnapTo200();
+    if (state.floor !== 200) { HEEMANG.pendingGreet = true; return; }
+    HEEMANG.arrived = true;
+    heemangGreet(HEEMANG.isChairman);
+  }
+
+  /* 관리자 PIN 통과 → 회장님 인증 (수행 모드 없음 — 희망이는 회장실에서 대기) */
   function heemangChairmanOn(opts) {
     opts = opts || {};
     var first = !HEEMANG.isChairman;
     HEEMANG.adminUnlocked = true;
     HEEMANG.isChairman = true;
-    HEEMANG.following = true;
+    HEEMANG.following = false;                       // (?v=91) 따라다니지 않는다
     try { localStorage.setItem(CHAIRMAN_KEY, '1'); } catch (e) {}
     try { syncChairmanAvatar(); } catch (e) {}      // 🐰 즉시 토끼로 — 새로고침 필요 없음
     heemangUpdateChip();
-    if (first || opts.arrive) {
-      heemangArrival(opts.via || 'pin');
-    } else {
-      heemangSay('회장님, 수행 모드를 다시 켰습니다.');
+    if (state.floor === 200) {
+      if (first || opts.arrive) { heemangSnapTo200(); heemangGreet(true); HEEMANG.arrived = true; }
+      else heemangSay('회장님, 회장실에서 대기하고 있습니다.');
+    } else if (first || opts.arrive) {
+      toast('🩷 회장님 인증 완료 — 희망이는 200층 회장실에서 대기합니다', 4200);
     }
     return true;
   }
 
-  function heemangToggleFollow(force) {
-    var want = (force == null) ? !HEEMANG.following : !!force;
-    HEEMANG.following = want;
+  /* (?v=91) 수행(따라다니기) 폐지 — 버튼·검증 API 호환용. 늘 회장실 대기. */
+  function heemangToggleFollow() {
+    HEEMANG.following = false;
     heemangUpdateChip();
-    heemangSay(want ? '회장님, 다시 곁에서 수행하겠습니다.' : '회장님, 여기서 대기하겠습니다.');
-    toast(want ? '🩷 희망이 수행 모드 켜짐' : '🩷 희망이 잠시 대기', 2200);
+    toast('🩷 희망이는 200층 회장실에서 대기합니다', 2600);
+    return false;
   }
 
   function chairmanRemembered() {
     try { return localStorage.getItem(CHAIRMAN_KEY) === '1'; } catch (e) { return false; }
   }
 
-  /* 접속 직후 — 이 브라우저에서 한 번 인증한 적이 있으면 곧바로 알아본다 */
+  /* 접속 직후 — 이 브라우저에서 한 번 인증한 적이 있으면 곧바로 알아본다
+     (?v=91) 이제 어디로 뛰어오지 않는다 — 표시만 해 두고, 200층 회장실에 오르면 반긴다 */
   function maybeChairmanArrival() {
-    if (HEEMANG.arrived || !HEEMANG.fig) return false;
+    if (!HEEMANG.fig) return false;
     if (!chairmanRemembered()) return false;
     HEEMANG.adminUnlocked = true;
     HEEMANG.isChairman = true;
-    HEEMANG.following = true;
+    HEEMANG.following = false;
     heemangUpdateChip();
-    heemangArrival('memory');
     return true;
   }
 
-  /* 가까운 피클 비서 찾기 — 2.4m 안 (방 앞 피클은 1층에만 있다) */
+  /* 가까운 피클 비서 찾기 — 2.4m 안 (방 앞 피클은 1층에만, 희망이는 200층 회장실에만) */
   function nearestPickle(p) {
     var best = null, bestD = 2.4;
-    if (HEEMANG.fig) {
+    /* (?v=91) 희망이는 200층 회장실에만 있다 — 다른 층에서는 대화 알약·E 키 대상이 아니다 */
+    if (HEEMANG.fig && state.floor === 200) {
       var hd = Math.hypot(p.x - HEEMANG.fig.group.position.x, p.z - HEEMANG.fig.group.position.z);
       if (hd < bestD) { bestD = hd; best = { kind: 'pickle', who: 'heemang', zone: '', label: '희망이' }; }
     }
@@ -27933,8 +27929,9 @@
 
   function openPickle(hit) {
     if (!hit) return;
-    if (hit.who === 'heemang') openHeemang('');
-    else openHeemang(hit.zone || '');
+    /* (?v=91) 희망이는 200층 회장실에서만 만날 수 있다 */
+    if (hit.who === 'heemang') { if (state.floor === 200) openHeemang(''); return; }
+    openHeemang(hit.zone || '');
   }
 
   /* ── 3D 배치 ─────────────────────────────────────── */
@@ -27943,9 +27940,13 @@
     fig.group.scale.set(1.0, 1.0, 1.0);
     HEEMANG.fig = fig;
     HEEMANG.group = fig.group;
-    HEEMANG.pos = new THREE.Vector3(HEEMANG.homeHall.x, 0, HEEMANG.homeHall.z);
+    /* (?v=91) 처음부터 200층 회장실 대기 자리에 세우고, 200층이 아니면 보이지 않게 한다 */
+    var hm = HEEMANG.home200;
+    HEEMANG.pos = new THREE.Vector3(hm.x, towerFloorY(200), hm.z);
     fig.group.position.copy(HEEMANG.pos);
-    fig.group.rotation.y = HEEMANG.homeHall.ry;
+    fig.group.rotation.y = hm.ry;
+    HEEMANG.yaw = hm.ry;
+    fig.group.visible = (state.floor === 200);
     state.scene.add(fig.group);
 
     // 누르기용 보이지 않는 프록시(길을 막지 않는다 — 충돌체를 넣지 않는다)
@@ -27991,93 +27992,74 @@
     });
   }
 
-  /* ── 매 프레임: 수행 모드 이동 + 대기 자세 ── */
+  /* ── 매 프레임: 200층 회장실 대기 (따라다니지 않는다) ── */
   function updateHeemang(dt) {
     var h = HEEMANG;
     if (!h.fig || !h.pos) return;
     var y = state.floorY;
+    var on200 = (state.floor === 200);
+    var aP = state.avatar ? state.avatar.position : null;
 
-    // 층이 바뀌면 — 수행 중이면 회장님 뒤로, 아니면 그 층의 기본 자리로
-    if (h.floor !== state.floor) {
-      h.floor = state.floor;
-      /* (?v=77) 1층이 아닌 층으로 옴기면 떠 있던 안내 말풍선을 바로 거둔다
-         (1층 프런트데스크 안내가 3F 엘리베이터 단추를 가리던 문제) */
-      if (state.floor !== 1 && h.fig && h.fig.bubbleState) {
-        h.fig.bubbleState = null;
-        if (h.fig.bubble) { h.fig.bubble.sprite.visible = false; h.fig.bubble.sprite.material.opacity = 0; }
+    /* (?v=91) 희망이는 200층 회장실에만 있다 — 다른 층에서는 모습도, 말풍선도, 걸음도 없다 */
+    if (!on200) {
+      if (h.fig.group.visible) {
+        h.fig.group.visible = false;
+        h.floor = state.floor;
+        h.lastGreetAt = null;
+        if (h.fig.bubbleState) {
+          h.fig.bubbleState = null;
+          if (h.fig.bubble) { h.fig.bubble.sprite.visible = false; h.fig.bubble.sprite.material.opacity = 0; }
+        }
       }
-      if (h.following && state.avatar) {
-        var t0 = heemangTarget();
-        h.pos.set(t0.x, y, t0.z);
-      } else {
-        var hm = heemangHome();
-        h.pos.set(hm.x, y, hm.z);
-        h.yaw = hm.ry;
-      }
+      // 다음에 올라오면 바로 그 자리에 서 있도록 미리 앉혀 둔다(보이지 않는 상태)
+      h.pos.set(h.home200.x, y, h.home200.z);
+      h.yaw = h.home200.ry;
+      h.fig.group.position.set(h.pos.x, y, h.pos.z);
+      h.fig.group.rotation.y = h.yaw;
+      return;
     }
 
+    /* 200층 회장실에 처음 올라온 순간 — 대기 자리로 세우고 반긴다 */
+    if (!h.fig.group.visible || h.floor !== 200) {
+      h.fig.group.visible = true;
+      h.floor = 200;
+      heemangSnapTo200();
+      h.lastGreetAt = state.elapsed;
+      h.arrived = true;
+      heemangGreet(h.isChairman);
+    }
+
+    // 대기 자리로 부드럽게 (회장님 동선을 막지 않는 데스크 오른쪽 옆 고정 자리)
+    var hm = h.home200;
+    var dxh = hm.x - h.pos.x, dzh = hm.z - h.pos.z;
+    var dist2 = Math.hypot(dxh, dzh);
     var speed = 0;
-    // 🚫 회장님이 복합문화공간(z > 13)에 있으면 희망이는 문 앞에서 기다린다
-    var gateWait = !!(state.floor === 1 && state.avatar && state.avatar.position.z > 13.0);
-    if (h.following && state.avatar) {
-      var t = heemangTarget();
-      var dx = t.x - h.pos.x, dz = t.z - h.pos.z;
-      var dist = Math.hypot(dx, dz);
-      if (dist > 0.32) {
-        // 회장님보다 조금 더 빠르게 — 걷기(4.6)·빠른 걷기(7.6) 모두 따라잡는다
-        var avSpeed = state.speedSmooth || 0;
-        var want = Math.min(8.0, Math.max(4.9, avSpeed * 1.25 + 1.2) + dist * 1.6);
-        var step = Math.min(dist, want * dt);
-        var pt = new THREE.Vector3(h.pos.x + (dx / dist) * step, y, h.pos.z + (dz / dist) * step);
-        pushOutOfColliders(pt);
-        speed = Math.hypot(pt.x - h.pos.x, pt.z - h.pos.z) / Math.max(dt, 0.0001);
-        h.pos.x = pt.x; h.pos.z = pt.z;
-        var ty = Math.atan2(dx, dz);
-        var diff = ((ty - h.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-        h.yaw += diff * Math.min(1, dt * 7);
-      } else if (state.avatar) {
-        // 도착 — 문 앞에서 기다릴 때는 복도 쪽(+z)을, 아니면 회장님이 보는 쪽을 함께 본다
-        var face = gateWait ? 0 : state.avatar.rotation.y;
-        var d2 = ((face - h.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-        h.yaw += d2 * Math.min(1, dt * 4.5);
-      }
-      // 문 앞 대기 안내 — 25초에 한 번만 살짝 알린다
-      if (gateWait && dist < 0.7 && state.elapsed - (h.gateSayAt == null ? -1e9 : h.gateSayAt) > 25) {
-        h.gateSayAt = state.elapsed;
-        showBubble(h.fig, '희망이', HEEMANG.isChairman
-          ? '회장님, 문화공간에는 제가 들어가지 않고 이 문 앞에서 기다리겠습니다.'
-          : '문화공간에는 들어가지 않고 이 문 앞에서 기다릴게요.');
-      }
-    } else {
-      // 대기 — 기본 자리에서 방문객 쪽을 살짝 바라본다
-      var hm2 = heemangHome();
-      var hdx = hm2.x - h.pos.x, hdz = hm2.z - h.pos.z;
-      if (!h.adminUnlocked && Math.hypot(hdx, hdz) > 0.35) {
-        h.pos.x += hdx * Math.min(1, dt * 1.6);
-        h.pos.z += hdz * Math.min(1, dt * 1.6);
-        h.yaw = Math.atan2(hdx, hdz);
-      }
+    if (dist2 > 0.06) {
+      var step = Math.min(dist2, 3.2 * dt);
+      speed = step / Math.max(dt, 0.0001);
+      h.pos.x += (dxh / dist2) * step;
+      h.pos.z += (dzh / dist2) * step;
     }
 
-    // 🚫 안전장치 — 어떤 이유로도 복합문화공간(z > 12.2) 안으로는 들어가지 않는다
-    if (state.floor === 1 && h.pos.z > HOPE_GATE_Z) h.pos.z = HOPE_GATE_Z;
+    // 회장님이 가까이 오면 그쪽을 바라보고, 멀면 회장실 입구(동쪽) 쪽을 바라본다
+    var wantYaw = hm.ry;
+    if (aP) {
+      var adx = aP.x - h.pos.x, adz = aP.z - h.pos.z;
+      if (Math.hypot(adx, adz) < 5.2) wantYaw = Math.atan2(adx, adz);
+    }
+    var dy = ((wantYaw - h.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    h.yaw += dy * Math.min(1, dt * 3.4);
 
     h.fig.group.position.set(h.pos.x, y, h.pos.z);
     h.fig.group.rotation.y = h.yaw;
     animatePickle(h.fig, dt, state.elapsed + 1.3, speed);
 
-    // 🩷 1층 프런트데스크에서 가까이 오면 먼저 인사한다 — 앉아서 기다리지만 않게 (반경 5.5m · 15초 쿨다운)
-    //    (?v=77) 이 인사는 **1층 프런트데스크 안내**다 — 2F·3F·120F·200F 에서는 뜨지 않는다
-    //    (층마다 x,z 가 겹쳐 3층에서도 1층 안내 말풍선이 뜨던 문제)
-    if (state.floor === 1 && state.avatar && !h.fig.bubbleState) {
-      var aP = state.avatar.position;
+    // 🩷 회장실로 다가오면 반긴다 — 4.6m 안 · 20초 쿨다운(올라온 첫 순간은 위에서 이미 인사했다)
+    if (aP && !h.fig.bubbleState) {
       var nearH = Math.hypot(aP.x - h.pos.x, aP.z - h.pos.z);
-      if (nearH < 5.5 && state.elapsed - (h.lastGreetAt == null ? -1e9 : h.lastGreetAt) > 15) {
+      if (nearH < 4.6 && state.elapsed - (h.lastGreetAt == null ? -1e9 : h.lastGreetAt) > 20) {
         h.lastGreetAt = state.elapsed;
-        h.fig.parts.emote = { kind: 'wave', t: 0, dur: 2.2 };
-        showBubble(h.fig, '희망이', HEEMANG.isChairman
-          ? '회장님, 희망이 대기 중입니다. 무엇이든 물어보세요!'
-          : '안녕하세요! 희망이입니다. 무엇이든 물어보세요!');
+        heemangGreet(h.isChairman);
       }
     }
 
@@ -29728,7 +29710,7 @@
         say((r && r.error === 'net') ? 'PIN 확인 서버에 연결하지 못했습니다.' : '관리자 PIN이 맞지 않습니다.', true);
         return;
       }
-      say('회장님 인증 완료 · 희망이 수행 모드를 켰습니다.', false);
+      say('회장님 인증 완료 · 희망이는 200층 회장실에서 대기합니다.', false);
       var row = $('dm-chair-row');
       if (row) row.classList.remove('show');
       heemangChairmanOn({ via: 'desk' });
@@ -30309,10 +30291,13 @@
       var el = $('dm-' + w);
       if (el) el.addEventListener('click', function () { switchDeskWho(w); });
     });
-    // 👑 회장님 인증 · 수행 모드 토글 (희망이 상담 중)
+    // 👑 회장님 인증 (희망이 상담 중) — 희망이는 200층 회장실에서 대기한다
     var chair = $('dm-chair');
     if (chair) chair.addEventListener('click', function () {
-      if (HEEMANG.isChairman) { heemangToggleFollow(); renderDeskWho(); return; }
+      if (HEEMANG.isChairman) {
+        toast('🩷 회장님으로 인증되어 있습니다 · 희망이는 200층 회장실에서 대기합니다', 3000);
+        renderDeskWho(); return;
+      }
       var row = $('dm-chair-row');
       if (row) row.classList.toggle('show');
       var pin = $('dm-chair-pin');
@@ -31362,7 +31347,7 @@
       if (inp) inp.value = '';
       adminMsg('');
       loadAdminStats();
-      // 🩷 관리자 PIN 통과 = 회장님 인증 → 희망이 수행 모드
+      // 🩷 관리자 PIN 통과 = 회장님 인증 (희망이는 200층 회장실에서 대기)
       heemangChairmanOn({ via: 'admin' });
     }).catch(function (e) {
       adminMsg(STAFF.isMissing(e)
@@ -34354,7 +34339,7 @@
           group: function () { return state.deskGroup; }, monitor: function () { return state.deskMonitor; },
           gesture: hostGesture, say: hostSay, refreshMonitor: updateDeskMonitor
         },
-        // 🩷 희망이 — 검증·디버그용(상태·위치·브리프·수행 모드)
+        // 🩷 희망이 — 검증·디버그용(상태·위치·브리프·200층 회장실 대기)
         heemang: {
           obj: HEEMANG, pickles: ROOM_PICKLES, open: openHeemang,
           chairman: function (via) { return heemangChairmanOn({ via: via || 'api' }); },
