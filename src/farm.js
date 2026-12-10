@@ -916,6 +916,8 @@ function farmHarvest(i) {
   if (golden) FARM.st.inv.gold[crop.id]++; else FARM.st.inv.crops[crop.id]++;
   FARM.st.harvested++;
   FARM.st.dex[crop.id] = true;
+  /* 🏆 (?v=93) 주간 랭킹판 — 수확한 순간 기록(기본 10 · 황금 20 DKD 상당) */
+  if (typeof RANK !== 'undefined' && RANK.bump) RANK.bump(golden ? 'gold' : 'crop', golden ? FARM.SELL * FARM.GOLDEN_X : FARM.SELL, crop.name);
   FARM.st.plots[i] = null;
   FARM.save();
   FARM.plots[i].state = null;

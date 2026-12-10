@@ -861,7 +861,143 @@ function buildSkyBridge120() {
 
   luxBridge(g, R, Y);     // 💎 대리석·벨벳·샴페인골드·샹들리에 최고급 소품
   buildBridgeScreen(g, R, Y);   // 📺 유튜브 대형 화면(촛불 탁자 자리 대신 동쪽 라운지)
+  buildBridgeHealing(g, R, Y);  // 🌊 (?v=93) 바다 멍 · 차트 힐링존 — 선베드 3 + 티테이블 + 안내 푯말
   return g;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🌊 (?v=93) 120F 「바다 멍 · 차트 힐링존」
+   (2026-12-11 지시: "120층 스카이 브릿지 한쪽에 선베드(2~3개)와 작은 나무 테이블,
+    안내 푯말을 배치한 「🌊 바다 멍 · 차트 힐링존」 … 선베드 가까이 가서 누르거나 앉기 버튼을
+    누르면 1인칭/오션뷰 시점으로 편안히 누워/앉아 바다를 바라보며 쉴 수 있고,
+    1분(60초) 휴식 완료 시 하루 1회 힐링 보너스 +10 DKD")
+   · 자리  브릿지 북서쪽 통유리창가(전망·동선을 가리지 않는 가장자리).
+   · 시선  선베드는 북쪽 통유리(429m 동해)를 향해 눕는다 — 앉으면 카메라가 배게 높이(0.9m)로
+            내려가 발끝 너머 바다를 바라본다. (엘리베이터는 서쪽 끝, 카페 테이블은 중앙)
+   · 기록  누르는 자리는 매트리스·등받이(CHAIRS kind 'heal') — 앉기 단추와 같은 길.
+   ══════════════════════════════════════════════════════════════ */
+function buildBridgeHealing(g, R, Y) {
+  if (!g) return null;
+  var M = twLuxMats();
+  var S = twSrgbMats({
+    cream: new THREE.MeshStandardMaterial({ color: 0xf2ead9, roughness: 0.92, metalness: 0.02 }),
+    cream2: new THREE.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 0.94, metalness: 0.02 }),
+    sand: new THREE.MeshStandardMaterial({ color: 0xcbb898, roughness: 1.0, metalness: 0.0 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 0.34, metalness: 0.45 }),
+    wood: new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 0.72, metalness: 0.08 }),
+    teal: new THREE.MeshStandardMaterial({ color: 0x2f7f8e, roughness: 0.55, metalness: 0.08 })
+  });
+  var zone = new THREE.Group();
+  zone.name = 'bridge-healing';
+  g.add(zone);
+
+  var BEDZ = -35.9;                       // 통유리(z=-38)에서 1.1m 안쪽
+  var BEDS = [-41.8, -38.9, -36.0];
+
+  /* ① 모래빛 러그 — 존의 경계를 조용하게 보여 준다(바닥과 1.2cm 띄워 지글거림 없음) */
+  var rug = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 3.5),
+    new THREE.MeshStandardMaterial({ color: 0xbda57e, roughness: 1, metalness: 0, transparent: true, opacity: 0.96 }));
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(-38.9, Y + 0.012, BEDZ + 0.05);
+  zone.add(rug);
+  [-1, 1].forEach(function (s) {
+    var trim = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.06),
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55, toneMapped: false }));
+    trim.rotation.x = -Math.PI / 2;
+    trim.position.set(-38.9, Y + 0.014, BEDZ + 0.05 + s * 1.72);
+    zone.add(trim);
+  });
+
+  /* ② 선베드 3개 — 금장 다리 · 크림 매트리스 · 등받이 · 배게 · 개은 수건 */
+  BEDS.forEach(function (bx, i) {
+    var bed = new THREE.Group();
+    bed.position.set(bx, Y, BEDZ);
+    bed.name = 'sunbed-' + (i + 1);
+    zone.add(bed);
+
+    [-1, 1].forEach(function (sx) {
+      [-1, 1].forEach(function (sz) {
+        bed.add(twBox(0.07, 0.30, 0.07, sx * 0.34, 0.15, sz * 0.86, S.frame));
+      });
+      bed.add(twBox(0.05, 0.05, 1.78, sx * 0.36, 0.31, 0, S.frame));     // 가로 보
+    });
+    var deck = twBox(0.84, 0.07, 1.92, 0, 0.36, 0, S.frame);
+    bed.add(deck);
+    var mat = twBox(0.80, 0.13, 1.80, 0, 0.45, -0.02, S.cream);
+    bed.add(mat);
+    /* 등받이 — 남쪽(+z) 끝에서 38° 올라 등이 기댄다 */
+    var back = twBox(0.80, 0.11, 0.74, 0, 0, 0, S.cream2);
+    back.position.set(0, 0.72, 0.60);
+    back.rotation.x = -0.66;
+    bed.add(back);
+    bed.add(twBox(0.80, 0.09, 0.10, 0, 0.70, 0.95, S.frame));             // 등받이 아래 금장 힌지
+    var pillow = twBox(0.46, 0.10, 0.26, 0, 0.60, 0.60, S.cream);
+    pillow.rotation.x = -0.5;
+    bed.add(pillow);
+    bed.add(twBox(0.30, 0.07, 0.24, -0.16, 0.55, -0.74, S.cream2));       // 개은 수건
+    bed.add(twBox(0.30, 0.06, 0.22, -0.16, 0.62, -0.74, S.cream));
+    /* 청록 포인트 띠 — 크림 매트리스가 바닥·유리에 묻혀 보이지 않게 */
+    bed.add(twBox(0.82, 0.015, 0.16, 0, 0.518, -0.52, S.teal));
+    bed.add(twBox(0.82, 0.015, 0.06, 0, 0.518, 0.30, S.teal));
+
+    /* 누르면 앉기 — 매트리스와 등받이가 곧 누르는 자리 */
+    var idx = CHAIRS.length;
+    mat.userData.hit = { kind: 'chair', index: idx };
+    back.userData.hit = { kind: 'chair', index: idx };
+    pillow.userData.hit = { kind: 'chair', index: idx };
+    state.pickable.push(mat, back, pillow);
+    CHAIRS.push({ x: bx, z: BEDZ, y: Y, ry: Math.PI, kind: 'heal', group: bed });
+    state.colliders.push({ type: 'box', x: bx, z: BEDZ, hw: 0.5, hd: 1.02, level: 120 });
+  });
+
+  /* ③ 작은 나무 테이블 — 선베드 옆(동쪽 끝), 라탄 의자 하나 */
+  var tx = -33.4, tz = BEDZ + 0.25;
+  zone.add(twCyl(tx, tz, 0.09, Y + 0.03, 0.62, 10, S.wood, 0.09));
+  zone.add(twCyl(tx, tz, 0.34, Y + 0.64, 0.06, 20, S.wood, 0.34));
+  zone.add(twCyl(tx, tz, 0.30, Y + 0.70, 0.02, 20, S.frame, 0.30));
+  zone.add(twCyl(tx, tz, 0.05, Y + 0.76, 0.10, 8, M.glass, 0.05));        // 작은 유리 화분
+  zone.add(twCyl(tx - 0.8, tz + 0.05, 0.26, Y + 0.02, 0.42, 14, S.cream2, 0.27));   // 낮은 의자
+  zone.add(twCyl(tx - 0.8, tz + 0.05, 0.28, Y + 0.44, 0.05, 14, S.cream, 0.28));
+  state.colliders.push({ type: 'circle', x: tx, z: tz, r: 0.42, level: 120 });
+  state.colliders.push({ type: 'circle', x: tx - 0.8, z: tz + 0.05, r: 0.36, level: 120 });
+
+  /* ④ 안내 푯말 — 존 동쪽 끝, 서쪽에서 걸어오는 사람을 본다 */
+  var signX = -31.6, signZ = BEDZ + 1.35;
+  var plate = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.02),
+    new THREE.MeshBasicMaterial({
+      map: twTextTexture([
+        { text: '🌊 바다 멍 · 차트 힐링존', size: 92, color: '#fff3cf' },
+        { text: '선베드에 누워 1분 쉬면 하루 1회 +10 DKD', size: 46, color: '#e7cd77' }
+      ], { W: 1024, H: 420, bg: '#0a1a2a' }),
+      toneMapped: false, side: THREE.DoubleSide
+    }));
+  plate.position.set(signX, Y + 1.62, signZ);
+  plate.rotation.y = -0.72;      // 남서쪽(걸어오는 사람)을 향해
+  zone.add(plate);
+  plate.userData.hit = { kind: 'heal-sign' };
+  state.pickable.push(plate);
+  zone.add(twBox(0.09, 1.7, 0.09, signX - 0.95, Y + 0.85, signZ + 0.05, S.wood));
+  zone.add(twBox(0.09, 1.7, 0.09, signX + 0.95, Y + 0.85, signZ + 0.05, S.wood));
+  state.colliders.push({ type: 'box', x: signX, z: signZ + 0.05, hw: 1.05, hd: 0.16, level: 120 });
+
+  /* ⑤ 초록 화분 두 개 - 존 양 끝을 다독인다 */
+  [[-42.6, BEDZ + 1.5], [-34.4, BEDZ - 1.35]].forEach(function (p) {
+    luxPlant(zone, p[0], p[1], Y, 0.95);
+    state.colliders.push({ type: 'circle', x: p[0], z: p[1], r: 0.38, level: 120 });
+  });
+
+  /* ⑥ 은은한 따뜻한 조명 한 줄 — 힐링존만 금빛으로 살짝 밝힌다 */
+  var he = new THREE.PointLight(0xffe0b0, 0.26, 20, 2);
+  he.position.set(-38.9, Y + 2.6, BEDZ + 0.4);
+  zone.add(he);
+
+  /* ⑦ 먼 곳에서도 알아보게 — 선베드 위 작은 이름표 */
+  var hTag = makeNameTag('🌊 바다 멍 · 차트 힐링존');
+  hTag.position.set(-38.9, Y + 2.45, BEDZ + 0.9);
+  zone.add(hTag);
+
+  TW.healZone = zone;
+  return zone;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -2581,6 +2717,7 @@ function buildSeasideDeck() {
   g.add(twBox(0.16, 2.6, 0.16, 30.2, DECK_Y + 1.3, 47.4, M.brass));
 
   buildDeckGulls(g, DECK_Y);   // 🐦 (?v=70) 데크 하늘을 나는 갈매기 · 난간에 앉아 쉬는 갈매기
+  rankBoardBuild(g);          // 🏆 (?v=93) 「이번 주 대어왕·농사왕」 랭킹 게시판(데크 입구 옆)
 
   return g;
 }

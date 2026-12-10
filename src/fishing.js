@@ -403,6 +403,7 @@ function fishResolve() {
   FISH.st.total++;
   FISH.save();
   dkdReward(sp.reward, '🎣 낚시 · ' + sp.emoji + ' ' + sp.name, true);   // 잡는 즉시 지갑·원장에 적립
+  if (typeof RANK !== 'undefined' && RANK.bump) RANK.bump('fish', sp.reward, sp.name);   // 🏆 (?v=93) 주간 랭킹판
   FISH.result = {
     species: sp, reward: sp.reward, at: Date.now(),
     balance: DKD.balance, left: fishLeft()

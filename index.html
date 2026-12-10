@@ -156,6 +156,39 @@
     padding:18px 18px 16px;animation:rise .22s cubic-bezier(.2,.8,.3,1)}
   @keyframes rise{from{transform:translateY(14px) scale(.985);opacity:.5}to{transform:none;opacity:1}}
   .sheet.small{max-width:520px}
+
+  /* 🌊 (?v=93) 120F 힐링존 — 남은 초는 작고 은은한 알약 하나로만 보여 준다 */
+  #heal-chip{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(112px + env(safe-area-inset-bottom));
+    z-index:11;pointer-events:none;font-size:11.5px;font-weight:700;color:#dfe9f5;letter-spacing:.01em;
+    background:rgba(10,20,32,.42);border:1px solid rgba(201,162,39,.35);border-radius:999px;
+    padding:5px 10px;opacity:.6;transition:opacity .3s ease}
+
+  /* 🏆 (?v=93) 주간 대어왕·농사왕 랭킹 창 */
+  .rk-chip{background:linear-gradient(135deg,#c9a227,#8a6b12)}
+  .rk-sheet{max-width:560px}
+  .rk-me{margin:2px 0 12px}
+  .rk-mecard{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;
+    background:linear-gradient(135deg,#fdf6e3,#f3e9cd);border:1px solid #e3d3a3}
+  .rk-mecard > div:first-child b{font-size:16px;letter-spacing:-.2px}
+  .rk-mecard > div:first-child span{display:block;margin-top:3px;font-size:12px;color:#6b621f;font-weight:700}
+  .rk-menums{display:flex;flex-wrap:wrap;gap:6px}
+  .rk-menums span{font-size:12px;font-weight:700;color:#3b3320;background:#fffaf0;border:1px solid #eadfc2;
+    border-radius:999px;padding:3px 9px}
+  .rk-menums b{color:#8a6b12}
+  .rk-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .rk-row{display:grid;grid-template-columns:34px 1fr 50px 44px 38px 52px;gap:3px;align-items:center;
+    padding:9px 8px;border-bottom:1px solid #eef1f6;font-size:12px;font-weight:700;color:#2a3346}
+  .rk-row:last-child{border-bottom:0}
+  .rk-row.rk-hd{background:#eef2f8;color:#5c6779;font-size:11px;letter-spacing:.02em}
+  .rk-row span:nth-child(n+3){text-align:right}
+  .rk-row .rk-no{text-align:center;font-weight:900;color:#8a6b12}
+  .rk-row .rk-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rk-row .rk-nm i{font-style:normal;color:#b08a1e;font-size:11px}
+  .rk-row .rk-d{color:#8a6b12;font-weight:900}
+  .rk-row.rk-first{background:#fffbec}
+  .rk-row.rk-mine{background:#fff6dc}
+  .rk-empty{margin:0;padding:18px 14px;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center}
+  .rk-note{margin:10px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted);font-weight:600}
   .sheet .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;
     background:#e8edf6;color:var(--ink-2);font-size:16px;font-weight:800;display:grid;place-items:center;z-index:2}
   .sheet .x:active{transform:scale(.94)}
@@ -3804,6 +3837,24 @@
 </div>
 
 <div id="tw-view-note">🏙️ 타워 전경 — 오른쪽 위 ✕ 를 누르면 제자리로 돌아갑니다</div>
+
+<!-- 🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 랭킹 게시판을 누르면 열린다 -->
+<div id="rankModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rk-title">
+  <div class="sheet small rk-sheet">
+    <button class="x" id="rk-close" aria-label="닫기">✕</button>
+    <div class="head">
+      <span class="chip rk-chip">🏆 1F 해변 데크 · 주간 대항전</span>
+      <h2 id="rk-title">이번 주 대어왕 · 농사왕</h2>
+      <p class="sub" id="rk-week">이번 주 · 매주 월요일 0시(한국 시간)에 새로 시작합니다</p>
+    </div>
+    <div class="rk-me" id="rk-me"></div>
+    <div class="rk-table" id="rk-table"></div>
+    <p class="rk-note" id="rk-note">어획·수확 DKD 합계로 순위를 매깁니다.</p>
+  </div>
+</div>
+
+<!-- 🌊 (?v=93) 120F 힐링존 — 남은 초를 화면 구석에 작고 은은하게 -->
+<div id="heal-chip" class="hidden"><span id="heal-txt">🌊 바다 멍 60초</span></div>
 
 <!-- 🔬 3F 변곡 연구실 — 종목 상세 연구 리포트 (?v=76) · 회장님 전용 -->
 <div id="labModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lab-title">
@@ -15726,7 +15777,7 @@
   function toggleVistaSound() {
     VISTA_STATE.sound = !VISTA_STATE.sound;
     try { localStorage.setItem('mg_dokdo_sound_v1', VISTA_STATE.sound ? '1' : '0'); } catch (e) {}
-    if (VISTA_STATE.sound) { if (state.floor === 2) AMBIENCE.start(); }
+    if (VISTA_STATE.sound) { if (AMBIENCE.floorOn()) AMBIENCE.start(); }
     else AMBIENCE.stop();
     updateVistaUi();
     toast(VISTA_STATE.sound ? '🌊 창밖 파도·갈매기 소리 켜짐' : '🔇 창밖 소리 꺼짐', 2000);
@@ -15734,13 +15785,24 @@
 
   /* ══════════════════════════════════════════════════════════════════
      창밖 환경음 — 유리창 안쪽에서 '가만히' 들리는 파도·바람·먼 갈매기
-     · 2층 회의실에만 존재한다(1층에서는 절대 울리지 않는다).
+     · 2층 회의실과 (?v=93) 120F 스카이 브릿지에서만 존재한다(1층에서는 절대 울리지 않는다).
      · 음성 회의 중에는 20%로 자동 덕킹.
      ══════════════════════════════════════════════════════════════════ */
   var AMBIENCE = {
     ctx: null, master: null, filter: null, nodes: null,
     running: false, enabled: true, lastGull: 0, nextGull: 0, duck: 1,
-    LEVEL: 0.13,          // 창밖 파도 기본 볼륨(음성 회의 중에는 20%로 덕킹)
+    /* (?v=93) '조용한 바닷가 잔잔한 파도 소리' — 사용자 지적
+       ("지금 바다 파도 소리가 소음 처럼 들려 조용한 바닷가 잔잔한 파도소리로 바꿔")
+       · 예전엔 마스터 880Hz·파도 겹 360±180Hz 로 '쉬이익' 하는 백색소음 대역이 그대로 남아
+         소음처럼 들렸다. 이제 300Hz 아래만 남기고, 주기도 11·8.6초로 길고 완만하게,
+         볼륨은 0.07 로 은은하게 낮춘다. */
+    LEVEL: 0.07,          // 창밖 파도 기본 볼륨(음성 회의 중에는 20%로 덕킹)
+    /* 2층 회의실 창밖 + 120F 스카이 브릿지에서만 들린다 */
+    floorOn: function () { return state.floor === 2 || state.floor === 120; },
+    gainFor: function () {
+      var f = (state.floor === 120) ? 0.82 : 1;      // 120F 힐링존은 한결 더 은은하게
+      return AMBIENCE.LEVEL * f * (AMBIENCE.duck || 1);
+    },
 
     ensure: function () {
       if (AMBIENCE.ctx) return AMBIENCE.ctx;
@@ -15753,13 +15815,16 @@
       master.gain.value = 0.0;
       var lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 880;   // 창문 차음 — 1kHz 위 자극적인 치찰음을 완전히 걷어 낸다
-      lp.Q.value = 0.4;
-      master.connect(lp);
+      lp.frequency.value = 300;   // (?v=93) 880 → 300Hz — 치찰음(쉬이익) 대역을 완전히 걷어 낸다
+      lp.Q.value = 0.5;
+      /* (?v=93) 폰 스피커에서도 '파도'로 남게 150Hz 대를 살짝 눌러 준다(소음 아닌 몸통) */
+      var body = ctx.createBiquadFilter();
+      body.type = 'peaking';
+      body.frequency.value = 150; body.Q.value = 0.9; body.gain.value = 5;
+      master.connect(body); body.connect(lp);
       lp.connect(ctx.destination);
       AMBIENCE.master = master;
       AMBIENCE.filter = lp;
-
       /* ── 노이즈 버퍼: 날 화이트 노이즈 없이 저역으로 다듬은 14초 갈색 노이즈 루프 ──
          마지막 1.5초를 시작 구간과 크로스페이드해 반복 이음새를 없앤다. */
       var sr = ctx.sampleRate;
@@ -15801,8 +15866,8 @@
       // 저음 기반 — 아주 낮고 평온한 바다 기저음(240Hz 이하)
       var bed = noiseSource(0.85);
       var bedLp = ctx.createBiquadFilter(); bedLp.type = 'lowpass';
-      bedLp.frequency.value = 240; bedLp.Q.value = 0.5;
-      var bedG = ctx.createGain(); bedG.gain.value = 0.34;
+      bedLp.frequency.value = 170; bedLp.Q.value = 0.5;
+      var bedG = ctx.createGain(); bedG.gain.value = 0.30;
       bed.connect(bedLp); bedLp.connect(bedG); bedG.connect(master);
       bed.start();
 
@@ -15810,19 +15875,20 @@
       function waveLayer(period, depth, rate) {
         var src = noiseSource(rate);
         var fo = ctx.createBiquadFilter(); fo.type = 'lowpass';
-        fo.frequency.value = 360; fo.Q.value = 0.7;      // LFO로 180~540Hz 스윕
-        var g = ctx.createGain(); g.gain.value = 0.10;
+        fo.frequency.value = 240; fo.Q.value = 0.6;      // (?v=93) 360 → 240Hz, LFO로 180~300Hz 만 천천히
+        var g = ctx.createGain(); g.gain.value = 0.08;
         var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 1 / period;
         var lfoG = ctx.createGain(); lfoG.gain.value = depth;   // 게인 부풀림/사그라짐
         lfo.connect(lfoG); lfoG.connect(g.gain);
-        var lfoF = ctx.createGain(); lfoF.gain.value = 180;
+        var lfoF = ctx.createGain(); lfoF.gain.value = 60;      // (?v=93) 180 → 60Hz — 밝아져도 부드럽게
         lfo.connect(lfoF); lfoF.connect(fo.frequency);
         src.connect(fo); fo.connect(g); g.connect(master);
         src.start(); lfo.start();
         return { src: src, g: g, f: fo, lfo: lfo, period: period };
       }
-      var waveA = waveLayer(8.2, 0.090, 0.94);
-      var waveB = waveLayer(6.4, 0.075, 1.03);   // 위상이 다른 잔물결
+      /* (?v=93) 8.2·6.4초 → 11·8.6초 — 길고 완만한 잔파도(빠른 출렁임이 소음처럼 들리던 것) */
+      var waveA = waveLayer(11.0, 0.052, 0.94);
+      var waveB = waveLayer(8.6, 0.040, 1.03);   // 위상이 다른 잔물결
 
       AMBIENCE.nodes = { bed: bed, waves: [waveA, waveB] };
       return ctx;
@@ -15830,16 +15896,16 @@
 
     start: function () {
       if (!VISTA_STATE.sound) return;
-      if (state.floor !== 2) return;
+      if (!AMBIENCE.floorOn()) return;
       var ctx = AMBIENCE.ensure();
       if (!ctx || !AMBIENCE.master) return;
       var resume = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
       resume.then(function () {
-        if (state.floor !== 2 || !VISTA_STATE.sound) return;
+        if (!AMBIENCE.floorOn() || !VISTA_STATE.sound) return;
         var t = ctx.currentTime;
         AMBIENCE.master.gain.cancelScheduledValues(t);
         AMBIENCE.master.gain.setValueAtTime(Math.max(0.0001, AMBIENCE.master.gain.value), t);
-        AMBIENCE.master.gain.linearRampToValueAtTime(AMBIENCE.LEVEL * (AMBIENCE.duck || 1), t + 2.2);
+        AMBIENCE.master.gain.linearRampToValueAtTime(AMBIENCE.gainFor(), t + 2.6);
         AMBIENCE.running = true;
         AMBIENCE.nextGull = t + 6 + Math.random() * 10;
         updateVistaUi();
@@ -15871,7 +15937,7 @@
       var t = ctx.currentTime;
       AMBIENCE.master.gain.cancelScheduledValues(t);
       AMBIENCE.master.gain.setValueAtTime(Math.max(0.0001, AMBIENCE.master.gain.value), t);
-      AMBIENCE.master.gain.linearRampToValueAtTime(AMBIENCE.LEVEL * AMBIENCE.duck, t + 0.8);
+      AMBIENCE.master.gain.linearRampToValueAtTime(AMBIENCE.gainFor(), t + 0.8);
     },
 
     /* 먼 바다 위 갈매기 — "끼-룩, 끼-룩" 실측 합성
@@ -15983,9 +16049,11 @@
       // 음성 회의 중에는 창밖 소리를 20%로 낮춰 대화를 방해하지 않는다
       var wantDuck = VOICE.active ? 0.2 : 1.0;
       if (wantDuck !== AMBIENCE.duck) AMBIENCE.setDuck(!!VOICE.active);
-      if (!AMBIENCE.running || !AMBIENCE.ctx || state.floor !== 2) return;
+      if (!AMBIENCE.running || !AMBIENCE.ctx || !AMBIENCE.floorOn()) return;
       var ctx = AMBIENCE.ctx;
       if (ctx.state !== 'running') return;
+      /* 갈매기는 2층 창밖에만 — 429m 브릿지(120F)에서는 바람 소리만 남긴다 */
+      if (state.floor !== 2) return;
       if (ctx.currentTime >= AMBIENCE.nextGull) {
         AMBIENCE.gull(ctx.currentTime + 0.05);
         AMBIENCE.nextGull = ctx.currentTime + 14 + Math.random() * 14;   // 14~28초
@@ -16017,14 +16085,15 @@
      ──────────────────────────────────────────────────────────────
      · 데크(1층 바깥)에 나갔을 때만 들린다. 실내(1층 전시관·2층·120F·200F)로
        들어오면 1.6초에 걸쳐 부드럽게 사그라든다.
-     · 갈색 노이즈를 낮은 저역통과로 다듬고, 5~7초 주기의 LFO 두 겹으로
+     · 갈색 노이즈를 낮은 저역통과로 다듬고, 7~10초 주기의 LFO 두 겹으로
        '밀려왔다 빠지는' 잔물결을 만든다(파도 부딪치는 소리 아님 — 은은하게).
+     · (?v=93) "파도 소리가 소음 처럼 들려" — 420Hz 위를 모두 걷어 내고 저역만 남겼다.
      · 사용자가 '창밖 소리'(VISTA_STATE.sound)를 끄면 함께 꺼진다.
      · 모바일 브라우저는 첫 터치·키 입력 뒤에 AudioContext 를 resume 한다.
      ══════════════════════════════════════════════════════════════════ */
   var DECK_SURF = {
     ctx: null, master: null, noise: null, layers: [], running: false, want: false,
-    LEVEL: 0.18,              // (?v=70) 폰 스피커에서도 분명히 들리며 거슬리지 않는 잔파도 레벨
+    LEVEL: 0.095,             // (?v=93) 0.18 → 0.095 — 은은하고 편안한 잔파도 레벨
     lastResume: 0, lastTry: 0,
 
     ensure: function () {
@@ -16037,10 +16106,15 @@
       master.gain.value = 0.0001;
       var lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 1050;     // (?v=70) 620Hz→1050Hz — 너무 먹먹해 들리지 않던 소리를 살린다
-      lp.Q.value = 0.45;
-      master.connect(lp); lp.connect(ctx.destination);
+      lp.frequency.value = 420;      // (?v=93) 1050 → 420Hz — '쉬이익' 치찰음을 없애고 둥근 파도만
+      lp.Q.value = 0.5;
+      /* 폰 스피커에서도 들리게 140Hz 대를 살짝 올린다 — 고음 없이 몸통만 */
+      var body = ctx.createBiquadFilter();
+      body.type = 'peaking';
+      body.frequency.value = 140; body.Q.value = 0.9; body.gain.value = 6;
+      master.connect(body); body.connect(lp);
       DECK_SURF.master = master;
+      lp.connect(ctx.destination);
 
       // 12초 갈색 노이즈 루프(마지막 1.4초를 시작부와 크로스페이드해 이음새 제거)
       var sr = ctx.sampleRate, len = Math.floor(sr * 12), fade = Math.floor(sr * 1.4);
@@ -16065,19 +16139,19 @@
       function layer(period, depth, rate, cutoff) {
         var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate;
         var fo = ctx.createBiquadFilter(); fo.type = 'lowpass';
-        fo.frequency.value = cutoff; fo.Q.value = 0.7;
-        var g = ctx.createGain(); g.gain.value = 0.34;   // (?v=70) 0.06 → 0.34 — 마스터와 함께 들리게
+        fo.frequency.value = cutoff; fo.Q.value = 0.6;
+        var g = ctx.createGain(); g.gain.value = 0.30;
         var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 1 / period;
         var lfoG = ctx.createGain(); lfoG.gain.value = depth;
         lfo.connect(lfoG); lfoG.connect(g.gain);
-        var lfoF = ctx.createGain(); lfoF.gain.value = 160;
+        var lfoF = ctx.createGain(); lfoF.gain.value = 55;      // (?v=93) 160 → 55Hz — 밝아지는 폭도 둥글게
         lfo.connect(lfoF); lfoF.connect(fo.frequency);
         s.connect(fo); fo.connect(g); g.connect(master);
         s.start(); lfo.start();
         return { src: s, g: g, f: fo, lfo: lfo, period: period };
       }
-      /* 두 겹의 잔물결 — 6.4초·4.6초 주기로 밀려왔다 빠지는 파도 소리 */
-      DECK_SURF.layers = [layer(6.4, 0.11, 0.95, 780), layer(4.6, 0.085, 1.04, 600)];
+      /* (?v=93) 두 겹의 잔물결 — 9.8초·7.4초 주기로 느릿하게 밀려왔다 빠지는 파도 소리 */
+      DECK_SURF.layers = [layer(9.8, 0.075, 0.95, 330), layer(7.4, 0.055, 1.04, 260)];
       return ctx;
     },
 
@@ -16092,7 +16166,7 @@
         var t = ctx.currentTime;
         DECK_SURF.master.gain.cancelScheduledValues(t);
         DECK_SURF.master.gain.setValueAtTime(Math.max(0.0001, DECK_SURF.master.gain.value), t);
-        DECK_SURF.master.gain.linearRampToValueAtTime(DECK_SURF.LEVEL, t + 2.2);   // 천천히 밀려오듯
+        DECK_SURF.master.gain.linearRampToValueAtTime(DECK_SURF.LEVEL, t + 2.6);   // 천천히 밀려오듯
         DECK_SURF.running = true;
       }).catch(function () { DECK_SURF.running = false; });
     },
@@ -18374,10 +18448,12 @@
   function seatEye(c) {
     var fx = Math.sin(c.ry), fz = Math.cos(c.ry);
     var isCafe = c.kind === 'cafe';
+    /* 🌊 (?v=93) 120F 힐링존 선베드 — 배게 높이(0.92m)로 누워 발끝 너머 바다를 본다 */
+    if (c.kind === 'heal') return { x: c.x + fx * 0.55, y: 0.92, z: c.z + fz * 0.55 };
     var fwd = isCafe ? 0.85 : 0.7;
     return { x: c.x + fx * fwd, y: (isCafe ? 1.62 : 1.58), z: c.z + fz * fwd };
   }
-  function isFreeSeat(c) { return !!(c && (c.kind === 'shelter' || c.kind === 'cafe')); }
+  function isFreeSeat(c) { return !!(c && (c.kind === 'shelter' || c.kind === 'cafe' || c.kind === 'heal')); }
   /* 상하 시선 한계 — 앉아서는 천장·테이블까지 넉넉히 돌린다 */
   function pitchRange() {
     if (isFreeSeat(state.seated ? CHAIRS[state.seated.index] : null)) return [-0.95, 1.05];
@@ -18414,6 +18490,15 @@
       state.camLook.set(eye0.x + Math.sin(c.ry) * 4.2,
                         state.floorY + eye0.y - Math.sin(state.pitch) * 4.2,
                         eye0.z + Math.cos(c.ry) * 4.2);
+    } else if (c.kind === 'heal') {
+      /* 🌊 120F 바다 멍 선베드 — 누우면 배게 높이에서 바다를 바라본다 */
+      state.pitch = 0.0;
+      var he = seatEye(c);
+      state.camPos.set(he.x, state.floorY + he.y, he.z);
+      state.camLook.set(he.x + Math.sin(c.ry) * 5,
+                        state.floorY + he.y + 0.12,
+                        he.z + Math.cos(c.ry) * 5);
+      if (typeof HEAL !== 'undefined') HEAL.begin(c);
     } else if (c.kind === 'office') {
       /* 👑 200F 회전의자 — 앉는 순간부터 눈높이로 책상·스카이워크를 바로 본다
          (의자 등받이·모니터·회사 판넬이 시야를 가리지 않는다). */
@@ -18430,12 +18515,15 @@
                                                    : (c.kind === 'shelter' ? '🛋️ 소파에 앉았습니다 — 화면을 끌어 주위를 둘러보고, 아래 단추로 클래식·빗소리를 골라 보세요'
                                                                           : (c.kind === 'cafe' ? '☕ 테이블에 앉았습니다 — 화면을 끌어 주위를 둘러보고, 🎙️ 음성·💬 채팅으로 이야기해 보세요'
                                                                                                : '🪑 미팅 라운지에 앉았습니다 — 움직이면 일어납니다')))), 3200);
+    /* 🌊 (?v=93) 힐링존 선베드 — 누운 뒤 60초를 채우면 하루 1회 +10 DKD */
+    if (c.kind === 'heal') toast('🌊 선베드에 누웠습니다 — 1분(60초) 쉬면 하루 1회 +10 DKD', 3800);
   }
 
   function standUp() {
     if (!state.seated) return false;
     var c = CHAIRS[state.seated.index];
     state.seated = null;
+    if (typeof HEAL !== 'undefined') HEAL.end();
     if (c && state.avatar) {
       var p = new THREE.Vector3(c.x - Math.sin(c.ry) * 0.66, 0, c.z - Math.cos(c.ry) * 0.66);
       pushOutOfColliders(p);
@@ -18762,7 +18850,8 @@
     var f = 1 - Math.exp(-9 * dt);
     state.camPos.lerp(desired, f);
     state.camLook.lerp(focus, f);
-    if (state.camPos.y < camLow - 0.05) state.camPos.y = camLow - 0.05;
+    /* 🌊 (?v=93) 힐링존 선베드는 카메라를 바닥 가까이(0.9m) 눕힌다 — 고층 camLow(2.05m) 클램프에서 예외 */
+    if (!(seatC && seatC.kind === 'heal') && state.camPos.y < camLow - 0.05) state.camPos.y = camLow - 0.05;
     cam.position.copy(state.camPos);
     cam.lookAt(state.camLook);
   }
@@ -18882,6 +18971,8 @@
     else if (hit.kind === 'j27-panel') j27TrySlot(hit.slot);
     else if (hit.kind === 'j27-board') j27OpenSummary();
     else if (hit.kind === 'j27-filter') j27SetFilter(hit.f);
+    else if (hit.kind === 'rankboard') RANK.open();
+    else if (hit.kind === 'heal-sign') toast('🌊 선베드에 누워 1분(60초) 쉬면 하루 1회 +10 DKD', 3600);
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -27691,6 +27782,8 @@
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
+    RANK.tick();          // 🏆 (?v=93) 주간 랭킹판 — 기록이 바뀌면 다시 그리고 서버 기록 확인
+    HEAL.tick(dt);        // 🌊 (?v=93) 120F 힐링존 — 선베드 60초 휴식
     syncAnnexHud();       // (?v=70) 복합문화공간·데크에서는 DKD·보물찾기·엘리베이터 단추를 걷는다
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
     updateMeetingHud();
@@ -34870,7 +34963,143 @@ function buildSkyBridge120() {
 
   luxBridge(g, R, Y);     // 💎 대리석·벨벳·샴페인골드·샹들리에 최고급 소품
   buildBridgeScreen(g, R, Y);   // 📺 유튜브 대형 화면(촛불 탁자 자리 대신 동쪽 라운지)
+  buildBridgeHealing(g, R, Y);  // 🌊 (?v=93) 바다 멍 · 차트 힐링존 — 선베드 3 + 티테이블 + 안내 푯말
   return g;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🌊 (?v=93) 120F 「바다 멍 · 차트 힐링존」
+   (2026-12-11 지시: "120층 스카이 브릿지 한쪽에 선베드(2~3개)와 작은 나무 테이블,
+    안내 푯말을 배치한 「🌊 바다 멍 · 차트 힐링존」 … 선베드 가까이 가서 누르거나 앉기 버튼을
+    누르면 1인칭/오션뷰 시점으로 편안히 누워/앉아 바다를 바라보며 쉴 수 있고,
+    1분(60초) 휴식 완료 시 하루 1회 힐링 보너스 +10 DKD")
+   · 자리  브릿지 북서쪽 통유리창가(전망·동선을 가리지 않는 가장자리).
+   · 시선  선베드는 북쪽 통유리(429m 동해)를 향해 눕는다 — 앉으면 카메라가 배게 높이(0.9m)로
+            내려가 발끝 너머 바다를 바라본다. (엘리베이터는 서쪽 끝, 카페 테이블은 중앙)
+   · 기록  누르는 자리는 매트리스·등받이(CHAIRS kind 'heal') — 앉기 단추와 같은 길.
+   ══════════════════════════════════════════════════════════════ */
+function buildBridgeHealing(g, R, Y) {
+  if (!g) return null;
+  var M = twLuxMats();
+  var S = twSrgbMats({
+    cream: new THREE.MeshStandardMaterial({ color: 0xf2ead9, roughness: 0.92, metalness: 0.02 }),
+    cream2: new THREE.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 0.94, metalness: 0.02 }),
+    sand: new THREE.MeshStandardMaterial({ color: 0xcbb898, roughness: 1.0, metalness: 0.0 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 0.34, metalness: 0.45 }),
+    wood: new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 0.72, metalness: 0.08 }),
+    teal: new THREE.MeshStandardMaterial({ color: 0x2f7f8e, roughness: 0.55, metalness: 0.08 })
+  });
+  var zone = new THREE.Group();
+  zone.name = 'bridge-healing';
+  g.add(zone);
+
+  var BEDZ = -35.9;                       // 통유리(z=-38)에서 1.1m 안쪽
+  var BEDS = [-41.8, -38.9, -36.0];
+
+  /* ① 모래빛 러그 — 존의 경계를 조용하게 보여 준다(바닥과 1.2cm 띄워 지글거림 없음) */
+  var rug = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 3.5),
+    new THREE.MeshStandardMaterial({ color: 0xbda57e, roughness: 1, metalness: 0, transparent: true, opacity: 0.96 }));
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(-38.9, Y + 0.012, BEDZ + 0.05);
+  zone.add(rug);
+  [-1, 1].forEach(function (s) {
+    var trim = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.06),
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55, toneMapped: false }));
+    trim.rotation.x = -Math.PI / 2;
+    trim.position.set(-38.9, Y + 0.014, BEDZ + 0.05 + s * 1.72);
+    zone.add(trim);
+  });
+
+  /* ② 선베드 3개 — 금장 다리 · 크림 매트리스 · 등받이 · 배게 · 개은 수건 */
+  BEDS.forEach(function (bx, i) {
+    var bed = new THREE.Group();
+    bed.position.set(bx, Y, BEDZ);
+    bed.name = 'sunbed-' + (i + 1);
+    zone.add(bed);
+
+    [-1, 1].forEach(function (sx) {
+      [-1, 1].forEach(function (sz) {
+        bed.add(twBox(0.07, 0.30, 0.07, sx * 0.34, 0.15, sz * 0.86, S.frame));
+      });
+      bed.add(twBox(0.05, 0.05, 1.78, sx * 0.36, 0.31, 0, S.frame));     // 가로 보
+    });
+    var deck = twBox(0.84, 0.07, 1.92, 0, 0.36, 0, S.frame);
+    bed.add(deck);
+    var mat = twBox(0.80, 0.13, 1.80, 0, 0.45, -0.02, S.cream);
+    bed.add(mat);
+    /* 등받이 — 남쪽(+z) 끝에서 38° 올라 등이 기댄다 */
+    var back = twBox(0.80, 0.11, 0.74, 0, 0, 0, S.cream2);
+    back.position.set(0, 0.72, 0.60);
+    back.rotation.x = -0.66;
+    bed.add(back);
+    bed.add(twBox(0.80, 0.09, 0.10, 0, 0.70, 0.95, S.frame));             // 등받이 아래 금장 힌지
+    var pillow = twBox(0.46, 0.10, 0.26, 0, 0.60, 0.60, S.cream);
+    pillow.rotation.x = -0.5;
+    bed.add(pillow);
+    bed.add(twBox(0.30, 0.07, 0.24, -0.16, 0.55, -0.74, S.cream2));       // 개은 수건
+    bed.add(twBox(0.30, 0.06, 0.22, -0.16, 0.62, -0.74, S.cream));
+    /* 청록 포인트 띠 — 크림 매트리스가 바닥·유리에 묻혀 보이지 않게 */
+    bed.add(twBox(0.82, 0.015, 0.16, 0, 0.518, -0.52, S.teal));
+    bed.add(twBox(0.82, 0.015, 0.06, 0, 0.518, 0.30, S.teal));
+
+    /* 누르면 앉기 — 매트리스와 등받이가 곧 누르는 자리 */
+    var idx = CHAIRS.length;
+    mat.userData.hit = { kind: 'chair', index: idx };
+    back.userData.hit = { kind: 'chair', index: idx };
+    pillow.userData.hit = { kind: 'chair', index: idx };
+    state.pickable.push(mat, back, pillow);
+    CHAIRS.push({ x: bx, z: BEDZ, y: Y, ry: Math.PI, kind: 'heal', group: bed });
+    state.colliders.push({ type: 'box', x: bx, z: BEDZ, hw: 0.5, hd: 1.02, level: 120 });
+  });
+
+  /* ③ 작은 나무 테이블 — 선베드 옆(동쪽 끝), 라탄 의자 하나 */
+  var tx = -33.4, tz = BEDZ + 0.25;
+  zone.add(twCyl(tx, tz, 0.09, Y + 0.03, 0.62, 10, S.wood, 0.09));
+  zone.add(twCyl(tx, tz, 0.34, Y + 0.64, 0.06, 20, S.wood, 0.34));
+  zone.add(twCyl(tx, tz, 0.30, Y + 0.70, 0.02, 20, S.frame, 0.30));
+  zone.add(twCyl(tx, tz, 0.05, Y + 0.76, 0.10, 8, M.glass, 0.05));        // 작은 유리 화분
+  zone.add(twCyl(tx - 0.8, tz + 0.05, 0.26, Y + 0.02, 0.42, 14, S.cream2, 0.27));   // 낮은 의자
+  zone.add(twCyl(tx - 0.8, tz + 0.05, 0.28, Y + 0.44, 0.05, 14, S.cream, 0.28));
+  state.colliders.push({ type: 'circle', x: tx, z: tz, r: 0.42, level: 120 });
+  state.colliders.push({ type: 'circle', x: tx - 0.8, z: tz + 0.05, r: 0.36, level: 120 });
+
+  /* ④ 안내 푯말 — 존 동쪽 끝, 서쪽에서 걸어오는 사람을 본다 */
+  var signX = -31.6, signZ = BEDZ + 1.35;
+  var plate = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.02),
+    new THREE.MeshBasicMaterial({
+      map: twTextTexture([
+        { text: '🌊 바다 멍 · 차트 힐링존', size: 92, color: '#fff3cf' },
+        { text: '선베드에 누워 1분 쉬면 하루 1회 +10 DKD', size: 46, color: '#e7cd77' }
+      ], { W: 1024, H: 420, bg: '#0a1a2a' }),
+      toneMapped: false, side: THREE.DoubleSide
+    }));
+  plate.position.set(signX, Y + 1.62, signZ);
+  plate.rotation.y = -0.72;      // 남서쪽(걸어오는 사람)을 향해
+  zone.add(plate);
+  plate.userData.hit = { kind: 'heal-sign' };
+  state.pickable.push(plate);
+  zone.add(twBox(0.09, 1.7, 0.09, signX - 0.95, Y + 0.85, signZ + 0.05, S.wood));
+  zone.add(twBox(0.09, 1.7, 0.09, signX + 0.95, Y + 0.85, signZ + 0.05, S.wood));
+  state.colliders.push({ type: 'box', x: signX, z: signZ + 0.05, hw: 1.05, hd: 0.16, level: 120 });
+
+  /* ⑤ 초록 화분 두 개 - 존 양 끝을 다독인다 */
+  [[-42.6, BEDZ + 1.5], [-34.4, BEDZ - 1.35]].forEach(function (p) {
+    luxPlant(zone, p[0], p[1], Y, 0.95);
+    state.colliders.push({ type: 'circle', x: p[0], z: p[1], r: 0.38, level: 120 });
+  });
+
+  /* ⑥ 은은한 따뜻한 조명 한 줄 — 힐링존만 금빛으로 살짝 밝힌다 */
+  var he = new THREE.PointLight(0xffe0b0, 0.26, 20, 2);
+  he.position.set(-38.9, Y + 2.6, BEDZ + 0.4);
+  zone.add(he);
+
+  /* ⑦ 먼 곳에서도 알아보게 — 선베드 위 작은 이름표 */
+  var hTag = makeNameTag('🌊 바다 멍 · 차트 힐링존');
+  hTag.position.set(-38.9, Y + 2.45, BEDZ + 0.9);
+  zone.add(hTag);
+
+  TW.healZone = zone;
+  return zone;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -36590,6 +36819,7 @@ function buildSeasideDeck() {
   g.add(twBox(0.16, 2.6, 0.16, 30.2, DECK_Y + 1.3, 47.4, M.brass));
 
   buildDeckGulls(g, DECK_Y);   // 🐦 (?v=70) 데크 하늘을 나는 갈매기 · 난간에 앉아 쉬는 갈매기
+  rankBoardBuild(g);          // 🏆 (?v=93) 「이번 주 대어왕·농사왕」 랭킹 게시판(데크 입구 옆)
 
   return g;
 }
@@ -38112,6 +38342,8 @@ function farmHarvest(i) {
   if (golden) FARM.st.inv.gold[crop.id]++; else FARM.st.inv.crops[crop.id]++;
   FARM.st.harvested++;
   FARM.st.dex[crop.id] = true;
+  /* 🏆 (?v=93) 주간 랭킹판 — 수확한 순간 기록(기본 10 · 황금 20 DKD 상당) */
+  if (typeof RANK !== 'undefined' && RANK.bump) RANK.bump(golden ? 'gold' : 'crop', golden ? FARM.SELL * FARM.GOLDEN_X : FARM.SELL, crop.name);
   FARM.st.plots[i] = null;
   FARM.save();
   FARM.plots[i].state = null;
@@ -38801,6 +39033,7 @@ function fishResolve() {
   FISH.st.total++;
   FISH.save();
   dkdReward(sp.reward, '🎣 낚시 · ' + sp.emoji + ' ' + sp.name, true);   // 잡는 즉시 지갑·원장에 적립
+  if (typeof RANK !== 'undefined' && RANK.bump) RANK.bump('fish', sp.reward, sp.name);   // 🏆 (?v=93) 주간 랭킹판
   FISH.result = {
     species: sp, reward: sp.reward, at: Date.now(),
     balance: DKD.balance, left: fishLeft()
@@ -38888,6 +39121,473 @@ function fishBind() {
   });
 }
 
+
+  /* ══════════════════════════════════════════════════════════════
+     🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
+     ──────────────────────────────────────────────────────────
+     (2026-12-11 지시: "해변 낚시·수확 대항전 — 주간 랭킹판 ... 1층 야외 해변 데크 입구에
+      「🏆 이번 주 대어왕 · 농사왕」 3D 랭킹 게시판 ... 잡거나 수확할 때마다 주간 최고 기록/
+      누적 수확·어획 DKD가 기록되고 TOP 5가 표시")
+     · 주  한국 시간 월요일 0시에 새 주가 시작된다(주차 키 = 그 주 월요일 날짜).
+     · 기록  어획(마리)·수확(개)·DKD 합계·최고 어획 DKD — 낚시/수확 순간 바로 올라간다.
+     · 저장  이 기기(localStorage 'mg_rank_v1')에 즉시, 그리고 gallery_panels `rankw…` 줄로 서버에.
+       · 읽기: 모든 방문자가 REST select 로 읽는다(공개 읽기).
+       · 쓰기: save_gallery_panel RPC 는 관리자 PIN 이 있어야 한다(anon 은 42501 권한 거부).
+         그래서 PIN 을 아는 기기(회장님 기기)에서만 서버에 올리고, 일반 방문자 기기는
+         자기 기록을 이 기기에 남긴다 — 화면에는 둘을 합쳐 보여 준다.
+     ══════════════════════════════════════════════════════════════ */
+  var RANK = {
+    KEY: 'mg_rank_v1', PRE: 'rankw', TOPN: 5,
+    week: '', me: null, peers: [], rowsCache: [], dirty: true,
+    cv: null, ctx: null, tex: null, plate: null, board: null,
+    lastPaint: 0, lastPub: 0, lastFetch: 0, fetchBusy: false, pubBusy: false, server: 'unknown',
+
+    blank: function () {
+      return { k: '', n: '', f: 0, h: 0, d: 0, g: 0, best: 0, at: 0 };
+    },
+    /* 이번 주 키 — 한국 시간 기준 그 주 월요일 날짜(yyyy-mm-dd) */
+    weekOf: function () {
+      var kst = new Date(Date.now() + 9 * 3600 * 1000);
+      var d = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate()));
+      var dow = (d.getUTCDay() + 6) % 7;               // 월=0 … 일=6
+      d.setUTCDate(d.getUTCDate() - dow);
+      var m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+      return d.getUTCFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+    },
+    /* 이번 주 기간 표시 — 12/08 ~ 12/14 */
+    weekLabel: function () {
+      var p = String(RANK.week || RANK.weekOf()).split('-');
+      var y = +p[0], m = +p[1], d = +p[2];
+      var end = new Date(Date.UTC(y, m - 1, d + 6));
+      function f2(n) { return (n < 10 ? '0' : '') + n; }
+      return f2(m) + '/' + f2(d) + ' ~ ' + f2(end.getUTCMonth() + 1) + '/' + f2(end.getUTCDate());
+    },
+    myKey: function () {
+      try { return String(VISITS.vid() || '').slice(0, 24); } catch (e) { return 'me'; }
+    },
+    myNick: function () {
+      var n = '';
+      try { n = String(ownName() || ''); } catch (e) { n = ''; }
+      n = n.replace(/[|\u0000-\u001f]/g, ' ').trim();
+      return (n || '방문자').slice(0, 12);
+    },
+    load: function () {
+      var wk = RANK.weekOf(), d = null;
+      try { d = JSON.parse(localStorage.getItem(RANK.KEY) || 'null'); } catch (e) { d = null; }
+      RANK.week = wk;
+      var me = RANK.blank();
+      if (d && d.week === wk && d.me) {
+        me.f = Math.max(0, Math.floor(+d.me.f || 0));
+        me.h = Math.max(0, Math.floor(+d.me.h || 0));
+        me.d = Math.max(0, Math.floor(+d.me.d || 0));
+        me.g = Math.max(0, Math.floor(+d.me.g || 0));
+        me.best = Math.max(0, Math.floor(+d.me.best || 0));
+        me.at = +d.me.at || 0;
+      }
+      me.k = RANK.myKey();
+      me.n = (d && d.week === wk && d.me && d.me.n) ? String(d.me.n).slice(0, 12) : RANK.myNick();
+      RANK.me = me;
+      RANK.peers = (d && d.week === wk && Array.isArray(d.peers)) ? d.peers : [];
+      RANK.dirty = true;
+      RANK.rowsCache = RANK.rows();
+    },
+    save: function () {
+      try {
+        localStorage.setItem(RANK.KEY, JSON.stringify({
+          week: RANK.week, me: RANK.me, peers: RANK.peers.slice(0, 40)
+        }));
+      } catch (e) {}
+    },
+    ensure: function () {
+      if (!RANK.me) RANK.load();
+      else {
+        /* 주가 바뀌었는지는 5초에 한 번만 본다(매 프레임 Date 생성 방지) */
+        var now = Date.now();
+        if (now - (RANK.lastWeekChk || 0) > 5000) {
+          RANK.lastWeekChk = now;
+          if (RANK.week !== RANK.weekOf()) RANK.load();
+        }
+      }
+      return RANK.me;
+    },
+    rows: function () {
+      RANK.ensure();
+      var out = [], seen = {};
+      var list = (RANK.peers || []).concat([RANK.me]);
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (!r || !r.k) continue;
+        if ((r.f || 0) + (r.h || 0) <= 0) continue;        // 기록 없는 사람은 올리지 않는다
+        if (seen[r.k]) continue;
+        seen[r.k] = 1;
+        out.push(r);
+      }
+      out.sort(function (a, b) {
+        return ((b.d || 0) - (a.d || 0)) || (((b.f || 0) + (b.h || 0)) - ((a.f || 0) + (a.h || 0)));
+      });
+      return out;
+    },
+    myRank: function () {
+      var rows = RANK.rows(), k = RANK.me ? RANK.me.k : '';
+      for (var i = 0; i < rows.length; i++) if (rows[i].k === k) return i + 1;
+      return 0;
+    },
+    /* 기록 올리기 — 낚시 포획·농사 수확 순간마다 */
+    bump: function (kind, dkd, label) {
+      var me = RANK.ensure();
+      dkd = Math.max(0, Math.floor(+dkd || 0));
+      if (kind === 'fish') { me.f++; if (dkd > me.best) me.best = dkd; }
+      else if (kind === 'gold') { me.h++; me.g++; if (dkd > me.best) me.best = dkd; }
+      else if (kind === 'crop') { me.h++; if (dkd > me.best) me.best = dkd; }
+      me.d += dkd;
+      me.n = RANK.myNick();
+      me.at = Date.now();
+      RANK.save();
+      RANK.dirty = true;
+      RANK.rowsCache = RANK.rows();
+      RANK.paint();
+      RANK.publishSoon();
+    },
+
+    /* ── 서버(gallery_panels 'rankw…' 줄) — 읽기는 공개 ─────────────── */
+    parseRow: function (tid, title) {
+      if (String(tid || '').indexOf(RANK.PRE) !== 0) return null;
+      var p = String(title || '').split('|');
+      if (p.length < 8 || p[0] !== 'RW1') return null;
+      var wk = p[1];
+      if (wk !== RANK.weekOf()) return null;             // 지난 주 기록은 이번 주 판에서 내린다
+      var k = String(tid).slice(RANK.PRE.length + 1 + wk.length).replace(/^_/, '');
+      return {
+        k: 'srv:' + (k || p[2] || '').slice(0, 24),
+        n: String(p[2] || '방문자').slice(0, 12),
+        f: Math.max(0, +p[3] || 0), h: Math.max(0, +p[4] || 0),
+        d: Math.max(0, +p[5] || 0), g: 0, best: Math.max(0, +p[6] || 0), at: +p[7] || 0
+      };
+    },
+    fetchPeers: function () {
+      if (RANK.fetchBusy) return;
+      if (typeof PANELS === 'undefined' || !PANELS || !PANELS.online || !PANELS.online()) return;
+      var now = Date.now();
+      if (now - RANK.lastFetch < 60000) return;
+      RANK.fetchBusy = true;
+      RANK.lastFetch = now;
+      PANELS.rest('gallery_panels?select=ticker_id,title&ticker_id=like.' + RANK.PRE + '*&limit=80')
+        .then(function (rows) {
+          var map = {};
+          (rows || []).forEach(function (r) {
+            var o = RANK.parseRow(r.ticker_id, r.title);
+            if (!o) return;
+            var cur = map[o.k];
+            if (!cur || (o.at || 0) >= (cur.at || 0)) map[o.k] = o;
+          });
+          var arr = [];
+          Object.keys(map).forEach(function (k) { arr.push(map[k]); });
+          RANK.peers = arr;
+          RANK.server = 'ok';
+          RANK.dirty = true;
+          RANK.rowsCache = RANK.rows();
+          RANK.save();
+          RANK.paint();
+        })
+        .catch(function () { RANK.server = 'off'; })
+        .then(function () { RANK.fetchBusy = false; });
+    },
+    /* 서버에 올리기 — PIN 을 아는 기기(관리자)에서만. 5초 뒤 1회로 묶는다 */
+    publishSoon: function () {
+      if (RANK.pubTimer) clearTimeout(RANK.pubTimer);
+      RANK.pubTimer = setTimeout(function () { RANK.pubTimer = null; RANK.publish(); }, 5000);
+    },
+    pin: function () {
+      try {
+        var p = String((typeof ART_ADMIN !== 'undefined' && ART_ADMIN && ART_ADMIN.pin) || '');
+        if (p && p !== 'session' && p.length >= 4) return p;
+      } catch (e) {}
+      return '';
+    },
+    publish: function () {
+      var me = RANK.ensure();
+      if (!me || (me.f + me.h) <= 0) return;
+      if (RANK.pubBusy) return;
+      if (Date.now() - RANK.lastPub < 20000) return;
+      if (typeof PANELS === 'undefined' || !PANELS || !PANELS.online || !PANELS.online()) return;
+      var pin = RANK.pin();
+      if (!pin) { RANK.server = 'local'; return; }     // 방문자 기기 — 이 기기에만 기록(서버 쓰기 권한 없음)
+      RANK.pubBusy = true;
+      RANK.lastPub = Date.now();
+      var wk = RANK.week, key = String(me.k || 'me').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 18) || 'me';
+      var title = ['RW1', wk, RANK.myNick(), me.f, me.h, me.d, me.best, me.at || Date.now()].join('|');
+      PANELS.rest('rpc/save_gallery_panel', { method: 'POST', body: {
+        pin_input: pin, p_ticker_id: RANK.PRE + wk + '_' + key, p_slot_no: 2,
+        p_video_id: 'AAAAAAAAAAA', p_title: title, p_kind: 'shorts'
+      } }).then(function (res) {
+        RANK.server = (res && res.ok === false) ? 'pin' : 'ok';
+      }).catch(function () { RANK.server = 'off'; })
+        .then(function () { RANK.pubBusy = false; });
+    },
+
+    /* ── 3D 게시판 그림 ─────────────────────────────────────────── */
+    paint: function () {
+      if (!RANK.ctx) return;
+      var c = RANK.ctx, W = RANK.cv.width, H = RANK.cv.height;
+      RANK.ensure();
+      var rows = RANK.rowsCache = RANK.rows();
+      c.clearRect(0, 0, W, H);
+      var bg = c.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0d1a2b'); bg.addColorStop(0.5, '#122740'); bg.addColorStop(1, '#0a1522');
+      c.fillStyle = bg; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#c9a227'; c.lineWidth = 9; c.strokeRect(7, 7, W - 14, H - 14);
+      c.strokeStyle = 'rgba(231,205,119,.45)'; c.lineWidth = 2; c.strokeRect(20, 20, W - 40, H - 40);
+
+      c.textBaseline = 'middle';
+      c.textAlign = 'left';
+      c.fillStyle = '#ffe9b0'; c.font = '900 54px ' + fontOf();
+      c.fillText('🏆 이번 주 대어왕 · 농사왕', 40, 66);
+      c.textAlign = 'right';
+      c.fillStyle = '#9fd0e8'; c.font = '700 34px ' + fontOf();
+      c.fillText(RANK.weekLabel(), W - 42, 66);
+
+      /* 머리줄 */
+      c.textAlign = 'left'; c.font = '800 30px ' + fontOf();
+      c.fillStyle = 'rgba(180,205,230,.85)';
+      c.fillText('순위', 44, 126);
+      c.fillText('닉네임', 150, 126);
+      c.textAlign = 'right';
+      c.fillText('어획', W - 330, 126);
+      c.fillText('수확', W - 210, 126);
+      c.fillText('DKD', W - 58, 126);
+      c.strokeStyle = 'rgba(201,162,39,.4)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(38, 148); c.lineTo(W - 38, 148); c.stroke();
+
+      var medal = ['#ffd24a', '#d9dee6', '#d29a5b', '#8fa6bd', '#8fa6bd'];
+      if (!rows.length) {
+        c.textAlign = 'center'; c.fillStyle = '#cfe0f0'; c.font = '700 40px ' + fontOf();
+        c.fillText('아직 기록이 없습니다', W / 2, H / 2 - 16);
+        c.fillStyle = 'rgba(190,212,232,.8)'; c.font = '600 30px ' + fontOf();
+        c.fillText('낚시·농사로 이번 주 첫 기록을 세워 보세요', W / 2, H / 2 + 40);
+      } else {
+        for (var i = 0; i < Math.min(RANK.TOPN, rows.length); i++) {
+          var r = rows[i], y = 196 + i * 56;
+          var mine = (r.k === (RANK.me && RANK.me.k));
+          if (mine) {
+            c.fillStyle = 'rgba(201,162,39,.16)';
+            c.fillRect(30, y - 26, W - 60, 50);
+          }
+          c.textAlign = 'left';
+          c.fillStyle = medal[i] || '#9fb4c8';
+          c.font = '900 38px ' + fontOf();
+          c.fillText(String(i + 1), 48, y);
+          if (i === 0) c.fillText('👑', 86, y);
+          c.fillStyle = mine ? '#ffe9b0' : '#eaf3ff';
+          c.font = '800 36px ' + fontOf();
+          var nm = String(r.n || '방문자');
+          if (nm.length > 8) nm = nm.slice(0, 8) + '…';
+          c.fillText(nm + (mine ? ' (나)' : ''), 150, y);
+          c.textAlign = 'right';
+          c.fillStyle = '#bfe0f2'; c.font = '700 32px ' + fontOf();
+          c.fillText(String(r.f || 0) + '마리', W - 330, y);
+          c.fillStyle = '#dfe9b8';
+          c.fillText(String(r.h || 0) + '개', W - 210, y);
+          c.fillStyle = '#ffd97a'; c.font = '900 34px ' + fontOf();
+          c.fillText(String(r.d || 0), W - 58, y);
+        }
+      }
+
+      c.textAlign = 'left';
+      c.fillStyle = 'rgba(170,195,220,.72)'; c.font = '600 26px ' + fontOf();
+      c.fillText('어획·수확 DKD 합계 순 · 매주 월요일 0시(한국)에 새로 시작', 40, H - 32);
+      if (RANK.tex) RANK.tex.needsUpdate = true;
+      RANK.lastPaint = Date.now();
+      RANK.dirty = false;
+    },
+
+    /* 매 프레임 — 그림이 바뀌었을 때만 다시 그리고, 서버 기록은 60초에 한 번 */
+    tick: function () {
+      RANK.ensure();
+      if (RANK.dirty && Date.now() - RANK.lastPaint > 400) RANK.paint();
+      RANK.fetchPeers();
+    },
+
+    /* ── 클릭하면 열리는 창 ─────────────────────────────────────── */
+    open: function () {
+      RANK.ensure();
+      RANK.rowsCache = RANK.rows();
+      RANK.fetchPeers();
+      var wkEl = $('rk-week'), meEl = $('rk-me'), tb = $('rk-table'), note = $('rk-note');
+      if (wkEl) wkEl.textContent = RANK.weekLabel() + ' · 매주 월요일 0시(한국 시간)에 새로 시작합니다';
+      var me = RANK.me, myR = RANK.myRank();
+      if (meEl) {
+        meEl.innerHTML =
+          '<div class="rk-mecard">' +
+          '<div><b>' + dkdEsc(me.n || '방문자') + '</b>' +
+          '<span>' + (myR ? ('이번 주 ' + myR + '위') : '아직 기록 없음') + ' · 최고 어획 ' + (me.best || 0) + ' DKD</span></div>' +
+          '<div class="rk-menums"><span>🎣 <b>' + (me.f || 0) + '</b>마리</span>' +
+          '<span>🌾 <b>' + (me.h || 0) + '</b>개</span>' +
+          '<span>🪙 <b>' + (me.d || 0) + '</b> DKD</span></div></div>';
+      }
+      if (tb) {
+        var rows = RANK.rowsCache;
+        var h = '<div class="rk-row rk-hd"><span>순위</span><span>닉네임</span><span>어획</span><span>수확</span><span>최고</span><span>DKD</span></div>';
+        if (!rows.length) {
+          h += '<p class="rk-empty">이번 주 기록이 아직 없습니다 — 해변 데크 낚시터나 농장에서 첫 기록을 세워 보세요.</p>';
+        } else {
+          rows.slice(0, RANK.TOPN).forEach(function (r, i) {
+            var mine = (r.k === RANK.me.k);
+            h += '<div class="rk-row' + (i === 0 ? ' rk-first' : '') + (mine ? ' rk-mine' : '') + '">' +
+              '<span class="rk-no">' + (i === 0 ? '👑' : '') + (i + 1) + '</span>' +
+              '<span class="rk-nm">' + dkdEsc(r.n || '방문자') + (mine ? ' <i>(나)</i>' : '') + '</span>' +
+              '<span>' + (r.f || 0) + '마리</span>' +
+              '<span>' + (r.h || 0) + '개</span>' +
+              '<span>' + (r.best || 0) + '</span>' +
+              '<span class="rk-d">' + (r.d || 0) + '</span></div>';
+          });
+        }
+        tb.innerHTML = h;
+      }
+      if (note) {
+        note.textContent = '어획(고등어 5 · 볼락 10 · 참치 15 · 상어 20 · 독도새우 30 DKD)과 ' +
+          '수확(기본 10 · 황금 20 DKD)의 주간 합계로 순위를 매깁니다. 기록은 잡는 즉시 올라가고, ' +
+          (RANK.server === 'ok' ? '서버 공유 기록과 이 기기 기록을 함께 보여 줍니다.' : '이 기기 기록을 보여 줍니다.');
+      }
+      showOverlay('rankModal');
+    },
+    close: function () { hideOverlay('rankModal'); }
+  };
+
+  /* 1층 해변 데크 — 「🏆 이번 주 대어왕 · 농사왕」 게시판(tower.js buildSeasideDeck 이 부른다) */
+  function rankBoardBuild(g) {
+    if (!g || RANK.board) return RANK.board;
+    var M = twLuxMats();
+    var S = twSrgbMats({
+      post: new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.72, metalness: 0.08 }),
+      back: new THREE.MeshStandardMaterial({ color: 0x10202f, roughness: 0.8, metalness: 0.1 })
+    });
+    var grp = new THREE.Group();
+    grp.name = 'weekly-rank-board';
+    /* (?v=93) 데크 출구(유리문 x=25 · z 51~55)에서 남쪽 농장·낚시터로 가는 길의 한쪽 —
+       카페 동쪽 벽 앞, 걷는 길에서 3m 떨어져 세워 동선·전망을 가리지 않고,
+       문을 나서 남쪽으로 걸으면 정면 오른쪽에 읽힌다. */
+    grp.position.set(28.2, 0, 62.4);
+    grp.rotation.y = -0.42;          // 판면이 북동쪽(걸어 나오는 사람)을 향한다
+    g.add(grp);
+
+    var cv = document.createElement('canvas');
+    cv.width = 1024; cv.height = 560;
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = maxAniso;
+    RANK.cv = cv; RANK.ctx = cv.getContext('2d'); RANK.tex = tex;
+
+    var PW = 2.5, PH = PW * 560 / 1024;
+    var plate = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    plate.position.set(0, 1.9, -0.12);
+    plate.rotation.y = Math.PI;                 // 판은 북쪽(데크 출구)을 본다 — 액자 앞면
+    plate.userData.hit = { kind: 'rankboard' };
+    grp.add(plate);
+    RANK.plate = plate;
+    state.pickable.push(plate);
+
+    /* 뒷면 — 남쪽(농장에서 돌아오는 길)에서도 같은 판을 본다 */
+    var backPlate = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    backPlate.position.set(0, 1.9, 0.12);
+    backPlate.rotation.y = 0;                   // 남쪽을 본다 — 액자 뒷면
+    backPlate.userData.hit = { kind: 'rankboard' };
+    grp.add(backPlate);
+    state.pickable.push(backPlate);
+
+    /* 금장 액자 · 나무 기둥 · 받침 — 액자는 두 판 사이(±0.07)에만 둔다 */
+    grp.add(twBox(PW + 0.16, PH + 0.16, 0.12, 0, 1.9, 0, M.champagne));
+    [-1, 1].forEach(function (s) {
+      grp.add(twBox(0.11, 2.5, 0.11, s * 1.16, 1.25, 0, S.post));
+      grp.add(twCyl(s * 1.16, 0.02, 0.13, 0, 0.10, 12, M.brass, 0.13));
+    });
+    grp.add(twBox(2.54, 0.08, 0.22, 0, 0.62, 0, M.brass));       // 아래 금장 받침
+    grp.add(twBox(2.54, 0.10, 0.22, 0, 3.16, 0, M.brass));       // 위 금장 덮개
+    state.colliders.push({ type: 'box', x: 28.2, z: 62.4, hw: 1.32, hd: 0.46, level: 1 });
+
+    RANK.board = grp;
+    RANK.load();
+    RANK.paint();
+    return grp;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     🌊 (?v=93) 120F 힐링존 — 60초 휴식 · 하루 1회 +10 DKD
+     · 선베드(kind 'heal')에 누워 있는 동안만 센다. 일어나거나 움직이면 처음부터.
+     · 남은 초는 화면 왼쪽 아래에 작고 은은한 알약 하나로만 보여 준다.
+     ══════════════════════════════════════════════════════════════ */
+  var HEAL = {
+    KEY: 'mg_heal_v1', NEED: 60, REWARD: 10,
+    t: 0, on: false, done: false, last: '',
+    load: function () {
+      try { HEAL.last = String(JSON.parse(localStorage.getItem(HEAL.KEY) || '{}').last || ''); }
+      catch (e) { HEAL.last = ''; }
+    },
+    save: function () {
+      try { localStorage.setItem(HEAL.KEY, JSON.stringify({ last: HEAL.last })); } catch (e) {}
+    },
+    begin: function (c) {
+      HEAL.load();
+      HEAL.on = true; HEAL.t = 0;
+      HEAL.done = (HEAL.last === trKstDate());
+      HEAL._chipKey = '';
+      HEAL.chipShow(true);
+      HEAL.paintChip();
+    },
+    end: function () {
+      HEAL.on = false; HEAL.t = 0; HEAL.done = false;
+      HEAL.chipShow(false);
+    },
+    chipShow: function (on) {
+      var el = $('heal-chip');
+      if (el) el.classList.toggle('hidden', !on);
+    },
+    paintChip: function () {
+      var tx = $('heal-txt');
+      if (!tx) return;
+      var left = Math.max(0, Math.ceil(HEAL.NEED - HEAL.t));
+      var key = HEAL.done ? 'done' : (left <= 0 ? 'ok' : 't' + left);
+      if (key === HEAL._chipKey) return;         // 같은 초에는 DOM 을 건드리지 않는다
+      HEAL._chipKey = key;
+      if (HEAL.done) {
+        tx.textContent = '✅ 오늘 힐링 보너스 완료';
+      } else if (left <= 0) {
+        tx.textContent = '🌊 힐링 완료 · +' + HEAL.REWARD + ' DKD';
+      } else {
+        tx.textContent = '🌊 바다 멍 ' + left + '초';
+      }
+    },
+    tick: function (dt) {
+      var c = state.seated ? CHAIRS[state.seated.index] : null;
+      if (!c || c.kind !== 'heal') {
+        if (HEAL.on) HEAL.end();
+        return;
+      }
+      if (!HEAL.on) HEAL.begin(c);
+      if (HEAL.done) return;
+      HEAL.t += dt;
+      HEAL.paintChip();
+      if (HEAL.t >= HEAL.NEED) {
+        HEAL.done = true;
+        HEAL.last = trKstDate();
+        HEAL.save();
+        dkdReward(HEAL.REWARD, '🌊 120F 바다 멍 힐링존 · 1분 휴식');
+        HEAL.paintChip();
+      }
+    }
+  };
+  function healBind() {
+    var m = $('rankModal');
+    if (m && !m.__rkBound) {
+      m.__rkBound = true;
+      var cl = $('rk-close');
+      if (cl) cl.addEventListener('click', RANK.close);
+      m.addEventListener('click', function (e) {
+        if (e.target === m && performance.now() - state.modalOpenedAt > 400) RANK.close();
+      });
+    }
+  }
 
   /* ══════════════════════════════════════════════════════════════
      ⊖ (?v=80) 해변 농장·낚시터 방향 지시 푯말 — 길목 4곳
@@ -42584,6 +43284,7 @@ function j27RealtimeHit(msg) {
     buildTwinSkyTower();  // 🏗️ 200층 동도·서도 트윈 스카이 타워 — 외관·120F 브릿지·200F 집무실·🛗 엘리베이터
     buildDokdoFishing();  // 🎣 (?v=75) 해변 데크·농장 부두 낚시터 10곳 — 좌대·낚싯대·부표·이름표
     wayfindBuild();       // ⊖ (?v=80) 해변 농장·낚시터 방향 지시 푯말 4곳(홀·통로·동쪽 복도·데크)
+    healBind();           // 🏆 (?v=93) 주간 랭킹 창 닫기 결선
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
@@ -43081,6 +43782,11 @@ function j27RealtimeHit(msg) {
         },
         teleport: teleport,
         goArcade: goArcade,
+        /* 🏆 (?v=93) 주간 대어왕·농사왕 + 🌊 120F 힐링존 — 검증·디버그용 */
+        rank: RANK,
+        heal: HEAL,
+        rankOpen: function () { RANK.open(); },
+        ambience: function () { return AMBIENCE.state(); },
         goArtGallery: goArtGallery,
         /* 🌎 세계 라이브 캠 라운지 — 검증·디버그용 */
         livecam: {
