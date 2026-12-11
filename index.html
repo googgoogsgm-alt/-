@@ -41075,6 +41075,13 @@ function labDrawStation(st) {
   c.fillText('매수 ' + (v.score && v.score.buy != null ? v.score.buy : '—') +
     ' · 매도 ' + (v.score && v.score.sell != null ? v.score.sell : '—') +
     ' (기준 ' + (v.score && v.score.threshold != null ? v.score.threshold : 3) + ')', 22, 342);
+  /* (?v=95) 데이터 품질 배지 — 판넬 맨 아래는 책상에 가려지므로 점수 줄 오른쪽에 둔다 */
+  var qlv = labQLevel(slot);
+  c.textAlign = 'right';
+  c.fillStyle = qlv === 'ok' ? '#7df0b0' : (qlv === 'delay' ? '#ffd98a' : '#ff9d9d');
+  c.font = '800 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText((slot.data_quality && slot.data_quality.badge) || '', W - 22, 342);
+  c.textAlign = 'left';
   /* 추세 3칸 */
   var hs = ['1주', '1개월', '3개월'];
   var cw = (W - 44) / 3;
@@ -41097,12 +41104,6 @@ function labDrawStation(st) {
     c.font = '700 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.fillText(t ? t.direction : '', x0 + 10, 448);
   });
-  /* (?v=95) 연구대 판넬 왼쪽 아래 — 데이터 품질 배지(금장 테두리에 가리지 않게 위로) */
-  var qlv = labQLevel(slot);
-  c.textAlign = 'left';
-  c.fillStyle = qlv === 'ok' ? '#7df0b0' : (qlv === 'delay' ? '#ffd98a' : '#ff9d9d');
-  c.font = '800 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.fillText((slot.data_quality && slot.data_quality.badge) || '', 22, H - 24);
   c.restore();
   try { c.getImageData(0, 0, 1, 1); } catch (e) {}
   st.tex.needsUpdate = true;
