@@ -913,7 +913,12 @@ function labDrawBoard() {
       var n = 0;
       ((d && d.slots) || []).forEach(function (x) { if (x && x.status === 'active' && labEntrySignal(x).on) n++; });
       return n;
-    })(), '#ff5a4a']
+    })(), '#ff5a4a'],
+    /* (?v=95) 데이터 품질 — 🟢/🟡/🔴 종목 수를 전광판 오른쪽 끝에 같이 보여 준다 */
+    [(function () {
+      var q = (d && d.data_quality) || {};
+      return '데이터 🟢 ' + (q.ok || 0) + ' · 🟡 ' + (q.delay || 0) + ' · 🔴 ' + (q.hold || 0);
+    })(), '#cfe6f0']
   ];
   var px = 32;
   chips.forEach(function (ch) {
@@ -963,7 +968,9 @@ function labDrawBoard() {
     var pos = labPositionOf(st);
     c.fillStyle = '#eaf4fa';
     c.font = font(24);
-    c.fillText((pos ? '📈 ' : '') + (st.name || st.symbol || ''), COL.name, y0);
+    /* (?v=95) 종목명 앞에 데이터 품질 배지 — 🔴/🟡 종목이 한눈에 보이게 */
+    var qe = labQLevel(st) === 'ok' ? '🟢' : (labQLevel(st) === 'delay' ? '🟡' : '🔴');
+    c.fillText(qe + ' ' + (pos ? '📈 ' : '') + (st.name || st.symbol || ''), COL.name, y0);
     /* (?v=92) 진입 조건 충족 — 종목명과 현재가 사이에 **빨간 「진입」** */
     if (labEntrySignal(st).on) {
       c.save();
@@ -1231,6 +1238,12 @@ function labDrawStation(st) {
     c.font = '700 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.fillText(t ? t.direction : '', x0 + 10, 448);
   });
+  /* (?v=95) 연구대 판넬 왼쪽 아래 — 데이터 품질 배지 */
+  var qlv = labQLevel(slot);
+  c.textAlign = 'left';
+  c.fillStyle = qlv === 'ok' ? '#7df0b0' : (qlv === 'delay' ? '#ffd98a' : '#ff9d9d');
+  c.font = '800 15px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText((slot.data_quality && slot.data_quality.badge) || '', 22, H - 14);
   c.restore();
   try { c.getImageData(0, 0, 1, 1); } catch (e) {}
   st.tex.needsUpdate = true;
@@ -1990,6 +2003,148 @@ function labOrderEntryHtml(s, raw) {
     ' 진입가 ' + labEsc(pv) + (rec.d ? ' · ' + labEsc(rec.d) : '') + '</p>';
 }
 
+/* ══════════════════════════════════════════════════════════════
+   (?v=95) 4대 신뢰도 기능 — 품질 배지 · 3단계 분리 · 반대논리 · 예측 봉인
+   ══════════════════════════════════════════════════════════════ */
+function labQLevel(s) {
+  var lv = (s && s.data_quality && s.data_quality.level) || 'ok';
+  return (lv === 'delay' || lv === 'hold') ? lv : 'ok';
+}
+
+/* 🔵/🟡/🔴 데이터 품질 — 리포트 창 맨 위 */
+function labQualityBadgeHtml(s) {
+  var q = (s && s.data_quality) || {};
+  if (!q.badge) return '';
+  var lv = labQLevel(s);
+  var reasons = q.reasons || [];
+  var ck = q.checked || {};
+  var stamp = [];
+  if (ck.price_date) stamp.push('시세 ' + ck.price_date);
+  if (ck.macro_data_as_of) stamp.push('거시 ' + ck.macro_data_as_of);
+  if (q.checked_at) stamp.push('검증 ' + q.checked_at);
+  return '<div class="lab-q ' + lv + '">' +
+    '<span class="qb">' + labEsc(q.badge) + '</span>' +
+    '<span class="qn">' + (reasons.length ? labEsc(reasons.join(' '))
+      : '시세·월물·거시·수급·일관성 검증 모두 정상입니다.') + '</span>' +
+    '<span class="qc">' + labEsc(stamp.join(' · ')) + '</span>' +
+  '</div>';
+}
+
+/* 전체 요약 상단 — 연구실 전체 품질 */
+function labQualitySummaryHtml(d) {
+  var q = (d && d.data_quality) || {};
+  if (!q.badge) return '';
+  var lv = (q.level === 'delay' || q.level === 'hold') ? q.level : 'ok';
+  return '<div class="lab-q lab-q-top ' + lv + '">' +
+    '<span class="qb">' + labEsc(q.badge) + '</span>' +
+    '<span class="qn">🟢 ' + (q.ok || 0) + ' · 🟡 ' + (q.delay || 0) + ' · 🔴 ' + (q.hold || 0) +
+      ' — ' + labEsc(q.note || '') + '</span>' +
+  '</div>';
+}
+
+/* 📐 변곡 3단계 — 예측 / 확인 가격 / 실제 진입 신호 */
+function labStagesHtml(s) {
+  var st = s.stages || {};
+  var a = st.s1_prediction, b = st.s2_confirm, c = st.s3_entry;
+  if (!a && !b && !c) return '';
+  var rows = [];
+  if (a) {
+    rows.push('<div class="lab-stg-i s1">' +
+      '<div class="sn">1</div>' +
+      '<div class="sh">① 미래 변곡·방향 예측 — ' + labEsc(a.headline || '—') + '</div>' +
+      '<div class="sb">' + labEsc(a.summary || '') +
+        (a.note ? '<br>' + labEsc(a.note) : '') + '</div></div>');
+  }
+  if (b) {
+    rows.push('<div class="lab-stg-i s2">' +
+      '<div class="sn">2</div>' +
+      '<div class="sh">② 변곡 확인 가격 — 돌파 ' + labEsc(b.break_up_fmt || '—') +
+        ' · 이탈 ' + labEsc(b.break_down_fmt || '—') + ' · 무효 ' + labEsc(b.invalidation_fmt || '—') + '</div>' +
+      '<div class="sb">' + labEsc(b.text || '') + '</div></div>');
+  }
+  if (c) {
+    var chips = (c.checks || []).map(function (k) {
+      var cls = k.ok ? 'ok' : (k.required === false ? 'na' : 'no');
+      return '<span class="' + cls + '"><b>' + (k.ok ? '✓' : (k.required === false ? '·' : '✕')) + '</b> ' +
+        labEsc(k.label || '') + ' ' + labEsc(k.detail || '') + '</span>';
+    }).join('');
+    rows.push('<div class="lab-stg-i s3' + (c.on ? ' on' : '') + '">' +
+      '<div class="sn">3</div>' +
+      '<div class="sh">③ 실제 진입 신호 — ' + labEsc(c.status || (c.on ? '진입' : '미충족')) + '</div>' +
+      '<div class="sb">' + labEsc(c.summary || '') +
+        '<div class="lab-stg-chk">' + chips + '</div></div></div>');
+  }
+  return '<div class="lab-card lab-stgcard">' +
+    '<div class="lab-h">📐 변곡 3단계 분리</div>' +
+    '<div class="lab-stg">' + rows.join('') + '</div>' +
+    '<p class="lab-sub2">예측(①)과 확인 가격(②)이 맞아도 ③ 진입 조건을 모두 갖추지 못하면 「진입」으로 표기하지 않습니다.</p>' +
+  '</div>';
+}
+
+/* ⚔️ 반대논리 · 무효 조건 */
+function labCounterHtml(s) {
+  var c = s.counter;
+  if (!c) return '';
+  var inv = c.invalidation || {};
+  var conds = (inv.conditions || []).map(function (k) {
+    return '<li><b>' + labEsc(k.label || '') + '</b> — ' + labEsc(k.text || '') + '</li>';
+  }).join('');
+  return '<div class="lab-card lab-cnt">' +
+    '<div class="lab-h"><span>⚔️ 반대논리 · 무효 조건</span>' +
+      '<span class="lab-cnt-side">' + labEsc(c.side_label || '관망') + ' 판단 기준</span></div>' +
+    '<div class="lab-h2">가장 위험한 반대 근거</div>' +
+    '<p class="lab-cnt-arg">' + labEsc(c.counter_argument || '—') + '</p>' +
+    (conds ? '<div class="lab-h2">판단 무효 조건 — 하나라도 나오면 철회</div><ul class="lab-inv">' + conds + '</ul>' : '') +
+    '<p class="lab-sub2">' + labEsc(inv.text || '') + '</p>' +
+  '</div>';
+}
+
+/* 🔒 예측 봉인 · 사후 오답노트 */
+function labLockHtml(s) {
+  var L = s.lock;
+  if (!L || !L.latest) return '';
+  var l = L.latest;
+  var side = l.side === 'sell' ? '🔴 매도' : '🟢 매수';
+  var rows = (l.macro_rows || []).map(function (m) {
+    return '<li><span>' + labEsc(m.name || '') + (m.date ? ' · ' + labEsc(m.date) : '') + '</span>' +
+      '<b>' + labEsc(m.close) + labEsc(m.unit || '') + '</b></li>';
+  }).join('');
+  var ev = (l.evidence || []).map(function (e) {
+    return '<li>' + labEsc(e) + '</li>';
+  }).join('');
+  var wins = (L.windows || []).map(function (w) {
+    var out = w.outcome || 'pending';
+    var head = '<div class="wh"><span>' + labEsc(w.window || '') + ' 채점</span><span>' +
+      labEsc(w.outcome_label || '채점 대기') +
+      (w.return_pct == null ? '' : ' ' + (w.return_pct > 0 ? '+' : '') + w.return_pct + '%') + '</span></div>';
+    var body;
+    if (w.postmortem) {
+      body = '<p>' + labEsc(w.postmortem.summary || '') + '</p>' +
+        (w.postmortem.lesson ? '<em>' + labEsc(w.postmortem.lesson) + '</em>' : '');
+    } else {
+      body = '<p class="dim">' + (w.target_date ? labEsc(w.target_date) + ' 확인 예정 — 채점 전입니다.'
+        : '채점 전입니다.') + '</p>';
+    }
+    return '<div class="lab-lk-win ' + out + '">' + head + body + '</div>';
+  }).join('');
+  return '<div class="lab-card lab-lk">' +
+    '<div class="lab-h"><span>🔒 예측 봉인 · 사후 오답노트</span>' +
+      '<span class="lab-lk-id">' + labEsc((l.signal_date || '') + ' · ' + side + ' ' + (l.score == null ? '' : l.score + '점')) +
+      (l.backfilled ? ' · 소급 봉인' : '') + '</span></div>' +
+    '<div class="lab-lk-top">' +
+      '<div>봉인 가격<b>' + labEsc(l.price == null ? '—' : l.price) + '</b></div>' +
+      '<div>점수 / 기준<b>' + labEsc((l.score == null ? '—' : l.score) + ' / ' + (l.threshold == null ? '—' : l.threshold)) + '</b></div>' +
+      '<div>봉인 시각<b>' + labEsc((l.sealed_at || '—')) + '</b></div>' +
+    '</div>' +
+    (rows ? '<div class="lab-h2">봉인 당시 거시 스냅샷' + (l.data_as_of ? ' · ' + labEsc(l.data_as_of) : '') + '</div>' +
+      '<ul class="lab-lk-mac">' + rows + '</ul>' : '') +
+    (ev ? '<div class="lab-h2">봉인된 판단 근거</div><ul class="lab-lk-ev">' + ev + '</ul>' : '') +
+    wins +
+    '<p class="lab-sub2">' + (l.note || '봉인된 값은 다시 계산해도 바뀌지 않습니다.') +
+      (L.count > 1 ? ' · 이 종목 봉인 ' + L.count + '건' : '') + '</p>' +
+  '</div>';
+}
+
 /* 👑 회장님 지시 카드 — 상세 리포트 맨 위에 둔다(판정 카드 바로 아래) */
 function labOrderCardHtml(s) {
   var idx = (LAB.data && LAB.data.slots || []).indexOf(s);
@@ -2044,7 +2199,10 @@ function labReportHtml(s, d) {
       labEsc(s.hint || '') + '</p><p class="lab-sub2">trading/watchlist.json 에 종목을 추가하고 export_lab_research.py 를 실행하면 이 자리가 자동으로 채워집니다.</p></div>';
   }
   var risks = (s.risks || []);
-  return labVerdictCard(s) +
+  return labQualityBadgeHtml(s) +
+    labVerdictCard(s) +
+    labStagesHtml(s) +
+    labCounterHtml(s) +
     labEntryCardHtml(s) +
     labOrderCardHtml(s) +
     labPosCard(s) +
@@ -2062,6 +2220,7 @@ function labReportHtml(s, d) {
       '<div class="lab-h">📏 핵심 기준선</div>' +
       labLevelsHtml(s) +
     '</div>' +
+    labLockHtml(s) +
     (risks.length ? '<div class="lab-card">' +
       '<div class="lab-h">⚠️ 리스크 · 주의</div><ul class="lab-risk">' +
       risks.map(function (r) { return '<li>' + labEsc(r) + '</li>'; }).join('') + '</ul></div>' : '') +
@@ -2088,13 +2247,14 @@ function labOverviewHtml(d) {
       return t ? t.arrow : '·';
     }).join(' ');
     return '<div class="lab-ov-row tone-' + tone + '" data-slot="' + idx + '" role="button" tabindex="0">' +
-      '<b>' + labEsc(st.name) + '</b>' +
+      '<b>' + (labQLevel(st) === 'ok' ? '🟢 ' : (labQLevel(st) === 'delay' ? '🟡 ' : '🔴 ')) + labEsc(st.name) + '</b>' +
       '<span class="ov-p">' + labEsc(st.price_fmt) + '</span>' +
       '<span class="ov-o ' + (ord || 'none') + '">' + labOrderText(ord) + '</span>' +
       '<span class="ov-v">' + (v.emoji || '') + ' ' + labEsc(v.label || '') + '</span>' +
       '<span class="ov-t">' + tr + '</span></div>';
   }).join('');
-  return '<div class="lab-card lab-ov">' +
+  return labQualitySummaryHtml(d) +
+    '<div class="lab-card lab-ov">' +
       '<div class="lab-ov-head"><b>📡 ' + labEsc(s.headline || '') + '</b>' +
       '<span>' + labEsc((meta.generated_label || '') + ' 기준 · 연구대 ' + (slots.length) + '/' + (d.slots_capacity || 18) + '석') + '</span></div>' +
       '<div class="lab-ov-stats">' +
