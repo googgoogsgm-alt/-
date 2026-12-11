@@ -1223,7 +1223,7 @@ function labDrawStation(st) {
     var t = (slot.trends || {})[h];
     var x0 = 22 + k * cw;
     c.fillStyle = 'rgba(120,190,220,.10)';
-    c.fillRect(x0, 366, cw - 8, 104);
+    c.fillRect(x0, 366, cw - 8, 100);
     c.fillStyle = '#9fc0d4';
     c.font = '800 17px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.fillText(h, x0 + 10, 384);
@@ -1238,12 +1238,12 @@ function labDrawStation(st) {
     c.font = '700 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.fillText(t ? t.direction : '', x0 + 10, 448);
   });
-  /* (?v=95) 연구대 판넬 왼쪽 아래 — 데이터 품질 배지 */
+  /* (?v=95) 연구대 판넬 왼쪽 아래 — 데이터 품질 배지(금장 테두리에 가리지 않게 위로) */
   var qlv = labQLevel(slot);
   c.textAlign = 'left';
   c.fillStyle = qlv === 'ok' ? '#7df0b0' : (qlv === 'delay' ? '#ffd98a' : '#ff9d9d');
-  c.font = '800 15px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.fillText((slot.data_quality && slot.data_quality.badge) || '', 22, H - 14);
+  c.font = '800 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillText((slot.data_quality && slot.data_quality.badge) || '', 22, H - 24);
   c.restore();
   try { c.getImageData(0, 0, 1, 1); } catch (e) {}
   st.tex.needsUpdate = true;
