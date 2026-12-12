@@ -47168,6 +47168,8 @@ function spbArrive(to) {
       : '화면을 끌어 둘러보세요 · 돔 안으로 걸어 들어가 전광판을 보세요';
   }
   if (SPB.dom.hud) SPB.dom.hud.classList.add('show');
+  SPB.boardAt = 0;
+  spbRefreshBoards();
   toast(to === 'moon' ? '🌙 달 분점 도착 — 독도국제무역 달 본부' : '🔴 화성 분점 도착 — 독도국제무역 화성 기지', 3400);
 }
 
@@ -47455,14 +47457,10 @@ function spbWorldFrame(dt, noRender) {
       SPB.dust.geo.attributes.position.needsUpdate = true;
     }
   }
-  /* 전광판 — 40초마다 다시 그린다(positions.json 갱신 반영) */
-  if (t - (SPB.boardAt || 0) > 40) {
+  /* 전광판 — positions.json 최신값으로 다시 그린다(읽기 성공 뒤 한 번 더) */
+  if (t - (SPB.boardAt || 0) > 90) {
     SPB.boardAt = t;
-    for (var bi = 0; bi < SPB.boards.length; bi++) {
-      var b = SPB.boards[bi];
-      if ((b.kind === 'moon') !== (kind === 'moon')) continue;
-      b.paint();
-    }
+    spbRefreshBoards();
   }
   /* 포털 링 근접 안내 */
   spbRingHint(kind);
@@ -47471,6 +47469,25 @@ function spbWorldFrame(dt, noRender) {
   return true;
 }
 function spbSlow(m, dt, s) { if (m) m.rotation.y += dt * s; }
+
+/* positions.json 을 다시 읽어 전광판을 새로 그린다 — 첫 진입 직후에도 실데이터가 뜨게 */
+function spbRepaintBoards() {
+  for (var i = 0; i < SPB.boards.length; i++) {
+    try { SPB.boards[i].paint(); } catch (e) {}
+  }
+}
+function spbRefreshBoards() {
+  var done = function () { SPB.boardBusy = false; spbRepaintBoards(); };
+  try {
+    if (typeof pnlLoad === 'function' && location.protocol !== 'file:') {
+      SPB.boardBusy = true;
+      var pr = pnlLoad();
+      if (pr && pr.then) { pr.then(done, done); return; }
+    }
+  } catch (e) {}
+  SPB.boardBusy = false;
+  spbRepaintBoards();
+}
 
 function spbRingHint(kind) {
   var near = null;
