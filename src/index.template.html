@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🚀 (?v=100) 우주 포털 · 🌙 달 분점 · 🔴 화성 분점 · 1~2초 시간 터널 · 실사 렌더링 -->
 <!-- Open Graph / KakaoTalk / SNS 미리보기 카드 -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://googgoogsgm-alt.github.io/-/">
@@ -2847,6 +2848,59 @@
     #lcBar .lcb-cam{min-height:30px;font-size:10.5px;padding:5px 10px}
     #fabs .fab{padding:7px 10px;font-size:11px}
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🚀 (?v=100) 우주 포털 · 🌙 달 분점 · 🔴 화성 분점 · 시간 터널
+     ──────────────────────────────────────────────────────────────
+     · 포털에 다가가면 아래 알약 하나 — 달·화성 중 고른다(다른 단추는 뜨지 않음)
+     · 분점 안에서는 오른쪽에 점프·행성 이동·귀환 세 단추만(작은 것 위 → 큰 것 아래)
+     · 시간 터널 동안 화면을 덮는 화이트·블루 글로우(#warpFx)
+     ══════════════════════════════════════════════════════════════════ */
+  #space-prompt{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);z-index:27;width:min(92vw,430px);display:none;flex-direction:column;gap:7px;
+    padding:13px 15px 14px;border-radius:18px;background:rgba(9,17,29,.93);backdrop-filter:blur(12px);
+    border:1px solid rgba(159,232,255,.34);box-shadow:0 18px 46px rgba(4,10,20,.55);
+    opacity:0;transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+  #space-prompt.show{display:flex;opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #space-prompt .sp-title{font-size:15px;font-weight:900;color:#eaf6ff;letter-spacing:-.2px;text-align:center}
+  #space-prompt .sp-sub{font-size:11.5px;color:#9fc3d8;line-height:1.4;text-align:center}
+  #space-prompt .sp-btns{display:flex;gap:8px;margin-top:3px}
+  #space-prompt .sp-btns button{flex:1;border:0;cursor:pointer;font-family:inherit;font-weight:800;
+    font-size:13.5px;padding:12px 8px;border-radius:13px;color:#04121c;
+    background:linear-gradient(160deg,#b8ecff,#6cc6ea);box-shadow:0 6px 16px rgba(70,180,230,.26)}
+  #space-prompt .sp-btns button:nth-child(2){background:linear-gradient(160deg,#ffd3b0,#ef8a55);color:#2a0e04;
+    box-shadow:0 6px 16px rgba(230,120,70,.26)}
+  #space-prompt .sp-btns button:active{transform:scale(.97)}
+
+  #spaceHud{position:fixed;right:calc(12px + env(safe-area-inset-right));
+    bottom:calc(18px + env(safe-area-inset-bottom));z-index:14;display:none;
+    flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+  #spaceHud.show{display:flex}
+  #spaceHud > *{pointer-events:auto}
+  #spaceHud .sp-badge{display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+    padding:7px 12px;border-radius:14px;background:rgba(9,17,29,.72);backdrop-filter:blur(10px);
+    border:1px solid rgba(159,232,255,.28);box-shadow:var(--shadow)}
+  #spaceHud .sp-badge b{font-size:13px;color:#eaf6ff;letter-spacing:-.2px}
+  #spaceHud .sp-badge small{font-size:10px;color:#8fb6cc}
+  #spaceHud .sp-btns{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  #spaceHud button{border:1px solid rgba(159,232,255,.22);cursor:pointer;font-family:inherit;font-weight:800;
+    color:#eaf6ff;background:rgba(12,22,36,.82);backdrop-filter:blur(10px);border-radius:13px;
+    padding:9px 13px;font-size:12px;box-shadow:var(--shadow);transition:transform .12s ease}
+  #spaceHud button:active{transform:scale(.96)}
+  #spaceHud #spb-jump{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;font-size:12.5px}
+  #spaceHud #spb-home{background:rgba(201,162,39,.9);color:#241c00;border-color:rgba(255,240,200,.4)}
+  #spaceHud .sp-note{font-size:10px;color:#9fb6c8;max-width:190px;text-align:right;line-height:1.35;opacity:.82}
+
+  #warpFx{position:fixed;inset:0;z-index:26;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 50%,#ffffff 0%,#e8f7ff 26%,#9ed7ff 54%,#3f6aa8 82%,#0a1222 100%)}
+
+  body.in-space #top, body.in-space #near, body.in-space #fabs, body.in-space #chat,
+  body.in-space #hint, body.in-space #zoom-pill, body.in-space #first-visit,
+  body.in-space #lcBar, body.in-space #meeting-voice, body.in-space #vista-bar,
+  body.in-space #shBar, body.in-space #cfBar, body.in-space #heal-chip{display:none!important}
+  body.in-space #vignette{background:radial-gradient(ellipse at 50% 46%,rgba(255,255,255,0) 40%,rgba(2,6,16,.26) 82%,rgba(2,6,16,.46) 100%)}
+  /* 분점에서는 조이스틱만 남기고 나머지 화면을 비운다 — 스틱은 왼쪽 아래 그대로 */
+  body.in-space #stick{opacity:.9}
 </style>
 </head>
 <body>
@@ -6317,7 +6371,7 @@
   function initRenderer() {
     var canvas = $('scene');
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight, true);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -18573,6 +18627,8 @@
   function isFreeSeat(c) { return !!(c && (c.kind === 'shelter' || c.kind === 'cafe' || c.kind === 'heal')); }
   /* 상하 시선 한계 — 앉아서는 천장·테이블까지 넉넉히 돌린다 */
   function pitchRange() {
+    /* 🚀 (?v=100) 달·화성 분점 — 하늘에 뜬 푸른 지구·두 위성까지 올려다본다 */
+    if (typeof spbActive === 'function' && spbActive()) return spbPitchRange();
     if (isFreeSeat(state.seated ? CHAIRS[state.seated.index] : null)) return [-0.95, 1.05];
     /* 🏖️ 야외 데크·1인칭에서는 200층 꼭대기까지 고개를 들 수 있다 */
     if (state.firstPerson && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position)) return [-1.45, 1.0];
@@ -18978,6 +19034,8 @@
   var pointer = new THREE.Vector2();
 
   function pickAt(clientX, clientY) {
+    /* 🚀 (?v=100) 분점에서는 본점 판넬을 집지 않는다(분점 탭은 spbSpaceTap 이 담당) */
+    if (typeof spbActive === 'function' && spbActive()) return null;
     var rect = state.renderer.domElement.getBoundingClientRect();
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -19089,6 +19147,7 @@
     else if (hit.kind === 'j27-board') j27OpenSummary();
     else if (hit.kind === 'j27-filter') j27SetFilter(hit.f);
     else if (hit.kind === 'rankboard') RANK.open();
+    else if (hit.kind === 'spacegate') spbGateTap(hit.act);   // 🚀 (?v=100) 우주 포털
     else if (hit.kind === 'heal-sign') toast('🌊 선베드에 누워 1분(60초) 쉬면 하루 1회 +10 DKD', 3600);
     /* 🕊️ (?v=94) 108F 마음 수련원 — 네 공간의 중심물을 직접 눌러 마음을 쉰다 */
     else if (hit.kind === 'h108-buddha') h108Pick('buddha');
@@ -27833,7 +27892,7 @@
   function onResize() {
     if (!state.renderer) return;
     var w = window.innerWidth, h = window.innerHeight;
-    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     state.renderer.setSize(w, h, true);
     applyViewport(w / h);
     positionVistaBar();  // 화면 폭·글자 크기가 바뀌면 창밖 전환 바를 다시 잰다
@@ -27874,6 +27933,10 @@
     var dt = Math.min(state.clock.getDelta(), 0.1);
     state.elapsed += dt;
 
+    /* 🚀 (?v=100) 달·화성 분점 · 시간 터널 — 우주 공간이 화면을 맡는 동안
+       본점 씬은 그리지 않고(드로우콜 0), 분점 씬만 렌더한다. */
+    if (typeof spbFrame === 'function' && spbFrame(dt)) return;
+
     updateVisitors(dt);
     updateAvatarFx(dt);   // ✨ 칭호 이펙트(발밑 링·반짝이) 회전
     updateGreetings();
@@ -27903,6 +27966,7 @@
     RANK.tick();          // 🏆 (?v=93) 주간 랭킹판 — 기록이 바뀌면 다시 그리고 서버 기록 확인
     HEAL.tick(dt);        // 🌊 (?v=93) 120F 힐링존 — 선베드 60초 휴식
     syncAnnexHud();       // (?v=70) 복합문화공간·데크에서는 DKD·보물찾기·엘리베이터 단추를 걷는다
+    if (typeof spbMainTick === 'function') spbMainTick();   // 🚀 (?v=100) 데크 우주 포털 근접·회전
     updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
     updateMeetingHud();
     broadcastState(false);
@@ -34877,6 +34941,11 @@
      ══════════════════════════════════════════════════════════════ */
 /*__HEAL108_JS__*/
 
+  /* ══════════════════════════════════════════════════════════════
+     🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
+     ══════════════════════════════════════════════════════════════ */
+/*__SPACE_BRANCHES_JS__*/
+
   function boot() {
     document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     initRenderer();
@@ -34908,6 +34977,7 @@
     SPEAK.init();          // 목소리 안내(첫 터치 뒤 자동 재생)
     bindMeetingUi();       // 회의실 입장 인증·직원 등급 관리·첫 방문 안내·음성 회의 바
     bindAdminUi();         // 🔐 관리자 전용 방문자 현황
+    spbInit();             // 🚀 (?v=100) 데크 우주 포털 · 달·화성 분점 · 시간 터널
 
     // 📺 뉴스 TV — 내장(news.json) 데이터로 먼저 그리고, 서버 파일을 읽으면 그것으로 갱신
     applyNewsData(NEWS_FALLBACK);
@@ -35993,6 +36063,34 @@
                    seated: state.seated ? state.seated.index : null };
         },
         setFloor: setFloor,
+        /* 🚀 (?v=100) 우주 포털·달·화성 분점 검증용 */
+        space: {
+          state: function () {
+            return { mode: SPB.mode, phase: SPB.phase, gate: SPB.gate,
+                     x: +SPB.pos.x.toFixed(2), z: +SPB.pos.z.toFixed(2),
+                     y: +SPB.pos.y.toFixed(2), hy: +(SPB.pos.y + SPB.ground).toFixed(2),
+                     moon: !!SPB.scenes.moon, mars: !!SPB.scenes.mars,
+                     visible: state.scene ? state.scene.visible : null,
+                     hud: SPB.dom.hud ? SPB.dom.hud.classList.contains('show') : null,
+                     prompt: SPB.dom.prompt ? SPB.dom.prompt.classList.contains('show') : null,
+                     warp: SPB.warp ? +SPB.warp.t.toFixed(2) : null,
+                     fx: SPB.dom.fx ? +(SPB.dom.fx.style.opacity || 0) : null,
+                     boards: SPB.boards.length };
+          },
+          go: function (to) { spbEnter(to); },
+          leave: function () { spbLeave(); },
+          gateGo: function () { spbGoToGate(); },
+          tap: function (x, y) { return spbSpaceTap(x, y); },
+          jump: function () { spbJump(); },
+          pos: function (x, z) { SPB.pos.x = x; SPB.pos.z = z; SPB.pos.y = 0; SPB.vy = 0; },
+          look: function (yaw, pitch) { state.yaw = yaw; if (pitch != null) state.pitch = pitch; },
+          board: function (kind) {
+            for (var i = 0; i < SPB.boards.length; i++) if (SPB.boards[i].kind === kind) return SPB.boards[i].cv.toDataURL();
+            return null;
+          },
+          gate: function () { return SPB.gateGroup ? { x: SPB.gateGroup.position.x, z: SPB.gateGroup.position.z } : null; },
+          spb: SPB
+        },
         portalSpec: PORTAL,
         // ── 2층 창밖 풍경·독도 LIVE·환경음(검증용) ──
         vista: {
