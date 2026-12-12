@@ -1293,6 +1293,33 @@
   .lab-entryrows .r{font-size:11.5px;font-weight:800;color:#c9dbe6}
   .lab-entryrows .r b{font-weight:900}
   .lab-entryrows .r b.ok{color:#57e79b}.lab-entryrows .r b.no{color:#ff7b72}
+  /* (?v=98) 💰 1계약 예상 손익 · ⚖️ 권장 진입 비중 */
+  .lab-cpnl{border-color:rgba(125,240,176,.28);background:linear-gradient(160deg,rgba(14,54,40,.32),rgba(10,26,34,.46))}
+  .lab-cpnl .lab-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#bff3d6}
+  .lab-cpnl-side{font-size:9.5px;font-weight:800;color:#8fb6c8;white-space:nowrap}
+  .lab-pnl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:2px 0 4px}
+  .lab-pnl3 div{background:rgba(0,0,0,.24);border:1px solid rgba(120,200,220,.14);border-radius:10px;
+    padding:6px 7px;font-size:9px;font-weight:800;color:#8fb6c8;line-height:1.3}
+  .lab-pnl3 b{display:block;font-size:13px;font-weight:900;margin-top:2px;color:#eafcff;font-variant-numeric:tabular-nums}
+  .lab-pnl3 .risk b{color:#ff9d9d}
+  .lab-pnl3 .t1 b{color:#7df0b0}
+  .lab-pnl3 .t2 b{color:#ffe9b0}
+  .lab-pnl-meta{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 0}
+  .lab-pnl-meta span{font-size:9.5px;font-weight:800;color:#b9d4e2;background:rgba(0,0,0,.26);
+    border:1px solid rgba(120,200,220,.14);border-radius:999px;padding:2px 7px}
+  .lab-pnl-meta span.rr{color:#ffe9b0;border-color:rgba(255,233,176,.4)}
+  .lab-pnl-meta b{font-weight:900;color:#fff3d4}
+  .lab-guide{border-color:rgba(255,233,176,.34)}
+  .lab-guide.gold{border-color:rgba(255,233,176,.55);background:linear-gradient(160deg,rgba(58,46,12,.36),rgba(12,24,30,.5))}
+  .lab-guide.normal{border-color:rgba(127,216,232,.34);background:linear-gradient(160deg,rgba(14,52,60,.32),rgba(10,24,32,.46))}
+  .lab-guide.zero{border-color:rgba(150,185,200,.22);background:rgba(0,0,0,.2)}
+  .lab-guide .lab-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#cfe6f0;margin-bottom:4px}
+  .lab-guide-grade{font-size:9.5px;font-weight:900;color:#8fb6c8;white-space:nowrap}
+  .lab-guide.gold .lab-guide-grade{color:#ffe9b0}
+  .lab-guide-big{font-size:19px;font-weight:900;letter-spacing:-.3px;color:#eafcff;line-height:1.25}
+  .lab-guide.gold .lab-guide-big{color:#ffe9b0}
+  .lab-guide.normal .lab-guide-big{color:#bdeef7}
+  .lab-guide.zero .lab-guide-big{color:#9fbccb}
   .lv-conf{font-size:10px;font-weight:800;color:#8fb6c8;white-space:nowrap}
   .lv-conf b{color:#cfe6f0}
   .lv-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:7px 0 2px}
@@ -39901,6 +39928,10 @@ function fishBind() {
    · ⏰ 지표 경계  (?v=97) 주요 거시지표(FOMC·CPI·WASDE·EIA) 발표 전후에는 종목 카드·판정 카드·
            벽 판넬에 작은 「⏰ 지표 경계」 배지가 붙고, 평상시에는 아무것도 보이지 않는다.
            값은 lab_research.json 의 slot.macro_event_guard (trading/macro_events.json 일정 · ±1시간).
+   · 💰⚖️ 1계약 손익·권장 비중  (?v=98) 리포트 창에 「💰 1계약 예상 손익」(손절 −$ / 1차·2차 목표 +$ /
+           손익비)과 「⚖️ 권장 진입 비중」(★ 고순도·일반 변곡 × 거시 경계) 카드를 더한다.
+           값은 lab_research.json 의 slot.contract_pnl · slot.position_guide — 승수는
+           metaverse-gallery/update_positions.py 의 MULTIPLIER(11종목 표준 계약 단위)로 서버가 계산한다.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -40240,6 +40271,72 @@ function labEntryCardHtml(s) {
         ? '★ 고순도 변곡(5.0점 이상 + 꼬리·과열 겹침)이라 진입으로 표기합니다 — 전광판·판넬·이 창에 빨간 「진입」.'
         : '점수·거시·수급·손익비를 모두 갖췄습니다 — 전광판·판넬·이 창에 빨간 「진입」으로 표기됩니다.')
       : '진입 조건 전체를 갖춘 종목만 빨간 「진입」으로 표기합니다(매수·매도 방향 지시와는 별개).') + '</p>' +
+  '</div>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   (?v=98) 💰 1계약 예상 손익 · ⚖️ 권장 진입 비중
+   · 값은 lab_research.json 의 slot.contract_pnl / slot.position_guide (서버가 계산)
+   · 승수는 metaverse-gallery/update_positions.py 의 MULTIPLIER — 화면은 숫자만 그린다
+   ══════════════════════════════════════════════════════════════ */
+function labUsd(v) {
+  if (v == null || v === '') return '—';
+  var n = +v;
+  if (!isFinite(n)) return '—';
+  var a;
+  try { a = Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); } catch (e) { a = String(Math.abs(n)); }
+  return (n > 0 ? '+$' : (n < 0 ? '−$' : '$')) + a;
+}
+function labPriceTxt(v, dec) {
+  var n = +v;
+  if (!isFinite(n)) return '—';
+  var d = isFinite(+dec) ? Math.max(0, Math.min(6, Math.round(+dec))) : 2;
+  try { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  catch (e) { return String(n); }
+}
+function labContractPnlHtml(s) {
+  var c = s && s.contract_pnl;
+  if (!c) return '';
+  var spec = c.contract_spec || {};
+  var mult = +spec.multiplier;
+  var head = '<div class="lab-h"><span>💰 1계약 예상 손익</span>' +
+    (c.side_label && c.side ? '<span class="lab-cpnl-side">' + labEsc(c.side_label) + ' 기준</span>' : '') + '</div>';
+  if (!c.available) {
+    return '<div class="lab-card lab-cpnl" id="lab-cpnl">' + head +
+      '<p class="lab-empty">' + labEsc(c.note || '계산할 수 있는 진입·손절·목표가가 없습니다.') + '</p>' +
+      (isFinite(mult) && mult > 0
+        ? '<p class="lab-sub2">1계약 × ' + labEsc(mult.toLocaleString('en-US')) +
+          (spec.unit ? ' · ' + labEsc(spec.unit) : '') + '</p>'
+        : '') +
+    '</div>';
+  }
+  var dec = s.decimals;
+  var rr = (c.rr_ratio == null) ? '—' : (+c.rr_ratio).toFixed(2);
+  var chips = '<span class="rr">손익비 <b>1:' + rr + '</b></span>' +
+    (c.entry != null ? '<span>' + labEsc(c.entry_basis || '진입') + ' ' + labPriceTxt(c.entry, dec) + '</span>' : '') +
+    (c.stop != null ? '<span>손절 ' + labPriceTxt(c.stop, dec) + '</span>' : '') +
+    (isFinite(mult) && mult > 0 ? '<span>1계약 × ' + labEsc(mult.toLocaleString('en-US')) +
+      (spec.unit ? ' · ' + labEsc(spec.unit) : '') + '</span>' : '');
+  return '<div class="lab-card lab-cpnl" id="lab-cpnl">' + head +
+    '<div class="lab-pnl3">' +
+      '<div class="risk">손절<b>' + labUsd(c.risk_usd != null ? -Math.abs(c.risk_usd) : null) + '</b></div>' +
+      '<div class="t1">1차 목표<b>' + (c.tp1_usd == null ? '—' : labUsd(Math.abs(c.tp1_usd))) + '</b></div>' +
+      '<div class="t2">2차 목표<b>' + (c.tp2_usd == null ? '—' : labUsd(Math.abs(c.tp2_usd))) + '</b></div>' +
+    '</div>' +
+    '<div class="lab-pnl-meta">' + chips + '</div>' +
+    '<p class="lab-sub2">' + labEsc(c.note || '') +
+      (c.targets_source ? ' 목표: ' + labEsc(c.targets_source) + '.' : '') + '</p>' +
+  '</div>';
+}
+function labGuideHtml(s) {
+  var g = s && s.position_guide;
+  if (!g) return '';
+  var tone = g.grade === 'high' ? 'gold' : (g.grade === 'normal' ? 'normal' : 'zero');
+  return '<div class="lab-card lab-guide ' + tone + '" id="lab-guide">' +
+    '<div class="lab-h"><span>⚖️ 권장 진입 비중</span>' +
+      '<span class="lab-guide-grade">' + labEsc(g.grade_label || '') + '</span></div>' +
+    '<div class="lab-guide-big">' + labEsc(g.pct_label || '—') + '</div>' +
+    '<p class="lab-sub2">' + labEsc(g.reason || '') + '</p>' +
   '</div>';
 }
 
@@ -42103,6 +42200,8 @@ function labReportHtml(s, d) {
     labStagesHtml(s) +
     labCounterHtml(s) +
     labEntryCardHtml(s) +
+    labContractPnlHtml(s) +
+    labGuideHtml(s) +
     labOrderCardHtml(s) +
     labPosCard(s) +
     '<div class="lab-card">' +

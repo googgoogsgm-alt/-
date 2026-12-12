@@ -41,6 +41,10 @@
    · ⏰ 지표 경계  (?v=97) 주요 거시지표(FOMC·CPI·WASDE·EIA) 발표 전후에는 종목 카드·판정 카드·
            벽 판넬에 작은 「⏰ 지표 경계」 배지가 붙고, 평상시에는 아무것도 보이지 않는다.
            값은 lab_research.json 의 slot.macro_event_guard (trading/macro_events.json 일정 · ±1시간).
+   · 💰⚖️ 1계약 손익·권장 비중  (?v=98) 리포트 창에 「💰 1계약 예상 손익」(손절 −$ / 1차·2차 목표 +$ /
+           손익비)과 「⚖️ 권장 진입 비중」(★ 고순도·일반 변곡 × 거시 경계) 카드를 더한다.
+           값은 lab_research.json 의 slot.contract_pnl · slot.position_guide — 승수는
+           metaverse-gallery/update_positions.py 의 MULTIPLIER(11종목 표준 계약 단위)로 서버가 계산한다.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -380,6 +384,72 @@ function labEntryCardHtml(s) {
         ? '★ 고순도 변곡(5.0점 이상 + 꼬리·과열 겹침)이라 진입으로 표기합니다 — 전광판·판넬·이 창에 빨간 「진입」.'
         : '점수·거시·수급·손익비를 모두 갖췄습니다 — 전광판·판넬·이 창에 빨간 「진입」으로 표기됩니다.')
       : '진입 조건 전체를 갖춘 종목만 빨간 「진입」으로 표기합니다(매수·매도 방향 지시와는 별개).') + '</p>' +
+  '</div>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   (?v=98) 💰 1계약 예상 손익 · ⚖️ 권장 진입 비중
+   · 값은 lab_research.json 의 slot.contract_pnl / slot.position_guide (서버가 계산)
+   · 승수는 metaverse-gallery/update_positions.py 의 MULTIPLIER — 화면은 숫자만 그린다
+   ══════════════════════════════════════════════════════════════ */
+function labUsd(v) {
+  if (v == null || v === '') return '—';
+  var n = +v;
+  if (!isFinite(n)) return '—';
+  var a;
+  try { a = Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); } catch (e) { a = String(Math.abs(n)); }
+  return (n > 0 ? '+$' : (n < 0 ? '−$' : '$')) + a;
+}
+function labPriceTxt(v, dec) {
+  var n = +v;
+  if (!isFinite(n)) return '—';
+  var d = isFinite(+dec) ? Math.max(0, Math.min(6, Math.round(+dec))) : 2;
+  try { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  catch (e) { return String(n); }
+}
+function labContractPnlHtml(s) {
+  var c = s && s.contract_pnl;
+  if (!c) return '';
+  var spec = c.contract_spec || {};
+  var mult = +spec.multiplier;
+  var head = '<div class="lab-h"><span>💰 1계약 예상 손익</span>' +
+    (c.side_label && c.side ? '<span class="lab-cpnl-side">' + labEsc(c.side_label) + ' 기준</span>' : '') + '</div>';
+  if (!c.available) {
+    return '<div class="lab-card lab-cpnl" id="lab-cpnl">' + head +
+      '<p class="lab-empty">' + labEsc(c.note || '계산할 수 있는 진입·손절·목표가가 없습니다.') + '</p>' +
+      (isFinite(mult) && mult > 0
+        ? '<p class="lab-sub2">1계약 × ' + labEsc(mult.toLocaleString('en-US')) +
+          (spec.unit ? ' · ' + labEsc(spec.unit) : '') + '</p>'
+        : '') +
+    '</div>';
+  }
+  var dec = s.decimals;
+  var rr = (c.rr_ratio == null) ? '—' : (+c.rr_ratio).toFixed(2);
+  var chips = '<span class="rr">손익비 <b>1:' + rr + '</b></span>' +
+    (c.entry != null ? '<span>' + labEsc(c.entry_basis || '진입') + ' ' + labPriceTxt(c.entry, dec) + '</span>' : '') +
+    (c.stop != null ? '<span>손절 ' + labPriceTxt(c.stop, dec) + '</span>' : '') +
+    (isFinite(mult) && mult > 0 ? '<span>1계약 × ' + labEsc(mult.toLocaleString('en-US')) +
+      (spec.unit ? ' · ' + labEsc(spec.unit) : '') + '</span>' : '');
+  return '<div class="lab-card lab-cpnl" id="lab-cpnl">' + head +
+    '<div class="lab-pnl3">' +
+      '<div class="risk">손절<b>' + labUsd(c.risk_usd != null ? -Math.abs(c.risk_usd) : null) + '</b></div>' +
+      '<div class="t1">1차 목표<b>' + (c.tp1_usd == null ? '—' : labUsd(Math.abs(c.tp1_usd))) + '</b></div>' +
+      '<div class="t2">2차 목표<b>' + (c.tp2_usd == null ? '—' : labUsd(Math.abs(c.tp2_usd))) + '</b></div>' +
+    '</div>' +
+    '<div class="lab-pnl-meta">' + chips + '</div>' +
+    '<p class="lab-sub2">' + labEsc(c.note || '') +
+      (c.targets_source ? ' 목표: ' + labEsc(c.targets_source) + '.' : '') + '</p>' +
+  '</div>';
+}
+function labGuideHtml(s) {
+  var g = s && s.position_guide;
+  if (!g) return '';
+  var tone = g.grade === 'high' ? 'gold' : (g.grade === 'normal' ? 'normal' : 'zero');
+  return '<div class="lab-card lab-guide ' + tone + '" id="lab-guide">' +
+    '<div class="lab-h"><span>⚖️ 권장 진입 비중</span>' +
+      '<span class="lab-guide-grade">' + labEsc(g.grade_label || '') + '</span></div>' +
+    '<div class="lab-guide-big">' + labEsc(g.pct_label || '—') + '</div>' +
+    '<p class="lab-sub2">' + labEsc(g.reason || '') + '</p>' +
   '</div>';
 }
 
@@ -2243,6 +2313,8 @@ function labReportHtml(s, d) {
     labStagesHtml(s) +
     labCounterHtml(s) +
     labEntryCardHtml(s) +
+    labContractPnlHtml(s) +
+    labGuideHtml(s) +
     labOrderCardHtml(s) +
     labPosCard(s) +
     '<div class="lab-card">' +
