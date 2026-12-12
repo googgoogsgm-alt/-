@@ -45,6 +45,10 @@
            손익비)과 「⚖️ 권장 진입 비중」(★ 고순도·일반 변곡 × 거시 경계) 카드를 더한다.
            값은 lab_research.json 의 slot.contract_pnl · slot.position_guide — 승수는
            metaverse-gallery/update_positions.py 의 MULTIPLIER(11종목 표준 계약 단위)로 서버가 계산한다.
+   · ⏳🔗 경과일·쏠림  (?v=99) 종목 리포트 판정 카드에 **「⏳ D+며칠」 배지**를 달고(D+0~2 신선 ·
+           D+3~5 경과 · D+6+ 노후 · 추격 주의), 같은 자산군(통화·에너지·귀금속·곡물·축산·금리·암호화폐)에서
+           같은 방향이 겹치면 판정 카드 바로 아래에 **「🔗 동시 쏠림 경고」** 박스를 띄운다(겹칠 때만).
+           값은 lab_research.json 의 slot.signal_aging · slot.correlation_warning(서버가 원장·positions 로 계산).
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -450,6 +454,50 @@ function labGuideHtml(s) {
       '<span class="lab-guide-grade">' + labEsc(g.grade_label || '') + '</span></div>' +
     '<div class="lab-guide-big">' + labEsc(g.pct_label || '—') + '</div>' +
     '<p class="lab-sub2">' + labEsc(g.reason || '') + '</p>' +
+  '</div>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   (?v=99) ⏳ 신호 경과일 · 🔗 같은 방향 쏠림 경고
+   · 값은 lab_research.json 의 slot.signal_aging / slot.correlation_warning (서버가 계산)
+   · 경과일은 원장(signal_ledger.json) 기록만으로 센다 — 화면은 받은 값을 그리기만 한다
+   · 쏠림 경고는 겹치는 것이 있을 때만 만들어진다(없으면 null → 아무것도 안 그린다)
+   ══════════════════════════════════════════════════════════════ */
+function labAgingTip(a) {
+  if (!a) return '';
+  var bits = [];
+  if (a.note) bits.push(a.note);
+  if (a.start_date) bits.push('시작일 ' + a.start_date + ' · 기준 ' + (a.today || '') + ' (한국시간)');
+  return bits.join(' ');
+}
+function labAgingChip(s) {
+  var a = (s && s.signal_aging) || null;
+  if (!a) return '';
+  var g = a.grade === 'stale' ? 'stale' : (a.grade === 'aging' ? 'aging' : 'fresh');
+  return '<span class="lab-aging ' + g + '" title="' + labEsc(labAgingTip(a)) + '">⏳ ' +
+    labEsc(a.badge || ('D+' + (a.days_elapsed || 0))) + '</span>';
+}
+function labCorrHtml(s) {
+  var c = (s && s.correlation_warning) || null;
+  if (!c || !c.active) return '';
+  var tone = c.tone === 'caution' ? 'caution' : 'info';
+  var rows = '';
+  var others = c.others || [];
+  for (var i = 0; i < others.length; i++) {
+    var o = others[i];
+    var tag = o.held ? '보유 중' : (o.order ? '회장님 지시' : '오늘 신호');
+    var val = (o.held && o.entry_price != null)
+      ? ('진입 ' + o.entry_price + (o.return_pct != null ? ' · ' + (o.return_pct > 0 ? '+' : '') + o.return_pct + '%' : ''))
+      : tag;
+    rows += '<div class="lab-corr-row"><b>' + labEsc(o.name || '') + '</b><span>' + labEsc(c.side_label || '') +
+      '</span><i>' + labEsc(val) + '</i></div>';
+  }
+  return '<div class="lab-card lab-corr ' + tone + '" id="lab-corr">' +
+    '<div class="lab-h"><span>' + labEsc(c.headline || '🔗 동시 쏠림 주의') + '</span>' +
+      '<span class="lab-corr-badge">' + (tone === 'caution' ? '비중 주의' : '참고') + '</span></div>' +
+    (c.detail ? '<p class="lab-corr-detail">' + labEsc(c.detail) + '</p>' : '') +
+    (rows ? '<div class="lab-corr-rows">' + rows + '</div>' : '') +
+    '<p class="lab-sub2">' + labEsc(c.note || '') + '</p>' +
   '</div>';
 }
 
@@ -1979,13 +2027,15 @@ function labVerdictCard(s) {
   var entChip = ent.on ? '<span class="lab-entry on">진입</span>' : '';
   /* (?v=97) ⏰ 지표 경계 — 발표 전후에만 */
   var mgChip = labMacroGuardChip(s);
+  /* (?v=99) ⏳ 신호 경과일 — D+0~2 신선 / D+3~5 경과 / D+6+ 노후 */
+  var agChip = labAgingChip(s);
   var chg = s.change_pct;
   var chgTxt = s.change_spliced ? '월물 교체(비교 불가)'
     : (chg == null ? '—' : (chg > 0 ? '▲ ' + chg + '%' : (chg < 0 ? '▼ ' + Math.abs(chg) + '%' : '0.00%')));
   var chgCls = (chg == null || s.change_spliced) ? '' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : ''));
   return '<div class="lab-card lab-verdict tone-' + tone + '">' +
     '<div class="lv-top">' +
-      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + entChip + mgChip + '</div>' +
+      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + entChip + mgChip + agChip + '</div>' +
       '<div class="lv-conf">신뢰도 <b>' + labEsc(v.confidence || '—') + '</b></div>' +
     '</div>' +
     '<div class="lv-price"><b>' + labEsc(s.price_fmt || '—') + '</b>' +
@@ -2310,6 +2360,7 @@ function labReportHtml(s, d) {
   var risks = (s.risks || []);
   return labQualityBadgeHtml(s) +
     labVerdictCard(s) +
+    labCorrHtml(s) +
     labStagesHtml(s) +
     labCounterHtml(s) +
     labEntryCardHtml(s) +

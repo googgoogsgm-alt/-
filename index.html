@@ -1320,6 +1320,26 @@
   .lab-guide.gold .lab-guide-big{color:#ffe9b0}
   .lab-guide.normal .lab-guide-big{color:#bdeef7}
   .lab-guide.zero .lab-guide-big{color:#9fbccb}
+  /* (?v=99) ⏳ 신호 경과일 배지 · 🔗 같은 방향 쏠림 경고 */
+  .lab-aging{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;border-radius:999px;
+    padding:1px 7px;vertical-align:2px;white-space:nowrap;border:1px solid}
+  .lab-aging.fresh{color:#bff3d6;background:rgba(63,224,138,.12);border-color:rgba(63,224,138,.42)}
+  .lab-aging.aging{color:#ffe0a3;background:rgba(255,200,87,.13);border-color:rgba(255,200,87,.5)}
+  .lab-aging.stale{color:#fff;background:#c22b1d;border-color:rgba(255,120,110,.9);box-shadow:0 0 8px rgba(255,40,26,.45)}
+  .lab-corr{border-color:rgba(255,200,87,.42);background:linear-gradient(160deg,rgba(78,56,10,.34),rgba(14,24,30,.5))}
+  .lab-corr.caution{border-color:rgba(255,140,60,.6);
+    background:linear-gradient(160deg,rgba(96,44,8,.42),rgba(28,14,6,.55));box-shadow:inset 0 0 0 1px rgba(255,170,80,.12)}
+  .lab-corr .lab-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#ffdf8a;margin-bottom:2px}
+  .lab-corr.caution .lab-h{color:#ffc178}
+  .lab-corr-badge{font-size:9.5px;font-weight:900;color:#ffe9b0;background:rgba(255,200,87,.16);
+    border:1px solid rgba(255,200,87,.45);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .lab-corr-detail{margin:4px 0 0;font-size:12px;font-weight:900;color:#fff3d4;line-height:1.45}
+  .lab-corr-rows{display:grid;gap:4px;margin:6px 0 0}
+  .lab-corr-row{display:flex;align-items:baseline;gap:6px;background:rgba(0,0,0,.24);
+    border:1px solid rgba(255,200,87,.18);border-radius:9px;padding:5px 8px;font-size:10.5px;font-weight:800;color:#cfe6f0}
+  .lab-corr-row b{font-weight:900;color:#fff}
+  .lab-corr-row span{color:#ffd98a}
+  .lab-corr-row i{margin-left:auto;font-style:normal;font-weight:800;color:#8fb6c8}
   .lv-conf{font-size:10px;font-weight:800;color:#8fb6c8;white-space:nowrap}
   .lv-conf b{color:#cfe6f0}
   .lv-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:7px 0 2px}
@@ -39932,6 +39952,10 @@ function fishBind() {
            손익비)과 「⚖️ 권장 진입 비중」(★ 고순도·일반 변곡 × 거시 경계) 카드를 더한다.
            값은 lab_research.json 의 slot.contract_pnl · slot.position_guide — 승수는
            metaverse-gallery/update_positions.py 의 MULTIPLIER(11종목 표준 계약 단위)로 서버가 계산한다.
+   · ⏳🔗 경과일·쏠림  (?v=99) 종목 리포트 판정 카드에 **「⏳ D+며칠」 배지**를 달고(D+0~2 신선 ·
+           D+3~5 경과 · D+6+ 노후 · 추격 주의), 같은 자산군(통화·에너지·귀금속·곡물·축산·금리·암호화폐)에서
+           같은 방향이 겹치면 판정 카드 바로 아래에 **「🔗 동시 쏠림 경고」** 박스를 띄운다(겹칠 때만).
+           값은 lab_research.json 의 slot.signal_aging · slot.correlation_warning(서버가 원장·positions 로 계산).
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -40337,6 +40361,50 @@ function labGuideHtml(s) {
       '<span class="lab-guide-grade">' + labEsc(g.grade_label || '') + '</span></div>' +
     '<div class="lab-guide-big">' + labEsc(g.pct_label || '—') + '</div>' +
     '<p class="lab-sub2">' + labEsc(g.reason || '') + '</p>' +
+  '</div>';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   (?v=99) ⏳ 신호 경과일 · 🔗 같은 방향 쏠림 경고
+   · 값은 lab_research.json 의 slot.signal_aging / slot.correlation_warning (서버가 계산)
+   · 경과일은 원장(signal_ledger.json) 기록만으로 센다 — 화면은 받은 값을 그리기만 한다
+   · 쏠림 경고는 겹치는 것이 있을 때만 만들어진다(없으면 null → 아무것도 안 그린다)
+   ══════════════════════════════════════════════════════════════ */
+function labAgingTip(a) {
+  if (!a) return '';
+  var bits = [];
+  if (a.note) bits.push(a.note);
+  if (a.start_date) bits.push('시작일 ' + a.start_date + ' · 기준 ' + (a.today || '') + ' (한국시간)');
+  return bits.join(' ');
+}
+function labAgingChip(s) {
+  var a = (s && s.signal_aging) || null;
+  if (!a) return '';
+  var g = a.grade === 'stale' ? 'stale' : (a.grade === 'aging' ? 'aging' : 'fresh');
+  return '<span class="lab-aging ' + g + '" title="' + labEsc(labAgingTip(a)) + '">⏳ ' +
+    labEsc(a.badge || ('D+' + (a.days_elapsed || 0))) + '</span>';
+}
+function labCorrHtml(s) {
+  var c = (s && s.correlation_warning) || null;
+  if (!c || !c.active) return '';
+  var tone = c.tone === 'caution' ? 'caution' : 'info';
+  var rows = '';
+  var others = c.others || [];
+  for (var i = 0; i < others.length; i++) {
+    var o = others[i];
+    var tag = o.held ? '보유 중' : (o.order ? '회장님 지시' : '오늘 신호');
+    var val = (o.held && o.entry_price != null)
+      ? ('진입 ' + o.entry_price + (o.return_pct != null ? ' · ' + (o.return_pct > 0 ? '+' : '') + o.return_pct + '%' : ''))
+      : tag;
+    rows += '<div class="lab-corr-row"><b>' + labEsc(o.name || '') + '</b><span>' + labEsc(c.side_label || '') +
+      '</span><i>' + labEsc(val) + '</i></div>';
+  }
+  return '<div class="lab-card lab-corr ' + tone + '" id="lab-corr">' +
+    '<div class="lab-h"><span>' + labEsc(c.headline || '🔗 동시 쏠림 주의') + '</span>' +
+      '<span class="lab-corr-badge">' + (tone === 'caution' ? '비중 주의' : '참고') + '</span></div>' +
+    (c.detail ? '<p class="lab-corr-detail">' + labEsc(c.detail) + '</p>' : '') +
+    (rows ? '<div class="lab-corr-rows">' + rows + '</div>' : '') +
+    '<p class="lab-sub2">' + labEsc(c.note || '') + '</p>' +
   '</div>';
 }
 
@@ -41866,13 +41934,15 @@ function labVerdictCard(s) {
   var entChip = ent.on ? '<span class="lab-entry on">진입</span>' : '';
   /* (?v=97) ⏰ 지표 경계 — 발표 전후에만 */
   var mgChip = labMacroGuardChip(s);
+  /* (?v=99) ⏳ 신호 경과일 — D+0~2 신선 / D+3~5 경과 / D+6+ 노후 */
+  var agChip = labAgingChip(s);
   var chg = s.change_pct;
   var chgTxt = s.change_spliced ? '월물 교체(비교 불가)'
     : (chg == null ? '—' : (chg > 0 ? '▲ ' + chg + '%' : (chg < 0 ? '▼ ' + Math.abs(chg) + '%' : '0.00%')));
   var chgCls = (chg == null || s.change_spliced) ? '' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : ''));
   return '<div class="lab-card lab-verdict tone-' + tone + '">' +
     '<div class="lv-top">' +
-      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + entChip + mgChip + '</div>' +
+      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + entChip + mgChip + agChip + '</div>' +
       '<div class="lv-conf">신뢰도 <b>' + labEsc(v.confidence || '—') + '</b></div>' +
     '</div>' +
     '<div class="lv-price"><b>' + labEsc(s.price_fmt || '—') + '</b>' +
@@ -42197,6 +42267,7 @@ function labReportHtml(s, d) {
   var risks = (s.risks || []);
   return labQualityBadgeHtml(s) +
     labVerdictCard(s) +
+    labCorrHtml(s) +
     labStagesHtml(s) +
     labCounterHtml(s) +
     labEntryCardHtml(s) +

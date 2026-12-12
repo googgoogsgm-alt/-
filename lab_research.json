@@ -1,14 +1,14 @@
 {
- "schema_version": "1.4",
+ "schema_version": "1.5",
  "slots_capacity": 18,
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-12 19:05 KST",
-  "generated_label": "2026.12.12 19:05 KST",
+  "generated_at": "2026-12-12 19:30 KST",
+  "generated_label": "2026.12.12 19:30 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
   "inflection_at": "2026-12-12 19:05 KST",
-  "inflection_source": "live",
+  "inflection_source": "cache",
   "forecast_at": "2026-12-12 09:44:46 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
@@ -29,6 +29,8 @@
   "macro_events_source": "macro_events.json (FOMC·CPI·WASDE·EIA — 발표 전후에만 ⏰ 지표 경계 표시)",
   "contract_pnl_source": "metaverse-gallery/update_positions.py MULTIPLIER · 보유 포지션은 1층 positions.json 실제 진입가·목표·손절선 기준",
   "position_guide_rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류) (거시 경계 = ⏰ 지표 발표 전후 + VIX 30 이상)",
+  "signal_aging_source": "signal_ledger.json — 같은 방향 기록이 끊기지 않고 이어진 첫날부터의 경과일 (D+0~2 신선 · D+3~5 경과 · D+6+ 노후 · 추격 주의)",
+  "correlation_rule": "positions.json 보유 · chairman_orders.json 지시 · 오늘 판정이 같은 자산군(통화·에너지·귀금속·곡물·축산·금리·암호화폐)에서 같은 방향으로 겹칠 때만 🔗 경고",
   "disclaimer": "정보 제공용 분석입니다. 매매 권유·수익 보장이 아니며, 확인된 값만 수치로 표시합니다."
  },
  "summary": {
@@ -44,7 +46,18 @@
    "1주": 48.8,
    "1개월": 47.9,
    "3개월": 51.0
-  }
+  },
+  "signal_aging": {
+   "fresh": 4,
+   "aging": 0,
+   "stale": 0,
+   "note": "같은 방향 신호가 이어질수록 늦은 자리 — D+6 이상은 추격 주의로 표시합니다."
+  },
+  "correlation_warnings": 2,
+  "correlation_names": [
+   "캐나다달러",
+   "호주달러"
+  ]
  },
  "macro": {
   "dxy": {
@@ -170,7 +183,7 @@
   "delay": 11,
   "hold": 0,
   "note": "11종목이 일부 지연입니다 — 가격·거시 기준일을 확인하세요(나머지 0종목 정상).",
-  "checked_at": "2026-12-12 19:05 KST"
+  "checked_at": "2026-12-12 19:30 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-12 09:45 KST",
@@ -564,7 +577,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -582,7 +595,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -686,7 +699,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -988,6 +1001,8 @@
     ],
     "history": []
    },
+   "signal_aging": null,
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -1240,7 +1255,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -1258,7 +1273,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -1362,7 +1377,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -1585,6 +1600,8 @@
     "note": ""
    },
    "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -1855,7 +1872,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -1873,7 +1890,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -2020,7 +2037,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2351,6 +2368,69 @@
     ],
     "history": []
    },
+   "signal_aging": {
+    "days_elapsed": 1,
+    "grade": "fresh",
+    "grade_label": "신선",
+    "badge": "D+1 신선",
+    "side": "buy",
+    "side_label": "매수",
+    "start_date": "2026-12-11",
+    "today": "2026-12-12",
+    "recorded_days": 1,
+    "source": "signal_ledger",
+    "note": "2026-12-11부터 매수 방향이 이어졌습니다 (원장 기록 1일 · 오늘로 1일째)."
+   },
+   "correlation_warning": {
+    "active": true,
+    "tone": "caution",
+    "side": "buy",
+    "side_label": "매수",
+    "group": "fx",
+    "group_name": "통화",
+    "headline": "🔗 통화 매수 동시 쏠림 주의",
+    "detail": "이미 호주달러 매수 보유 중",
+    "held": [
+     {
+      "symbol": "6A=F",
+      "name": "호주달러",
+      "side": "buy",
+      "entry_price": 0.65731,
+      "return_pct": -0.86
+     }
+    ],
+    "orders": [
+     {
+      "symbol": "6A=F",
+      "name": "호주달러",
+      "side": "buy"
+     }
+    ],
+    "signals": [
+     {
+      "symbol": "6A=F",
+      "name": "호주달러",
+      "side": "buy",
+      "score": 8
+     }
+    ],
+    "others": [
+     {
+      "name": "호주달러",
+      "held": true,
+      "order": true,
+      "signal": true,
+      "entry_price": 0.65731,
+      "return_pct": -0.86
+     }
+    ],
+    "names": [
+     "호주달러"
+    ],
+    "count": 1,
+    "self_exposure": false,
+    "note": "같은 자산군에서 같은 방향이 겹치면 한 번의 달러·유가·금리 움직임에 손익이 같이 흔들립니다. 비중을 나누거나 한 종목만 남기는 것을 검토하세요(정보 표시용 — 자동 주문은 하지 않습니다)."
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": true,
@@ -2626,7 +2706,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -2644,7 +2724,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -2748,7 +2828,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2971,6 +3051,8 @@
     "note": ""
    },
    "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -3255,7 +3337,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -3290,7 +3372,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3437,7 +3519,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3781,6 +3863,20 @@
      }
     ]
    },
+   "signal_aging": {
+    "days_elapsed": 0,
+    "grade": "fresh",
+    "grade_label": "신선",
+    "badge": "D+0 신선",
+    "side": "sell",
+    "side_label": "매도",
+    "start_date": "2026-12-12",
+    "today": "2026-12-12",
+    "recorded_days": 0,
+    "source": "today_first",
+    "note": "오늘 처음 잡힌 매도 신호입니다(원장에 이전 같은 방향 기록 없음)."
+   },
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -4045,7 +4141,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -4063,7 +4159,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4167,7 +4263,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4390,6 +4486,8 @@
     "note": ""
    },
    "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -4664,7 +4762,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -4682,7 +4780,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4787,7 +4885,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5010,6 +5108,8 @@
     "note": ""
    },
    "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -5307,7 +5407,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -5342,7 +5442,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5489,7 +5589,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5840,6 +5940,53 @@
      }
     ]
    },
+   "signal_aging": {
+    "days_elapsed": 2,
+    "grade": "fresh",
+    "grade_label": "신선",
+    "badge": "D+2 신선",
+    "side": "buy",
+    "side_label": "매수",
+    "start_date": "2026-12-10",
+    "today": "2026-12-12",
+    "recorded_days": 2,
+    "source": "signal_ledger",
+    "note": "2026-12-10부터 매수 방향이 이어졌습니다 (원장 기록 2일 · 오늘로 2일째)."
+   },
+   "correlation_warning": {
+    "active": true,
+    "tone": "caution",
+    "side": "buy",
+    "side_label": "매수",
+    "group": "fx",
+    "group_name": "통화",
+    "headline": "🔗 통화 매수 동시 쏠림 주의",
+    "detail": "캐나다달러 매수 신호 동시 발생 · 이 종목도 매수 보유 중",
+    "held": [],
+    "orders": [],
+    "signals": [
+     {
+      "symbol": "6C=F",
+      "name": "캐나다달러",
+      "side": "buy",
+      "score": 5
+     }
+    ],
+    "others": [
+     {
+      "name": "캐나다달러",
+      "held": false,
+      "order": false,
+      "signal": true
+     }
+    ],
+    "names": [
+     "캐나다달러"
+    ],
+    "count": 2,
+    "self_exposure": true,
+    "note": "같은 자산군에서 같은 방향이 겹치면 한 번의 달러·유가·금리 움직임에 손익이 같이 흔들립니다. 비중을 나누거나 한 종목만 남기는 것을 검토하세요(정보 표시용 — 자동 주문은 하지 않습니다)."
+   },
    "chairman_order": "buy",
    "contract_pnl": {
     "available": true,
@@ -6130,7 +6277,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -6148,7 +6295,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6253,7 +6400,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6566,6 +6713,8 @@
      }
     ]
    },
+   "signal_aging": null,
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -6840,7 +6989,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -6858,7 +7007,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7006,7 +7155,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7340,6 +7489,20 @@
     ],
     "history": []
    },
+   "signal_aging": {
+    "days_elapsed": 1,
+    "grade": "fresh",
+    "grade_label": "신선",
+    "badge": "D+1 신선",
+    "side": "buy",
+    "side_label": "매수",
+    "start_date": "2026-12-11",
+    "today": "2026-12-12",
+    "recorded_days": 1,
+    "source": "signal_ledger",
+    "note": "2026-12-11부터 매수 방향이 이어졌습니다 (원장 기록 1일 · 오늘로 1일째)."
+   },
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": true,
@@ -7606,7 +7769,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -7641,7 +7804,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 19:05 KST"
+    "checked_at": "2026-12-12 19:30 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7745,7 +7908,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 19:05 KST",
+    "checked_at": "2026-12-12 19:30 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7968,6 +8131,8 @@
     "note": ""
    },
    "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -8060,7 +8225,9 @@
    "counter": null,
    "consistency": null,
    "entry": null,
-   "lock": null
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null
   },
   {
    "slot": 13,
@@ -8109,7 +8276,9 @@
    "counter": null,
    "consistency": null,
    "entry": null,
-   "lock": null
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null
   },
   {
    "slot": 14,
@@ -8158,7 +8327,9 @@
    "counter": null,
    "consistency": null,
    "entry": null,
-   "lock": null
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null
   },
   {
    "slot": 15,
@@ -8207,7 +8378,9 @@
    "counter": null,
    "consistency": null,
    "entry": null,
-   "lock": null
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null
   },
   {
    "slot": 16,
@@ -8256,7 +8429,9 @@
    "counter": null,
    "consistency": null,
    "entry": null,
-   "lock": null
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null
   },
   {
    "slot": 17,
@@ -8305,7 +8480,9 @@
    "counter": null,
    "consistency": null,
    "entry": null,
-   "lock": null
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null
   },
   {
    "slot": 18,
@@ -8354,7 +8531,9 @@
    "counter": null,
    "consistency": null,
    "entry": null,
-   "lock": null
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null
   }
  ]
 }
