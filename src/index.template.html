@@ -19362,15 +19362,11 @@
     var camDir = new THREE.Vector3(Math.sin(state.yaw), 0, Math.cos(state.yaw));
     state.nearPortal = null;
     // (1층 중앙홀의 '회의실' 포털은 2026-12-06 삭제 — 회의실은 엘리베이터로 올라간다)
-    // 📈 매매중인 상품 수익율(데스크 좌측 벽) · 🎯 시세 챌린지 키오스크 · 🕰️ 타임캡슐 우체통 — 가까이 서면 열기 안내
-    if (Math.hypot(p.x - EVT_POS.fame.x, p.z - EVT_POS.fame.z) < 4.2) {
-      state.nearFame = true;
-      if ($('near-text').textContent !== '📈 매매중인 상품 수익율 · 눌러서 자세히') {
-        $('near-text').textContent = '📈 매매중인 상품 수익율 · 눌러서 자세히';
-      }
-      el.classList.add('show');
-      return;
-    }
+    // 🎯 시세 챌린지 키오스크 · 🕰️ 타임캡슐 우체통 — 가까이 서면 열기 안내
+    /* (?v=96) 📈 매매중인 상품 수익율 — 화면 제일 밑의 알약(‘📈 매매중인 상품 수익율 · 눌러서 자세히’)이
+       오른쪽 아래 🎁 보물 버튼과 겹쳐 잘려 보여 걷어냈다. 벽면 판넬은 그대로 두고, 판넬을 직접 누르면
+       (또는 전체 이벤트 창의 📈 타일) 예전처럼 수익율 창이 열린다. state.nearFame 은 늘 false 로 남는다. */
+    state.nearFame = false;
     if (Math.hypot(p.x - EVT_POS.kiosk.x, p.z - EVT_POS.kiosk.z) < 2.9) {
       state.nearKiosk = true;
       if ($('near-text').textContent !== '🎯 내일 시세 방향 챌린지 · 눌러서 열기') {
