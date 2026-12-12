@@ -38,6 +38,9 @@
            다른 기기·방문자도 최신 지시를 본다(관리자 PIN 확인 기기에서만 서버 저장).
            파일 쪽 기본값은 trading/chairman_orders.json → lab_research.json
            의 chairman_order 이며, 서버 저장값 > 이 기기값 > 파일값 순으로 이긴다.
+   · ⏰ 지표 경계  (?v=97) 주요 거시지표(FOMC·CPI·WASDE·EIA) 발표 전후에는 종목 카드·판정 카드·
+           벽 판넬에 작은 「⏰ 지표 경계」 배지가 붙고, 평상시에는 아무것도 보이지 않는다.
+           값은 lab_research.json 의 slot.macro_event_guard (trading/macro_events.json 일정 · ±1시간).
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -1168,6 +1171,14 @@ function labDrawStation(st) {
   c.fillStyle = '#7f9cb0';
   c.font = '700 18px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillText(slot.symbol || '', 24, 124);
+  /* (?v=97) ⏰ 지표 경계 — 발표 전후에만 심볼 줄 오른쪽에 작게 */
+  if (labMacroGuard(slot)) {
+    c.textAlign = 'right';
+    c.fillStyle = '#ffd979';
+    c.font = '900 17px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.fillText('⏰ 지표 경계', W - 22, 124);
+    c.textAlign = 'left';
+  }
   /* 가격 */
   c.fillStyle = '#eaf6ff';
   c.font = '900 52px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
@@ -1896,13 +1907,15 @@ function labVerdictCard(s) {
   /* (?v=92) 진입 조건 충족 — 판정 배지 옆에 **빨간 「진입」** */
   var ent = labEntrySignal(s);
   var entChip = ent.on ? '<span class="lab-entry on">진입</span>' : '';
+  /* (?v=97) ⏰ 지표 경계 — 발표 전후에만 */
+  var mgChip = labMacroGuardChip(s);
   var chg = s.change_pct;
   var chgTxt = s.change_spliced ? '월물 교체(비교 불가)'
     : (chg == null ? '—' : (chg > 0 ? '▲ ' + chg + '%' : (chg < 0 ? '▼ ' + Math.abs(chg) + '%' : '0.00%')));
   var chgCls = (chg == null || s.change_spliced) ? '' : (chg > 0 ? 'up' : (chg < 0 ? 'down' : ''));
   return '<div class="lab-card lab-verdict tone-' + tone + '">' +
     '<div class="lv-top">' +
-      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + entChip + '</div>' +
+      '<div class="lv-badge">' + (v.emoji || '') + ' ' + labEsc(v.label || '—') + hp + entChip + mgChip + '</div>' +
       '<div class="lv-conf">신뢰도 <b>' + labEsc(v.confidence || '—') + '</b></div>' +
     '</div>' +
     '<div class="lv-price"><b>' + labEsc(s.price_fmt || '—') + '</b>' +
@@ -2010,6 +2023,31 @@ function labOrderEntryHtml(s, raw) {
 function labQLevel(s) {
   var lv = (s && s.data_quality && s.data_quality.level) || 'ok';
   return (lv === 'delay' || lv === 'hold') ? lv : 'ok';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   (?v=97) ⏰ 지표 경계 — 주요 거시지표 발표 전후에만 보이는 작은 배지
+   · 데이터는 lab_research.json 의 slot.macro_event_guard (발표 전후가 아니면 null)
+   · 평상시에는 아무것도 그리지 않는다(카드·상세·벽 판넬 모두 빈 상태)
+   ══════════════════════════════════════════════════════════════ */
+function labMacroGuard(s) {
+  var g = (s && s.macro_event_guard) || null;
+  return (g && g.active) ? g : null;
+}
+
+function labMacroGuardTip(s) {
+  var g = labMacroGuard(s);
+  if (!g) return '';
+  return (g.events || []).map(function (e) {
+    return (e.name || e.short || '') + ' ' + (e.phase_label || '') + (e.at_kst ? ' (' + e.at_kst + ')' : '');
+  }).join(' · ');
+}
+
+function labMacroGuardChip(s) {
+  var g = labMacroGuard(s);
+  if (!g) return '';
+  return '<span class="lab-mguard" title="' + labEsc(labMacroGuardTip(s)) + '">' +
+    labEsc(g.badge || '⏰ 지표 경계') + '</span>';
 }
 
 /* 🔵/🟡/🔴 데이터 품질 — 리포트 창 맨 위 */
@@ -2248,7 +2286,8 @@ function labOverviewHtml(d) {
       return t ? t.arrow : '·';
     }).join(' ');
     return '<div class="lab-ov-row tone-' + tone + '" data-slot="' + idx + '" role="button" tabindex="0">' +
-      '<b>' + (labQLevel(st) === 'ok' ? '🟢 ' : (labQLevel(st) === 'delay' ? '🟡 ' : '🔴 ')) + labEsc(st.name) + '</b>' +
+      '<b>' + (labQLevel(st) === 'ok' ? '🟢 ' : (labQLevel(st) === 'delay' ? '🟡 ' : '🔴 ')) + labEsc(st.name) +
+        (labMacroGuard(st) ? '<i class="ov-mg" title="' + labEsc(labMacroGuardTip(st)) + '">⏰</i>' : '') + '</b>' +
       '<span class="ov-p">' + labEsc(st.price_fmt) + '</span>' +
       '<span class="ov-o ' + (ord || 'none') + '">' + labOrderText(ord) + '</span>' +
       '<span class="ov-v">' + (v.emoji || '') + ' ' + labEsc(v.label || '') + '</span>' +
