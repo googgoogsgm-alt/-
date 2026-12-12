@@ -1,18 +1,18 @@
 {
- "schema_version": "1.3",
+ "schema_version": "1.4",
  "slots_capacity": 18,
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-12 15:05 KST",
-  "generated_label": "2026.12.12 15:05 KST",
+  "generated_at": "2026-12-12 19:05 KST",
+  "generated_label": "2026.12.12 19:05 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
-  "inflection_at": "2026-12-12 15:05 KST",
+  "inflection_at": "2026-12-12 19:05 KST",
   "inflection_source": "live",
   "forecast_at": "2026-12-12 09:44:46 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2026-12-12 14:59 KST",
+  "positions_asof": "2026-12-12 18:59 KST",
   "positions_count": 3,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -27,6 +27,8 @@
   },
   "walk_forward": "Walk-Forward 적중률 55% 미만 구간은 방향 신호로 쓰지 않고 관망합니다.",
   "macro_events_source": "macro_events.json (FOMC·CPI·WASDE·EIA — 발표 전후에만 ⏰ 지표 경계 표시)",
+  "contract_pnl_source": "metaverse-gallery/update_positions.py MULTIPLIER · 보유 포지션은 1층 positions.json 실제 진입가·목표·손절선 기준",
+  "position_guide_rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류) (거시 경계 = ⏰ 지표 발표 전후 + VIX 30 이상)",
   "disclaimer": "정보 제공용 분석입니다. 매매 권유·수익 보장이 아니며, 확인된 값만 수치로 표시합니다."
  },
  "summary": {
@@ -168,7 +170,7 @@
   "delay": 11,
   "hold": 0,
   "note": "11종목이 일부 지연입니다 — 가격·거시 기준일을 확인하세요(나머지 0종목 정상).",
-  "checked_at": "2026-12-12 15:05 KST"
+  "checked_at": "2026-12-12 19:05 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-12 09:45 KST",
@@ -580,7 +582,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -684,7 +686,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -986,7 +988,50 @@
     ],
     "history": []
    },
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": null,
+    "side_label": "—",
+    "entry": null,
+    "entry_fmt": "—",
+    "entry_basis": "",
+    "stop": null,
+    "stop_fmt": "—",
+    "tp1": null,
+    "tp1_fmt": "—",
+    "tp2": null,
+    "tp2_fmt": "—",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "",
+    "contract_spec": {
+     "multiplier": 100,
+     "unit": "USD/oz",
+     "contract": "GCG27",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "watch",
+    "grade_label": "관망/보류",
+    "tone": "zero",
+    "pct_label": "0% (진입 보류)",
+    "pct_low": 0,
+    "pct_high": 0,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 23.25(보통) · 지표 경계 0건)",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 2,
@@ -1213,7 +1258,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -1317,7 +1362,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -1540,7 +1585,50 @@
     "note": ""
    },
    "lock": null,
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": null,
+    "side_label": "—",
+    "entry": null,
+    "entry_fmt": "—",
+    "entry_basis": "",
+    "stop": null,
+    "stop_fmt": "—",
+    "tp1": null,
+    "tp1_fmt": "—",
+    "tp2": null,
+    "tp2_fmt": "—",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "",
+    "contract_spec": {
+     "multiplier": 125000,
+     "unit": "USD/CHF",
+     "contract": "6SH27",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "watch",
+    "grade_label": "관망/보류",
+    "tone": "zero",
+    "pct_label": "0% (진입 보류)",
+    "pct_low": 0,
+    "pct_high": 0,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 23.25(보통) · 지표 경계 0건)",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 3,
@@ -1785,7 +1873,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -1932,7 +2020,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2263,7 +2351,50 @@
     ],
     "history": []
    },
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": true,
+    "side": "buy",
+    "side_label": "매수",
+    "entry": 0.69555,
+    "entry_fmt": "0.69555",
+    "entry_basis": "현재가(신규 진입 가정)",
+    "stop": 0.6921,
+    "stop_fmt": "0.69210",
+    "tp1": 0.7057,
+    "tp1_fmt": "0.70570",
+    "tp2": 0.71815,
+    "tp2_fmt": "0.71815",
+    "risk_usd": 345,
+    "tp1_usd": 1015,
+    "tp2_usd": 2260,
+    "rr_ratio": 2.94,
+    "targets_source": "연구실 저항·20일 고점 · 60일 고점",
+    "contract_spec": {
+     "multiplier": 100000,
+     "unit": "USD/CAD",
+     "contract": "6CH27",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "1계약 × 100,000 · 현재가(신규 진입 가정) 기준으로 계산했습니다."
+   },
+   "position_guide": {
+    "grade": "normal",
+    "grade_label": "일반 변곡(3.0점 이상)",
+    "tone": "normal",
+    "pct_label": "정찰 비중 30~50%",
+    "pct_low": 30,
+    "pct_high": 50,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "일반 변곡(3.0점 이상) · VIX 23.25(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 4,
@@ -2513,7 +2644,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -2617,7 +2748,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2840,7 +2971,50 @@
     "note": ""
    },
    "lock": null,
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": null,
+    "side_label": "—",
+    "entry": null,
+    "entry_fmt": "—",
+    "entry_basis": "",
+    "stop": null,
+    "stop_fmt": "—",
+    "tp1": null,
+    "tp1_fmt": "—",
+    "tp2": null,
+    "tp2_fmt": "—",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "",
+    "contract_spec": {
+     "multiplier": 1000,
+     "unit": "pt",
+     "contract": "ZNH27",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "watch",
+    "grade_label": "관망/보류",
+    "tone": "zero",
+    "pct_label": "0% (진입 보류)",
+    "pct_low": 0,
+    "pct_high": 0,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 23.25(보통) · 지표 경계 0건)",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 5,
@@ -3094,8 +3268,13 @@
     "return_pct": 7.64,
     "pnl_usd": 2820.0,
     "alert": "12/04 매수 5.5점",
-    "asof": "2026-12-12 14:59 KST",
-    "unit": "USD/MMBtu"
+    "asof": "2026-12-12 18:59 KST",
+    "unit": "USD/MMBtu",
+    "target1": 3.95,
+    "target2": 4.25,
+    "stop_loss": 3.38,
+    "multiplier": 10000,
+    "guard_status": "target1_hit"
    },
    "data_quality": {
     "level": "delay",
@@ -3111,7 +3290,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3258,7 +3437,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3602,7 +3781,50 @@
      }
     ]
    },
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": "sell",
+    "side_label": "매도",
+    "entry": 3.971,
+    "entry_fmt": "3.971",
+    "entry_basis": "현재가(신규 진입 가정)",
+    "stop": 3.254,
+    "stop_fmt": "3.254",
+    "tp1": 3.351,
+    "tp1_fmt": "3.351",
+    "tp2": 3.313,
+    "tp2_fmt": "3.313",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "연구실 지지·20일 저점 · 60일 저점",
+    "contract_spec": {
+     "multiplier": 10000,
+     "unit": "USD/MMBtu",
+     "contract": "NGF27",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "손절선이 진입 방향과 맞지 않아 계산하지 않았습니다 — 이 방향의 무효화선(손절선)이 등록되지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "normal",
+    "grade_label": "일반 변곡(3.0점 이상)",
+    "tone": "normal",
+    "pct_label": "정찰 비중 30~50%",
+    "pct_low": 30,
+    "pct_high": 50,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "일반 변곡(3.0점 이상) · VIX 23.25(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 6,
@@ -3841,7 +4063,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3945,7 +4167,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4168,7 +4390,50 @@
     "note": ""
    },
    "lock": null,
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": null,
+    "side_label": "—",
+    "entry": null,
+    "entry_fmt": "—",
+    "entry_basis": "",
+    "stop": null,
+    "stop_fmt": "—",
+    "tp1": null,
+    "tp1_fmt": "—",
+    "tp2": null,
+    "tp2_fmt": "—",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "",
+    "contract_spec": {
+     "multiplier": 50,
+     "unit": "USD/bu",
+     "contract": "ZWH27",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "watch",
+    "grade_label": "관망/보류",
+    "tone": "zero",
+    "pct_label": "0% (진입 보류)",
+    "pct_low": 0,
+    "pct_high": 0,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 23.25(보통) · 지표 경계 0건)",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 7,
@@ -4417,7 +4682,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4522,7 +4787,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4745,7 +5010,50 @@
     "note": ""
    },
    "lock": null,
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": null,
+    "side_label": "—",
+    "entry": null,
+    "entry_fmt": "—",
+    "entry_basis": "",
+    "stop": null,
+    "stop_fmt": "—",
+    "tp1": null,
+    "tp1_fmt": "—",
+    "tp2": null,
+    "tp2_fmt": "—",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "",
+    "contract_spec": {
+     "multiplier": 1000,
+     "unit": "USD/bbl",
+     "contract": "CLG27",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "watch",
+    "grade_label": "관망/보류",
+    "tone": "zero",
+    "pct_label": "0% (진입 보류)",
+    "pct_low": 0,
+    "pct_high": 0,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 23.25(보통) · 지표 경계 0건)",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 8,
@@ -5012,8 +5320,13 @@
     "return_pct": -0.86,
     "pnl_usd": -566.0,
     "alert": "12/09 ★ 고순도 매수 4.5점",
-    "asof": "2026-12-12 14:59 KST",
-    "unit": "USD/AUD"
+    "asof": "2026-12-12 18:59 KST",
+    "unit": "USD/AUD",
+    "target1": 0.665,
+    "target2": 0.6715,
+    "stop_loss": 0.649,
+    "multiplier": 100000,
+    "guard_status": "normal"
    },
    "data_quality": {
     "level": "delay",
@@ -5029,7 +5342,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5176,7 +5489,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5527,7 +5840,50 @@
      }
     ]
    },
-   "chairman_order": "buy"
+   "chairman_order": "buy",
+   "contract_pnl": {
+    "available": true,
+    "side": "buy",
+    "side_label": "매수",
+    "entry": 0.65731,
+    "entry_fmt": "0.65731",
+    "entry_basis": "보유 포지션 실제 진입가",
+    "stop": 0.649,
+    "stop_fmt": "0.64900",
+    "tp1": 0.665,
+    "tp1_fmt": "0.66500",
+    "tp2": 0.6715,
+    "tp2_fmt": "0.67150",
+    "risk_usd": 831,
+    "tp1_usd": 769,
+    "tp2_usd": 1419,
+    "rr_ratio": 0.93,
+    "targets_source": "1층 게시판 목표가(positions.json)",
+    "contract_spec": {
+     "multiplier": 100000,
+     "unit": "USD/AUD",
+     "contract": "6AH27",
+     "tick": 5e-05,
+     "tick_value_usd": 5.0,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "1계약 × 100,000 · 보유 포지션 실제 진입가 기준으로 계산했습니다."
+   },
+   "position_guide": {
+    "grade": "normal",
+    "grade_label": "일반 변곡(3.0점 이상)",
+    "tone": "normal",
+    "pct_label": "정찰 비중 30~50%",
+    "pct_low": 30,
+    "pct_high": 50,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "일반 변곡(3.0점 이상) · VIX 23.25(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 9,
@@ -5542,10 +5898,10 @@
    "contract": "BTCZ26",
    "next_contract": "BTCF27",
    "kiwoom_code": "BTCZ26",
-   "price": 47570,
-   "price_fmt": "47,570",
+   "price": 47540,
+   "price_fmt": "47,540",
    "prev_close": 46585,
-   "change_pct": 2.11,
+   "change_pct": 2.05,
    "price_date": "2026-12-12",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -5599,7 +5955,7 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 -2999 · 시그널 아래(약세)",
+      "text": "히스토그램 -3002 · 시그널 아래(약세)",
       "tone": "sell"
      },
      {
@@ -5613,14 +5969,14 @@
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "26.2 · 과매도 (전일 23.3)",
+      "text": "26.1 · 과매도 (전일 23.3)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -15.1% · 60일 -34.6% · 200일 -33.2%",
+      "text": "20일 -15.1% · 60일 -34.6% · 200일 -33.3%",
       "tone": "buy"
      },
      {
@@ -5655,7 +6011,7 @@
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(10503)의 50% 미만 (159) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(10503)의 50% 미만 (167) — 롤오버 저거래량 아티팩트",
       "tone": "warn"
      },
      {
@@ -5695,7 +6051,7 @@
      "p10_fmt": "41,747",
      "p90_fmt": "50,886",
      "up_pct": 42.2,
-     "chg_pct": -0.4,
+     "chg_pct": -0.3,
      "down_pct": 57.8,
      "flat_pct": 0.0,
      "hit_pct": 49.1,
@@ -5717,7 +6073,7 @@
      "p10_fmt": "32,950",
      "p90_fmt": "52,737",
      "up_pct": 48.3,
-     "chg_pct": -0.3,
+     "chg_pct": -0.2,
      "down_pct": 51.7,
      "flat_pct": 0.0,
      "hit_pct": 47.9,
@@ -5739,7 +6095,7 @@
      "p10_fmt": "36,226",
      "p90_fmt": "69,372",
      "up_pct": 51.9,
-     "chg_pct": 5.0,
+     "chg_pct": 5.1,
      "down_pct": 48.1,
      "flat_pct": 0.0,
      "hit_pct": 57.1,
@@ -5792,7 +6148,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5897,7 +6253,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5918,7 +6274,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "47570",
+      "detail": "47540",
       "hard": true,
       "data": true,
       "info": false
@@ -6070,7 +6426,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "45575 < 47570",
+      "detail": "45575 < 47540",
       "hard": false,
       "data": false,
       "info": true
@@ -6078,7 +6434,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "47570 < 68300",
+      "detail": "47540 < 68300",
       "hard": false,
       "data": false,
       "info": true
@@ -6210,7 +6566,50 @@
      }
     ]
    },
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": null,
+    "side_label": "—",
+    "entry": null,
+    "entry_fmt": "—",
+    "entry_basis": "",
+    "stop": null,
+    "stop_fmt": "—",
+    "tp1": null,
+    "tp1_fmt": "—",
+    "tp2": null,
+    "tp2_fmt": "—",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "",
+    "contract_spec": {
+     "multiplier": 5,
+     "unit": "USD",
+     "contract": "BTCZ26",
+     "tick": null,
+     "tick_value_usd": null,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "watch",
+    "grade_label": "관망/보류",
+    "tone": "zero",
+    "pct_label": "0% (진입 보류)",
+    "pct_low": 0,
+    "pct_high": 0,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 23.25(보통) · 지표 경계 0건)",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 10,
@@ -6459,7 +6858,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6607,7 +7006,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6941,7 +7340,50 @@
     ],
     "history": []
    },
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": true,
+    "side": "buy",
+    "side_label": "매수",
+    "entry": 61.425,
+    "entry_fmt": "61.425",
+    "entry_basis": "현재가(신규 진입 가정)",
+    "stop": 54.925,
+    "stop_fmt": "54.925",
+    "tp1": 62.525,
+    "tp1_fmt": "62.525",
+    "tp2": 72.875,
+    "tp2_fmt": "72.875",
+    "risk_usd": 2600,
+    "tp1_usd": 440,
+    "tp2_usd": 4580,
+    "rr_ratio": 0.17,
+    "targets_source": "연구실 저항·20일 고점 · 60일 고점",
+    "contract_spec": {
+     "multiplier": 400,
+     "unit": "USD/lb",
+     "contract": "HEG27",
+     "tick": 0.00025,
+     "tick_value_usd": 0.1,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "1계약 × 400 · 현재가(신규 진입 가정) 기준으로 계산했습니다."
+   },
+   "position_guide": {
+    "grade": "normal",
+    "grade_label": "일반 변곡(3.0점 이상)",
+    "tone": "normal",
+    "pct_label": "정찰 비중 30~50%",
+    "pct_low": 30,
+    "pct_high": 50,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "일반 변곡(3.0점 이상) · VIX 23.25(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 11,
@@ -7177,8 +7619,13 @@
     "return_pct": 0.49,
     "pnl_usd": 440.0,
     "alert": "12/01 매수 5.5점",
-    "asof": "2026-12-12 14:59 KST",
-    "unit": "USD/oz"
+    "asof": "2026-12-12 18:59 KST",
+    "unit": "USD/oz",
+    "target1": 985.0,
+    "target2": 1030.0,
+    "stop_loss": 865.0,
+    "multiplier": 100,
+    "guard_status": "normal"
    },
    "data_quality": {
     "level": "delay",
@@ -7194,7 +7641,7 @@
      "oi_date": "2026-12-11",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-12 15:05 KST"
+    "checked_at": "2026-12-12 19:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7298,7 +7745,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-12 15:05 KST",
+    "checked_at": "2026-12-12 19:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7521,7 +7968,50 @@
     "note": ""
    },
    "lock": null,
-   "chairman_order": null
+   "chairman_order": null,
+   "contract_pnl": {
+    "available": false,
+    "side": null,
+    "side_label": "—",
+    "entry": null,
+    "entry_fmt": "—",
+    "entry_basis": "",
+    "stop": null,
+    "stop_fmt": "—",
+    "tp1": null,
+    "tp1_fmt": "—",
+    "tp2": null,
+    "tp2_fmt": "—",
+    "risk_usd": null,
+    "tp1_usd": null,
+    "tp2_usd": null,
+    "rr_ratio": null,
+    "targets_source": "",
+    "contract_spec": {
+     "multiplier": 100,
+     "unit": "USD/oz",
+     "contract": "PAH27",
+     "tick": 0.5,
+     "tick_value_usd": 50.0,
+     "source": "metaverse-gallery/update_positions.py MULTIPLIER"
+    },
+    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+   },
+   "position_guide": {
+    "grade": "watch",
+    "grade_label": "관망/보류",
+    "tone": "zero",
+    "pct_label": "0% (진입 보류)",
+    "pct_low": 0,
+    "pct_high": 0,
+    "macro_warn": 0,
+    "macro_events": 0,
+    "vix_warn": 0,
+    "vix": 23.25,
+    "vix_state": "보통",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 23.25(보통) · 지표 경계 0건)",
+    "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
+   }
   },
   {
    "slot": 12,
@@ -7557,6 +8047,8 @@
    "source": {},
    "macro_event_guard": null,
    "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
    "data_quality": {
     "level": "empty",
     "badge": "➕",
@@ -7604,6 +8096,8 @@
    "source": {},
    "macro_event_guard": null,
    "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
    "data_quality": {
     "level": "empty",
     "badge": "➕",
@@ -7651,6 +8145,8 @@
    "source": {},
    "macro_event_guard": null,
    "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
    "data_quality": {
     "level": "empty",
     "badge": "➕",
@@ -7698,6 +8194,8 @@
    "source": {},
    "macro_event_guard": null,
    "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
    "data_quality": {
     "level": "empty",
     "badge": "➕",
@@ -7745,6 +8243,8 @@
    "source": {},
    "macro_event_guard": null,
    "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
    "data_quality": {
     "level": "empty",
     "badge": "➕",
@@ -7792,6 +8292,8 @@
    "source": {},
    "macro_event_guard": null,
    "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
    "data_quality": {
     "level": "empty",
     "badge": "➕",
@@ -7839,6 +8341,8 @@
    "source": {},
    "macro_event_guard": null,
    "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
    "data_quality": {
     "level": "empty",
     "badge": "➕",
