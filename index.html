@@ -33480,8 +33480,9 @@
      ──────────────────────────────────────────────────────────────
      · 상품은 **positions.json(1F 「매매중인 상품 수익율」 = 확정 매매)에서만 만든다** —
        3층 연구실(lab_research.json)의 후보·판정은 팔지 않는다. 확정된 정보만 파는 회사 원칙.
-       구매 전에는 종목·방향·월물·진입일·등급·가격만 보이고, 진입가·1·2차 목표·손절선·진입 근거는
-       잠금(실제 값을 DOM 에 넣지 않음)이며 구매·프리패스 뒤에만 열린다. 현재 시세·수익률도 구매 뒤.
+       구매 전에는 종목·방향·월물·진입일·등급·가격만 보이고, 진입가·1·2차 목표·손절선(과 1계약
+       예상 손익 금액)은 잠금(실제 값을 DOM 에 넣지 않음)이며 구매·프리패스 뒤에만 열린다.
+       현재 시세·수익률도 구매 뒤. 진입 근거 문구는 카드에 넣지 않는다.
      · DKD 잔액·구매·투표·정산 기록은 이 브라우저(localStorage)에만 남는다(1단계 내부 전용·현금 환전 없음).
      · 회장님(관리자 인증 기기)은 DKD 차감 없이 **프리패스**로 열람한다.
      ══════════════════════════════════════════════════════════════════ */
@@ -33566,9 +33567,12 @@
       var c = exchLevelCalc(b, lv);
       if (!c) return;
       var up = (c.usd >= 0);
+      var done = (b.guardStatus === 'target1_hit' || b.guardStatus === 'target2_hit') &&
+                 ((b.guardStatus === 'target1_hit' && r[0] === '1차 목표') ||
+                  (b.guardStatus === 'target2_hit' && r[0] !== '손절선'));
       rows += '<div class="ex-lrow"><span>' + dkdEsc(r[0]) + '</span>' +
         '<b>' + exchPx(lv, b.decimals) + '</b>' +
-        '<em class="' + (up ? 'up' : 'dn') + '">' + (up ? '도달 시 ' : '이탈 시 ') +
+        '<em class="' + (up ? 'up' : 'dn') + '">' + (done ? '✅ 도달 · ' : (up ? '도달 시 ' : '이탈 시 ')) +
         exchPct(c.pct) + ' / ' + exchUsd(c.usd) + '</em></div>';
     });
     return rows ? ('<div class="ex-lvl">' + rows + '</div>') : '';
@@ -33954,7 +33958,6 @@
           '<div class="ex-lockrow"><span>1차 목표</span><i>' + mq + ' · +00.00% · +$0</i><em>🔒</em></div>' +
           '<div class="ex-lockrow"><span>2차 목표</span><i>' + mq + ' · +00.00% · +$0</i><em>🔒</em></div>' +
           '<div class="ex-lockrow"><span>손절선</span><i>' + mq + ' · -00.00% · -$0</i><em>🔒</em></div>' +
-          '<div class="ex-lockrow"><span>진입 근거</span><i>0000·00 0000 0.0점</i><em>🔒</em></div>' +
         '</div>' +
         '<p class="ex-locknote">🔒 1계약 기준 예상 수익·손실 금액도 구매 뒤에 열립니다</p>';
       var modes = '<div class="ex-modes">' +
@@ -34011,7 +34014,6 @@
               (b.lastAsOf ? (' · ' + dkdEsc(String(b.lastAsOf))) : '') + '</span>' +
           '</div>' +
           exchLevelRows(b) +
-          '<p>' + dkdEsc(b.evidence || '') + '</p>' +
         '</div>';
       var vote = '<div class="ex-vote">' +
           '<button type="button" class="' + (b.vote === 'up' ? 'on' : '') + '" data-ex-vote="up" data-ex-uid="' + dkdEsc(b.uid) + '"' +
