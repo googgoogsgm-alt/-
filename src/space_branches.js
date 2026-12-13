@@ -2556,9 +2556,9 @@ function spbWorldFrame(dt, noRender) {
   /* 카메라 — 1인칭 눈높이 · 3인칭은 뒤에서 따라간다 */
   var cp = Math.cos(state.pitch), sp2 = Math.sin(state.pitch);
   var gy = SPB.ground + SPB.pos.y;
-  var eye = gy + (SPB.ride ? 1.80 : 1.62) + (SPB.ride ? 0 : SPB.bob);
+  var eye = gy + (SPB.ride ? 2.05 : 1.62) + (SPB.ride ? 0 : SPB.bob);
   if (!SPB.third) {
-    var oy = SPB.ride ? 0.50 : 0;            /* 운전석 — 캡 앞쪽에서 본다 */
+    var oy = SPB.ride ? 0.45 : 0;            /* 운전석 — 캡 위에서 본다(태양광 판 넓이 위 확보) */
     var ex = px + Math.sin(state.yaw) * oy, ez = pz + Math.cos(state.yaw) * oy;
     cam.position.set(ex, eye, ez);
     cam.lookAt(ex + Math.sin(state.yaw) * cp * 10, eye - sp2 * 10, ez + Math.cos(state.yaw) * cp * 10);
