@@ -38,10 +38,12 @@ var SPB = {
   ride: null,              // null | { kind, h, v } — 탑승 중이면 내 몸이 로버가 된다
   fig: {},                 // 분점별 내 아바타(3인칭에서만 보인다)
   rovers: {},              // (?v=101) 분점별 궤도차 3대 — 평소 정차, 방문객이 타고 직접 운전
-  /* (?v=104) 궤도차 운전석 — 로버 지붕 태양광 판(2.1×1.15, y 1.68, z 0.35, -0.12rad) 위,
-     가운데서 살짝 앞. 판 위에 발이 닿고(1.76), 안테나(0.55, 2.6, -0.7)·깃발(-0.75, 1.35, -0.9)은
-     뒤쪽이라 겹치지 않는다. 로버 좌표계 기준(차 앞 = +z). */
-  seat: { x: 0, y: 1.76, z: 0.32 },
+  /* (?v=105) 궤도차 운전석 — **앉은 자세**. 지붕 태양광 판(2.1×1.15, 윗면 y≈1.70, z 0.35) 가운데
+     살짝 뒤에 엉덩이를 대고 앉고, 굽힌 다리는 판 위로 앞으로 뻗는다.
+     · 로봇: 골반 아래(0.525)가 판에 닿도록 y=1.20 → 발(회전 뒤 y +0.50)이 판 위 1.70 에 닿는다
+     · 토끼: 골반 아래(0.402)가 판에 닿도록 y=1.32 (복셀 비율이 달라 따로 둔다) */
+  seat: { x: 0, z: 0.16 },
+  seatY: { robot: 1.20, rabbit: 1.32 },
   rideRv: null,            // 타고 있는 로버 기록
   face: 0,                 // 아바타가 바라보는 방향
   known: {},               // 이번 방문에서 이미 만든 아바타
@@ -55,6 +57,7 @@ var SPB = {
   saved: null,
   dom: {},
   boards: [],
+  exch: null,              // (?v=105) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
   hint: null,
   ac: null
 };
@@ -869,6 +872,10 @@ function spbEnsureDom() {
     if (to === 'home') spbLeave();
     else if (to === 'other') spbEnter(SPB.mode === 'moon' ? 'mars' : 'moon');
     else if (to === 'ride') spbRide(true);
+    else if (to === 'exchange') {
+      if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
+      else toast('🪙 거래소를 준비하고 있습니다', 2000);
+    }
     else spbEnter(to);
   });
 
@@ -876,11 +883,11 @@ function spbEnsureDom() {
   hud.id = 'spaceHud';
   /* (?v=103) 상단 중앙 배지(🌙 달 분점 / 독도국제무역 달 본부)는 회장님 요청으로 걷어 냈다. */
   hud.innerHTML =
-    '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차</div>' +
+    '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 🚗 궤도차</div>' +
     '<div class="sp-btns">' +
     /* (?v=101) 위에서 아래로 갈수록 넓힌다 — 작은 단추 위, 큰 단추 제일 밑 */
     '<button type="button" id="spb-sound" title="우주 음향 켜기/끄기" aria-pressed="true">🔊 소리</button>' +
-    '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환">👁 <span id="spb-view-label">3인칭</span></button>' +
+    '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환"><span id="spb-view-label">3인칭</span></button>' +
     '<button type="button" id="spb-jump">🚀 점프</button>' +
     '<button type="button" id="spb-other">🔴 화성 분점</button>' +
     '<button type="button" id="spb-ride">🚗 궤도차 타기</button>' +
@@ -942,13 +949,14 @@ function spbChipInstall() {
   bar.appendChild(SPB.dom.chip);
 }
 
-function spbShowPrompt(on, act, label) {
+function spbShowPrompt(on, act, label, btn) {
   spbEnsureDom();
   var p = SPB.dom.prompt;
   if (!p) return;
   if (on && act) {                     /* 분점 안 — 한 가지만 묻는 작은 알약 */
     p.innerHTML = '<div class="sp-title">' + label + '</div>' +
-      '<div class="sp-btns"><button type="button" data-spb="' + act + '">지금 이동</button></div>';
+      '<div class="sp-btns"><button type="button" data-spb="' + act + '">' +
+      (btn || '지금 이동') + '</button></div>';
   } else if (on) {
     p.innerHTML = '<div class="sp-title">🚀 우주 포털</div>' +
       '<div class="sp-sub">어디로 갈까요? 1~2초 시간 터널을 지나 도착합니다</div>' +
@@ -1319,6 +1327,171 @@ function spbNum(v) {
   return n.toFixed(5);
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   🪙 (?v=105) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
+   ──────────────────────────────────────────────────────────────────────────
+   회장님 지시(2026-12-13)
+     · "달 본부 돔 안에 1단계 DKD 정보 거래소 3D 키오스크와 모바일 거래소 모달"
+     · HUD 단추는 늘리지 않는다 — **돔 안 판넬**에 다가가거나 눌러서 연다.
+   자리
+     · 중앙 전광판(0, y3.5, z-5.2 · 폭 6.4m)과 겹치지 않는 **전광판 오른쪽 대각선 앞**
+       (4.45, -2.05). 반지름 4.9m 라 중앙 콘솔(반지름 2.6)·유리벽(9.16)·벽면 스크린
+       (±6.0, -3.0)과 2m 이상 떨어져 걸어 다니는 길과 전광판 시야를 가리지 않는다.
+   화면
+     · 1024×640 캔버스 — **종목명·진입가를 숨긴 블라인드 티저**(신호 건수·★고순도·판매 현황).
+       그림은 index.template.html 의 exchPaintKiosk() 가 그린다(자료는 거래소 모듈이 읽는다).
+     · 60초마다 · 거래소 활동(구매·정산) 때 다시 그린다.
+   ══════════════════════════════════════════════════════════════════════════ */
+function spbMakeExchange(scene) {
+  if (!scene || SPB.exch) return;
+  var X = 4.45, Z = -2.05, RY = -1.02;
+  var g = new THREE.Group();
+  g.position.set(X, 0.06, Z);
+  g.rotation.y = RY;
+  scene.add(g);
+
+  var navy = new THREE.MeshStandardMaterial({ color: 0x0e1c30, roughness: 0.34, metalness: 0.72 });
+  var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.26, metalness: 0.95,
+    emissive: 0x2a1f04, emissiveIntensity: 0.35 });
+  if (SPB.env) { navy.envMap = SPB.env; navy.envMapIntensity = 0.9;
+                 gold.envMap = SPB.env; gold.envMapIntensity = 1.2; }
+
+  /* 받침 — 금테 다크 네이비 */
+  var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.86, 0.08, 28), gold);
+  foot.position.y = 0.04; foot.castShadow = true; g.add(foot);
+  var base = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.02, 0.5), navy);
+  base.position.y = 0.59; base.castShadow = true; g.add(base);
+  var trim = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.05, 0.54), gold);
+  trim.position.y = 1.11; g.add(trim);
+  var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 0.02), gold);
+  stripe.position.set(0, 0.6, 0.26); g.add(stripe);
+
+  /* 판넬 — 폰 화면처럼 살짝 위를 향하게 기울인다 */
+  var panelG = new THREE.Group();
+  panelG.position.set(0, 1.74, 0.02);
+  panelG.rotation.x = -0.13;
+  g.add(panelG);
+
+  var cv = spbCv(1024, 640), ctx = cv.getContext('2d');
+  var tex = spbTex(cv);
+  tex.repeat.set(1, 1);
+  var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 1.088),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  scr.position.z = 0.082;
+  scr.userData.hit = { kind: 'spb', act: 'exchange' };
+  panelG.add(scr);
+
+  var frame = new THREE.Mesh(new THREE.BoxGeometry(1.96, 1.30, 0.12), navy);
+  frame.castShadow = true;
+  frame.userData.hit = { kind: 'spb', act: 'exchange' };
+  panelG.add(frame);
+  /* 금테 — 화면 뒤에 두어야 화면을 가리지 않는다(상자 두께 0.03 → 앞면 0.067 < 화면 0.082) */
+  var bevel = new THREE.Mesh(new THREE.BoxGeometry(1.99, 1.33, 0.03), gold);
+  bevel.position.z = 0.052;
+  bevel.userData.hit = { kind: 'spb', act: 'exchange' };
+  panelG.add(bevel);
+
+  /* 머리 위 명판 — 금테 다크 네이비 */
+  var signTex = spbTextTex([
+    { text: '🪙 DKD 정보 거래소', size: 96, color: '#f6e3a3' },
+    { text: 'DKD INFORMATION EXCHANGE · MOON HQ', size: 34, color: '#8fd8ff', gap: 44 }
+  ], { W: 1100, H: 300, bg: '#081525' });
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 0.52),
+    new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, side: THREE.DoubleSide }));
+  sign.position.set(0, 2.53, 0.01);
+  sign.userData.hit = { kind: 'spb', act: 'exchange' };
+  g.add(sign);
+  var signBack = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.58, 0.06), navy);
+  signBack.position.set(0, 2.53, -0.03);
+  signBack.userData.hit = { kind: 'spb', act: 'exchange' };
+  g.add(signBack);
+
+  /* 떠 있는 DKD 코인 — 앞뒤로 아주 느리게 돈다 */
+  var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.045, 26), gold);
+  coin.rotation.x = Math.PI / 2;
+  coin.position.set(0, 3.0, 0.02);
+  coin.userData.hit = { kind: 'spb', act: 'exchange' };
+  g.add(coin);
+  var coinHalo = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.28, 28),
+    new THREE.MeshBasicMaterial({ color: 0xf6e3a3, transparent: true, opacity: 0.42,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  coinHalo.position.set(0, 3.0, 0.01);
+  g.add(coinHalo);
+
+  /* 화면 뒤 은은한 금빛 번짐 */
+  var glow = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.8),
+    new THREE.MeshBasicMaterial({ color: 0xf0cf7a, transparent: true, opacity: 0.16,
+      blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.set(0, 1.72, -0.12);
+  panelG.add(glow);
+
+  SPB.exch = { x: X, z: Z, ry: RY, g: g, cv: cv, ctx: ctx, tex: tex, scr: scr,
+               coin: coin, halo: coinHalo, glow: glow, paintedAt: 0, auto: false };
+  spbExchPaint(true);
+  return SPB.exch;
+}
+
+/* 거래소 판넬 다시 그리기 — 자료는 index.template.html 의 거래소 모듈이 준다 */
+function spbExchPaint(force) {
+  var E = SPB.exch;
+  if (!E) return;
+  try {
+    if (typeof exchPaintKiosk === 'function') exchPaintKiosk(E.cv, E.ctx);
+    else spbExchFallback(E.cv, E.ctx);
+  } catch (e) { try { spbExchFallback(E.cv, E.ctx); } catch (e2) {} }
+  E.tex.needsUpdate = true;
+  E.paintedAt = state.elapsed || 0;
+}
+
+/* 거래소 모듈을 아직 못 쓸 때의 최소 화면(첫 진입 지연 중) */
+function spbExchFallback(cv, g) {
+  var W = cv.width, H = cv.height;
+  var grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#061020'); grd.addColorStop(1, '#0f2038');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c9a227'; g.lineWidth = 8; g.strokeRect(6, 6, W - 12, H - 12);
+  g.textAlign = 'center';
+  g.fillStyle = '#f6e3a3'; g.font = spbFont(74, true);
+  g.fillText('🪙 DKD 정보 거래소', W / 2, 210);
+  g.fillStyle = 'rgba(255,255,255,.72)'; g.font = spbFont(30, false);
+  g.fillText('DKD INFORMATION EXCHANGE · MOON HQ', W / 2, 268);
+  g.fillStyle = '#9fe6b0'; g.font = spbFont(44, true);
+  g.fillText('⏳ 거래소 자료를 준비하고 있습니다', W / 2, 420);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = spbFont(28, false);
+  g.fillText('판넬을 누르면 거래소가 열립니다', W / 2, 500);
+}
+
+/* 검증용 — 거래소 판넬 상태(세계 좌표·화면 좌표) */
+function spbExchInfo() {
+  var E = SPB.exch;
+  if (!E) return null;
+  var out = { built: true, x: E.x, z: E.z, ry: E.ry, auto: !!E.auto, coinSpun: !!E.coin };
+  var cam = SPB.cams.moon;
+  if (cam) {
+    var p = new THREE.Vector3();
+    E.scr.getWorldPosition(p);
+    out.wx = +p.x.toFixed(2); out.wy = +p.y.toFixed(2); out.wz = +p.z.toFixed(2);
+    var v = p.clone().project(cam);
+    out.sx = +((v.x * 0.5 + 0.5) * 100).toFixed(1);
+    out.sy = +((-v.y * 0.5 + 0.5) * 100).toFixed(1);
+    out.front = v.z < 1;
+  }
+  if (SPB.mode === 'moon') out.dist = +Math.hypot(E.x - SPB.pos.x, E.z - SPB.pos.z).toFixed(2);
+  return out;
+}
+
+/* 검증용 — 판넬의 지금 화면 픽셀 좌표(이 자리를 tap 하면 모달이 열린다) */
+function spbExchScreen() {
+  var E = SPB.exch, cam = SPB.cams.moon;
+  if (!E || !cam) return null;
+  var p = new THREE.Vector3();
+  E.scr.getWorldPosition(p);
+  p.project(cam);
+  var w = window.innerWidth, h = window.innerHeight;
+  return { x: +((p.x * 0.5 + 0.5) * w).toFixed(1), y: +((-p.y * 0.5 + 0.5) * h).toFixed(1),
+           z: +p.z.toFixed(3), on: p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 };
+}
+
 /* 포털 링 — 분점 안의 귀환·직통 포털 */
 function spbMakeRing(scene, x, z, act, color, label, sub) {
   var g = new THREE.Group();
@@ -1649,6 +1822,8 @@ function spbBuildMoon() {
   dome.add(consoleTop);
   var board = spbMakeBoard(scene, 0, 3.5, -5.2, 0, 'moon');
   SPB.moonBoard = board.mesh;
+  /* 🪙 (?v=105) 전광판 오른쪽 대각선 앞 — DKD 정보 거래소 키오스크 */
+  spbMakeExchange(scene);
   /* 벽면 스크린 2장 */
   [-1, 1].forEach(function (s) {
     var sc = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.05),
@@ -2124,6 +2299,8 @@ function spbArrive(to) {
   if (!to) {                                  /* 🏠 본점 복귀 */
     SPB.mode = null; SPB.phase = 'idle';
     SPB.ride = null; SPB.caller = null;
+    if (typeof exchClose === 'function') { try { exchClose(); } catch (e) {} }
+    if (SPB.exch) SPB.exch.auto = false;
     for (var fk in SPB.fig) { try { SPB.fig[fk].group.visible = false; } catch (e0) {} }
     if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
     document.body.classList.remove('in-space', 'space-moon', 'space-mars');
@@ -2138,6 +2315,7 @@ function spbArrive(to) {
   SPB.mode = to;
   if (!SPB.warp) SPB.phase = 'in';      /* 워프 중이면 착륙(t>=dur)에서 in 으로 */
   SPB.ride = null; SPB.caller = null;   /* 행성을 옮기면 다시 걸어서 시작한다 */
+  if (SPB.exch) SPB.exch.auto = false;
   for (var fk2 in SPB.fig) { try { SPB.fig[fk2].group.visible = false; } catch (e1) {} }
   if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
   if (SPB.dom.viewLabel) SPB.dom.viewLabel.textContent = SPB.third ? '1인칭' : '3인칭';
@@ -2155,7 +2333,7 @@ function spbArrive(to) {
   if (SPB.dom.note) {
     /* (?v=103) 단추가 하나 늘어 단추 줄 위쪽은 짧게 — 한 줄로 */
     SPB.dom.note.textContent = to === 'moon'
-      ? '화면을 끌어 둘러보세요 · 👁 시점'
+      ? '화면을 끌어 둘러보세요'
       : '화면을 끌어 둘러보세요 · 돔 안 전광판';
   }
   if (SPB.dom.hud) SPB.dom.hud.classList.add('show');
@@ -2371,13 +2549,43 @@ function spbFigureShow(kind) {
   return fig;
 }
 
-/* 👁 1인칭 ↔ 3인칭 */
+/* (?v=105) 궤도차 운전석 **착석 자세** — "앉아 있는게 아니라 서있는데"(회장님 2026-12-13)
+   · 의자에 앉는 애니메이션(animateSeatedAny: 로봇·토끼 다리 -1.4rad)을 그대로 쓰고
+     팔만 운전대를 잡은 듯 앞으로 뻗는다. 매 프레임 덮어쓰므로 걷기 자세로 돌아가지 않는다. */
+function spbDrivePose(fig, dt) {
+  var p = fig && fig.parts;
+  if (!p) return;
+  var e = state.elapsed || 0;
+  if (typeof animateSeatedAny === 'function') animateSeatedAny(p, dt, e);
+  else if (typeof animateFigure === 'function') animateFigure(fig, p, dt, SPB.walkPh * 0.35, 0, e);
+  var v = Math.min(1, Math.abs((SPB.ride && SPB.ride.v) || 0) / 4);
+  /* 팔 — 운전대를 잡은 듯 앞으로, 달리는 동안에만 아주 작게 흔들린다 */
+  p.armL.rotation.x = -1.12 + Math.sin(e * 7.0) * 0.02 * v;
+  p.armR.rotation.x = -1.12 + Math.sin(e * 7.0 + 1.6) * 0.02 * v;
+  p.armL.rotation.z = -0.30; p.armR.rotation.z = 0.30;
+  /* 다리 — 허벅지를 앞으로 접은 착석 자세 */
+  p.legL.rotation.x = -1.42; p.legR.rotation.x = -1.42;
+  if (p.rig) p.rig.rotation.z = Math.sin(e * 2.4) * 0.018 * v;
+}
+
+/* 내릴 때 즉시 걷기 자세로 — 다리·팔·몸통 회전을 0 으로 되돌린다 */
+function spbFigureStand(fig) {
+  var p = fig && fig.parts;
+  if (!p) return;
+  if (p.legL) p.legL.rotation.x = 0;
+  if (p.legR) p.legR.rotation.x = 0;
+  if (p.armL) p.armL.rotation.x = 0;
+  if (p.armR) p.armR.rotation.x = 0;
+  if (p.rig) { p.rig.position.y = 0; p.rig.rotation.x = 0; p.rig.rotation.z = 0; }
+}
+
+/* 1인칭 ↔ 3인칭 */
 function spbSetView(third) {
   SPB.third = !!third;
   if (SPB.dom.viewLabel) SPB.dom.viewLabel.textContent = SPB.third ? '1인칭' : '3인칭';
   if (SPB.mode) spbFigureShow(SPB.mode);
-  toast(SPB.third ? (SPB.ride ? '👁 3인칭 시점 — 궤도차 위 내 아바타가 보입니다' : '👁 3인칭 시점 — 내 아바타가 보입니다')
-                  : '👁 1인칭 시점 — 화면을 끌어 주위를 보세요', 2000);
+  toast(SPB.third ? (SPB.ride ? '3인칭 시점 — 궤도차 위 내 아바타가 보입니다' : '3인칭 시점 — 내 아바타가 보입니다')
+                  : '1인칭 시점 — 화면을 끌어 주위를 보세요', 2000);
   return SPB.third;
 }
 
@@ -2441,6 +2649,7 @@ function spbRide(on) {
     SPB.ride = null; SPB.rideRv = rv0; SPB.face = h;
     if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
     spbFigureShow(kind);
+    spbFigureStand(SPB.fig[kind]);       /* (?v=105) 내리면 곷바로 걷기 자세 */
     toast('🚙 궤도차에서 내렸습니다', 1800);
     return true;
   }
@@ -2573,14 +2782,14 @@ function spbWorldFrame(dt, noRender) {
     if (showFig) {
       var fPosX, fPosY, fPosZ, fRot = SPB.face, fSpeed = speedReal, fWalk = SPB.walkPh;
       if (SPB.ride && SPB.ride.rv) {
-        /* (?v=104) 탑승 — 로버 지붕 운전석(SPB.seat)에 올라타 차와 함께 이동·회전한다 */
+        /* (?v=104→105) 탑승 — 로버 지붕 운전석에 **앉아서** 차와 함께 이동·회전한다 */
         var RG = SPB.ride.rv.g, SH = SPB.ride.h;
         var ssh = Math.sin(SH), sch = Math.cos(SH);
         fPosX = RG.position.x + SPB.seat.x * sch + SPB.seat.z * ssh;
         fPosZ = RG.position.z - SPB.seat.x * ssh + SPB.seat.z * sch;
-        fPosY = RG.position.y + SPB.seat.y;
+        fPosY = RG.position.y + (SPB.seatY[fig.kind] || SPB.seatY.robot);
         fRot = SH;
-        fSpeed = 0; fWalk = SPB.walkPh * 0.35;     /* 서서 타는 자세 — 달리는 다리 대신 가벼운 흔들림 */
+        fSpeed = 0; fWalk = SPB.walkPh * 0.35;
       } else {
         var gy0 = SPB.ground + SPB.pos.y;
         fPosX = px; fPosY = gy0; fPosZ = pz;
@@ -2593,14 +2802,16 @@ function spbWorldFrame(dt, noRender) {
       var dif = ((wantRot - cur + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
       var nxt = cur + dif * Math.min(1, dt * 10);
       fig.group.rotation.y = isFinite(nxt) ? nxt : wantRot;
-      animateFigure(fig, fig.parts, dt, fWalk, fSpeed, state.elapsed);
+      /* (?v=105) 타고 있을 때는 **착석 자세**(의자 앉은 애니메이션과 같은 다리·팔), 걸을 때는 걷기 */
+      if (SPB.ride) spbDrivePose(fig, dt);
+      else animateFigure(fig, fig.parts, dt, fWalk, fSpeed, state.elapsed);
     }
   }
 
   /* 카메라 — 1인칭 눈높이 · 3인칭은 뒤에서 따라간다 */
   var cp = Math.cos(state.pitch), sp2 = Math.sin(state.pitch);
   var gy = SPB.ground + SPB.pos.y;
-  var eye = gy + (SPB.ride ? 2.05 : 1.62) + (SPB.ride ? 0 : SPB.bob);
+  var eye = gy + (SPB.ride ? 2.22 : 1.62) + (SPB.ride ? 0 : SPB.bob);
   if (!SPB.third) {
     var oy = SPB.ride ? 0.45 : 0;            /* 운전석 — 캡 위에서 본다(태양광 판 넓이 위 확보) */
     var ex = px + Math.sin(state.yaw) * oy, ez = pz + Math.cos(state.yaw) * oy;
@@ -2676,6 +2887,12 @@ function spbWorldFrame(dt, noRender) {
     SPB.boardAt = t;
     spbRefreshBoards();
   }
+  /* 🪙 (?v=105) 거래소 키오스크 — 코인 회전 · 60초마다 블라인드 티저 갱신 */
+  if (SPB.exch) {
+    if (SPB.exch.coin) SPB.exch.coin.rotation.y = t * 0.9;
+    if (SPB.exch.halo) SPB.exch.halo.material.opacity = 0.30 + 0.22 * Math.sin(t * 1.8);
+    if (t - (SPB.exch.paintedAt || 0) > 60) spbExchPaint(true);
+  }
   /* 포털 링 근접 안내 */
   spbRingHint(kind);
 
@@ -2704,13 +2921,6 @@ function spbRefreshBoards() {
 }
 
 function spbRingHint(kind) {
-  var near = null;
-  var z0 = (kind === 'moon') ? 8.0 : 15.5;
-  var z1 = (kind === 'moon') ? 16.5 : 24.0;
-  if (!SPB.ride && SPB.pos.z > z0 && SPB.pos.z < z1) {
-    if (SPB.pos.x < -3.4 && SPB.pos.x > -9.4) near = 'home';
-    else if (SPB.pos.x > 3.4 && SPB.pos.x < 9.4) near = 'other';
-  }
   /* 🚗 가까운 궤도차 — 따로 알약을 띄우지 않고 HUD 의 '타기' 단추를 밝힌다
      (알약과 단추 더미가 겹쳐 보이던 것을 없앤다) */
   var rvn = SPB.ride ? null : spbRoverOf(kind);
@@ -2720,6 +2930,37 @@ function spbRingHint(kind) {
   }
   if (SPB.dom.ride) {
     if (SPB.dom.ride.classList.contains('near') !== nearRide) SPB.dom.ride.classList.toggle('near', nearRide);
+  }
+
+  /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 — 가까이 서면 한 줄 알약, 누르면 열린다.
+     처음 1.6m 안으로 바짝 들어서서 판넬을 보고 있으면 한 번만 저절로 열어 준다. */
+  var E = SPB.exch;
+  if (E && kind === 'moon' && !SPB.ride && !SPB.caller && !document.body.classList.contains('modal-open')) {
+    var ed = Math.hypot(E.x - SPB.pos.x, E.z - SPB.pos.z);
+    if (ed < 2.9) {
+      if (SPB.hint !== 'exchange') {
+        SPB.hint = 'exchange';
+        spbShowPrompt(true, 'exchange', '🪙 DKD 정보 거래소 · 판넬을 눌러 열기', '거래소 열기');
+      }
+      if (!E.auto && ed < 1.7) {
+        var dx = E.x - SPB.pos.x, dz = E.z - SPB.pos.z;
+        var dot = (dx * Math.sin(state.yaw) + dz * Math.cos(state.yaw)) / (ed || 1);
+        if (dot > 0.55) {
+          E.auto = true;
+          if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
+        }
+      }
+      return;
+    }
+  }
+  if (SPB.hint === 'exchange') SPB.hint = null;
+
+  var near = null;
+  var z0 = (kind === 'moon') ? 8.0 : 15.5;
+  var z1 = (kind === 'moon') ? 16.5 : 24.0;
+  if (!SPB.ride && SPB.pos.z > z0 && SPB.pos.z < z1) {
+    if (SPB.pos.x < -3.4 && SPB.pos.x > -9.4) near = 'home';
+    else if (SPB.pos.x > 3.4 && SPB.pos.x < 9.4) near = 'other';
   }
   if (near !== SPB.hint) {
     SPB.hint = near;
@@ -2810,6 +3051,12 @@ function spbSpaceTap(clientX, clientY) {
     if (h.act === 'board') {
       toast(SPB.mode === 'moon' ? '📊 달 본부 전광판 — 매매 중인 상품 실시간 현황 (positions.json)'
                                 : '📊 화성 기지 전광판 — 매매 중인 상품 실시간 현황 (positions.json)', 3200);
+      return true;
+    }
+    /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 판넬 */
+    if (h.act === 'exchange') {
+      if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
+      else toast('🪙 거래소를 준비하고 있습니다', 2000);
       return true;
     }
   }

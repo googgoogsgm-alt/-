@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🪙 (?v=105) 달 본부 「DKD 정보 거래소」 — 돔 안 3D 키오스크 블라인드 티저 + 모바일 거래소 모달(판매 정보·내 구매함·성적표) · 한정판·얼리버드 · 보증형/2배 도전형 · 내 한 표 · 주간 안목 랭킹 -->
 <!-- 🎧 (?v=103) 달·화성 분점 — 상단 분점 배지 삭제 · 폰 스피커 가청 대역(200~1200Hz) 우주 음향 보강 · 분점 HUD 🔊/🔇 단추 · 창밖 소리와 별개로 자동 켜짐 -->
 <!-- 🚀 (?v=102) 달·화성 분점 전용 우주 음향 — 진공 심우주 드론(달)·사막 바람(화성)을 Web Audio 로 합성, 분점에서는 본점 파도·창밖 소리 정지 -->
 <!-- 🚀 (?v=101) 달·화성 분점 — 1·3인칭 시점 · 궤도차 3대 탑승/직접 운전 · 돔 문(개구부) 충돌 · 지형 뒤집힘 수정 · 정식 로고 깃발 -->
@@ -2755,6 +2756,95 @@
     .ev-tile{padding:10px}
     .ev-tile b{font-size:12px}
   }
+  /* ══ 🪙 (?v=105) 달 본부 「DKD 정보 거래소」 — 판매 정보 · 내 구매함 · 성적표 ══════ */
+  #exchModal .sheet{max-width:560px;padding:16px 15px 14px}
+  #exchModal .ex-head{padding-right:36px}
+  .ex-chip{background:linear-gradient(135deg,#0d1b3a,#1d3f78);color:#f3d98b;
+    border:1px solid rgba(201,162,39,.45)}
+  #exchModal h2{margin:7px 0 3px;font-size:21px;letter-spacing:-.5px}
+  .ex-sub{margin:0 0 10px;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.5}
+  .ex-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 10px}
+  .ex-hud > div{min-width:0;padding:8px 9px;border-radius:13px;display:flex;flex-direction:column;gap:1px;
+    background:linear-gradient(140deg,#fffaee,#f4e3a8);border:1.2px solid #e0c66e}
+  .ex-hud span{font-size:10px;font-weight:900;color:#7a5c07;letter-spacing:.01em}
+  .ex-hud b{font-size:16px;font-weight:900;color:#3d2f04;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+  .ex-tabs{display:flex;gap:5px;margin:0 0 10px;padding:4px;border-radius:14px;background:#eef2f8;
+    border:1px solid var(--line)}
+  .ex-tab{flex:1 1 0;min-width:0;border:0;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:900;
+    color:#5b6b85;background:transparent;border-radius:11px;padding:9px 3px;letter-spacing:-.2px}
+  .ex-tab.on{background:var(--navy-solid);color:#fff;box-shadow:0 4px 12px rgba(15,23,36,.24)}
+  .ex-body{display:grid;gap:9px}
+  .ex-card{border:1.3px solid var(--line);border-radius:16px;background:#fff;padding:11px 12px 12px;
+    box-shadow:0 6px 18px rgba(9,15,28,.05)}
+  .ex-card.high{border-color:#d9bd63;background:linear-gradient(160deg,#fffdf5,#fff)}
+  .ex-ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ex-grade{font-size:9.5px;font-weight:900;padding:3px 7px;border-radius:8px;background:#eef3fb;color:#1f4d8f}
+  .ex-grade.high{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#3a2a00}
+  .ex-grade.macro{background:#eaf2ff;color:#1f4d8f}
+  .ex-nm{flex:1 1 auto;min-width:0;font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.3px}
+  .ex-side{flex:0 0 auto;font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;background:#eef6ef;color:#1f7a4a}
+  .ex-side.sell{background:#fdeeec;color:#a33125}
+  .ex-meta{margin:5px 0 0;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+  .ex-price{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .ex-price b{font-size:20px;font-weight:900;color:#8a6d1f;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .ex-price > span{font-size:10.5px;font-weight:900;color:#8a6d1f}
+  .ex-price s{font-size:11px;font-weight:800;color:#a8b0bd}
+  .ex-early{font-size:9.5px;font-weight:900;color:#a33125;background:#fdeeec;border:1px solid #f3cfc9;
+    border-radius:8px;padding:2px 6px}
+  .ex-stock{margin-left:auto;font-size:9.5px;font-weight:900;color:#5b6b85;background:#eef2f8;
+    border-radius:8px;padding:2px 7px}
+  .ex-lock{margin-top:8px;padding:8px 9px;border-radius:12px;background:#f6f8fc;
+    border:1px dashed #d5dce8;display:grid;gap:4px}
+  .ex-lockrow{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;color:#8b96a8}
+  .ex-lockrow span{flex:0 0 52px;color:#5b6b85}
+  .ex-lockrow i{flex:1 1 auto;min-width:0;font-style:normal;filter:blur(3.4px);color:#9aa6b8;
+    letter-spacing:.06em;font-variant-numeric:tabular-nums;user-select:none}
+  .ex-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .ex-mode{border:1.3px solid var(--line);background:#fff;border-radius:12px;padding:8px 8px 7px;cursor:pointer;
+    font-family:inherit;font-size:11.5px;font-weight:900;color:var(--ink-2);text-align:left;line-height:1.3}
+  .ex-mode small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:2px}
+  .ex-mode.on{border-color:#c9a227;background:#fffaf0;box-shadow:0 0 0 2px rgba(201,162,39,.16)}
+  .ex-mode.on small{color:#8a6d1f}
+  .ex-open{margin-top:8px;padding:9px 10px;border-radius:12px;background:#f7faf7;border:1px solid #dfe9df}
+  .ex-open .ln{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;font-weight:800;color:#2a4a33}
+  .ex-open .ln b{font-variant-numeric:tabular-nums}
+  .ex-open p{margin:6px 0 0;font-size:10.5px;font-weight:700;color:#4a5c50;line-height:1.55;white-space:pre-line}
+  .ex-vote{display:flex;gap:6px;margin-top:8px}
+  .ex-vote button{flex:1 1 0;border:1.3px solid var(--line);background:#fff;border-radius:12px;padding:9px 5px;
+    cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:900;color:var(--ink-2)}
+  .ex-vote button.on{background:#0f1724;border-color:#0f1724;color:#fff}
+  .ex-vote button[disabled]{opacity:.55;cursor:default}
+  .ex-status{margin-top:8px;padding:8px 10px;border-radius:11px;font-size:11.5px;font-weight:900;line-height:1.45}
+  .ex-status.open{background:#eef2f8;color:#41506b}
+  .ex-status.hit{background:#eaf7ee;color:#1f7a4a}
+  .ex-status.stop{background:#fdeeec;color:#a33125}
+  .ex-status.exp{background:#f4f1e8;color:#7a6a3a}
+  .ex-empty{padding:18px 12px;border-radius:16px;background:#f6f8fc;border:1px dashed #d5dce8;
+    text-align:center;font-size:11.5px;font-weight:800;color:#5b6b85;line-height:1.6}
+  .ex-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+  .ex-stat{padding:9px 10px;border-radius:13px;background:#fff;border:1.2px solid var(--line)}
+  .ex-stat span{display:block;font-size:10px;font-weight:900;color:var(--muted)}
+  .ex-stat b{display:block;margin-top:2px;font-size:17px;font-weight:900;color:#8a6d1f;
+    font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+  .ex-row{display:grid;grid-template-columns:32px minmax(0,1fr) 54px 44px;gap:4px;align-items:center;
+    padding:9px 10px;border-radius:12px;background:#fff;border:1.2px solid var(--line);
+    font-size:11.5px;font-weight:800;color:#2a3346}
+  .ex-row.hd{background:#eef2f8;color:#5c6779;font-size:10px;border-color:#e4eaf3}
+  .ex-row .r{text-align:right;font-variant-numeric:tabular-nums}
+  .ex-note{margin:7px 0 0;font-size:10px;font-weight:700;color:#8b6a12;line-height:1.5;
+    background:#fffaf0;border:1px dashed #e6d6a6;border-radius:10px;padding:7px 9px}
+  .ex-foot{margin:12px 0 0;font-size:10px;font-weight:700;color:#8b96a8;line-height:1.55}
+  @media (max-width:430px){
+    #exchModal .sheet{padding:14px 12px 12px;border-radius:20px}
+    #exchModal h2{font-size:19px}
+    .ex-hud{gap:5px}
+    .ex-hud b{font-size:14.5px}
+    .ex-tab{font-size:10.5px;padding:8px 2px}
+    .ex-price b{font-size:18px}
+    .ex-stock{margin-left:0}
+    .ex-row{grid-template-columns:28px minmax(0,1fr) 48px 40px;font-size:11px}
+  }
+
   /* ═══ 🛗 200층 트윈 스카이 타워 — 엘리베이터 층 선택 창 ═══ */
   body.floor-tower #zones{display:none}
   #tw-floor{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px);
@@ -2992,7 +3082,7 @@
   <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 가운데 · 잔액을 늘 보여 준다 (?v=70) -->
   <button class="fab" id="btn-dkd" aria-haspopup="dialog" title="독도코인(DKD) 지갑 — 잔액·출석·내역"><span class="ico">🪙</span><span class="dkd-hud" id="dkd-hud">0</span><em>DKD</em></button>
   <button class="fab" id="btn-sit" style="display:none"><span class="ico">🪑</span><span id="sit-label">앉기</span></button>
-  <button class="fab" id="btn-view"><span class="ico">👁</span><span id="view-label">1인칭</span></button>
+  <button class="fab" id="btn-view"><span id="view-label">1인칭</span></button>
   <!-- 🎁 보물찾기 진행 알약 — 글자가 가장 길어서 단추 줄의 맨 아래에 두어 정렬이 안정적이다 (?v=70) -->
   <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="보물찾기 진행 상황과 힌트"><span class="ico">🎁</span><span class="tr-hud" id="tr-hud">0/8</span><em class="tr-today" id="tr-today">오늘 0/5</em></button>
   <div id="greet" style="display:none">
@@ -3289,6 +3379,30 @@
     <ul class="gb-list" id="g-list"></ul>
     <p class="note">메모는 서버(Supabase)에 저장되어 방문자 모두가 남동쪽 3D 메모판과 이 목록에서 함께 봅니다. 서버 연결 전에는 이 기기(브라우저)에만 임시 저장됩니다.</p>
     <p class="note" id="g-status" style="color:#8a6d1f"></p>
+  </div>
+</div>
+
+<!-- ══ 🪙 (?v=105) 달 본부 DKD 정보 거래소 — 달 돔 안 3D 판넬을 누르면 열린다 ══ -->
+<div id="exchModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exch-title">
+  <div class="sheet ex-sheet">
+    <button class="x" id="exch-close" aria-label="닫기">✕</button>
+    <div class="ex-head">
+      <span class="chip ex-chip">🪙 DKD 정보 거래소 · MOON HQ</span>
+      <h2 id="exch-title">DKD 정보 거래소</h2>
+      <p class="ex-sub">3F 변곡 연구실의 오늘 신호를 DKD로 삽니다 · 1단계 내부 전용(현금 환전·외부 전송 없음)</p>
+      <div class="ex-hud">
+        <div><span>내 보유 DKD</span><b id="ex-bal">0</b></div>
+        <div><span>내 구매</span><b id="ex-count">0건</b></div>
+        <div><span>거래소 적중률</span><b id="ex-rate">—</b></div>
+      </div>
+    </div>
+    <div class="ex-tabs" role="tablist" aria-label="거래소 탭">
+      <button type="button" class="ex-tab on" data-ex-tab="sell" role="tab" aria-selected="true">📋 판매 정보</button>
+      <button type="button" class="ex-tab" data-ex-tab="mine" role="tab" aria-selected="false">📂 내 구매함</button>
+      <button type="button" class="ex-tab" data-ex-tab="rank" role="tab" aria-selected="false">🏆 성적표 &amp; 랭킹</button>
+    </div>
+    <div id="ex-body" class="ex-body"></div>
+    <p class="ex-foot">정보 제공용 분석입니다 · 매매 권유·수익 보장이 아니며 DKD는 전시관 내부 전용입니다.</p>
   </div>
 </div>
 
@@ -33340,6 +33454,723 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
+     🪙 (?v=105) 달 본부 「DKD 정보 거래소」 — 정보를 DKD로 사고, 안목을 겨룬다
+     ──────────────────────────────────────────────────────────────
+     ① 한정판·얼리버드 — 발행(4시간 스캔) 뒤 2시간 안 -30%, 상품당 선착순 10부
+     ② 내 한 표 — 산 리포트마다 [👍 적중 예상] / [👎 관망·반대] · 최근 7일 안목 랭킹
+     ③ 보증형(미적중 시 DKD 100% 환불) vs 2배 도전형(적중 시 DKD 2배 보상)
+     ④ 3D 키오스크 블라인드 티저 — 달 본부 돔 안 판넬(src/space_branches.js · 종목명·진입가 숨김)
+     ──────────────────────────────────────────────────────────────
+     · 상품은 **lab_research.json(3F 연구 자료)에서 자동 생성** — 종목·방향·점수·등급만 앞에 보이고
+       목표가·손절선·진입 근거는 구매(잠금 해제) 뒤에만 그린다. 시세는 positions.json·연구실 최신가.
+     · DKD 잔액·구매·투표·정산 기록은 이 브라우저(localStorage)에만 남는다(1단계 내부 전용·현금 환전 없음).
+     · 회장님(관리자 인증 기기)은 DKD 차감 없이 **프리패스**로 열람한다.
+     ══════════════════════════════════════════════════════════════════ */
+  var EXCH = {
+    KEY: 'mg_dkd_exchange_v1',
+    LIMIT: 10,                     /* 상품당 선착순 10부 한정 */
+    EB_MS: 120 * 60 * 1000,        /* 발행 뒤 2시간 얼리버드 -30% */
+    TERM_MS: 7 * 86400 * 1000,     /* 리포트 유효 7일(만료일) */
+    data: null, at: 0, promise: null, products: [],
+    list: [], tab: 'sell', pick: {}, testNow: 0
+  };
+
+  function exchNow() { return EXCH.testNow || Date.now(); }
+  function exchPass() {
+    try { return typeof avatarLooksLikeChairman === 'function' && avatarLooksLikeChairman(); }
+    catch (e) { return false; }
+  }
+  /* "2026-12-12 07:10 KST" 같은 한국 시간 문자열 → ms(UTC) */
+  function exchKstMs(s) {
+    var m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
+    if (!m) return 0;
+    return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5]);
+  }
+  function exchStamp(ms) {
+    if (!ms) return '—';
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date(ms));
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      return o.month + '/' + o.day + ' ' + o.hour + ':' + o.minute;
+    } catch (e) { return '—'; }
+  }
+  function exchPx(v, dec) {
+    var n = +v;
+    if (!isFinite(n)) return '—';
+    var d = (dec == null) ? (Math.abs(n) >= 1000 ? 2 : Math.abs(n) >= 100 ? 2 : Math.abs(n) >= 1 ? 3 : 5) : dec;
+    try { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    catch (e) { return n.toFixed(d); }
+  }
+  /* 잠금 줄 — 실제 값은 구매 전 DOM 에 넣지 않고 같은 모양의 0 만 그린다 */
+  function exchMaskNum(dec) {
+    var d = (dec == null || !isFinite(+dec)) ? 3 : Math.max(0, Math.min(6, +dec));
+    var s = '0';
+    if (d > 0) s += '.';
+    for (var i = 0; i < d; i++) s += '0';
+    return s;
+  }
+
+  /* ── 저장 · 기록 ─────────────────────────────────────────────── */
+  function exchLoadState() {
+    try {
+      var d = JSON.parse(localStorage.getItem(EXCH.KEY) || '{}');
+      EXCH.list = Array.isArray(d.list) ? d.list.filter(function (b) {
+        return b && b.uid && b.pid && isFinite(b.at);
+      }).slice(0, 80) : [];
+    } catch (e) { EXCH.list = []; }
+  }
+  function exchSave() {
+    try {
+      localStorage.setItem(EXCH.KEY, JSON.stringify({ list: EXCH.list.slice(0, 80), v: 1 }));
+    } catch (e) {}
+  }
+
+  /* ── 자료(lab_research.json) — 거래소 진열대 ─────────────────────── */
+  function exchLoad(force) {
+    exchLoadState();
+    var now = exchNow();
+    if (!force && EXCH.data && now - EXCH.at < 10 * 60 * 1000) return Promise.resolve(EXCH.data);
+    if (EXCH.promise) return EXCH.promise;
+    if (!window.fetch || location.protocol === 'file:') { exchBuild(); return Promise.resolve(EXCH.data); }
+    EXCH.promise = fetch('lab_research.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { EXCH.data = d; EXCH.at = exchNow(); exchBuild(); return d; })
+      .catch(function () { exchBuild(); return EXCH.data; })
+      .then(function (d) {
+        EXCH.promise = null;
+        if (typeof spbExchPaint === 'function') { try { spbExchPaint(true); } catch (e) {} }
+        if (exchIsOpen()) exchRender();
+        return d;
+      });
+    return EXCH.promise;
+  }
+
+  function exchRoot(sym) {
+    try { if (typeof pnlRoot === 'function') return pnlRoot(sym); } catch (e) {}
+    return String(sym || '').toUpperCase();
+  }
+  /* 같은 종목·같은 방향으로 이미 진입한 보유 리포트(1층 positions.json) */
+  function exchPosOf(s, side) {
+    var ps = (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions)) ? PNL.positions : [];
+    var root = exchRoot(s && (s.symbol || s.contract));
+    if (!root) return null;
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      if (!p) continue;
+      if (String(p.side) !== side) continue;
+      if (exchRoot(p.ticker || p.contract || p.id || p.name) !== root) continue;
+      return p;
+    }
+    return null;
+  }
+  /* 목표가· 손절선 — 연구실이 계산한 지지·저항·무효선 우선, 앞지른 값이면 ATR×2 */
+  function exchLevels(s, px, side) {
+    var lv = (s && s.levels) || {};
+    var atr = Math.abs(+lv.atr14 || 0);
+    var out = { target: null, targetSrc: '', stop: null, stopSrc: '' };
+    if (!isFinite(px) || px <= 0) return out;
+    if (side === 'buy') out.target = (+lv.resistance > px * 1.0005) ? +lv.resistance : null;
+    else out.target = (+lv.support < px * 0.9995) ? +lv.support : null;
+    if (out.target) out.targetSrc = side === 'buy' ? '저항선' : '지지선';
+    if (!out.target && atr > 0) { out.target = side === 'buy' ? px + 2 * atr : px - 2 * atr; out.targetSrc = 'ATR×2'; }
+    var stop = +lv.stop || null;
+    if (stop != null && side === 'buy' && !(stop < px * 0.9995)) stop = null;
+    if (stop != null && side === 'sell' && !(stop > px * 1.0005)) stop = null;
+    out.stop = stop; out.stopSrc = stop != null ? '무효선' : '';
+    if (out.stop == null && atr > 0) { out.stop = side === 'buy' ? px - 2 * atr : px + 2 * atr; out.stopSrc = 'ATR×2'; }
+    var pos = exchPosOf(s, side);
+    if (pos && isFinite(+pos.target1) && isFinite(+pos.stop_loss)) {
+      var ahead = side === 'buy' ? (+pos.target1 > px * 1.001) : (+pos.target1 < px * 0.999);
+      if (ahead) { out.target = +pos.target1; out.targetSrc = '보유 리포트 목표가'; out.stop = +pos.stop_loss; out.stopSrc = '보유 리포트 손절선'; }
+    }
+    return out;
+  }
+  function exchEvidence(s) {
+    var parts = [], r = (s && s.reasons) || {};
+    if (r.summary) parts.push(String(r.summary));
+    (r.items || []).slice(0, 3).forEach(function (it) {
+      if (!it || !it.text) return;
+      parts.push('· ' + (it.label ? it.label + ' — ' : '') + it.text);
+    });
+    return parts.join('\n');
+  }
+
+  function exchBuild() {
+    var d = EXCH.data, out = [];
+    if (d && Array.isArray(d.slots)) {
+      var gen = exchKstMs(d.meta && (d.meta.inflection_at || d.meta.generated_at));
+      d.slots.forEach(function (s) {
+        if (!s || s.status !== 'active') return;
+        var v = s.verdict || {}, sc = v.score || {};
+        var side = v.side;
+        if (side !== 'buy' && side !== 'sell') return;
+        var live = s.live || {};
+        var px = (isFinite(+live.price) && +live.price > 0) ? +live.price
+               : ((isFinite(+s.price) && +s.price > 0) ? +s.price : null);
+        var lv = exchLevels(s, px, side);
+        if (!isFinite(lv.target) || !isFinite(lv.stop)) return;   /* 목표·손절을 만들 수 없는 종목은 진열하지 않는다 */
+        var high = !!v.high_purity;
+        var sealed = exchKstMs(s.lock && s.lock.latest && s.lock.latest.sealed_at);
+        var issued = Math.max(sealed || 0, gen || 0) || Date.now();
+        var dateKey = (s.lock && s.lock.latest && s.lock.latest.signal_date) || s.price_date || '';
+        out.push({
+          id: 'sig|' + (s.symbol || s.contract || s.slot) + '|' + side + '|' + dateKey,
+          kind: high ? 'high' : 'regular', slot: +s.slot || 0,
+          name: s.name || s.symbol || '', symbol: s.symbol || '', contract: s.contract || '',
+          unit: s.unit || '', decimals: (s.decimals == null ? null : +s.decimals),
+          side: side, score: +sc.allowed || 0, grade: v.grade || (high ? '★ 고순도' : '일반 변곡'),
+          label: v.label || '', px: px, price: high ? 150 : 50,
+          target: lv.target, targetSrc: lv.targetSrc, stop: lv.stop, stopSrc: lv.stopSrc,
+          issuedAt: issued, expireAt: issued + EXCH.TERM_MS,
+          evidence: exchEvidence(s)
+        });
+      });
+    }
+    if (d) out.push(exchMacro(d));
+    out.sort(function (a, b) {
+      var w = { high: 0, regular: 1, macro: 2 };
+      if (w[a.kind] !== w[b.kind]) return w[a.kind] - w[b.kind];
+      return (+b.score || 0) - (+a.score || 0);
+    });
+    EXCH.products = out;
+    exchSettle(true);
+  }
+
+  /* 주간 거시·COT 수급 요약 — 지표 값은 macro_brief 그대로 */
+  function exchMacro(d) {
+    var gen = exchKstMs(d.meta && (d.meta.inflection_at || d.meta.generated_at)) || Date.now();
+    var mb = d.macro_brief || {}, items = mb.items || {};
+    var lines = [];
+    var sum = d.summary || {};
+    if (sum.headline) lines.push('오늘 판정 — ' + sum.headline);
+    ['dxy', 'us10y', 'vix', 'oil'].forEach(function (k) {
+      var it = items[k];
+      if (!it || it.available === false || !isFinite(+it.close)) return;
+      var chg = isFinite(+it.chg_1d_pct) ? ((+it.chg_1d_pct > 0 ? '+' : '') + (+it.chg_1d_pct).toFixed(2) + '%') : '';
+      lines.push('· ' + it.name + ' ' + exchPx(it.close) + ' (' + chg + ') · ' + (it.trend_20 || '') + ' · ' + (it.date || ''));
+    });
+    (mb.shocks || []).slice(0, 2).forEach(function (t) { if (t) lines.push('⚠️ ' + t); });
+    var cot = [];
+    ((d.slots || [])).forEach(function (s) {
+      ((s && s.reasons && s.reasons.items) || []).forEach(function (it) {
+        if (it && it.code === 'COT' && it.text && cot.length < 3) cot.push('· ' + (s.name || '') + ' COT — ' + it.text);
+      });
+    });
+    if (cot.length) { lines.push('── COT 수급 ──'); lines = lines.concat(cot); }
+    if (sum.correlation_warnings) lines.push('· 같은 방향 쏠림 ' + sum.correlation_warnings + '건 — ' + (sum.correlation_names || []).join('·'));
+    return {
+      id: 'macro|' + String(sum.headline || '').length + '|' + (d.meta && d.meta.generated_at || gen),
+      kind: 'macro', slot: 0, name: '주간 거시·COT 수급 요약', symbol: '', contract: '',
+      unit: '', decimals: null, side: '', score: 0, grade: '거시 요약', label: '주간 거시·COT 수급 요약',
+      px: null, price: 30, target: null, targetSrc: '', stop: null, stopSrc: '',
+      issuedAt: gen, expireAt: gen + EXCH.TERM_MS,
+      evidence: lines.join('\n')
+    };
+  }
+
+  function exchProduct(id) {
+    for (var i = 0; i < EXCH.products.length; i++) if (EXCH.products[i].id === id) return EXCH.products[i];
+    return null;
+  }
+  function exchRemain(p) {
+    if (!p) return 0;
+    var used = 0;
+    EXCH.list.forEach(function (b) { if (b.pid === p.id) used++; });
+    return Math.max(0, EXCH.LIMIT - used);
+  }
+  function exchPriceAt(p, ts) {
+    if (!p) return 0;
+    var base = +p.price || 0;
+    if (!p.issuedAt) return base;
+    return (ts < (+p.issuedAt + EXCH.EB_MS)) ? Math.max(1, Math.round(base * 0.7)) : base;
+  }
+
+  /* ── 성적표 ─────────────────────────────────────────────────── */
+  function exchStats() {
+    var sig = EXCH.list.filter(function (b) { return b.kind !== 'macro'; });
+    var hit = 0, stop = 0, open = 0, spent = 0, refunded = 0, reward = 0;
+    sig.forEach(function (b) {
+      spent += (+b.paid || 0);
+      refunded += (+b.refunded || 0);
+      reward += (+b.reward || 0);
+      if (b.status === 'hit') hit++;
+      else if (b.status === 'stop') stop++;
+      else open++;
+    });
+    var done = hit + stop;
+    return { sold: sig.length, all: EXCH.list.length, hit: hit, stop: stop, open: open, done: done,
+             rate: done ? Math.round(hit * 100 / done) : null,
+             spent: spent, refunded: refunded, reward: reward };
+  }
+  function exchFind(uid) {
+    for (var i = 0; i < EXCH.list.length; i++) if (EXCH.list[i].uid === uid) return EXCH.list[i];
+    return null;
+  }
+  /* 지금 시세 — 1층 수익률 판(positions.json) 우선, 없으면 3F 최신가 */
+  function exchQuote(b) {
+    var root = exchRoot(b.symbol || b.contract || b.name);
+    var ps = (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions)) ? PNL.positions : [];
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      if (!p || !isFinite(+p.price) || +p.price <= 0) continue;
+      if (exchRoot(p.ticker || p.contract || p.id || p.name) !== root) continue;
+      return { price: +p.price, asof: String(p.asof || (typeof PNL !== 'undefined' && PNL.asof) || '') };
+    }
+    var sl = null, slots = (EXCH.data && EXCH.data.slots) || [];
+    for (var j = 0; j < slots.length; j++) {
+      if (slots[j] && exchRoot(slots[j].symbol || slots[j].contract) === root) { sl = slots[j]; break; }
+    }
+    if (sl) {
+      var lv = sl.live || {};
+      var px = (isFinite(+lv.price) && +lv.price > 0) ? +lv.price : ((isFinite(+sl.price) && +sl.price > 0) ? +sl.price : null);
+      if (px != null) return { price: px, asof: String(lv.time || sl.price_date || '') };
+    }
+    return null;
+  }
+  /* 정산 — 1차 목표 적중 / 손절 이탈. 중복 정산 금지(b.settled) */
+  function exchSettle(silent) {
+    exchLoadState();
+    var changed = 0;
+    EXCH.list.forEach(function (b) {
+      if (b.settled || b.kind === 'macro') return;
+      if (!isFinite(+b.target) || !isFinite(+b.stop)) return;
+      var q = exchQuote(b);
+      if (!q) return;
+      b.last = q.price; b.lastAsOf = q.asof;
+      var hit = b.side === 'buy' ? q.price >= +b.target : q.price <= +b.target;
+      var stp = b.side === 'buy' ? q.price <= +b.stop : q.price >= +b.stop;
+      var label = b.name + ' ' + (b.side === 'buy' ? '매수' : '매도');
+      if (hit) {
+        b.settled = true; b.status = 'hit'; b.close = q.price; b.settledAt = Date.now();
+        if (b.mode === 'double' && +b.paid > 0) {
+          b.reward = Math.round(+b.paid * 2);
+          dkdReward(b.reward, '거래소 2배 도전 적중 · ' + label, true);
+        }
+        changed++;
+      } else if (stp) {
+        b.settled = true; b.status = 'stop'; b.close = q.price; b.settledAt = Date.now();
+        if (b.mode === 'guarantee' && +b.paid > 0) {
+          b.refunded = Math.round(+b.paid);
+          dkdReward(b.refunded, '거래소 보증형 100% 환불 · ' + label, true);
+        }
+        changed++;
+      }
+    });
+    if (changed) {
+      exchSave();
+      try { dkdRender(); } catch (e) {}
+      if (!silent) toast('🪙 거래소 정산 ' + changed + '건 — 내 구매함에서 확인하세요');
+    }
+    return changed;
+  }
+
+  /* ── 구매 · 투표 ─────────────────────────────────────────────── */
+  function exchBuy(id, mode) {
+    exchLoadState();
+    var p = exchProduct(id);
+    if (!p) { toast('판매가 끝난 상품입니다'); return false; }
+    var now = exchNow();
+    if (now > p.expireAt) { toast('⌛ 만료된 리포트입니다 — 다음 스캔을 기다려 주세요'); return false; }
+    if (exchRemain(p) <= 0) { toast('🎫 이 리포트는 10부 모두 팔렸습니다'); return false; }
+    var pass = exchPass();
+    var price = exchPriceAt(p, now);
+    var use = (mode === 'double') ? 'double' : 'guarantee';
+    var paid = 0;
+    if (!pass) {
+      dkdLoad();
+      if (DKD.balance < price) {
+        toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
+        return false;
+      }
+      if (!dkdSpend(price, 'DKD 정보 거래소 · ' + p.name + (p.side ? (p.side === 'buy' ? ' 매수' : ' 매도') : ''), true)) {
+        toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
+        return false;
+      }
+      paid = price;
+    }
+    var b = {
+      uid: 'x' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36),
+      pid: p.id, kind: p.kind, name: p.name, symbol: p.symbol, contract: p.contract,
+      unit: p.unit, decimals: p.decimals, side: p.side, score: p.score, grade: p.grade,
+      target: p.target, targetSrc: p.targetSrc, stop: p.stop, stopSrc: p.stopSrc,
+      px: p.px, paid: paid, mode: pass ? 'pass' : use, at: now,
+      expireAt: p.expireAt, evidence: p.evidence || '',
+      status: p.kind === 'macro' ? 'info' : 'open', settled: p.kind === 'macro', vote: ''
+    };
+    EXCH.list.unshift(b);
+    EXCH.list = EXCH.list.slice(0, 80);
+    exchSave();
+    try { dkdRender(); } catch (e) {}
+    exchSettle(true);
+    if (typeof spbExchPaint === 'function') { try { spbExchPaint(true); } catch (e) {} }
+    exchRender();
+    toast(pass ? ('👑 회장님 프리패스 — ' + p.name + ' 리포트를 열었습니다')
+               : ('📂 리포트 열람 — ' + p.name + ' (−' + dkdFmt(paid) + ' DKD)'));
+    return true;
+  }
+
+  function exchVote(uid, v) {
+    var b = exchFind(uid);
+    if (!b) return false;
+    if (b.settled) { toast('이미 정산이 끝난 리포트입니다'); return false; }
+    var want = (v === 'down') ? 'down' : 'up';
+    b.vote = (b.vote === want) ? '' : want;
+    exchSave();
+    exchRender();
+    toast(b.vote === 'up' ? '👍 적중 예상에 한 표' : (b.vote === 'down' ? '👎 관망·반대에 한 표' : '🗳️ 표를 거두었습니다'));
+    return true;
+  }
+
+  /* ── 최근 7일 안목 랭킹 ─────────────────────────────────────── */
+  function exchRankRows() {
+    var cut = exchNow() - 7 * 86400 * 1000;
+    var me = { name: (function () { try { return chatName(); } catch (e) { return '나'; } })(), part: 0, hit: 0, score: 0 };
+    EXCH.list.forEach(function (b) {
+      if (!b.vote || !b.settled || b.kind === 'macro') return;
+      if (+b.at < cut) return;
+      me.part++;
+      var ok = (b.vote === 'up' && b.status === 'hit') || (b.vote === 'down' && b.status === 'stop');
+      if (ok) { me.hit++; me.score += (b.mode === 'double' ? 3 : 2); }
+    });
+    me.rate = me.part ? Math.round(me.hit * 100 / me.part) : null;
+    return me.part ? [me] : [];
+  }
+
+  /* ── 화면 ───────────────────────────────────────────────────── */
+  function exchIsOpen() {
+    var m = $('exchModal');
+    return !!(m && !m.classList.contains('hidden'));
+  }
+  function exchOpen() {
+    exchLoadState();
+    exchLoad();
+    exchSettle(true);
+    exchRender();
+    showOverlay('exchModal');
+    if (typeof spbShowPrompt === 'function') { try { spbShowPrompt(false); } catch (e) {} }
+  }
+  function exchClose() {
+    var m = $('exchModal');
+    if (m && !m.classList.contains('hidden')) hideOverlay('exchModal');
+  }
+
+  function exchRender() {
+    dkdLoad();
+    var bal = $('ex-bal'); if (bal) bal.textContent = dkdFmt(DKD.balance);
+    var st = exchStats();
+    var cnt = $('ex-count'); if (cnt) cnt.textContent = st.sold + '건';
+    var rate = $('ex-rate'); if (rate) rate.textContent = (st.rate == null ? '—' : st.rate + '%');
+    var tabs = document.querySelectorAll('#exchModal .ex-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-ex-tab') === EXCH.tab;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var body = $('ex-body');
+    if (!body) return;
+    if (EXCH.tab === 'mine') body.innerHTML = exchHtmlMine();
+    else if (EXCH.tab === 'rank') body.innerHTML = exchHtmlRank();
+    else body.innerHTML = exchHtmlSell();
+  }
+
+  function exchHtmlSell() {
+    exchLoadState();
+    dkdLoad();
+    var ps = EXCH.products || [];
+    if (!ps.length) {
+      return '<div class="ex-empty">⏳ 다음 4시간 스캔 대기 중입니다<br>신호가 잡히면 판매 정보와 주간 거시 요약이 여기에 올라옵니다.</div>';
+    }
+    var now = exchNow(), pass = exchPass(), bal = DKD.balance, html = '';
+    ps.forEach(function (p) {
+      var base = +p.price || 0, price = exchPriceAt(p, now);
+      var early = price < base;
+      var leftMs = Math.max(0, (+p.issuedAt + EXCH.EB_MS) - now);
+      var leftTxt = leftMs >= 3600000 ? (Math.floor(leftMs / 3600000) + '시간 ' + Math.round((leftMs % 3600000) / 60000) + '분')
+                                     : (Math.max(1, Math.round(leftMs / 60000)) + '분');
+      var remain = exchRemain(p), soldOut = remain <= 0, expired = now > p.expireAt;
+      var mode = EXCH.pick[p.id] || 'guarantee';
+      var dirTxt = p.side === 'buy' ? '매수' : (p.side === 'sell' ? '매도' : '');
+      var gradeCls = p.kind === 'high' ? ' high' : (p.kind === 'macro' ? ' macro' : '');
+      var meta = [];
+      if (p.score) meta.push('점수 ' + (+p.score).toFixed(1) + '점');
+      meta.push(p.grade);
+      if (p.contract) meta.push(p.contract);
+      meta.push('발행 ' + exchStamp(p.issuedAt));
+      meta.push('만료 ' + exchStamp(p.expireAt));
+      var lock = '';
+      if (p.kind === 'macro') {
+        lock = '<div class="ex-lock">' +
+          '<div class="ex-lockrow"><span>주요 지표</span><i>000.00 (+0.00%)</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>COT 수급</span><i>000,000 · 00.0%</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>오늘 판정</span><i>000 000 0 (0 · 0 · 0)</i><em>🔒</em></div>' +
+        '</div>';
+      } else {
+        lock = '<div class="ex-lock">' +
+          '<div class="ex-lockrow"><span>1차 목표</span><i>' + exchMaskNum(p.decimals) + '</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>손절선</span><i>' + exchMaskNum(p.decimals) + '</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>진입 근거</span><i>0000000 0000 000· 000·000</i><em>🔒</em></div>' +
+        '</div>';
+      }
+      var modes = '';
+      if (p.kind !== 'macro') {
+        modes = '<div class="ex-modes">' +
+          '<button type="button" class="ex-mode' + (mode === 'guarantee' ? ' on' : '') + '" data-ex-mode="guarantee" data-ex-id="' + dkdEsc(p.id) + '">🛡️ 보증형<small>미적중 시 DKD 100% 환불</small></button>' +
+          '<button type="button" class="ex-mode' + (mode === 'double' ? ' on' : '') + '" data-ex-mode="double" data-ex-id="' + dkdEsc(p.id) + '">🔥 2배 도전형<small>적중 시 DKD 2배 보상</small></button>' +
+        '</div>';
+      }
+      var note = '';
+      if (!pass && bal < price && !soldOut && !expired) {
+        note = '<p class="ex-note">🪙 DKD가 ' + dkdFmt(price - bal) + ' 부족해요 · 1층 보물찾기·출석으로 DKD를 모을 수 있어요</p>';
+      }
+      var btnTxt = pass ? '👑 회장님 프리패스 — 바로 열람' : ('🪙 ' + dkdFmt(price) + ' DKD로 열람하기');
+      if (soldOut) btnTxt = '🎫 10부 모두 팔림';
+      else if (expired) btnTxt = '⌛ 판매 종료 (만료)';
+      html += '<article class="ex-card' + (p.kind === 'high' ? ' high' : '') + '">' +
+        '<div class="ex-ctop">' +
+          '<span class="ex-grade' + gradeCls + '">' + dkdEsc(p.kind === 'high' ? '★ 고순도' : (p.kind === 'macro' ? '거시 요약' : '일반 변곡')) + '</span>' +
+          '<b class="ex-nm">' + dkdEsc(p.name) + '</b>' +
+          (dirTxt ? ('<span class="ex-side' + (p.side === 'sell' ? ' sell' : '') + '">' + dirTxt + '</span>') : '') +
+        '</div>' +
+        '<div class="ex-meta">' + dkdEsc(meta.join(' · ')) + '</div>' +
+        '<div class="ex-price">' +
+          '<b>' + dkdFmt(price) + '</b><span>DKD</span>' +
+          (early ? ('<s>' + dkdFmt(base) + '</s><em class="ex-early">⚡ 얼리버드 -30% · ' + leftTxt + ' 남음</em>') : '') +
+          '<span class="ex-stock">10부 한정 · 잔여 ' + remain + '부</span>' +
+        '</div>' + lock + modes +
+        '<button type="button" class="ev-btn" data-ex-buy="' + dkdEsc(p.id) + '"' +
+          ((soldOut || expired) ? ' disabled' : '') + '>' + btnTxt + '</button>' + note +
+      '</article>';
+    });
+    return html;
+  }
+
+  function exchHtmlMine() {
+    exchLoadState();
+    if (!EXCH.list.length) {
+      return '<div class="ex-empty">아직 구매한 리포트가 없어요<br>📋 판매 정보에서 DKD로 오늘의 신호를 열어 보세요.</div>';
+    }
+    var now = exchNow(), html = '';
+    EXCH.list.forEach(function (b) {
+      var q = exchQuote(b);
+      if (q) { b.last = q.price; b.lastAsOf = q.asof; }
+      var dirTxt = b.side === 'buy' ? '매수' : (b.side === 'sell' ? '매도' : '거시');
+      var modeTxt = b.mode === 'pass' ? '👑 프리패스' : (b.mode === 'double' ? '🔥 2배 도전형' : '🛡️ 보증형');
+      var top = [b.name, dirTxt].join(' ');
+      var ln = '';
+      if (b.kind === 'macro') {
+        ln = '<div class="ex-open"><div class="ln"><span>거시·COT 요약 리포트</span></div>' +
+             '<p>' + dkdEsc(b.evidence || '') + '</p></div>';
+      } else {
+        ln = '<div class="ex-open">' +
+          '<div class="ln">' +
+            '<span>1차 목표 <b>' + exchPx(b.target, b.decimals) + '</b> (' + dkdEsc(b.targetSrc || '') + ')</span>' +
+            '<span>손절선 <b>' + exchPx(b.stop, b.decimals) + '</b> (' + dkdEsc(b.stopSrc || '') + ')</span>' +
+            '<span>현재 <b>' + exchPx(b.last != null ? b.last : b.px, b.decimals) + '</b>' +
+              (b.lastAsOf ? (' · ' + dkdEsc(String(b.lastAsOf))) : '') + '</span>' +
+          '</div>' +
+          '<p>' + dkdEsc(b.evidence || '') + '</p>' +
+        '</div>';
+      }
+      var vote = '';
+      if (b.kind !== 'macro') {
+        vote = '<div class="ex-vote">' +
+          '<button type="button" class="' + (b.vote === 'up' ? 'on' : '') + '" data-ex-vote="up" data-ex-uid="' + dkdEsc(b.uid) + '"' +
+            (b.settled ? ' disabled' : '') + '>👍 적중 예상</button>' +
+          '<button type="button" class="' + (b.vote === 'down' ? 'on' : '') + '" data-ex-vote="down" data-ex-uid="' + dkdEsc(b.uid) + '"' +
+            (b.settled ? ' disabled' : '') + '>👎 관망·반대</button>' +
+        '</div>';
+      }
+      var stCls = 'open', stTxt = '';
+      if (b.kind === 'macro') { stCls = 'exp'; stTxt = '📄 열람 완료 · 주간 거시·COT 요약'; }
+      else if (b.status === 'hit') {
+        stCls = 'hit';
+        stTxt = '✅ 1차 목표 적중 (' + exchPx(b.close, b.decimals) + ')' +
+          (b.reward ? (' · 🪙 보상 +' + dkdFmt(b.reward) + ' DKD 정산') : ' · 보증형(보상 없음)');
+      } else if (b.status === 'stop') {
+        stCls = 'stop';
+        stTxt = '↩️ 손절 이탈 (' + exchPx(b.close, b.decimals) + ')' +
+          (b.refunded ? (' · 🪙 보증형 100% 환불 +' + dkdFmt(b.refunded) + ' DKD') : ' · 2배 도전형(환불 없음)');
+      } else {
+        stCls = 'open';
+        stTxt = '⏳ 진행 중 · 목표 ' + exchPx(b.target, b.decimals) + ' / 손절 ' + exchPx(b.stop, b.decimals) +
+          (b.last != null ? (' · 현재 ' + exchPx(b.last, b.decimals)) : '');
+      }
+      html += '<article class="ex-card' + (b.kind === 'high' ? ' high' : '') + '">' +
+        '<div class="ex-ctop">' +
+          '<span class="ex-grade' + (b.kind === 'high' ? ' high' : (b.kind === 'macro' ? ' macro' : '')) + '">' +
+            dkdEsc(b.kind === 'high' ? '★ 고순도' : (b.kind === 'macro' ? '거시 요약' : '일반 변곡')) + '</span>' +
+          '<b class="ex-nm">' + dkdEsc(top) + '</b>' +
+          (b.side ? ('<span class="ex-side' + (b.side === 'sell' ? ' sell' : '') + '">' + dirTxt + '</span>') : '') +
+        '</div>' +
+        '<div class="ex-meta">' + dkdEsc(exchStamp(b.at) + ' 구매 · ' + modeTxt +
+          (+b.paid > 0 ? (' · ' + dkdFmt(b.paid) + ' DKD') : ' · 차감 없음') + ' · 만료 ' + exchStamp(b.expireAt)) + '</div>' +
+        ln + vote +
+        '<div class="ex-status ' + stCls + '">' + dkdEsc(stTxt) + '</div>' +
+      '</article>';
+    });
+    return html;
+  }
+
+  function exchHtmlRank() {
+    var st = exchStats(), rows = exchRankRows();
+    var html = '<div class="ex-stats">' +
+      '<div class="ex-stat"><span>누적 판매</span><b>' + st.sold + '건</b></div>' +
+      '<div class="ex-stat"><span>1차 목표 적중</span><b>' + st.hit + '건</b></div>' +
+      '<div class="ex-stat"><span>적중률</span><b>' + (st.rate == null ? '—' : st.rate + '%') + '</b></div>' +
+      '<div class="ex-stat"><span>자동 환불</span><b>' + st.stop + '건</b></div>' +
+      '<div class="ex-stat"><span>지불한 DKD</span><b>' + dkdFmt(st.spent) + '</b></div>' +
+      '<div class="ex-stat"><span>보상·환불 DKD</span><b>' + dkdFmt(st.reward + st.refunded) + '</b></div>' +
+    '</div>';
+    html += '<div class="ex-row hd"><span>순위</span><span>이름</span><span class="r">적중/참여</span><span class="r">점수</span></div>';
+    if (!rows.length) {
+      html += '<div class="ex-empty">🏆 첫 번째 안목 랭킹 주인공에 도전해 보세요<br>' +
+        '리포트를 사고 [👍 적중 예상]에 한 표를 던지면, 정산 결과로 최근 7일 랭킹이 채워집니다.</div>';
+    } else {
+      rows.forEach(function (r, i) {
+        html += '<div class="ex-row">' +
+          '<span>' + (i === 0 ? '🥇' : (i + 1)) + '</span>' +
+          '<span>' + dkdEsc(r.name) + (r.rate == null ? '' : (' <small style="font-weight:700;color:#5b6b85">· ' + r.rate + '%</small>')) + '</span>' +
+          '<span class="r">' + r.hit + '/' + r.part + '</span>' +
+          '<span class="r">' + r.score + '</span>' +
+        '</div>';
+      });
+    }
+    html += '<p class="ex-note">📌 이 브라우저에서 산 리포트·던진 표의 기록입니다(서버 집계 아님) · 정산은 1층 수익률 판과 3F 최신가를 비교해 자동으로 이뤄집니다.</p>';
+    return html;
+  }
+
+  /* ── 3D 키오스크 블라인드 티저(src/space_branches.js 가 부른다) ──────── */
+  function exchTeaser() {
+    exchLoadState();
+    var ps = EXCH.products || [];
+    var sig = ps.filter(function (p) { return p.kind !== 'macro'; });
+    var high = ps.filter(function (p) { return p.kind === 'high'; }).length;
+    var macro = ps.filter(function (p) { return p.kind === 'macro'; }).length;
+    var now = exchNow();
+    var early = ps.filter(function (p) { return exchPriceAt(p, now) < (+p.price || 0); }).length;
+    var stock = 0;
+    ps.forEach(function (p) { stock += exchRemain(p); });
+    var st = exchStats();
+    var line = sig.length
+      ? ('🔥 포착 신호 ' + sig.length + '건 · ★고순도 ' + high + '건 · 기대수익률 공개')
+      : (macro ? '⏳ 다음 4시간 스캔 대기 중 · 주간 거시 요약 판매 중'
+               : '⏳ 다음 4시간 스캔 대기 중 · 주간 거시 요약 준비 중');
+    return { signals: sig.length, high: high, macro: macro, early: early, stock: stock,
+             sold: st.sold, hit: st.hit, stop: st.stop, rate: st.rate, line: line,
+             at: EXCH.at, has: !!EXCH.data };
+  }
+
+  function exchPaintKiosk(cv, g) {
+    if (!cv || !g) return;
+    var W = cv.width, H = cv.height;
+    var t = exchTeaser();
+    var grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, '#050d18'); grd.addColorStop(0.55, '#0a1a28'); grd.addColorStop(1, '#061420');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#c9a227'; g.lineWidth = 7; g.strokeRect(5, 5, W - 10, H - 10);
+    g.strokeStyle = 'rgba(201,162,39,.28)'; g.lineWidth = 2; g.strokeRect(18, 18, W - 36, H - 36);
+
+    var font = function (px, bold) {
+      return (bold ? 'bold ' : '') + px + 'px "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    };
+    /* 머리줄 */
+    g.textAlign = 'left';
+    g.fillStyle = '#f6e3a3'; g.font = font(50, true);
+    g.fillText('🪙 DKD 정보 거래소', 40, 84);
+    g.fillStyle = 'rgba(159,216,245,.85)'; g.font = font(20, false);
+    g.fillText('DKD INFORMATION EXCHANGE · MOON HQ', 42, 116);
+    /* LIVE 점 */
+    var blink = (Math.floor(Date.now() / 700) % 2) ? 1 : 0.32;
+    g.fillStyle = 'rgba(255,90,90,' + blink + ')';
+    g.beginPath(); g.arc(W - 118, 70, 9, 0, 6.2832); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.72)'; g.font = font(20, true); g.textAlign = 'right';
+    g.fillText('LIVE', W - 40, 77);
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(34, 142); g.lineTo(W - 34, 142); g.stroke();
+
+    /* 블라인드 속보 — 종목명·진입가는 숨긴다 */
+    g.textAlign = 'center';
+    g.fillStyle = '#ffe9a8'; g.font = font(40, true);
+    g.fillText(t.line, W / 2, 226);
+    g.fillStyle = 'rgba(255,255,255,.62)'; g.font = font(22, false);
+    g.fillText('종목명·진입가는 구매 뒤에 공개됩니다', W / 2, 262);
+
+    /* 등급별 진열대 — 이름 없이 등급·가격·잔여만 */
+    var cards = [
+      { t: '★ 고순도 변곡', p: '150 DKD', on: t.high > 0, n: t.high + '건' },
+      { t: '일반 변곡', p: '50 DKD', on: (t.signals - t.high) > 0, n: (t.signals - t.high) + '건' },
+      { t: '주간 거시·COT', p: '30 DKD', on: t.macro > 0, n: t.macro ? '판매 중' : '준비 중' }
+    ];
+    var cw = (W - 80 - 2 * 18) / 3, cy = 300, ch = 158;
+    cards.forEach(function (c, i) {
+      var x = 40 + i * (cw + 18);
+      g.fillStyle = c.on ? 'rgba(20,38,60,.92)' : 'rgba(16,26,38,.7)';
+      g.fillRect(x, cy, cw, ch);
+      g.strokeStyle = c.on ? 'rgba(201,162,39,.72)' : 'rgba(255,255,255,.14)';
+      g.lineWidth = 2.5; g.strokeRect(x, cy, cw, ch);
+      g.textAlign = 'center';
+      g.fillStyle = c.on ? '#f6e3a3' : 'rgba(255,255,255,.42)'; g.font = font(26, true);
+      g.fillText(c.t, x + cw / 2, cy + 52);
+      g.fillStyle = c.on ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.35)'; g.font = font(30, true);
+      g.fillText(c.p, x + cw / 2, cy + 100);
+      g.fillStyle = c.on ? 'rgba(159,230,176,.95)' : 'rgba(255,255,255,.35)'; g.font = font(21, false);
+      g.fillText(c.n, x + cw / 2, cy + 134);
+    });
+
+    /* 판매·적중 현황 */
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(255,255,255,.78)'; g.font = font(24, true);
+    g.fillText('누적 판매 ' + t.sold + '건 · 적중 ' + t.hit + '건 · 자동 환불 ' + t.stop + '건', 42, 520);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.font = font(22, false);
+    g.fillText('10부 한정 · 잔여 ' + t.stock + '부' + (t.early ? (' · ⚡ 얼리버드 -30% ' + t.early + '건') : '') +
+               (t.rate == null ? '' : (' · 적중률 ' + t.rate + '%')), 42, 556);
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(255,255,255,.42)'; g.font = font(19, false);
+    g.fillText('lab_research.json · 4시간 스캔', W - 42, 556);
+
+    /* 아래 안내 */
+    g.textAlign = 'center';
+    g.fillStyle = '#9fe6b0'; g.font = font(27, true);
+    g.fillText('👆 이 판넬을 누르면 거래소가 열립니다', W / 2, 608);
+  }
+
+  function exchInit() {
+    exchLoadState();
+    var btn = $('exch-close');
+    if (btn) btn.addEventListener('click', exchClose);
+    var ov = $('exchModal');
+    if (ov) ov.addEventListener('click', function (e) {
+      if (e.target === ov && performance.now() - state.modalOpenedAt > 400) exchClose();
+    });
+    var tabs = document.querySelectorAll('#exchModal .ex-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        EXCH.tab = this.getAttribute('data-ex-tab') || 'sell';
+        exchRender();
+      });
+    }
+    var body = $('ex-body');
+    if (body) body.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-ex-buy],[data-ex-mode],[data-ex-vote]') : null;
+      if (!el) return;
+      var buy = el.getAttribute('data-ex-buy');
+      if (buy) { exchBuy(buy, EXCH.pick[buy] || 'guarantee'); return; }
+      var mode = el.getAttribute('data-ex-mode');
+      if (mode) {
+        var id = el.getAttribute('data-ex-id');
+        if (id) { EXCH.pick[id] = (mode === 'double') ? 'double' : 'guarantee'; exchRender(); }
+        return;
+      }
+      var vote = el.getAttribute('data-ex-vote');
+      if (vote) { exchVote(el.getAttribute('data-ex-uid'), vote); return; }
+    });
+    exchLoad();
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
      🏆 전시관 4대 신기능 (?v=64 · 2026-12-05)
        ① 📈 매매중인 상품 수익율 — 연구소가 실제 진입한 날짜·가격 + 매일 최신 시세로 계산한 수익률·수익 금액
        ② 내일 시세 방향 챌린지 — DKD를 걸고 다음 영업일 방향 예측
@@ -45752,10 +46583,12 @@ var SPB = {
   ride: null,              // null | { kind, h, v } — 탑승 중이면 내 몸이 로버가 된다
   fig: {},                 // 분점별 내 아바타(3인칭에서만 보인다)
   rovers: {},              // (?v=101) 분점별 궤도차 3대 — 평소 정차, 방문객이 타고 직접 운전
-  /* (?v=104) 궤도차 운전석 — 로버 지붕 태양광 판(2.1×1.15, y 1.68, z 0.35, -0.12rad) 위,
-     가운데서 살짝 앞. 판 위에 발이 닿고(1.76), 안테나(0.55, 2.6, -0.7)·깃발(-0.75, 1.35, -0.9)은
-     뒤쪽이라 겹치지 않는다. 로버 좌표계 기준(차 앞 = +z). */
-  seat: { x: 0, y: 1.76, z: 0.32 },
+  /* (?v=105) 궤도차 운전석 — **앉은 자세**. 지붕 태양광 판(2.1×1.15, 윗면 y≈1.70, z 0.35) 가운데
+     살짝 뒤에 엉덩이를 대고 앉고, 굽힌 다리는 판 위로 앞으로 뻗는다.
+     · 로봇: 골반 아래(0.525)가 판에 닿도록 y=1.20 → 발(회전 뒤 y +0.50)이 판 위 1.70 에 닿는다
+     · 토끼: 골반 아래(0.402)가 판에 닿도록 y=1.32 (복셀 비율이 달라 따로 둔다) */
+  seat: { x: 0, z: 0.16 },
+  seatY: { robot: 1.20, rabbit: 1.32 },
   rideRv: null,            // 타고 있는 로버 기록
   face: 0,                 // 아바타가 바라보는 방향
   known: {},               // 이번 방문에서 이미 만든 아바타
@@ -45769,6 +46602,7 @@ var SPB = {
   saved: null,
   dom: {},
   boards: [],
+  exch: null,              // (?v=105) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
   hint: null,
   ac: null
 };
@@ -46583,6 +47417,10 @@ function spbEnsureDom() {
     if (to === 'home') spbLeave();
     else if (to === 'other') spbEnter(SPB.mode === 'moon' ? 'mars' : 'moon');
     else if (to === 'ride') spbRide(true);
+    else if (to === 'exchange') {
+      if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
+      else toast('🪙 거래소를 준비하고 있습니다', 2000);
+    }
     else spbEnter(to);
   });
 
@@ -46590,11 +47428,11 @@ function spbEnsureDom() {
   hud.id = 'spaceHud';
   /* (?v=103) 상단 중앙 배지(🌙 달 분점 / 독도국제무역 달 본부)는 회장님 요청으로 걷어 냈다. */
   hud.innerHTML =
-    '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차</div>' +
+    '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 🚗 궤도차</div>' +
     '<div class="sp-btns">' +
     /* (?v=101) 위에서 아래로 갈수록 넓힌다 — 작은 단추 위, 큰 단추 제일 밑 */
     '<button type="button" id="spb-sound" title="우주 음향 켜기/끄기" aria-pressed="true">🔊 소리</button>' +
-    '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환">👁 <span id="spb-view-label">3인칭</span></button>' +
+    '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환"><span id="spb-view-label">3인칭</span></button>' +
     '<button type="button" id="spb-jump">🚀 점프</button>' +
     '<button type="button" id="spb-other">🔴 화성 분점</button>' +
     '<button type="button" id="spb-ride">🚗 궤도차 타기</button>' +
@@ -46656,13 +47494,14 @@ function spbChipInstall() {
   bar.appendChild(SPB.dom.chip);
 }
 
-function spbShowPrompt(on, act, label) {
+function spbShowPrompt(on, act, label, btn) {
   spbEnsureDom();
   var p = SPB.dom.prompt;
   if (!p) return;
   if (on && act) {                     /* 분점 안 — 한 가지만 묻는 작은 알약 */
     p.innerHTML = '<div class="sp-title">' + label + '</div>' +
-      '<div class="sp-btns"><button type="button" data-spb="' + act + '">지금 이동</button></div>';
+      '<div class="sp-btns"><button type="button" data-spb="' + act + '">' +
+      (btn || '지금 이동') + '</button></div>';
   } else if (on) {
     p.innerHTML = '<div class="sp-title">🚀 우주 포털</div>' +
       '<div class="sp-sub">어디로 갈까요? 1~2초 시간 터널을 지나 도착합니다</div>' +
@@ -47033,6 +47872,171 @@ function spbNum(v) {
   return n.toFixed(5);
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   🪙 (?v=105) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
+   ──────────────────────────────────────────────────────────────────────────
+   회장님 지시(2026-12-13)
+     · "달 본부 돔 안에 1단계 DKD 정보 거래소 3D 키오스크와 모바일 거래소 모달"
+     · HUD 단추는 늘리지 않는다 — **돔 안 판넬**에 다가가거나 눌러서 연다.
+   자리
+     · 중앙 전광판(0, y3.5, z-5.2 · 폭 6.4m)과 겹치지 않는 **전광판 오른쪽 대각선 앞**
+       (4.45, -2.05). 반지름 4.9m 라 중앙 콘솔(반지름 2.6)·유리벽(9.16)·벽면 스크린
+       (±6.0, -3.0)과 2m 이상 떨어져 걸어 다니는 길과 전광판 시야를 가리지 않는다.
+   화면
+     · 1024×640 캔버스 — **종목명·진입가를 숨긴 블라인드 티저**(신호 건수·★고순도·판매 현황).
+       그림은 index.template.html 의 exchPaintKiosk() 가 그린다(자료는 거래소 모듈이 읽는다).
+     · 60초마다 · 거래소 활동(구매·정산) 때 다시 그린다.
+   ══════════════════════════════════════════════════════════════════════════ */
+function spbMakeExchange(scene) {
+  if (!scene || SPB.exch) return;
+  var X = 4.45, Z = -2.05, RY = -1.02;
+  var g = new THREE.Group();
+  g.position.set(X, 0.06, Z);
+  g.rotation.y = RY;
+  scene.add(g);
+
+  var navy = new THREE.MeshStandardMaterial({ color: 0x0e1c30, roughness: 0.34, metalness: 0.72 });
+  var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.26, metalness: 0.95,
+    emissive: 0x2a1f04, emissiveIntensity: 0.35 });
+  if (SPB.env) { navy.envMap = SPB.env; navy.envMapIntensity = 0.9;
+                 gold.envMap = SPB.env; gold.envMapIntensity = 1.2; }
+
+  /* 받침 — 금테 다크 네이비 */
+  var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.86, 0.08, 28), gold);
+  foot.position.y = 0.04; foot.castShadow = true; g.add(foot);
+  var base = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.02, 0.5), navy);
+  base.position.y = 0.59; base.castShadow = true; g.add(base);
+  var trim = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.05, 0.54), gold);
+  trim.position.y = 1.11; g.add(trim);
+  var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 0.02), gold);
+  stripe.position.set(0, 0.6, 0.26); g.add(stripe);
+
+  /* 판넬 — 폰 화면처럼 살짝 위를 향하게 기울인다 */
+  var panelG = new THREE.Group();
+  panelG.position.set(0, 1.74, 0.02);
+  panelG.rotation.x = -0.13;
+  g.add(panelG);
+
+  var cv = spbCv(1024, 640), ctx = cv.getContext('2d');
+  var tex = spbTex(cv);
+  tex.repeat.set(1, 1);
+  var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 1.088),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  scr.position.z = 0.082;
+  scr.userData.hit = { kind: 'spb', act: 'exchange' };
+  panelG.add(scr);
+
+  var frame = new THREE.Mesh(new THREE.BoxGeometry(1.96, 1.30, 0.12), navy);
+  frame.castShadow = true;
+  frame.userData.hit = { kind: 'spb', act: 'exchange' };
+  panelG.add(frame);
+  /* 금테 — 화면 뒤에 두어야 화면을 가리지 않는다(상자 두께 0.03 → 앞면 0.067 < 화면 0.082) */
+  var bevel = new THREE.Mesh(new THREE.BoxGeometry(1.99, 1.33, 0.03), gold);
+  bevel.position.z = 0.052;
+  bevel.userData.hit = { kind: 'spb', act: 'exchange' };
+  panelG.add(bevel);
+
+  /* 머리 위 명판 — 금테 다크 네이비 */
+  var signTex = spbTextTex([
+    { text: '🪙 DKD 정보 거래소', size: 96, color: '#f6e3a3' },
+    { text: 'DKD INFORMATION EXCHANGE · MOON HQ', size: 34, color: '#8fd8ff', gap: 44 }
+  ], { W: 1100, H: 300, bg: '#081525' });
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 0.52),
+    new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, side: THREE.DoubleSide }));
+  sign.position.set(0, 2.53, 0.01);
+  sign.userData.hit = { kind: 'spb', act: 'exchange' };
+  g.add(sign);
+  var signBack = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.58, 0.06), navy);
+  signBack.position.set(0, 2.53, -0.03);
+  signBack.userData.hit = { kind: 'spb', act: 'exchange' };
+  g.add(signBack);
+
+  /* 떠 있는 DKD 코인 — 앞뒤로 아주 느리게 돈다 */
+  var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.045, 26), gold);
+  coin.rotation.x = Math.PI / 2;
+  coin.position.set(0, 3.0, 0.02);
+  coin.userData.hit = { kind: 'spb', act: 'exchange' };
+  g.add(coin);
+  var coinHalo = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.28, 28),
+    new THREE.MeshBasicMaterial({ color: 0xf6e3a3, transparent: true, opacity: 0.42,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  coinHalo.position.set(0, 3.0, 0.01);
+  g.add(coinHalo);
+
+  /* 화면 뒤 은은한 금빛 번짐 */
+  var glow = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.8),
+    new THREE.MeshBasicMaterial({ color: 0xf0cf7a, transparent: true, opacity: 0.16,
+      blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.set(0, 1.72, -0.12);
+  panelG.add(glow);
+
+  SPB.exch = { x: X, z: Z, ry: RY, g: g, cv: cv, ctx: ctx, tex: tex, scr: scr,
+               coin: coin, halo: coinHalo, glow: glow, paintedAt: 0, auto: false };
+  spbExchPaint(true);
+  return SPB.exch;
+}
+
+/* 거래소 판넬 다시 그리기 — 자료는 index.template.html 의 거래소 모듈이 준다 */
+function spbExchPaint(force) {
+  var E = SPB.exch;
+  if (!E) return;
+  try {
+    if (typeof exchPaintKiosk === 'function') exchPaintKiosk(E.cv, E.ctx);
+    else spbExchFallback(E.cv, E.ctx);
+  } catch (e) { try { spbExchFallback(E.cv, E.ctx); } catch (e2) {} }
+  E.tex.needsUpdate = true;
+  E.paintedAt = state.elapsed || 0;
+}
+
+/* 거래소 모듈을 아직 못 쓸 때의 최소 화면(첫 진입 지연 중) */
+function spbExchFallback(cv, g) {
+  var W = cv.width, H = cv.height;
+  var grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#061020'); grd.addColorStop(1, '#0f2038');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c9a227'; g.lineWidth = 8; g.strokeRect(6, 6, W - 12, H - 12);
+  g.textAlign = 'center';
+  g.fillStyle = '#f6e3a3'; g.font = spbFont(74, true);
+  g.fillText('🪙 DKD 정보 거래소', W / 2, 210);
+  g.fillStyle = 'rgba(255,255,255,.72)'; g.font = spbFont(30, false);
+  g.fillText('DKD INFORMATION EXCHANGE · MOON HQ', W / 2, 268);
+  g.fillStyle = '#9fe6b0'; g.font = spbFont(44, true);
+  g.fillText('⏳ 거래소 자료를 준비하고 있습니다', W / 2, 420);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = spbFont(28, false);
+  g.fillText('판넬을 누르면 거래소가 열립니다', W / 2, 500);
+}
+
+/* 검증용 — 거래소 판넬 상태(세계 좌표·화면 좌표) */
+function spbExchInfo() {
+  var E = SPB.exch;
+  if (!E) return null;
+  var out = { built: true, x: E.x, z: E.z, ry: E.ry, auto: !!E.auto, coinSpun: !!E.coin };
+  var cam = SPB.cams.moon;
+  if (cam) {
+    var p = new THREE.Vector3();
+    E.scr.getWorldPosition(p);
+    out.wx = +p.x.toFixed(2); out.wy = +p.y.toFixed(2); out.wz = +p.z.toFixed(2);
+    var v = p.clone().project(cam);
+    out.sx = +((v.x * 0.5 + 0.5) * 100).toFixed(1);
+    out.sy = +((-v.y * 0.5 + 0.5) * 100).toFixed(1);
+    out.front = v.z < 1;
+  }
+  if (SPB.mode === 'moon') out.dist = +Math.hypot(E.x - SPB.pos.x, E.z - SPB.pos.z).toFixed(2);
+  return out;
+}
+
+/* 검증용 — 판넬의 지금 화면 픽셀 좌표(이 자리를 tap 하면 모달이 열린다) */
+function spbExchScreen() {
+  var E = SPB.exch, cam = SPB.cams.moon;
+  if (!E || !cam) return null;
+  var p = new THREE.Vector3();
+  E.scr.getWorldPosition(p);
+  p.project(cam);
+  var w = window.innerWidth, h = window.innerHeight;
+  return { x: +((p.x * 0.5 + 0.5) * w).toFixed(1), y: +((-p.y * 0.5 + 0.5) * h).toFixed(1),
+           z: +p.z.toFixed(3), on: p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 };
+}
+
 /* 포털 링 — 분점 안의 귀환·직통 포털 */
 function spbMakeRing(scene, x, z, act, color, label, sub) {
   var g = new THREE.Group();
@@ -47363,6 +48367,8 @@ function spbBuildMoon() {
   dome.add(consoleTop);
   var board = spbMakeBoard(scene, 0, 3.5, -5.2, 0, 'moon');
   SPB.moonBoard = board.mesh;
+  /* 🪙 (?v=105) 전광판 오른쪽 대각선 앞 — DKD 정보 거래소 키오스크 */
+  spbMakeExchange(scene);
   /* 벽면 스크린 2장 */
   [-1, 1].forEach(function (s) {
     var sc = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.05),
@@ -47838,6 +48844,8 @@ function spbArrive(to) {
   if (!to) {                                  /* 🏠 본점 복귀 */
     SPB.mode = null; SPB.phase = 'idle';
     SPB.ride = null; SPB.caller = null;
+    if (typeof exchClose === 'function') { try { exchClose(); } catch (e) {} }
+    if (SPB.exch) SPB.exch.auto = false;
     for (var fk in SPB.fig) { try { SPB.fig[fk].group.visible = false; } catch (e0) {} }
     if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
     document.body.classList.remove('in-space', 'space-moon', 'space-mars');
@@ -47852,6 +48860,7 @@ function spbArrive(to) {
   SPB.mode = to;
   if (!SPB.warp) SPB.phase = 'in';      /* 워프 중이면 착륙(t>=dur)에서 in 으로 */
   SPB.ride = null; SPB.caller = null;   /* 행성을 옮기면 다시 걸어서 시작한다 */
+  if (SPB.exch) SPB.exch.auto = false;
   for (var fk2 in SPB.fig) { try { SPB.fig[fk2].group.visible = false; } catch (e1) {} }
   if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
   if (SPB.dom.viewLabel) SPB.dom.viewLabel.textContent = SPB.third ? '1인칭' : '3인칭';
@@ -47869,7 +48878,7 @@ function spbArrive(to) {
   if (SPB.dom.note) {
     /* (?v=103) 단추가 하나 늘어 단추 줄 위쪽은 짧게 — 한 줄로 */
     SPB.dom.note.textContent = to === 'moon'
-      ? '화면을 끌어 둘러보세요 · 👁 시점'
+      ? '화면을 끌어 둘러보세요'
       : '화면을 끌어 둘러보세요 · 돔 안 전광판';
   }
   if (SPB.dom.hud) SPB.dom.hud.classList.add('show');
@@ -48085,13 +49094,43 @@ function spbFigureShow(kind) {
   return fig;
 }
 
-/* 👁 1인칭 ↔ 3인칭 */
+/* (?v=105) 궤도차 운전석 **착석 자세** — "앉아 있는게 아니라 서있는데"(회장님 2026-12-13)
+   · 의자에 앉는 애니메이션(animateSeatedAny: 로봇·토끼 다리 -1.4rad)을 그대로 쓰고
+     팔만 운전대를 잡은 듯 앞으로 뻗는다. 매 프레임 덮어쓰므로 걷기 자세로 돌아가지 않는다. */
+function spbDrivePose(fig, dt) {
+  var p = fig && fig.parts;
+  if (!p) return;
+  var e = state.elapsed || 0;
+  if (typeof animateSeatedAny === 'function') animateSeatedAny(p, dt, e);
+  else if (typeof animateFigure === 'function') animateFigure(fig, p, dt, SPB.walkPh * 0.35, 0, e);
+  var v = Math.min(1, Math.abs((SPB.ride && SPB.ride.v) || 0) / 4);
+  /* 팔 — 운전대를 잡은 듯 앞으로, 달리는 동안에만 아주 작게 흔들린다 */
+  p.armL.rotation.x = -1.12 + Math.sin(e * 7.0) * 0.02 * v;
+  p.armR.rotation.x = -1.12 + Math.sin(e * 7.0 + 1.6) * 0.02 * v;
+  p.armL.rotation.z = -0.30; p.armR.rotation.z = 0.30;
+  /* 다리 — 허벅지를 앞으로 접은 착석 자세 */
+  p.legL.rotation.x = -1.42; p.legR.rotation.x = -1.42;
+  if (p.rig) p.rig.rotation.z = Math.sin(e * 2.4) * 0.018 * v;
+}
+
+/* 내릴 때 즉시 걷기 자세로 — 다리·팔·몸통 회전을 0 으로 되돌린다 */
+function spbFigureStand(fig) {
+  var p = fig && fig.parts;
+  if (!p) return;
+  if (p.legL) p.legL.rotation.x = 0;
+  if (p.legR) p.legR.rotation.x = 0;
+  if (p.armL) p.armL.rotation.x = 0;
+  if (p.armR) p.armR.rotation.x = 0;
+  if (p.rig) { p.rig.position.y = 0; p.rig.rotation.x = 0; p.rig.rotation.z = 0; }
+}
+
+/* 1인칭 ↔ 3인칭 */
 function spbSetView(third) {
   SPB.third = !!third;
   if (SPB.dom.viewLabel) SPB.dom.viewLabel.textContent = SPB.third ? '1인칭' : '3인칭';
   if (SPB.mode) spbFigureShow(SPB.mode);
-  toast(SPB.third ? (SPB.ride ? '👁 3인칭 시점 — 궤도차 위 내 아바타가 보입니다' : '👁 3인칭 시점 — 내 아바타가 보입니다')
-                  : '👁 1인칭 시점 — 화면을 끌어 주위를 보세요', 2000);
+  toast(SPB.third ? (SPB.ride ? '3인칭 시점 — 궤도차 위 내 아바타가 보입니다' : '3인칭 시점 — 내 아바타가 보입니다')
+                  : '1인칭 시점 — 화면을 끌어 주위를 보세요', 2000);
   return SPB.third;
 }
 
@@ -48155,6 +49194,7 @@ function spbRide(on) {
     SPB.ride = null; SPB.rideRv = rv0; SPB.face = h;
     if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
     spbFigureShow(kind);
+    spbFigureStand(SPB.fig[kind]);       /* (?v=105) 내리면 곷바로 걷기 자세 */
     toast('🚙 궤도차에서 내렸습니다', 1800);
     return true;
   }
@@ -48287,14 +49327,14 @@ function spbWorldFrame(dt, noRender) {
     if (showFig) {
       var fPosX, fPosY, fPosZ, fRot = SPB.face, fSpeed = speedReal, fWalk = SPB.walkPh;
       if (SPB.ride && SPB.ride.rv) {
-        /* (?v=104) 탑승 — 로버 지붕 운전석(SPB.seat)에 올라타 차와 함께 이동·회전한다 */
+        /* (?v=104→105) 탑승 — 로버 지붕 운전석에 **앉아서** 차와 함께 이동·회전한다 */
         var RG = SPB.ride.rv.g, SH = SPB.ride.h;
         var ssh = Math.sin(SH), sch = Math.cos(SH);
         fPosX = RG.position.x + SPB.seat.x * sch + SPB.seat.z * ssh;
         fPosZ = RG.position.z - SPB.seat.x * ssh + SPB.seat.z * sch;
-        fPosY = RG.position.y + SPB.seat.y;
+        fPosY = RG.position.y + (SPB.seatY[fig.kind] || SPB.seatY.robot);
         fRot = SH;
-        fSpeed = 0; fWalk = SPB.walkPh * 0.35;     /* 서서 타는 자세 — 달리는 다리 대신 가벼운 흔들림 */
+        fSpeed = 0; fWalk = SPB.walkPh * 0.35;
       } else {
         var gy0 = SPB.ground + SPB.pos.y;
         fPosX = px; fPosY = gy0; fPosZ = pz;
@@ -48307,14 +49347,16 @@ function spbWorldFrame(dt, noRender) {
       var dif = ((wantRot - cur + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
       var nxt = cur + dif * Math.min(1, dt * 10);
       fig.group.rotation.y = isFinite(nxt) ? nxt : wantRot;
-      animateFigure(fig, fig.parts, dt, fWalk, fSpeed, state.elapsed);
+      /* (?v=105) 타고 있을 때는 **착석 자세**(의자 앉은 애니메이션과 같은 다리·팔), 걸을 때는 걷기 */
+      if (SPB.ride) spbDrivePose(fig, dt);
+      else animateFigure(fig, fig.parts, dt, fWalk, fSpeed, state.elapsed);
     }
   }
 
   /* 카메라 — 1인칭 눈높이 · 3인칭은 뒤에서 따라간다 */
   var cp = Math.cos(state.pitch), sp2 = Math.sin(state.pitch);
   var gy = SPB.ground + SPB.pos.y;
-  var eye = gy + (SPB.ride ? 2.05 : 1.62) + (SPB.ride ? 0 : SPB.bob);
+  var eye = gy + (SPB.ride ? 2.22 : 1.62) + (SPB.ride ? 0 : SPB.bob);
   if (!SPB.third) {
     var oy = SPB.ride ? 0.45 : 0;            /* 운전석 — 캡 위에서 본다(태양광 판 넓이 위 확보) */
     var ex = px + Math.sin(state.yaw) * oy, ez = pz + Math.cos(state.yaw) * oy;
@@ -48390,6 +49432,12 @@ function spbWorldFrame(dt, noRender) {
     SPB.boardAt = t;
     spbRefreshBoards();
   }
+  /* 🪙 (?v=105) 거래소 키오스크 — 코인 회전 · 60초마다 블라인드 티저 갱신 */
+  if (SPB.exch) {
+    if (SPB.exch.coin) SPB.exch.coin.rotation.y = t * 0.9;
+    if (SPB.exch.halo) SPB.exch.halo.material.opacity = 0.30 + 0.22 * Math.sin(t * 1.8);
+    if (t - (SPB.exch.paintedAt || 0) > 60) spbExchPaint(true);
+  }
   /* 포털 링 근접 안내 */
   spbRingHint(kind);
 
@@ -48418,13 +49466,6 @@ function spbRefreshBoards() {
 }
 
 function spbRingHint(kind) {
-  var near = null;
-  var z0 = (kind === 'moon') ? 8.0 : 15.5;
-  var z1 = (kind === 'moon') ? 16.5 : 24.0;
-  if (!SPB.ride && SPB.pos.z > z0 && SPB.pos.z < z1) {
-    if (SPB.pos.x < -3.4 && SPB.pos.x > -9.4) near = 'home';
-    else if (SPB.pos.x > 3.4 && SPB.pos.x < 9.4) near = 'other';
-  }
   /* 🚗 가까운 궤도차 — 따로 알약을 띄우지 않고 HUD 의 '타기' 단추를 밝힌다
      (알약과 단추 더미가 겹쳐 보이던 것을 없앤다) */
   var rvn = SPB.ride ? null : spbRoverOf(kind);
@@ -48434,6 +49475,37 @@ function spbRingHint(kind) {
   }
   if (SPB.dom.ride) {
     if (SPB.dom.ride.classList.contains('near') !== nearRide) SPB.dom.ride.classList.toggle('near', nearRide);
+  }
+
+  /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 — 가까이 서면 한 줄 알약, 누르면 열린다.
+     처음 1.6m 안으로 바짝 들어서서 판넬을 보고 있으면 한 번만 저절로 열어 준다. */
+  var E = SPB.exch;
+  if (E && kind === 'moon' && !SPB.ride && !SPB.caller && !document.body.classList.contains('modal-open')) {
+    var ed = Math.hypot(E.x - SPB.pos.x, E.z - SPB.pos.z);
+    if (ed < 2.9) {
+      if (SPB.hint !== 'exchange') {
+        SPB.hint = 'exchange';
+        spbShowPrompt(true, 'exchange', '🪙 DKD 정보 거래소 · 판넬을 눌러 열기', '거래소 열기');
+      }
+      if (!E.auto && ed < 1.7) {
+        var dx = E.x - SPB.pos.x, dz = E.z - SPB.pos.z;
+        var dot = (dx * Math.sin(state.yaw) + dz * Math.cos(state.yaw)) / (ed || 1);
+        if (dot > 0.55) {
+          E.auto = true;
+          if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
+        }
+      }
+      return;
+    }
+  }
+  if (SPB.hint === 'exchange') SPB.hint = null;
+
+  var near = null;
+  var z0 = (kind === 'moon') ? 8.0 : 15.5;
+  var z1 = (kind === 'moon') ? 16.5 : 24.0;
+  if (!SPB.ride && SPB.pos.z > z0 && SPB.pos.z < z1) {
+    if (SPB.pos.x < -3.4 && SPB.pos.x > -9.4) near = 'home';
+    else if (SPB.pos.x > 3.4 && SPB.pos.x < 9.4) near = 'other';
   }
   if (near !== SPB.hint) {
     SPB.hint = near;
@@ -48526,6 +49598,12 @@ function spbSpaceTap(clientX, clientY) {
                                 : '📊 화성 기지 전광판 — 매매 중인 상품 실시간 현황 (positions.json)', 3200);
       return true;
     }
+    /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 판넬 */
+    if (h.act === 'exchange') {
+      if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
+      else toast('🪙 거래소를 준비하고 있습니다', 2000);
+      return true;
+    }
   }
   return false;
 }
@@ -48587,6 +49665,7 @@ window.addEventListener('resize', function () {
     bindArt();              // 🎨 미술관 감상·내 그림 걸기 모달 연결
     initTreasureHunt();     // 🎁 3D 보물찾기 — 1층·2층 가장자리의 보물상자
     dkdInit();              // 🪙 독도코인(DKD) 지갑 — 잔액·출석·원장·발행량
+    exchInit();             // 🪙 (?v=105) 달 본부 DKD 정보 거래소 — 판매·구매함·성적표
     buildFrontDesk();     // 중앙 프런트데스크 + 루아·도현
     buildHeemang();       // 🩷 희망이 — 분홍 'ㅈ' 피클 AI 비서
     buildPickleGuides();  // 6개 전시실 문 앞 피클 비서
@@ -49708,6 +50787,12 @@ window.addEventListener('resize', function () {
                        return { idx: r.idx, x: +r.g.position.x.toFixed(2), z: +r.g.position.z.toFixed(2),
                                 ry: +r.g.rotation.y.toFixed(3) }; }) : [],
                      fig: !!fig, figVisible: !!(fig && fig.group.visible),
+                     /* (?v=105) 착석 자세 검증용 — 다리·팔 회전각과 운전석 높이 */
+                     figKind: fig ? fig.kind : null,
+                     figLeg: (fig && fig.parts && fig.parts.legL) ? +fig.parts.legL.rotation.x.toFixed(2) : null,
+                     figArm: (fig && fig.parts && fig.parts.armL) ? +fig.parts.armL.rotation.x.toFixed(2) : null,
+                     figRigY: (fig && fig.parts && fig.parts.rig) ? +fig.parts.rig.position.y.toFixed(2) : null,
+                     seatY: fig ? (SPB.seatY[fig.kind] || SPB.seatY.robot) : null,
                      /* (?v=104) 탑승 중 아바타 자리 — 로버 위 운전석에 붙어 함께 움직이는지 검증용 */
                      figPos: fig ? { x: +fig.group.position.x.toFixed(2),
                                      y: +fig.group.position.y.toFixed(2),
@@ -49759,7 +50844,47 @@ window.addEventListener('resize', function () {
             return null;
           },
           gate: function () { return SPB.gateGroup ? { x: SPB.gateGroup.position.x, z: SPB.gateGroup.position.z } : null; },
+          /* 🪙 (?v=105) 거래소 키오스크 — 판넬 상태·화면 좌표 검증용 */
+          exch: function () { return (typeof spbExchInfo === 'function') ? spbExchInfo() : null; },
+          exchScreen: function () { return (typeof spbExchScreen === 'function') ? spbExchScreen() : null; },
+          exchPaint: function () { if (typeof spbExchPaint === 'function') spbExchPaint(true); return true; },
           spb: SPB
+        },
+        /* 🪙 (?v=105) 달 본부 DKD 정보 거래소 — 검증용 */
+        exchange: {
+          state: function () {
+            return { open: exchIsOpen(), tab: EXCH.tab, products: EXCH.products.length,
+                     list: EXCH.list.length, stats: exchStats(), teaser: exchTeaser(),
+                     hasData: !!(EXCH.data && EXCH.data.slots), at: EXCH.at,
+                     kiosk: (typeof spbExchInfo === 'function') ? spbExchInfo() : null };
+          },
+          open: exchOpen, close: exchClose,
+          tab: function (t) { EXCH.tab = (t === 'mine' || t === 'rank') ? t : 'sell'; exchRender(); return EXCH.tab; },
+          products: function () { return JSON.parse(JSON.stringify(EXCH.products)); },
+          list: function () { return JSON.parse(JSON.stringify(EXCH.list)); },
+          buy: function (id, mode) { return exchBuy(id, mode); },
+          vote: function (uid, v) { return exchVote(uid, v); },
+          settle: function () { return exchSettle(false); },
+          priceAt: function (id, ts) { var p = exchProduct(id); return p ? exchPriceAt(p, ts == null ? exchNow() : ts) : 0; },
+          issueAt: function (id) { var p = exchProduct(id); return p ? p.issuedAt : 0; },
+          setNow: function (ms) { EXCH.testNow = +ms || 0; if (exchIsOpen()) exchRender(); return exchNow(); },
+          reload: function () { return exchLoad(true); },
+          html: function () { return ($('ex-body') || {}).innerHTML || ''; },
+          quota: function (id) { var p = exchProduct(id); return p ? exchRemain(p) : null; },
+          teaser: function () { return exchTeaser(); },
+          kioskImg: function () {
+            return (typeof SPB !== 'undefined' && SPB.exch && SPB.exch.cv) ? SPB.exch.cv.toDataURL('image/png') : '';
+          },
+          dkd: function () { dkdLoad(); return DKD.balance; },
+          /* 검증용 DKD 지급 — 서버 원장에 보내지 않고 이 브라우저 지갑에만 넣는다 */
+          grant: function (n) {
+            dkdLoad();
+            DKD.balance += Math.max(0, Math.floor(+n || 0));
+            dkdSave(); dkdPaintHud(true);
+            if (dkdIsOpen()) dkdRender();
+            if (exchIsOpen()) exchRender();
+            return DKD.balance;
+          }
         },
         portalSpec: PORTAL,
         // ── 2층 창밖 풍경·독도 LIVE·환경음(검증용) ──
