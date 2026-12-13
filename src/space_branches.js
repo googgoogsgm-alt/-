@@ -33,6 +33,20 @@ var SPB = {
   warp: null,
   scenes: {}, cams: {}, built: {},
   pos: new THREE.Vector3(0, 0, 0), vy: 0, ground: 0, bob: 0, walkPh: 0,
+  /* (?v=101) 시점 · 궤도차 — 분점에서도 1인칭 ↔ 3인칭, 로버 탑승/하차 */
+  third: false,            // false = 1인칭(기본) · true = 3인칭(내 아바타가 보인다)
+  ride: null,              // null | { kind, h, v } — 탑승 중이면 내 몸이 로버가 된다
+  fig: {},                 // 분점별 내 아바타(3인칭에서만 보인다)
+  rovers: {},              // (?v=101) 분점별 궤도차 3대 — 평소 정차, 방문객이 타고 직접 운전
+  rideRv: null,            // 타고 있는 로버 기록
+  face: 0,                 // 아바타가 바라보는 방향
+  known: {},               // 이번 방문에서 이미 만든 아바타
+  /* 돔·문 치수 — 씬을 지을 때 쓰고 충돌도 같은 값을 쓴다(벽과 문이 정확히 맞물린다) */
+  geo: {
+    moon: { wallR: 9.16, door: 2.34, doorH: 3.35, lim: 120, vest: null, solids: [{ x: 0, z: 0.4, r: 2.78 }] },
+    mars: { wallR: 8.36, door: 2.22, doorH: 2.70, lim: 135,
+            vest: { half: 2.22, z0: 3.22, z1: 8.82 }, solids: [{ x: 0, z: -4.6, r: 2.3 }] }
+  },
   spawn: { moon: { x: 0, z: 17.5, yaw: Math.PI }, mars: { x: 0, z: 25.5, yaw: Math.PI } },
   saved: null,
   dom: {},
@@ -57,6 +71,123 @@ function spbTex(cv, srgb) {
   if (srgb !== false) t.encoding = THREE.sRGBEncoding;
   if (typeof maxAniso === 'number') t.anisotropy = maxAniso;
   return t;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   (?v=101) 돔 문 개구부 · 충돌 — "들어갈 땐 문, 나올 때도 문으로만"
+   ──────────────────────────────────────────────────────────────────────────
+   회장님 지시(2026-12-13)
+     · "화성에 지어진 건물 입구로 들어가긴 하는데 나올땐 문이 아닌 건물 벽으로 나와져"
+   원인
+     · 예전 충돌은 반지름만 보고 **안쪽에서 바깥쪽으로 밀어내는 방식**이었다.
+       그래서 안에서 벽을 밀면 8.4m 벽을 뛰어넘는 9.1m 자리로 순간이동해 벽을 뚫고 나왔다.
+     · 돔 반구에는 문 구멍 자체가 없어서 유리·패널 벽을 그대로 지나갔다.
+   고침
+     · 돔을 '문이 뚫린 아래 벽 띠 + 위쪽 반구'로 나눠 짓는다(문 폭·높이가 충돌과 같은 값).
+     · 충돌은 선분이 벽(반지름)을 넘는지 보고, 문 개구부(|x| ≤ 문폭, z > 0)가 아니면
+       **벽을 따라 미끄러지게** 한다 — 안에서도 밖에서도 벽을 뚫지 못한다.
+     · 화성 현관 복도 벽도 같은 방식으로 막는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+function spbGeo(kind) { return SPB.geo[kind] || SPB.geo.moon; }
+
+/* 반구 돔 — 아래 벽 띠에 정면(+z) 문 구멍을 진짜로 뚫는다 */
+function spbDomeShell(R, doorHalfW, doorH, seg, mat) {
+  var G = new THREE.Group();
+  var rTop = Math.sqrt(Math.max(0.04, R * R - doorH * doorH));
+  var gap = 2 * Math.asin(spbClamp(doorHalfW / ((R + rTop) * 0.5), 0, 0.95));
+  var band = new THREE.Mesh(
+    new THREE.CylinderGeometry(rTop, R, doorH, seg, 1, true, gap / 2, Math.PI * 2 - gap), mat);
+  band.position.y = doorH / 2;
+  G.add(band);
+  var t0 = Math.acos(spbClamp(doorH / R, 0, 1));   /* 문 높이까지의 천정 각 */
+  var cap = new THREE.Mesh(
+    new THREE.SphereGeometry(R, seg, 16, 0, Math.PI * 2, 0, t0), mat);   /* 절대 꼭대기 → 문 높이 */
+  G.add(cap);
+  G.userData.gap = gap;
+  return G;
+}
+
+/* 아래 벽 띠에 쓰는 원기둥(문이 뚫린) — 기초·현관 테두리용 */
+function spbDoorBand(rTop, rBottom, h, seg, mat, doorHalfW, radiusAt) {
+  var gap = 2 * Math.asin(spbClamp(doorHalfW / Math.max(0.3, radiusAt), 0, 0.95));
+  var m = new THREE.Mesh(
+    new THREE.CylinderGeometry(rTop, rBottom, h, seg, 1, true, gap / 2, Math.PI * 2 - gap), mat);
+  m.userData.gap = gap;
+  return m;
+}
+
+/* 고리(토러스)에 문 구멍을 낸다 — 회전이 헷갈리지 않게 부모 그룹으로 돌린다 */
+function spbDoorTorus(R, tube, seg, mat, gap) {
+  var G = new THREE.Group();
+  var t = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 8, seg, Math.PI * 2 - gap), mat);
+  t.rotation.x = Math.PI / 2;
+  G.add(t);
+  G.rotation.y = -(Math.PI / 2 + gap / 2);   /* 구멍 가운데가 +z(문 앞) */
+  return G;
+}
+
+/* 내부 기둥·콘솔 같은 원형 장애물 — 살짝 밀어내기만 한다(순간이동 없음) */
+function spbResolveSolids(g, x, z) {
+  var list = g.solids || [];
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i], dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz);
+    if (d < c.r && d > 0.0001) { x = c.x + dx / d * c.r; z = c.z + dz / d * c.r; }
+  }
+  return [x, z];
+}
+
+/* 화성 현관 복도 벽(양옆) — 복도 구간 안에서만 막는다 */
+function spbResolveVest(g, x0, z0, x1, z1) {
+  var v = g.vest;
+  if (!v) return [x1, z1];
+  for (var s = -1; s <= 1; s += 2) {
+    var w = s * v.half, a = x0 - w, b = x1 - w;
+    if (a * b >= 0) continue;                       /* 벽을 넘지 않는다 */
+    var t = a / (a - b), cz = z0 + (z1 - z0) * t;
+    if (cz < v.z0 || cz > v.z1) continue;           /* 복도 벽 구간 밖 */
+    x1 = w + (a > 0 ? 0.02 : -0.02);                /* 벽 앞에 세운다 */
+  }
+  return [x1, z1];
+}
+
+/* 돔 원형 벽 — 문 개구부로만 통과, 아니면 벽을 따라 미끄러진다 */
+function spbResolveDome(g, x0, z0, x1, z1) {
+  var R = g.wallR, hw = g.door;
+  var r0 = Math.hypot(x0, z0), r1 = Math.hypot(x1, z1);
+  if (r0 < 0.0001) return [x1, z1];
+  var in0 = r0 < R, in1 = r1 < R;
+  if (in0 !== in1) {
+    var t = (R - r0) / ((r1 - r0) || 0.000001);
+    var cx = x0 + (x1 - x0) * t, cz = z0 + (z1 - z0) * t;
+    if (!(cz > 0 && Math.abs(cx) <= hw)) {
+      /* 벽에 막힘 — 반지름 방향 성분을 지우고 접선으로만 움직인다 */
+      var ux = x0 / r0, uz = z0 / r0;
+      var dx = x1 - x0, dz = z1 - z0;
+      var rad = dx * ux + dz * uz;
+      x1 = x0 + dx - rad * ux;
+      z1 = z0 + dz - rad * uz;
+    }
+  }
+  /* 문 밖에서는 벽 두께 0.22m 안쪽으로 파고들지 못하게 */
+  var rr = Math.hypot(x1, z1);
+  if (!(z1 > 0 && Math.abs(x1) <= hw) && rr > 0.0001) {
+    var k = 1;
+    if (in0 && rr > R - 0.22) k = (R - 0.22) / rr;
+    else if (!in0 && rr < R + 0.22) k = (R + 0.22) / rr;
+    if (k !== 1) { x1 *= k; z1 *= k; }
+  }
+  return [x1, z1];
+}
+
+/* 한 걸음 — 복도 벽 → 돔 벽 → 내부 장애물 → 세계 경계 순서로 통과/미끄러짐을 정한다 */
+function spbMoveTo(kind, x0, z0, x1, z1) {
+  var g = spbGeo(kind);
+  var r = spbResolveVest(g, x0, z0, x1, z1);
+  r = spbResolveDome(g, x0, z0, r[0], r[1]);
+  r = spbResolveSolids(g, r[0], r[1]);
+  var dd = Math.hypot(r[0], r[1]);
+  if (dd > g.lim) { r[0] = r[0] / dd * g.lim; r[1] = r[1] / dd * g.lim; }
+  return r;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -291,6 +422,33 @@ function spbCompanyFlagTex() {
   g.fillStyle = '#e7cd77'; g.font = spbFont(26, false);
   g.fillText('DOKDO INTERNATIONAL TRADE', W / 2, H / 2 + 108);
   return spbTex(cv);
+}
+
+/* (?v=101) 정식 회사 로고 깃발 — 회장님이 보내 주신 로고 이미지를 그대로 쓴다.
+   텍스처가 도착하기 전에는 캔버스 깃발을 달고, 도착하면 그 자리에서 교체한다. */
+var SPB_LOGO = { tex: null, busy: false, flags: [] };
+function spbLogoTexture() {
+  if (SPB_LOGO.busy) return SPB_LOGO.tex;
+  SPB_LOGO.busy = true;
+  try {
+    var ld = new THREE.TextureLoader();
+    ld.setCrossOrigin('anonymous');
+    ld.load('./dokdo-logo-flag.jpg', function (t) {
+      try {
+        t.encoding = THREE.sRGBEncoding;
+        if (typeof maxAniso === 'number') t.anisotropy = maxAniso;
+        t.needsUpdate = true;
+        SPB_LOGO.tex = t;
+        for (var i = 0; i < SPB_LOGO.flags.length; i++) {
+          var m = SPB_LOGO.flags[i];
+          if (!m) continue;
+          m.map = t;
+          m.needsUpdate = true;
+        }
+      } catch (e) {}
+    }, undefined, function () { /* 실패하면 캔버스 깃발을 그대로 둔다 */ });
+  } catch (e) {}
+  return SPB_LOGO.tex;
 }
 
 /* 🌌 달의 밤하늘 — 별·은하수 */
@@ -706,6 +864,7 @@ function spbEnsureDom() {
     spbShowPrompt(false);
     if (to === 'home') spbLeave();
     else if (to === 'other') spbEnter(SPB.mode === 'moon' ? 'mars' : 'moon');
+    else if (to === 'ride') spbRide(true);
     else spbEnter(to);
   });
 
@@ -713,20 +872,27 @@ function spbEnsureDom() {
   hud.id = 'spaceHud';
   hud.innerHTML =
     '<div class="sp-badge"><b id="spb-name">🌙 달 분점</b><small id="spb-sub">독도국제무역 달 본부</small></div>' +
+    '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차</div>' +
     '<div class="sp-btns">' +
+    /* (?v=101) 위에서 아래로 갈수록 넓힌다 — 작은 단추 위, 큰 단추 제일 밑 */
+    '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환">👁 <span id="spb-view-label">3인칭</span></button>' +
     '<button type="button" id="spb-jump">🚀 점프</button>' +
     '<button type="button" id="spb-other">🔴 화성 분점</button>' +
+    '<button type="button" id="spb-ride">🚗 궤도차 타기</button>' +
     '<button type="button" id="spb-home">🏠 독도 본점</button>' +
-    '</div>' +
-    '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 🚀 점프(저중력)</div>';
+    '</div>';
   document.body.appendChild(hud);
   d.hud = hud;
   d.name = hud.querySelector('#spb-name');
   d.sub = hud.querySelector('#spb-sub');
   d.other = hud.querySelector('#spb-other');
   d.note = hud.querySelector('#spb-note');
+  d.ride = hud.querySelector('#spb-ride');
+  d.viewLabel = hud.querySelector('#spb-view-label');
   hud.querySelector('#spb-jump').addEventListener('click', function () { spbJump(); });
   hud.querySelector('#spb-home').addEventListener('click', function () { spbLeave(); });
+  hud.querySelector('#spb-view').addEventListener('click', function () { spbSetView(!SPB.third); });
+  d.ride.addEventListener('click', function () { spbRide(!SPB.ride); });
   d.other.addEventListener('click', function () { spbEnter(SPB.mode === 'moon' ? 'mars' : 'moon'); });
 
   var fx = document.createElement('div');
@@ -847,7 +1013,10 @@ function spbTerrain(fn, size, seg, tex, color) {
   var i, x, y;
   for (i = 0; i < pos.count; i++) {
     x = pos.getX(i); y = pos.getY(i);
-    pos.setZ(i, fn(x, y));          /* 실제 정점 변위 — 분화구 림·사구 마루가 진짜 요철 */
+    /* (?v=101) 회전 뒤 평면의 y 는 월드 -z 가 된다. fn(x, y) 로 놓으면 지형이 z 축으로
+       뒤집혀서, 언덕을 올라가도 발밑 화면은 반대편(평평한 쪽)이 보였다.
+       걷는 높이(spbMoonH·spbMarsH)와 화면 지형이 같은 자리를 가리키도록 -y 를 넘긴다. */
+    pos.setZ(i, fn(x, -y));          /* 실제 정점 변위 — 분화구 림·사구 마루가 진짜 요철 */
   }
   geo.rotateX(-Math.PI / 2);
   geo.computeVertexNormals();
@@ -940,12 +1109,32 @@ function spbFlag(scene, x, z, tex, ry, kind) {
     new THREE.MeshStandardMaterial({ color: 0xcfd6e0, roughness: 0.35, metalness: 0.85 }));
   pole.position.y = 2.7;
   g.add(pole);
-  var f = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6),
-    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.05, side: THREE.DoubleSide }));
-  f.position.set(1.2, 4.5, 0);
+  var logo = tex === 'logo';
+  var map = logo ? (spbLogoTexture() || spbCompanyFlagTex()) : tex;
+  var mat = new THREE.MeshStandardMaterial({ map: map, roughness: 0.72, metalness: 0.05,
+    side: THREE.DoubleSide });
+  /* 로고 이미지(1079×640) 비율에 맞춰 깃발 천 크기를 정한다 */
+  var fw = logo ? 2.5 : 2.4, fh = logo ? 1.48 : 1.6;
+  var f = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), mat);
+  f.position.set(fw / 2, 4.5, 0);
   g.add(f);
+  if (logo) { SPB_LOGO.flags.push(mat); spbLogoTexture(); }
   scene.add(g);
   return g;
+}
+
+/* (?v=101) 궤도차 자리 — 평소 그 자리에 정차해 있고 방문객이 타서 움직인다 */
+function spbPlaceRovers(scene, kind, spots) {
+  var out = [];
+  for (var i = 0; i < spots.length; i++) {
+    var s = spots[i];
+    var g = spbRover(kind);
+    g.position.set(s.x, spbGroundAt(kind, s.x, s.z) + 0.05, s.z);
+    g.rotation.y = s.h;
+    scene.add(g);
+    out.push({ g: g, h: s.h, idx: i + 1, home: { x: s.x, z: s.z, h: s.h } });
+  }
+  return out;
 }
 
 function spbRover(kind) {
@@ -985,8 +1174,10 @@ function spbRover(kind) {
     var l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), lampMat);
     l.position.set(sx, 1.0, 1.28); g.add(l);
   });
-  var flag = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.34),
-    new THREE.MeshStandardMaterial({ map: spbCompanyFlagTex(), roughness: 0.7, side: THREE.DoubleSide }));
+  var flagMat = new THREE.MeshStandardMaterial({ map: (spbLogoTexture() || spbCompanyFlagTex()),
+    roughness: 0.7, side: THREE.DoubleSide });
+  SPB_LOGO.flags.push(flagMat);
+  var flag = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.34), flagMat);
   flag.position.set(-0.75, 1.35, -0.9); g.add(flag);
   g.userData.wheels = wheels;
   return g;
@@ -1284,6 +1475,9 @@ function spbEarth(scene) {
   SPB.earth = surface;
   SPB.earthCloud = cloudMesh;
   SPB.earthGroup = g;
+  /* (?v=101) 지구가 하늘에 박혀 있지 않게 — 아주 느린 부유 궤도(0.006 rad/s) */
+  SPB.earthBase = g.position.clone();
+  SPB.earthPhase = 0.35;
 }
 
 function spbBuildMoon() {
@@ -1330,7 +1524,7 @@ function spbBuildMoon() {
   var far = new THREE.Mesh(new THREE.CircleGeometry(760, 64),
     new THREE.MeshStandardMaterial({ color: 0x6c6c71, roughness: 0.95, metalness: 0.0 }));
   far.rotation.x = -Math.PI / 2;
-  far.position.y = -1.8;
+  far.position.y = -7.0;          /* (?v=101) 지형 최저점(-5)보다 아래 — 바닥 판이 지형을 가리지 않게 */
   scene.add(far);
 
   /* 🌍 실사 지구 — 3겹(지표면 주·야 / 구름층 / 대기 Fresnel) */
@@ -1342,21 +1536,25 @@ function spbBuildMoon() {
   scene.add(dome);
   var glassMat = spbFresnelMat(0xdfefff, 3.2, 0.55, 0.06);
   var R = 9.2;
-  var shell = new THREE.Mesh(new THREE.SphereGeometry(R, 44, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), glassMat);
-  shell.castShadow = false;
+  var GMOON = spbGeo('moon');
+  /* (?v=101) 반구에 문 구멍을 진짜로 뚫는다 — 벽 띠(문 폭 2.34m · 높이 3.35m) + 위쪽 반구 */
+  var shell = spbDomeShell(R, GMOON.door, GMOON.doorH, 44, glassMat);
+  shell.traverse(function (o) { o.castShadow = false; });
   dome.add(shell);
   /* 유리 반사(환경맵) — Fresnel 판 바로 아래에 한 겹만 (저비용) */
   var glassEnvMat = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.04, metalness: 0.22,
     transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false });
   if (SPB.env) { glassEnvMat.envMap = SPB.env; glassEnvMat.envMapIntensity = 1.6; }
-  var shellEnv = new THREE.Mesh(new THREE.SphereGeometry(R - 0.03, 40, 22, 0, Math.PI * 2, 0, Math.PI * 0.52), glassEnvMat);
+  var shellEnv = spbDomeShell(R - 0.03, GMOON.door, GMOON.doorH, 40, glassEnvMat);
+  shellEnv.traverse(function (o) { o.castShadow = false; });
   dome.add(shellEnv);
   /* 금장 리브 — 경선 12 · 위선 3 */
   var ribMat = new THREE.MeshStandardMaterial({ color: 0xb2914c, roughness: 0.34, metalness: 0.92,
     emissive: 0x1a1204, emissiveIntensity: 0.25 });
   if (SPB.env) { ribMat.envMap = SPB.env; ribMat.envMapIntensity = 1.0; }
   for (var i = 0; i < 8; i++) {
-    var a = (i / 8) * Math.PI * 2;
+    /* (?v=101) 경선을 반 칸(22.5°) 돌려 정면(+z) 문 한가운데에 기둥이 서지 않게 한다 */
+    var a = ((i + 0.5) / 8) * Math.PI * 2;
     var rib = new THREE.Mesh(new THREE.TorusGeometry(R, 0.042, 6, 26, Math.PI * 0.52), ribMat);
     rib.rotation.set(0, a, 0);      /* XY 평면 호 = 적도→정점 자오선, Y축 회전으로 8경선 */
     dome.add(rib);
@@ -1392,6 +1590,30 @@ function spbBuildMoon() {
   lintel.position.set(0, 3.4, R - 0.75);
   dome.add(lintel);
 
+  /* (?v=101) 문 위 명판 — 화성 기지와 같은 검은 바탕 + 금테 스타일 */
+  var moonSignTex = spbTextTex([
+    { text: '독도국제무역 달 본부', size: 78, color: '#eaf8ff' },
+    { text: 'MOON HQ · VIP 글로벌 브리핑 · DKD 우주 라운지', size: 34, color: '#9fd8f5', gap: 46 }
+  ], { W: 1280, H: 300, bg: '#061420' });
+  var moonSign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.27),
+    new THREE.MeshBasicMaterial({ map: moonSignTex, toneMapped: false, side: THREE.DoubleSide }));
+  moonSign.position.set(0, 4.62, R - 0.95);
+  dome.add(moonSign);
+  var moonSignBack = new THREE.Mesh(new THREE.BoxGeometry(5.52, 1.39, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0x0a1a26, roughness: 0.45, metalness: 0.6 }));
+  moonSignBack.position.set(0, 4.62, R - 1.04);
+  dome.add(moonSignBack);
+  [-1, 1].forEach(function (s3) {
+    var arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.08), archMat);
+    arm2.position.set(s3 * 2.52, 3.85, R - 0.9);
+    arm2.rotation.x = 0.10;
+    dome.add(arm2);
+    var arm3 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.84, 0.06), archMat);
+    arm3.position.set(s3 * 2.52, 4.24, R - 0.72);
+    arm3.rotation.x = 0.42;
+    dome.add(arm3);
+  });
+
   /* 실내 — 중앙 원형 콘솔 + 실시간 전광판 */
   var consoleMat = new THREE.MeshStandardMaterial({ color: 0x111c28, roughness: 0.35, metalness: 0.7 });
   var console0 = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, 1.0, 32), consoleMat);
@@ -1423,13 +1645,14 @@ function spbBuildMoon() {
 
   /* 🚩 태극기 · 회사 깃발 — 돔 왼쪽 */
   spbFlag(scene, -14.5, 6.5, spbTaegeukTex(), 0.25, 'moon');
-  spbFlag(scene, -17.5, 9.5, spbCompanyFlagTex(), 0.25, 'moon');
+  spbFlag(scene, -17.5, 9.5, 'logo', 0.25, 'moon');
 
-  /* 🛻 월면 탐사 로버 — 천천히 돈다 */
-  var rover = spbRover('moon');
-  rover.position.set(13, 0, 10);
-  scene.add(rover);
-  SPB.moonRover = { g: rover, r: 13.5, a: 0.6, speed: 0.10, cx: 0, cz: 0 };
+  /* 🛻 월면 궤도차 3대 — (?v=101) 평소에는 제자리에 정차, 방문객이 타고 직접 운전한다 */
+  SPB.rovers.moon = spbPlaceRovers(scene, 'moon', [
+    { x: 13.5, z: 10.5, h: -0.95 },      /* 동쪽 — 돔 오른쪽 */
+    { x: -13.5, z: 11.5, h: 0.95 },      /* 서쪽 — 깃발 앞 */
+    { x: 2.4, z: 20.6, h: -0.12 }        /* 남쪽 — 착륙 지점 뒤 */
+  ]);
 
   /* 귀환 · 직통 포털 (눈높이) */
   spbMakeRing(scene, -6.4, 12.2, 'home', 0xffd88a, '🏠 독도 본점 귀환', 'DOKDO HQ');
@@ -1537,6 +1760,10 @@ function spbBuildMars() {
   deimos.position.set(64, 268, -470);
   scene.add(deimos);
   SPB.phobos = phobos; SPB.deimos = deimos;
+  /* (?v=101) 두 위성도 아주 느리게 흘러간다 */
+  SPB.phobosBase = phobos.position.clone();
+  SPB.deimosBase = deimos.position.clone();
+  SPB.skyPhase = 0;
 
   /* 🏜️ 붉은 사구 지형 — 비대칭 사구 파형을 정점으로 */
   var sand = spbMarsGroundTex();
@@ -1547,7 +1774,7 @@ function spbBuildMars() {
   var far = new THREE.Mesh(new THREE.CircleGeometry(780, 64),
     new THREE.MeshStandardMaterial({ color: 0x9c4a2e, roughness: 0.98, metalness: 0.0 }));
   far.rotation.x = -Math.PI / 2;
-  far.position.y = -1.8;
+  far.position.y = -7.0;          /* (?v=101) 지형 최저점(-3.2)보다 아래 — 바닥 판이 지형을 가리지 않게 */
   scene.add(far);
 
   /* 🏔️ 협곡 절벽 — 먼 지평선의 붉은 암벽 */
@@ -1573,21 +1800,22 @@ function spbBuildMars() {
   var domeG = new THREE.Group();
   scene.add(domeG);
   var BR = 8.4;
-  var shell = new THREE.Mesh(
-    new THREE.SphereGeometry(BR, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), baseMat);
+  var GM = spbGeo('mars');
+  /* (?v=101) 돔 반구에 문 구멍을 진짜로 뚫는다 — 아래 벽 띠(문 폭 2.22m · 높이 2.70m) + 위쪽 반구 */
+  var shell = spbDomeShell(BR, GM.door, GM.doorH, 20, baseMat);
   domeG.add(shell);
-  /* 돔 기초 — 회색 플린스(지면에 단단히 붙은 느낌) */
-  var plinth = new THREE.Mesh(new THREE.CylinderGeometry(BR + 0.12, BR + 0.3, 0.7, 32),
-    new THREE.MeshStandardMaterial({ color: 0x6b6560, roughness: 0.85, metalness: 0.2 }));
+  /* 돔 기초 — 회색 플린스(지면에 단단히 붙은 느낌) — 문 앞은 비운다 */
+  var plinth = spbDoorBand(BR + 0.12, BR + 0.3, 0.7, 32,
+    new THREE.MeshStandardMaterial({ color: 0x6b6560, roughness: 0.85, metalness: 0.2 }),
+    GM.door + 0.12, BR + 0.21);
   plinth.position.y = 0.35;
   domeG.add(plinth);
   /* 저비용 Fresnel 유리 — 패널 위 반사 가장자리 */
-  var fGlass = new THREE.Mesh(
-    new THREE.SphereGeometry(BR * 1.008, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
+  var fGlass = spbDomeShell(BR * 1.008, GM.door, GM.doorH, 20,
     spbFresnelMat(0xffe6c8, 3.6, 0.22, 0.02));
   domeG.add(fGlass);
-  var belt = new THREE.Mesh(new THREE.TorusGeometry(BR * 0.99, 0.22, 8, 40), goldMat);
-  belt.rotation.x = Math.PI / 2;
+  var belt = spbDoorTorus(BR * 0.99, 0.22, 40, goldMat,
+    2 * Math.asin(spbClamp((GM.door + 0.1) / (BR * 0.99), 0, 0.95)));
   belt.position.y = 0.72;
   domeG.add(belt);
   /* 출입 현관 — 사각 복도(열린 앞면)를 돔 앞으로 내민다 */
@@ -1709,13 +1937,14 @@ function spbBuildMars() {
 
   /* 🚩 깃발 */
   spbFlag(scene, -12.5, 8.5, spbTaegeukTex(), 0.3, 'mars');
-  spbFlag(scene, -15.5, 11.5, spbCompanyFlagTex(), 0.3, 'mars');
+  spbFlag(scene, -15.5, 11.5, 'logo', 0.3, 'mars');
 
-  /* 🛻 화성 탐사 로버 */
-  var rover = spbRover('mars');
-  rover.position.set(16, 0, 12);
-  scene.add(rover);
-  SPB.marsRover = { g: rover, r: 17, a: 2.3, speed: 0.16, cx: 0, cz: 1 };
+  /* 🛻 화성 궤도차 3대 — (?v=101) 평소 정차, 방문객이 타고 직접 운전한다 */
+  SPB.rovers.mars = spbPlaceRovers(scene, 'mars', [
+    { x: 14.5, z: 12.0, h: -1.15 },      /* 동쪽 */
+    { x: -14.5, z: 12.5, h: 1.15 },      /* 서쪽 */
+    { x: -2.6, z: 33.0, h: 0.15 }        /* 남쪽 — 내려온 자리 뒤 */
+  ]);
 
   /* 귀환 · 직통 포털 */
   spbMakeRing(scene, -6.4, 19.6, 'home', 0xffd88a, '🏠 독도 본점 귀환', 'DOKDO HQ');
@@ -1869,6 +2098,9 @@ function spbLeave() { spbEnter(null); }
 function spbArrive(to) {
   if (!to) {                                  /* 🏠 본점 복귀 */
     SPB.mode = null; SPB.phase = 'idle';
+    SPB.ride = null; SPB.caller = null;
+    for (var fk in SPB.fig) { try { SPB.fig[fk].group.visible = false; } catch (e0) {} }
+    if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
     document.body.classList.remove('in-space', 'space-moon', 'space-mars');
     if (state.scene) state.scene.visible = true;
     if (SPB.saved) { state.yaw = SPB.saved.yaw; state.pitch = SPB.saved.pitch; }
@@ -1880,6 +2112,10 @@ function spbArrive(to) {
   }
   SPB.mode = to;
   if (!SPB.warp) SPB.phase = 'in';      /* 워프 중이면 착륙(t>=dur)에서 in 으로 */
+  SPB.ride = null; SPB.caller = null;   /* 행성을 옮기면 다시 걸어서 시작한다 */
+  for (var fk2 in SPB.fig) { try { SPB.fig[fk2].group.visible = false; } catch (e1) {} }
+  if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
+  if (SPB.dom.viewLabel) SPB.dom.viewLabel.textContent = SPB.third ? '1인칭' : '3인칭';
   var sp = SPB.spawn[to];
   SPB.pos.set(sp.x, 0, sp.z);
   SPB.vy = 0;
@@ -1895,8 +2131,8 @@ function spbArrive(to) {
   if (SPB.dom.other) SPB.dom.other.textContent = to === 'moon' ? '🔴 화성 분점' : '🌙 달 분점';
   if (SPB.dom.note) {
     SPB.dom.note.textContent = to === 'moon'
-      ? '화면을 끌어 둘러보세요 · 🚀 점프는 저중력으로 오래 뜹니다'
-      : '화면을 끌어 둘러보세요 · 돔 안으로 걸어 들어가 전광판을 보세요';
+      ? '화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차 탑승 · 🚀 저중력 점프'
+      : '화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차 · 돔 안으로 걸어 들어가 전광판을 보세요';
   }
   if (SPB.dom.hud) SPB.dom.hud.classList.add('show');
   SPB.boardAt = 0;
@@ -1905,7 +2141,7 @@ function spbArrive(to) {
 }
 
 function spbJump() {
-  if (!SPB.mode || SPB.phase !== 'in') return;
+  if (!SPB.mode || SPB.phase !== 'in' || SPB.ride) return;
   if (SPB.vy > 0.05) return;
   SPB.vy = (SPB.mode === 'moon') ? 3.25 : 4.3;
 }
@@ -2066,6 +2302,138 @@ function spbGroundAt(kind, x, z) {
   return (kind === 'moon') ? spbMoonH(x, z) : spbMarsH(x, z);
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   (?v=101) 시점 전환 · 궤도차 탑승 — "시점이 하나 뿐이 없어" · "궤도차를 탈수가 없어"
+   ══════════════════════════════════════════════════════════════════════════ */
+function spbRoverList(kind) { return SPB.rovers[kind] || []; }
+/* 가장 가까운 궤도차 — 타고 있으면 그 차 */
+function spbRoverOf(kind) {
+  if (SPB.ride && SPB.ride.kind === kind && SPB.ride.rv) return SPB.ride.rv;
+  var list = spbRoverList(kind), best = null, bd = 1e9;
+  for (var i = 0; i < list.length; i++) {
+    var d = Math.hypot(list[i].g.position.x - SPB.pos.x, list[i].g.position.z - SPB.pos.z);
+    if (d < bd) { bd = d; best = list[i]; }
+  }
+  return best;
+}
+
+/* 분점 아바타 — 3인칭에서만 보인다(회장님이면 토끼, 방문자는 로봇) */
+function spbFigure(kind) {
+  var f = SPB.fig[kind];
+  if (f) return f;
+  var sc = SPB.scenes[kind];
+  if (!sc) return null;
+  var isChair = false;
+  try { isChair = chairmanRemembered(); } catch (e) {}
+  var nm = '';
+  try { nm = chatName(); } catch (e) {}
+  var fig = isChair ? makeRabbitFigure({ name: nm }) : makeFigure({ accent: 0x56c8f0, name: nm });
+  fig.group.visible = false;
+  fig.group.rotation.y = isFinite(SPB.face) ? SPB.face : 0;
+  sc.add(fig.group);
+  SPB.fig[kind] = fig;
+  return fig;
+}
+
+/* 👁 1인칭 ↔ 3인칭 */
+function spbSetView(third) {
+  SPB.third = !!third;
+  if (SPB.dom.viewLabel) SPB.dom.viewLabel.textContent = SPB.third ? '1인칭' : '3인칭';
+  if (SPB.mode) {
+    var fig = SPB.fig[SPB.mode];
+    if (fig) fig.group.visible = SPB.third && !SPB.ride;
+  }
+  toast(SPB.third ? '👁 3인칭 시점 — 내 아바타가 보입니다'
+                  : '👁 1인칭 시점 — 화면을 끌어 주위를 보세요', 2000);
+  return SPB.third;
+}
+
+/* 멀리 있는 궤도차를 내 앞까지 몰고 온다 — 짧게 달려오고, 도착하면 탄다 */
+function spbCallRover(kind, rv) {
+  if (SPB.caller || !rv) return;
+  var fx = Math.sin(state.yaw), fz = Math.cos(state.yaw);
+  var r = spbMoveTo(kind, rv.g.position.x, rv.g.position.z,
+                    SPB.pos.x + fx * 4.2, SPB.pos.z + fz * 4.2);
+  SPB.caller = { kind: kind, rv: rv, t: 0, dur: 0.9, fx: rv.g.position.x, fz: rv.g.position.z,
+                 tx: r[0], tz: r[1] };
+  toast('🚗 궤도차가 이쪽으로 오고 있습니다', 1800);
+}
+function spbCallerFrame(kind, dt) {
+  var C = SPB.caller;
+  if (!C || C.kind !== kind) return;
+  var rv = C.rv;
+  if (!rv) { SPB.caller = null; return; }
+  C.t += dt;
+  var k = spbClamp(C.t / C.dur, 0, 1), e = k * k * (3 - 2 * k);
+  var x = C.fx + (C.tx - C.fx) * e, z = C.fz + (C.tz - C.fz) * e;
+  rv.g.position.set(x, spbGroundAt(kind, x, z) + 0.05, z);
+  var dx = C.tx - C.fx, dz = C.tz - C.fz;
+  if (Math.hypot(dx, dz) > 0.02) rv.g.rotation.y = Math.atan2(dx, dz);
+  var ws = rv.g.userData.wheels || [];
+  for (var i = 0; i < ws.length; i++) ws[i].rotation.x += dt * 9;
+  if (k >= 1) { SPB.caller = null; spbMount(kind, rv); }
+}
+
+function spbMount(kind, rv) {
+  if (!rv) return;
+  SPB.ride = { kind: kind, h: rv.g.rotation.y, v: 0, rv: rv };
+  SPB.pos.x = rv.g.position.x; SPB.pos.z = rv.g.position.z;
+  SPB.pos.y = 0; SPB.vy = 0;
+  SPB.ground = spbGroundAt(kind, SPB.pos.x, SPB.pos.z);
+  state.yaw = SPB.ride.h;
+  state.pitch = 0.02;
+  SPB.bob = 0; SPB.hint = null;
+  if (SPB.dom.ride) SPB.dom.ride.textContent = '🚙 궤도차 내리기';
+  var fig = SPB.fig[kind];
+  if (fig) fig.group.visible = false;
+  spbShowPrompt(false);
+  toast('🚗 ' + rv.idx + '호 궤도차 탑승 — 조이스틱 앞뒤로 주행 · 좌우로 조향', 3200);
+}
+
+/* 🚗 타기/내리기 — 가까이 있으면 그 차에, 멀면 가까운 차를 몰고 오게 한다 */
+function spbRide(on) {
+  var kind = SPB.mode;
+  if (!kind || SPB.phase !== 'in') return false;
+  if (on === undefined) on = !SPB.ride;
+  if (!on) {
+    if (!SPB.ride) return false;
+    var rv0 = SPB.ride.rv;
+    var h = SPB.ride.h, side = h + Math.PI / 2;
+    /* 하차 — 로버 옆 1.9m (벽·돔 밖으로 나가지 않게 충돌 계산을 거친다) */
+    var bx = rv0 ? rv0.g.position.x : SPB.pos.x, bz = rv0 ? rv0.g.position.z : SPB.pos.z;
+    var r = spbMoveTo(kind, bx, bz, bx + Math.sin(side) * 1.9, bz + Math.cos(side) * 1.9);
+    SPB.pos.x = r[0]; SPB.pos.z = r[1]; SPB.pos.y = 0; SPB.vy = 0;
+    SPB.ground = spbGroundAt(kind, r[0], r[1]);
+    /* 내린 자리에 그대로 정차 — 로버는 더 움직이지 않는다 */
+    if (rv0) { rv0.g.rotation.y = h; rv0.h = h; }
+    SPB.ride = null; SPB.rideRv = rv0; SPB.face = h;
+    if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
+    var fig = SPB.fig[kind];
+    if (fig) fig.group.visible = !!SPB.third;
+    toast('🚙 궤도차에서 내렸습니다', 1800);
+    return true;
+  }
+  if (SPB.ride) return true;
+  var near = spbRoverOf(kind);
+  if (!near) return false;
+  var d = Math.hypot(near.g.position.x - SPB.pos.x, near.g.position.z - SPB.pos.z);
+  if (d > 7.0) { spbCallRover(kind, near); return false; }
+  spbMount(kind, near);
+  return true;
+}
+
+/* 검증용 — 조이스틱 입력을 고정 dt 로 n 걸음 돌린다(테스트 접속의 프레임 저하와 무관) */
+function spbStep(dt, ix, iz, n) {
+  dt = dt || (1 / 60);
+  n = n || 1;
+  var keepStick = state.stick, keepKeys = state.keys;
+  state.stick = { x: ix || 0, y: iz || 0 };
+  state.keys = {};
+  for (var i = 0; i < n; i++) { try { spbWorldFrame(dt, true); } catch (e) {} }
+  state.stick = keepStick; state.keys = keepKeys;
+  return { x: SPB.pos.x, z: SPB.pos.z, y: SPB.pos.y };
+}
+
 /* 분점 이동 — 본점과 같은 조이스틱·시점 입력을 그대로 쓴다 */
 function spbWorldFrame(dt, noRender) {
   var kind = SPB.mode;
@@ -2094,89 +2462,160 @@ function spbWorldFrame(dt, noRender) {
   var speed = (kind === 'moon') ? 3.1 : 3.7;
   var sinY = Math.sin(state.yaw), cosY = Math.cos(state.yaw);
   /* 본점과 같은 기준: 앞 = (sin yaw, cos yaw), 오른쪽 = (-cos yaw, sin yaw) */
-  var vx = (sinY * iz - cosY * ix) * speed;
-  var vz = (cosY * iz + sinY * ix) * speed;
+  var vx = 0, vz = 0, speedReal = 0, moving = false;
+  var px0 = SPB.pos.x, pz0 = SPB.pos.z, px = px0, pz = pz0;
+  var rideSpeed = 0;
 
-  var px = SPB.pos.x + vx * dt, pz = SPB.pos.z + vz * dt;
+  if (SPB.ride) {
+    /* 🚗 탑승 — 로버가 내 몸이 된다. 조이스틱 앞뒤 = 주행, 좌우 = 조향 */
+    var RD = SPB.ride;
+    var maxV = (kind === 'moon') ? 6.2 : 7.4;
+    RD.v += (iz * maxV - RD.v) * Math.min(1, dt * 2.4);
+    if (Math.abs(RD.v) < 0.05 && Math.abs(iz) < 0.05) RD.v = 0;
+    if (Math.abs(ix) > 0.05) {
+      RD.h -= ix * 1.7 * dt * (0.4 + 0.6 * Math.min(1, Math.abs(RD.v) / maxV));
+      state.yaw = RD.h;                     /* 조향하면 시선도 차 앞으로 */
+    } else if (Math.abs(RD.v) > 0.6) {
+      RD.h = state.yaw;                     /* 달리는 중에는 보는 쪽으로 차가 돈다 */
+    }
+    var nx = px0 + Math.sin(RD.h) * RD.v * dt;
+    var nz = pz0 + Math.cos(RD.h) * RD.v * dt;
+    var rs = spbMoveTo(kind, px0, pz0, nx, nz);
+    px = rs[0]; pz = rs[1];
+    var movedD = Math.hypot(px - px0, pz - pz0);
+    speedReal = dt > 0.0001 ? movedD / dt : 0;
+    rideSpeed = RD.v;
+    if (movedD < Math.abs(RD.v) * dt * 0.45) RD.v *= 0.55;   /* 벽·바위에 막히면 선다 */
+    SPB.pos.x = px; SPB.pos.z = pz;
+    SPB.ground += (spbGroundAt(kind, px, pz) - SPB.ground) * Math.min(1, dt * 12);
+    SPB.pos.y = 0; SPB.vy = 0;
+    var rvg = RD.rv;
+    if (rvg) {
+      rvg.g.position.set(px, SPB.ground + 0.05, pz);
+      rvg.g.rotation.y = RD.h;
+      rvg.h = RD.h;
+      var rws = rvg.g.userData.wheels || [];
+      for (var rwi = 0; rwi < rws.length; rwi++) rws[rwi].rotation.x += dt * (1.2 + Math.abs(RD.v) * 1.4);
+    }
+    SPB.walkPh += dt * 5;
+    SPB.face = RD.h;
+    moving = Math.abs(RD.v) > 0.05;
+  } else {
+    vx = (sinY * iz - cosY * ix) * speed;
+    vz = (cosY * iz + sinY * ix) * speed;
 
-  /* 경계 — 기지 밖으로 나가면 되돌린다 */
-  var lim = (kind === 'moon') ? 120 : 135;
-  var dd = Math.hypot(px, pz);
-  if (dd > lim) { px = px / dd * lim; pz = pz / dd * lim; }
+    var nx2 = px0 + vx * dt, nz2 = pz0 + vz * dt;
 
-  /* 돔/기지 벽 — 문(남쪽 +z) 쪽만 열어 둔다 */
-  var R = (kind === 'moon') ? 9.0 : 8.6;
-  var dcenter = Math.hypot(px, pz);
-  if (dcenter < R + 0.45) {
-    var ang = Math.atan2(px, pz);            /* +z 기준 각도 */
-    var inDoor = Math.abs(ang) < 0.34;
-    var front = pz > 0;
-    if (!(inDoor && front)) {
-      if (dcenter < R - 0.2) {               /* 안에 있으면 벽 안쪽으로 */
-        px = px / dcenter * (R - 0.25); pz = pz / dcenter * (R - 0.25);
-      } else {
-        px = px / dcenter * (R + 0.5); pz = pz / dcenter * (R + 0.5);
+    /* (?v=101) 벽·문·경계 — 문 개구부로만 드나들고, 벽은 따라 미끄러진다(순간이동 없음) */
+    var sol = spbMoveTo(kind, px0, pz0, nx2, nz2);
+    px = sol[0]; pz = sol[1];
+    SPB.pos.x = px; SPB.pos.z = pz;
+    speedReal = dt > 0.0001 ? Math.hypot(px - px0, pz - pz0) / dt : 0;
+    if (Math.hypot(px - px0, pz - pz0) > 0.0004) SPB.face = Math.atan2(px - px0, pz - pz0);
+
+    /* 걷기·중력 */
+    moving = len > 0.12;
+    var g = spbGroundAt(kind, px, pz);
+    SPB.ground += (g - SPB.ground) * Math.min(1, dt * 12);
+    var grav = (kind === 'moon') ? 1.55 : 3.6;
+    var y = SPB.pos.y;
+    if (y < 0.001 && SPB.vy <= 0) y = 0;
+    else {
+      SPB.vy -= grav * dt;
+      y += SPB.vy * dt;
+      if (y <= 0) {
+        if (SPB.vy < -3.2 && kind === 'moon') SPB.bob = -0.10;   /* 착지 반동 */
+        y = 0; SPB.vy = 0;
       }
     }
+    SPB.pos.y = y;
+    SPB.walkPh += dt * (moving ? 7.2 : 1.4);
+    var bobTarget = moving ? Math.sin(SPB.walkPh * 2) * 0.045 : Math.sin(SPB.walkPh * 0.7) * 0.012;
+    SPB.bob += (bobTarget - SPB.bob) * Math.min(1, dt * 8);
   }
-  SPB.pos.x = px; SPB.pos.z = pz;
 
-  /* 걷기·중력 */
-  var moving = len > 0.12;
-  var g = spbGroundAt(kind, px, pz);
-  SPB.ground += (g - SPB.ground) * Math.min(1, dt * 12);
-  var grav = (kind === 'moon') ? 1.55 : 3.6;
-  var y = SPB.pos.y;
-  if (y < 0.001 && SPB.vy <= 0) y = 0;
-  else {
-    SPB.vy -= grav * dt;
-    y += SPB.vy * dt;
-    if (y <= 0) {
-      if (SPB.vy < -3.2 && kind === 'moon') SPB.bob = -0.10;   /* 착지 반동 */
-      y = 0; SPB.vy = 0;
+  /* 내 아바타 — 3인칭에서만 보인다(1인칭에서는 눈높이 시점) */
+  var fig = (!SPB.ride) ? spbFigure(kind) : null;
+  if (fig) {
+    var showFig = !!SPB.third;
+    if (fig.group.visible !== showFig) fig.group.visible = showFig;
+    if (showFig) {
+      var gy0 = SPB.ground + SPB.pos.y;
+      fig.group.position.set(px, gy0, pz);
+      /* (?v=101) 한 번이라도 NaN 이 섮이면 아바타 전체가 화면에서 사라진다 — 반드시 유한값으로 */
+      var wantRot = isFinite(SPB.face) ? SPB.face : 0;
+      var cur = fig.group.rotation.y;
+      if (!isFinite(cur)) { cur = wantRot; fig.group.rotation.y = cur; }
+      var dif = ((wantRot - cur + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      var nxt = cur + dif * Math.min(1, dt * 10);
+      fig.group.rotation.y = isFinite(nxt) ? nxt : wantRot;
+      animateFigure(fig, fig.parts, dt, SPB.walkPh, speedReal, state.elapsed);
     }
   }
-  SPB.pos.y = y;
-  SPB.walkPh += dt * (moving ? 7.2 : 1.4);
-  var bobTarget = moving ? Math.sin(SPB.walkPh * 2) * 0.045 : Math.sin(SPB.walkPh * 0.7) * 0.012;
-  SPB.bob += (bobTarget - SPB.bob) * Math.min(1, dt * 8);
 
-  /* 카메라 — 1인칭 눈높이 */
-  var eye = 1.62 + SPB.ground + y + SPB.bob;
-  cam.position.set(px, eye, pz);
+  /* 카메라 — 1인칭 눈높이 · 3인칭은 뒤에서 따라간다 */
   var cp = Math.cos(state.pitch), sp2 = Math.sin(state.pitch);
-  cam.lookAt(px + Math.sin(state.yaw) * cp * 10, eye - sp2 * 10, pz + Math.cos(state.yaw) * cp * 10);
-  var fovBase = 68;
+  var gy = SPB.ground + SPB.pos.y;
+  var eye = gy + (SPB.ride ? 1.80 : 1.62) + (SPB.ride ? 0 : SPB.bob);
+  if (!SPB.third) {
+    var oy = SPB.ride ? 0.50 : 0;            /* 운전석 — 캡 앞쪽에서 본다 */
+    var ex = px + Math.sin(state.yaw) * oy, ez = pz + Math.cos(state.yaw) * oy;
+    cam.position.set(ex, eye, ez);
+    cam.lookAt(ex + Math.sin(state.yaw) * cp * 10, eye - sp2 * 10, ez + Math.cos(state.yaw) * cp * 10);
+  } else {
+    var d3 = SPB.ride ? 7.4 : 5.0;
+    var chh = SPB.ride ? 3.0 : 2.0;
+    var cx = px - Math.sin(state.yaw) * cp * d3;
+    var cz = pz - Math.cos(state.yaw) * cp * d3;
+    var cy = gy + chh + sp2 * d3 * 0.7;
+    var gd = spbGeo(kind);
+    var ar = Math.hypot(px, pz), cr = Math.hypot(cx, cz);
+    /* 돔 안에 있으면 카메라도 돔 안에 머문다(벽 밖으로 빠져나가 벽 너머를 보지 않게) */
+    if (ar < gd.wallR - 0.5 && cr > gd.wallR - 0.45 && !(cz > 0 && Math.abs(cx) < gd.door)) {
+      var kk = (gd.wallR - 0.45) / cr;
+      cx *= kk; cz *= kk;
+    }
+    var ceilG = spbGroundAt(kind, cx, cz) + 0.9;
+    if (cy < ceilG) cy = ceilG;
+    cam.position.set(cx, cy, cz);
+    cam.lookAt(px, gy + (SPB.ride ? 1.3 : 1.2), pz);
+  }
+  var fovBase = SPB.ride ? 72 : 68;
   cam.fov = fovBase + (SPB.vy > 0.2 ? -1.2 : 0);
   cam.updateProjectionMatrix();
 
   /* 애니메이션 */
   var t = state.elapsed;
+  if (SPB.caller) spbCallerFrame(kind, dt);
   if (kind === 'moon') {
     if (SPB.earth) SPB.earth.rotation.y += dt * 0.010;
     if (SPB.earthCloud) SPB.earthCloud.rotation.y += dt * 0.014;
-    var mrv = SPB.moonRover;
-    if (mrv) {
-      mrv.a += dt * mrv.speed;
-      var rx = mrv.cx + Math.cos(mrv.a) * mrv.r, rz = mrv.cz + Math.sin(mrv.a) * mrv.r;
-      mrv.g.position.set(rx, spbMoonH(rx, rz) + 0.05, rz);
-      mrv.g.rotation.y = -mrv.a + Math.PI / 2;
-      var ws = mrv.g.userData.wheels || [];
-      for (var wi = 0; wi < ws.length; wi++) ws[wi].rotation.x += dt * 2.2;
+    /* (?v=101) 지구 — 자전(위 두 줄) + 하늘에서 아주 느린 호(0.006 rad/s · 약 17분에 한 바퀴) */
+    if (SPB.earthGroup && SPB.earthBase) {
+      SPB.earthPhase += dt * 0.006;
+      var eph = SPB.earthPhase, eb = SPB.earthBase;
+      SPB.earthGroup.position.set(eb.x + Math.sin(eph) * 7.5,
+                                  eb.y + Math.sin(eph * 0.6) * 2.4,
+                                  eb.z - (1 - Math.cos(eph)) * 7.0);
     }
+    /* (?v=101) 궤도차 3대는 평소 그 자리에 정차한다 — 저절로 돌지 않는다 */
   } else {
     if (SPB.phobos) spbSlow(SPB.phobos, dt, 0.004);
     if (SPB.deimos) spbSlow(SPB.deimos, dt, 0.006);
-    if (SPB.beacon) SPB.beacon.material.color.setRGB(1, 0.4 + 0.5 * Math.abs(Math.sin(t * 2.2)), 0.25);
-    var rrv = SPB.marsRover;
-    if (rrv) {
-      rrv.a += dt * rrv.speed;
-      var mx = rrv.cx + Math.cos(rrv.a) * rrv.r, mz = rrv.cz + Math.sin(rrv.a) * rrv.r;
-      rrv.g.position.set(mx, spbMarsH(mx, mz) + 0.05, mz);
-      rrv.g.rotation.y = -rrv.a + Math.PI / 2;
-      var ws2 = rrv.g.userData.wheels || [];
-      for (wi = 0; wi < ws2.length; wi++) ws2[wi].rotation.x += dt * 2.6;
+    /* (?v=101) 포보스·데이모스 — 자전 + 하늘에서 아주 느린 이동(0.004 rad/s) */
+    if (SPB.phobos && SPB.phobosBase) {
+      SPB.skyPhase = (SPB.skyPhase || 0) + dt * 0.004;
+      var sph = SPB.skyPhase, pb = SPB.phobosBase, db = SPB.deimosBase;
+      SPB.phobos.position.set(pb.x + Math.sin(sph) * 7.0,
+                              pb.y + Math.cos(sph * 0.8) * 2.2,
+                              pb.z - (1 - Math.cos(sph)) * 6.0);
+      if (SPB.deimos && db) {
+        SPB.deimos.position.set(db.x + Math.cos(sph * 1.3) * 5.0,
+                                db.y + Math.sin(sph * 0.9) * 1.8,
+                                db.z + Math.sin(sph) * 4.0);
+      }
     }
+    if (SPB.beacon) SPB.beacon.material.color.setRGB(1, 0.4 + 0.5 * Math.abs(Math.sin(t * 2.2)), 0.25);
     if (SPB.dust) {
       var arr = SPB.dust.geo.attributes.position.array;
       for (var di = 0; di < arr.length; di += 3) {
@@ -2224,9 +2663,19 @@ function spbRingHint(kind) {
   var near = null;
   var z0 = (kind === 'moon') ? 8.0 : 15.5;
   var z1 = (kind === 'moon') ? 16.5 : 24.0;
-  if (SPB.pos.z > z0 && SPB.pos.z < z1) {
+  if (!SPB.ride && SPB.pos.z > z0 && SPB.pos.z < z1) {
     if (SPB.pos.x < -3.4 && SPB.pos.x > -9.4) near = 'home';
     else if (SPB.pos.x > 3.4 && SPB.pos.x < 9.4) near = 'other';
+  }
+  /* 🚗 가까운 궤도차 — 따로 알약을 띄우지 않고 HUD 의 '타기' 단추를 밝힌다
+     (알약과 단추 더미가 겹쳐 보이던 것을 없앤다) */
+  var rvn = SPB.ride ? null : spbRoverOf(kind);
+  var nearRide = false;
+  if (rvn && !SPB.caller) {
+    nearRide = Math.hypot(rvn.g.position.x - SPB.pos.x, rvn.g.position.z - SPB.pos.z) < 6.5;
+  }
+  if (SPB.dom.ride) {
+    if (SPB.dom.ride.classList.contains('near') !== nearRide) SPB.dom.ride.classList.toggle('near', nearRide);
   }
   if (near !== SPB.hint) {
     SPB.hint = near;

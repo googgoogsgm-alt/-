@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
-<!-- 🚀 (?v=100) 우주 포털 · 🌙 달 분점 · 🔴 화성 분점 · 1~2초 시간 터널 · 실사 렌더링 -->
+<!-- 🚀 (?v=101) 달·화성 분점 — 1·3인칭 시점 · 궤도차 3대 탑승/직접 운전 · 돔 문(개구부) 충돌 · 지형 뒤집힘 수정 · 정식 로고 깃발 -->
 <!-- Open Graph / KakaoTalk / SNS 미리보기 카드 -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://googgoogsgm-alt.github.io/-/">
@@ -2856,12 +2856,12 @@
      · 분점 안에서는 오른쪽에 점프·행성 이동·귀환 세 단추만(작은 것 위 → 큰 것 아래)
      · 시간 터널 동안 화면을 덮는 화이트·블루 글로우(#warpFx)
      ══════════════════════════════════════════════════════════════════ */
-  #space-prompt{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));
-    transform:translate(-50%,14px);z-index:27;width:min(92vw,430px);display:none;flex-direction:column;gap:7px;
-    padding:13px 15px 14px;border-radius:18px;background:rgba(9,17,29,.93);backdrop-filter:blur(12px);
+  #space-prompt{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(112px + env(safe-area-inset-bottom));
+    transform:translateY(14px);z-index:27;width:min(56vw,232px);display:none;flex-direction:column;gap:6px;
+    padding:11px 12px 12px;border-radius:16px;background:rgba(9,17,29,.93);backdrop-filter:blur(12px);
     border:1px solid rgba(159,232,255,.34);box-shadow:0 18px 46px rgba(4,10,20,.55);
     opacity:0;transition:opacity .2s ease,transform .2s ease;pointer-events:none}
-  #space-prompt.show{display:flex;opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #space-prompt.show{display:flex;opacity:1;transform:translateY(0);pointer-events:auto}
   #space-prompt .sp-title{font-size:15px;font-weight:900;color:#eaf6ff;letter-spacing:-.2px;text-align:center}
   #space-prompt .sp-sub{font-size:11.5px;color:#9fc3d8;line-height:1.4;text-align:center}
   #space-prompt .sp-btns{display:flex;gap:8px;margin-top:3px}
@@ -2873,22 +2873,32 @@
   #space-prompt .sp-btns button:active{transform:scale(.97)}
 
   #spaceHud{position:fixed;right:calc(12px + env(safe-area-inset-right));
-    bottom:calc(18px + env(safe-area-inset-bottom));z-index:14;display:none;
-    flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+    bottom:calc(16px + env(safe-area-inset-bottom));z-index:14;display:none;
+    flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
   #spaceHud.show{display:flex}
   #spaceHud > *{pointer-events:auto}
-  #spaceHud .sp-badge{display:flex;flex-direction:column;align-items:flex-end;gap:1px;
-    padding:7px 12px;border-radius:14px;background:rgba(9,17,29,.72);backdrop-filter:blur(10px);
-    border:1px solid rgba(159,232,255,.28);box-shadow:var(--shadow)}
-  #spaceHud .sp-badge b{font-size:13px;color:#eaf6ff;letter-spacing:-.2px}
-  #spaceHud .sp-badge small{font-size:10px;color:#8fb6cc}
-  #spaceHud .sp-btns{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  /* (?v=101) 정보 배지는 화면 맨 위(작게) — 오른쪽 단추 더미는 아래로 갈수록 넓어진다 */
+  #spaceHud .sp-badge{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;
+    transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;
+    padding:5px 12px;border-radius:12px;background:rgba(9,17,29,.62);backdrop-filter:blur(10px);
+    border:1px solid rgba(159,232,255,.22);box-shadow:var(--shadow);pointer-events:none}
+  #spaceHud .sp-badge b{font-size:12px;color:#eaf6ff;letter-spacing:-.2px;font-weight:900}
+  #spaceHud .sp-badge small{font-size:9.5px;color:#8fb6cc}
+  #spaceHud .sp-btns{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   #spaceHud button{border:1px solid rgba(159,232,255,.22);cursor:pointer;font-family:inherit;font-weight:800;
     color:#eaf6ff;background:rgba(12,22,36,.82);backdrop-filter:blur(10px);border-radius:13px;
-    padding:9px 13px;font-size:12px;box-shadow:var(--shadow);transition:transform .12s ease}
+    padding:8px 12px;font-size:11.5px;box-shadow:var(--shadow);transition:transform .12s ease}
   #spaceHud button:active{transform:scale(.96)}
   #spaceHud #spb-jump{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;font-size:12.5px}
-  #spaceHud #spb-home{background:rgba(201,162,39,.9);color:#241c00;border-color:rgba(255,240,200,.4)}
+  #spaceHud #spb-view{font-size:11px;padding:6px 10px;color:#d8ecf8;background:rgba(16,28,44,.8);min-width:92px}
+  #spaceHud #spb-jump{min-width:104px}
+  #spaceHud #spb-other{min-width:120px}
+  #spaceHud #spb-ride{min-width:136px;background:linear-gradient(160deg,#ffe0b8,#f0a25c);color:#241002;
+    border-color:rgba(255,230,190,.45);font-size:12px}
+  /* 가까이에 궤도차가 있으면 '타기' 단추가 밝아진다 */
+  #spaceHud #spb-ride.near{box-shadow:0 0 0 2px rgba(255,226,170,.75), 0 8px 22px rgba(240,162,92,.45)}
+  #spaceHud #spb-home{min-width:152px;background:rgba(201,162,39,.92);color:#241c00;
+    border-color:rgba(255,240,200,.45);font-size:12.5px}
   #spaceHud .sp-note{font-size:10px;color:#9fb6c8;max-width:190px;text-align:right;line-height:1.35;opacity:.82}
 
   #warpFx{position:fixed;inset:0;z-index:26;pointer-events:none;opacity:0;
@@ -36063,25 +36073,66 @@
                    seated: state.seated ? state.seated.index : null };
         },
         setFloor: setFloor,
-        /* 🚀 (?v=100) 우주 포털·달·화성 분점 검증용 */
+        /* 🚀 (?v=100→101) 우주 포털·달·화성 분점 검증용 */
         space: {
           state: function () {
+            var rv = SPB.mode ? spbRoverOf(SPB.mode) : null;
+            var fig = SPB.mode ? SPB.fig[SPB.mode] : null;
             return { mode: SPB.mode, phase: SPB.phase, gate: SPB.gate,
+                     third: !!SPB.third,
                      x: +SPB.pos.x.toFixed(2), z: +SPB.pos.z.toFixed(2),
                      y: +SPB.pos.y.toFixed(2), hy: +(SPB.pos.y + SPB.ground).toFixed(2),
+                     ground: +SPB.ground.toFixed(2), yaw: +state.yaw.toFixed(3),
                      moon: !!SPB.scenes.moon, mars: !!SPB.scenes.mars,
                      visible: state.scene ? state.scene.visible : null,
                      hud: SPB.dom.hud ? SPB.dom.hud.classList.contains('show') : null,
                      prompt: SPB.dom.prompt ? SPB.dom.prompt.classList.contains('show') : null,
                      warp: SPB.warp ? +SPB.warp.t.toFixed(2) : null,
                      fx: SPB.dom.fx ? +(SPB.dom.fx.style.opacity || 0) : null,
-                     boards: SPB.boards.length };
+                     boards: SPB.boards.length,
+                     ride: SPB.ride ? { h: +SPB.ride.h.toFixed(3), v: +SPB.ride.v.toFixed(2) } : null,
+                     calling: !!SPB.caller,
+                     rover: rv ? { x: +rv.g.position.x.toFixed(2), z: +rv.g.position.z.toFixed(2),
+                                   ry: +rv.g.rotation.y.toFixed(3) } : null,
+                     rovers: SPB.mode ? spbRoverList(SPB.mode).map(function (r) {
+                       return { idx: r.idx, x: +r.g.position.x.toFixed(2), z: +r.g.position.z.toFixed(2),
+                                ry: +r.g.rotation.y.toFixed(3) }; }) : [],
+                     fig: !!fig, figVisible: !!(fig && fig.group.visible),
+                     viewLabel: $('spb-view-label') ? $('spb-view-label').textContent : '',
+                     rideLabel: $('spb-ride') ? $('spb-ride').textContent : '',
+                     cam: SPB.mode && SPB.cams[SPB.mode] ? {
+                       x: +SPB.cams[SPB.mode].position.x.toFixed(2),
+                       y: +SPB.cams[SPB.mode].position.y.toFixed(2),
+                       z: +SPB.cams[SPB.mode].position.z.toFixed(2) } : null };
           },
           go: function (to) { spbEnter(to); },
-          leave: function () { spbLeave(); },
+          enter: function (k) { return spbEnter(k); },
+          leave: function () { return spbLeave(); },
           gateGo: function () { spbGoToGate(); },
           tap: function (x, y) { return spbSpaceTap(x, y); },
           jump: function () { spbJump(); },
+          /* (?v=101) 시점 전환 · 궤도차 탑승/하차 · 고정 dt 걷기(검증용) */
+          ride: function (on) { return spbRide(on); },
+          view: function (on) { return spbSetView(on); },
+          step: function (dt, ix, iz, n) { return spbStep(dt, ix, iz, n); },
+          /* 지형 높이 샘플 — 언덕·경계 확인 */
+          h: function (x, z, kind) { return spbGroundAt(kind || SPB.mode, x, z); },
+          put: function (x, z) {
+            if (!SPB.mode) return null;
+            SPB.pos.x = x; SPB.pos.z = z; SPB.pos.y = 0; SPB.vy = 0;
+            SPB.ground = spbGroundAt(SPB.mode, x, z);
+            return { x: SPB.pos.x, z: SPB.pos.z };
+          },
+          roverTo: function (x, z) {
+            var rv = SPB.mode ? spbRoverOf(SPB.mode) : null;
+            if (!rv) return null;
+            rv.g.position.set(x, spbGroundAt(SPB.mode, x, z) + 0.05, z);
+            return { x: rv.g.position.x, z: rv.g.position.z };
+          },
+          door: function (k) {
+            var g = spbGeo(k || SPB.mode);
+            return { wallR: g.wallR, door: g.door, doorH: g.doorH, vest: g.vest, solids: g.solids };
+          },
           pos: function (x, z) { SPB.pos.x = x; SPB.pos.z = z; SPB.pos.y = 0; SPB.vy = 0; },
           look: function (yaw, pitch) { state.yaw = yaw; if (pitch != null) state.pitch = pitch; },
           board: function (kind) {
