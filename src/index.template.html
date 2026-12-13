@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🎧 (?v=103) 달·화성 분점 — 상단 분점 배지 삭제 · 폰 스피커 가청 대역(200~1200Hz) 우주 음향 보강 · 분점 HUD 🔊/🔇 단추 · 창밖 소리와 별개로 자동 켜짐 -->
 <!-- 🚀 (?v=102) 달·화성 분점 전용 우주 음향 — 진공 심우주 드론(달)·사막 바람(화성)을 Web Audio 로 합성, 분점에서는 본점 파도·창밖 소리 정지 -->
 <!-- 🚀 (?v=101) 달·화성 분점 — 1·3인칭 시점 · 궤도차 3대 탑승/직접 운전 · 돔 문(개구부) 충돌 · 지형 뒤집힘 수정 · 정식 로고 깃발 -->
 <!-- Open Graph / KakaoTalk / SNS 미리보기 카드 -->
@@ -2878,13 +2879,8 @@
     flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
   #spaceHud.show{display:flex}
   #spaceHud > *{pointer-events:auto}
-  /* (?v=101) 정보 배지는 화면 맨 위(작게) — 오른쪽 단추 더미는 아래로 갈수록 넓어진다 */
-  #spaceHud .sp-badge{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;
-    transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;
-    padding:5px 12px;border-radius:12px;background:rgba(9,17,29,.62);backdrop-filter:blur(10px);
-    border:1px solid rgba(159,232,255,.22);box-shadow:var(--shadow);pointer-events:none}
-  #spaceHud .sp-badge b{font-size:12px;color:#eaf6ff;letter-spacing:-.2px;font-weight:900}
-  #spaceHud .sp-badge small{font-size:9.5px;color:#8fb6cc}
+  /* (?v=103) 상단 중앙 분점 배지(🌙 달 분점 / 🔴 화성 분점)는 회장님 요청으로 삭제 —
+     HUD 단추 더미와 토스트만 남긴다. */
   #spaceHud .sp-btns{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   #spaceHud button{border:1px solid rgba(159,232,255,.22);cursor:pointer;font-family:inherit;font-weight:800;
     color:#eaf6ff;background:rgba(12,22,36,.82);backdrop-filter:blur(10px);border-radius:13px;
@@ -2892,6 +2888,10 @@
   #spaceHud button:active{transform:scale(.96)}
   #spaceHud #spb-jump{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;font-size:12.5px}
   #spaceHud #spb-view{font-size:11px;padding:6px 10px;color:#d8ecf8;background:rgba(16,28,44,.8);min-width:92px}
+  /* (?v=103) 분점 소리 단추 — 피라미드 맨 위의 아주 작은 알약. 켜짐/꺼짐이 색으로 바로 보인다 */
+  #spaceHud #spb-sound{font-size:11px;padding:5px 9px;min-width:0;color:#d8ecf8;
+    background:rgba(16,28,44,.8);line-height:1.1;letter-spacing:-.1px}
+  #spaceHud #spb-sound.off{color:#ffd2c4;border-color:rgba(255,176,150,.45)}
   #spaceHud #spb-jump{min-width:104px}
   #spaceHud #spb-other{min-width:120px}
   #spaceHud #spb-ride{min-width:136px;background:linear-gradient(160deg,#ffe0b8,#f0a25c);color:#241002;
@@ -16421,29 +16421,38 @@
   });
 
   /* ══════════════════════════════════════════════════════════════════
-     🎧 (?v=102) 달·화성 분점 전용 우주 앰비언트 — SPACE_AUDIO
+     🎧 (?v=102→103) 달·화성 분점 전용 우주 앰비언트 — SPACE_AUDIO
      ──────────────────────────────────────────────────────────────
      · 회장님 지적(2026-12-13): "달·화성 분점에서도 해변 데크 파도 소리가 그대로 들린다"
        → 분점으로 워프하는 순간 데크 잔파도(DECK_SURF)·본점 창밖(AMBIENCE)을 부드럽게
          끄고, 그 행성의 분위기에 맞는 소리만 남긴다. 본점으로 돌아오면 원래대로 복귀.
+     · (?v=103) 회장님 지적(2026-12-13): "달, 화성 두곳다 우주 음향 안 나와"
+       → 폰 스피커가 180Hz 아래 극저음을 거의 내지 못해 v102 는 무음처럼 들렸다.
+         가청 대역(200~1200Hz)에 소리를 채우고 전체 음량을 3배 가까이 올렸다(LEVEL 0.075→0.22).
+       → 창밖 소리(VISTA_STATE.sound) 와 분리된 자기 스위치(mg_space_sound_v1, 기본 켜짐)를 두어
+         분점에 들어가면 자동으로 켜진다. 분점 HUD 의 🔊/🔇 단추로만 꺼진다.
      · 외부 MP3 없이 Web Audio 로 그 자리에서 합성한다(내려받기·용량 0).
-       🌙 달 — 공기 없는 진공: 55·82.5·110Hz 아주 낮은 사인/트라이앵글 드론이 22초 주기로
-              숨 쉬고, 가끔 아주 먼 곳에서 맑은 크리스탈 벨이 메아리로 번진다.
-              파도·바람 치찰음은 만들지 않는다(진공이니까).
-       🔴 화성 — 얇은 이산화탄소 대기: 200~480Hz 좁은 대역을 17.5초에 한 번 아주 느리게
-              훑는 사막 바람 + 65.4·98·130.8Hz 따뜻하고 광활한 행성 드론. 고역은 걷어 낸다.
+       🌙 달 — 110Hz 저역 위에 220·330·440·554·660Hz 따뜻하고 몽환적인 심우주 신스 패드
+              (로우패스 1250Hz + 살짝 어긋난 두 겹 = 코러스). 22초 호흡, 5~10초마다
+              은은하고 또렷한 크리스탈 벨이 메아리로 번진다. 파도·치찰음은 없다(진공이니까).
+       🔴 화성 — 240~850Hz 를 17.5초에 한 번 천천히 훑는 핑크노이즈 사막 바람(두 겹) +
+              196·294·392Hz 따뜻한 행성 패드. 고역은 걷어 낸다.
      · 돔(기지) 안에 들어가면 바람·외부음을 55%로 줄이고 고역을 닫아 아늑한 실내 기지가 되고,
        돔 밖으로 나오면 다시 광활한 야외로 돌아온다.
-     · '🌊 창밖 소리'(VISTA_STATE.sound) 를 끄면 함께 꺼지고, 음성 회의(VOICE.active)·
-       AI 목소리(SPEAK.speaking) 중에는 35%로 자동 덕킹된다.
-     · 폰 크롬·삼성 인터넷 자동재생 정책 — 첫 터치에서 AudioContext.resume().
+     · 음성 회의(VOICE.active)·AI 목소리(SPEAK.speaking) 중에는 35%로 자동 덕킹된다.
+     · 폰 크롬·삼성 인터넷 자동재생 정책 — 분점 단추를 누른 손짓에서 prime() + resume.
      ══════════════════════════════════════════════════════════════════ */
   var SPACE_AUDIO = {
     ctx: null, master: null, out: null, noise: null,
-    moonBus: null, moonDrone: null, bellIn: null, bellWet: null,
-    marsBus: null, windDome: null, windLevel: null, domeHum: null,
+    moonBus: null, moonDrone: null, moonPad: null, bellIn: null, bellWet: null,
+    marsBus: null, marsDrone: null, marsPad: null, windDome: null, windLevel: null, domeHum: null,
     mode: null, running: false, duck: 1, inDome: false,
-    LEVEL: 0.075,             // 은은한 배경음 — 폰 스피커에서 '들리되 거슬리지 않는' 선
+    /* (?v=103) 분점 음향은 창밖 소리와 별개의 자기 스위치를 가진다 — 기본은 켜짐.
+       회장님 지적(2026-12-13): "달·화성 두 곳 다 우주 음향 안 나와" */
+    muted: (function () {
+      try { return localStorage.getItem('mg_space_sound_v1') === '0'; } catch (e) { return false; }
+    })(),
+    LEVEL: 0.42,              // (?v=103) 폰 스피커에서도 또렷하게 — RMS 0.10~0.16 선
     nextBell: 0, lastTry: 0, wasInSpace: false, sleepTag: 0,
 
     /* 지금 켜야 할 행성 — 워프 터널을 지나는 동안에는 아무것도 켜지 않는다(터널은 워프음이 맡는다) */
@@ -16453,6 +16462,22 @@
     },
 
     gainFor: function () { return SPACE_AUDIO.LEVEL * (SPACE_AUDIO.duck || 1); },
+
+    /* 분점 HUD 의 🔊/🔇 단추 — 사용자가 직접 끈 경우만 기억한다 */
+    setMuted: function (m) {
+      SPACE_AUDIO.muted = !!m;
+      try { localStorage.setItem('mg_space_sound_v1', m ? '0' : '1'); } catch (e) {}
+      if (SPACE_AUDIO.muted) SPACE_AUDIO.stop();
+      else { var w = SPACE_AUDIO.want(); if (w) SPACE_AUDIO.setMode(w); }
+      return !SPACE_AUDIO.muted;
+    },
+
+    /* 자동재생 정책 — 분점 단추를 누른 그 손짓 안에서 컨텍스트를 깨운다 */
+    prime: function () {
+      var ctx = SPACE_AUDIO.ensure();
+      if (ctx && ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
+      return !!ctx;
+    },
 
     rampParam: function (param, to, when) {
       if (!param || !SPACE_AUDIO.ctx) return;
@@ -16478,16 +16503,22 @@
       master.connect(out); out.connect(ctx.destination);
       SPACE_AUDIO.master = master; SPACE_AUDIO.out = out;
 
-      /* 12초 노이즈 루프 — 화성 사막 바람의 몸통(갈색 노이즈, 마지막 1.2초 크로스페이드) */
+      /* 12초 핑크 노이즈 루프 — 화성 사막 바람의 몸통(마지막 1.2초 크로스페이드).
+         (?v=103) 갈색 노이즈는 100Hz 아래에만 몰려 밴드패스로 걸러도 폰에서 들리지 않았다 → 핑크로 교체 */
       var sr = ctx.sampleRate, len = Math.floor(sr * 12), fade = Math.floor(sr * 1.2);
       var buf = ctx.createBuffer(1, len, sr), d0 = buf.getChannelData(0);
-      var tmp = new Float32Array(len + fade), last = 0, peak = 0;
+      var tmp = new Float32Array(len + fade), pk = 0;
+      var p0 = 0, p1 = 0, p2 = 0;
       for (var i = 0; i < len + fade; i++) {
-        last = (last + 0.008 * (Math.random() * 2 - 1)) / 1.008;
-        tmp[i] = last;
-        if (Math.abs(last) > peak) peak = Math.abs(last);
+        var w = Math.random() * 2 - 1;
+        p0 = 0.99765 * p0 + w * 0.0990460;
+        p1 = 0.96300 * p1 + w * 0.2965164;
+        p2 = 0.57000 * p2 + w * 1.0526913;
+        var v = p0 + p1 + p2 + w * 0.1848;
+        tmp[i] = v;
+        if (Math.abs(v) > pk) pk = Math.abs(v);
       }
-      var k = peak > 1e-6 ? 0.8 / peak : 1;
+      var k = pk > 1e-6 ? 0.8 / pk : 1;
       for (var j = 0; j < len; j++) d0[j] = tmp[j] * k;
       for (var f = 0; f < fade; f++) {
         var m = f / fade;
@@ -16510,22 +16541,36 @@
         return { o: l, g: lg };
       }
 
-      /* ── 🌙 달 — 진공 심우주 드론(A1·E2·A2 완전5도, 아주 살짝 어긋난 두 겹) ── */
+      /* ── 🌙 달 — 진공의 고요 위로 번지는 따뜻한 심우주 패드 ── */
       var moonBus = ctx.createGain(); moonBus.gain.value = 0.0001; moonBus.connect(master);
       SPACE_AUDIO.moonBus = moonBus;
-      var moonDrone = ctx.createGain(); moonDrone.gain.value = 0.85; moonDrone.connect(moonBus);
+      var moonDrone = ctx.createGain(); moonDrone.gain.value = 0.92; moonDrone.connect(moonBus);
       SPACE_AUDIO.moonDrone = moonDrone;
-      [[55, 0.34], [82.5, 0.20], [110, 0.13]].forEach(function (n) {
-        osc('sine', n[0], n[1], null, -5, moonDrone);
-        osc('sine', n[0], n[1] * 0.72, null, +6, moonDrone);   // 맥동(비트) — 아주 느리게 일렁인다
-        osc('triangle', n[0] * 2, n[1] * 0.09, null, 0, moonDrone);
-      });
-      lfo(22, 0.20, moonDrone.gain, 0.85);      // 22초 주기 호흡
 
-      /* 달 크리스탈 벨 — 먼 곳에서 울리고 0.42초 간격 메아리로 번진다 */
+      /* 저역 몸통 — 이어폰·헤드폰에서 우주의 무게를 깔아 준다(폰 스피커에선 거의 들리지 않는다) */
+      [[55, 0.22], [82.5, 0.13], [110, 0.15]].forEach(function (n) {
+        osc('sine', n[0], n[1], null, -5, moonDrone);
+        osc('sine', n[0], n[1] * 0.55, null, +6, moonDrone);   // 맥동(비트) — 아주 느리게 일렁인다
+      });
+
+      /* 심우주 패드 — A3·E4·A4·C#5·E5(220·330·440·554·660Hz). 살짝 어긋난 두 겹 + 옥타브 배음 = 몽환적인 코러스 */
+      var padLp = ctx.createBiquadFilter(); padLp.type = 'lowpass';
+      padLp.frequency.value = 1250; padLp.Q.value = 0.5;
+      var moonPad = ctx.createGain(); moonPad.gain.value = 0.9;
+      moonPad.connect(padLp); padLp.connect(moonDrone);
+      SPACE_AUDIO.moonPad = moonPad;
+      [[220, 0.115], [330, 0.082], [440, 0.062], [554.37, 0.045], [660, 0.033]].forEach(function (n) {
+        osc('triangle', n[0], n[1], null, -7, moonPad);
+        osc('triangle', n[0], n[1] * 0.85, null, +8, moonPad);
+        osc('sine', n[0] * 2, n[1] * 0.20, null, 0, moonPad);   // 한 옥타브 위 — 폰 스피커에서 또렷하게
+      });
+      lfo(22, 0.28, moonPad.gain, 0.9);            // 22초 주기 호흡
+      lfo(9.3, 90, padLp.frequency, 1250);         // 필터가 천천히 열렸다 닫힌다 — 몽환
+
+      /* 달 크리스탈 벨 — 5~10초에 한 번, 은은하고 또렷하게 메아리로 번진다 */
       var bellIn = ctx.createGain(); bellIn.gain.value = 1;
       SPACE_AUDIO.bellIn = bellIn;
-      var dry = ctx.createGain(); dry.gain.value = 0.55;
+      var dry = ctx.createGain(); dry.gain.value = 0.60;
       bellIn.connect(dry); dry.connect(moonBus);
       var dly = ctx.createDelay(1.5); dly.delayTime.value = 0.42;
       var fb = ctx.createGain(); fb.gain.value = 0.34;
@@ -16535,32 +16580,51 @@
       bellIn.connect(dly); dly.connect(dlp); dlp.connect(fb); fb.connect(dly);
       dlp.connect(bellWet); bellWet.connect(moonBus);
 
-      /* ── 🔴 화성 — 200~480Hz 를 아주 느리게 훑는 사막 바람 ── */
+      /* ── 🔴 화성 — 240~850Hz 사막 바람결 + G3·D4·G4 행성 패드 ── */
       var marsBus = ctx.createGain(); marsBus.gain.value = 0.0001; marsBus.connect(master);
       SPACE_AUDIO.marsBus = marsBus;
+
       var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
       var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-      bp.frequency.value = 340; bp.Q.value = 1.15;                 // 좁은 대역 — '숴' 하는 마찰음이 아닌 바람결
+      bp.frequency.value = 520; bp.Q.value = 0.85;                 // 넓게 훑는 바람의 몸통
+      var bp2 = ctx.createBiquadFilter(); bp2.type = 'bandpass';
+      bp2.frequency.value = 780; bp2.Q.value = 1.55;               // 결이 고운 두 번째 겹 — '사막 바람'이 또렷해진다
       var wlp = ctx.createBiquadFilter(); wlp.type = 'lowpass';
-      wlp.frequency.value = 1500; wlp.Q.value = 0.5;               // 돔 안에서는 820Hz 로 닫힌다
+      wlp.frequency.value = 1900; wlp.Q.value = 0.5;               // 돔 안에서는 700Hz 로 닫힌다
       SPACE_AUDIO.windDome = wlp;
-      var wg = ctx.createGain(); wg.gain.value = 0.42;
       var windLevel = ctx.createGain(); windLevel.gain.value = 1;
       SPACE_AUDIO.windLevel = windLevel;
-      src.connect(bp); bp.connect(wlp); wlp.connect(wg); wg.connect(windLevel); windLevel.connect(marsBus);
+      var wg = ctx.createGain(); wg.gain.value = 0.72;
+      var wg2 = ctx.createGain(); wg2.gain.value = 0.26;
+      src.connect(bp); bp.connect(wg);
+      src.connect(bp2); bp2.connect(wg2);
+      wg.connect(wlp); wg2.connect(wlp);
+      wlp.connect(windLevel); windLevel.connect(marsBus);
       src.start();
-      lfo(17.5, 130, bp.frequency, 340);         // 200↔480Hz 를 17.5초에 한 번 천천히
-      lfo(11.2, 0.13, wg.gain, 0.42);            // 11.2초·7.4초 두 겹의 아주 느린 강약 = 건너오는 바람결
-      lfo(7.4, 0.07, wg.gain, 0.42);
+      lfo(17.5, 260, bp.frequency, 520);          // 260↔780Hz 를 17.5초에 한 번 천천히
+      lfo(13.2, 170, bp2.frequency, 780);         // 두 겹이 어긋나며 부는 결
+      lfo(11.2, 0.22, wg.gain, 0.72);             // 11.2초·7.4초 두 겹의 느린 강약 = 건너오는 바람결
+      lfo(7.4, 0.11, wg.gain, 0.72);
+      lfo(9.6, 0.07, wg2.gain, 0.26);
 
-      /* 화성 행성 드론 — C2·G2·C3 따뜻한 저역 + 49Hz 서브 */
-      var marsDrone = ctx.createGain(); marsDrone.gain.value = 0.85; marsDrone.connect(marsBus);
-      [[65.4, 0.34], [98, 0.21], [130.8, 0.14]].forEach(function (n) {
-        osc('sine', n[0], n[1], null, -6, marsDrone);
-        osc('triangle', n[0], n[1] * 0.45, null, +7, marsDrone);
+      /* 화성 행성 패드 — 196·294·392Hz 따뜻한 화음 + C2·G2·C3 저역 몸통 */
+      var marsDrone = ctx.createGain(); marsDrone.gain.value = 0.90; marsDrone.connect(marsBus);
+      SPACE_AUDIO.marsDrone = marsDrone;
+      var marsLp = ctx.createBiquadFilter(); marsLp.type = 'lowpass';
+      marsLp.frequency.value = 1100; marsLp.Q.value = 0.5;
+      var marsPad = ctx.createGain(); marsPad.gain.value = 0.9;
+      marsPad.connect(marsLp); marsLp.connect(marsDrone);
+      SPACE_AUDIO.marsPad = marsPad;
+      [[196, 0.130], [294, 0.085], [392, 0.062]].forEach(function (n) {
+        osc('triangle', n[0], n[1], null, -6, marsPad);
+        osc('triangle', n[0], n[1] * 0.80, null, +7, marsPad);
+        osc('sine', n[0] * 2, n[1] * 0.18, null, 0, marsPad);
       });
-      osc('sine', 49, 0.12, null, 0, marsDrone);
-      lfo(26, 0.16, marsDrone.gain, 0.85);       // 더 느리고 넓은 호흡
+      [[65.4, 0.20], [98, 0.15], [130.8, 0.10]].forEach(function (n) {
+        osc('sine', n[0], n[1], null, -6, marsDrone);
+      });
+      osc('sine', 49, 0.09, null, 0, marsDrone);
+      lfo(26, 0.22, marsPad.gain, 0.9);           // 더 느리고 넓은 호흡
 
       /* 돔(기지) 안의 아늑한 생활음 — 110·165Hz 아주 옅은 험 */
       var hum = ctx.createGain(); hum.gain.value = 0.0001; hum.connect(master);
@@ -16574,6 +16638,7 @@
     setMode: function (m) {
       var ctx = SPACE_AUDIO.ensure();
       if (!ctx || !SPACE_AUDIO.master) return;
+      if (SPACE_AUDIO.muted) return;               // 사용자가 🔇 로 끈 상태
       SPACE_AUDIO.mode = m;
       SPACE_AUDIO.lastTry = Date.now();
       var self = SPACE_AUDIO;
@@ -16587,7 +16652,7 @@
         self.master.gain.setValueAtTime(Math.max(0.0001, self.master.gain.value), t);
         self.master.gain.linearRampToValueAtTime(self.gainFor(), t + 2.2);   // 우주로 천천히 열린다
         self.running = true;
-        self.nextBell = t + 4 + Math.random() * 8;
+        self.nextBell = t + 3 + Math.random() * 4;
       }).catch(function () { self.running = false; });
     },
 
@@ -16615,7 +16680,7 @@
       }, 1600);
     },
 
-    /* 돔 안/밖 — 바람·외부음 55%, 고역 820Hz, 아늑한 험 */
+    /* 돔 안/밖 — 바람·외부음 55%, 고역 700Hz, 아늑한 험 */
     domeTick: function () {
       var m = SPACE_AUDIO.mode, inD = false;
       if (m && typeof spbGeo === 'function' && SPB.pos) {
@@ -16631,9 +16696,9 @@
       if (!ctx) return;
       var t = ctx.currentTime;
       SPACE_AUDIO.rampParam(SPACE_AUDIO.windLevel.gain, inD ? 0.55 : 1, t + 1.6);
-      SPACE_AUDIO.rampParam(SPACE_AUDIO.windDome.frequency, inD ? 820 : 1500, t + 1.6);
+      SPACE_AUDIO.rampParam(SPACE_AUDIO.windDome.frequency, inD ? 700 : 1900, t + 1.6);
       SPACE_AUDIO.rampParam(SPACE_AUDIO.bellWet.gain, inD ? 0.40 : 0.75, t + 1.6);
-      SPACE_AUDIO.rampParam(SPACE_AUDIO.moonDrone.gain, inD ? 0.96 : 0.85, t + 1.6);
+      SPACE_AUDIO.rampParam(SPACE_AUDIO.moonDrone.gain, inD ? 1.0 : 0.92, t + 1.6);
       SPACE_AUDIO.rampParam(SPACE_AUDIO.domeHum.gain, inD ? 0.020 : 0.0001, t + 2.0);
     },
 
@@ -16647,22 +16712,22 @@
       SPACE_AUDIO.rampParam(SPACE_AUDIO.master.gain, SPACE_AUDIO.gainFor(), ctx.currentTime + 0.8);
     },
 
-    /* 달 크리스탈 벨 — 12~26초에 한 번, 아주 먼 곳에서 */
+    /* 달 크리스탈 벨 — 5~10초에 한 번, 은은하고 또렷하게 */
     bellTick: function () {
       var ctx = SPACE_AUDIO.ctx;
       if (!ctx || SPACE_AUDIO.mode !== 'moon' || ctx.state !== 'running') return;
       if (ctx.currentTime < SPACE_AUDIO.nextBell) return;
       SPACE_AUDIO.bell(ctx.currentTime + 0.05);
-      SPACE_AUDIO.nextBell = ctx.currentTime + 12 + Math.random() * 14;
+      SPACE_AUDIO.nextBell = ctx.currentTime + 5 + Math.random() * 5;
     },
 
     bell: function (when) {
       var ctx = SPACE_AUDIO.ctx, node = SPACE_AUDIO.bellIn;
       if (!ctx || !node) return;
       var t0 = (when == null) ? ctx.currentTime + 0.05 : when;
-      var scale = [880, 987.77, 1174.66, 1318.51, 1567.98];   // A5~G6 오음계 — 어떻게 골라도 어긋나지 않는다
+      var scale = [659.25, 880, 987.77, 1174.66, 1318.51];   // E5~E6 오음계 — 어떻게 골라도 어긋나지 않는다
       var base = scale[Math.floor(Math.random() * scale.length)];
-      var dur = 3.4;
+      var dur = 3.0;
       function tone(f, gain, type) {
         var o = ctx.createOscillator(); o.type = type || 'sine';
         o.frequency.setValueAtTime(f * 1.004, t0);
@@ -16674,9 +16739,9 @@
         o.connect(g); g.connect(node);
         o.start(t0); o.stop(t0 + dur + 0.1);
       }
-      tone(base, 0.20);
-      tone(base * 2.01, 0.07);      // 살짝 어긋난 배음 = 반짝임
-      tone(base * 3.03, 0.028);
+      tone(base, 0.26);
+      tone(base * 2.01, 0.09);      // 살짝 어긋난 배음 = 반짝임
+      tone(base * 3.03, 0.035);
     },
 
     /* 매 프레임 — 분점 상태를 보고 켜고 끈다 */
@@ -16694,14 +16759,16 @@
       }
       SPACE_AUDIO.wasInSpace = inSpace;
 
-      var on = !!(want && VISTA_STATE.sound);
+      /* (?v=103) 창밖 소리(VISTA_STATE.sound)와 무관하게 — 분점에 들어가면 바로 켜진다.
+         사용자가 분점 HUD 에서 🔇 를 누른 경우만 꺼진다. */
+      var on = !!(want && !SPACE_AUDIO.muted);
       if (on) {
         if (SPACE_AUDIO.mode !== want) SPACE_AUDIO.setMode(want);
         else if (!SPACE_AUDIO.running || (SPACE_AUDIO.ctx && SPACE_AUDIO.ctx.state !== 'running')) {
           if (Date.now() - SPACE_AUDIO.lastTry > 1500) SPACE_AUDIO.setMode(want);   // 자동재생 제한으로 멈춰 있으면 다시
         }
       } else if (SPACE_AUDIO.running || SPACE_AUDIO.mode) {
-        SPACE_AUDIO.stop();          // 음소거(창밖 소리 끔) 또는 분점을 떠남
+        SPACE_AUDIO.stop();          // 음소거(🔇) 또는 분점을 떠남
       }
       if (!SPACE_AUDIO.running) return;
       SPACE_AUDIO.domeTick();
@@ -16729,11 +16796,12 @@
       an.getFloatTimeDomainData(td); an.getByteFrequencyData(fd);
       var sum = 0, peak = 0;
       for (var i = 0; i < td.length; i++) { sum += td[i] * td[i]; if (Math.abs(td[i]) > peak) peak = Math.abs(td[i]); }
-      var binHz = (ctx.sampleRate / 2) / fd.length, bands = [0, 0, 0, 0], tot = 0;
+      var binHz = (ctx.sampleRate / 2) / fd.length, bands = [0, 0, 0, 0], tot = 0, voice = 0;
       for (var j = 1; j < fd.length; j++) {
-        var hz = j * binHz, v = fd[j] / 255, e = v * v;
+        var hz = j * binHz, vv = fd[j] / 255, e = vv * vv;
         var b = hz < 300 ? 0 : hz < 1500 ? 1 : hz < 2500 ? 2 : 3;
         bands[b] += e; tot += e;
+        if (hz >= 200 && hz <= 1200) voice += e;    // (?v=103) 폰 스피커가 내는 가청 대역
       }
       return {
         rms: +Math.sqrt(sum / td.length).toFixed(5), peak: +peak.toFixed(4),
@@ -16741,6 +16809,7 @@
         midPct: tot ? Math.round(bands[1] / tot * 100) : 0,
         highPct: tot ? Math.round(bands[2] / tot * 100) : 0,
         airPct: tot ? Math.round(bands[3] / tot * 100) : 0,
+        voicePct: tot ? Math.round(voice / tot * 100) : 0,   // 200~1200Hz 비중
         mode: SPACE_AUDIO.mode, inDome: !!SPACE_AUDIO.inDome,
         ctx: ctx.state, gain: +SPACE_AUDIO.master.gain.value.toFixed(4)
       };
@@ -16751,6 +16820,7 @@
       var deck = DECK_SURF.state();
       return {
         created: !!c, running: !!SPACE_AUDIO.running, mode: SPACE_AUDIO.mode,
+        muted: !!SPACE_AUDIO.muted,
         ctx: c ? c.state : 'none',
         gain: c && SPACE_AUDIO.master ? +SPACE_AUDIO.master.gain.value.toFixed(4) : 0,
         level: SPACE_AUDIO.LEVEL, duck: SPACE_AUDIO.duck,
@@ -36464,6 +36534,8 @@
                                 ry: +r.g.rotation.y.toFixed(3) }; }) : [],
                      fig: !!fig, figVisible: !!(fig && fig.group.visible),
                      viewLabel: $('spb-view-label') ? $('spb-view-label').textContent : '',
+                     soundLabel: $('spb-sound') ? $('spb-sound').textContent : '',
+                     badge: !!document.querySelector('.sp-badge'),
                      rideLabel: $('spb-ride') ? $('spb-ride').textContent : '',
                      cam: SPB.mode && SPB.cams[SPB.mode] ? {
                        x: +SPB.cams[SPB.mode].position.x.toFixed(2),
@@ -36539,6 +36611,8 @@
           deckSurf: function () { return DECK_SURF.state(); },
           spaceAudio: function () { return SPACE_AUDIO.state(); },
           spaceProbe: function () { return SPACE_AUDIO.probe(); },
+          spaceMuted: function () { return !!SPACE_AUDIO.muted; },
+          spaceSound: function (on) { return SPACE_AUDIO.setMuted(!on); },
           spaceBell: function () { SPACE_AUDIO.bell(); },
           triggerGull: function () { AMBIENCE.gull(AMBIENCE.ctx ? AMBIENCE.ctx.currentTime + 0.05 : 0); },
           island: function () {

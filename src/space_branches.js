@@ -870,11 +870,12 @@ function spbEnsureDom() {
 
   var hud = document.createElement('div');
   hud.id = 'spaceHud';
+  /* (?v=103) 상단 중앙 배지(🌙 달 분점 / 독도국제무역 달 본부)는 회장님 요청으로 걷어 냈다. */
   hud.innerHTML =
-    '<div class="sp-badge"><b id="spb-name">🌙 달 분점</b><small id="spb-sub">독도국제무역 달 본부</small></div>' +
     '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차</div>' +
     '<div class="sp-btns">' +
     /* (?v=101) 위에서 아래로 갈수록 넓힌다 — 작은 단추 위, 큰 단추 제일 밑 */
+    '<button type="button" id="spb-sound" title="우주 음향 켜기/끄기" aria-pressed="true">🔊 소리</button>' +
     '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환">👁 <span id="spb-view-label">3인칭</span></button>' +
     '<button type="button" id="spb-jump">🚀 점프</button>' +
     '<button type="button" id="spb-other">🔴 화성 분점</button>' +
@@ -883,8 +884,7 @@ function spbEnsureDom() {
     '</div>';
   document.body.appendChild(hud);
   d.hud = hud;
-  d.name = hud.querySelector('#spb-name');
-  d.sub = hud.querySelector('#spb-sub');
+  d.sound = hud.querySelector('#spb-sound');
   d.other = hud.querySelector('#spb-other');
   d.note = hud.querySelector('#spb-note');
   d.ride = hud.querySelector('#spb-ride');
@@ -892,6 +892,13 @@ function spbEnsureDom() {
   hud.querySelector('#spb-jump').addEventListener('click', function () { spbJump(); });
   hud.querySelector('#spb-home').addEventListener('click', function () { spbLeave(); });
   hud.querySelector('#spb-view').addEventListener('click', function () { spbSetView(!SPB.third); });
+  if (d.sound) d.sound.addEventListener('click', function () {
+    if (typeof SPACE_AUDIO === 'undefined' || !SPACE_AUDIO.setMuted) return;
+    var on = SPACE_AUDIO.setMuted(!SPACE_AUDIO.muted);
+    spbSyncSound();
+    toast(on ? (SPB.mode === 'moon' ? '🔊 달 분점 우주 음향 켜짐' : '🔊 화성 분점 사막 바람 켜짐')
+             : '🔇 우주 음향 꺼짐', 2000);
+  });
   d.ride.addEventListener('click', function () { spbRide(!SPB.ride); });
   d.other.addEventListener('click', function () { spbEnter(SPB.mode === 'moon' ? 'mars' : 'moon'); });
 
@@ -909,6 +916,17 @@ function spbEnsureDom() {
   chip.addEventListener('click', function () { spbGoToGate(); });
   d.chip = chip;
   spbChipInstall();
+}
+
+/* (?v=103) 분점 HUD 의 🔊/🔇 단추 — 지금 켜졌는지 꺼졌는지가 한눈에 보이게 */
+function spbSyncSound() {
+  var b = SPB.dom.sound;
+  if (!b) return;
+  var on = !(typeof SPACE_AUDIO !== 'undefined' && SPACE_AUDIO.muted);
+  b.textContent = on ? '🔊 소리' : '🔇 소리';
+  b.classList.toggle('off', !on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.title = on ? '우주 음향 켜짐 — 누르면 끕니다' : '우주 음향 꺼짐 — 누르면 켭니다';
 }
 
 /* 구역 줄은 전시 데이터를 읽은 뒤 buildZoneBar 가 다시 그린다 — 그 뒤에 끼워 넣는다 */
@@ -2079,6 +2097,9 @@ function spbEnter(to) {
   spbBuildWarp();
   spbEnsure(to);                             /* 첫 진입이면 지금 만든다(플래시가 가린다) */
   spbShowPrompt(false);
+  /* (?v=103) 폰 자동재생 정책 — 이 손짓 안에서 우주 음향 컨텍스트를 깨워 둔다 */
+  if (typeof SPACE_AUDIO !== 'undefined' && SPACE_AUDIO.prime) SPACE_AUDIO.prime();
+  spbSyncSound();
   if (!from) {
     SPB.saved = { yaw: state.yaw, pitch: state.pitch, firstPerson: state.firstPerson };
     document.body.classList.add('in-space');
@@ -2126,8 +2147,6 @@ function spbArrive(to) {
   SPB.bob = 0; SPB.walkPh = 0;
   document.body.classList.add('space-' + to);
   document.body.classList.remove(to === 'moon' ? 'space-mars' : 'space-moon');
-  if (SPB.dom.name) SPB.dom.name.textContent = to === 'moon' ? '🌙 달 분점' : '🔴 화성 분점';
-  if (SPB.dom.sub) SPB.dom.sub.textContent = to === 'moon' ? '독도국제무역 달 본부' : '독도국제무역 화성 기지';
   if (SPB.dom.other) SPB.dom.other.textContent = to === 'moon' ? '🔴 화성 분점' : '🌙 달 분점';
   if (SPB.dom.note) {
     SPB.dom.note.textContent = to === 'moon'
