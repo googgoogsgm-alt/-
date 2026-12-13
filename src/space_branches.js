@@ -3276,16 +3276,18 @@ function mrsConsoleBuild(domeG) {
   signBack.position.set(0, 2.24, -0.04);
   g.add(signBack);
 
-  /* 옆 안내 판 — 무엇을 하는 콘솔인지 한눈에 */
+  /* 옆 안내 판 — 무엇을 하는 콘솔인지 한눈에(기둥 앞면에 붙여 화면을 가리지 않는다) */
   var guideTex = spbTextTex([
-    { text: '모래폭풍 = 시장 변동성', size: 46, color: '#ffd7a8' },
-    { text: '원칙 · 손절선으로 막아냅니다', size: 40, color: '#cdefff', gap: 44 },
-    { text: '판넬을 눌러 가동', size: 34, color: '#8fd8ff', gap: 38 }
-  ], { W: 760, H: 320, bg: '#1a0d08' });
-  var guide = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.34),
+    { text: '모래폭풍 = 시장 변동성', size: 52, color: '#ffd7a8' },
+    { text: '원칙 · 손절선으로 방어', size: 46, color: '#cdefff', gap: 46 },
+    { text: '방어막 가동 +15 DKD · 하루 1회', size: 34, color: '#8fd8ff', gap: 42 }
+  ], { W: 800, H: 300, bg: '#1a0d08' });
+  var guideBack = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.30, 0.03), dark);
+  guideBack.position.set(0, 0.94, 0.17);
+  g.add(guideBack);
+  var guide = new THREE.Mesh(new THREE.PlaneGeometry(0.70, 0.26),
     new THREE.MeshBasicMaterial({ map: guideTex, toneMapped: false, side: THREE.DoubleSide }));
-  guide.position.set(-0.60, 1.40, 0.26);
-  guide.rotation.y = -0.58;
+  guide.position.set(0, 0.94, 0.19);
   guide.userData.hit = { kind: 'spb', act: 'wx' };
   g.add(guide);
 
