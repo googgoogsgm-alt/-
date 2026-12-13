@@ -2156,7 +2156,7 @@ function spbArrive(to) {
   if (SPB.dom.hud) SPB.dom.hud.classList.add('show');
   SPB.boardAt = 0;
   spbRefreshBoards();
-  toast(to === 'moon' ? '🌙 달 분점 도착 — 독도국제무역 달 본부' : '🔴 화성 분점 도착 — 독도국제무역 화성 기지', 3400);
+  toast(to === 'moon' ? '🌙 달 분점 도착' : '🔴 화성 분점 도착', 2400);
 }
 
 function spbJump() {
