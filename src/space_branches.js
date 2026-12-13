@@ -876,6 +876,9 @@ function spbEnsureDom() {
       if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
       else toast('🪙 거래소를 준비하고 있습니다', 2000);
     }
+    /* (?v=107) 화성 — 자원 시추 · 기상 관제 콘솔 */
+    else if (to === 'drill') { if (typeof mrsDrill === 'function') mrsDrill(SPB.promptNode); }
+    else if (to === 'wx') { if (typeof mrsWxOpen === 'function') mrsWxOpen(); }
     else spbEnter(to);
   });
 
@@ -1943,11 +1946,14 @@ function spbBuildMars() {
   var fill = new THREE.DirectionalLight(0x7a4a34, 0.35);
   fill.position.set(120, 30, -80);
   scene.add(fill);
+  /* (?v=107) 모래폭풍(변동성) 때 하늘·햇빛을 함께 어둡게 — mrsApplyWind 가 이 값을 쓴다 */
+  SPB.marsSun = sun; SPB.marsFill = fill;
 
   /* 🌅 스카이 셰이더 — 천정 적갈색 → 지평선 버터스카치 + 태양 산란 */
   var sky = new THREE.Mesh(new THREE.SphereGeometry(880, 40, 26), spbMarsSkyMat(sunDir));
   sky.renderOrder = -10;
   scene.add(sky);
+  SPB.marsSkyMat = sky.material;          /* (?v=107) 폭풍 때 하늘색을 함께 바꾼다 */
 
   /* 두 위성 — 포보스(큰) · 데이모스(작은) */
   var moonMat = new THREE.MeshStandardMaterial({ color: 0xcbb5a4, roughness: 0.98, metalness: 0.0, fog: false });
@@ -2169,6 +2175,9 @@ function spbBuildMars() {
   scene.add(dust);
   SPB.dust = { pts: dust, geo: pg };
 
+  /* (?v=107) ① 자원 노드 8개 · ② 기상 관제 콘솔 · 모래폭풍 파티클 · 방어막 구체 */
+  try { mrsBuild(scene, domeG); } catch (e) {}
+
   SPB.scenes.mars = scene;
   SPB.cams.mars = cam;
   SPB.built.mars = true;
@@ -2302,6 +2311,8 @@ function spbArrive(to) {
     SPB.ride = null; SPB.caller = null;
     if (typeof exchClose === 'function') { try { exchClose(); } catch (e) {} }
     if (SPB.exch) SPB.exch.auto = false;
+    /* (?v=107) 화성을 떠나면 폭풍·쉴드·파티클·타이머를 모두 끄고 안개를 되돌린다 */
+    if (typeof mrsMarsOff === 'function') { try { mrsMarsOff(); } catch (em0) {} }
     for (var fk in SPB.fig) { try { SPB.fig[fk].group.visible = false; } catch (e0) {} }
     if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
     document.body.classList.remove('in-space', 'space-moon', 'space-mars');
@@ -2340,6 +2351,7 @@ function spbArrive(to) {
   if (SPB.dom.hud) SPB.dom.hud.classList.add('show');
   SPB.boardAt = 0;
   spbRefreshBoards();
+  if (to === 'mars' && typeof mrsMarsOn === 'function') { try { mrsMarsOn(); } catch (em1) {} }
   toast(to === 'moon' ? '🌙 달 분점 도착' : '🔴 화성 분점 도착', 2400);
 }
 
@@ -2840,6 +2852,20 @@ function spbWorldFrame(dt, noRender) {
   cam.fov = fovBase + (SPB.vy > 0.2 ? -1.2 : 0);
   cam.updateProjectionMatrix();
 
+  /* (?v=107) 시추 진동 — 1.5초 동안 카메라가 아주 작게 떨린다(로버에 타고 있으면 차와 함께) */
+  if (SPB.shake) {
+    var SH = SPB.shake;
+    SH.t += dt;
+    var shk = 1 - spbClamp(SH.t / SH.dur, 0, 1);
+    if (shk <= 0) SPB.shake = null;
+    else {
+      var amp = SH.amp * shk;
+      cam.position.x += Math.sin(SH.t * 61.0) * amp;
+      cam.position.y += Math.sin(SH.t * 47.0 + 1.3) * amp * 0.8;
+      cam.position.z += Math.cos(SH.t * 53.0) * amp;
+    }
+  }
+
   /* 애니메이션 */
   var t = state.elapsed;
   if (SPB.caller) spbCallerFrame(kind, dt);
@@ -2896,6 +2922,9 @@ function spbWorldFrame(dt, noRender) {
   }
   /* 포털 링 근접 안내 */
   spbRingHint(kind);
+
+  /* (?v=107) 화성 — 자원 시추 연출 · 모래폭풍(변동성) · 변곡점 방어막 */
+  try { mrsTick(dt, t); } catch (e) {}
 
   if (!noRender) state.renderer.render(scene, cam);
   return true;
@@ -2956,6 +2985,37 @@ function spbRingHint(kind) {
   }
   if (SPB.hint === 'exchange') SPB.hint = null;
 
+  /* (?v=107) 🔴 화성 — 🛡️ 기상 관제 콘솔 · ⛏️ 자원 노드 알약 */
+  if (kind === 'mars' && !SPB.ride && !SPB.caller && !document.body.classList.contains('modal-open')) {
+    var cn = MRS.console;
+    if (cn) {
+      var cd = Math.hypot(cn.x - SPB.pos.x, cn.z - SPB.pos.z);
+      if (cd < 2.9) {
+        if (SPB.hint !== 'wx') {
+          SPB.hint = 'wx';
+          spbShowPrompt(true, 'wx', '🛡️ 기상 관제 · 변곡점 방어막 콘솔', '관제 콘솔 열기');
+        }
+        return;
+      }
+    }
+    var nn = mrsNearest();
+    if (nn && nn.dist <= 4.5) {
+      var nid = nn.node.def.id, hk = 'drill:' + nid;
+      if (SPB.hint !== hk) {
+        SPB.hint = hk;
+        SPB.promptNode = nid;
+        spbShowPrompt(true, 'drill',
+          (nn.node.mined ? '⛏️ ' + nn.node.def.name + ' · 오늘 시추 완료' : '⛏️ ' + nn.node.def.name + ' 포착'),
+          nn.node.mined ? '다른 노드 찾기' : '자원 시추하기');
+      }
+      return;
+    }
+    if (SPB.hint === 'wx' || (typeof SPB.hint === 'string' && SPB.hint.indexOf('drill:') === 0)) {
+      SPB.hint = null;
+      spbShowPrompt(false);
+    }
+  }
+
   var near = null;
   var z0 = (kind === 'moon') ? 8.0 : 15.5;
   var z1 = (kind === 'moon') ? 16.5 : 24.0;
@@ -2970,6 +3030,933 @@ function spbRingHint(kind) {
       kind === 'moon' ? '🔴 화성 분점으로 직통' : '🌙 달 분점으로 직통');
     else spbShowPrompt(false);
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   (?v=107) 🔴 화성 기지 신규 콘텐츠 — 1안 + 2안
+   ──────────────────────────────────────────────────────────────────────────
+   ① 🚗 로버 자원 탐사 & 시추
+      · 돔 밖 크레이터·언덕 지형 위에 자원 노드 8개(독도국제무역 취급 품목 세계관)
+      · 지형 높이는 **실제 화성 지형 함수 spbMarsH(x,z)** 그대로 — 공중부양·매몰 없음
+      · 4.5m 안에 서면 ⛏️ 알약 → 1.5초 시추 연출(카메라·로버 진동 + 붉은 모래 먼지
+        + 효과음) → 채굴 완료 팝업(품목별 변곡점 한 줄) + 10 DKD(1일 5회)
+      · 시추한 노드는 그날 쿨다운(색감 변경)으로 중복 채굴을 막는다
+   ② 🌪️ 모래폭풍(시장 변동성) 생존 & 🛡️ 변곡점 방어막
+      · 돔 안 「🛡️ 기상 관제 · 변곡점 방어막 콘솔」 — 출입문·전광판 동선을 가리지 않는 서쪽
+      · 🌪️ 모래폭풍 테스트 → FogExp2 짙어짐 + 붉은 모래 파티클 + 상단 경보
+      · 🛡️ 방어막 가동 → 돔을 감싸는 푸른 에너지 쉴드가 솟아오르고 폭풍이 잦아든다
+        (1일 1회 +15 DKD)
+   성능(안드로이드 폰)
+     · 파티클은 Points 2장(먼지 폭주·시추 먼지)만 · 재할당 없음 · 드로우콜 증가 최소
+     · 분점을 떠나면 폭풍·쉴드·파티클·타이머를 모두 끄고 안개·하늘을 원래 값으로 되돌린다
+   ══════════════════════════════════════════════════════════════════════════ */
+var MRS = {
+  KEY: 'mg_mars_v107_v1',
+  built: false, list: [], console: null,
+  storm: null, wind: 0, nextAuto: 0,
+  shield: null, shieldOn: false, shieldT: 0, shieldFade: 1, shieldMsg: false,
+  drill: null, burst: null, swirl: null,
+  popTimer: null, wxBound: false, paintedAt: 0,
+  col: null
+};
+
+/* 자원 노드 — x·z 는 크레이터 림·사구 언덕. 이름은 독도국제무역 취급 품목 세계관 */
+var MRS_NODES = [
+  { id: 'gold', name: '골드 광맥', x: -30, z: -8, col: 0xffcf4a, glow: 'rgba(255,214,110,.95)',
+    insight: '골드 광맥 포착 — 거시 불안 속 바닥 다지기 구간엔 인내가 무기입니다.' },
+  { id: 'palladium', name: '팔라듐 광맥', x: 30, z: 44, col: 0xbfe0ff, glow: 'rgba(190,225,255,.95)',
+    insight: '팔라듐 정맥 확인 — 수요 사이클의 바닥 신호는 늘 조용히 먼저 옵니다.' },
+  { id: 'crude', name: '크루드오일 에너지정', x: -14, z: 52, col: 0xff9a3c, glow: 'rgba(255,168,90,.95)',
+    insight: '크루드오일 에너지정 — 공급 뉴스보다 재고 추세가 먼저 방향을 바꿉니다.' },
+  { id: 'gas', name: '천연가스 정맥', x: 18, z: 40, col: 0x8fe8d8, glow: 'rgba(150,240,225,.95)',
+    insight: '천연가스 정맥 — 계절 수요 정점 뒤 첫 하락은 늘 변동성이 큽니다.' },
+  { id: 'aud', name: '호주달러 비콘', x: -46, z: -20, col: 0xffd98a, glow: 'rgba(255,225,150,.95)',
+    insight: '호주달러 비콘 — 원자재와 금리차, 두 바늘이 같은 쪽을 가리킬 때 진입합니다.' },
+  { id: 'bond', name: '국채 비콘', x: 14, z: -32, col: 0xa8c8ff, glow: 'rgba(170,205,255,.95)',
+    insight: '국채 비콘 — 금리 고점 신호는 주가보다 채권이 먼저 알아챕니다.' },
+  { id: 'btc', name: '비트코인 코어', x: 44, z: 6, col: 0xffb14a, glow: 'rgba(255,190,90,.95)',
+    insight: '비트코인 코어 — 서사보다 유동성 지표가 먼저 움직입니다.' },
+  { id: 'cad', name: '캐나다달러 비콘', x: -14, z: -38, col: 0x9fe0b8, glow: 'rgba(165,235,190,.95)',
+    insight: '캐나다달러 비콘 — 원유와 함께 움직이되, 엇박자가 나올 때가 기회입니다.' }
+];
+
+var MRS_DRILL_MAX = 5, MRS_DRILL_PAY = 10, MRS_SHIELD_PAY = 15;
+
+/* ── 날짜·저장 (한국 시간 하루 기준 · 이 브라우저에만) ───────────────── */
+function mrsDay() {
+  try { if (typeof trKstDate === 'function') return trKstDate(); } catch (e) {}
+  return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+}
+function mrsLoad() {
+  var today = mrsDay(), o = { day: today, drills: 0, nodes: {}, shieldDay: '' };
+  try {
+    var d = JSON.parse(localStorage.getItem(MRS.KEY) || '{}');
+    if (d && typeof d === 'object') {
+      if (d.day === today) {
+        o.drills = Math.max(0, Math.floor(+d.drills || 0));
+        if (d.nodes && typeof d.nodes === 'object') {
+          for (var k in d.nodes) { if (d.nodes[k] === today) o.nodes[k] = today; }
+        }
+      }
+      if (typeof d.shieldDay === 'string') o.shieldDay = d.shieldDay;
+    }
+  } catch (e) {}
+  return o;
+}
+function mrsSave(o) { try { localStorage.setItem(MRS.KEY, JSON.stringify(o)); } catch (e) {} }
+function mrsMinedOn(id) { return mrsLoad().nodes[id] === mrsDay(); }
+function mrsShieldGot() { return mrsLoad().shieldDay === mrsDay(); }
+
+/* ══ ① 자원 노드 ═══════════════════════════════════════════════════════ */
+function mrsLabelSprite(def) {
+  var cv = spbCv(512, 128), g = cv.getContext('2d');
+  g.clearRect(0, 0, 512, 128);
+  g.fillStyle = 'rgba(24,10,6,.72)';
+  g.beginPath();
+  if (g.roundRect) g.roundRect(8, 26, 496, 76, 26); else g.rect(8, 26, 496, 76);
+  g.fill();
+  g.strokeStyle = 'rgba(255,214,150,.55)'; g.lineWidth = 3; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffe6c0'; g.font = spbFont(44, true);
+  g.fillText(def.name, 256, 66);
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  sp.scale.set(1.62, 0.40, 1);
+  return sp;
+}
+
+function mrsBuildNode(scene, def) {
+  var g = new THREE.Group();
+  var y = spbMarsH(def.x, def.z);
+  g.position.set(def.x, y, def.z);
+  g.rotation.y = Math.atan2(def.x, def.z) + 0.6;      /* 기지 쪽을 살짝 향한다 */
+
+  var rockMat = new THREE.MeshStandardMaterial({ color: 0x6b3a24, roughness: 0.96, metalness: 0.04, flatShading: true });
+  var base = new THREE.Mesh(new THREE.IcosahedronGeometry(1.02, 0), rockMat);
+  base.scale.set(1.18, 0.52, 1.02);
+  base.position.y = 0.10;
+  g.add(base);
+  var lip = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), rockMat);
+  lip.scale.set(1.1, 0.55, 1.0);
+  lip.position.set(0.62, 0.06, 0.34);
+  g.add(lip);
+
+  var crMat = new THREE.MeshStandardMaterial({
+    color: def.col, emissive: def.col, emissiveIntensity: 0.9,
+    roughness: 0.22, metalness: 0.55, flatShading: true
+  });
+  var crs = [];
+  [[0, 0.30, 0, 0.26, 1.05, 0], [0.34, 0.24, 0.16, 0.17, 0.72, 0.28], [-0.30, 0.22, -0.14, 0.15, 0.66, -0.30]]
+    .forEach(function (c) {
+      var m = new THREE.Mesh(new THREE.ConeGeometry(c[3], c[4], 5), crMat);
+      m.position.set(c[0], c[1] + c[4] * 0.5, c[2]);
+      m.rotation.set(c[5] * 0.5, c[5], c[5] * 0.4);
+      m.userData.hit = { kind: 'spb', act: 'drill', id: def.id };
+      m.castShadow = false;
+      g.add(m); crs.push(m);
+    });
+  base.userData.hit = { kind: 'spb', act: 'drill', id: def.id };
+
+  /* 바닥 발광 링 — 지형 위에 눕힌다(높이 0.06) */
+  var ringMat = new THREE.MeshBasicMaterial({
+    color: def.col, transparent: true, opacity: 0.34, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
+  });
+  var ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.42, 30), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.06;
+  ring.userData.hit = { kind: 'spb', act: 'drill', id: def.id };
+  g.add(ring);
+
+  /* 멀리서도 보이는 기둥 빛 + 머리 위 결정 */
+  var beamMat = new THREE.MeshBasicMaterial({
+    color: def.col, transparent: true, opacity: 0.13, depthWrite: false,
+    blending: THREE.AdditiveBlending, toneMapped: false
+  });
+  var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.1, 7, 1, true), beamMat);
+  beam.position.y = 1.35;
+  g.add(beam);
+  var beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0),
+    new THREE.MeshBasicMaterial({ color: def.col, toneMapped: false }));
+  beacon.position.y = 2.45;
+  g.add(beacon);
+
+  var label = mrsLabelSprite(def);
+  label.position.y = 2.72;
+  g.add(label);
+
+  scene.add(g);
+  return { def: def, g: g, crMat: crMat, ring: ring, ringMat: ringMat,
+           beam: beam, beacon: beacon, label: label, mined: false };
+}
+
+/* 쿨다운 표시 — 색감 변경(회색으로 가라앉는다) */
+function mrsMinedLook(n, on) {
+  if (!n) return;
+  n.mined = !!on;
+  if (on) {
+    n.crMat.color.setHex(n.def.col).lerp(new THREE.Color(0x5a5d64), 0.72);
+    n.crMat.emissive.setHex(0x1a1614);
+    n.crMat.emissiveIntensity = 0.08;
+    n.ringMat.opacity = 0.08;
+    n.beam.material.opacity = 0.03;
+    n.beacon.visible = false;
+    n.label.material.opacity = 0.42;
+  } else {
+    n.crMat.color.setHex(n.def.col);
+    n.crMat.emissive.setHex(n.def.col);
+    n.crMat.emissiveIntensity = 0.9;
+    n.ringMat.opacity = 0.34;
+    n.beam.material.opacity = 0.13;
+    n.beacon.visible = true;
+    n.label.material.opacity = 1;
+  }
+  n.label.material.transparent = true;
+}
+function mrsRefreshMined() {
+  for (var i = 0; i < MRS.list.length; i++) mrsMinedLook(MRS.list[i], mrsMinedOn(MRS.list[i].def.id));
+}
+
+/* ══ ② 기상 관제 · 변곡점 방어막 콘솔 ═════════════════════════════════ */
+function mrsConsoleBuild(domeG) {
+  var X = -5.0, Z = -3.0;
+  var RY = Math.atan2(-X, -Z);                 /* 돔 가운데(출입문 쪽)를 바라본다 */
+  var g = new THREE.Group();
+  g.position.set(X, 0.05, Z);
+  g.rotation.y = RY;
+
+  var dark = new THREE.MeshStandardMaterial({ color: 0x26303c, roughness: 0.44, metalness: 0.72 });
+  var steel = new THREE.MeshStandardMaterial({ color: 0xa9b3bf, roughness: 0.34, metalness: 0.86 });
+  var cyan = new THREE.MeshStandardMaterial({ color: 0x63d8ff, emissive: 0x1e6f96, emissiveIntensity: 0.75,
+    roughness: 0.3, metalness: 0.5 });
+  var goldM = new THREE.MeshStandardMaterial({ color: 0xd8b877, roughness: 0.28, metalness: 0.86,
+    emissive: 0x3c2d0d, emissiveIntensity: 0.4 });
+
+  var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.60, 0.14, 16), dark);
+  foot.position.y = 0.07; g.add(foot);
+  var post = new THREE.Mesh(new THREE.BoxGeometry(0.30, 1.06, 0.30), steel);
+  post.position.y = 0.66; g.add(post);
+  var collar = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.38), goldM);
+  collar.position.y = 1.22; g.add(collar);
+
+  /* 화면 — 살짝 위를 향해 기울인 판넬 */
+  var sg = new THREE.Group();
+  sg.position.set(0, 1.60, 0.02);
+  sg.rotation.x = -0.30;
+  g.add(sg);
+  var cv = spbCv(512, 320), ctx = cv.getContext('2d');
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  var frame = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.70, 0.09), dark);
+  frame.userData.hit = { kind: 'spb', act: 'wx' };
+  sg.add(frame);
+  var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.60),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  scr.position.z = 0.052;
+  scr.userData.hit = { kind: 'spb', act: 'wx' };
+  sg.add(scr);
+  var edge = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.74, 0.03),
+    new THREE.MeshBasicMaterial({ color: 0x63d8ff, transparent: true, opacity: 0.28,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  edge.position.z = -0.05;
+  sg.add(edge);
+
+  /* 머리 위 명판 */
+  var signTex = spbTextTex([
+    { text: '🛡️ 기상 관제 · 변곡점 방어막', size: 68, color: '#cdefff' },
+    { text: 'WEATHER DESK · INFLECTION SHIELD', size: 30, color: '#8fd8ff', gap: 42 }
+  ], { W: 1024, H: 280, bg: '#0b1a26' });
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 0.37),
+    new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, side: THREE.DoubleSide }));
+  sign.position.set(0, 2.24, 0.01);
+  sign.userData.hit = { kind: 'spb', act: 'wx' };
+  g.add(sign);
+  var signBack = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.42, 0.06), dark);
+  signBack.position.set(0, 2.24, -0.04);
+  g.add(signBack);
+
+  /* 옆 안내 판 — 무엇을 하는 콘솔인지 한눈에 */
+  var guideTex = spbTextTex([
+    { text: '모래폭풍 = 시장 변동성', size: 46, color: '#ffd7a8' },
+    { text: '원칙 · 손절선으로 막아냅니다', size: 40, color: '#cdefff', gap: 44 },
+    { text: '판넬을 눌러 가동', size: 34, color: '#8fd8ff', gap: 38 }
+  ], { W: 760, H: 320, bg: '#1a0d08' });
+  var guide = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.34),
+    new THREE.MeshBasicMaterial({ map: guideTex, toneMapped: false, side: THREE.DoubleSide }));
+  guide.position.set(-0.60, 1.40, 0.26);
+  guide.rotation.y = -0.58;
+  guide.userData.hit = { kind: 'spb', act: 'wx' };
+  g.add(guide);
+
+  /* 상태 표시등 3개 */
+  [[-0.16, 0x7dff9a], [0, 0xffc46a], [0.16, 0x63d8ff]].forEach(function (l, i) {
+    var d = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8),
+      new THREE.MeshBasicMaterial({ color: l[1], toneMapped: false }));
+    d.position.set(l[0], 1.34, 0.22);
+    if (i === 1) MRS.amber = d;
+    g.add(d);
+  });
+  var glow = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.1),
+    new THREE.MeshBasicMaterial({ color: 0x63d8ff, transparent: true, opacity: 0.12,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  glow.position.set(0, 1.62, -0.14);
+  sg.add(glow);
+
+  g.userData.hit = { kind: 'spb', act: 'wx' };
+  domeG.add(g);
+
+  /* 충돌 — 콘솔을 뚫고 지나가지 않게(돔 안 동선은 그대로) */
+  var gd = spbGeo('mars');
+  if (!gd.consoleSolid) { gd.solids.push({ x: X, z: Z, r: 0.86 }); gd.consoleSolid = true; }
+
+  MRS.console = { g: g, x: X, z: Z, ry: RY, cv: cv, ctx: ctx, tex: tex, scr: scr, sign: sign };
+  mrsPaintConsole(true);
+}
+
+/* 콘솔 화면 — 지금 상태(폭풍·방어막·오늘 시추)를 그린다 */
+function mrsFit(g, text, maxW, px, bold) {
+  var size = px;
+  g.font = spbFont(size, bold);
+  while (size > 11 && g.measureText(text).width > maxW) { size -= 2; g.font = spbFont(size, bold); }
+  return size;
+}
+function mrsPaintConsole(force) {
+  var C = MRS.console;
+  if (!C) return;
+  var g = C.ctx, W = C.cv.width, H = C.cv.height;
+  var d = mrsLoad();
+  var stormy = !!MRS.storm && MRS.wind > 0.18;
+  var bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, stormy ? '#3a1408' : '#061422');
+  bg.addColorStop(1, stormy ? '#5d2209' : '#10283c');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = MRS.shieldOn ? '#9fe8ff' : 'rgba(140,205,255,.55)';
+  g.lineWidth = 6; g.strokeRect(9, 9, W - 18, H - 18);
+  g.textAlign = 'center';
+  var t1 = '기상 관제 · 변곡점 방어막';
+  mrsFit(g, t1, W - 84, 34, true);
+  g.fillStyle = '#cdefff';
+  g.fillText(t1, W / 2, 60);
+  g.fillStyle = 'rgba(255,255,255,.60)'; g.font = spbFont(20, false);
+  g.fillText('MARS WEATHER DESK', W / 2, 96);
+
+  var st = stormy ? '모래폭풍(변동성) 접근' : '변동성 평온';
+  mrsFit(g, st, W - 60, 34, true);
+  g.fillStyle = stormy ? '#ffb08a' : '#8ff0c0';
+  g.fillText(st, W / 2, 156);
+  var sh = MRS.shieldOn ? '에너지 방어막 가동 중' : '방어막 대기';
+  mrsFit(g, sh, W - 60, 30, true);
+  g.fillStyle = MRS.shieldOn ? '#9fe8ff' : 'rgba(255,255,255,.72)';
+  g.fillText(sh, W / 2, 202);
+  g.font = spbFont(23, false);
+  g.fillStyle = 'rgba(255,255,255,.70)';
+  g.fillText('오늘 시추 ' + d.drills + ' / ' + MRS_DRILL_MAX + '회 · 방어막 보상 '
+    + (d.shieldDay === mrsDay() ? '완료' : '가능'), W / 2, 246);
+  g.fillStyle = 'rgba(160,225,255,.9)'; g.font = spbFont(23, true);
+  g.fillText('판넬을 눌러 관제 콘솔 열기', W / 2, 288);
+
+  C.tex.needsUpdate = true;
+  MRS.paintedAt = state.elapsed || 0;
+}
+
+/* ══ ① 시추 ════════════════════════════════════════════════════════════ */
+function mrsNodeById(id) {
+  for (var i = 0; i < MRS.list.length; i++) if (MRS.list[i].def.id === id) return MRS.list[i];
+  return null;
+}
+function mrsNearest() {
+  var best = null, bd = 1e9;
+  for (var i = 0; i < MRS.list.length; i++) {
+    var n = MRS.list[i];
+    var d = Math.hypot(n.def.x - SPB.pos.x, n.def.z - SPB.pos.z);
+    if (d < bd) { bd = d; best = n; }
+  }
+  return best ? { node: best, dist: bd } : null;
+}
+function mrsCanDrill(id) {
+  var n = mrsNodeById(id);
+  if (!n) return 'none';
+  if (mrsMinedOn(n.def.id)) return 'mined';
+  if (mrsLoad().drills >= MRS_DRILL_MAX) return 'limit';
+  return 'ok';
+}
+
+function mrsDrill(id) {
+  if (SPB.mode !== 'mars' || SPB.phase !== 'in') return false;
+  if (MRS.drill) return false;
+  var n = mrsNodeById(id);
+  if (!n) return false;
+  if (Math.hypot(n.def.x - SPB.pos.x, n.def.z - SPB.pos.z) > 5.0) {
+    toast('⛏️ 너무 멉니다 — 자원 노드 4.5m 안으로 다가가세요', 2400);
+    return false;
+  }
+  var can = mrsCanDrill(n.def.id);
+  if (can === 'mined') { toast('⛏️ 오늘 이미 시추한 노드입니다 — 다른 자원 노드를 찾아보세요', 2800); return false; }
+  if (can === 'limit') { toast('⛏️ 오늘 시추 5회를 모두 마쳤습니다 · 내일 다시 채굴할 수 있어요', 3000); return false; }
+
+  MRS.drill = { node: n, t: 0, dur: 1.5, paid: false };
+  SPB.shake = { t: 0, dur: 1.55, amp: 0.05 };
+  mrsBurstAt(n);
+  mrsSfx('drill');
+  spbShowPrompt(false);
+  SPB.hint = null;
+  toast('⛏️ ' + n.def.name + ' 시추 중…', 1300);
+  return true;
+}
+
+function mrsDrillDone(D) {
+  var n = D.node;
+  var d = mrsLoad();
+  if (d.nodes[n.def.id] !== mrsDay()) {
+    d.nodes[n.def.id] = mrsDay();
+    d.drills = Math.min(MRS_DRILL_MAX, d.drills + 1);
+    mrsSave(d);
+  }
+  mrsMinedLook(n, true);
+  if (typeof dkdReward === 'function') {
+    try { dkdReward(MRS_DRILL_PAY, '화성 기지 자원 시추 · ' + n.def.name, true); } catch (e) {}
+  }
+  var d2 = mrsLoad();
+  mrsPop('⛏️ 시추 완료 · ' + n.def.name,
+    '<span class="mrs-ins">' + n.def.insight + '</span>' +
+    '<span class="mrs-pay">🪙 +' + MRS_DRILL_PAY + ' DKD · 오늘 시추 ' + d2.drills + ' / ' + MRS_DRILL_MAX + '회</span>');
+  mrsPaintConsole(true);
+  if (MRS.wxOpen) mrsWxRender();
+}
+
+/* 시추 먼지 — 노드 자리에서 붉은 모래가 튄다(파티클 1장 재사용) */
+function mrsBurstAt(n) {
+  var B = MRS.burst;
+  if (!B) return;
+  var y = spbMarsH(n.def.x, n.def.z);
+  B.t = 0; B.on = true;
+  B.pts.visible = true;
+  var arr = B.arr, vel = B.vel, rnd = Math.random;
+  for (var i = 0; i < B.N; i++) {
+    var a = rnd() * 6.2832, r = 0.12 + rnd() * 0.42;
+    arr[i * 3] = n.def.x + Math.cos(a) * r;
+    arr[i * 3 + 1] = y + 0.35 + rnd() * 0.4;
+    arr[i * 3 + 2] = n.def.z + Math.sin(a) * r;
+    vel[i * 3] = Math.cos(a) * (0.7 + rnd() * 1.5);
+    vel[i * 3 + 1] = 1.2 + rnd() * 2.0;
+    vel[i * 3 + 2] = Math.sin(a) * (0.7 + rnd() * 1.5);
+  }
+  B.geo.attributes.position.needsUpdate = true;
+  B.pts.material.opacity = 0.9;
+}
+function mrsBurstTick(dt) {
+  var B = MRS.burst;
+  if (!B || !B.on) return;
+  B.t += dt;
+  var k = B.t / 1.6;
+  var arr = B.arr, vel = B.vel;
+  for (var i = 0; i < B.N; i++) {
+    arr[i * 3] += vel[i * 3] * dt;
+    arr[i * 3 + 1] += vel[i * 3 + 1] * dt;
+    arr[i * 3 + 2] += vel[i * 3 + 2] * dt;
+    vel[i * 3 + 1] -= 5.4 * dt;                 /* 화성 중력보다 조금 무겁게 — 금방 가라앉는다 */
+    if (arr[i * 3 + 1] < 0.02) { arr[i * 3 + 1] = 0.02; vel[i * 3 + 1] *= -0.18; }
+  }
+  B.geo.attributes.position.needsUpdate = true;
+  B.pts.material.opacity = 0.9 * Math.max(0, 1 - k);
+  if (k >= 1) { B.on = false; B.pts.visible = false; }
+}
+
+/* ══ ② 모래폭풍 · 방어막 ═══════════════════════════════════════════════ */
+function mrsStormStart(auto) {
+  if (SPB.mode !== 'mars' || SPB.phase !== 'in') return false;
+  if (MRS.storm) return false;
+  MRS.storm = { t: 0, dur: 32, shield: false, auto: !!auto };
+  mrsSfx('storm');
+  toast(auto ? '🌪️ 화성 상공에 시장 변동성 폭풍이 몰려옵니다' : '🌪️ 모래폭풍(변동성) 테스트 — 돔 콘솔에서 방어막을 가동하세요', 3200);
+  return true;
+}
+function mrsStormEnd(byShield) {
+  var was = !!MRS.storm;
+  MRS.storm = null;
+  MRS.nextAuto = (state.elapsed || 0) + 150;
+  if (was && !byShield) toast('🌪️ 폭풍이 스스로 지나갔습니다 — 원칙 없는 추격은 손실로 돌아옵니다', 3400);
+  mrsPaintConsole(true);
+  if (MRS.wxOpen) mrsWxRender();
+  return was;
+}
+function mrsShieldUp() {
+  if (SPB.mode !== 'mars' || SPB.phase !== 'in') return false;
+  if (MRS.shieldOn && MRS.shieldT < 1.7) return false;
+  MRS.shieldOn = true; MRS.shieldT = 0; MRS.shieldFade = 1; MRS.shieldMsg = false;
+  MRS.shieldOk = mrsShieldGot() ? 'again' : 'first';
+  if (!MRS.storm) {                      /* 폭풍이 없어도 방어막 연출은 보여 준다 */
+    MRS.storm = { t: 0, dur: 8, shield: true, auto: true };
+    MRS.storm.shield = true;
+  }
+  MRS.storm.shield = true;
+  mrsSfx('shield');
+  mrsAlert(false);
+  toast('🛡️ 변곡점 방어막 전개 중…', 1600);
+  return true;
+}
+function mrsShieldDone() {
+  MRS.shieldMsg = true;
+  var first = !mrsShieldGot();
+  if (first) {
+    var d = mrsLoad(); d.shieldDay = mrsDay(); mrsSave(d);
+    if (typeof dkdReward === 'function') {
+      try { dkdReward(MRS_SHIELD_PAY, '화성 변곡점 방어막 가동', true); } catch (e) {}
+    }
+  }
+  mrsPop('🛡️ 변곡점 방어막 가동 완료',
+    '<span class="mrs-ins">✅ 변곡점 방어막 가동 완료 — 원칙과 손절선으로 변동성을 막아냈습니다!</span>' +
+    (first ? '<span class="mrs-pay">🪙 +' + MRS_SHIELD_PAY + ' DKD · 오늘의 방어막 보상</span>'
+           : '<span class="mrs-pay">오늘 방어막 보상은 이미 받았습니다 · 내일 다시 받을 수 있어요</span>'));
+  mrsPaintConsole(true);
+  if (MRS.wxOpen) mrsWxRender();
+}
+
+/* 안개·하늘·먼지 — 폭풍 세기 MRS.wind(0~1) 하나로 전부 움직인다 */
+function mrsApplyWind() {
+  var sc = SPB.scenes.mars;
+  var w = MRS.wind;
+  if (!MRS.col) {
+    MRS.col = {
+      fogA: new THREE.Color(0xd98a58), fogB: new THREE.Color(0x8a3a1e),
+      zenA: new THREE.Color(0x33150a), zenB: new THREE.Color(0x1b0904),
+      midA: new THREE.Color(0xa8542a), midB: new THREE.Color(0x6a2916),
+      horA: new THREE.Color(0xf0b076), horB: new THREE.Color(0xa9653c),
+      tmp: new THREE.Color()
+    };
+  }
+  var C = MRS.col;
+  if (sc && sc.fog) {
+    sc.fog.density = 0.0090 + 0.0280 * w;
+    sc.fog.color.copy(C.fogA).lerp(C.fogB, w);
+  }
+  if (SPB.marsSkyMat) {
+    var u = SPB.marsSkyMat.uniforms;
+    u.uZenith.value.copy(C.zenA).lerp(C.zenB, w);
+    u.uMid.value.copy(C.midA).lerp(C.midB, w);
+    u.uHorizon.value.copy(C.horA).lerp(C.horB, w);
+  }
+  if (SPB.marsSun) SPB.marsSun.intensity = 1.28 - 0.66 * w;
+  if (SPB.marsFill) SPB.marsFill.intensity = 0.35 - 0.15 * w;
+  if (SPB.dust) {
+    var dm = SPB.dust.pts.material;
+    dm.opacity = 0.5 + 0.42 * w;
+    dm.size = 0.5 + 0.22 * w;
+  }
+}
+
+function mrsSwirlTick(dt) {
+  var S = MRS.swirl;
+  if (!S) return;
+  var on = MRS.wind > 0.02;
+  if (S.pts.visible !== on) S.pts.visible = on;
+  if (!on) return;
+  S.pts.material.opacity = 0.55 * MRS.wind;
+  S.pts.material.size = 0.26 + 0.20 * MRS.wind;
+  var cam = SPB.cams.mars;
+  if (!cam) return;
+  var arr = S.arr, cx = cam.position.x, cy = cam.position.y, cz = cam.position.z;
+  var sp = (13 + 27 * MRS.wind) * dt;
+  for (var i = 0; i < arr.length; i += 3) {
+    arr[i] += sp * 1.3;
+    arr[i + 1] += Math.sin((arr[i] + arr[i + 2]) * 0.55) * dt * 2.4;
+    arr[i + 2] += sp * 0.42;
+    if (arr[i] > cx + 19) arr[i] -= 38;
+    if (arr[i] < cx - 19) arr[i] += 38;
+    if (arr[i + 2] > cz + 19) arr[i + 2] -= 38;
+    if (arr[i + 2] < cz - 19) arr[i + 2] += 38;
+    if (arr[i + 1] > cy + 11) arr[i + 1] = cy - 2;
+    if (arr[i + 1] < cy - 3) arr[i + 1] = cy + 9;
+  }
+  S.geo.attributes.position.needsUpdate = true;
+}
+
+function mrsAlert(on) {
+  var el = $('mwxAlert');
+  if (!el) return;
+  var hide = !(!!on && SPB.mode === 'mars');
+  if (el.classList.contains('hidden') !== hide) el.classList.toggle('hidden', hide);
+}
+
+/* 화면 UI — 채굴 완료 팝업 */
+function mrsPop(title, html) {
+  var el = $('mrsPop');
+  if (!el) return;
+  $('mrs-pop-title').textContent = title;
+  $('mrs-pop-body').innerHTML = html;
+  el.classList.remove('hidden');
+  el.classList.add('show');
+  clearTimeout(MRS.popTimer);
+  MRS.popTimer = setTimeout(mrsPopHide, 6200);
+}
+function mrsPopHide() {
+  var el = $('mrsPop');
+  if (!el) return;
+  clearTimeout(MRS.popTimer);
+  el.classList.remove('show');
+  el.classList.add('hidden');
+}
+
+/* ══ 관제 콘솔 모달 ════════════════════════════════════════════════════ */
+function mrsWxInit() {
+  if (MRS.wxBound) return;
+  var close = $('mwx-close');
+  if (close) close.addEventListener('click', mrsWxClose);
+  var ov = $('marsWx');
+  if (ov) ov.addEventListener('click', function (e) {
+    if (e.target === ov && performance.now() - state.modalOpenedAt > 400) mrsWxClose();
+  });
+  var body = $('mwx-body');
+  if (body) body.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-mwx]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-mwx');
+    if (a === 'storm') mrsStormStart(false);
+    else if (a === 'shield') mrsShieldUp();
+    mrsWxRender();
+  });
+  MRS.wxBound = true;
+}
+function mrsWxOpen() {
+  mrsWxInit();
+  if (!$('marsWx')) return false;
+  if (MRS.wxOpen) { mrsWxRender(); return true; }
+  MRS.wxOpen = true;
+  mrsWxRender();
+  showOverlay('marsWx');
+  return true;
+}
+function mrsWxClose() {
+  if (!$('marsWx')) return false;
+  MRS.wxOpen = false;
+  hideOverlay('marsWx');
+  return true;
+}
+function mrsWxRender() {
+  var box = $('mwx-body');
+  if (!box) return;
+  var d = mrsLoad();
+  var stormy = !!MRS.storm;
+  var stTxt = stormy ? '🌪️ 폭풍 접근' : (MRS.wind > 0.22 ? '🌪️ 폭풍' : '🌤️ 평온');
+  var shTxt = MRS.shieldOn ? '🛡️ 가동 중' : '대기';
+  var got = d.shieldDay === mrsDay();
+  var rows = MRS_NODES.map(function (n) {
+    var mined = d.nodes[n.id] === mrsDay();
+    return '<li class="' + (mined ? 'done' : '') + '"><span>' + n.name + '</span>' +
+      '<b>' + (mined ? '오늘 시추 완료' : '채굴 가능') + '</b></li>';
+  }).join('');
+  box.innerHTML =
+    '<div class="mwx-cards">' +
+      '<div class="mwx-card"><span>변동성</span><b>' + stTxt + '</b></div>' +
+      '<div class="mwx-card"><span>방어막</span><b>' + shTxt + '</b></div>' +
+      '<div class="mwx-card"><span>오늘 시추</span><b>' + d.drills + ' / ' + MRS_DRILL_MAX + '</b></div>' +
+    '</div>' +
+    '<p class="mwx-note">' + (stormy
+      ? '지금 돔 밖은 <b>붉은 모래 폭풍</b>입니다. 방어막을 가동하면 폭풍이 잦아들고 <b>+' + MRS_SHIELD_PAY + ' DKD</b>를 받습니다(하루 1회).'
+      : '모래폭풍(변동성)을 불러 방어막을 시험할 수 있습니다. 돔 밖 지형은 그대로입니다.') + '</p>' +
+    '<div class="mwx-btns">' +
+      '<button type="button" class="mwx-b storm" data-mwx="storm">🌪️ 모래폭풍(변동성) 테스트</button>' +
+      '<button type="button" class="mwx-b shield" data-mwx="shield">🛡️ 변곡점 방어막 가동</button>' +
+    '</div>' +
+    '<div class="mwx-sec">🚗 돔 밖 자원 노드 · 오늘의 채굴</div>' +
+    '<ul class="mwx-list">' + rows + '</ul>' +
+    (got ? '<p class="mwx-done">✅ 오늘 방어막 보상은 이미 받았습니다 — 내일 다시 받을 수 있어요</p>' : '');
+}
+
+/* ══ 짧은 효과음 — 시추·폭풍·방어막(외부 파일 없이 합성) ══════════════ */
+function mrsSfx(kind) {
+  try {
+    if (state.voiceOn === false) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    SPB.ac = SPB.ac || new AC();
+    var ac = SPB.ac;
+    if (ac.state === 'suspended') ac.resume();
+    var t0 = ac.currentTime + 0.02;
+    if (kind === 'drill') {
+      var dur = 1.5;
+      var buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) {
+        var k = i / d.length;
+        var env = Math.sin(Math.PI * Math.min(1, k * 1.06));
+        d[i] = (Math.random() * 2 - 1) * env * (0.45 + 0.55 * Math.abs(Math.sin(i * 0.013)));
+      }
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(260, t0);
+      bp.frequency.linearRampToValueAtTime(820, t0 + dur * 0.75);
+      var gn = ac.createGain(); gn.gain.value = 0.085;
+      src.connect(bp); bp.connect(gn); gn.connect(ac.destination);
+      src.start(t0); src.stop(t0 + dur);
+      var o = ac.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(62, t0);
+      o.frequency.linearRampToValueAtTime(41, t0 + dur);
+      var og = ac.createGain();
+      og.gain.setValueAtTime(0.0001, t0);
+      og.gain.linearRampToValueAtTime(0.13, t0 + 0.18);
+      og.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(og); og.connect(ac.destination); o.start(t0); o.stop(t0 + dur);
+      return;
+    }
+    var dur2 = (kind === 'storm') ? 2.4 : 2.0;
+    var b2 = ac.createBuffer(1, Math.floor(ac.sampleRate * dur2), ac.sampleRate);
+    var d2 = b2.getChannelData(0);
+    for (var j = 0; j < d2.length; j++) {
+      var kk = j / d2.length;
+      d2[j] = (Math.random() * 2 - 1) * Math.sin(Math.PI * Math.min(1, kk * 1.02)) * 0.9;
+    }
+    var s2 = ac.createBufferSource(); s2.buffer = b2;
+    var f2 = ac.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 1.0;
+    if (kind === 'storm') { f2.frequency.setValueAtTime(180, t0); f2.frequency.linearRampToValueAtTime(900, t0 + dur2); }
+    else { f2.frequency.setValueAtTime(1100, t0); f2.frequency.linearRampToValueAtTime(2400, t0 + dur2 * 0.6); }
+    var g2 = ac.createGain(); g2.gain.value = kind === 'storm' ? 0.10 : 0.07;
+    s2.connect(f2); f2.connect(g2); g2.connect(ac.destination);
+    s2.start(t0); s2.stop(t0 + dur2);
+    if (kind === 'shield') {                 /* 솟아오르는 두 음 — 방어막이 펼쳐진다 */
+      [392, 587.33].forEach(function (f, idx) {
+        var os = ac.createOscillator(); os.type = 'triangle';
+        os.frequency.setValueAtTime(f * 0.75, t0 + idx * 0.18);
+        os.frequency.linearRampToValueAtTime(f, t0 + 0.5 + idx * 0.18);
+        var gs = ac.createGain();
+        gs.gain.setValueAtTime(0.0001, t0 + idx * 0.18);
+        gs.gain.linearRampToValueAtTime(0.09, t0 + 0.5 + idx * 0.18);
+        gs.gain.linearRampToValueAtTime(0.0001, t0 + 2.0 + idx * 0.18);
+        os.connect(gs); gs.connect(ac.destination);
+        os.start(t0 + idx * 0.18); os.stop(t0 + 2.1 + idx * 0.18);
+      });
+    }
+  } catch (e) {}
+}
+
+/* ══ 매 프레임 (화성에 있는 동안) ═════════════════════════════════════ */
+function mrsTick(dt, t) {
+  if (SPB.mode !== 'mars') return;
+
+  /* ① 시추 — 1.5초 뒤 채굴 완료 */
+  var D = MRS.drill;
+  if (D) {
+    D.t += dt;
+    if (!D.paid && D.t >= D.dur) { D.paid = true; mrsDrillDone(D); }
+    if (D.t >= D.dur + 0.35) MRS.drill = null;
+  }
+  mrsBurstTick(dt);
+
+  /* ② 폭풍 세기·안개 */
+  var want = MRS.storm ? 1 : 0;
+  if (Math.abs(want - MRS.wind) > 0.002) {
+    MRS.wind += (want - MRS.wind) * Math.min(1, dt * (want > MRS.wind ? 0.55 : 0.65));
+    mrsApplyWind();
+  }
+  mrsAlert(MRS.wind > 0.28 && !!MRS.storm);
+  mrsSwirlTick(dt);
+
+  /* ③ 방어막 — 서서히 솟아오른다 */
+  if (MRS.shieldOn) {
+    MRS.shieldT += dt;
+    var k = spbClamp(MRS.shieldT / 1.7, 0, 1);
+    var e = k * k * (3 - 2 * k);
+    if (MRS.storm && MRS.shieldT >= 1.7) mrsStormEnd(true);
+    if (MRS.wind < 0.05 && MRS.shieldT > 5) MRS.shieldFade = Math.max(0, MRS.shieldFade - dt * 0.6);
+    var F = e * MRS.shieldFade;
+    var sh = MRS.shield;
+    if (sh) {
+      sh.g.visible = F > 0.004;
+      var s = 0.22 + 0.78 * e;
+      sh.g.scale.set(s, 0.30 + 0.70 * e, s);
+      sh.core.material.uniforms.uStr.value = 0.95 * F * (0.94 + 0.06 * Math.sin(t * 2.4));
+      sh.core.material.uniforms.uBase.value = 0.16 * F;
+      sh.wire.material.opacity = 0.18 * F;
+      sh.base.material.opacity = 0.35 * F;
+      sh.base.scale.setScalar(0.4 + 0.6 * e);
+      sh.g.rotation.y += dt * 0.06;
+    }
+    if (k >= 1 && !MRS.shieldMsg) mrsShieldDone();
+    if (MRS.shieldFade <= 0) { MRS.shieldOn = false; if (sh) sh.g.visible = false; }
+  }
+
+  /* ④ 자동 폭풍 — 화성 체류 중 150초마다 (방어막이 없을 때만) */
+  if (!MRS.storm && !MRS.shieldOn && MRS.nextAuto && t > MRS.nextAuto) mrsStormStart(true);
+
+  /* ⑤ 콘솔 화면 갱신 */
+  if (MRS.console && (t - MRS.paintedAt) > 3) mrsPaintConsole();
+  if (MRS.console && MRS.console.sign) {
+    var pulse = 0.55 + 0.45 * Math.sin(t * 3.0);
+    if (MRS.amber) MRS.amber.material.color.setRGB(1, 0.55 + 0.35 * pulse, 0.25 + 0.2 * pulse);
+  }
+
+  /* ⑥ 자원 노드 이름표 — 가까이 서면 사라져 시야를 가리지 않는다 */
+  for (var ni = 0; ni < MRS.list.length; ni++) {
+    var nd = MRS.list[ni];
+    var dd = Math.hypot(nd.def.x - SPB.pos.x, nd.def.z - SPB.pos.z);
+    var op = spbClamp((dd - 3.0) / 5.0, 0, 1) * (nd.mined ? 0.45 : 1);
+    if (Math.abs(nd.label.material.opacity - op) > 0.02) nd.label.material.opacity = op;
+    nd.label.visible = op > 0.03;
+    if (nd.beacon.visible) {
+      nd.beacon.rotation.y = t * 1.2;
+      nd.beacon.position.y = 2.45 + Math.sin(t * 1.6 + ni) * 0.06;
+    }
+  }
+}
+
+/* 화성 도착 — 상태를 새로 세운다 */
+function mrsMarsOn() {
+  MRS.storm = null;
+  MRS.drill = null;
+  MRS.wind = 0;
+  mrsApplyWind();
+  MRS.shieldOn = false; MRS.shieldT = 0; MRS.shieldFade = 1; MRS.shieldMsg = false;
+  if (MRS.shield) MRS.shield.g.visible = false;
+  if (MRS.swirl) { MRS.swirl.pts.visible = false; MRS.swirl.pts.material.opacity = 0; }
+  if (MRS.burst) { MRS.burst.on = false; MRS.burst.pts.visible = false; }
+  SPB.shake = null;
+  MRS.nextAuto = (state.elapsed || 0) + 150;
+  mrsRefreshMined();
+  mrsAlert(false);
+  mrsPopHide();
+  mrsPaintConsole(true);
+  if (MRS.wxOpen) mrsWxRender();
+}
+
+/* 화성을 떠날 때 — 파티클·타이머·안개를 모두 원래대로 되돌린다 */
+function mrsMarsOff() {
+  MRS.storm = null;
+  MRS.drill = null;
+  MRS.wind = 0;
+  MRS.nextAuto = 0;
+  MRS.shieldOn = false; MRS.shieldT = 0; MRS.shieldFade = 1; MRS.shieldMsg = false;
+  if (MRS.shield) MRS.shield.g.visible = false;
+  if (MRS.swirl) { MRS.swirl.pts.visible = false; MRS.swirl.pts.material.opacity = 0; }
+  if (MRS.burst) { MRS.burst.on = false; MRS.burst.pts.visible = false; }
+  SPB.shake = null;
+  mrsApplyWind();
+  mrsAlert(false);
+  mrsPopHide();
+  mrsWxClose();
+}
+
+/* 씬을 지을 때 한 번 — 노드·콘솔·파티클·쉴드 */
+function mrsBuild(scene, domeG) {
+  if (MRS.built) return;
+  MRS.built = true;
+  var i;
+  for (i = 0; i < MRS_NODES.length; i++) MRS.list.push(mrsBuildNode(scene, MRS_NODES[i]));
+  mrsConsoleBuild(domeG);
+
+  /* 시추 먼지 — 120점 1장 재사용(매번 새로 만들지 않는다) */
+  var BN = 120;
+  var arr = new Float32Array(BN * 3), vel = new Float32Array(BN * 3);
+  var bgeo = new THREE.BufferGeometry();
+  bgeo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  var bpts = new THREE.Points(bgeo, new THREE.PointsMaterial({
+    color: 0xff8a52, size: 0.19, map: spbDotTex(), transparent: true,
+    opacity: 0, depthWrite: false, sizeAttenuation: true
+  }));
+  bpts.visible = false;
+  scene.add(bpts);
+  MRS.burst = { pts: bpts, geo: bgeo, arr: arr, vel: vel, N: BN, t: 0, on: false };
+
+  /* 모래폭풍 회오리 — 카메라를 따라다니는 저부하 점 1장 */
+  var SN = 200;
+  var sarr = new Float32Array(SN * 3);
+  for (i = 0; i < SN; i++) {
+    sarr[i * 3] = (Math.random() - 0.5) * 40;
+    sarr[i * 3 + 1] = Math.random() * 12;
+    sarr[i * 3 + 2] = (Math.random() - 0.5) * 40;
+  }
+  var sgeo = new THREE.BufferGeometry();
+  sgeo.setAttribute('position', new THREE.BufferAttribute(sarr, 3));
+  var spts = new THREE.Points(sgeo, new THREE.PointsMaterial({
+    color: 0xffa063, size: 0.55, map: spbDotTex(), transparent: true,
+    opacity: 0, depthWrite: false, sizeAttenuation: true
+  }));
+  spts.visible = false;
+  scene.add(spts);
+  MRS.swirl = { pts: spts, geo: sgeo, arr: sarr, N: SN };
+
+  /* 🛡️ 에너지 방어막 구체 — 돔을 감싼다(보일 때만 그린다) */
+  var shG = new THREE.Group();
+  var coreMat = spbFresnelMat(0x6fd0ff, 1.9, 0.95, 0.16);
+  coreMat.depthWrite = false;
+  var core = new THREE.Mesh(new THREE.SphereGeometry(9.15, 28, 18), coreMat);
+  shG.add(core);
+  var wire = new THREE.Mesh(new THREE.IcosahedronGeometry(9.22, 2),
+    new THREE.MeshBasicMaterial({ color: 0x9fe8ff, wireframe: true, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
+  shG.add(wire);
+  var baseRing = new THREE.Mesh(new THREE.RingGeometry(8.4, 9.6, 48),
+    new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  baseRing.rotation.x = -Math.PI / 2;
+  baseRing.position.y = 0.08;
+  shG.add(baseRing);
+  shG.visible = false;
+  scene.add(shG);
+  MRS.shield = { g: shG, core: core, wire: wire, base: baseRing };
+
+  mrsRefreshMined();
+  mrsApplyWind();
+}
+
+/* 검증용 상태 */
+function mrsInfo() {
+  var d = mrsLoad();
+  var out = {
+    day: d.day, drills: d.drills, max: MRS_DRILL_MAX, pay: MRS_DRILL_PAY,
+    shieldPay: MRS_SHIELD_PAY, shieldGot: d.shieldDay === d.day,
+    nodes: MRS.list.map(function (n) {
+      var o = { id: n.def.id, name: n.def.name, x: n.def.x, z: n.def.z,
+                y: +n.g.position.y.toFixed(3), terrain: +spbMarsH(n.def.x, n.def.z).toFixed(3),
+                mined: mrsMinedOn(n.def.id), col: '#' + n.crMat.color.getHexString(),
+                labelOp: +n.label.material.opacity.toFixed(2),
+                dist: +Math.hypot(n.def.x - SPB.pos.x, n.def.z - SPB.pos.z).toFixed(2) };
+      var cam = SPB.cams.mars;
+      if (cam) {
+        var p = new THREE.Vector3(n.def.x, n.g.position.y + 0.55, n.def.z);
+        var v = p.clone().project(cam);
+        o.sx = +((v.x * 0.5 + 0.5) * 100).toFixed(1);
+        o.sy = +((-v.y * 0.5 + 0.5) * 100).toFixed(1);
+        o.front = v.z < 1;
+      }
+      return o;
+    }),
+    storm: MRS.storm ? { on: true, t: +MRS.storm.t.toFixed(2), shield: !!MRS.storm.shield, auto: !!MRS.storm.auto } : { on: false },
+    wind: +MRS.wind.toFixed(3),
+    fog: SPB.scenes.mars && SPB.scenes.mars.fog ? +SPB.scenes.mars.fog.density.toFixed(4) : null,
+    fogHex: SPB.scenes.mars && SPB.scenes.mars.fog ? '#' + SPB.scenes.mars.fog.color.getHexString() : null,
+    sun: SPB.marsSun ? +SPB.marsSun.intensity.toFixed(3) : null,
+    shieldOn: MRS.shieldOn, shieldT: +MRS.shieldT.toFixed(2),
+    shieldVisible: !!(MRS.shield && MRS.shield.g.visible),
+    shieldStr: MRS.shield ? +MRS.shield.core.material.uniforms.uStr.value.toFixed(3) : null,
+    drill: MRS.drill ? { id: MRS.drill.node.def.id, t: +MRS.drill.t.toFixed(2) } : null,
+    burst: !!(MRS.burst && MRS.burst.on),
+    swirl: !!(MRS.swirl && MRS.swirl.pts.visible),
+    alert: !!($('mwxAlert') && !$('mwxAlert').classList.contains('hidden')),
+    pop: !!($('mrsPop') && !$('mrsPop').classList.contains('hidden')),
+    popText: $('mrsPop') ? ($('mrs-pop-title').textContent + ' | ' + $('mrs-pop-body').textContent) : '',
+    wxOpen: MRS.wxOpen,
+    console: MRS.console ? (function () {
+      var p = new THREE.Vector3();
+      MRS.console.scr.getWorldPosition(p);
+      var cam = SPB.cams.mars, sx = null, sy = null, front = null;
+      if (cam) {
+        var v = p.clone().project(cam);
+        sx = +((v.x * 0.5 + 0.5) * 100).toFixed(1);
+        sy = +((-v.y * 0.5 + 0.5) * 100).toFixed(1);
+        front = v.z < 1;
+      }
+      return { built: true, x: MRS.console.x, z: MRS.console.z, ry: +MRS.console.ry.toFixed(3),
+               wx: +p.x.toFixed(2), wy: +p.y.toFixed(2), wz: +p.z.toFixed(2),
+               sx: sx, sy: sy, front: front,
+               dist: +Math.hypot(MRS.console.x - SPB.pos.x, MRS.console.z - SPB.pos.z).toFixed(2) };
+    })() : null,
+    dkd: (typeof dkdLoad === 'function') ? (dkdLoad(), DKD.balance) : null,
+    ledger: (typeof dkdLoad === 'function') ? (dkdLoad(), DKD.log.slice(0, 6).map(function (r) {
+      return { why: r.why, amt: r.amt };
+    })) : []
+  };
+  return out;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -3058,6 +4045,15 @@ function spbSpaceTap(clientX, clientY) {
     if (h.act === 'exchange') {
       if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
       else toast('🪙 거래소를 준비하고 있습니다', 2000);
+      return true;
+    }
+    /* (?v=107) 화성 — 자원 노드 시추 · 기상 관제 콘솔 */
+    if (h.act === 'drill') {
+      if (typeof mrsDrill === 'function') mrsDrill(h.id);
+      return true;
+    }
+    if (h.act === 'wx') {
+      if (typeof mrsWxOpen === 'function') mrsWxOpen();
       return true;
     }
   }
