@@ -33946,8 +33946,8 @@
       var hit1 = (p.guardStatus === 'target1_hit' || p.guardStatus === 'target2_hit');
       var badge = hit1 ? ('<div class="ex-hit1">🎯 1차 목표 도달 · 2차 목표 진행중</div>' +
                           '<div class="ex-hit1sub">정산 기준 — ' + (p.targetSrc || '2차 목표') + ' 도달 / 손절선 이탈</div>') : '';
+      /* 종목명 아래 줄 — 확정 매매 상품 정보만(연구소 점수·등급 용어는 넣지 않는다) */
       var meta = ['월물 ' + (p.contract || '—'), '진입 ' + (p.entryDate || '—')];
-      if (p.score) meta.push('점수 ' + (+p.score).toFixed(1) + '점');
       var mq = exchMaskNum(p.decimals);
       var lock = '<div class="ex-lock">' +
           '<div class="ex-lockrow"><span>진입가</span><i>' + mq + '</i><em>🔒</em></div>' +
