@@ -47863,9 +47863,10 @@ function spbArrive(to) {
   document.body.classList.remove(to === 'moon' ? 'space-mars' : 'space-moon');
   if (SPB.dom.other) SPB.dom.other.textContent = to === 'moon' ? '🔴 화성 분점' : '🌙 달 분점';
   if (SPB.dom.note) {
+    /* (?v=103) 단추가 하나 늘어 단추 줄 위쪽은 짧게 — 한 줄로 */
     SPB.dom.note.textContent = to === 'moon'
-      ? '화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차 탑승 · 🚀 저중력 점프'
-      : '화면을 끌어 둘러보세요 · 👁 시점 · 🚗 궤도차 · 돔 안으로 걸어 들어가 전광판을 보세요';
+      ? '화면을 끌어 둘러보세요 · 👁 시점'
+      : '화면을 끌어 둘러보세요 · 돔 안 전광판';
   }
   if (SPB.dom.hud) SPB.dom.hud.classList.add('show');
   SPB.boardAt = 0;
