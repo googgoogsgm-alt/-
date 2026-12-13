@@ -3555,7 +3555,7 @@ function mrsSwirlTick(dt) {
   if (S.pts.visible !== on) S.pts.visible = on;
   if (!on) return;
   S.pts.material.opacity = 0.55 * MRS.wind;
-  S.pts.material.size = 0.26 + 0.20 * MRS.wind;
+  S.pts.material.size = 0.13 + 0.10 * MRS.wind;
   var cam = SPB.cams.mars;
   if (!cam) return;
   var arr = S.arr, cx = cam.position.x, cy = cam.position.y, cz = cam.position.z;
@@ -3792,7 +3792,7 @@ function mrsTick(dt, t) {
   for (var ni = 0; ni < MRS.list.length; ni++) {
     var nd = MRS.list[ni];
     var dd = Math.hypot(nd.def.x - SPB.pos.x, nd.def.z - SPB.pos.z);
-    var op = spbClamp((dd - 3.0) / 5.0, 0, 1) * (nd.mined ? 0.45 : 1);
+    var op = spbClamp((dd - 2.2) / 2.8, 0, 1) * (nd.mined ? 0.45 : 1);
     if (Math.abs(nd.label.material.opacity - op) > 0.02) nd.label.material.opacity = op;
     nd.label.visible = op > 0.03;
     if (nd.beacon.visible) {
@@ -3846,13 +3846,13 @@ function mrsBuild(scene, domeG) {
   for (i = 0; i < MRS_NODES.length; i++) MRS.list.push(mrsBuildNode(scene, MRS_NODES[i]));
   mrsConsoleBuild(domeG);
 
-  /* 시추 먼지 — 120점 1장 재사용(매번 새로 만들지 않는다) */
-  var BN = 120;
+  /* 시추 먼지 — 150점 1장 재사용(매번 새로 만들지 않는다). 모래알 크기로 작게 */
+  var BN = 150;
   var arr = new Float32Array(BN * 3), vel = new Float32Array(BN * 3);
   var bgeo = new THREE.BufferGeometry();
   bgeo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
   var bpts = new THREE.Points(bgeo, new THREE.PointsMaterial({
-    color: 0xff8a52, size: 0.19, map: spbDotTex(), transparent: true,
+    color: 0xff8a52, size: 0.085, map: spbDotTex(), transparent: true,
     opacity: 0, depthWrite: false, sizeAttenuation: true
   }));
   bpts.visible = false;
