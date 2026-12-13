@@ -33481,10 +33481,11 @@
      · 상품은 **positions.json(1F 「매매중인 상품 수익율」 = 확정 매매)에서만 만든다** —
        3층 연구실(lab_research.json)의 후보·판정은 팔지 않는다. 확정된 정보만 파는 회사 원칙.
        구매 전에는 종목·방향·월물·진입일·등급·가격만 보이고, 진입가·1·2차 목표·손절선(과 1계약
-       예상 손익 금액)은 잠금(실제 값을 DOM 에 넣지 않음)이며 구매·프리패스 뒤에만 열린다.
+       예상 손익 금액)은 잠금(실제 값을 DOM 에 넣지 않음)이며 구매 뒤에만 열린다.
        현재 시세·수익률도 구매 뒤. 진입 근거 문구는 카드에 넣지 않는다.
      · DKD 잔액·구매·투표·정산 기록은 이 브라우저(localStorage)에만 남는다(1단계 내부 전용·현금 환전 없음).
-     · 회장님(관리자 인증 기기)은 DKD 차감 없이 **프리패스**로 열람한다.
+     · 회장님(관리자 인증 기기)도 거래소에서는 방문자와 똑같이 **DKD 를 내고** 열람·취소·정산한다
+       (2026-12-13 지시 "나도 방문자 버튼으로 바꿔"). 3F 연구실 등 다른 관리자 PIN 권한은 그대로.
      ══════════════════════════════════════════════════════════════════ */
   var EXCH = {
     KEY: 'mg_dkd_exchange_v1',
@@ -33496,10 +33497,9 @@
   };
 
   function exchNow() { return EXCH.testNow || Date.now(); }
-  function exchPass() {
-    try { return typeof avatarLooksLikeChairman === 'function' && avatarLooksLikeChairman(); }
-    catch (e) { return false; }
-  }
+  /* (?v=106) 거래소는 회장님도 방문자와 똑같이 DKD 로 산다 — 프리패스 없음.
+     (3F 연구실·관리자 PIN 등 다른 권한은 avatarLooksLikeChairman 을 그대로 쓴다.) */
+  function exchPass() { return false; }
   /* "2026-12-12 07:10 KST" 같은 한국 시간 문자열 → ms(UTC) */
   function exchKstMs(s) {
     var m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
@@ -33798,22 +33798,19 @@
     var now = exchNow();
     if (p.expireAt && now > p.expireAt) { toast('⌛ 판매가 끝난 정보입니다 — 다음 확정 매매를 기다려 주세요'); return false; }
     if (exchRemain(p) <= 0) { toast('🎫 이 리포트는 10부 모두 팔렸습니다'); return false; }
-    var pass = exchPass();
     var price = exchPriceAt(p, now);
     var use = (mode === 'double') ? 'double' : 'guarantee';
     var paid = 0;
-    if (!pass) {
-      dkdLoad();
-      if (DKD.balance < price) {
-        toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
-        return false;
-      }
-      if (!dkdSpend(price, 'DKD 정보 거래소 · ' + p.name + (p.side ? (p.side === 'buy' ? ' 매수' : ' 매도') : ''), true)) {
-        toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
-        return false;
-      }
-      paid = price;
+    dkdLoad();
+    if (DKD.balance < price) {
+      toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
+      return false;
     }
+    if (!dkdSpend(price, 'DKD 정보 거래소 · ' + p.name + (p.side ? (p.side === 'buy' ? ' 매수' : ' 매도') : ''), true)) {
+      toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
+      return false;
+    }
+    paid = price;
     var b = {
       uid: 'x' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36),
       pid: p.id, kind: p.kind, name: p.name, symbol: p.symbol, contract: p.contract,
@@ -33823,7 +33820,7 @@
       target1: p.target1, target2: p.target2, stopLoss: p.stopLoss,
       guardStatus: p.guardStatus, alert: p.alert || '',
       target: p.target, targetSrc: p.targetSrc, stop: p.stop, stopSrc: p.stopSrc,
-      px: p.px, paid: paid, mode: pass ? 'pass' : use, at: now,
+      px: p.px, paid: paid, mode: use, at: now,
       expireAt: p.expireAt || 0, evidence: p.evidence || '',
       status: 'open', settled: false, vote: ''
     };
@@ -33835,8 +33832,7 @@
     if (typeof spbExchPaint === 'function') { try { spbExchPaint(true); } catch (e) {} }
     EXCH.tab = 'mine';                    /* 열자마자 잠금이 풀린 내용을 보여 준다 */
     exchRender();
-    toast(pass ? ('👑 회장님 프리패스 — ' + p.name + ' 확정 매매 정보를 열었습니다')
-               : ('📂 매매 정보 열람 — ' + p.name + ' (−' + dkdFmt(paid) + ' DKD)'));
+    toast('📂 매매 정보 열람 — ' + p.name + ' (−' + dkdFmt(paid) + ' DKD)');
     return true;
   }
 
@@ -33854,7 +33850,7 @@
 
   /* 구매 취소 — 아직 정산되지 않은 건만. 재고(10부)·판매 수·투표도 함께 되돌린다.
      · 일반 구매(paid>0)는 지불한 DKD 를 지갑에 환불하고 원장에 남긴다.
-     · 회장님 프리패스(pass·paid 0)는 차감이 없었으니 기록만 정리한다. */
+     · 차감이 없던 옛 기록(paid 0)은 지갑 변화 없이 기록만 정리한다. */
   function exchCancel(uid) {
     exchLoadState();
     var b = exchFind(uid);
@@ -33873,7 +33869,7 @@
     if (exchIsOpen()) exchRender();
     toast(paid > 0
       ? ('↩️ 구매가 취소되었어요 · ' + dkdFmt(paid) + ' DKD 환불 · 10부 한정 ' + label + ' 1부 복구')
-      : '↩️ 구매가 취소되었어요 · 프리패스 기록을 정리했습니다');
+      : '↩️ 구매가 취소되었어요 · 기록을 정리했습니다');
     return true;
   }
 
@@ -33937,7 +33933,7 @@
       return '<div class="ex-empty">⏳ 신규 매매 정보 대기 중입니다<br>' +
         '1층 「매매중인 상품 수익율」 게시판에 확정 매매 종목이 등록되면 여기에 올라옵니다.</div>';
     }
-    var now = exchNow(), pass = exchPass(), bal = DKD.balance, html = '';
+    var now = exchNow(), bal = DKD.balance, html = '';
     ps.forEach(function (p) {
       var base = +p.price || 0, price = exchPriceAt(p, now);
       var early = price < base;
@@ -33965,10 +33961,10 @@
           '<button type="button" class="ex-mode' + (mode === 'double' ? ' on' : '') + '" data-ex-mode="double" data-ex-id="' + dkdEsc(p.id) + '">🔥 2배 도전형<small>적중 시 DKD 2배 보상</small></button>' +
         '</div>';
       var note = '';
-      if (!pass && bal < price && !soldOut && !expired) {
+      if (bal < price && !soldOut && !expired) {
         note = '<p class="ex-note">🪙 DKD가 ' + dkdFmt(price - bal) + ' 부족해요 · 1층 보물찾기·출석으로 DKD를 모을 수 있어요</p>';
       }
-      var btnTxt = pass ? '👑 회장님 프리패스 — 바로 열람' : ('🪙 ' + dkdFmt(price) + ' DKD로 열람하기');
+      var btnTxt = '🪙 ' + dkdFmt(price) + ' DKD로 열람하기';
       if (soldOut) btnTxt = '🎫 10부 모두 팔림';
       else if (expired) btnTxt = '⌛ 판매 종료';
       html += '<article class="ex-card' + (p.kind === 'high' ? ' high' : '') + '">' +
@@ -34004,7 +34000,7 @@
         if (q.usd != null) b.lastUsd = q.usd;
       }
       var dirTxt = b.side === 'buy' ? '매수' : (b.side === 'sell' ? '매도' : '—');
-      var modeTxt = b.mode === 'pass' ? '👑 프리패스' : (b.mode === 'double' ? '🔥 2배 도전형' : '🛡️ 보증형');
+      var modeTxt = b.mode === 'double' ? '🔥 2배 도전형' : '🛡️ 보증형';
       var ln = '<div class="ex-open">' +
           '<div class="ln">' +
             '<span>진입가 <b>' + exchPx(b.entryPrice, b.decimals) + '</b>' + (b.entryDate ? (' · ' + dkdEsc(b.entryDate)) : '') + '</span>' +
