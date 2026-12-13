@@ -2985,8 +2985,8 @@ function spbRingHint(kind) {
   }
   if (SPB.hint === 'exchange') SPB.hint = null;
 
-  /* (?v=107) 🔴 화성 — 🛡️ 기상 관제 콘솔 · ⛏️ 자원 노드 알약 */
-  if (kind === 'mars' && !SPB.ride && !SPB.caller && !document.body.classList.contains('modal-open')) {
+  /* (?v=107) 🔴 화성 — 🛡️ 기상 관제 콘솔 · ⛏️ 자원 노드 알약(궤도차로 몰고 와도 뜼다) */
+  if (kind === 'mars' && !SPB.caller && !document.body.classList.contains('modal-open')) {
     var cn = MRS.console;
     if (cn) {
       var cd = Math.hypot(cn.x - SPB.pos.x, cn.z - SPB.pos.z);
