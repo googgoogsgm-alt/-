@@ -2812,6 +2812,15 @@
   .ex-open .ln{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;font-weight:800;color:#2a4a33}
   .ex-open .ln b{font-variant-numeric:tabular-nums}
   .ex-open p{margin:6px 0 0;font-size:10.5px;font-weight:700;color:#4a5c50;line-height:1.55;white-space:pre-line}
+  .ex-lvl{margin-top:7px;display:grid;gap:3px}
+  .ex-lrow{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:6px;align-items:baseline;
+    font-size:10.5px;font-weight:800;color:#2a4a33}
+  .ex-lrow span{color:#5b6b85;font-weight:900}
+  .ex-lrow b{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ex-lrow em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ex-lrow em.up{color:#1f7a4a}
+  .ex-lrow em.dn{color:#a33125}
+  .ex-locknote{margin:5px 0 0;font-size:9.5px;font-weight:800;color:#8b96a8;line-height:1.4}
   .ex-vote{display:flex;gap:6px;margin-top:8px}
   .ex-vote button{flex:1 1 0;border:1.3px solid var(--line);background:#fff;border-radius:12px;padding:9px 5px;
     cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:900;color:var(--ink-2)}
@@ -2822,6 +2831,9 @@
   .ex-status.hit{background:#eaf7ee;color:#1f7a4a}
   .ex-status.stop{background:#fdeeec;color:#a33125}
   .ex-status.exp{background:#f4f1e8;color:#7a6a3a}
+  .ex-cancel{margin-top:7px;width:100%;border:1.2px solid #e6d6a6;background:#fffdf6;border-radius:11px;
+    padding:8px 6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:900;color:#8a5a12}
+  .ex-cancel:active{transform:scale(.99)}
   .ex-empty{padding:18px 12px;border-radius:16px;background:#f6f8fc;border:1px dashed #d5dce8;
     text-align:center;font-size:11.5px;font-weight:800;color:#5b6b85;line-height:1.6}
   .ex-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
@@ -2846,6 +2858,8 @@
     .ex-price b{font-size:18px}
     .ex-stock{margin-left:0}
     .ex-row{grid-template-columns:28px minmax(0,1fr) 48px 40px;font-size:11px}
+    .ex-lrow{grid-template-columns:46px minmax(0,1fr) auto;font-size:10px;gap:4px}
+    .ex-lrow em{font-size:9.5px}
   }
 
   /* ═══ 🛗 200층 트윈 스카이 타워 — 엘리베이터 층 선택 창 ═══ */
@@ -33511,6 +33525,48 @@
     for (var i = 0; i < d; i++) s += '0';
     return s;
   }
+  /* 부호 있는 % · 금액(USD) — 예: +7.07% · +$2,610 · -$831 */
+  function exchPct(v, dec) {
+    var n = +v;
+    if (!isFinite(n)) return '—';
+    var d = (dec == null) ? 2 : dec;
+    return (n > 0 ? '+' : '') + n.toFixed(d) + '%';
+  }
+  function exchUsd(v) {
+    var n = +v;
+    if (!isFinite(n)) return '—';
+    var a = Math.abs(n), s;
+    try {
+      s = (a >= 1000) ? Math.round(a).toLocaleString('en-US')
+        : (a >= 10 ? String(Math.round(a)) : a.toFixed(0));
+    } catch (e) { s = String(Math.round(a)); }
+    return (n > 0 ? '+' : (n < 0 ? '-' : '')) + '$' + s;
+  }
+  /* 1계약 기준 예상 손익 — 매수: (목표-진입)×승수, 매도: (진입-목표)×승수 */
+  function exchLevelCalc(b, lv) {
+    var ep = +b.entryPrice, m = +b.multiplier, t = +lv;
+    if (!isFinite(ep) || ep <= 0 || !isFinite(m) || m <= 0 || !isFinite(t)) return null;
+    var diff = (b.side === 'sell') ? (ep - t) : (t - ep);
+    return { usd: diff * m, pct: diff / ep * 100 };
+  }
+  /* 열람 뒤 목표·손절 줄 — 값 + (도달 시 +x% / +$n)
+     · 매수는 목표가 위·손절선 아래, 매도는 반대라 부호는 diff 로만 정해진다. */
+  function exchLevelRows(b) {
+    if (!b || b.entryPrice == null) return '';
+    var rows = '';
+    [['1차 목표', b.target1], ['2차 목표', b.target2], ['손절선', b.stopLoss]].forEach(function (r) {
+      var lv = r[1];
+      if (lv == null || !isFinite(+lv)) return;              /* target2 가 없을 때만 생략 */
+      var c = exchLevelCalc(b, lv);
+      if (!c) return;
+      var up = (c.usd >= 0);
+      rows += '<div class="ex-lrow"><span>' + dkdEsc(r[0]) + '</span>' +
+        '<b>' + exchPx(lv, b.decimals) + '</b>' +
+        '<em class="' + (up ? 'up' : 'dn') + '">' + (up ? '도달 시 ' : '이탈 시 ') +
+        exchPct(c.pct) + ' / ' + exchUsd(c.usd) + '</em></div>';
+    });
+    return rows ? ('<div class="ex-lvl">' + rows + '</div>') : '';
+  }
 
   /* ── 저장 · 기록 ─────────────────────────────────────────────── */
   function exchLoadState() {
@@ -33598,10 +33654,15 @@
       var settle = (hit1 && isFinite(t2) && t2 !== t1)
         ? { v: t2, label: '2차 목표' } : { v: (isFinite(t1) ? t1 : t2), label: '1차 목표' };
       var px = (isFinite(+p.price) && +p.price > 0) ? +p.price : null;
+      var mult = +p.multiplier;
+      if (!isFinite(mult) || mult <= 0) {
+        var mroot = exchRoot(p.ticker || p.contract || p.id || p.name);
+        try { mult = (PNL_SYM[mroot] && +PNL_SYM[mroot].mult) || 1; } catch (e) { mult = 1; }
+      }
       out.push({
         id: id, kind: high ? 'high' : 'regular', posId: key,
         name: String(p.name || key), symbol: String(p.ticker || ''), contract: String(p.contract || key),
-        unit: String(p.unit || ''), decimals: exchDecOf(ep),
+        unit: String(p.unit || ''), decimals: exchDecOf(ep), multiplier: mult,
         side: side, score: score, grade: high ? '★ 고순도 확정' : '확정 매매',
         entryDate: String(p.entry_date || ''),
         entryPrice: ep, target1: isFinite(t1) ? t1 : null, target2: isFinite(t2) ? t2 : null, stopLoss: sl,
@@ -33673,6 +33734,7 @@
         if (!p || !isFinite(+p.price) || +p.price <= 0) continue;
         if (exchRoot(p.ticker || p.contract || p.id || p.name) !== root) continue;
         return { price: +p.price, pct: isFinite(+p.return_pct) ? +p.return_pct : null,
+                 usd: isFinite(+p.pnl_usd) ? +p.pnl_usd : null,
                  asof: String(p.asof || '') };
       }
     }
@@ -33689,6 +33751,7 @@
       if (!q) return;
       b.last = q.price; b.lastAsOf = q.asof;
       if (q.pct != null) b.lastPct = q.pct;
+      if (q.usd != null) b.lastUsd = q.usd;
       var hit = b.side === 'buy' ? q.price >= +b.target : q.price <= +b.target;
       var stp = b.side === 'buy' ? q.price <= +b.stop : q.price >= +b.stop;
       var label = b.name + ' ' + (b.side === 'buy' ? '매수' : '매도');
@@ -33744,7 +33807,8 @@
     var b = {
       uid: 'x' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36),
       pid: p.id, kind: p.kind, name: p.name, symbol: p.symbol, contract: p.contract,
-      unit: p.unit, decimals: p.decimals, side: p.side, score: p.score, grade: p.grade,
+      unit: p.unit, decimals: p.decimals, multiplier: p.multiplier,
+      side: p.side, score: p.score, grade: p.grade,
       entryDate: p.entryDate, entryPrice: p.entryPrice,
       target1: p.target1, target2: p.target2, stopLoss: p.stopLoss,
       guardStatus: p.guardStatus, alert: p.alert || '',
@@ -33775,6 +33839,31 @@
     exchSave();
     exchRender();
     toast(b.vote === 'up' ? '👍 적중 예상에 한 표' : (b.vote === 'down' ? '👎 관망·반대에 한 표' : '🗳️ 표를 거두었습니다'));
+    return true;
+  }
+
+  /* 구매 취소 — 아직 정산되지 않은 건만. 재고(10부)·판매 수·투표도 함께 되돌린다.
+     · 일반 구매(paid>0)는 지불한 DKD 를 지갑에 환불하고 원장에 남긴다.
+     · 회장님 프리패스(pass·paid 0)는 차감이 없었으니 기록만 정리한다. */
+  function exchCancel(uid) {
+    exchLoadState();
+    var b = exchFind(uid);
+    if (!b) { toast('이미 정리된 구매입니다'); return false; }
+    if (b.settled || b.status === 'hit' || b.status === 'stop') {
+      toast('이미 정산이 끝난 건은 취소할 수 없어요');
+      return false;
+    }
+    var label = String(b.name || '') + (b.side === 'buy' ? ' 매수' : (b.side === 'sell' ? ' 매도' : ''));
+    var paid = Math.max(0, Math.round(+b.paid || 0));
+    EXCH.list = EXCH.list.filter(function (x) { return x.uid !== uid; });
+    exchSave();
+    if (paid > 0) dkdReward(paid, 'DKD 정보 거래소 · 구매 취소 환불 · ' + label, true);
+    try { dkdRender(); } catch (e) {}
+    if (typeof spbExchPaint === 'function') { try { spbExchPaint(true); } catch (e) {} }
+    if (exchIsOpen()) exchRender();
+    toast(paid > 0
+      ? ('↩️ 구매가 취소되었어요 · ' + dkdFmt(paid) + ' DKD 환불 · 10부 한정 ' + label + ' 1부 복구')
+      : '↩️ 구매가 취소되었어요 · 프리패스 기록을 정리했습니다');
     return true;
   }
 
@@ -33853,13 +33942,15 @@
                           '<div class="ex-hit1sub">정산 기준 — ' + (p.targetSrc || '2차 목표') + ' 도달 / 손절선 이탈</div>') : '';
       var meta = ['월물 ' + (p.contract || '—'), '진입 ' + (p.entryDate || '—')];
       if (p.score) meta.push('점수 ' + (+p.score).toFixed(1) + '점');
+      var mq = exchMaskNum(p.decimals);
       var lock = '<div class="ex-lock">' +
-          '<div class="ex-lockrow"><span>진입가</span><i>' + exchMaskNum(p.decimals) + '</i><em>🔒</em></div>' +
-          '<div class="ex-lockrow"><span>1차 목표</span><i>' + exchMaskNum(p.decimals) + '</i><em>🔒</em></div>' +
-          '<div class="ex-lockrow"><span>2차 목표</span><i>' + exchMaskNum(p.decimals) + '</i><em>🔒</em></div>' +
-          '<div class="ex-lockrow"><span>손절선</span><i>' + exchMaskNum(p.decimals) + '</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>진입가</span><i>' + mq + '</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>1차 목표</span><i>' + mq + ' · +00.00% · +$0</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>2차 목표</span><i>' + mq + ' · +00.00% · +$0</i><em>🔒</em></div>' +
+          '<div class="ex-lockrow"><span>손절선</span><i>' + mq + ' · -00.00% · -$0</i><em>🔒</em></div>' +
           '<div class="ex-lockrow"><span>진입 근거</span><i>0000·00 0000 0.0점</i><em>🔒</em></div>' +
-        '</div>';
+        '</div>' +
+        '<p class="ex-locknote">🔒 1계약 기준 예상 수익·손실 금액도 구매 뒤에 열립니다</p>';
       var modes = '<div class="ex-modes">' +
           '<button type="button" class="ex-mode' + (mode === 'guarantee' ? ' on' : '') + '" data-ex-mode="guarantee" data-ex-id="' + dkdEsc(p.id) + '">🛡️ 보증형<small>미적중 시 DKD 100% 환불</small></button>' +
           '<button type="button" class="ex-mode' + (mode === 'double' ? ' on' : '') + '" data-ex-mode="double" data-ex-id="' + dkdEsc(p.id) + '">🔥 2배 도전형<small>적중 시 DKD 2배 보상</small></button>' +
@@ -33898,19 +33989,22 @@
     var now = exchNow(), html = '';
     EXCH.list.forEach(function (b) {
       var q = exchQuote(b);
-      if (q) { b.last = q.price; b.lastAsOf = q.asof; if (q.pct != null) b.lastPct = q.pct; }
+      if (q) {
+        b.last = q.price; b.lastAsOf = q.asof;
+        if (q.pct != null) b.lastPct = q.pct;
+        if (q.usd != null) b.lastUsd = q.usd;
+      }
       var dirTxt = b.side === 'buy' ? '매수' : (b.side === 'sell' ? '매도' : '—');
       var modeTxt = b.mode === 'pass' ? '👑 프리패스' : (b.mode === 'double' ? '🔥 2배 도전형' : '🛡️ 보증형');
       var ln = '<div class="ex-open">' +
           '<div class="ln">' +
             '<span>진입가 <b>' + exchPx(b.entryPrice, b.decimals) + '</b>' + (b.entryDate ? (' · ' + dkdEsc(b.entryDate)) : '') + '</span>' +
-            '<span>1차 목표 <b>' + exchPx(b.target1, b.decimals) + '</b></span>' +
-            '<span>2차 목표 <b>' + exchPx(b.target2, b.decimals) + '</b></span>' +
-            '<span>손절선 <b>' + exchPx(b.stopLoss, b.decimals) + '</b></span>' +
             '<span>현재 <b>' + exchPx(b.last != null ? b.last : b.px, b.decimals) + '</b>' +
-              (b.lastPct == null ? '' : (' (' + (b.lastPct > 0 ? '+' : '') + (+b.lastPct).toFixed(2) + '%)')) +
+              (b.lastPct == null ? '' : (' (' + exchPct(b.lastPct) +
+                (b.lastUsd == null ? '' : ' / ' + exchUsd(b.lastUsd)) + ')')) +
               (b.lastAsOf ? (' · ' + dkdEsc(String(b.lastAsOf))) : '') + '</span>' +
           '</div>' +
+          exchLevelRows(b) +
           '<p>' + dkdEsc(b.evidence || '') + '</p>' +
         '</div>';
       var vote = '<div class="ex-vote">' +
@@ -33944,6 +34038,7 @@
           (+b.paid > 0 ? (' · ' + dkdFmt(b.paid) + ' DKD') : ' · 차감 없음')) + '</div>' +
         ln + vote +
         '<div class="ex-status ' + stCls + '">' + dkdEsc(stTxt) + '</div>' +
+        (b.settled ? '' : '<button type="button" class="ex-cancel" data-ex-cancel="' + dkdEsc(b.uid) + '">↩️ 구매 취소</button>') +
       '</article>';
     });
     return html;
@@ -34099,8 +34194,10 @@
     }
     var body = $('ex-body');
     if (body) body.addEventListener('click', function (e) {
-      var el = e.target && e.target.closest ? e.target.closest('[data-ex-buy],[data-ex-mode],[data-ex-vote]') : null;
+      var el = e.target && e.target.closest ? e.target.closest('[data-ex-buy],[data-ex-mode],[data-ex-vote],[data-ex-cancel]') : null;
       if (!el) return;
+      var cancel = el.getAttribute('data-ex-cancel');
+      if (cancel) { exchCancel(cancel); return; }
       var buy = el.getAttribute('data-ex-buy');
       if (buy) { exchBuy(buy, EXCH.pick[buy] || 'guarantee'); return; }
       var mode = el.getAttribute('data-ex-mode');
@@ -37395,6 +37492,7 @@
           list: function () { return JSON.parse(JSON.stringify(EXCH.list)); },
           buy: function (id, mode) { return exchBuy(id, mode); },
           vote: function (uid, v) { return exchVote(uid, v); },
+          cancel: function (uid) { return exchCancel(uid); },
           settle: function () { return exchSettle(false); },
           priceAt: function (id, ts) { var p = exchProduct(id); return p ? exchPriceAt(p, ts == null ? exchNow() : ts) : 0; },
           issueAt: function (id) { var p = exchProduct(id); return p ? p.issuedAt : 0; },
