@@ -36533,6 +36533,11 @@
                        return { idx: r.idx, x: +r.g.position.x.toFixed(2), z: +r.g.position.z.toFixed(2),
                                 ry: +r.g.rotation.y.toFixed(3) }; }) : [],
                      fig: !!fig, figVisible: !!(fig && fig.group.visible),
+                     /* (?v=104) 탑승 중 아바타 자리 — 로버 위 운전석에 붙어 함께 움직이는지 검증용 */
+                     figPos: fig ? { x: +fig.group.position.x.toFixed(2),
+                                     y: +fig.group.position.y.toFixed(2),
+                                     z: +fig.group.position.z.toFixed(2),
+                                     ry: +fig.group.rotation.y.toFixed(3) } : null,
                      viewLabel: $('spb-view-label') ? $('spb-view-label').textContent : '',
                      soundLabel: $('spb-sound') ? $('spb-sound').textContent : '',
                      badge: !!document.querySelector('.sp-badge'),

@@ -45752,6 +45752,10 @@ var SPB = {
   ride: null,              // null | { kind, h, v } — 탑승 중이면 내 몸이 로버가 된다
   fig: {},                 // 분점별 내 아바타(3인칭에서만 보인다)
   rovers: {},              // (?v=101) 분점별 궤도차 3대 — 평소 정차, 방문객이 타고 직접 운전
+  /* (?v=104) 궤도차 운전석 — 로버 지붕 태양광 판(2.1×1.15, y 1.68, z 0.35, -0.12rad) 위,
+     가운데서 살짝 앞. 판 위에 발이 닿고(1.76), 안테나(0.55, 2.6, -0.7)·깃발(-0.75, 1.35, -0.9)은
+     뒤쪽이라 겹치지 않는다. 로버 좌표계 기준(차 앞 = +z). */
+  seat: { x: 0, y: 1.76, z: 0.32 },
   rideRv: null,            // 타고 있는 로버 기록
   face: 0,                 // 아바타가 바라보는 방향
   known: {},               // 이번 방문에서 이미 만든 아바타
@@ -48069,15 +48073,24 @@ function spbFigure(kind) {
   return fig;
 }
 
+/* (?v=104) 내 아바타 표시 상태 — 한 곳에서만 정한다.
+   3인칭이면 **걷든 궤도차에 타든** 보이고, 1인칭이면 시야를 가리지 않게 숨긴다.
+   (예전에는 spbSetView·spbMount·spbRide·spbFrame 이 각자 ride 를 따로 따져
+    "3인칭인데 아바타가 안 보인다"가 생겼다 — 회장님 캐프처 2026-12-13) */
+function spbFigureShow(kind) {
+  var fig = kind ? SPB.fig[kind] : null;
+  if (!fig) return null;
+  var on = !!SPB.third;
+  if (fig.group.visible !== on) fig.group.visible = on;
+  return fig;
+}
+
 /* 👁 1인칭 ↔ 3인칭 */
 function spbSetView(third) {
   SPB.third = !!third;
   if (SPB.dom.viewLabel) SPB.dom.viewLabel.textContent = SPB.third ? '1인칭' : '3인칭';
-  if (SPB.mode) {
-    var fig = SPB.fig[SPB.mode];
-    if (fig) fig.group.visible = SPB.third && !SPB.ride;
-  }
-  toast(SPB.third ? '👁 3인칭 시점 — 내 아바타가 보입니다'
+  if (SPB.mode) spbFigureShow(SPB.mode);
+  toast(SPB.third ? (SPB.ride ? '👁 3인칭 시점 — 궤도차 위 내 아바타가 보입니다' : '👁 3인칭 시점 — 내 아바타가 보입니다')
                   : '👁 1인칭 시점 — 화면을 끌어 주위를 보세요', 2000);
   return SPB.third;
 }
@@ -48118,8 +48131,7 @@ function spbMount(kind, rv) {
   state.pitch = 0.02;
   SPB.bob = 0; SPB.hint = null;
   if (SPB.dom.ride) SPB.dom.ride.textContent = '🚙 궤도차 내리기';
-  var fig = SPB.fig[kind];
-  if (fig) fig.group.visible = false;
+  spbFigureShow(kind);          /* (?v=104) 3인칭이면 운전석에 올라탄 채로 보인다 */
   spbShowPrompt(false);
   toast('🚗 ' + rv.idx + '호 궤도차 탑승 — 조이스틱 앞뒤로 주행 · 좌우로 조향', 3200);
 }
@@ -48142,8 +48154,7 @@ function spbRide(on) {
     if (rv0) { rv0.g.rotation.y = h; rv0.h = h; }
     SPB.ride = null; SPB.rideRv = rv0; SPB.face = h;
     if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
-    var fig = SPB.fig[kind];
-    if (fig) fig.group.visible = !!SPB.third;
+    spbFigureShow(kind);
     toast('🚙 궤도차에서 내렸습니다', 1800);
     return true;
   }
@@ -48268,22 +48279,35 @@ function spbWorldFrame(dt, noRender) {
     SPB.bob += (bobTarget - SPB.bob) * Math.min(1, dt * 8);
   }
 
-  /* 내 아바타 — 3인칭에서만 보인다(1인칭에서는 눈높이 시점) */
-  var fig = (!SPB.ride) ? spbFigure(kind) : null;
+  /* 내 아바타 — 3인칭이면 걷든 궤도차에 타든 보인다(1인칭에서는 눈높이 시점 · 시야를 가리지 않게 숨김) */
+  var fig = spbFigure(kind);
   if (fig) {
     var showFig = !!SPB.third;
     if (fig.group.visible !== showFig) fig.group.visible = showFig;
     if (showFig) {
-      var gy0 = SPB.ground + SPB.pos.y;
-      fig.group.position.set(px, gy0, pz);
+      var fPosX, fPosY, fPosZ, fRot = SPB.face, fSpeed = speedReal, fWalk = SPB.walkPh;
+      if (SPB.ride && SPB.ride.rv) {
+        /* (?v=104) 탑승 — 로버 지붕 운전석(SPB.seat)에 올라타 차와 함께 이동·회전한다 */
+        var RG = SPB.ride.rv.g, SH = SPB.ride.h;
+        var ssh = Math.sin(SH), sch = Math.cos(SH);
+        fPosX = RG.position.x + SPB.seat.x * sch + SPB.seat.z * ssh;
+        fPosZ = RG.position.z - SPB.seat.x * ssh + SPB.seat.z * sch;
+        fPosY = RG.position.y + SPB.seat.y;
+        fRot = SH;
+        fSpeed = 0; fWalk = SPB.walkPh * 0.35;     /* 서서 타는 자세 — 달리는 다리 대신 가벼운 흔들림 */
+      } else {
+        var gy0 = SPB.ground + SPB.pos.y;
+        fPosX = px; fPosY = gy0; fPosZ = pz;
+      }
+      fig.group.position.set(fPosX, fPosY, fPosZ);
       /* (?v=101) 한 번이라도 NaN 이 섮이면 아바타 전체가 화면에서 사라진다 — 반드시 유한값으로 */
-      var wantRot = isFinite(SPB.face) ? SPB.face : 0;
+      var wantRot = isFinite(fRot) ? fRot : 0;
       var cur = fig.group.rotation.y;
       if (!isFinite(cur)) { cur = wantRot; fig.group.rotation.y = cur; }
       var dif = ((wantRot - cur + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
       var nxt = cur + dif * Math.min(1, dt * 10);
       fig.group.rotation.y = isFinite(nxt) ? nxt : wantRot;
-      animateFigure(fig, fig.parts, dt, SPB.walkPh, speedReal, state.elapsed);
+      animateFigure(fig, fig.parts, dt, fWalk, fSpeed, state.elapsed);
     }
   }
 
@@ -49684,6 +49708,11 @@ window.addEventListener('resize', function () {
                        return { idx: r.idx, x: +r.g.position.x.toFixed(2), z: +r.g.position.z.toFixed(2),
                                 ry: +r.g.rotation.y.toFixed(3) }; }) : [],
                      fig: !!fig, figVisible: !!(fig && fig.group.visible),
+                     /* (?v=104) 탑승 중 아바타 자리 — 로버 위 운전석에 붙어 함께 움직이는지 검증용 */
+                     figPos: fig ? { x: +fig.group.position.x.toFixed(2),
+                                     y: +fig.group.position.y.toFixed(2),
+                                     z: +fig.group.position.z.toFixed(2),
+                                     ry: +fig.group.rotation.y.toFixed(3) } : null,
                      viewLabel: $('spb-view-label') ? $('spb-view-label').textContent : '',
                      soundLabel: $('spb-sound') ? $('spb-sound').textContent : '',
                      badge: !!document.querySelector('.sp-badge'),
