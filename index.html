@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
-<!-- 🪙 (?v=105) 달 본부 「DKD 정보 거래소」 — 돔 안 3D 키오스크 블라인드 티저 + 모바일 거래소 모달(판매 정보·내 구매함·성적표) · 한정판·얼리버드 · 보증형/2배 도전형 · 내 한 표 · 주간 안목 랭킹 -->
+<!-- 🪙 (?v=105) 달 본부 「상품 정보 거래소」 — 돔 안 3D 키오스크 블라인드 티저 + 모바일 거래소 모달(판매 상품·내 구매함·성적표) · 한정판·얼리버드 · 보증형/10배 도전형 · 내 한 표 · 주간 안목 랭킹 -->
 <!-- 🎧 (?v=103) 달·화성 분점 — 상단 분점 배지 삭제 · 폰 스피커 가청 대역(200~1200Hz) 우주 음향 보강 · 분점 HUD 🔊/🔇 단추 · 창밖 소리와 별개로 자동 켜짐 -->
 <!-- 🚀 (?v=102) 달·화성 분점 전용 우주 음향 — 진공 심우주 드론(달)·사막 바람(화성)을 Web Audio 로 합성, 분점에서는 본점 파도·창밖 소리 정지 -->
 <!-- 🚀 (?v=101) 달·화성 분점 — 1·3인칭 시점 · 궤도차 3대 탑승/직접 운전 · 돔 문(개구부) 충돌 · 지형 뒤집힘 수정 · 정식 로고 깃발 -->
@@ -2756,7 +2756,7 @@
     .ev-tile{padding:10px}
     .ev-tile b{font-size:12px}
   }
-  /* ══ 🪙 (?v=105) 달 본부 「DKD 정보 거래소」 — 판매 정보 · 내 구매함 · 성적표 ══════ */
+  /* ══ 🪙 (?v=105) 달 본부 「상품 정보 거래소」 — 판매 상품 · 내 구매함 · 성적표 ══════ */
   #exchModal .sheet{max-width:560px;padding:16px 15px 14px}
   #exchModal .ex-head{padding-right:36px}
   .ex-chip{background:linear-gradient(135deg,#0d1b3a,#1d3f78);color:#f3d98b;
@@ -3454,14 +3454,14 @@
   </div>
 </div>
 
-<!-- ══ 🪙 (?v=105) 달 본부 DKD 정보 거래소 — 달 돔 안 3D 판넬을 누르면 열린다 ══ -->
+<!-- ══ 🪙 (?v=105) 달 본부 상품 정보 거래소 — 달 돔 안 3D 판넬을 누르면 열린다 ══ -->
 <div id="exchModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exch-title">
   <div class="sheet ex-sheet">
     <button class="x" id="exch-close" aria-label="닫기">✕</button>
     <div class="ex-head">
-      <span class="chip ex-chip">🪙 DKD 정보 거래소 · MOON HQ</span>
-      <h2 id="exch-title">DKD 정보 거래소</h2>
-      <p class="ex-sub">1F 매매중인 확정 정보 상품을 DKD로 열람합니다 · 1단계 내부 전용 (현금 환전·외부 전송 없음)</p>
+      <span class="chip ex-chip">🪙 상품 정보 거래소 · MOON HQ</span>
+      <h2 id="exch-title">상품 정보 거래소</h2>
+      <p class="ex-sub">1F 매매중인 확정 정보 상품을 DKD로 구입합니다 · 1단계 내부 전용 (현금 환전·외부 전송 없음)</p>
       <div class="ex-hud">
         <div><span>내 보유 DKD</span><b id="ex-bal">0</b></div>
         <div><span>내 구매</span><b id="ex-count">0건</b></div>
@@ -3469,7 +3469,7 @@
       </div>
     </div>
     <div class="ex-tabs" role="tablist" aria-label="거래소 탭">
-      <button type="button" class="ex-tab on" data-ex-tab="sell" role="tab" aria-selected="true">📋 판매 정보</button>
+      <button type="button" class="ex-tab on" data-ex-tab="sell" role="tab" aria-selected="true">📋 판매 상품</button>
       <button type="button" class="ex-tab" data-ex-tab="mine" role="tab" aria-selected="false">📂 내 구매함</button>
       <button type="button" class="ex-tab" data-ex-tab="rank" role="tab" aria-selected="false">🏆 성적표 &amp; 랭킹</button>
     </div>
@@ -33545,11 +33545,11 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     🪙 (?v=106) 달 본부 「DKD 정보 거래소」 — 확정 매매 정보를 DKD로 사고, 안목을 겨룬다
+     🪙 (?v=106) 달 본부 「상품 정보 거래소」 — 확정 매매 정보를 DKD로 사고, 안목을 겨룬다
      ──────────────────────────────────────────────────────────────
      ① 한정판·얼리버드 — 매매 발행(진입일 09:30) 뒤 2시간 안 -30%, 상품당 선착순 10부
      ② 내 한 표 — 산 리포트마다 [👍 적중 예상] / [👎 관망·반대] · 최근 7일 안목 랭킹
-     ③ 보증형(미적중 시 DKD 100% 환불) vs 2배 도전형(적중 시 DKD 2배 보상)
+     ③ 보증형(미적중 시 DKD 100% 환불) vs 10배 도전형(적중 시 DKD 10배 보상)
      ④ 3D 키오스크 블라인드 티저 — 달 본부 돔 안 판넬(src/space_branches.js · 종목명·진입가 숨김)
      ──────────────────────────────────────────────────────────────
      · 상품은 **positions.json(1F 「매매중인 상품 수익율」 = 확정 매매)에서만 만든다** —
@@ -33713,7 +33713,7 @@
     if (n >= 1) return 3;
     return 5;
   }
-  /* 5.0점 이상 = ★ 고순도 확정 150 DKD · 그 외 = 확정 매매 50 DKD */
+  /* (?v=107) 전 상품 같은 가격 — 일률 50 DKD(얼리버드 -30% → 35 DKD). 등급 표시만 다르다 */
   var EXCH_HIGH = 5.0;
 
   function exchBuild() {
@@ -33753,7 +33753,7 @@
         target: settle.v, targetSrc: settle.label, stop: sl, stopSrc: '손절선',
         guardStatus: guard, alert: String(p.alert || ''),
         px: px, returnPct: isFinite(+p.return_pct) ? +p.return_pct : null,
-        price: high ? 150 : 50,
+        price: 50,
         issuedAt: exchKstMs(String(p.entry_date || '') + ' 09:30') || Date.now(),
         expireAt: 0,                                     /* 확정 매매 정보는 포지션이 살아 있는 동안 판다 */
         evidence: String(p.alert || '')
@@ -33843,8 +33843,8 @@
         b.settled = true; b.status = 'hit'; b.close = q.price; b.settledAt = Date.now();
         b.hitLabel = b.targetSrc || '1차 목표';
         if (b.mode === 'double' && +b.paid > 0) {
-          b.reward = Math.round(+b.paid * 2);
-          dkdReward(b.reward, '거래소 2배 도전 적중 · ' + label, true);
+          b.reward = Math.round(+b.paid * 10);
+          dkdReward(b.reward, '거래소 10배 도전 적중 · ' + label, true);
         }
         changed++;
       } else if (stp) {
@@ -33880,7 +33880,7 @@
       toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
       return false;
     }
-    if (!dkdSpend(price, 'DKD 정보 거래소 · ' + p.name + (p.side ? (p.side === 'buy' ? ' 매수' : ' 매도') : ''), true)) {
+    if (!dkdSpend(price, '상품 정보 거래소 · ' + p.name + (p.side ? (p.side === 'buy' ? ' 매수' : ' 매도') : ''), true)) {
       toast('🪙 DKD가 부족해요 · 1층 보물찾기·출석으로 모을 수 있어요');
       return false;
     }
@@ -33937,7 +33937,7 @@
     var paid = Math.max(0, Math.round(+b.paid || 0));
     EXCH.list = EXCH.list.filter(function (x) { return x.uid !== uid; });
     exchSave();
-    if (paid > 0) dkdReward(paid, 'DKD 정보 거래소 · 구매 취소 환불 · ' + label, true);
+    if (paid > 0) dkdReward(paid, '상품 정보 거래소 · 구매 취소 환불 · ' + label, true);
     try { dkdRender(); } catch (e) {}
     if (typeof spbExchPaint === 'function') { try { spbExchPaint(true); } catch (e) {} }
     if (exchIsOpen()) exchRender();
@@ -34032,13 +34032,13 @@
         '<p class="ex-locknote">🔒 1계약 기준 예상 수익·손실 금액도 구매 뒤에 열립니다</p>';
       var modes = '<div class="ex-modes">' +
           '<button type="button" class="ex-mode' + (mode === 'guarantee' ? ' on' : '') + '" data-ex-mode="guarantee" data-ex-id="' + dkdEsc(p.id) + '">🛡️ 보증형<small>미적중 시 DKD 100% 환불</small></button>' +
-          '<button type="button" class="ex-mode' + (mode === 'double' ? ' on' : '') + '" data-ex-mode="double" data-ex-id="' + dkdEsc(p.id) + '">🔥 2배 도전형<small>적중 시 DKD 2배 보상</small></button>' +
+          '<button type="button" class="ex-mode' + (mode === 'double' ? ' on' : '') + '" data-ex-mode="double" data-ex-id="' + dkdEsc(p.id) + '">🔥 10배 도전형<small>적중 시 DKD 10배 보상</small></button>' +
         '</div>';
       var note = '';
       if (bal < price && !soldOut && !expired) {
         note = '<p class="ex-note">🪙 DKD가 ' + dkdFmt(price - bal) + ' 부족해요 · 1층 보물찾기·출석으로 DKD를 모을 수 있어요</p>';
       }
-      var btnTxt = '🪙 ' + dkdFmt(price) + ' DKD로 열람하기';
+      var btnTxt = '🪙 ' + dkdFmt(price) + ' DKD로 상품 구입하기';
       if (soldOut) btnTxt = '🎫 10부 모두 팔림';
       else if (expired) btnTxt = '⌛ 판매 종료';
       html += '<article class="ex-card' + (p.kind === 'high' ? ' high' : '') + '">' +
@@ -34063,7 +34063,7 @@
   function exchHtmlMine() {
     exchLoadState();
     if (!EXCH.list.length) {
-      return '<div class="ex-empty">아직 연 매매 정보가 없어요<br>📋 판매 정보에서 1층 확정 매매 상품을 DKD로 열어 보세요.</div>';
+      return '<div class="ex-empty">아직 연 매매 정보가 없어요<br>📋 판매 상품에서 1층 확정 매매 상품을 DKD로 구입해 보세요.</div>';
     }
     var now = exchNow(), html = '';
     EXCH.list.forEach(function (b) {
@@ -34074,7 +34074,7 @@
         if (q.usd != null) b.lastUsd = q.usd;
       }
       var dirTxt = b.side === 'buy' ? '매수' : (b.side === 'sell' ? '매도' : '—');
-      var modeTxt = b.mode === 'double' ? '🔥 2배 도전형' : '🛡️ 보증형';
+      var modeTxt = b.mode === 'double' ? '🔥 10배 도전형' : '🛡️ 보증형';
       var ln = '<div class="ex-open">' +
           '<div class="ln">' +
             '<span>진입가 <b>' + exchPx(b.entryPrice, b.decimals) + '</b>' + (b.entryDate ? (' · ' + dkdEsc(b.entryDate)) : '') + '</span>' +
@@ -34099,7 +34099,7 @@
       } else if (b.status === 'stop') {
         stCls = 'stop';
         stTxt = '↩️ 손절 이탈 (' + exchPx(b.close, b.decimals) + ')' +
-          (b.refunded ? (' · 🪙 보증형 100% 환불 +' + dkdFmt(b.refunded) + ' DKD') : ' · 2배 도전형(환불 없음)');
+          (b.refunded ? (' · 🪙 보증형 100% 환불 +' + dkdFmt(b.refunded) + ' DKD') : ' · 10배 도전형(환불 없음)');
       } else {
         stCls = 'open';
         stTxt = '⏳ 진행 중 · 정산 기준 ' + (b.targetSrc || '1차 목표') + ' ' + exchPx(b.target, b.decimals) +
@@ -34195,9 +34195,9 @@
     /* 머리줄 */
     g.textAlign = 'left';
     g.fillStyle = '#f6e3a3'; g.font = font(50, true);
-    g.fillText('🪙 DKD 정보 거래소', 40, 84);
+    g.fillText('🪙 상품 정보 거래소', 40, 84);
     g.fillStyle = 'rgba(159,216,245,.85)'; g.font = font(20, false);
-    g.fillText('DKD INFORMATION EXCHANGE · MOON HQ', 42, 116);
+    g.fillText('PRODUCT INFORMATION EXCHANGE · MOON HQ', 42, 116);
     /* LIVE 점 */
     var blink = (Math.floor(Date.now() / 700) % 2) ? 1 : 0.32;
     g.fillStyle = 'rgba(255,90,90,' + blink + ')';
@@ -34217,7 +34217,7 @@
 
     /* 등급별 진열대 — 이름 없이 등급·가격·건수만 */
     var cards = [
-      { t: '★ 고순도 확정', p: '150 DKD', on: t.high > 0, n: t.high + '건' },
+      { t: '★ 고순도 확정', p: '50 DKD', on: t.high > 0, n: t.high + '건' },
       { t: '확정 매매', p: '50 DKD', on: (t.signals - t.high) > 0, n: (t.signals - t.high) + '건' },
       { t: '🎯 1차 목표 도달', p: '2차 진행', on: t.hit1 > 0, n: t.hit1 + '건' }
     ];
@@ -34243,7 +34243,7 @@
     g.fillStyle = 'rgba(255,255,255,.78)'; g.font = font(24, true);
     g.fillText('누적 판매 ' + t.sold + '건 · 적중 ' + t.hit + '건 · 자동 환불 ' + t.stop + '건', 42, 520);
     g.fillStyle = 'rgba(255,255,255,.6)'; g.font = font(22, false);
-    g.fillText('10부 한정 · 잔여 ' + t.stock + '부' + (t.early ? (' · ⚡ 얼리버드 -30% ' + t.early + '건') : '') +
+    g.fillText('전 상품 50 DKD · 10부 한정 · 잔여 ' + t.stock + '부' + (t.early ? (' · ⚡ 얼리버드 -30% ' + t.early + '건') : '') +
                (t.rate == null ? '' : (' · 적중률 ' + t.rate + '%')), 42, 556);
     g.textAlign = 'right';
     g.fillStyle = 'rgba(255,255,255,.42)'; g.font = font(19, false);
@@ -46722,7 +46722,7 @@ var SPB = {
   saved: null,
   dom: {},
   boards: [],
-  exch: null,              // (?v=105) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
+  exch: null,              // (?v=105) 달 본부 돔 안 「상품 정보 거래소」 3D 키오스크
   hint: null,
   ac: null
 };
@@ -47996,10 +47996,10 @@ function spbNum(v) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   🪙 (?v=106) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
+   🪙 (?v=106) 달 본부 돔 안 「상품 정보 거래소」 3D 키오스크
    ──────────────────────────────────────────────────────────────────────────
    회장님 지시(2026-12-13)
-     · "달 본부 돔 안에 1단계 DKD 정보 거래소 3D 키오스크와 모바일 거래소 모달"
+     · "달 본부 돔 안에 1단계 상품 정보 거래소 3D 키오스크와 모바일 거래소 모달"
      · HUD 단추는 늘리지 않는다 — **돔 안 판넬**에 다가가거나 눌러서 연다.
    자리
      · 중앙 전광판(0, y3.5, z-5.2 · 폭 6.4m)과 겹치지 않는 **전광판 오른쪽 대각선 앞**
@@ -48062,8 +48062,8 @@ function spbMakeExchange(scene) {
 
   /* 머리 위 명판 — 금테 다크 네이비 */
   var signTex = spbTextTex([
-    { text: '🪙 DKD 정보 거래소', size: 96, color: '#f6e3a3' },
-    { text: 'DKD INFORMATION EXCHANGE · MOON HQ', size: 34, color: '#8fd8ff', gap: 44 }
+    { text: '🪙 상품 정보 거래소', size: 96, color: '#f6e3a3' },
+    { text: 'PRODUCT INFORMATION EXCHANGE · MOON HQ', size: 34, color: '#8fd8ff', gap: 44 }
   ], { W: 1100, H: 300, bg: '#081525' });
   var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 0.52),
     new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, side: THREE.DoubleSide }));
@@ -48121,9 +48121,9 @@ function spbExchFallback(cv, g) {
   g.strokeStyle = '#c9a227'; g.lineWidth = 8; g.strokeRect(6, 6, W - 12, H - 12);
   g.textAlign = 'center';
   g.fillStyle = '#f6e3a3'; g.font = spbFont(74, true);
-  g.fillText('🪙 DKD 정보 거래소', W / 2, 210);
+  g.fillText('🪙 상품 정보 거래소', W / 2, 210);
   g.fillStyle = 'rgba(255,255,255,.72)'; g.font = spbFont(30, false);
-  g.fillText('DKD INFORMATION EXCHANGE · MOON HQ', W / 2, 268);
+  g.fillText('PRODUCT INFORMATION EXCHANGE · MOON HQ', W / 2, 268);
   g.fillStyle = '#9fe6b0'; g.font = spbFont(44, true);
   g.fillText('⏳ 거래소 자료를 준비하고 있습니다', W / 2, 420);
   g.fillStyle = 'rgba(255,255,255,.55)'; g.font = spbFont(28, false);
@@ -48491,7 +48491,7 @@ function spbBuildMoon() {
   dome.add(consoleTop);
   var board = spbMakeBoard(scene, 0, 3.5, -5.2, 0, 'moon');
   SPB.moonBoard = board.mesh;
-  /* 🪙 (?v=105) 전광판 오른쪽 대각선 앞 — DKD 정보 거래소 키오스크 */
+  /* 🪙 (?v=105) 전광판 오른쪽 대각선 앞 — 상품 정보 거래소 키오스크 */
   spbMakeExchange(scene);
   /* 벽면 스크린 2장 */
   [-1, 1].forEach(function (s) {
@@ -49627,7 +49627,7 @@ function spbRingHint(kind) {
     if (SPB.dom.ride.classList.contains('near') !== nearRide) SPB.dom.ride.classList.toggle('near', nearRide);
   }
 
-  /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 — 가까이 서면 한 줄 알약, 누르면 열린다.
+  /* 🪙 (?v=105) 달 본부 돔 안 상품 정보 거래소 — 가까이 서면 한 줄 알약, 누르면 열린다.
      처음 1.6m 안으로 바짝 들어서서 판넬을 보고 있으면 한 번만 저절로 열어 준다. */
   var E = SPB.exch;
   if (E && kind === 'moon' && !SPB.ride && !SPB.caller && !document.body.classList.contains('modal-open')) {
@@ -49635,7 +49635,7 @@ function spbRingHint(kind) {
     if (ed < 2.9) {
       if (SPB.hint !== 'exchange') {
         SPB.hint = 'exchange';
-        spbShowPrompt(true, 'exchange', '🪙 DKD 정보 거래소 · 판넬을 눌러 열기', '거래소 열기');
+        spbShowPrompt(true, 'exchange', '🪙 상품 정보 거래소 · 판넬을 눌러 열기', '거래소 열기');
       }
       if (!E.auto && ed < 1.7) {
         var dx = E.x - SPB.pos.x, dz = E.z - SPB.pos.z;
@@ -50706,7 +50706,7 @@ function spbSpaceTap(clientX, clientY) {
                                 : '📊 화성 기지 전광판 — 매매 중인 상품 실시간 현황 (positions.json)', 3200);
       return true;
     }
-    /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 판넬 */
+    /* 🪙 (?v=105) 달 본부 돔 안 상품 정보 거래소 판넬 */
     if (h.act === 'exchange') {
       if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
       else toast('🪙 거래소를 준비하고 있습니다', 2000);
@@ -50782,7 +50782,7 @@ window.addEventListener('resize', function () {
     bindArt();              // 🎨 미술관 감상·내 그림 걸기 모달 연결
     initTreasureHunt();     // 🎁 3D 보물찾기 — 1층·2층 가장자리의 보물상자
     dkdInit();              // 🪙 독도코인(DKD) 지갑 — 잔액·출석·원장·발행량
-    exchInit();             // 🪙 (?v=105) 달 본부 DKD 정보 거래소 — 판매·구매함·성적표
+    exchInit();             // 🪙 (?v=105) 달 본부 상품 정보 거래소 — 판매·구매함·성적표
     buildFrontDesk();     // 중앙 프런트데스크 + 루아·도현
     buildHeemang();       // 🩷 희망이 — 분홍 'ㅈ' 피클 AI 비서
     buildPickleGuides();  // 6개 전시실 문 앞 피클 비서
@@ -51967,7 +51967,7 @@ window.addEventListener('resize', function () {
           exchPaint: function () { if (typeof spbExchPaint === 'function') spbExchPaint(true); return true; },
           spb: SPB
         },
-        /* 🪙 (?v=105) 달 본부 DKD 정보 거래소 — 검증용 */
+        /* 🪙 (?v=105) 달 본부 상품 정보 거래소 — 검증용 */
         exchange: {
           state: function () {
             return { open: exchIsOpen(), tab: EXCH.tab, products: EXCH.products.length,

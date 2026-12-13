@@ -4,7 +4,7 @@
 import subprocess
 import sys
 
-PHASES = sys.argv[2].split(",") if len(sys.argv) > 2 else ["1", "2", "3", "4"]
+PHASES = sys.argv[2].split(",") if len(sys.argv) > 2 else ["1", "2", "3", "4", "5"]
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8848/index.html?v=107&notrack=1"
 fails = 0
 for ph in PHASES:

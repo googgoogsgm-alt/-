@@ -57,7 +57,7 @@ var SPB = {
   saved: null,
   dom: {},
   boards: [],
-  exch: null,              // (?v=105) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
+  exch: null,              // (?v=105) 달 본부 돔 안 「상품 정보 거래소」 3D 키오스크
   hint: null,
   ac: null
 };
@@ -1331,10 +1331,10 @@ function spbNum(v) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   🪙 (?v=106) 달 본부 돔 안 「DKD 정보 거래소」 3D 키오스크
+   🪙 (?v=106) 달 본부 돔 안 「상품 정보 거래소」 3D 키오스크
    ──────────────────────────────────────────────────────────────────────────
    회장님 지시(2026-12-13)
-     · "달 본부 돔 안에 1단계 DKD 정보 거래소 3D 키오스크와 모바일 거래소 모달"
+     · "달 본부 돔 안에 1단계 상품 정보 거래소 3D 키오스크와 모바일 거래소 모달"
      · HUD 단추는 늘리지 않는다 — **돔 안 판넬**에 다가가거나 눌러서 연다.
    자리
      · 중앙 전광판(0, y3.5, z-5.2 · 폭 6.4m)과 겹치지 않는 **전광판 오른쪽 대각선 앞**
@@ -1397,8 +1397,8 @@ function spbMakeExchange(scene) {
 
   /* 머리 위 명판 — 금테 다크 네이비 */
   var signTex = spbTextTex([
-    { text: '🪙 DKD 정보 거래소', size: 96, color: '#f6e3a3' },
-    { text: 'DKD INFORMATION EXCHANGE · MOON HQ', size: 34, color: '#8fd8ff', gap: 44 }
+    { text: '🪙 상품 정보 거래소', size: 96, color: '#f6e3a3' },
+    { text: 'PRODUCT INFORMATION EXCHANGE · MOON HQ', size: 34, color: '#8fd8ff', gap: 44 }
   ], { W: 1100, H: 300, bg: '#081525' });
   var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 0.52),
     new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, side: THREE.DoubleSide }));
@@ -1456,9 +1456,9 @@ function spbExchFallback(cv, g) {
   g.strokeStyle = '#c9a227'; g.lineWidth = 8; g.strokeRect(6, 6, W - 12, H - 12);
   g.textAlign = 'center';
   g.fillStyle = '#f6e3a3'; g.font = spbFont(74, true);
-  g.fillText('🪙 DKD 정보 거래소', W / 2, 210);
+  g.fillText('🪙 상품 정보 거래소', W / 2, 210);
   g.fillStyle = 'rgba(255,255,255,.72)'; g.font = spbFont(30, false);
-  g.fillText('DKD INFORMATION EXCHANGE · MOON HQ', W / 2, 268);
+  g.fillText('PRODUCT INFORMATION EXCHANGE · MOON HQ', W / 2, 268);
   g.fillStyle = '#9fe6b0'; g.font = spbFont(44, true);
   g.fillText('⏳ 거래소 자료를 준비하고 있습니다', W / 2, 420);
   g.fillStyle = 'rgba(255,255,255,.55)'; g.font = spbFont(28, false);
@@ -1826,7 +1826,7 @@ function spbBuildMoon() {
   dome.add(consoleTop);
   var board = spbMakeBoard(scene, 0, 3.5, -5.2, 0, 'moon');
   SPB.moonBoard = board.mesh;
-  /* 🪙 (?v=105) 전광판 오른쪽 대각선 앞 — DKD 정보 거래소 키오스크 */
+  /* 🪙 (?v=105) 전광판 오른쪽 대각선 앞 — 상품 정보 거래소 키오스크 */
   spbMakeExchange(scene);
   /* 벽면 스크린 2장 */
   [-1, 1].forEach(function (s) {
@@ -2962,7 +2962,7 @@ function spbRingHint(kind) {
     if (SPB.dom.ride.classList.contains('near') !== nearRide) SPB.dom.ride.classList.toggle('near', nearRide);
   }
 
-  /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 — 가까이 서면 한 줄 알약, 누르면 열린다.
+  /* 🪙 (?v=105) 달 본부 돔 안 상품 정보 거래소 — 가까이 서면 한 줄 알약, 누르면 열린다.
      처음 1.6m 안으로 바짝 들어서서 판넬을 보고 있으면 한 번만 저절로 열어 준다. */
   var E = SPB.exch;
   if (E && kind === 'moon' && !SPB.ride && !SPB.caller && !document.body.classList.contains('modal-open')) {
@@ -2970,7 +2970,7 @@ function spbRingHint(kind) {
     if (ed < 2.9) {
       if (SPB.hint !== 'exchange') {
         SPB.hint = 'exchange';
-        spbShowPrompt(true, 'exchange', '🪙 DKD 정보 거래소 · 판넬을 눌러 열기', '거래소 열기');
+        spbShowPrompt(true, 'exchange', '🪙 상품 정보 거래소 · 판넬을 눌러 열기', '거래소 열기');
       }
       if (!E.auto && ed < 1.7) {
         var dx = E.x - SPB.pos.x, dz = E.z - SPB.pos.z;
@@ -4041,7 +4041,7 @@ function spbSpaceTap(clientX, clientY) {
                                 : '📊 화성 기지 전광판 — 매매 중인 상품 실시간 현황 (positions.json)', 3200);
       return true;
     }
-    /* 🪙 (?v=105) 달 본부 돔 안 DKD 정보 거래소 판넬 */
+    /* 🪙 (?v=105) 달 본부 돔 안 상품 정보 거래소 판넬 */
     if (h.act === 'exchange') {
       if (typeof exchOpen === 'function') { try { exchOpen(); } catch (e) {} }
       else toast('🪙 거래소를 준비하고 있습니다', 2000);
