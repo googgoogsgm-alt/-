@@ -49,6 +49,10 @@
            D+3~5 경과 · D+6+ 노후 · 추격 주의), 같은 자산군(통화·에너지·귀금속·곡물·축산·금리·암호화폐)에서
            같은 방향이 겹치면 판정 카드 바로 아래에 **「🔗 동시 쏠림 경고」** 박스를 띄운다(겹칠 때만).
            값은 lab_research.json 의 slot.signal_aging · slot.correlation_warning(서버가 원장·positions 로 계산).
+   · 🔮 반대 변곡  (?v=109→110) 리포트 맨 아래 「예상 반대 변곡 창」 카드 + 3F HUD 「🔮 반대 변곡」 단추.
+           (?v=110) 회장님 "3층에 안 보여 → 전용 버튼 만들어" — 3층(PIN 인증)에서만 뜨는 HUD 단추를
+           누르면 보유 종목(6AH27·NGF27·PAH27)을 칩 맨 앞에 둔 전용 창(#labFiModal)이 바로 열린다.
+           카드 그림은 v=109 와 같은 labFiCardHtml 한 곳 — 리포트·전용 창이 같은 값을 같은 모양으로 그린다.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var LAB = {
@@ -58,7 +62,7 @@ var LAB = {
   positions: null, positionsAsof: '', positionsAt: null,
   positionsLoading: false, positionsPromise: null,
   stations: [], board: { cv: null, ctx: null, tex: null, mesh: null, scan: null, last: 0 },
-  cur: -1, WALK: 2.9, WALK_VIEW: 4.2, REACH: 6.0,
+  cur: -1, fi: -1, WALK: 2.9, WALK_VIEW: 4.2, REACH: 6.0,
   /* (?v=89) 벽에 세운 판넬 — 화면 한 변 1.50m · 눈높이 1.66m · 클릭 판정 반폭 0.80m
      (v=88 의 1.15m·1.58m·0.62m 를 한 번 더 확대 — 3층에서도 폰 화면이 시원하게 차 보이도록)
      · 1.50 = 옆 슬롯 z 간격 1.90m 안에서 겹치지 않는 **최대 크기**. 테두리 포함 1.58m →
@@ -1980,6 +1984,8 @@ function labClose() { hideOverlay('labModal'); }
 function labTabHtml() {
   var d = LAB.data || { slots: [] };
   var out = ['<button type="button" class="lab-tab' + (LAB.cur === -1 ? ' on' : '') + '" data-slot="-1">📡 전체 요약</button>'];
+  /* 🔮 (?v=110) 반대 변곡 전용 창 — 스크롤 없이 바로 닿는 두 번째 칩 */
+  out.push('<button type="button" class="lab-tab lab-fi-open" data-fiopen="1">🔮 반대 변곡</button>');
   (d.slots || []).forEach(function (s, i) {
     if (s.status !== 'active') return;
     var tone = (s.verdict && s.verdict.tone) || 'flat';
@@ -2305,7 +2311,7 @@ function labLockHtml(s) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   🔮 (?v=109) 예상 반대 변곡 창 — 3F 회장님 전용 연구실 '참고용' 확률
+   🔮 (?v=109→110) 예상 반대 변곡 창 — 3F 회장님 전용 연구실 '참고용' 확률
    ──────────────────────────────────────────────────────────────
    · 서버(trading/future_inflection.py fip-v1.0)가 계산한 값만 그린다. 화면은 확률을 만들지 않는다.
      lab_research.json slot.future_inflection — D+10/20/30 반대 변곡 확률 · 남은 가격 여력
@@ -2313,6 +2319,8 @@ function labLockHtml(s) {
    · 값이 없으면(엔진 실패·일봉 없음) 아무것도 그리지 않는다 — 빈 카드로 오해를 만들지 않는다.
    · 회장님 인증 뒤에만 열리는 3F 화면 전용. 1F 수익률 판넬·달 본부 거래소에는 쓰지 않는다.
    · 이 창은 '확률'이지 신호가 아니다. 카드 맨 아래 경고 문구를 생략하지 않는다.
+   (?v=110) 카드 그림은 labFiCardHtml 하나 — ① 상세 리포트 맨 아래(구분선 + 카드)
+            ② 3F HUD 「🔮 반대 변곡」 단추로 여는 전용 창(#labFiModal)이 같은 카드를 쓴다.
    ══════════════════════════════════════════════════════════════ */
 function labFiPct(p) {
   if (p == null) return '—';
@@ -2326,9 +2334,10 @@ function labFiBar(p) {
   var w = Math.max(0, Math.min(100, Math.round(n * 100)));
   return '<i class="lab-fi-fill" style="width:' + w + '%"></i>';
 }
-function labFutureInflectionHtml(s) {
+function labFiCardHtml(s, opts) {
   var f = s && s.future_inflection;
   if (!f || !f.prob) return '';
+  var o = opts || {};
   var dec = s.decimals;
   var pr = f.prob || {}, wi = f.window || {}, up = f.upside || {}, rc = f.race || {};
   var lg = f.ledger || {};
@@ -2379,8 +2388,7 @@ function labFutureInflectionHtml(s) {
   if (f.sym_n != null) srcBits.push('이 종목 ' + f.sym_n + '건');
   srcBits.push('모델 ' + (f.model || 'fip-v1.0'));
   if (f.asof) srcBits.push(f.asof + ' 봉' + (f.partial ? '(진행 중)' : '') + ' 기준');
-  return '<div class="lab-fi-sep"><span>🔮 회장님 전용 · 참고용 확률</span></div>' +
-    '<div class="lab-card lab-fi" id="lab-fi">' +
+  return '<div class="lab-card lab-fi"' + (o.mid ? ' id="' + o.mid + '"' : '') + '>' +
       '<div class="lab-h"><span>🔮 예상 반대 변곡 창</span>' +
         '<span class="lab-fi-badge">참고용</span></div>' +
       '<p class="lab-fi-cap">반대 변곡 = <b>' + labEsc(f.direction_label || '—') + '</b> · ' +
@@ -2395,6 +2403,201 @@ function labFutureInflectionHtml(s) {
       '<p class="lab-fi-warn">⚠️ 예상 천장 창은 참고용 확률이며, 실제 진입/청산 신호가 아닙니다.</p>' +
       '<p class="lab-sub2">' + labEsc(srcBits.join(' · ')) + '</p>' +
     '</div>';
+}
+
+/* (?v=109) 상세 리포트 맨 아래 — 구분선 + 카드. 값이 없으면 구분선도 그리지 않는다. */
+function labFutureInflectionHtml(s) {
+  var f = s && s.future_inflection;
+  if (!f || !f.prob) return '';
+  return '<div class="lab-fi-sep"><span>🔮 회장님 전용 · 참고용 확률</span></div>' +
+    labFiCardHtml(s, { mid: 'lab-fi' });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🔮 (?v=110) 「🔮 반대 변곡」 전용 창
+   ──────────────────────────────────────────────────────────────
+   · 회장님 지시(2026-12-14): "3층에 안 보여 — 전용 버튼 만들어".
+     리포트 맨 아래까지 스크롤해야 보이던 v=109 카드를, 3F HUD 단추 하나로 바로 연다.
+   · 칩 줄: 보유 종목(positions.json 의 계약·티커가 같은 슬롯)을 맨 앞에 두고,
+     나머지 추적 종목을 가나다 순서 그대로 이어 붙인다. 칩을 누르면 그 종목으로 전환.
+   · 값은 전부 lab_research.json slot.future_inflection — 화면은 확률을 만들지 않는다.
+   · 3층 + 회장님 PIN 인증(labLocked() === false)에서만 열린다. 방문자·1층·달·화성은 못 본다.
+   ══════════════════════════════════════════════════════════════ */
+
+/* 보유 종목 → 슬롯 인덱스. positions.json 의 id/contract/ticker/forecast_key/price_symbol 중
+   하나라도 슬롯 symbol·basis.contract(점 앞)와 같으면 같은 상품으로 본다. */
+function labFiHeldMap() {
+  var out = {};
+  var list = (typeof labPositions === 'function') ? (labPositions() || []) : [];
+  var slots = (LAB.data && LAB.data.slots) || [];
+  list.forEach(function (p) {
+    if (!p) return;
+    var keys = [p.id, p.contract, p.ticker, p.forecast_key, p.price_symbol]
+      .filter(function (x) { return !!x; }).map(String);
+    if (!keys.length) return;
+    slots.forEach(function (s, i) {
+      if (!s || s.status !== 'active' || out[i]) return;
+      var fi = s.future_inflection || {};
+      var ck = (fi.basis && fi.basis.contract) ? String(fi.basis.contract).split('.')[0] : '';
+      var sym = String(s.symbol || '');
+      if (keys.indexOf(sym) >= 0 || (ck && keys.indexOf(ck) >= 0)) out[i] = p;
+    });
+  });
+  return out;
+}
+
+/* 칩 순서 — 보유 먼저, 나머지는 슬롯 순서(가나다) 그대로 */
+function labFiSlots() {
+  var slots = (LAB.data && LAB.data.slots) || [];
+  var held = labFiHeldMap();
+  var a = [], b = [];
+  slots.forEach(function (s, i) {
+    if (!s || s.status !== 'active') return;
+    (held[i] ? a : b).push({ i: i, s: s, pos: held[i] || null });
+  });
+  return a.concat(b);
+}
+
+function labFiCur() {
+  var slots = (LAB.data && LAB.data.slots) || [];
+  var i = LAB.fi;
+  if (i == null || isNaN(i) || !slots[i] || slots[i].status !== 'active') {
+    var list = labFiSlots();
+    i = list.length ? list[0].i : -1;
+    LAB.fi = i;
+  }
+  return i;
+}
+
+function labFiTabsHtml() {
+  var cur = labFiCur();
+  return labFiSlots().map(function (it) {
+    var f = it.s.future_inflection || {};
+    var dir = f.side ? (String(f.side) === 'buy' ? '↗ 천장' : '↘ 바닥') : '';
+    return '<button type="button" class="lab-tab lab-fi-tab' + (it.pos ? ' held' : '') +
+      (it.i === cur ? ' on' : '') + '" data-fislot="' + it.i + '">' +
+      (it.pos ? '💼 ' : '') + labEsc(it.s.name || it.s.symbol || '') +
+      (dir ? '<i>' + dir + '</i>' : '') + '</button>';
+  }).join('');
+}
+
+function labFiBodyHtml() {
+  var d = LAB.data;
+  if (!d) return '<div class="lab-loading">🔮 예상 반대 변곡 값을 불러오는 중입니다…</div>';
+  var cur = labFiCur();
+  var list = labFiSlots();
+  if (!list.length) return '<div class="lab-loading">🔮 추적 중인 종목이 없습니다.</div>';
+  var s = (d.slots || [])[cur];
+  var held = labFiHeldMap()[cur];
+  var fi = s.future_inflection || {};
+  var basis = fi.basis || {};
+  var contract = basis.contract || s.contract || s.symbol || '';
+  contract = String(contract).split('.')[0];          // 6AH27.CME → 6AH27 (회장님이 부르는 계약 코드)
+  var pxBits = ['지금 ' + (s.price_fmt || '—')];
+  if (s.unit) pxBits.push(s.unit);
+  if (held && held.return_pct != null) pxBits.push('진입 ' + held.entry_price + ' · ' + (held.return_pct > 0 ? '+' : '') + held.return_pct + '%');
+  var head = '<div class="lab-card lab-fi-top">' +
+    '<div class="fi-top-row"><b>' + labEsc(s.name || s.symbol) + '</b>' +
+      '<span class="fi-top-sym">' + labEsc(contract) + '</span>' +
+      (held ? '<span class="fi-top-held">💼 보유 중</span>' : '') + '</div>' +
+    '<p class="fi-top-px">' + labEsc(pxBits.join(' · ')) + '</p>' +
+    (held && (held.target1 != null || held.stop_loss != null)
+      ? '<p class="fi-top-lv">1차 목표 <b>' + labEsc(held.target1 == null ? '—' : held.target1) +
+        '</b> · 손절 <b>' + labEsc(held.stop_loss == null ? '—' : held.stop_loss) + '</b></p>' : '') +
+    '</div>';
+  var card = labFiCardHtml(s, { mid: 'lab-fi-modal-card' });
+  if (!card) {
+    return head + '<div class="lab-card"><p class="lab-sub2">' +
+      '이 종목은 예상 반대 변곡 값이 아직 없습니다 — 서버(fip-v1.0) 계산 전이거나 일봉이 모자랍니다. ' +
+      '다른 종목을 눌러 보세요.</p></div>';
+  }
+  var top = d.future_inflection || {};
+  var footBits = [];
+  if (top.computed_at) footBits.push(top.computed_at + ' 계산');
+  if (top.slots_filled != null) footBits.push('계산 ' + top.slots_filled + '종목');
+  footBits.push('확률은 참고용 · 진입/청산 신호 아님');
+  return head + card +
+    '<p class="lab-sub2 lab-fi-foot">' + labEsc(footBits.join(' · ')) + '</p>';
+}
+
+function labFiRender() {
+  var body = $('lab-fi-body'), tabs = $('lab-fi-tabs'), sub = $('lab-fi-sub');
+  if (!body) return;
+  body.innerHTML = labFiBodyHtml();          // LAB.fi 를 먼저 확정한다
+  if (tabs) tabs.innerHTML = labFiTabsHtml();
+  if (sub) {
+    var meta = (LAB.data && LAB.data.meta) || {};
+    sub.textContent = '보유 종목 우선 · 반대 변곡 확률 D+10/20/30 — ' +
+      (meta.generated_label || meta.generated_at || '매일 자동 추적');
+  }
+}
+
+function labFiOpen(idx) {
+  /* 3층 + 회장님 인증에서만. 잠겨 있으면 PIN 창을 띄우고 열지 않는다. */
+  if (typeof labLocked === 'function' && labLocked()) {
+    if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 반대 변곡');
+    return false;
+  }
+  if (!LAB.data) labLoadData();
+  if (idx != null && idx !== '' && !isNaN(+idx)) LAB.fi = +idx;
+  labFiCur();
+  labFiRender();
+  showOverlay('labFiModal');
+  var b = $('lab-fi-body');
+  if (b) b.scrollTop = 0;
+  return true;
+}
+
+function labFiClose() {
+  hideOverlay('labFiModal');
+  /* 뒤에 연구 리포트가 남아 있으면 그 창의 스크롤 잠금을 되돌린다(hideOverlay 가 풀어 놓는다) */
+  var m = $('labModal');
+  if (m && !m.classList.contains('hidden')) document.body.classList.add('modal-open');
+}
+
+function labFiPick(i) {
+  if (isNaN(i)) return;
+  LAB.fi = i;
+  labFiRender();
+  var b = $('lab-fi-body');
+  if (b) b.scrollTop = 0;
+}
+
+function labFiBind() {
+  var m = $('labFiModal');
+  if (m && !m.__fiBound) {
+    m.__fiBound = true;
+    var cl = $('lab-fi-close');
+    if (cl) cl.addEventListener('click', labFiClose);
+    m.addEventListener('click', function (e) {
+      if (e.target === m && performance.now() - state.modalOpenedAt > 400) { labFiClose(); return; }
+      var t = e.target.closest ? e.target.closest('[data-fislot]') : null;
+      if (!t) return;
+      e.preventDefault();
+      e.stopPropagation();
+      labFiPick(parseInt(t.getAttribute('data-fislot'), 10));
+    });
+  }
+  var b = $('btn-fi');
+  if (b && !b.__fiBound) {
+    b.__fiBound = true;
+    b.addEventListener('click', function () { labFiOpen(LAB.fi); });
+  }
+  labFiHudSync();
+}
+
+/* 3F HUD 「🔮 반대 변곡」 단추 — 3층에서 회장님 인증이 살아 있을 때만 보인다.
+   1층·2층·달·화성·방문자 화면에서는 display:none (숨김은 여기 한 곳에서만 정한다). */
+function labFiHudSync() {
+  var b = $('btn-fi');
+  if (!b) return false;
+  var show = false;
+  try {
+    show = (state.floor === 3) && !(typeof labLocked === 'function' && labLocked());
+  } catch (e) { show = false; }
+  b.style.display = show ? 'flex' : 'none';
+  b.setAttribute('aria-hidden', show ? 'false' : 'true');
+  return show;
 }
 
 /* 👑 회장님 지시 카드 — 상세 리포트 맨 위에 둔다(판정 카드 바로 아래) */
@@ -2571,6 +2774,14 @@ function labBind() {
       if (!isNaN(oi)) labSetOrder(oi, k);
       return;
     }
+    /* 🔮 (?v=110) 반대 변곡 전용 창 — 종목 탭보다 먼저 가로쉰다 */
+    var fo = e.target.closest ? e.target.closest('[data-fiopen]') : null;
+    if (fo) {
+      e.preventDefault();
+      e.stopPropagation();
+      labFiOpen(LAB.fi);
+      return;
+    }
     var tab = e.target.closest ? e.target.closest('[data-slot]') : null;
     if (tab) {
       var i = parseInt(tab.getAttribute('data-slot'), 10);
@@ -2618,6 +2829,7 @@ function buildLabFloor() {
   labBuildInterior();
   labBind();
   labLockBind();
+  labFiBind();
   labWatchContext();
   labLoadData();
   return LAB.group;
