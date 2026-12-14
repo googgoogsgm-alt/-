@@ -1129,8 +1129,8 @@
     #modal .yt-link{padding:8px 12px;font-size:12px}
     #hint{font-size:11.5px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:86vw}
     body.touch #hint{display:none}
-    /* (?v=108) 상시 고지 줄이 맨 아래를 쓰므로 안내 알약·오른쪽 단추 줄을 그 위로 올린다 */
-    #legal-bar{font-size:9.5px;padding:2px 9px;max-width:97vw}
+    /* (?v=108) 상시 고지 줄 — 폰에서는 왼쪽 조이스틱과 오른쪽 단추 사이 폭에 맞춰 줄인다 */
+    #legal-bar{font-size:9px;padding:2px 7px;max-width:calc(100vw - 20px)}
     body.touch #fabs{bottom:calc(30px + env(safe-area-inset-bottom))}
     #near{bottom:calc(58px + env(safe-area-inset-bottom));font-size:11.5px;max-width:calc(100vw - 150px)}
     body.touch #near{bottom:calc(50px + env(safe-area-inset-bottom));max-width:calc(100vw - 240px)}
@@ -3181,7 +3181,7 @@
 <button type="button" id="zoom-pill" aria-label="확대·축소 초기화">🔍 1.0× · 초기화</button>
 <div id="hint">WASD 이동 · 마우스 드래그 시점 · <b>E</b>/클릭으로 판넬 열기</div>
 <!-- ══ (?v=108) 필수 고지 3종 — 화면 상시 한 줄 · 누르면 3문장 전체(표준안 A) ══ -->
-<button type="button" id="legal-bar" aria-haspopup="dialog" title="정보 제공 안내 — 눌러서 자세히">ⓘ 정보 제공용 · <b>투자 권유 아님</b> · 원금 손실 가능(본인 귀속) · 정식 금융투자업자 아님</button>
+<button type="button" id="legal-bar" aria-haspopup="dialog" title="정보 제공 안내 — 눌러서 자세히"><span class="lb-i">ⓘ </span>정보 제공용 · <b>투자 권유 아님</b> · 원금 손실 가능<span class="lb-p">(본인 귀속)</span> · 정식 금융투자업자 아님</button>
 
 <div id="stick"><div class="knob">✥</div></div>
 
