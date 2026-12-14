@@ -568,7 +568,7 @@ function labSetOrder(i, val) {
   try { if (typeof pnlOnLabOrder === 'function') pnlOnLabOrder(key, rec.v, rec.p, rec.d, rec.c); } catch (e) {}
   var nm = slot.name || slot.symbol || '종목';
   var label = (v === 'buy' ? '🟢 매수' : (v === 'sell' ? '🔴 매도' : '지시 해제'));
-  var where = (v === 'none') ? '1F 게시판에서 내렸습니다' : '1F 「매매중인 상품 수익율」 게시판에 올렸습니다';
+  var where = (v === 'none') ? '1F 게시판에서 내렸습니다' : '1F 「매매중인 상품 평가손익」 게시판에 올렸습니다';
 
   if (!labOrderNeedPin()) {
     toast('👑 ' + nm + ' — ' + label + ' · ' + where, 2400);
@@ -2321,7 +2321,7 @@ function labOrderCardHtml(s) {
     '<div class="lab-ord-btns">' + btn('buy', '🟢 매수', 'buy') + btn('sell', '🔴 매도', 'sell') +
       btn('none', '해제', 'none') + '</div>' +
     labOrderEntryHtml(s, raw) +
-    '<p class="lab-sub2">누르는 즉시 1F 「매매중인 상품 수익율」 게시판에 올라가고, 해제하면 내려갑니다.</p>' +
+    '<p class="lab-sub2">누르는 즉시 1F 「매매중인 상품 평가손익」 게시판에 올라가고, 해제하면 내려갑니다.</p>' +
     labOrderSyncHtml() +
   '</div>';
 }

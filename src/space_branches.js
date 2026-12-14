@@ -1249,7 +1249,7 @@ function spbMakeBoard(scene, x, y, z, ry, kind) {
     g2.font = spbFont(22, true); g2.fillStyle = 'rgba(255,255,255,.55)';
     g2.fillText('종목', 40, 154); g2.fillText('구분', 300, 154);
     g2.fillText('진입가', 400, 154); g2.fillText('현재가', 580, 154);
-    g2.textAlign = 'right'; g2.fillText('수익률 · 1계약 손익', W - 40, 154);
+    g2.textAlign = 'right'; g2.fillText('평가수익률 · 1계약 평가손익(미실현)', W - 40, 154);
     var rows = ps.slice(0, 5);
     if (!rows.length) {
       g2.textAlign = 'left'; g2.fillStyle = 'rgba(255,255,255,.6)'; g2.font = spbFont(28, false);
@@ -1288,11 +1288,14 @@ function spbMakeBoard(scene, x, y, z, ry, kind) {
         ((+tot.pnl_usd || 0) > 0 ? '+' : '') + Math.round(+tot.pnl_usd || 0).toLocaleString('en-US') + ' USD',
         40, H - 74);
       g2.font = spbFont(21, false); g2.fillStyle = 'rgba(255,255,255,.6)';
-      g2.fillText('수익 ' + (tot.win || 0) + ' · 손실 ' + (tot.lose || 0), 470, H - 74);
+      g2.fillText('목표 도달 ' + (tot.win || 0) + ' · 손절 ' + (tot.lose || 0), 470, H - 74);
     }
     g2.textAlign = 'left'; g2.fillStyle = 'rgba(255,255,255,.45)'; g2.font = spbFont(19, false);
     g2.fillText('positions.json · 매일 09:30 자동 갱신' +
       ((typeof PNL !== 'undefined' && PNL && PNL.asof) ? ' · ' + PNL.asof : ''), 40, H - 30);
+    /* (?v=108) 필수 고지 — 달·화성 전광판 맨 아래 한 줄 */
+    g2.textAlign = 'right'; g2.fillStyle = 'rgba(255,255,255,.58)'; g2.font = spbFont(17, false);
+    g2.fillText('정보 제공용 · 투자 권유 아님 · 원금 손실 가능 · 정식 금융투자업자 아님', W - 34, H - 10);
     board.asof = (typeof PNL !== 'undefined' && PNL) ? String(PNL.asof || '') : '';
     tex.needsUpdate = true;
   }

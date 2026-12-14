@@ -39,7 +39,7 @@ SEED_POSITIONS = [
         "side": "buy",
         "entry_date": "2026-12-01",
         "entry_price": 905.0,
-        "alert": "12/01 매수 5.5점",
+        "alert": "12/01 상승 신호 5.5점",
         "multiplier": 100,
         "multiplier_note": "NYMEX Palladium 100 troy oz",
         "unit": "USD/oz",
@@ -54,7 +54,7 @@ SEED_POSITIONS = [
         "side": "buy",
         "entry_date": "2026-12-04",
         "entry_price": 3.689,
-        "alert": "12/04 매수 5.5점",
+        "alert": "12/04 상승 신호 5.5점",
         "multiplier": 10000,
         "multiplier_note": "NYMEX Natural Gas 10,000 MMBtu",
         "unit": "USD/MMBtu",
@@ -70,7 +70,7 @@ SEED_POSITIONS = [
         "side": "buy",
         "entry_date": "2026-12-09",
         "entry_price": 0.65731,
-        "alert": "12/09 ★ 고순도 매수 4.5점",
+        "alert": "12/09 ★ 고순도 상승 신호 4.5점",
         "multiplier": 100000,
         "multiplier_note": "CME Australian Dollar 100,000 AUD",
         "unit": "USD/AUD",
@@ -108,7 +108,7 @@ def load_positions(path):
     return {
         "version": 1,
         "lab": "독도국제무역 매매 정보 연구소",
-        "basis": "1계약 기준 · 진입가 대비 최신 시세로 매일 자동 계산",
+        "basis": "1계약 기준 · 진입가 대비 최신 시세로 계산한 평가손익(미실현)",
         "positions": [dict(p) for p in SEED_POSITIONS],
     }
 

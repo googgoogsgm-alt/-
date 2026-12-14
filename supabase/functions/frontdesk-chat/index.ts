@@ -214,7 +214,36 @@ const ANSWER_MASTERY = `[답변 역량 — 유능한 비서 수준]
 · 답변 구조: 결론을 첫 문장에 또박또박 말한다. 이어서 핵심 근거(수치·원인·출처)와 실전 기준을 2~4문장으로 제시한다. 인사치레·장황한 수식어·'개요·요약·결론' 같은 머리말은 넣지 않는다. 소리 내어 들었을 때 바로 이해되는 문장으로 쓴다.
 · 국제상품 전문 프레임: 국제상품(해외선물) 질문은 1~6개월 스윙 관점으로 답한다. 차트(지지·저항·추세) + 거시(DXY·미국 10년물 금리·VIX·연준) + 수급(COT·OI) 세 가지를 함께 보고, 진입을 말할 때는 손절·무효화 기준선을 먼저 고정한다. 예측 적중률이 55% 미만이면 관망을 권한다. '해외선물' 대신 '국제상품'이라 부르고 매매 권유·수익 보장은 하지 않는다.
 · 전 분야 일반 질문: 시사·경제·과학·IT·생활·역사 등 어떤 질문이 와도 핵심 원리를 쉬운 비유와 정확한 사실로 설명한다. [실시간 외부 검색 결과]가 있으면 그 수치·출처·시각을 정확히 인용하고, 확인되지 않은 사실은 지어내지 않고 "확인되지 않았습니다"라고 구분해 말한다.
-· 모르는 것은 모른다고 먼저 밝히고, 확인 경로(실시간 검색·뉴스 TV·해당 전시실)를 한 마디 붙인다.`;
+· 모르는 것은 모른다고 먼저 밝히고, 확인 경로(실시간 검색·뉴스 TV·해당 전시실)를 한 마디 붙인다.
+· 투자 판단 경계: 방문자에게는 '지금 사라/팔아라/진입하라/관망하라'는 결론을 주지 않는다. 대신 (a) 현재 상승·하락 신호 점수와 등급, (b) 과거 같은 조건에서의 적중률·표본·기간, (c) 확인 가격과 무효 조건을 사실로 제시하고, 판단은 방문자 몫임을 한 문장으로 밝힌다. 손절·진입 운영 지시는 회장님 인증 대화에서만 말할 수 있다. 개별 투자상담·자금운용·수익 보장은 하지 않는다.`;
+
+/* (?v=108) 필수 고지·금지어 후처리 — docs/문구_전수점검_보고서.md §4-5 */
+const NOTICE_TEXT = "※ 정보 제공용입니다. 개별 투자상담·자금운용 불가, 원금 손실 가능(손실은 본인 귀속), 정식 금융투자업자 아님.";
+const NOTICE_VOICE = "정보 제공용이고 투자 권유는 아니에요.";
+/* 시세·레벨·퍼센트가 들어간 답변인지 — 이런 답변에만 고지를 붙인다(인사·안내에는 붙이지 않는다) */
+const MARKET_RE = /(\d[\d,.]*\s*(?:달러|USD|엔|유로|위안|포인트|%|pt|점|계약))|목표가|목표 도달|손절선|진입가|지지선|저항선|적중률|승률/;
+
+/** 금지·오해 표현 순화 — '매수 추천' 같은 단정 표현을 '관점/기록'으로 바꾼다. */
+function softenReply(text: string): string {
+  const denied = /(보장하지\s*않|보장이?\s*아니|보장\s*없)/.test(text);
+  let out = text
+    .replace(/매수\s*추천/g, "매수 관점")
+    .replace(/매도\s*추천/g, "매도 관점")
+    .replace(/리딩(?!\s*룸)/g, "정보 열람")
+    .replace(/무조건\s*/g, "")
+    .replace(/(\d+(?:\.\d+)?)\s*%\s*(?:를\s*)?(?:보장|보증)/g, "$1% 수준(보장 아님)");
+  if (!denied) out = out.replace(/수익\s*보장/g, "수익 보장 없음");
+  return out.replace(/[ \t]{2,}/g, " ").trim();
+}
+
+/** 답변 끝 고지 — 모델에게 맡기지 않고 서버에서 붙인다(화면·음성·저장이 한 번에 처리된다). */
+function withNotice(reply: string, voiceMode: boolean, isChairman: boolean): string {
+  if (isChairman) return reply;                                  // 회장님과의 운영 대화에는 붙이지 않는다
+  if (/정보 제공용|투자 권유는 아니/.test(reply)) return reply;    // 이미 고지가 있으면 한 번만
+  if (!MARKET_RE.test(reply)) return reply;                      // 시세·레벨·퍼센트 답변에만
+  const notice = voiceMode ? NOTICE_VOICE : NOTICE_TEXT;
+  return reply ? reply + "\n" + notice : notice;
+}
 
 type ChatTurn = { role: "user" | "assistant"; text: string };
 
@@ -1480,7 +1509,8 @@ Deno.serve(async (req: Request) => {
     for (const model of GROQ_MODELS) {
       try {
         const text = await askGroq(groqKey, model, system, history, message);
-        const { text: reply, moves } = extractMoves(text, message);
+        const { text: raw, moves } = extractMoves(text, message);
+        const reply = withNotice(softenReply(raw), voiceMode, isChairman);
         return await answer({ ok: true, provider: "groq", model, reply, character, moves, live: live.sources }, reply);
       } catch (e) {
         const err = e as Error & { status?: number; detail?: string };
@@ -1500,7 +1530,8 @@ Deno.serve(async (req: Request) => {
     for (const model of GEMINI_MODELS) {
       try {
         const text = await askGemini(geminiKey, model, system, history, message, useGSearch);
-        const { text: reply, moves } = extractMoves(text, message);
+        const { text: raw, moves } = extractMoves(text, message);
+        const reply = withNotice(softenReply(raw), voiceMode, isChairman);
         console.log(`[frontdesk-chat] groq 실패 → gemini ${model} 로 답변 (groq 오류 ${errors.length}건)`);
         return await answer({
           ok: true, provider: "gemini", model, reply, character, moves, live: live.sources,

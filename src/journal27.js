@@ -416,8 +416,10 @@ function j27DrawBoard() {
   c.textAlign = 'center';
   var cols = [
     { x: 215, label: '총 전적', big: S.n + '전', sub: S.w + '승 ' + S.l + '패' + (S.h ? ' · 보유중 ' + S.h : '') },
-    { x: 600, label: '승률', big: (S.n ? S.rate.toFixed(1) : '0.0') + '%', sub: S.w + '승 / ' + (S.w + S.l) + '전' },
-    { x: 985, label: '누적 수익', big: (S.pnl > 0 ? '+' : '') + S.pnl.toFixed(1) + '%', sub: '합산 수익률' }
+    { x: 600, label: '승률(표본 ' + (S.w + S.l) + '건)',
+      big: (S.w + S.l) ? S.rate.toFixed(1) + '%' : '—',
+      sub: (S.w + S.l) ? (S.w + '승 / ' + (S.w + S.l) + '전') : '표본 없음(0건)' },
+    { x: 985, label: '청산 손익 합계', big: (S.pnl > 0 ? '+' : '') + S.pnl.toFixed(1) + '%', sub: '기록 표본 ' + S.n + '건 · 미래 성과 아님' }
   ];
   cols.forEach(function (col, i) {
     c.fillStyle = 'rgba(143,182,200,.95)';
@@ -1116,12 +1118,12 @@ function j27Render() {
   if (sum) {
     sum.innerHTML =
       '<div class="j27-s1"><b>' + S.n + '전</b><span>' + S.w + '승 ' + S.l + '패' + (S.h ? ' · 보유중 ' + S.h : '') + '</span></div>' +
-      '<div class="j27-s2"><b>' + (S.n ? S.rate.toFixed(1) : '0.0') + '%</b><span>승률</span></div>' +
+      '<div class="j27-s2"><b>' + ((S.w + S.l) ? S.rate.toFixed(1) + '%' : '—') + '</b><span>승률 · 표본 ' + (S.w + S.l) + '건</span></div>' +
       '<div class="j27-s3"><b style="color:' + (S.pnl >= 0 ? '#7ef2b4' : '#ff9d9d') + '">' +
-        (S.pnl > 0 ? '+' : '') + (Math.round(S.pnl * 10) / 10) + '%</b><span>누적 수익</span></div>';
+        (S.pnl > 0 ? '+' : '') + (Math.round(S.pnl * 10) / 10) + '%</b><span>청산 손익 합계</span></div>';
   }
   if (sub) {
-    sub.textContent = '독도국제무역 매매 정보 연구소 · ' + J27.YEAR + '년 매매 승패 기록 · ' +
+    sub.textContent = '독도국제무역 매매 정보 연구소 · ' + J27.YEAR + '년 매매 승패 기록(표본·기간 함께 표기) · ' +
       (J27.source === 'server' ? '서버 저장' : '이 기기 저장');
   }
   if (tabs) {
