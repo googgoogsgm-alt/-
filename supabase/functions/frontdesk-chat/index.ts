@@ -225,14 +225,16 @@ const MARKET_RE = /(\d[\d,.]*\s*(?:달러|USD|엔|유로|위안|포인트|%|pt|�
 
 /** 금지·오해 표현 순화 — '매수 추천' 같은 단정 표현을 '관점/기록'으로 바꾼다. */
 function softenReply(text: string): string {
-  const denied = /(보장하지\s*않|보장이?\s*아니|보장\s*없)/.test(text);
+  const denied = /보장[^.\n]{0,10}(않|아니|없|불가)/.test(text);   // 이미 "보장하지 않습니다"라고 했으면 건드리지 않는다
   let out = text
-    .replace(/매수\s*추천/g, "매수 관점")
-    .replace(/매도\s*추천/g, "매도 관점")
+    .replace(/매수\s*추천합니다/g, "매수 신호를 정리했습니다")
+    .replace(/매도\s*추천합니다/g, "매도 신호를 정리했습니다")
+    .replace(/매수\s*추천(해|드립니다|드려요)?/g, "매수 신호")
+    .replace(/매도\s*추천(해|드립니다|드려요)?/g, "매도 신호")
     .replace(/리딩(?!\s*룸)/g, "정보 열람")
     .replace(/무조건\s*/g, "")
-    .replace(/(\d+(?:\.\d+)?)\s*%\s*(?:를\s*)?(?:보장|보증)/g, "$1% 수준(보장 아님)");
-  if (!denied) out = out.replace(/수익\s*보장/g, "수익 보장 없음");
+    .replace(/(\d+(?:\.\d+)?)\s*%\s*(?:를\s*)?(?:보장|보증)(?:\s*수준)?/g, "$1% 수준(보장 아님)");
+  if (!denied) out = out.replace(/수익\s*보장(\s*(?:됩니다|돼요|입니다|이다|확실합니다))?/g, "수익 보장은 없습니다");
   return out.replace(/[ \t]{2,}/g, " ").trim();
 }
 
