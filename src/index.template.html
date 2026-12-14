@@ -1129,12 +1129,13 @@
     #modal .yt-link{padding:8px 12px;font-size:12px}
     #hint{font-size:11.5px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:86vw}
     body.touch #hint{display:none}
-    /* (?v=108) 상시 고지 줄이 맨 아래를 쓰므로 안내 알약을 그 위로 올린다 */
+    /* (?v=108) 상시 고지 줄이 맨 아래를 쓰므로 안내 알약·오른쪽 단추 줄을 그 위로 올린다 */
     #legal-bar{font-size:9.5px;padding:2px 9px;max-width:97vw}
+    body.touch #fabs{bottom:calc(30px + env(safe-area-inset-bottom))}
     #near{bottom:calc(58px + env(safe-area-inset-bottom));font-size:11.5px;max-width:calc(100vw - 150px)}
-    body.touch #near{bottom:calc(34px + env(safe-area-inset-bottom));max-width:calc(100vw - 240px)}
+    body.touch #near{bottom:calc(50px + env(safe-area-inset-bottom));max-width:calc(100vw - 240px)}
     /* 방문자가 있어 인사 단추 줄이 맨 아래에 뜰 때는 안내 알약을 그 위로 올려 겹치지 않게 한다 */
-    body.touch.has-peer #near{bottom:calc(74px + env(safe-area-inset-bottom))}
+    body.touch.has-peer #near{bottom:calc(90px + env(safe-area-inset-bottom))}
     body.touch #near .k{display:none}
     #toast{top:calc(150px + env(safe-area-inset-top));font-size:12px}
 
