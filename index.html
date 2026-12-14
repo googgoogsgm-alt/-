@@ -1377,6 +1377,55 @@
   .lab-corr-row b{font-weight:900;color:#fff}
   .lab-corr-row span{color:#ffd98a}
   .lab-corr-row i{margin-left:auto;font-style:normal;font-weight:800;color:#8fb6c8}
+  /* 🔮 (?v=109) 예상 반대 변곡 창 — 3F 회장님 전용 '참고용' 확률 카드
+     네이비 바탕에 보라·틸 포인트. 확률 3칸 · 가격 여력 3칸 · 경쟁 막대 · 승패 누적. */
+  .lab-fi-sep{display:flex;align-items:center;gap:9px;margin:16px 0 4px;font-size:10px;font-weight:900;
+    color:#8fb6c8;letter-spacing:.3px}
+  .lab-fi-sep::before,.lab-fi-sep::after{content:'';flex:1;height:1px;
+    background:linear-gradient(90deg,rgba(150,130,255,0),rgba(150,130,255,.55),rgba(150,130,255,0))}
+  .lab-fi-sep span{white-space:nowrap}
+  .lab-fi{border-color:rgba(160,140,255,.38);background:linear-gradient(160deg,rgba(42,30,78,.5),rgba(10,22,34,.55))}
+  .lab-fi .lab-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#d9ccff;margin-bottom:4px}
+  .lab-fi-badge{font-size:9.5px;font-weight:900;color:#e2d7ff;background:rgba(150,130,255,.18);
+    border:1px solid rgba(150,130,255,.55);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .lab-fi-cap{margin:0 0 8px;font-size:11px;font-weight:800;color:#b9d4e2;line-height:1.5}
+  .lab-fi-cap b{color:#eafcff}
+  .lab-fi-prob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .lab-fi-p{background:rgba(0,0,0,.3);border:1px solid rgba(150,130,255,.22);border-radius:11px;
+    padding:6px 7px;font-size:9px;font-weight:800;color:#8fb6c8;line-height:1.25}
+  .lab-fi-p b{display:block;font-size:17px;font-weight:900;color:#e9e2ff;margin:1px 0 4px;
+    font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+  .lab-fi-track{display:block;height:4px;border-radius:3px;background:rgba(150,130,255,.16);overflow:hidden}
+  .lab-fi-track.wide{height:6px;margin:4px 0 0;background:rgba(0,0,0,.32)}
+  .lab-fi-fill{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7f6bff,#4fd7c8)}
+  .lab-fi-fill.t1{float:left;background:linear-gradient(90deg,#1f9e63,#5df0a6)}
+  .lab-fi-fill.st{float:left;background:linear-gradient(90deg,#d1483d,#ff8f7f)}
+  .lab-fi-ups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+  .lab-fi-ups div{background:rgba(0,0,0,.24);border:1px solid rgba(150,130,255,.16);border-radius:10px;
+    padding:5px 7px;font-size:9px;font-weight:800;color:#8fb6c8;line-height:1.3}
+  .lab-fi-ups b{display:block;font-size:13.5px;font-weight:900;margin-top:2px;color:#eafcff;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lab-fi-win{margin:7px 0 0;font-size:10.5px;font-weight:800;color:#bfe6f0;font-variant-numeric:tabular-nums}
+  .lab-fi-race{margin:8px 0 0;padding:7px 8px;background:rgba(0,0,0,.26);
+    border:1px solid rgba(150,130,255,.18);border-radius:11px}
+  .lab-fi-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:10.5px;font-weight:800;color:#8fb6c8}
+  .lab-fi-race .lab-fi-row{color:#b9d4e2}
+  .lab-fi-row b{font-weight:900;color:#eafcff;font-size:11px;font-variant-numeric:tabular-nums;text-align:right}
+  .lab-fi-row b i{font-style:normal;font-weight:900}
+  .lab-fi-row b i.ok{color:#57e79b}
+  .lab-fi-row b i.no{color:#ff9d9d}
+  .lab-fi-dist{margin:4px 0 0;font-size:9.5px;font-weight:800;color:#7fa6ba}
+  .lab-fi-led{margin:8px 0 0;padding:7px 8px;background:rgba(0,0,0,.26);
+    border:1px solid rgba(150,130,255,.18);border-radius:11px}
+  .lab-fi-led>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:10.5px;font-weight:800;color:#8fb6c8}
+  .lab-fi-led b{font-weight:900;color:#eafcff;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .lab-fi-led p{margin:3px 0 0;font-size:9.5px;font-weight:800;color:#7fa6ba;
+    font-variant-numeric:tabular-nums;line-height:1.45}
+  .lab-fi-warn{margin:9px 0 0;padding:6px 8px;font-size:10px;font-weight:900;color:#ffe9b0;
+    background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.34);border-radius:9px;line-height:1.45}
+  #labModal .lab-fi .lab-sub2{margin-top:6px}
   .lv-conf{font-size:10px;font-weight:800;color:#8fb6c8;white-space:nowrap}
   .lv-conf b{color:#cfe6f0}
   .lv-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:7px 0 2px}
@@ -43765,6 +43814,99 @@ function labLockHtml(s) {
   '</div>';
 }
 
+/* ══════════════════════════════════════════════════════════════
+   🔮 (?v=109) 예상 반대 변곡 창 — 3F 회장님 전용 연구실 '참고용' 확률
+   ──────────────────────────────────────────────────────────────
+   · 서버(trading/future_inflection.py fip-v1.0)가 계산한 값만 그린다. 화면은 확률을 만들지 않는다.
+     lab_research.json slot.future_inflection — D+10/20/30 반대 변곡 확률 · 남은 가격 여력
+     (P25/P50/P75) · 보유 종목의 1차 목표 선행 vs 손절 선행 · 승패 누적(적중/채점)
+   · 값이 없으면(엔진 실패·일봉 없음) 아무것도 그리지 않는다 — 빈 카드로 오해를 만들지 않는다.
+   · 회장님 인증 뒤에만 열리는 3F 화면 전용. 1F 수익률 판넬·달 본부 거래소에는 쓰지 않는다.
+   · 이 창은 '확률'이지 신호가 아니다. 카드 맨 아래 경고 문구를 생략하지 않는다.
+   ══════════════════════════════════════════════════════════════ */
+function labFiPct(p) {
+  if (p == null) return '—';
+  var n = +p;
+  if (!isFinite(n)) return '—';
+  return Math.round(n * 100) + '%';
+}
+function labFiBar(p) {
+  var n = +p;
+  if (!isFinite(n)) return '';
+  var w = Math.max(0, Math.min(100, Math.round(n * 100)));
+  return '<i class="lab-fi-fill" style="width:' + w + '%"></i>';
+}
+function labFutureInflectionHtml(s) {
+  var f = s && s.future_inflection;
+  if (!f || !f.prob) return '';
+  var dec = s.decimals;
+  var pr = f.prob || {}, wi = f.window || {}, up = f.upside || {}, rc = f.race || {};
+  var lg = f.ledger || {};
+  var isUp = String(f.side) === 'buy';
+  var upLabel = isUp ? '남은 상승 여력' : '남은 하락 여력';
+  var probCells = ['10', '20', '30'].map(function (h) {
+    return '<div class="lab-fi-p"><span>D+' + h + '</span><b>' + labFiPct(pr[h]) + '</b>' +
+      '<span class="lab-fi-track">' + labFiBar(pr[h]) + '</span></div>';
+  }).join('');
+  var upsCells = [['0.25', 'P25'], ['0.5', 'P50'], ['0.75', 'P75']].map(function (k) {
+    var v = up[k[0]];
+    return '<div><span>' + k[1] + '</span><b>' + (v == null ? '—' : labPriceTxt(v, dec)) + '</b></div>';
+  }).join('');
+  var winTxt = '';
+  if (wi.p10 != null && wi.p90 != null) {
+    winTxt = '예상 시간창 D+' + Math.round(wi.p10) + '~D+' + Math.round(wi.p90) +
+      (wi.p50 != null ? ' (중앙 D+' + Math.round(wi.p50) + ')' : '');
+  }
+  var raceTxt = '';
+  if (rc && rc.t1_first != null && rc.stop_first != null) {
+    var t1 = Math.round(rc.t1_first * 100), st = Math.round(rc.stop_first * 100);
+    var sum = (t1 + st) > 0 ? (t1 + st) : 1;
+    var w1 = Math.round(t1 / sum * 100);
+    raceTxt = '<div class="lab-fi-row"><span>⚔️ 목표 / 손절 경쟁</span><b>1차 목표 선행 <i class="' +
+      (t1 >= st ? 'ok' : 'no') + '">' + t1 + '%</i> vs 손절 선행 <i class="' + (st > t1 ? 'no' : 'ok') +
+      '">' + st + '%</i></b></div>' +
+      '<span class="lab-fi-track wide"><i class="lab-fi-fill t1" style="width:' + w1 + '%"></i>' +
+      '<i class="lab-fi-fill st" style="width:' + (100 - w1) + '%"></i></span>' +
+      (rc.dist ? '<p class="lab-fi-dist">지금 거리 — 1차 목표 ' + rc.dist.t1_atr + ' ATR · 손절 ' +
+        rc.dist.stop_atr + ' ATR</p>' : '');
+  }
+  var lgHi, lgSub;
+  if (lg.graded) {
+    lgHi = '적중 <b>' + (lg.hit || 0) + '</b> / 채점 <b>' + lg.graded + '</b>' +
+      (lg.hit_rate == null ? '' : ' (' + lg.hit_rate + '%)');
+    lgSub = 'D+10 ' + (lg.win['10'] || 0) + '/' + (lg.n['10'] || 0) +
+      ' · D+20 ' + (lg.win['20'] || 0) + '/' + (lg.n['20'] || 0) +
+      ' · D+30 ' + (lg.win['30'] || 0) + '/' + (lg.n['30'] || 0) +
+      (lg.mae_days == null ? '' : ' · 시점 평균 오차 ' + lg.mae_days + '일');
+  } else {
+    lgHi = '채점 전' + (lg.sealed ? ' · 봉인 ' + lg.sealed + '건' : '');
+    lgSub = '반대 변곡이 확정되면 자동으로 채점됩니다.';
+  }
+  var baseTxt = f.base ? ('기준 ' + f.base)
+    : ('보유 진입 D+' + (f.elapsed == null ? '—' : f.elapsed));
+  var srcBits = [];
+  if (f.n != null) srcBits.push('유사표본 ' + f.n + '건');
+  if (f.sym_n != null) srcBits.push('이 종목 ' + f.sym_n + '건');
+  srcBits.push('모델 ' + (f.model || 'fip-v1.0'));
+  if (f.asof) srcBits.push(f.asof + ' 봉' + (f.partial ? '(진행 중)' : '') + ' 기준');
+  return '<div class="lab-fi-sep"><span>🔮 회장님 전용 · 참고용 확률</span></div>' +
+    '<div class="lab-card lab-fi" id="lab-fi">' +
+      '<div class="lab-h"><span>🔮 예상 반대 변곡 창</span>' +
+        '<span class="lab-fi-badge">참고용</span></div>' +
+      '<p class="lab-fi-cap">반대 변곡 = <b>' + labEsc(f.direction_label || '—') + '</b> · ' +
+        labEsc(baseTxt) + '</p>' +
+      '<div class="lab-fi-prob">' + probCells + '</div>' +
+      '<div class="lab-h2">' + upLabel + ' (P25 / P50 / P75)</div>' +
+      '<div class="lab-fi-ups">' + upsCells + '</div>' +
+      (winTxt ? '<p class="lab-fi-win">' + labEsc(winTxt) + '</p>' : '') +
+      (raceTxt ? '<div class="lab-fi-race">' + raceTxt + '</div>' : '') +
+      '<div class="lab-fi-led"><div><span>📒 승패 누적</span><b>' + lgHi + '</b></div>' +
+        '<p>' + labEsc(lgSub) + '</p></div>' +
+      '<p class="lab-fi-warn">⚠️ 예상 천장 창은 참고용 확률이며, 실제 진입/청산 신호가 아닙니다.</p>' +
+      '<p class="lab-sub2">' + labEsc(srcBits.join(' · ')) + '</p>' +
+    '</div>';
+}
+
 /* 👑 회장님 지시 카드 — 상세 리포트 맨 위에 둔다(판정 카드 바로 아래) */
 function labOrderCardHtml(s) {
   var idx = (LAB.data && LAB.data.slots || []).indexOf(s);
@@ -43844,6 +43986,8 @@ function labReportHtml(s, d) {
       labLevelsHtml(s) +
     '</div>' +
     labLockHtml(s) +
+    /* 🔮 (?v=109) 예상 반대 변곡 창 — 봉인 카드 아래 구분선 뒤, 회장님 전용 참고용 확률 */
+    labFutureInflectionHtml(s) +
     (risks.length ? '<div class="lab-card">' +
       '<div class="lab-h">⚠️ 리스크 · 주의</div><ul class="lab-risk">' +
       risks.map(function (r) { return '<li>' + labEsc(r) + '</li>'; }).join('') + '</ul></div>' : '') +
