@@ -1066,7 +1066,14 @@ function labDrawBoard() {
     order: 1152, orderW: 104, sep: 1074
   };
   var rowTop = 176, rowH = 37;
-  var rowBottom = rowTop + 30 + (Math.max(1, Math.min(11, active.length)) - 1) * rowH + 22;
+  /* (?v=116) 13석 시대 — 예전엔 11줄까지만 그려서, 늘어난 종목(항생·호주달러)이 전광판에서 잘렸다.
+     활성 종목을 **전부** 그리되 11석을 넘으면 줄 높이를 자동으로 압축한다(11석 이하면 예전 그대로). */
+  var nRows = Math.max(1, active.length);
+  if (nRows > 11) rowH = Math.max(18, Math.min(37, Math.floor((566 - (rowTop + 30)) / (nRows - 1))));
+  var rowBottom = rowTop + 30 + (nRows - 1) * rowH + 22;
+  var rowScale = Math.min(1, Math.max(0.75, rowH / 37));   // 글자·지시 알약도 줄 높이에 맞춰 함께
+  var fName = Math.round(24 * rowScale), fPrice = Math.round(22 * rowScale);
+  var fArrow = Math.round(26 * rowScale), pillH = Math.max(20, Math.round(24 * rowScale));
   c.font = font(19);
   c.fillStyle = 'rgba(160,200,220,.55)';
   c.fillText('종목', COL.name, rowTop);
@@ -1082,7 +1089,7 @@ function labDrawBoard() {
   c.strokeStyle = 'rgba(216,179,68,.26)';
   c.lineWidth = 1.5;
   c.beginPath(); c.moveTo(COL.sep, rowTop - 12); c.lineTo(COL.sep, rowBottom); c.stroke();
-  active.slice(0, 11).forEach(function (st, i) {
+  active.slice(0, nRows).forEach(function (st, i) {
     var y0 = rowTop + 30 + i * rowH;
     if (i % 2 === 0) {
       c.fillStyle = 'rgba(120,190,220,.055)';
@@ -1092,7 +1099,7 @@ function labDrawBoard() {
     var vcol = tone === 'buy' ? '#7df0b0' : (tone === 'sell' ? '#ff8f8f' : (tone === 'hold' ? '#ffd479' : '#a9c6d8'));
     var pos = labPositionOf(st);
     c.fillStyle = '#eaf4fa';
-    c.font = font(24);
+    c.font = font(fName);
     /* (?v=95) 종목명 앞에 데이터 품질 배지 — 🔴/🟡 종목이 한눈에 보이게 */
     var qe = labQLevel(st) === 'ok' ? '🟢' : (labQLevel(st) === 'delay' ? '🟡' : '🔴');
     c.fillText(qe + ' ' + (pos ? '📈 ' : '') + (st.name || st.symbol || ''), COL.name, y0);
@@ -1102,24 +1109,24 @@ function labDrawBoard() {
       c.textAlign = 'right';
       c.shadowColor = 'rgba(255,40,26,.95)'; c.shadowBlur = 14;
       c.fillStyle = '#ff2b1c';
-      c.font = font(23);
+      c.font = font(Math.round(23 * rowScale));
       c.fillText('진입', COL.price - 12, y0 + 1);
       c.restore();
     }
     c.fillStyle = '#cfe3ef';
-    c.font = font(22);
+    c.font = font(fPrice);
     c.fillText(String(st.price_fmt || '—'), COL.price, y0);
     c.fillStyle = vcol;
-    c.font = font(22);
+    c.font = font(fPrice);
     c.fillText((st.verdict && st.verdict.emoji ? st.verdict.emoji + ' ' : '') +
       ((st.verdict && st.verdict.label) || '—'), COL.verdict, y0);
     [[COL.h1, '1주'], [COL.h2, '1개월'], [COL.h3, '3개월']].forEach(function (hh) {
       var t = (st.trends || {})[hh[1]];
       c.fillStyle = t ? (t.arrow === '↗' ? '#7df0b0' : (t.arrow === '↘' ? '#ff9d9d' : '#c8d8e4')) : '#61798a';
-      c.font = font(26);
+      c.font = font(fArrow);
       c.fillText(t ? t.arrow : '·', hh[0], y0);
     });
-    labOrderPill(c, COL.order, y0, labOrderOf(st), COL.orderW, 24);
+    labOrderPill(c, COL.order, y0, labOrderOf(st), COL.orderW, pillH);
   });
   if (!active.length) {
     c.fillStyle = '#8fb6c8';
