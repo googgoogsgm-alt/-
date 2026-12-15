@@ -1493,9 +1493,12 @@
   .tr-h span{font-size:8.5px;font-weight:700;color:#6f8ea1;white-space:nowrap}
   .tr-dir{font-size:10.5px;font-weight:900;color:#c8d8e4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lab-tr.tone-buy .tr-dir{color:#57e79b}.lab-tr.tone-sell .tr-dir{color:#ff9d9d}
-  .tr-p50{font-size:15px;font-weight:900;color:#ffffff;font-variant-numeric:tabular-nums;letter-spacing:-.4px;line-height:1.15}
-  .tr-range{font-size:8.5px;font-weight:700;color:#7fa6ba;line-height:1.35;margin-top:2px}
-  .tr-range b{color:#b9d4e2;font-size:9px;font-variant-numeric:tabular-nums}
+  /* (?v=112) 추세 예측 — P10/P50/P90 백분위 약어 대신 「도달 90% · 50% · 10%」 세 줄(가운데 50%를 크게) */
+  .tr-q{display:flex;align-items:baseline;justify-content:space-between;gap:4px;line-height:1.32;font-variant-numeric:tabular-nums}
+  .tr-q span{font-size:8.5px;font-weight:800;color:#7fa6ba;white-space:nowrap}
+  .tr-q b{font-size:10px;font-weight:800;color:#b9d4e2;letter-spacing:-.2px}
+  .tr-q.mid span{color:#c8d8e4}
+  .tr-q.mid b{font-size:15px;font-weight:900;color:#ffffff;letter-spacing:-.4px;line-height:1.15}
   .tr-foot{display:flex;flex-direction:column;gap:1px;margin-top:5px;font-size:8.5px;font-weight:800;color:#8fb6c8}
   .tr-foot .warn{color:#ffc857}
   .lab-tr.none{opacity:.55}
@@ -1644,7 +1647,7 @@
   .lab-lk-win p.dim{color:#8a7f60}
   .lab-lk-win em{display:block;margin-top:3px;font-style:normal;font-size:9px;font-weight:800;color:#ffe9b0;line-height:1.4}
   @media (max-width:392px){
-    .tr-p50{font-size:13.5px}.lv-price b{font-size:24px}.lab-trend{gap:5px}
+    .tr-q b{font-size:9px}.tr-q span{font-size:8px}.tr-q.mid b{font-size:12.5px}.lv-price b{font-size:24px}.lab-trend{gap:5px}
     .lab-ev-row span{font-size:10px}
   }
   /* 🔒 3F 회장님 전용 — 관리자 PIN */

@@ -2083,8 +2083,11 @@ function labTrendHtml(s) {
     return '<div class="lab-tr tone-' + tone + '">' +
       '<div class="tr-h"><b>' + h + ' 후</b><span>' + labEsc(t.period || '') + '</span></div>' +
       '<div class="tr-dir">' + t.arrow + ' ' + labEsc(t.direction) + '</div>' +
-      '<div class="tr-p50">' + labEsc(t.p50_fmt) + '</div>' +
-      '<div class="tr-range">P10~P90<br><b>' + labEsc(t.p10_fmt) + ' ~ ' + labEsc(t.p90_fmt) + '</b></div>' +
+      /* (?v=112) 회장님 지시 — P10/P50/P90 백분위 약어를 「도달 확률」 표기로 통일(3F 반대 변곡 창과 같은 방식).
+         10%·50%·90% 분위 가격이므로 P10=그 가격 이상에 있을 확률 90%, P90=10%. 작은 값부터 도달 90%→50%→10%. */
+      '<div class="tr-q"><span>도달 90%</span><b>' + labEsc(t.p10_fmt) + '</b></div>' +
+      '<div class="tr-q mid"><span>도달 50%</span><b>' + labEsc(t.p50_fmt) + '</b></div>' +
+      '<div class="tr-q"><span>도달 10%</span><b>' + labEsc(t.p90_fmt) + '</b></div>' +
       '<div class="tr-foot"><span>상승확률 ' + (t.up_pct == null ? '—' : t.up_pct + '%') + '</span>' +
         '<span class="' + (low ? 'warn' : '') + '">적중 ' + hit + '</span></div>' +
     '</div>';
@@ -2092,7 +2095,10 @@ function labTrendHtml(s) {
   var notes = hs.map(function (h) {
     var t = (s.trends || {})[h];
     if (!t || !t.note) return '';
-    return '<li><b>' + h + '</b> ' + labEsc(t.note) + '</li>';
+    /* (?v=112) 서버가 만든 안내 문구의 P10~P90 약어도 화면에서 「도달」 표기로 바꿔 읽는다(데이터는 그대로). */
+    var ntx = String(t.note).replace(/P10\s*[~∼〜-]\s*P90\s*커버리지/g, '도달 90~10% 구간 포함률')
+                              .replace(/P10\s*[~∼〜-]\s*P90/g, '도달 90~10% 구간');
+    return '<li><b>' + h + '</b> ' + labEsc(ntx) + '</li>';
   }).filter(Boolean).join('');
   return '<div class="lab-trend">' + cards + '</div>' +
     (notes ? '<ul class="lab-trend-note">' + notes + '</ul>' : '');
@@ -2744,7 +2750,7 @@ function labOverviewHtml(d) {
         '<li><b>매일 추적</b> — 종가 확정 후 모든 등록 상품의 가격·지표·수급을 다시 계산합니다.</li>' +
         '<li><b>변곡 판정</b> — MACD 12·130·9, CCI 90 ±100, RSI 14, 20/60일·주봉 스윕, COT 52주 백분위를 점수로 합산해 3.0점 이상이면 방향 변곡으로 봅니다.</li>' +
         '<li><b>이유 공개</b> — 점수에 실제로 들어간 신호와 값을 그대로 보여 줍니다.</li>' +
-        '<li><b>추세 예측</b> — 1주·1개월·3개월 P10/P50/P90 분포와 Walk-Forward 적중률. 55% 미만은 신호로 쓰지 않고 관망합니다.</li>' +
+        '<li><b>추세 예측</b> — 1주·1개월·3개월 가격 분포를 <b>도달 90% · 50% · 10%</b>로 표기합니다(도달 90% = 그 가격 이상에 있을 확률 90%, 도달 10% = 10%). 오른쪽 숫자가 도달 50% 예상가이며, Walk-Forward 적중률 55% 미만은 신호로 쓰지 않고 관망합니다.</li>' +
         '<li><b>확장</b> — 여유 연구대 ' + (s.empty_slots || 0) + '석. 상품을 추가하면 자동으로 켜집니다.</li>' +
       '</ul>' +
     '</div>' +
