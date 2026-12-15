@@ -3194,12 +3194,21 @@
   #spb-dome-bar button.on{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c}
   #spb-dome-bar button:active{transform:scale(.96)}
 
+  /* (?v=116) 시어터 창은 반투명 — 뒤로 360° 돔 천장(별빛·네온)이 은은하게 비친다 */
   #spbDome{position:fixed;inset:0;z-index:24;display:none;
-    background:radial-gradient(130% 78% at 50% 0%,rgba(10,26,48,.97),rgba(3,7,15,.985) 58%,#01030a 100%)}
+    background:radial-gradient(130% 78% at 50% 0%,rgba(10,26,48,.44),rgba(3,7,15,.82) 58%,rgba(1,3,10,.93) 100%)}
   #spbDome.show{display:block}
-  /* 돔 시어터가 떠 있는 동안에는 분점 HUD·알약·고지 줄을 겹치지 않게 걷는다 */
+  /* 돔 시어터가 떠 있는 동안에는 본점·분점 HUD·알약·고지 줄을 하나도 남기지 않는다.
+     (?v=115) 좌하단 🛗 엘리베이터 단추(z 31)가 유튜브 주소 입력창 왼쪽을 가렸다 →
+     (?v=116) 조이스틱까지 전부 걷어 화면이 전혀 겹치지 않게 한다. */
   body.dome-open #spaceHud,body.dome-open #spb-dome-bar,body.dome-open #space-prompt,
-  body.dome-open #legal-bar{display:none!important}
+  body.dome-open #legal-bar,body.dome-open #tw-lift-btn,body.dome-open #tw-floor,
+  body.dome-open #stick,body.dome-open #zoom-pill,body.dome-open #near,body.dome-open #top,
+  body.dome-open #fabs,body.dome-open #chat,body.dome-open #hint,body.dome-open #first-visit,
+  body.dome-open #lcBar,body.dome-open #meeting-voice,body.dome-open #vista-bar,
+  body.dome-open #shBar,body.dome-open #cfBar,body.dome-open #heal-chip,
+  body.dome-open #mrsPop,body.dome-open #spb-chip,body.dome-open #mrsHud
+  {display:none!important;visibility:hidden!important}
   #spbDome .dt-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;
     justify-content:center;
     padding:calc(10px + env(safe-area-inset-top)) 11px calc(10px + env(safe-area-inset-bottom))}
