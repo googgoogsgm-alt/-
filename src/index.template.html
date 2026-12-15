@@ -3175,6 +3175,84 @@
   #spaceHud #spb-home{min-width:152px;background:rgba(201,162,39,.92);color:#241c00;
     border-color:rgba(255,240,200,.45);font-size:12.5px}
   #spaceHud .sp-note{font-size:10px;color:#9fb6c8;max-width:190px;text-align:right;line-height:1.35;opacity:.82}
+  /* (?v=115) 🌌 돔 스크린 단추 — 피라미드 가운데, 눌러 켜져 있으면 밝게 */
+  #spaceHud #spb-dome{min-width:132px;font-size:11.5px;color:#d9ecff;
+    background:rgba(18,30,52,.86);border-color:rgba(159,232,255,.34)}
+  #spaceHud #spb-dome.on{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;
+    border-color:rgba(220,245,255,.62);box-shadow:0 0 0 2px rgba(159,232,255,.28), var(--shadow)}
+
+  /* ══ 🌌 (?v=115) 돔 스크린 조작 바 · 🎬 유튜브 돔 시어터 ══════════════════ */
+  #spb-dome-bar{position:fixed;left:calc(12px + env(safe-area-inset-left));
+    bottom:calc(104px + env(safe-area-inset-bottom));z-index:14;display:none;gap:5px;align-items:center;
+    max-width:calc(100vw - 176px);padding:5px 6px;border-radius:999px;
+    background:rgba(8,16,28,.74);backdrop-filter:blur(12px);border:1px solid rgba(159,232,255,.22);
+    box-shadow:0 10px 26px rgba(4,10,20,.42)}
+  #spb-dome-bar.show{display:flex}
+  #spb-dome-bar button{border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:10.5px;
+    padding:6px 9px;border-radius:999px;color:#dceeff;background:rgba(24,40,60,.9);white-space:nowrap;
+    -webkit-tap-highlight-color:transparent}
+  #spb-dome-bar button.on{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c}
+  #spb-dome-bar button:active{transform:scale(.96)}
+
+  #spbDome{position:fixed;inset:0;z-index:24;display:none;
+    background:radial-gradient(130% 78% at 50% 0%,rgba(10,26,48,.97),rgba(3,7,15,.985) 58%,#01030a 100%)}
+  #spbDome.show{display:block}
+  /* 돔 시어터가 떠 있는 동안에는 분점 HUD·알약·고지 줄을 겹치지 않게 걷는다 */
+  body.dome-open #spaceHud,body.dome-open #spb-dome-bar,body.dome-open #space-prompt,
+  body.dome-open #legal-bar{display:none!important}
+  #spbDome .dt-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;
+    justify-content:center;
+    padding:calc(10px + env(safe-area-inset-top)) 11px calc(10px + env(safe-area-inset-bottom))}
+  /* 곡면 돔 창 — 위쪽을 둥글게 깎아 돔 안에서 보는 느낌 */
+  #spbDome .dt-dome{position:relative;width:100%;flex:0 0 auto;height:min(52vh,420px);
+    border-radius:46% 46% 14px 14px/26% 26% 10px 10px;overflow:hidden;background:#000;
+    box-shadow:0 0 0 1.5px rgba(201,162,39,.72), 0 0 26px rgba(90,170,230,.22),
+      0 16px 38px rgba(0,0,0,.55)}
+  #spbDome .dt-stage{position:absolute;inset:0}
+  #spbDome .dt-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #spbDome .dt-vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(72% 62% at 50% 44%,rgba(0,0,0,0) 56%,rgba(0,0,0,.52) 100%)}
+  #spbDome .dt-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;text-align:center;padding:0 22px;color:#9fd8f5}
+  #spbDome .dt-empty b{font-size:13px;font-weight:900;color:#eaf6ff;line-height:1.4}
+  #spbDome .dt-empty span{font-size:10.5px;font-weight:700;color:#8fb2c8;line-height:1.5}
+  #spbDome .dt-head{display:flex;align-items:center;gap:6px}
+  #spbDome .dt-head b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:12px;font-weight:900;color:#eaf6ff;letter-spacing:-.2px}
+  #spbDome .dt-head button{border:1px solid rgba(159,232,255,.26);background:rgba(18,30,48,.92);
+    color:#dceeff;font-family:inherit;font-weight:800;font-size:10.5px;padding:7px 9px;border-radius:999px;
+    cursor:pointer;white-space:nowrap}
+  #spbDome .dt-head button.off{color:#ffcdc0;border-color:rgba(255,170,150,.45)}
+  #spbDome .dt-tabs{display:flex;gap:6px}
+  #spbDome .dt-tabs button{flex:1;border:1px solid rgba(159,232,255,.2);background:rgba(14,26,42,.9);
+    color:#cfe6f6;font-family:inherit;font-weight:800;font-size:11px;padding:8px 6px;border-radius:11px;cursor:pointer}
+  #spbDome .dt-tabs button.on{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;
+    border-color:rgba(220,245,255,.6)}
+  #spbDome .dt-list{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:1px 0 3px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  #spbDome .dt-card{flex:0 0 116px;scroll-snap-align:start;border:1px solid rgba(159,232,255,.18);
+    background:rgba(12,22,36,.92);border-radius:11px;padding:4px;cursor:pointer;text-align:left;
+    font-family:inherit;-webkit-tap-highlight-color:transparent}
+  #spbDome .dt-card.on{border-color:rgba(201,162,39,.85);box-shadow:0 0 0 1px rgba(201,162,39,.45)}
+  #spbDome .dt-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;
+    background:#12202f}
+  #spbDome .dt-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    margin-top:4px;font-size:9.5px;font-weight:800;line-height:1.28;color:#dceeff}
+  #spbDome .dt-card span{display:block;margin-top:2px;font-size:8.5px;font-weight:700;color:#7f9db2;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #spbDome .dt-url{display:flex;gap:6px}
+  #spbDome .dt-url input{flex:1;min-width:0;border:1px solid rgba(159,232,255,.24);border-radius:11px;
+    background:rgba(10,18,30,.95);color:#eaf6ff;font-family:inherit;font-size:11.5px;font-weight:700;
+    padding:9px 11px;-webkit-appearance:none;appearance:none}
+  #spbDome .dt-url input::placeholder{color:#6f8ba0;font-weight:700}
+  #spbDome .dt-url button{border:0;border-radius:11px;cursor:pointer;font-family:inherit;font-weight:900;
+    font-size:11.5px;padding:9px 13px;color:#04121c;background:linear-gradient(160deg,#b8ecff,#6cc6ea);
+    white-space:nowrap}
+  #spbDome .dt-msg{font-size:9.5px;font-weight:700;line-height:1.45;color:#8fb2c8;min-height:14px}
+  @media (max-height:700px){
+    #spbDome .dt-dome{height:min(42vh,300px)}
+    #spbDome .dt-card{flex:0 0 104px}
+  }
 
   #warpFx{position:fixed;inset:0;z-index:26;pointer-events:none;opacity:0;
     background:radial-gradient(circle at 50% 50%,#ffffff 0%,#e8f7ff 26%,#9ed7ff 54%,#3f6aa8 82%,#0a1222 100%)}
@@ -17183,9 +17261,11 @@
       SPACE_AUDIO.rampParam(SPACE_AUDIO.domeHum.gain, inD ? 0.020 : 0.0001, t + 2.0);
     },
 
-    /* 음성 회의·AI 목소리 중에는 35%로 — 대화를 방해하지 않는다 */
+    /* 음성 회의·AI 목소리 중에는 35%로 — 대화를 방해하지 않는다.
+       (?v=115) 🎬 돔 시어터에서 유튜브가 나오는 동안에는 15%로 더 낮춘다(소리가 겹치지 않게) */
     duckTick: function () {
-      var want = (VOICE.active || (typeof SPEAK !== 'undefined' && SPEAK.speaking)) ? 0.35 : 1;
+      var yt = (typeof spbYtPlaying === 'function') && spbYtPlaying();
+      var want = yt ? 0.15 : ((VOICE.active || (typeof SPEAK !== 'undefined' && SPEAK.speaking)) ? 0.35 : 1);
       if (want === SPACE_AUDIO.duck) return;
       SPACE_AUDIO.duck = want;
       var ctx = SPACE_AUDIO.ctx;
@@ -37876,6 +37956,33 @@
           },
           go: function (to) { spbEnter(to); },
           enter: function (k) { return spbEnter(k); },
+          /* (?v=115) 🌌 돔 스크린 · 🎬 유튜브 돕 시어터 — 검증용 */
+          dome: {
+            on: function () { return spbDomeOn(false); },
+            off: function () { return spbDomeOff(); },
+            toggle: function () { return spbDomeToggle(); },
+            mode: function (m) { return spbDomeMode(m); },
+            info: function () { return spbDomeInfo(); },
+            paint: function () { return spbDomePaint(SPB.mode, true); },
+            size: function () {
+              return { moon: { domeR: spbR('moon'), wallR: spbGeo('moon').wallR, lim: spbGeo('moon').lim },
+                       mars: { domeR: spbR('mars'), wallR: spbGeo('mars').wallR, lim: spbGeo('mars').lim } };
+            }
+          },
+          yt: {
+            open: function (auto) { return spbYtTheater(auto !== false); },
+            play: function (id, title) { return spbYtPlay(id, title); },
+            stop: function () { spbYtStopFrame(); return true; },
+            sound: function () { return spbYtToggleSound(); },
+            ask: function () { return spbYtAskSound(); },
+            parse: spbYtParse,
+            list: function () { return spbYtListItems().slice(0, 5); },
+            cards: function () {
+              var d = SPB.dome.dom;
+              return d && d.list ? d.list.querySelectorAll('.dt-card').length : 0;
+            },
+            state: function () { return spbDomeInfo().yt; }
+          },
           leave: function () { return spbLeave(); },
           gateGo: function () { spbGoToGate(); },
           tap: function (x, y) { return spbSpaceTap(x, y); },

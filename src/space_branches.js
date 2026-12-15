@@ -47,13 +47,19 @@ var SPB = {
   rideRv: null,            // 타고 있는 로버 기록
   face: 0,                 // 아바타가 바라보는 방향
   known: {},               // 이번 방문에서 이미 만든 아바타
-  /* 돔·문 치수 — 씬을 지을 때 쓰고 충돌도 같은 값을 쓴다(벽과 문이 정확히 맞물린다) */
+  /* 돔·문 치수 — 씬을 지을 때 쓰고 충돌도 같은 값을 쓴다(벽과 문이 정확히 맞물린다)
+     (?v=115) 회장님 지시 "공간을 좀더 확장 시켜" — 달 돔 9.2→13.5m(1.47배),
+     화성 돔 8.4→12.3m(1.46배). 반경·문·바닥·충돌·이동 한계를 모두 이 값에서 끌어 쓴다. */
   geo: {
-    moon: { wallR: 9.16, door: 2.34, doorH: 3.35, lim: 120, vest: null, solids: [{ x: 0, z: 0.4, r: 2.78 }] },
-    mars: { wallR: 8.36, door: 2.22, doorH: 2.70, lim: 135,
-            vest: { half: 2.22, z0: 3.22, z1: 8.82 }, solids: [{ x: 0, z: -4.6, r: 2.3 }] }
+    moon: { domeR: 13.5, wallR: 13.44, door: 2.90, doorH: 4.20, lim: 152, vest: null,
+            solids: [{ x: 0, z: 0.5, r: 3.72 }] },
+    mars: { domeR: 12.3, wallR: 12.26, door: 2.46, doorH: 3.15, lim: 170,
+            vest: { half: 2.47, z0: 6.30, z1: 12.55 }, solids: [{ x: 0, z: -6.6, r: 2.4 }] }
   },
-  spawn: { moon: { x: 0, z: 17.5, yaw: Math.PI }, mars: { x: 0, z: 25.5, yaw: Math.PI } },
+  spawn: { moon: { x: 0, z: 24.5, yaw: Math.PI }, mars: { x: 0, z: 27.5, yaw: Math.PI } },
+  /* (?v=115) 🌌 돔 스크린 — 우주 브리핑(3D 반구 캔버스) ↔ 유튜브 돔 시어터 */
+  dome: { on: false, mode: 'brief', mesh: {}, frame: {}, halo: {}, lit: {}, cv: {}, ctx: {}, tex: {},
+          paintedAt: 0, dom: null },
   saved: null,
   dom: {},
   boards: [],
@@ -96,6 +102,8 @@ function spbTex(cv, srgb) {
      · 화성 현관 복도 벽도 같은 방식으로 막는다.
    ══════════════════════════════════════════════════════════════════════════ */
 function spbGeo(kind) { return SPB.geo[kind] || SPB.geo.moon; }
+/* (?v=115) 확장된 돔 반경 — 짓는 쪽(그래픽)과 충돌·카메라가 같은 값을 쓴다 */
+function spbR(kind) { return spbGeo(kind).domeR; }
 
 /* 반구 돔 — 아래 벽 띠에 정면(+z) 문 구멍을 진짜로 뚫는다 */
 function spbDomeShell(R, doorHalfW, doorH, seg, mat) {
@@ -891,6 +899,8 @@ function spbEnsureDom() {
     /* (?v=101) 위에서 아래로 갈수록 넓힌다 — 작은 단추 위, 큰 단추 제일 밑 */
     '<button type="button" id="spb-sound" title="우주 음향 켜기/끄기" aria-pressed="true">🔊 소리</button>' +
     '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환"><span id="spb-view-label">3인칭</span></button>' +
+    /* (?v=115) 🌌 돔 스크린 — 유리 돔 안쪽에 우주 브리핑·유튜브 돔 스크린을 펼친다 */
+    '<button type="button" id="spb-dome" title="돔 스크린 — 우주 브리핑 · 유튜브">🌌 돔 스크린</button>' +
     '<button type="button" id="spb-jump">🚀 점프</button>' +
     '<button type="button" id="spb-other">🔴 화성 분점</button>' +
     '<button type="button" id="spb-ride">🚗 궤도차 타기</button>' +
@@ -903,7 +913,9 @@ function spbEnsureDom() {
   d.note = hud.querySelector('#spb-note');
   d.ride = hud.querySelector('#spb-ride');
   d.viewLabel = hud.querySelector('#spb-view-label');
+  d.dome = hud.querySelector('#spb-dome');
   hud.querySelector('#spb-jump').addEventListener('click', function () { spbJump(); });
+  if (d.dome) d.dome.addEventListener('click', function () { spbDomeToggle(); });
   hud.querySelector('#spb-home').addEventListener('click', function () { spbLeave(); });
   hud.querySelector('#spb-view').addEventListener('click', function () { spbSetView(!SPB.third); });
   if (d.sound) d.sound.addEventListener('click', function () {
@@ -1216,8 +1228,10 @@ function spbRover(kind) {
   return g;
 }
 
-/* 실시간 현황 전광판 — positions.json(PNL) 과 연동 */
-function spbMakeBoard(scene, x, y, z, ry, kind) {
+/* 실시간 현황 전광판 — positions.json(PNL) 과 연동
+   (?v=115) 7번째 인자 w — 넓힌 돔에 맞춰 판도 키운다(높이는 5:3.125 비율 그대로) */
+function spbMakeBoard(scene, x, y, z, ry, kind, w) {
+  var BW = w || 6.4, BH = BW * 0.625;
   var W = 1024, H = 640, cv = spbCv(W, H), g = cv.getContext('2d');
   var tex = spbTex(cv);
   tex.repeat.set(1, 1);
@@ -1303,18 +1317,18 @@ function spbMakeBoard(scene, x, y, z, ry, kind) {
   board.paint = paint;
   /* 판 — 살짝 떠 있는 홀로그램 + 금속 테두리 */
   var mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true, opacity: 0.97 });
-  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.0), mat);
+  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), mat);
   mesh.position.set(x, y, z);
   mesh.rotation.y = ry || 0;
   mesh.userData.hit = { kind: 'spb', act: 'board' };
   scene.add(mesh);
   var frameMat = new THREE.MeshStandardMaterial({ color: 0x111a24, roughness: 0.3, metalness: 0.85 });
-  var frame = new THREE.Mesh(new THREE.BoxGeometry(6.62, 4.22, 0.12), frameMat);
+  var frame = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.22, BH + 0.22, 0.12), frameMat);
   frame.position.set(x, y, z);
   frame.rotation.y = ry || 0;
   frame.translateZ(-0.09);
   scene.add(frame);
-  var glow = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 4.7),
+  var glow = new THREE.Mesh(new THREE.PlaneGeometry(BW * 1.09, BH * 1.17),
     new THREE.MeshBasicMaterial({ color: board.kind === 'moon' ? 0x6fd0ff : 0xff9a52,
       transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.position.set(x, y, z);
@@ -1349,12 +1363,16 @@ function spbNum(v) {
        그림은 index.template.html 의 exchPaintKiosk() 가 그린다(자료는 positions.json — 1F 확정 매매).
      · 60초마다 · 거래소 활동(구매·정산) 때 다시 그린다.
    ══════════════════════════════════════════════════════════════════════════ */
-function spbMakeExchange(scene) {
+function spbMakeExchange(scene, ox, oz, ory, osc) {
   if (!scene || SPB.exch) return;
-  var X = 4.45, Z = -2.05, RY = -1.02;
+  /* (?v=115) 넓힌 돔 안 자리 — 전광판(0, -7.9) 오른쪽 대각선 앞, 키오스크도 살짝 키우다 */
+  var X = (ox === undefined) ? 6.35 : ox,
+      Z = (oz === undefined) ? -3.05 : oz,
+      RY = (ory === undefined) ? -1.02 : ory;
   var g = new THREE.Group();
   g.position.set(X, 0.06, Z);
   g.rotation.y = RY;
+  g.scale.setScalar(osc || 1.18);
   scene.add(g);
 
   var navy = new THREE.MeshStandardMaterial({ color: 0x0e1c30, roughness: 0.34, metalness: 0.72 });
@@ -1702,8 +1720,8 @@ function spbBuildMoon() {
   sun.castShadow = true;
   sun.shadow.mapSize.width = 1024;
   sun.shadow.mapSize.height = 1024;
-  sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
-  sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
+  sun.shadow.camera.left = -48; sun.shadow.camera.right = 48;
+  sun.shadow.camera.top = 48; sun.shadow.camera.bottom = -48;
   sun.shadow.camera.near = 40; sun.shadow.camera.far = 320;
   sun.shadow.bias = -0.0012;
   sun.shadow.radius = 2;
@@ -1720,7 +1738,8 @@ function spbBuildMoon() {
 
   /* 🏔️ 월면 지형 */
   var moonTex = spbMoonGroundTex();
-  var ground = spbTerrain(spbMoonH, 260, 150, moonTex, 'moon');
+  /* (?v=115) 이동 한계 152m 에 맞춰 지형도 320m 로 넓힌다(가장자리 빈 판이 보이지 않게) */
+  var ground = spbTerrain(spbMoonH, 320, 152, moonTex, 'moon');
   ground.receiveShadow = true;
   scene.add(ground);
   var far = new THREE.Mesh(new THREE.CircleGeometry(760, 64),
@@ -1737,7 +1756,8 @@ function spbBuildMoon() {
   dome.position.set(0, 0, 0);
   scene.add(dome);
   var glassMat = spbFresnelMat(0xdfefff, 3.2, 0.55, 0.06);
-  var R = 9.2;
+  /* (?v=115) 확장 — 돔 반경은 SPB.geo.moon.domeR 하나에서 나온다(그래픽·충돌 동일) */
+  var R = spbR('moon');
   var GMOON = spbGeo('moon');
   /* (?v=101) 반구에 문 구멍을 진짜로 뚫는다 — 벽 띠(문 폭 2.34m · 높이 3.35m) + 위쪽 반구 */
   var shell = spbDomeShell(R, GMOON.door, GMOON.doorH, 44, glassMat);
@@ -1768,6 +1788,14 @@ function spbBuildMoon() {
     ring.position.y = yy;
     dome.add(ring);
   });
+  /* (?v=115) 금장 리브 — 8경선 + 위선 2줄로는 큰 돔이 비어 보인다 → 위선 한 줄 더 */
+  [0.68].forEach(function (k) {
+    var rr = Math.cos(k * Math.PI * 0.52) * R, yy = Math.sin(k * Math.PI * 0.52) * R;
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.045, 6, 48), ribMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = yy;
+    dome.add(ring);
+  });
   /* 중앙 기둥(정상) · 바닥 */
   var cap = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), ribMat);
   cap.position.y = R; dome.add(cap);
@@ -1784,12 +1812,12 @@ function spbBuildMoon() {
     emissive: 0x241a06, emissiveIntensity: 0.3 });
   if (SPB.env) { archMat.envMap = SPB.env; archMat.envMapIntensity = 1.0; }
   [-1, 1].forEach(function (s) {
-    var post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.4, 0.3), archMat);
-    post.position.set(s * 2.45, 1.7, R - 0.75);
+    var post = new THREE.Mesh(new THREE.BoxGeometry(0.24, GMOON.doorH + 0.05, 0.32), archMat);
+    post.position.set(s * (GMOON.door + 0.12), (GMOON.doorH + 0.05) / 2, R - 0.75);
     dome.add(post);
   });
-  var lintel = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.26, 0.34), archMat);
-  lintel.position.set(0, 3.4, R - 0.75);
+  var lintel = new THREE.Mesh(new THREE.BoxGeometry(GMOON.door * 2 + 0.7, 0.28, 0.36), archMat);
+  lintel.position.set(0, GMOON.doorH + 0.05, R - 0.75);
   dome.add(lintel);
 
   /* (?v=101) 문 위 명판 — 화성 기지와 같은 검은 바탕 + 금테 스타일 */
@@ -1797,77 +1825,77 @@ function spbBuildMoon() {
     { text: '독도국제무역 달 본부', size: 78, color: '#eaf8ff' },
     { text: 'MOON HQ · VIP 글로벌 브리핑 · DKD 우주 라운지', size: 34, color: '#9fd8f5', gap: 46 }
   ], { W: 1280, H: 300, bg: '#061420' });
-  var moonSign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.27),
+  var moonSign = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.55),
     new THREE.MeshBasicMaterial({ map: moonSignTex, toneMapped: false, side: THREE.DoubleSide }));
-  moonSign.position.set(0, 4.62, R - 0.95);
+  moonSign.position.set(0, GMOON.doorH + 1.35, R - 0.95);
   dome.add(moonSign);
-  var moonSignBack = new THREE.Mesh(new THREE.BoxGeometry(5.52, 1.39, 0.16),
+  var moonSignBack = new THREE.Mesh(new THREE.BoxGeometry(6.72, 1.67, 0.16),
     new THREE.MeshStandardMaterial({ color: 0x0a1a26, roughness: 0.45, metalness: 0.6 }));
-  moonSignBack.position.set(0, 4.62, R - 1.04);
+  moonSignBack.position.set(0, GMOON.doorH + 1.35, R - 1.04);
   dome.add(moonSignBack);
   [-1, 1].forEach(function (s3) {
     var arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.08), archMat);
-    arm2.position.set(s3 * 2.52, 3.85, R - 0.9);
+    arm2.position.set(s3 * (GMOON.door + 0.19), GMOON.doorH + 0.6, R - 0.9);
     arm2.rotation.x = 0.10;
     dome.add(arm2);
     var arm3 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.84, 0.06), archMat);
-    arm3.position.set(s3 * 2.52, 4.24, R - 0.72);
+    arm3.position.set(s3 * (GMOON.door + 0.19), GMOON.doorH + 0.95, R - 0.72);
     arm3.rotation.x = 0.42;
     dome.add(arm3);
   });
 
-  /* 실내 — 중앙 원형 콘솔 + 실시간 전광판 */
+  /* 실내 — 중앙 원형 콘솔 + 실시간 전광판 (?v=115 넓힌 돔에 맞춰 콘솔도 함께 키운다) */
   var consoleMat = new THREE.MeshStandardMaterial({ color: 0x111c28, roughness: 0.35, metalness: 0.7 });
-  var console0 = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, 1.0, 32), consoleMat);
-  console0.position.set(0, 0.55, 0.4);
+  var console0 = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.45, 1.15, 36), consoleMat);
+  console0.position.set(0, 0.62, 0.5);
   console0.castShadow = true;
   dome.add(console0);
-  var consoleTop = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.12, 32),
+  var consoleTop = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 0.13, 36),
     new THREE.MeshStandardMaterial({ color: 0x8fd8ff, roughness: 0.15, metalness: 0.5,
       emissive: 0x1c4d70, emissiveIntensity: 0.8 }));
-  consoleTop.position.set(0, 1.08, 0.4);
+  consoleTop.position.set(0, 1.26, 0.5);
   dome.add(consoleTop);
-  var board = spbMakeBoard(scene, 0, 3.5, -5.2, 0, 'moon');
+  var board = spbMakeBoard(scene, 0, 4.7, -7.9, 0, 'moon', 8.6);
   SPB.moonBoard = board.mesh;
   /* 🪙 (?v=105) 전광판 오른쪽 대각선 앞 — 상품 정보 거래소 키오스크 */
   spbMakeExchange(scene);
   /* 벽면 스크린 2장 */
   [-1, 1].forEach(function (s) {
-    var sc = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.05),
+    var sc = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.55),
       new THREE.MeshBasicMaterial({ map: spbTextTex([
         { text: s < 0 ? '월면 관측' : '국제상품', size: 64, color: '#bfe9ff' },
         { text: s < 0 ? 'MOON WATCH' : 'GLOBAL TRADE', size: 34, color: '#7fb8d8', gap: 40 }
       ], { W: 640, H: 400, bg: '#071019' }), toneMapped: false }));
-    sc.position.set(s * 6.0, 2.6, -3.0);
-    sc.rotation.y = -s * 0.9;
+    sc.position.set(s * 8.7, 3.7, -4.3);
+    sc.rotation.y = -s * 0.78;
     dome.add(sc);
   });
   /* 실내 조명 */
-  var inner = new THREE.PointLight(0xbfe4ff, 1.1, 18, 2);
-  inner.position.set(0, 5.2, 0);
+  var inner = new THREE.PointLight(0xbfe4ff, 1.25, 27, 2);
+  inner.position.set(0, 7.4, 0);
   dome.add(inner);
 
   /* 🚩 태극기 · 회사 깃발 — 돔 왼쪽 */
-  spbFlag(scene, -14.5, 6.5, spbTaegeukTex(), 0.25, 'moon');
-  spbFlag(scene, -17.5, 9.5, 'logo', 0.25, 'moon');
+  spbFlag(scene, -19.5, 8.5, spbTaegeukTex(), 0.25, 'moon');
+  spbFlag(scene, -22.5, 12.5, 'logo', 0.25, 'moon');
 
   /* 🛻 월면 궤도차 3대 — (?v=101) 평소에는 제자리에 정차, 방문객이 타고 직접 운전한다 */
   SPB.rovers.moon = spbPlaceRovers(scene, 'moon', [
-    { x: 13.5, z: 10.5, h: -0.95 },      /* 동쪽 — 돔 오른쪽 */
-    { x: -13.5, z: 11.5, h: 0.95 },      /* 서쪽 — 깃발 앞 */
-    { x: 2.4, z: 20.6, h: -0.12 }        /* 남쪽 — 착륙 지점 뒤 */
+    { x: 17.5, z: 13.5, h: -0.95 },      /* 동쪽 — 돔 오른쪽 */
+    { x: -17.5, z: 14.5, h: 0.95 },      /* 서쪽 — 깃발 앞 */
+    { x: 2.4, z: 26.0, h: -0.12 }        /* 남쪽 — 착륙 지점 뒤 */
   ]);
 
   /* 귀환 · 직통 포털 (눈높이) */
-  spbMakeRing(scene, -6.4, 12.2, 'home', 0xffd88a, '🏠 독도 본점 귀환', 'DOKDO HQ');
-  spbMakeRing(scene, 6.4, 12.2, 'other', 0xff8a5c, '🔴 화성 분점 직통', 'MARS DIRECT');
+  spbMakeRing(scene, -8.2, 19.2, 'home', 0xffd88a, '🏠 독도 본점 귀환', 'DOKDO HQ');
+  spbMakeRing(scene, 8.2, 19.2, 'other', 0xff8a5c, '🔴 화성 분점 직통', 'MARS DIRECT');
 
   /* 바닥 착륙 표시 */
-  var pad = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.4, 44),
+  var pad = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.0, 44),
     new THREE.MeshBasicMaterial({ color: 0xffe9c4, transparent: true, opacity: 0.20,
       side: THREE.DoubleSide, toneMapped: false }));
   pad.rotation.x = -Math.PI / 2;
-  pad.position.set(0, 0.09, 12.5);
+  pad.position.set(0, 0.09, 20.5);
   scene.add(pad);
 
   SPB.scenes.moon = scene;
@@ -1974,7 +2002,8 @@ function spbBuildMars() {
 
   /* 🏜️ 붉은 사구 지형 — 비대칭 사구 파형을 정점으로 */
   var sand = spbMarsGroundTex();
-  var ground = spbTerrain(spbMarsH, 300, 150, sand, 'mars');
+  /* (?v=115) 이동 한계 170m 에 맞춰 지형 340m */
+  var ground = spbTerrain(spbMarsH, 340, 152, sand, 'mars');
   ground.material.map.repeat.set(38, 38);
   ground.material.bumpMap.repeat.set(38, 38);
   scene.add(ground);
@@ -2006,7 +2035,8 @@ function spbBuildMars() {
   if (SPB.env) { goldMat.envMap = SPB.env; goldMat.envMapIntensity = 1.0; }
   var domeG = new THREE.Group();
   scene.add(domeG);
-  var BR = 8.4;
+  /* (?v=115) 확장 — 화성 돔 반경도 SPB.geo.mars.domeR 하나에서 나온다 */
+  var BR = spbR('mars');
   var GM = spbGeo('mars');
   /* (?v=101) 돔 반구에 문 구멍을 진짜로 뚫는다 — 아래 벽 띠(문 폭 2.22m · 높이 2.70m) + 위쪽 반구 */
   var shell = spbDomeShell(BR, GM.door, GM.doorH, 20, baseMat);
@@ -2025,68 +2055,68 @@ function spbBuildMars() {
     2 * Math.asin(spbClamp((GM.door + 0.1) / (BR * 0.99), 0, 0.95)));
   belt.position.y = 0.72;
   domeG.add(belt);
-  /* 출입 현관 — 사각 복도(열린 앞면)를 돔 앞으로 내민다 */
+  /* 출입 현관 — 사각 복도(열린 앞면)를 돔 앞으로 내민다 (?v=115 문·복도를 돔에 맞춰 키우다) */
   var vesMat = new THREE.MeshStandardMaterial({ color: 0xc9cfd6, roughness: 0.52, metalness: 0.42,
     side: THREE.DoubleSide });
   if (SPB.env) { vesMat.envMap = SPB.env; vesMat.envMapIntensity = 0.7; }
   [-1, 1].forEach(function (s) {
-    var w = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.7, 5.4), vesMat);
-    w.position.set(s * 2.35, 1.35, BR - 2.4);
+    var w = new THREE.Mesh(new THREE.BoxGeometry(0.30, GM.doorH, 6.2), vesMat);
+    w.position.set(s * 2.62, GM.doorH / 2, BR - 2.9);
     domeG.add(w);
   });
-  var vRoof = new THREE.Mesh(new THREE.BoxGeometry(4.96, 0.28, 5.4), vesMat);
-  vRoof.position.set(0, 2.72, BR - 2.4);
+  var vRoof = new THREE.Mesh(new THREE.BoxGeometry(5.54, 0.30, 6.2), vesMat);
+  vRoof.position.set(0, GM.doorH + 0.02, BR - 2.9);
   domeG.add(vRoof);
-  var vFloor = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 5.4),
+  var vFloor = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.08, 6.2),
     new THREE.MeshStandardMaterial({ color: 0x8e8a84, roughness: 0.7, metalness: 0.2 }));
-  vFloor.position.set(0, 0.05, BR - 2.4);
+  vFloor.position.set(0, 0.05, BR - 2.9);
   domeG.add(vFloor);
-  var vGold = new THREE.Mesh(new THREE.BoxGeometry(5.06, 0.1, 0.1), goldMat);
-  vGold.position.set(0, 2.88, BR - 5.08);
+  var vGold = new THREE.Mesh(new THREE.BoxGeometry(5.66, 0.1, 0.1), goldMat);
+  vGold.position.set(0, GM.doorH + 0.18, BR - 5.95);
   domeG.add(vGold);
-  var vLight = new THREE.PointLight(0xffc79a, 0.75, 10, 2);
-  vLight.position.set(0, 2.3, BR - 3.0);
+  var vLight = new THREE.PointLight(0xffc79a, 0.85, 13, 2);
+  vLight.position.set(0, 2.6, BR - 3.4);
   domeG.add(vLight);
   /* 기지 간판 — 돔 앞면의 금장 명판 */
   var signTex = spbTextTex([
     { text: '독도국제무역 화성 기지', size: 78, color: '#ffe9c4' },
     { text: 'MARS BASE · 미래 AI 실험관 · 장기 아카이브', size: 36, color: '#ffb888', gap: 48 }
   ], { W: 1280, H: 300, bg: '#1b0c06' });
-  var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.31),
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.59),
     new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, side: THREE.DoubleSide }));
-  sign.position.set(0, 4.55, 7.35);
+  sign.position.set(0, GM.doorH + 1.35, 8.7);
   domeG.add(sign);
-  var signBack = new THREE.Mesh(new THREE.BoxGeometry(5.72, 1.43, 0.16),
+  var signBack = new THREE.Mesh(new THREE.BoxGeometry(6.92, 1.71, 0.16),
     new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.5, metalness: 0.5 }));
-  signBack.position.set(0, 4.55, 7.26);
+  signBack.position.set(0, GM.doorH + 1.35, 8.61);
   domeG.add(signBack);
   [-1, 1].forEach(function (s2) {
     var arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 0.08), goldMat);
-    arm.position.set(s2 * 2.6, 3.4, 6.5);
+    arm.position.set(s2 * 3.0, GM.doorH + 0.3, 7.6);
     arm.rotation.x = 0.42;
     domeG.add(arm);
   });
   /* 통신 안테나 · 산소 탱크 — 기지 옆 */
   var statM = new THREE.MeshStandardMaterial({ color: 0xb9bfc7, roughness: 0.4, metalness: 0.75 });
   var tank = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 3.4, 18), statM);
-  tank.position.set(11.5, 1.7, 6.0);
+  tank.position.set(15.5, 1.7, 7.6);
   tank.rotation.z = Math.PI / 2;
   domeG.add(tank);
   var mast2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 9, 8), statM);
-  mast2.position.set(-11.5, 4.5, 5.0);
+  mast2.position.set(-15.6, 4.5, 7.2);
   domeG.add(mast2);
   var dish2 = new THREE.Mesh(new THREE.SphereGeometry(1.05, 16, 10, 0, 6.2832, 0, 1.15),
     new THREE.MeshStandardMaterial({ color: 0xf0f2f5, roughness: 0.35, metalness: 0.55, side: THREE.DoubleSide }));
-  dish2.position.set(-11.5, 9.0, 5.0);
+  dish2.position.set(-15.6, 9.0, 7.2);
   dish2.rotation.x = -0.8;
   domeG.add(dish2);
   /* 기지 안 — 바닥·안내 전광판 */
-  var bfloor = new THREE.Mesh(new THREE.CircleGeometry(BR - 0.4, 40),
+  var bfloor = new THREE.Mesh(new THREE.CircleGeometry(BR - 0.4, 44),
     new THREE.MeshStandardMaterial({ color: 0xb9a89a, roughness: 0.7, metalness: 0.12 }));
   bfloor.rotation.x = -Math.PI / 2;
   bfloor.position.y = 0.05;
   domeG.add(bfloor);
-  var board = spbMakeBoard(scene, 0, 3.6, -4.6, 0, 'mars');
+  var board = spbMakeBoard(scene, 0, 4.8, -7.6, 0, 'mars', 7.8);
   SPB.marsBoard = board.mesh;
   /* 기지 안내판 — 시설 안내 */
   var info = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.5),
@@ -2095,11 +2125,11 @@ function spbBuildMars() {
       { text: '거주 돔 · 태양광 발전 · 탐사 로버', size: 32, color: '#ffb98a', gap: 46 },
       { text: '독도국제무역 매매 정보 연구소', size: 30, color: '#ffd7a8', gap: 40 }
     ], { W: 900, H: 400, bg: '#22100a' }), toneMapped: false }));
-  info.position.set(5.2, 2.5, -3.4);
+  info.position.set(7.2, 3.0, -4.9);
   info.rotation.y = -0.8;
   domeG.add(info);
-  var binLight = new THREE.PointLight(0xffbc86, 0.95, 20, 2);
-  binLight.position.set(0, 5.0, 1.0);
+  var binLight = new THREE.PointLight(0xffbc86, 1.05, 28, 2);
+  binLight.position.set(0, 6.6, 1.4);
   domeG.add(binLight);
 
   /* 🔆 태양광 패널 — InstancedMesh 1장(20기)? 20기 × 2=40드로우콜 → 각 1번으로 */
@@ -2114,7 +2144,7 @@ function spbBuildMars() {
   var idx = 0;
   for (var r = 0; r < 4; r++) {
     for (var c = 0; c < 5; c++) {
-      var px = -26 + c * 3.4, pz = -6 + r * 3.0;
+      var px = -30 + c * 3.6, pz = -9 + r * 3.2;
       var py = spbMarsH(px, pz);
       dummy.position.set(px, py + 1.5, pz);
       dummy.rotation.set(-0.52, 0, 0);
@@ -2143,25 +2173,25 @@ function spbBuildMars() {
   SPB.beacon = beacon;
 
   /* 🚩 깃발 */
-  spbFlag(scene, -12.5, 8.5, spbTaegeukTex(), 0.3, 'mars');
-  spbFlag(scene, -15.5, 11.5, 'logo', 0.3, 'mars');
+  spbFlag(scene, -19.5, 12.5, spbTaegeukTex(), 0.3, 'mars');
+  spbFlag(scene, -22.5, 16.0, 'logo', 0.3, 'mars');
 
   /* 🛻 화성 궤도차 3대 — (?v=101) 평소 정차, 방문객이 타고 직접 운전한다 */
   SPB.rovers.mars = spbPlaceRovers(scene, 'mars', [
-    { x: 14.5, z: 12.0, h: -1.15 },      /* 동쪽 */
-    { x: -14.5, z: 12.5, h: 1.15 },      /* 서쪽 */
-    { x: -2.6, z: 33.0, h: 0.15 }        /* 남쪽 — 내려온 자리 뒤 */
+    { x: 18.5, z: 15.0, h: -1.15 },      /* 동쪽 */
+    { x: -18.5, z: 15.5, h: 1.15 },      /* 서쪽 */
+    { x: -2.6, z: 37.0, h: 0.15 }        /* 남쪽 — 내려온 자리 뒤 */
   ]);
 
   /* 귀환 · 직통 포털 */
-  spbMakeRing(scene, -6.4, 19.6, 'home', 0xffd88a, '🏠 독도 본점 귀환', 'DOKDO HQ');
-  spbMakeRing(scene, 6.4, 19.6, 'other', 0xa9d4ff, '🌙 달 분점 직통', 'LUNA DIRECT');
+  spbMakeRing(scene, -7.8, 21.0, 'home', 0xffd88a, '🏠 독도 본점 귀환', 'DOKDO HQ');
+  spbMakeRing(scene, 7.8, 21.0, 'other', 0xa9d4ff, '🌙 달 분점 직통', 'LUNA DIRECT');
 
-  var pad = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.4, 44),
+  var pad = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.0, 44),
     new THREE.MeshBasicMaterial({ color: 0xffe9c4, transparent: true, opacity: 0.20,
       side: THREE.DoubleSide, toneMapped: false }));
   pad.rotation.x = -Math.PI / 2;
-  pad.position.set(0, 0.09, 21.0);
+  pad.position.set(0, 0.09, 23.0);
   scene.add(pad);
 
   /* 🌫️ 날리는 먼지 */
@@ -2309,6 +2339,8 @@ function spbLeave() { spbEnter(null); }
 
 /* 워프 도착 — 분점 씬(또는 본점)으로 실제 전환 */
 function spbArrive(to) {
+  /* (?v=115) 분점을 떠나거나 옮기면 돔 스크린·유튜브는 정리한다 */
+  if (SPB.dome.on) { try { spbDomeOff(); } catch (ed0) {} }
   if (!to) {                                  /* 🏠 본점 복귀 */
     SPB.mode = null; SPB.phase = 'idle';
     SPB.ride = null; SPB.caller = null;
@@ -2826,6 +2858,14 @@ function spbWorldFrame(dt, noRender) {
 
   /* 카메라 — 1인칭 눈높이 · 3인칭은 뒤에서 따라간다 */
   var cp = Math.cos(state.pitch), sp2 = Math.sin(state.pitch);
+  /* (?v=115) 돔 스크린을 펼칠 때 시선을 천장으로 부드럽게 올린다(사용자가 끌면 그쪽이 우선) */
+  if (SPB.panTo) {
+    var PT = SPB.panTo;
+    PT.t += dt;
+    state.pitch += (PT.pitch - state.pitch) * Math.min(1, dt * 3.4);
+    if (PT.t > 1.5) SPB.panTo = null;
+    cp = Math.cos(state.pitch); sp2 = Math.sin(state.pitch);
+  }
   var gy = SPB.ground + SPB.pos.y;
   var eye = gy + (SPB.ride ? 2.22 : 1.62) + (SPB.ride ? 0 : SPB.bob);
   if (!SPB.third) {
@@ -2926,6 +2966,9 @@ function spbWorldFrame(dt, noRender) {
   /* 포털 링 근접 안내 */
   spbRingHint(kind);
 
+  /* (?v=115) 🌌 돔 스크린 — 빛 고리·45초마다 파노라마 갱신 */
+  try { spbDomeTick(dt, t); } catch (ed1) {}
+
   /* (?v=107) 화성 — 자원 시추 연출 · 모래폭풍(변동성) · 변곡점 방어막 */
   try { mrsTick(dt, t); } catch (e) {}
 
@@ -3020,11 +3063,12 @@ function spbRingHint(kind) {
   }
 
   var near = null;
-  var z0 = (kind === 'moon') ? 8.0 : 15.5;
-  var z1 = (kind === 'moon') ? 16.5 : 24.0;
+  /* (?v=115) 포털 링 자리 — 넓힌 공간에 맞춰 바꿘다(달 z 19.2 · 화성 z 21.0) */
+  var z0 = (kind === 'moon') ? 16.2 : 18.0;
+  var z1 = (kind === 'moon') ? 22.4 : 24.2;
   if (!SPB.ride && SPB.pos.z > z0 && SPB.pos.z < z1) {
-    if (SPB.pos.x < -3.4 && SPB.pos.x > -9.4) near = 'home';
-    else if (SPB.pos.x > 3.4 && SPB.pos.x < 9.4) near = 'other';
+    if (SPB.pos.x < -3.9 && SPB.pos.x > -12.6) near = 'home';
+    else if (SPB.pos.x > 3.9 && SPB.pos.x < 12.6) near = 'other';
   }
   if (near !== SPB.hint) {
     SPB.hint = near;
@@ -3223,11 +3267,13 @@ function mrsRefreshMined() {
 
 /* ══ ② 기상 관제 · 변곡점 방어막 콘솔 ═════════════════════════════════ */
 function mrsConsoleBuild(domeG) {
-  var X = -5.0, Z = -3.0;
+  /* (?v=115) 넓힌 기지 안 서쪽 — 전광판·복도 동선을 가리지 않는 자리 */
+  var X = -7.3, Z = -4.5;
   var RY = Math.atan2(-X, -Z);                 /* 돔 가운데(출입문 쪽)를 바라본다 */
   var g = new THREE.Group();
   g.position.set(X, 0.05, Z);
   g.rotation.y = RY;
+  g.scale.setScalar(1.12);          /* (?v=115) 넓힌 기지에 맞춰 콘솔도 조금 키운다 */
 
   var dark = new THREE.MeshStandardMaterial({ color: 0x26303c, roughness: 0.44, metalness: 0.72 });
   var steel = new THREE.MeshStandardMaterial({ color: 0xa9b3bf, roughness: 0.34, metalness: 0.86 });
@@ -3313,7 +3359,7 @@ function mrsConsoleBuild(domeG) {
 
   /* 충돌 — 콘솔을 뚫고 지나가지 않게(돔 안 동선은 그대로) */
   var gd = spbGeo('mars');
-  if (!gd.consoleSolid) { gd.solids.push({ x: X, z: Z, r: 0.86 }); gd.consoleSolid = true; }
+  if (!gd.consoleSolid) { gd.solids.push({ x: X, z: Z, r: 0.96 }); gd.consoleSolid = true; }
 
   MRS.console = { g: g, x: X, z: Z, ry: RY, cv: cv, ctx: ctx, tex: tex, scr: scr, sign: sign };
   mrsPaintConsole(true);
@@ -3880,17 +3926,18 @@ function mrsBuild(scene, domeG) {
   scene.add(spts);
   MRS.swirl = { pts: spts, geo: sgeo, arr: sarr, N: SN };
 
-  /* 🛡️ 에너지 방어막 구체 — 돔을 감싼다(보일 때만 그린다) */
+  /* 🛡️ 에너지 방어막 구체 — 돔을 감싼다(보일 때만 그린다) (?v=115 돔 반경에 맞춰 같이 커진다) */
+  var SHR = spbR('mars') + 0.75;
   var shG = new THREE.Group();
   var coreMat = spbFresnelMat(0x6fd0ff, 1.9, 0.95, 0.16);
   coreMat.depthWrite = false;
-  var core = new THREE.Mesh(new THREE.SphereGeometry(9.15, 28, 18), coreMat);
+  var core = new THREE.Mesh(new THREE.SphereGeometry(SHR, 28, 18), coreMat);
   shG.add(core);
-  var wire = new THREE.Mesh(new THREE.IcosahedronGeometry(9.22, 2),
+  var wire = new THREE.Mesh(new THREE.IcosahedronGeometry(SHR + 0.07, 2),
     new THREE.MeshBasicMaterial({ color: 0x9fe8ff, wireframe: true, transparent: true, opacity: 0,
       depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
   shG.add(wire);
-  var baseRing = new THREE.Mesh(new THREE.RingGeometry(8.4, 9.6, 48),
+  var baseRing = new THREE.Mesh(new THREE.RingGeometry(SHR - 0.75, SHR + 0.45, 48),
     new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   baseRing.rotation.x = -Math.PI / 2;
@@ -4016,6 +4063,652 @@ function spbMainTick() {
     if (near) { spbPreload(); toast('🚀 우주 포털 — 🌙 달 분점 · 🔴 화성 분점', 2600); }
   }
   if (near && d < 14) spbPreload();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   🌌 (?v=115) 돔 스크린 — 🛰 우주 브리핑 파노라마 ↔ 🎬 유튜브 돔 시어터
+   ──────────────────────────────────────────────────────────────────────────
+   회장님 지시(2026-12-15)
+     · "돔 화면에 유튜브 도 불러 올수 있게 해 음성도 들을수 있도록 하고
+        공간을 좀더 확장 시켜"
+   구성
+     ① 3D 반구 돔 스크린 — 유리 돔 안쪽에 곡면 스크린 + 금장 테두리(달·화성 각각 하나)
+        · 기본 화면 = 🛰 우주 브리핑 파노라마(CanvasTexture · 매매 중인 상품 · 뉴스 · 고지)
+        · 분점 HUD 「🌌 돔 스크린」 단추로 켜고 끈다 — 켜면 시선이 천장으로 살짝 올라간다
+     ② 🎬 유튜브 돔 시어터 — 실제 YouTube 플레이어가 사는 큰 돔 창
+        · Three.js 캔버스는 다른 사이트 iframe 의 픽셀을 담을 수 없다 → 영상·음성은
+          진짜 플레이어로 재생한다(안드로이드 크롬에서 가장 안정적인 방식)
+        · @재롱둥이-r4y 최신 쇼츠를 목록에서 한 번에 고르거나, 주소·영상 ID 를 붙여넣는다
+        · 음성 — 누른 손짓 안에서 unMute · setVolume(100) · playVideo 를 보낸다(자동재생 정책)
+        · 재생 중에는 분점 우주 음향을 15%로 낮춘다(소리가 겹치지 않게)
+   성능(안드로이드 폰)
+     · 돔 스크린은 분점마다 캔버스 1장 + 반구 1장 · 필요할 때만 만든다
+     · 파노라마는 45초에 한 번만 다시 그린다
+   ══════════════════════════════════════════════════════════════════════════ */
+var SPB_YT = {
+  frame: null, id: '', title: '', ready: false, error: 0, state: -1, muted: null,
+  soundOn: true, playing: false, volume: 100, queue: [], listens: 0, say: ''
+};
+
+/* 유튜브 iframe 에 명령(postMessage) — iframe_api 를 따로 불러오지 않는다 */
+function spbYtOrigin() {
+  return (location.origin && location.origin !== 'null')
+    ? location.origin : 'https://googgoogsgm-alt.github.io';
+}
+function spbYtPost(msg) {
+  var Y = SPB_YT, f = Y.frame;
+  if (!f || !f.contentWindow) return false;
+  if (!Y.ready && msg && msg.event === 'command') {
+    Y.queue.push(msg);
+    if (Y.queue.length > 10) Y.queue.shift();
+    return false;
+  }
+  try { f.contentWindow.postMessage(JSON.stringify(msg), '*'); return true; } catch (e) { return false; }
+}
+function spbYtFlush() {
+  var Y = SPB_YT, q = Y.queue;
+  Y.queue = [];
+  for (var i = 0; i < q.length; i++) {
+    try { if (Y.frame) Y.frame.contentWindow.postMessage(JSON.stringify(q[i]), '*'); } catch (e) {}
+  }
+}
+function spbYtCmd(func, args) {
+  return spbYtPost({ event: 'command', func: func, args: args || [] });
+}
+/* 유튜브는 'listening' 을 보내야 상태를 알려 준다 — 몇 번 나눠 보낸다 */
+function spbYtListen() {
+  var Y = SPB_YT;
+  Y.listens = 0;
+  function ping() {
+    if (!Y.frame || Y.ready) return;
+    spbYtPost({ event: 'listening', id: 'spb-dome-' + (Y.id || ''), channel: 'spb-dome' });
+    if (++Y.listens >= 8) return;
+    setTimeout(ping, 700);
+  }
+  ping();
+}
+/* 유튜브가 보내는 상태 — 재생 중인지·음소거인지 알아 둔다 */
+function spbYtOnMessage(ev) {
+  var Y = SPB_YT;
+  if (!Y.frame || ev.source !== Y.frame.contentWindow) return;
+  var d = ev && ev.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+  if (!d || typeof d !== 'object') return;
+  if (d.event === 'onReady') { Y.ready = true; spbYtFlush(); return; }
+  if (d.event === 'onError') {
+    Y.error = (typeof d.info === 'number') ? d.info : 0;
+    if (Y.error) spbYtSay('⚠️ 이 영상은 다른 사이트에서 재생할 수 없습니다(영상 주인 설정) — 다른 영상을 골라 주세요');
+    return;
+  }
+  var info = d.info;
+  if (info && typeof info === 'object') {
+    if (typeof info.playerState === 'number') {
+      Y.state = info.playerState;
+      if (!Y.ready) { Y.ready = true; spbYtFlush(); }
+    }
+    if (typeof info.muted === 'boolean') {
+      Y.muted = info.muted;
+      if (info.muted === false) { Y.soundOn = true; Y.playing = true; }
+      spbYtPaintSound();
+    }
+  }
+}
+window.addEventListener('message', spbYtOnMessage);
+
+/* 유튜브 주소·ID → 11자 영상 ID */
+function spbYtParse(text) {
+  var s = String(text || '').trim();
+  if (!s) return '';
+  var m = s.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  m = s.match(/\b([A-Za-z0-9_-]{11})\b/);
+  return m ? m[1] : '';
+}
+
+/* 우리 채널 최신 쇼츠 — catalog.json(전체 아카이브) + exhibits.json(부스 판넬) */
+function spbYtListItems() {
+  var out = [], seen = {};
+  function push(id, title, sub, tag) {
+    id = String(id || '');
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id) || seen[id]) return;
+    seen[id] = 1;
+    out.push({ id: id, title: String(title || ''), sub: String(sub || ''), tag: String(tag || '') });
+  }
+  try {
+    var cat = (typeof PANELS !== 'undefined' && PANELS && PANELS.catalog) || window.__CATALOG_FALLBACK__ || null;
+    ((cat && cat.videos) || []).forEach(function (v) {
+      push(v && v.id, (v && v.title) || '', (v && v.date) || '', '내 채널');
+    });
+  } catch (e0) {}
+  try {
+    var ex = window.__EXHIBITS_FALLBACK__ || null;
+    ((ex && ex.tickers) || []).forEach(function (t) {
+      (t.videos || []).forEach(function (v) {
+        push(v && v.id, (v && v.title) || ((t.name || '') + ' 쇼츠'), '', t.name || '전시관');
+      });
+    });
+  } catch (e1) {}
+  return out;
+}
+
+/* ── 🌌 3D 돔 스크린 ───────────────────────────────────────────────────
+   (?v=115) 360° 파노라마는 폰 세로 화면(좌우 시야 약 31°)에서 글자가 잘려 읽기 어렵다.
+   → 돔 안쪽 북쪽(−z, 전광판 쪽)을 정면으로 하는 **곡면 돔 스크린 판**을 세운다.
+     좌우 50°, 고도 20°~61° 를 덮는 곡면이라, 조금 올려다보면 화면 전체가 한 장으로 들어온다. */
+function spbDomeScreenBuild(kind) {
+  var D = SPB.dome;
+  if (!D.cv[kind]) {
+    var scene = SPB.scenes[kind];
+    if (!scene) return null;
+    var R = spbR(kind) - 0.55;
+    var PHI = 1.02, TH0 = 0.40, THL = 0.70;     /* 좌우 58° · 고도 67°~27° (돔 안 전광판 위) */
+    var ps = Math.PI * 1.5 - PHI / 2;           /* 돔 북쪽(-z) 정면 */
+    var cv = spbCv(1024, 960), tex = spbTex(cv);
+    tex.repeat.set(1, 1);
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    var mesh = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 22, ps, PHI, TH0, THL),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, toneMapped: false, fog: false }));
+    mesh.visible = false;
+    scene.add(mesh);
+    /* 뒤쪽 어두운 금장 판 — 화면 가장자리에 두께가 생긴다 */
+    var trim = new THREE.Mesh(
+      new THREE.SphereGeometry(R + 0.03, 40, 18, ps - 0.028, PHI + 0.056, TH0 - 0.022, THL + 0.044),
+      new THREE.MeshBasicMaterial({ color: 0x121a24, side: THREE.BackSide, toneMapped: false, fog: false }));
+    trim.visible = false;
+    scene.add(trim);
+    var lit = new THREE.PointLight(kind === 'moon' ? 0xbfe4ff : 0xffd0a8, 0, 30, 2);
+    lit.position.set(0, R * 0.6, -R * 0.45);
+    scene.add(lit);
+    D.cv[kind] = cv; D.ctx[kind] = cv.getContext('2d'); D.tex[kind] = tex;
+    D.mesh[kind] = mesh; D.frame[kind] = trim; D.halo[kind] = null; D.lit[kind] = lit;
+    spbDomePaint(kind, true);
+  }
+  return D.mesh[kind];
+}
+
+/* 🛰 우주 브리핑 — 매매 중인 상품 · 뉴스 · 고지 (세로형 판 · 폰에서 읽기 좋게 한 줄씩) */
+function spbDomePaint(kind, force) {
+  var D = SPB.dome;
+  var cv = D.cv && D.cv[kind], g = D.ctx && D.ctx[kind];
+  if (!cv || !g) return false;
+  var W = cv.width, H = cv.height, moon = kind === 'moon';
+  var accent = moon ? '#9fe0ff' : '#ffc08a';
+  var rgba = moon ? '143,216,255' : '255,176,102';
+
+  /* 돔 안쪽(BackSide)에서 보면 구면 UV 가 좌우로 뒤집혀 글자가 거울처럼 보인다
+     → 캔버스를 미리 좌우로 뒤집어 그려 두면 화면에서는 바르게 읽힌다. */
+  g.save();
+  g.translate(W, 0); g.scale(-1, 1);
+
+  var grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, moon ? '#061424' : '#22100a');
+  grd.addColorStop(0.55, moon ? '#04101d' : '#1a0a06');
+  grd.addColorStop(1, moon ? '#020810' : '#120704');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+
+  /* 별 · 은은한 성운 */
+  var rnd = spbRng(moon ? 401 : 907), i;
+  for (i = 0; i < 260; i++) {
+    var sx = rnd() * W, sy = rnd() * H, sr = 0.6 + rnd() * 1.7;
+    g.fillStyle = 'rgba(255,255,255,' + (0.10 + rnd() * 0.42).toFixed(2) + ')';
+    g.beginPath(); g.arc(sx, sy, sr, 0, 6.2832); g.fill();
+  }
+  [[0.2, 0.12], [0.75, 0.30]].forEach(function (b) {
+    var rr = 300;
+    var rg = g.createRadialGradient(W * b[0], H * b[1], 10, W * b[0], H * b[1], rr);
+    rg.addColorStop(0, 'rgba(' + rgba + ',0.10)');
+    rg.addColorStop(1, 'rgba(' + rgba + ',0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(W * b[0], H * b[1], rr, 0, 6.2832); g.fill();
+  });
+
+  /* 금장 테두리 */
+  g.strokeStyle = 'rgba(214,183,122,.85)'; g.lineWidth = 5;
+  if (g.roundRect) { g.beginPath(); g.roundRect(14, 14, W - 28, H - 28, 26); g.stroke(); }
+  else g.strokeRect(14, 14, W - 28, H - 28);
+  g.strokeStyle = 'rgba(' + rgba + ',0.30)'; g.lineWidth = 2;
+  if (g.roundRect) { g.beginPath(); g.roundRect(28, 28, W - 56, H - 56, 20); g.stroke(); }
+  else g.strokeRect(28, 28, W - 56, H - 56);
+
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = accent; g.font = spbFont(50, true);
+  g.fillText('우주 브리핑 · ' + (moon ? '달 본부' : '화성 기지'), 54, 92);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = spbFont(22, false);
+  var asof = (typeof PNL !== 'undefined' && PNL && PNL.asof) ? String(PNL.asof) : '';
+  g.fillText((moon ? 'MOON HQ · GLOBAL MARKET PANORAMA' : 'MARS BASE · GLOBAL MARKET PANORAMA'), 56, 124);
+  if (asof) { g.fillStyle = 'rgba(' + rgba + ',0.75)'; g.fillText(asof, 56, 152); }
+  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(54, 172); g.lineTo(W - 54, 172); g.stroke();
+
+  /* 뉴스 2줄 */
+  var news = (window.__NEWS_FALLBACK__ && window.__NEWS_FALLBACK__.items) || [];
+  var ny = 208;
+  for (i = 0; i < news.length && i < 2; i++) {
+    var it = news[i] || {};
+    var head = String(it.headline || it.title || '');
+    if (!head) continue;
+    var tag = String(it.tag || '');
+    if (tag) {
+      g.fillStyle = 'rgba(' + rgba + ',0.95)'; g.font = spbFont(20, true);
+      g.fillText('· ' + tag, 56, ny);
+      ny += 26;
+    }
+    g.fillStyle = 'rgba(255,255,255,.88)'; g.font = spbFont(24, false);
+    while (g.measureText(head).width > W - 120 && head.length > 8) head = head.slice(0, -2);
+    g.fillText(head, 60, ny);
+    ny += 38;
+  }
+
+  /* 매매 중인 상품 — 한 줄씩 */
+  var ps = (typeof PNL !== 'undefined' && PNL && PNL.positions) ? PNL.positions : [];
+  var top = Math.max(ny + 12, Math.round(H * 0.34));
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = spbFont(22, true);
+  g.fillText('매매 중인 상품 ' + ps.length + '종목 · 평가손익(미실현)', 56, top);
+  var rows = Math.min(ps.length, 5);
+  var rh = Math.max(64, Math.min(98, Math.floor((H * 0.70 - top) / Math.max(1, rows))));
+  for (i = 0; i < rows; i++) {
+    var p = ps[i] || {};
+    var y0 = top + 16 + i * rh;
+    var up = (+p.return_pct || 0) >= 0;
+    if (g.roundRect) {
+      g.fillStyle = 'rgba(255,255,255,.06)';
+      g.beginPath(); g.roundRect(54, y0, W - 108, rh - 10, 12); g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,255,.96)'; g.font = spbFont(30, true);
+    g.fillText(String(p.name || p.id || ''), 74, y0 + 34);
+    g.fillStyle = p.side === 'sell' ? '#ff9d9d' : '#9fe6b0'; g.font = spbFont(19, true);
+    g.fillText(p.side === 'sell' ? '매도' : '매수', 74, y0 + 60);
+    g.fillStyle = 'rgba(255,255,255,.50)'; g.font = spbFont(19, false);
+    g.fillText(spbNum(p.entry_price) + ' → ' + spbNum(p.price), 140, y0 + 60);
+    g.textAlign = 'right';
+    var rp = (+p.return_pct || 0);
+    g.fillStyle = up ? '#7ef0a8' : '#ff8b8b'; g.font = spbFont(34, true);
+    g.fillText((rp > 0 ? '+' : '') + rp.toFixed(2) + '%', W - 76, y0 + 40);
+    var pnl = Math.round(+p.pnl_usd || 0);
+    g.fillStyle = up ? 'rgba(126,240,168,.85)' : 'rgba(255,139,139,.85)'; g.font = spbFont(19, true);
+    g.fillText((pnl > 0 ? '+' : '') + pnl.toLocaleString('en-US') + ' USD', W - 76, y0 + 64);
+    g.textAlign = 'left';
+  }
+  if (!rows) {
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.font = spbFont(26, false);
+    g.fillText('positions.json 을 읽는 중입니다 — 잠시 후 자동으로 채워집니다', 56, top + 70);
+  }
+
+  /* 고지 */
+  g.fillStyle = 'rgba(255,255,255,.42)'; g.font = spbFont(19, false);
+  g.fillText('정보 제공용 · 투자 권유 아님 · 원금 손실 가능 · 정식 금융투자업자 아님', 56, H - 46);
+  g.textAlign = 'right'; g.fillStyle = 'rgba(' + rgba + ',0.55)'; g.font = spbFont(19, false);
+  g.fillText(moon ? 'LUNA DOME SCREEN' : 'MARS DOME SCREEN', W - 54, H - 46);
+  g.textAlign = 'left';
+
+  g.restore();
+  D.tex[kind].needsUpdate = true;
+  D.paintedAt = state.elapsed || 0;
+  return true;
+}
+
+/* 돔 스크린 켜기/끄기 */
+function spbDomeOn(quiet) {
+  var k = SPB.mode;
+  if (!k) return false;
+  var D = SPB.dome;
+  if (!spbDomeScreenBuild(k)) return false;
+  D.on = true;
+  D.mode = 'brief';
+  /* (?v=115) 돔 밖에 서 있었다면 돔 안으로 — 스크린은 안쪽에서만 보인다(밖에서 "아무 일도 안 일어남" 방지) */
+  var movedIn = false;
+  if (Math.hypot(SPB.pos.x, SPB.pos.z) > spbGeo(k).wallR - 1.6) {
+    if (SPB.ride) { try { spbRide(false); } catch (er0) {} }
+    SPB.pos.x = 0; SPB.pos.z = (k === 'moon') ? 5.6 : 5.2;
+    SPB.pos.y = 0; SPB.vy = 0; SPB.bob = 0;
+    SPB.ground = spbGroundAt(k, SPB.pos.x, SPB.pos.z);
+    state.yaw = Math.PI;
+    SPB.face = Math.PI;
+    movedIn = true;
+  }
+  if (D.mesh[k]) D.mesh[k].visible = true;
+  if (D.frame[k]) D.frame[k].visible = true;
+  if (D.lit[k]) D.lit[k].intensity = 0.9;
+  spbDomePaint(k, true);
+  spbDomeDom();
+  spbDomeBarSync();
+  spbDomeHudSync();
+  if (!quiet) {
+    SPB.panTo = { pitch: -0.55, t: 0 };        /* 시선을 돔 천장으로 — 스크린이 한눈에 들어오게 */
+    toast(movedIn ? '🌌 돔 스크린 — 돔 안으로 들어왔습니다 · 🎬 유튜브도 걸 수 있어요'
+                  : '🌌 돔 스크린을 폈습니다 — 🎬 유튜브도 걸 수 있어요', 3200);
+  }
+  return true;
+}
+function spbDomeOff() {
+  var D = SPB.dome;
+  spbYtStopFrame();
+  D.on = false;
+  D.mode = 'brief';
+  ['moon', 'mars'].forEach(function (kk) {
+    if (D.mesh[kk]) D.mesh[kk].visible = false;
+    if (D.frame[kk]) D.frame[kk].visible = false;
+    if (D.lit[kk]) D.lit[kk].intensity = 0;
+  });
+  if (D.dom) {
+    D.dom.ov.classList.remove('show');
+    D.dom.bar.classList.remove('show');
+  }
+  document.body.classList.remove('dome-open');
+  spbDomeBarSync();
+  spbDomeHudSync();
+  return true;
+}
+function spbDomeToggle() { return SPB.dome.on ? spbDomeOff() : spbDomeOn(false); }
+
+/* HUD 단추 상태 */
+function spbDomeHudSync() {
+  var b = SPB.dom.dome;
+  if (!b) return;
+  var on = !!SPB.dome.on;
+  b.textContent = on ? '🌌 돔 스크린 켜짐' : '🌌 돔 스크린';
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+/* 돔 조작 바 상태 */
+function spbDomeBarSync() {
+  var dom = SPB.dome.dom;
+  if (!dom) return;
+  dom.bar.classList.toggle('show', !!SPB.dome.on);
+  var yt = SPB.dome.mode === 'yt';
+  dom.barBrief.classList.toggle('on', !yt);
+  dom.barYt.classList.toggle('on', yt);
+  dom.tabBrief.classList.toggle('on', !yt);
+  dom.tabYt.classList.toggle('on', yt);
+}
+
+/* ── 🎬 유튜브 돔 시어터 ──────────────────────────────────────────────── */
+function spbDomeDom() {
+  if (SPB.dome.dom) return SPB.dome.dom;
+
+  var bar = document.createElement('div');
+  bar.id = 'spb-dome-bar';
+  bar.innerHTML = '<button type="button" id="spb-dm-brief">🛰 브리핑</button>' +
+    '<button type="button" id="spb-dm-yt">🎬 유튜브</button>' +
+    '<button type="button" id="spb-dm-off" title="돔 스크린 끄기">✕</button>';
+  document.body.appendChild(bar);
+
+  var ov = document.createElement('div');
+  ov.id = 'spbDome';
+  ov.innerHTML =
+    '<div class="dt-wrap">' +
+      '<div class="dt-dome">' +
+        '<div class="dt-stage" id="dt-stage">' +
+          '<div class="dt-empty" id="dt-empty"><b>🎬 돔 스크린에 걸 영상을 골라 주세요</b>' +
+          '<span>아래 목록을 누르면 바로 재생됩니다 — 영상과 음성이 함께 나옵니다</span></div>' +
+        '</div>' +
+        '<div class="dt-vig"></div>' +
+      '</div>' +
+      '<div class="dt-head"><b id="dt-title">🎬 돔 시어터 · 유튜브</b>' +
+        '<button type="button" id="dt-sound" aria-pressed="true">🔊 소리</button>' +
+        '<button type="button" id="dt-close" title="돔 스크린 닫기">✕</button></div>' +
+      '<div class="dt-tabs">' +
+        '<button type="button" data-dtm="brief">🛰 우주 브리핑</button>' +
+        '<button type="button" data-dtm="yt" class="on">🎬 유튜브</button></div>' +
+      '<div class="dt-list" id="dt-list"></div>' +
+      '<div class="dt-url"><input id="dt-input" type="text" inputmode="url" autocomplete="off" ' +
+        'spellcheck="false" placeholder="유튜브 주소 또는 영상 ID 붙여넣기">' +
+        '<button type="button" id="dt-load">불러오기</button></div>' +
+      '<div class="dt-msg" id="dt-msg">🔊 소리는 영상과 함께 나옵니다 · 재생 중에는 우주 음향이 자동으로 줄어듭니다</div>' +
+    '</div>';
+  document.body.appendChild(ov);
+
+  var dom = {
+    bar: bar, ov: ov,
+    stage: ov.querySelector('#dt-stage'),
+    list: ov.querySelector('#dt-list'),
+    title: ov.querySelector('#dt-title'),
+    sound: ov.querySelector('#dt-sound'),
+    input: ov.querySelector('#dt-input'),
+    msg: ov.querySelector('#dt-msg'),
+    barBrief: bar.querySelector('#spb-dm-brief'),
+    barYt: bar.querySelector('#spb-dm-yt'),
+    tabBrief: ov.querySelector('.dt-tabs button[data-dtm="brief"]'),
+    tabYt: ov.querySelector('.dt-tabs button[data-dtm="yt"]')
+  };
+  SPB.dome.dom = dom;
+
+  dom.barBrief.addEventListener('click', function () { spbDomeMode('brief'); });
+  dom.barYt.addEventListener('click', function () { spbYtTheater(true); });
+  bar.querySelector('#spb-dm-off').addEventListener('click', function () { spbDomeOff(); });
+  dom.tabBrief.addEventListener('click', function () { spbDomeMode('brief'); });
+  dom.tabYt.addEventListener('click', function () { spbYtTheater(true); });
+  ov.querySelector('#dt-close').addEventListener('click', function () { spbDomeOff(); });
+  dom.sound.addEventListener('click', function () { spbYtToggleSound(); });
+  ov.querySelector('#dt-load').addEventListener('click', function () {
+    var id = spbYtParse(dom.input.value);
+    if (!id) {
+      spbYtSay('⚠️ 주소에서 영상 ID 를 찾지 못했습니다 — youtube.com/watch?v=… 또는 youtu.be/… 형태로 넣어 주세요');
+      return;
+    }
+    spbYtPlay(id, '');
+  });
+  dom.input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); ov.querySelector('#dt-load').click(); }
+  });
+  spbYtPaintList();
+  return dom;
+}
+
+/* 목록 — 최신 쇼츠 카드(썸네일 한 장) */
+function spbYtPaintList() {
+  var dom = SPB.dome.dom;
+  if (!dom || !dom.list) return 0;
+  var items = spbYtListItems().slice(0, 24);
+  dom.list.innerHTML = '';
+  items.forEach(function (o) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dt-card' + (SPB_YT.id === o.id ? ' on' : '');
+    b.setAttribute('data-id', o.id);
+    b.innerHTML = '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + o.id + '/mqdefault.jpg">' +
+      '<b>' + spbEsc(o.title || o.id) + '</b>' +
+      '<span>' + spbEsc([o.tag, o.sub].filter(Boolean).join(' · ')) + '</span>';
+    b.addEventListener('click', function () { spbYtPlay(o.id, o.title); });
+    dom.list.appendChild(b);
+  });
+  return items.length;
+}
+function spbEsc(s) {
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* 모드 전환 — 🛰 브리핑(3D 파노라마) ↔ 🎬 유튜브(돔 시어터 창) */
+function spbDomeMode(mode) {
+  var k = SPB.mode;
+  if (!k) return false;
+  if (!SPB.dome.on) spbDomeOn(true);
+  var dom = spbDomeDom();
+  SPB.dome.mode = (mode === 'yt') ? 'yt' : 'brief';
+  var yt = SPB.dome.mode === 'yt';
+  dom.ov.classList.toggle('show', yt);
+  document.body.classList.toggle('dome-open', yt);
+  if (!yt) {
+    spbYtStopFrame();
+    spbDomePaint(k, true);
+  }
+  spbDomeBarSync();
+  return true;
+}
+
+/* 시어터 열기 — 영상이 없으면 최신 쇼츠를 바로 건다(누른 손짓 안에서 → 소리 허용) */
+function spbYtTheater(autoPlay) {
+  var k = SPB.mode;
+  if (!k) return false;
+  if (!SPB.dome.on) spbDomeOn(true);
+  spbDomeMode('yt');
+  var dom = SPB.dome.dom;
+  if (autoPlay !== false && !SPB_YT.frame) {
+    var items = spbYtListItems();
+    if (items.length) spbYtPlay(items[0].id, items[0].title);
+    else spbYtSay('📺 목록이 비어 있습니다 — 아래에 유튜브 주소를 붙여넣어 주세요');
+  }
+  if (dom && dom.input) { try { dom.input.blur(); } catch (e) {} }
+  return true;
+}
+
+/* 영상 걸기 — 같은 영상이면 이어서 재생 */
+function spbYtPlay(id, title) {
+  id = String(id || '');
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) { spbYtSay('⚠️ 영상 ID 가 올바르지 않습니다'); return false; }
+  var dom = spbDomeDom();
+  if (!dom) return false;
+  if (!SPB.dome.on) spbDomeOn(true);
+  SPB.dome.mode = 'yt';
+  dom.ov.classList.add('show');
+  document.body.classList.add('dome-open');
+  spbDomeBarSync();
+
+  var Y = SPB_YT;
+  if (Y.frame && Y.id === id) { spbYtCmd('playVideo'); spbYtAskSound(); return true; }
+
+  spbYtStopFrame();
+  var f = document.createElement('iframe');
+  f.id = 'dt-frame';
+  f.setAttribute('title', '돔 시어터 유튜브');
+  f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+  f.setAttribute('allowfullscreen', '');
+  f.setAttribute('frameborder', '0');
+  f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  f.src = 'https://www.youtube.com/embed/' + id +
+    '?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' +
+    encodeURIComponent(spbYtOrigin());
+  dom.stage.innerHTML = '';
+  dom.stage.appendChild(f);
+  Y.frame = f; Y.id = id; Y.title = title || ''; Y.ready = false; Y.error = 0;
+  Y.state = -1; Y.muted = null; Y.queue = []; Y.playing = true; Y.soundOn = true;
+  if (dom.title) dom.title.textContent = '🎬 ' + (title ? title : (SPB.mode === 'moon' ? '달 본부' : '화성 기지') + ' 돔 시어터');
+  spbYtPaintSound();
+  spbYtListen();
+  spbYtAskSound();                 /* ← 누른 손짓 안에서 음성까지 */
+  spbYtSay('🎬 유튜브 재생 중 — 🔊 소리 단추로 음성을 끄고 켤 수 있습니다');
+  var cards = dom.list ? dom.list.querySelectorAll('.dt-card') : [];
+  for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('on', cards[i].getAttribute('data-id') === id);
+  return true;
+}
+
+/* 음성 켜기 — unMute + setVolume(100) + playVideo 를 손짓 흐름 안에서 반복 */
+function spbYtAskSound() {
+  var Y = SPB_YT;
+  if (!Y.frame) return false;
+  Y.soundOn = true;
+  Y.playing = true;
+  spbYtPaintSound();
+  var n = 0;
+  function shoot() {
+    if (!Y.frame) return;
+    spbYtCmd('unMute');
+    spbYtCmd('setVolume', [Y.volume]);
+    spbYtCmd('playVideo');
+    if (Y.muted === false) return;
+    if (++n >= 5) return;
+    setTimeout(shoot, 620);
+  }
+  shoot();
+  setTimeout(function () {
+    var y = SPB_YT;
+    if (!y.frame || !y.soundOn) return;
+    if (y.muted === true) spbYtSay('🔇 브라우저가 소리를 막았습니다 — [🔊 소리] 단추를 한 번 누르면 음성이 나옵니다');
+  }, 3400);
+  return true;
+}
+function spbYtToggleSound() {
+  var Y = SPB_YT;
+  if (!Y.frame) {
+    spbYtSay('먼저 들을 영상을 골라 주세요');
+    return false;
+  }
+  if (Y.soundOn) {
+    spbYtCmd('mute');
+    Y.soundOn = false; Y.muted = true; Y.playing = false;
+    spbYtPaintSound();
+    spbYtSay('🔇 유튜브 소리를 껐습니다 — 우주 음향이 다시 들립니다');
+  } else {
+    return spbYtAskSound();
+  }
+  return true;
+}
+function spbYtPaintSound() {
+  var dom = SPB.dome.dom;
+  if (!dom || !dom.sound) return;
+  var on = !!SPB_YT.soundOn;
+  dom.sound.textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+  dom.sound.classList.toggle('off', !on);
+  dom.sound.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function spbYtSay(msg) {
+  SPB_YT.say = String(msg || '');
+  var dom = SPB.dome.dom;
+  if (dom && dom.msg) dom.msg.textContent = SPB_YT.say;
+}
+/* 플레이어 걷어내기 */
+function spbYtStopFrame() {
+  var Y = SPB_YT;
+  if (Y.frame) {
+    try { spbYtCmd('stopVideo'); } catch (e0) {}
+    try { if (Y.frame.parentNode) Y.frame.parentNode.removeChild(Y.frame); } catch (e1) {}
+  }
+  Y.frame = null; Y.id = ''; Y.title = ''; Y.ready = false; Y.error = 0;
+  Y.state = -1; Y.muted = null; Y.queue = []; Y.playing = false; Y.soundOn = true;
+  var dom = SPB.dome.dom;
+  if (dom && dom.stage && !dom.stage.querySelector('#dt-empty')) {
+    dom.stage.innerHTML = '<div class="dt-empty" id="dt-empty"><b>🎬 돔 스크린에 걸 영상을 골라 주세요</b>' +
+      '<span>아래 목록을 누르면 바로 재생됩니다 — 영상과 음성이 함께 나옵니다</span></div>';
+  }
+  if (dom && dom.title) dom.title.textContent = '🎬 돔 시어터 · 유튜브';
+  spbYtPaintSound();
+}
+/* 다른 화면(우주 음향 덕킹)이 참고하는 값 */
+function spbYtPlaying() {
+  var Y = SPB_YT;
+  if (!Y.frame) return false;
+  if (!Y.playing) return false;
+  return true;
+}
+
+/* 매 프레임 — 돔 스크린 빛·45초마다 파노라마 갱신 */
+function spbDomeTick(dt, t) {
+  var D = SPB.dome, k = SPB.mode;
+  if (!k || !D.on) return;
+  if (D.mode !== 'yt' && t - (D.paintedAt || 0) > 45) spbDomePaint(k);
+}
+
+/* 검증용 상태 */
+function spbDomeInfo() {
+  var D = SPB.dome, k = SPB.mode;
+  var out = { on: !!D.on, mode: D.mode || 'brief', kind: k,
+    screen: !!(k && D.mesh[k]), visible: !!(k && D.mesh[k] && D.mesh[k].visible),
+    radius: k ? +(spbR(k) - 0.62).toFixed(2) : null,
+    domeR: k ? spbR(k) : null,
+    painted: !!D.tex[k], paintedAt: +(D.paintedAt || 0).toFixed(1),
+    barShown: !!(D.dom && D.dom.bar.classList.contains('show')),
+    theater: !!(D.dom && D.dom.ov.classList.contains('show')),
+    bodyDome: document.body.classList.contains('dome-open'),
+    hudLabel: SPB.dom.dome ? SPB.dom.dome.textContent : '',
+    list: D.dom && D.dom.list ? D.dom.list.querySelectorAll('.dt-card').length : 0,
+    yt: { id: SPB_YT.id, ready: SPB_YT.ready, error: SPB_YT.error, state: SPB_YT.state,
+          muted: SPB_YT.muted, soundOn: !!SPB_YT.soundOn, playing: spbYtPlaying(),
+          src: SPB_YT.frame ? String(SPB_YT.frame.src || '') : '',
+          soundLabel: D.dom && D.dom.sound ? D.dom.sound.textContent : '',
+          say: SPB_YT.say }
+  };
+  if (k && D.mesh[k]) {
+    var cam = SPB.cams[k];
+    var p = new THREE.Vector3(0, spbR(k) * 0.72, 0);
+    if (cam) {
+      var v = p.clone().project(cam);
+      out.sx = +((v.x * 0.5 + 0.5) * 100).toFixed(1);
+      out.sy = +((-v.y * 0.5 + 0.5) * 100).toFixed(1);
+      out.front = v.z < 1;
+    }
+  }
+  return out;
 }
 
 /* 포털을 직접 눌렀을 때 */
