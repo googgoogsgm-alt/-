@@ -43876,7 +43876,9 @@ function labLockHtml(s) {
    ──────────────────────────────────────────────────────────────
    · 서버(trading/future_inflection.py fip-v1.0)가 계산한 값만 그린다. 화면은 확률을 만들지 않는다.
      lab_research.json slot.future_inflection — D+10/20/30 반대 변곡 확률 · 남은 가격 여력
-     (P25/P50/P75) · 보유 종목의 1차 목표 선행 vs 손절 선행 · 승패 누적(적중/채점)
+     (도달 75%/50%/25%) · 보유 종목의 1차 목표 선행 vs 손절 선행 · 승패 누적(적중/채점)
+     (?v=111) 회장님 지시 — 백분위(P25/P50/P75) 표기를 '도달 75%/50%/25%'로 바꾼다.
+     가까운 여력일수록 도달 확률이 높다는 뜻이라 작은 값(P25)이 '도달 75%'가 된다.
    · 값이 없으면(엔진 실패·일봉 없음) 아무것도 그리지 않는다 — 빈 카드로 오해를 만들지 않는다.
    · 회장님 인증 뒤에만 열리는 3F 화면 전용. 1F 수익률 판넬·달 본부 거래소에는 쓰지 않는다.
    · 이 창은 '확률'이지 신호가 아니다. 카드 맨 아래 경고 문구를 생략하지 않는다.
@@ -43908,7 +43910,8 @@ function labFiCardHtml(s, opts) {
     return '<div class="lab-fi-p"><span>D+' + h + '</span><b>' + labFiPct(pr[h]) + '</b>' +
       '<span class="lab-fi-track">' + labFiBar(pr[h]) + '</span></div>';
   }).join('');
-  var upsCells = [['0.25', 'P25'], ['0.5', 'P50'], ['0.75', 'P75']].map(function (k) {
+  /* (?v=111) 백분위 → '도달 확률' 표기. P25=가장 가까운 여력=도달 75%, P75=가장 먼 여력=도달 25%. */
+  var upsCells = [['0.25', '도달 75%'], ['0.5', '도달 50%'], ['0.75', '도달 25%']].map(function (k) {
     var v = up[k[0]];
     return '<div><span>' + k[1] + '</span><b>' + (v == null ? '—' : labPriceTxt(v, dec)) + '</b></div>';
   }).join('');
@@ -43955,7 +43958,7 @@ function labFiCardHtml(s, opts) {
       '<p class="lab-fi-cap">반대 변곡 = <b>' + labEsc(f.direction_label || '—') + '</b> · ' +
         labEsc(baseTxt) + '</p>' +
       '<div class="lab-fi-prob">' + probCells + '</div>' +
-      '<div class="lab-h2">' + upLabel + ' (P25 / P50 / P75)</div>' +
+      '<div class="lab-h2">' + upLabel + ' (도달 75% / 50% / 25%)</div>' +
       '<div class="lab-fi-ups">' + upsCells + '</div>' +
       (winTxt ? '<p class="lab-fi-win">' + labEsc(winTxt) + '</p>' : '') +
       (raceTxt ? '<div class="lab-fi-race">' + raceTxt + '</div>' : '') +
