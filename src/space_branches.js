@@ -4091,8 +4091,15 @@ function spbMainTick() {
    ══════════════════════════════════════════════════════════════════════════ */
 var SPB_YT = {
   frame: null, id: '', title: '', ready: false, error: 0, state: -1, muted: null,
-  soundOn: true, playing: false, volume: 100, queue: [], listens: 0, say: ''
+  soundOn: true, playing: false, volume: 100, queue: [], listens: 0, say: '',
+  /* (?v=117) 화면 비율 — 'vert' = 세로 쇼츠(9:16) · 'wide' = 가로 영상(16:9).
+     fitW·fitH 는 지금 플레이어 상자의 픽셀 크기(돔 안에서 남는 곳은 성운이 채운다) */
+  kind: 'wide', fitW: 0, fitH: 0, full: false, starsOn: false, starsSeq: 0
 };
+
+/* (?v=117) 🔍 돔 시어터 검색 상태 — 검증용으로도 그대로 읽는다 */
+var SPB_YT_SR = { q: '', seq: 0, state: '', src: '', items: [], total: 0, local: 0,
+                  ms: 0, err: '', tried: [] };
 
 /* 유튜브 iframe 에 명령(postMessage) — iframe_api 를 따로 불러오지 않는다 */
 function spbYtOrigin() {
@@ -4141,7 +4148,16 @@ function spbYtOnMessage(ev) {
   if (d.event === 'onReady') { Y.ready = true; spbYtFlush(); return; }
   if (d.event === 'onError') {
     Y.error = (typeof d.info === 'number') ? d.info : 0;
-    if (Y.error) spbYtSay('⚠️ 이 영상은 다른 사이트에서 재생할 수 없습니다(영상 주인 설정) — 다른 영상을 골라 주세요');
+    if (Y.error) {
+      /* (?v=117) 101·150 = 영상 주인이 다른 사이트 재생을 막은 영상 — 다음 카드로 넘긴다 */
+      if ((Y.error === 101 || Y.error === 150) && (Y.skipLeft || 0) > 0) {
+        Y.skipLeft--;
+        spbYtSay('⚠️ 이 영상은 다른 사이트에서 재생할 수 없습니다 — 다음 영상으로 넘어갑니다');
+        spbYtNext(true);
+        return;
+      }
+      spbYtSay('⚠️ 이 영상은 다른 사이트에서 재생할 수 없습니다(영상 주인 설정) — 다른 영상을 골라 주세요');
+    }
     return;
   }
   var info = d.info;
@@ -4169,26 +4185,30 @@ function spbYtParse(text) {
   return m ? m[1] : '';
 }
 
-/* 우리 채널 최신 쇼츠 — catalog.json(전체 아카이브) + exhibits.json(부스 판넬) */
+/* 우리 채널 최신 쇼츠 — catalog.json(전체 아카이브) + exhibits.json(부스 판넬).
+   (?v=117) kind 를 함께 넘긴다 — 세로 쇼츠는 세로로 크게, 가로 영상은 넓게 보여 주려고 */
 function spbYtListItems() {
   var out = [], seen = {};
-  function push(id, title, sub, tag) {
+  function push(id, title, sub, tag, kind) {
     id = String(id || '');
     if (!/^[A-Za-z0-9_-]{11}$/.test(id) || seen[id]) return;
     seen[id] = 1;
-    out.push({ id: id, title: String(title || ''), sub: String(sub || ''), tag: String(tag || '') });
+    out.push({ id: id, title: String(title || ''), sub: String(sub || ''), tag: String(tag || ''),
+               kind: (kind === 'wide' ? 'wide' : 'vert') });
   }
   try {
     var cat = (typeof PANELS !== 'undefined' && PANELS && PANELS.catalog) || window.__CATALOG_FALLBACK__ || null;
     ((cat && cat.videos) || []).forEach(function (v) {
-      push(v && v.id, (v && v.title) || '', (v && v.date) || '', '내 채널');
+      push(v && v.id, (v && v.title) || '', (v && v.date) || '', '내 채널',
+           (v && v.kind === 'video') ? 'wide' : 'vert');
     });
   } catch (e0) {}
   try {
     var ex = window.__EXHIBITS_FALLBACK__ || null;
     ((ex && ex.tickers) || []).forEach(function (t) {
       (t.videos || []).forEach(function (v) {
-        push(v && v.id, (v && v.title) || ((t.name || '') + ' 쇼츠'), '', t.name || '전시관');
+        push(v && v.id, (v && v.title) || ((t.name || '') + ' 쇼츠'), '', t.name || '전시관',
+             (v && v.kind === 'video') ? 'wide' : 'vert');
       });
     });
   } catch (e1) {}
@@ -4763,6 +4783,8 @@ function spbDomeOn(quiet) {
 function spbDomeOff() {
   var D = SPB.dome;
   spbYtStopFrame();
+  if (SPB_YT.full) { try { spbYtFull(false); } catch (eF) {} }
+  try { spbYtStars(false); } catch (eS) {}
   D.on = false;
   D.mode = 'brief';
   ['moon', 'mars'].forEach(function (kk) {
@@ -4830,7 +4852,22 @@ function spbDomeBarSync() {
   dom.tabYt.classList.toggle('on', yt);
 }
 
-/* ── 🎬 유튜브 돔 시어터 ──────────────────────────────────────────────── */
+/* ── 🎬 유튜브 돔 시어터 ────────────────────────────────────────────────
+   (?v=117) 회장님 피드백(2026-12-16 07:44, 스크린샷)
+     · "캐롤" 같은 검색어를 넣으면 「주소에서 영상 ID 를 찾지 못했습니다」로 막혔다
+     · 쇼츠가 작은 아치 창에 갇혀 답답하다 → 풀 돔 화면으로
+   ──────────────────────────────────────────────────────────────────────
+   ① 검색 — 입력창이 유튜브 주소·11자리 ID 뿐 아니라 **일반 검색어**를 받는다
+        1순위 내 채널 619편(catalog.json) 제목 매칭 → 즉시 재생
+        2순위 키 없는 공개 Piped API(여러 곳 차례 시도) → 실제 유튜브 검색 결과
+        3순위 유튜브 검색 페이지를 읽어 오는 공개 리더(r.jina.ai)
+        → 1순위 결과를 바로 재생하고, 아래 카드 목록에서 다른 영상으로 바꾼다
+   ② 화면 — 영상 비율(9:16 · 16:9)에 맞춰 플레이어 상자를 픽셀로 잡는다(검은 레터박스 0).
+        남는 자리는 돔 성운·금장 아치가 채운다.
+   ③ ⛶ 풀 돔 화면 — 목록·조작 바를 접고 100vw × 100vh 전체가 돔 아치 시어터.
+        별빛 캔버스 + 성운 비네트가 위·아래·좌·우를 감싼다. 위 「⛶ 축소」 또는
+        영상 바깥 여백을 누르면 목록으로 돌아온다.
+   ══════════════════════════════════════════════════════════════════════ */
 function spbDomeDom() {
   if (SPB.dome.dom) return SPB.dome.dom;
 
@@ -4845,35 +4882,56 @@ function spbDomeDom() {
   ov.id = 'spbDome';
   ov.innerHTML =
     '<div class="dt-wrap">' +
-      '<div class="dt-dome">' +
+      '<div class="dt-dome wide" id="dt-dome">' +
+        '<div class="dt-arch"></div>' +
+        '<canvas class="dt-stars" id="dt-stars"></canvas>' +
         '<div class="dt-stage" id="dt-stage">' +
+          '<div class="dt-fit" id="dt-fit"></div>' +
           '<div class="dt-empty" id="dt-empty"><b>🎬 돔 스크린에 걸 영상을 골라 주세요</b>' +
-          '<span>아래 목록을 누르면 바로 재생됩니다 — 영상과 음성이 함께 나옵니다</span></div>' +
+          '<span>아래 목록을 누르거나 「캐롤」처럼 검색어를 넣으면 바로 재생됩니다</span></div>' +
         '</div>' +
         '<div class="dt-vig"></div>' +
+        '<div class="dt-fullbar"><button type="button" id="dt-shrink">⛶ 축소</button>' +
+          '<b id="dt-fulltitle">🎬 돔 시어터</b>' +
+          '<button type="button" id="dt-sound2" aria-pressed="true">🔊 소리</button>' +
+          '<button type="button" id="dt-close2" title="돔 스크린 닫기">✕</button></div>' +
+        '<div class="dt-fullhint"><span>영상 바깥 여백을 누르거나 위 「⛶ 축소」를 누르면 목록으로 돌아갑니다</span></div>' +
       '</div>' +
       '<div class="dt-head"><b id="dt-title">🎬 돔 시어터 · 유튜브</b>' +
+        '<button type="button" id="dt-full" aria-pressed="false">⛶ 풀 돔 화면</button>' +
         '<button type="button" id="dt-sound" aria-pressed="true">🔊 소리</button>' +
         '<button type="button" id="dt-close" title="돔 스크린 닫기">✕</button></div>' +
       '<div class="dt-tabs">' +
         '<button type="button" data-dtm="brief">🛰 우주 브리핑</button>' +
         '<button type="button" data-dtm="yt" class="on">🎬 유튜브</button></div>' +
       '<div class="dt-list" id="dt-list"></div>' +
-      '<div class="dt-url"><input id="dt-input" type="text" inputmode="url" autocomplete="off" ' +
-        'spellcheck="false" placeholder="유튜브 주소 또는 영상 ID 붙여넣기">' +
-        '<button type="button" id="dt-load">불러오기</button></div>' +
+      '<div class="dt-url"><input id="dt-input" type="text" inputmode="search" autocomplete="off" ' +
+        'enterkeyhint="search" spellcheck="false" ' +
+        'placeholder="유튜브 주소 · 영상 ID · 검색어 (예: 캐롤, 금 시세)">' +
+        '<button type="button" id="dt-load">🔍 검색 / 열기</button></div>' +
       '<div class="dt-msg" id="dt-msg">🔊 소리는 영상과 함께 나옵니다 · 재생 중에는 우주 음향이 자동으로 줄어듭니다</div>' +
     '</div>';
   document.body.appendChild(ov);
 
   var dom = {
     bar: bar, ov: ov,
+    dome: ov.querySelector('#dt-dome'),
+    arch: ov.querySelector('.dt-arch'),
+    stars: ov.querySelector('#dt-stars'),
     stage: ov.querySelector('#dt-stage'),
+    fit: ov.querySelector('#dt-fit'),
+    empty: ov.querySelector('#dt-empty'),
     list: ov.querySelector('#dt-list'),
     title: ov.querySelector('#dt-title'),
     sound: ov.querySelector('#dt-sound'),
+    sound2: ov.querySelector('#dt-sound2'),
     input: ov.querySelector('#dt-input'),
     msg: ov.querySelector('#dt-msg'),
+    fullBtn: ov.querySelector('#dt-full'),
+    shrink: ov.querySelector('#dt-shrink'),
+    fullTitle: ov.querySelector('#dt-fulltitle'),
+    fullbar: ov.querySelector('.dt-fullbar'),
+    fullHint: ov.querySelector('.dt-fullhint span'),
     barBrief: bar.querySelector('#spb-dm-brief'),
     barYt: bar.querySelector('#spb-dm-yt'),
     tabBrief: ov.querySelector('.dt-tabs button[data-dtm="brief"]'),
@@ -4887,20 +4945,397 @@ function spbDomeDom() {
   dom.tabBrief.addEventListener('click', function () { spbDomeMode('brief'); });
   dom.tabYt.addEventListener('click', function () { spbYtTheater(true); });
   ov.querySelector('#dt-close').addEventListener('click', function () { spbDomeOff(); });
+  ov.querySelector('#dt-close2').addEventListener('click', function () { spbDomeOff(); });
   dom.sound.addEventListener('click', function () { spbYtToggleSound(); });
-  ov.querySelector('#dt-load').addEventListener('click', function () {
-    var id = spbYtParse(dom.input.value);
-    if (!id) {
-      spbYtSay('⚠️ 주소에서 영상 ID 를 찾지 못했습니다 — youtube.com/watch?v=… 또는 youtu.be/… 형태로 넣어 주세요');
-      return;
-    }
-    spbYtPlay(id, '');
+  dom.sound2.addEventListener('click', function () { spbYtToggleSound(); });
+  ov.querySelector('#dt-load').addEventListener('click', function () { spbYtSubmit(); });
+  dom.fullBtn.addEventListener('click', function () { spbYtFull(!SPB_YT.full); });
+  dom.shrink.addEventListener('click', function (e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    spbYtFull(false);
+  });
+  /* 풀 돔에서 영상 바깥 여백을 누르면 목록으로 — 영상·위 조작 바는 그대로 */
+  dom.dome.addEventListener('click', function (e) {
+    if (!SPB_YT.full) return;
+    var t = e.target;
+    if (dom.fit && dom.fit.contains(t)) return;
+    if (dom.fullbar && dom.fullbar.contains(t)) return;
+    spbYtFull(false);
   });
   dom.input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); ov.querySelector('#dt-load').click(); }
+    if (e.key === 'Enter') { e.preventDefault(); spbYtSubmit(); }
   });
+  window.addEventListener('resize', function () {
+    /* 폰을 누이거나 창이 바뀌면 영상 상자를 다시 맞춘다 */
+    try { spbYtFit(); } catch (e) {}
+  });
+  spbYtSetKind(SPB_YT.kind);
   spbYtPaintList();
   return dom;
+}
+
+/* ── (?v=117) 🔍 검색어로 유튜브 영상 불러오기 ─────────────────────────── */
+
+/* 검색어 → 단어 배열(한글은 띄어쓰기 기준) */
+function spbYtWords(q) {
+  return String(q || '').toLowerCase().split(/[\s,.!?·\/()'"\-]+/)
+    .filter(function (w) { return w.length > 0; });
+}
+
+/* ① 내 채널(catalog.json 619편) 제목 매칭 — 네트워크 없이 즉시 */
+function spbYtCatalogMatches(q, n) {
+  var cat = null;
+  try {
+    cat = (typeof PANELS !== 'undefined' && PANELS && PANELS.catalog) || window.__CATALOG_FALLBACK__ || null;
+  } catch (e0) { cat = window.__CATALOG_FALLBACK__ || null; }
+  var list = (cat && cat.videos) || [];
+  var words = spbYtWords(q);
+  if (!list.length || !words.length) return [];
+  var scored = [];
+  for (var i = 0; i < list.length; i++) {
+    var v = list[i] || {};
+    var title = String(v.title || '').toLowerCase();
+    var s = 0;
+    for (var w = 0; w < words.length; w++) if (title.indexOf(words[w]) >= 0) s += 2;
+    if (s) scored.push({ s: s, v: v });
+  }
+  scored.sort(function (a, b) { return b.s - a.s; });
+  return scored.slice(0, n || 8).map(function (x) {
+    return { id: x.v.id, title: x.v.title || '', src: '내 채널',
+             sub: [x.v.date, '내 채널'].filter(Boolean).join(' · '),
+             kind: (x.v.kind === 'video') ? 'wide' : 'vert' };
+  });
+}
+
+/* 키 없는 공개 Piped API — 우리 기존 영화관 검색과 같은 목록을 쓴다 */
+function spbYtPipedList() {
+  try {
+    if (typeof CN_PIPED !== 'undefined' && CN_PIPED && CN_PIPED.length) return CN_PIPED;
+  } catch (e0) {}
+  return ['https://api.piped.private.coffee', 'https://pipedapi.ducks.party'];
+}
+/* 8초 안에 답이 없으면 버린다(기존 cnFetchJson 이 있으면 그대로 재사용) */
+function spbYtJson(url, ms) {
+  try { if (typeof cnFetchJson === 'function') return cnFetchJson(url, ms || 6000); } catch (e0) {}
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, ms || 6000);
+  return fetch(url, ctrl ? { signal: ctrl.signal, mode: 'cors', cache: 'no-store' } : { mode: 'cors' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (d) { clearTimeout(timer); return d; },
+            function (e) { clearTimeout(timer); throw e; });
+}
+
+/* ② Piped — 인스턴스를 차례대로(첫 곳이 보통 1초 안에 답한다) */
+function spbYtPipedSearch(q, seq) {
+  var bases = spbYtPipedList();
+  var qs = '/search?q=' + encodeURIComponent(q) + '&filter=videos&region=KR';
+  var i = 0;
+  function next() {
+    if (seq !== SPB_YT_SR.seq) return Promise.reject(new Error('stale'));
+    if (i >= bases.length) return Promise.reject(new Error('no-instance'));
+    var base = bases[i++];
+    SPB_YT_SR.tried.push(String(base).replace(/^https?:\/\//, '').split('/')[0]);
+    return spbYtJson(base + qs, 6000).then(function (d) {
+      var raw = ((d && d.items) || []).filter(function (it) {
+        return it && it.type === 'stream' && /[?&]v=[A-Za-z0-9_-]{11}/.test(String(it.url || ''));
+      });
+      var items = raw.slice(0, 24).map(function (it) {
+        var m = String(it.url || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+        var dur = Number(it.duration) || 0;
+        var vert = (it.isShort === true) || (dur > 0 && dur <= 185) ||
+                   /#shorts|쇼츠/i.test(String(it.title || ''));
+        return { id: m ? m[1] : '', title: it.title || '',
+                 sub: [it.uploaderName || '', (typeof cnFmtDur === 'function' ? cnFmtDur(dur) : '')].filter(Boolean).join(' · '),
+                 kind: vert ? 'vert' : 'wide', src: '유튜브' };
+      }).filter(function (o) { return o.id; });
+      if (!items.length) throw new Error('empty');
+      return items;
+    }).catch(function () { return next(); });
+  }
+  return next();
+}
+
+/* ③ 마지막 길 — 유튜브 검색 페이지를 읽어 오는 공개 리더(키 없음 · CORS 허용) */
+function spbYtJinaSearch(q, seq) {
+  var url = 'https://r.jina.ai/https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 9000);
+  return fetch(url, ctrl ? { signal: ctrl.signal, mode: 'cors', cache: 'no-store' } : { mode: 'cors' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      clearTimeout(timer);
+      if (seq !== SPB_YT_SR.seq) return [];
+      var out = [], seen = {}, lines = String(txt || '').split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        var m = lines[i].match(/\[([^\]\[]{3,180})\]\(https?:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/);
+        if (!m || seen[m[2]]) continue;
+        seen[m[2]] = 1;
+        out.push({ id: m[2], title: m[1].replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),
+                   sub: '유튜브', kind: 'vert', src: '유튜브' });
+        if (out.length >= 18) break;
+      }
+      return out;
+    }, function (e) { clearTimeout(timer); throw e; });
+}
+
+/* 결과 카드 그리기 — 앞에 ↩ 최신 쇼츠, 뒤에 안내·↗ 유튜브 열기 카드 */
+function spbYtPaintResults(items, state, note) {
+  var dom = SPB.dome.dom;
+  if (!dom || !dom.list) return 0;
+  var S = SPB_YT_SR;
+  dom.list.innerHTML = '';
+
+  var back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'dt-card dt-back';
+  back.innerHTML = '<i>↩</i><b>최신 쇼츠 목록</b><span>눌러서 원래 목록으로</span>';
+  back.addEventListener('click', function () { spbYtClearResults(); });
+  dom.list.appendChild(back);
+
+  (items || []).forEach(function (o) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dt-card' + (SPB_YT.id === o.id ? ' on' : '');
+    b.setAttribute('data-id', o.id);
+    b.setAttribute('data-src', o.src || '');
+    b.setAttribute('data-kind', o.kind || '');
+    b.innerHTML = '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + o.id + '/mqdefault.jpg">' +
+      '<b>' + spbEsc(o.title || o.id) + '</b>' +
+      '<span>' + spbEsc([o.src, o.sub].filter(Boolean).join(' · ')) + '</span>';
+    b.addEventListener('click', function () { spbYtPlay(o.id, o.title, o.kind); });
+    dom.list.appendChild(b);
+  });
+
+  var msg = note || '';
+  if (!msg && state === 'loading') msg = '🕐 유튜브에서 찾는 중…';
+  else if (!msg && state === 'fail') msg = '유튜브 검색이 잠시 응답하지 않습니다 — ↗ 카드로 유튜브에서 직접 찾아보세요';
+  else if (!msg && state === 'ok' && !(items || []).length) msg = '검색 결과가 없습니다 — 다른 검색어로 찾아보세요';
+  if (msg) {
+    var n = document.createElement('div');
+    n.className = 'dt-card dt-note';
+    n.innerHTML = '<b>' + spbEsc(msg) + '</b>';
+    dom.list.appendChild(n);
+  }
+  if (state === 'fail') {
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'dt-card dt-open';
+    go.innerHTML = '<i>↗</i><b>유튜브에서 「' + spbEsc(S.q) + '」 직접 찾기</b><span>새 탭에서 열립니다</span>';
+    go.addEventListener('click', function () {
+      try {
+        window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(S.q), '_blank', 'noopener');
+      } catch (e) {}
+    });
+    dom.list.appendChild(go);
+  }
+  try { dom.list.scrollLeft = 0; } catch (e) {}
+  return (items || []).length;
+}
+
+/* 원래 「최신 쇼츠 24편」 목록으로 */
+function spbYtClearResults() {
+  SPB_YT_SR.seq++;
+  SPB_YT_SR.q = '';
+  SPB_YT_SR.state = '';
+  SPB_YT_SR.items = [];
+  SPB_YT_SR.total = 0;
+  spbYtPaintList();
+  spbYtSay('📺 최신 쇼츠 목록으로 돌아왔습니다');
+  return true;
+}
+
+/* 검색 시작 — ① 내 채널 즉시 → ② Piped → ③ 공개 리더 */
+function spbYtSearch(q) {
+  q = String(q || '').trim();
+  var dom = spbDomeDom();
+  if (!dom) return false;
+  if (!q) { spbYtSay('🔍 검색어를 넣어 주세요 — 예: 캐롤, 금 시세, 재즈'); return false; }
+  if (!SPB.dome.on) spbDomeOn(true);
+  if (SPB.dome.mode !== 'yt') spbDomeMode('yt');
+
+  var now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
+  var S = SPB_YT_SR;
+  var t0 = now();
+  S.q = q; S.seq++; S.state = 'loading'; S.src = ''; S.items = []; S.total = 0;
+  S.local = 0; S.ms = 0; S.err = ''; S.tried = [];
+  var seq = S.seq;
+
+  var mine = spbYtCatalogMatches(q, 8);
+  S.local = mine.length;
+  spbYtPaintResults(mine, 'loading',
+    mine.length ? '🕐 유튜브에서 「' + q + '」 찾는 중… 내 채널 ' + mine.length + '편은 위에 먼저'
+                : '🕐 유튜브에서 「' + q + '」 찾는 중…');
+  var played = false;
+  if (mine.length) { spbYtPlay(mine[0].id, mine[0].title, mine[0].kind, true, true); played = true; }
+
+  function done(items, src) {
+    if (seq !== S.seq) return;
+    S.state = 'ok'; S.src = src; S.items = items; S.total = items.length;
+    S.ms = Math.round(now() - t0);
+    var all = mine.concat(items);
+    spbYtPaintResults(all, 'ok', '');
+    if (!played && items.length) spbYtPlay(items[0].id, items[0].title, items[0].kind, false, true);
+    spbYtSay('🔍 「' + q + '」 ' + all.length + '개 — ' +
+      (src === 'piped' ? '유튜브 검색' : '유튜브') + ' 결과입니다 · 카드를 누르면 그 영상으로 바뀝니다');
+  }
+  function fail(reason) {
+    if (seq !== S.seq) return;
+    S.ms = Math.round(now() - t0);
+    if (mine.length) {                       /* 내 채널 결과는 있으니 그것으로 만족한다 */
+      S.state = 'local';
+      spbYtPaintResults(mine, 'local', '');
+      spbYtSay('🔍 「' + q + '」 내 채널 ' + mine.length + '편 — 유튜브 전체 검색은 잠시 응답하지 않습니다');
+      return;
+    }
+    S.state = 'fail';
+    S.err = String(reason || 'no-instance');
+    spbYtPaintResults([], 'fail', '');
+    spbYtSay('⚠️ 유튜브 검색이 잠시 응답하지 않습니다 — 「↗ 유튜브에서 직접 찾기」 카드로 주소를 가져와 주세요');
+  }
+  spbYtPipedSearch(q, seq).then(function (items) {
+    if (seq !== S.seq) return;
+    if (items && items.length) { done(items, 'piped'); return; }
+    spbYtJinaSearch(q, seq).then(function (items2) {
+      if (items2 && items2.length) done(items2, 'jina'); else fail('empty');
+    }, function () { fail('jina'); });
+  }, function () {
+    if (seq !== S.seq) return;
+    spbYtJinaSearch(q, seq).then(function (items2) {
+      if (items2 && items2.length) done(items2, 'jina'); else fail('empty');
+    }, function () { fail('no-instance'); });
+  });
+  return true;
+}
+
+/* 입력창 내용 → 영상 ID 면 바로 재생, 아니면 검색 */
+function spbYtParseInfo(text) {
+  var s = String(text || '').trim();
+  var id = spbYtParse(s);
+  if (!id) return { id: '', kind: '' };
+  var kind = /\/shorts\//i.test(s) ? 'vert' : (/^[A-Za-z0-9_-]{11}$/.test(s) ? '' : 'wide');
+  return { id: id, kind: kind };
+}
+function spbYtSubmit() {
+  var dom = spbDomeDom();
+  if (!dom) return false;
+  var raw = String(dom.input ? dom.input.value : '').trim();
+  if (!raw) { spbYtSay('🔍 유튜브 주소·영상 ID 또는 검색어(예: 캐롤)를 넣어 주세요'); return false; }
+  var info = spbYtParseInfo(raw);
+  try { if (dom.input) dom.input.blur(); } catch (e0) {}
+  if (info.id) return spbYtPlay(info.id, '', info.kind);
+  if (/^(https?:\/\/|www\.)/i.test(raw)) {
+    spbYtSay('⚠️ 유튜브(youtube.com · youtu.be) 주소만 열 수 있습니다 — 검색어라면 주소가 아닌 말로 넣어 주세요');
+    return false;
+  }
+  return spbYtSearch(raw);
+}
+
+/* 영상 비율 정하기 — 'vert'(9:16) · 'wide'(16:9). 돔 창 높이도 함께 바꾼다 */
+function spbYtSetKind(kind) {
+  kind = (kind === 'vert' || kind === 'wide') ? kind : '';
+  if (!kind) return SPB_YT.kind;
+  SPB_YT.kind = kind;
+  var dom = SPB.dome.dom;
+  if (dom && dom.dome) {
+    dom.dome.classList.toggle('vert', kind === 'vert');
+    dom.dome.classList.toggle('wide', kind === 'wide');
+  }
+  if (dom && dom.fullHint) {
+    dom.fullHint.textContent = (kind === 'wide')
+      ? '↻ 폰을 누이면 가로 영상이 화면을 가득 채웁니다 · 영상 바깥 여백을 누르면 목록으로'
+      : '영상 바깥 여백을 누르거나 위 「⛶ 축소」를 누르면 목록으로 돌아갑니다';
+  }
+  return kind;
+}
+
+/* 플레이어 상자 크기 — 화면(돔) 안에 영상 비율 그대로 꽉 차게(레터박스 0) */
+function spbYtFit() {
+  var dom = SPB.dome.dom;
+  if (!dom || !dom.stage || !dom.fit) return null;
+  var r = dom.stage.getBoundingClientRect();
+  if (!r || !r.width || !r.height) return null;
+  var ar = (SPB_YT.kind === 'vert') ? (9 / 16) : (16 / 9);
+  var w = r.width, h = w / ar;
+  if (h > r.height) { h = r.height; w = h * ar; }
+  w = Math.max(80, Math.round(w));
+  h = Math.max(80, Math.round(h));
+  dom.fit.style.width = w + 'px';
+  dom.fit.style.height = h + 'px';
+  SPB_YT.fitW = w;
+  SPB_YT.fitH = h;
+  return { w: w, h: h, stageW: Math.round(r.width), stageH: Math.round(r.height),
+           kind: SPB_YT.kind, full: !!SPB_YT.full };
+}
+
+/* ⛶ 풀 돔 화면 — 켜고 끄기 */
+function spbYtFull(on) {
+  var dom = spbDomeDom();
+  if (!dom) return false;
+  on = (on === undefined) ? !SPB_YT.full : !!on;
+  if (on) {
+    if (!SPB.dome.on) spbDomeOn(true);
+    if (SPB.dome.mode !== 'yt') spbDomeMode('yt');
+  }
+  SPB_YT.full = on;
+  dom.ov.classList.toggle('full', on);
+  document.body.classList.toggle('dome-full', on);
+  if (dom.fullBtn) {
+    dom.fullBtn.classList.toggle('full-on', on);
+    dom.fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    dom.fullBtn.textContent = on ? '⛶ 축소' : '⛶ 풀 돔 화면';
+  }
+  if (dom.fullTitle) dom.fullTitle.textContent = dom.title ? dom.title.textContent : '🎬 돔 시어터';
+  spbYtStars(on);
+  setTimeout(function () { try { spbYtFit(); } catch (e1) {} }, 70);
+  try { spbYtFit(); } catch (e0) {}
+  if (on) spbYtSay('⛶ 풀 돔 화면 — 화면 전체가 돔 시어터입니다 · 위 「⛶ 축소」로 돌아갑니다');
+  else spbYtSay('목록 화면으로 돌아왔습니다 — 목록·검색창에서 다른 영상을 고르세요');
+  return true;
+}
+
+/* 풀 돔 별빛 — 15fps 로 은은하게 반짝인다(3D 장면과 함께 돌아도 가볍게) */
+function spbYtStars(on) {
+  var dom = SPB.dome.dom, cv = dom && dom.stars, Y = SPB_YT;
+  if (!cv) return false;
+  Y.starsOn = !!on;
+  Y.starsSeq = (Y.starsSeq || 0) + 1;
+  var my = Y.starsSeq;
+  var g = cv.getContext('2d');
+  if (!g) return false;
+  if (!on) { try { g.clearRect(0, 0, cv.width, cv.height); } catch (e0) {} return true; }
+  var w = Math.max(240, Math.min(620, Math.round(cv.clientWidth || window.innerWidth)));
+  var h = Math.max(320, Math.min(1240, Math.round(cv.clientHeight || window.innerHeight)));
+  cv.width = w; cv.height = h;
+  var stars = [], i;
+  for (i = 0; i < 150; i++) {
+    stars.push({ x: Math.random() * w, y: Math.random() * h, r: 0.35 + Math.random() * 1.35,
+                 a: 0.22 + Math.random() * 0.68, p: Math.random() * 6.283, s: 0.4 + Math.random() * 1.2 });
+  }
+  var last = 0;
+  function draw(t) {
+    if (!Y.starsOn || my !== Y.starsSeq) return;
+    var raf = window.requestAnimationFrame ? function (f) { window.requestAnimationFrame(f); }
+                                           : function (f) { setTimeout(function () { f(Date.now()); }, 66); };
+    if (t - last < 66) { raf(draw); return; }
+    last = t;
+    try { g.clearRect(0, 0, w, h); } catch (e0) { return; }
+    for (var j = 0; j < stars.length; j++) {
+      var s = stars[j];
+      var a = s.a * (0.55 + 0.45 * Math.sin(t * 0.0011 * s.s + s.p));
+      g.globalAlpha = Math.max(0, Math.min(1, a));
+      g.fillStyle = (j % 11 === 0) ? '#cfe9ff' : ((j % 7 === 0) ? '#ffe9c0' : '#ffffff');
+      g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.2832); g.fill();
+    }
+    g.globalAlpha = 1;
+    raf(draw);
+  }
+  if (window.requestAnimationFrame) window.requestAnimationFrame(draw);
+  else setTimeout(function () { draw(Date.now()); }, 60);
+  return true;
 }
 
 /* 목록 — 최신 쇼츠 카드(썸네일 한 장) */
@@ -4914,10 +5349,11 @@ function spbYtPaintList() {
     b.type = 'button';
     b.className = 'dt-card' + (SPB_YT.id === o.id ? ' on' : '');
     b.setAttribute('data-id', o.id);
+    b.setAttribute('data-kind', o.kind || '');
     b.innerHTML = '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + o.id + '/mqdefault.jpg">' +
       '<b>' + spbEsc(o.title || o.id) + '</b>' +
       '<span>' + spbEsc([o.tag, o.sub].filter(Boolean).join(' · ')) + '</span>';
-    b.addEventListener('click', function () { spbYtPlay(o.id, o.title); });
+    b.addEventListener('click', function () { spbYtPlay(o.id, o.title, o.kind); });
     dom.list.appendChild(b);
   });
   return items.length;
@@ -4937,11 +5373,13 @@ function spbDomeMode(mode) {
   var yt = SPB.dome.mode === 'yt';
   dom.ov.classList.toggle('show', yt);
   document.body.classList.toggle('dome-open', yt);
+  if (!yt && SPB_YT.full) spbYtFull(false);      /* (?v=117) 브리핑으로 가면 풀 돔도 접는다 */
   if (!yt) spbYtStopFrame();
   /* (?v=116) 유튜브 시어터 동안에도 360° 돔은 꺼지지 않는다 — 글자만 걷고
      별빛·네온만 남긴 은은한 극장 천장으로 다시 그린다(진짜 돔 극장 느낌) */
   spbDomePaint(k, true);
   spbDomeBarSync();
+  if (yt) setTimeout(function () { try { spbYtFit(); } catch (e) {} }, 60);
   return true;
 }
 
@@ -4954,15 +5392,16 @@ function spbYtTheater(autoPlay) {
   var dom = SPB.dome.dom;
   if (autoPlay !== false && !SPB_YT.frame) {
     var items = spbYtListItems();
-    if (items.length) spbYtPlay(items[0].id, items[0].title);
-    else spbYtSay('📺 목록이 비어 있습니다 — 아래에 유튜브 주소를 붙여넣어 주세요');
+    if (items.length) spbYtPlay(items[0].id, items[0].title, items[0].kind, false, true);
+    else spbYtSay('📺 목록이 비어 있습니다 — 아래에 유튜브 주소나 검색어를 넣어 주세요');
   }
   if (dom && dom.input) { try { dom.input.blur(); } catch (e) {} }
+  if (dom) setTimeout(function () { try { spbYtFit(); } catch (e2) {} }, 60);
   return true;
 }
 
-/* 영상 걸기 — 같은 영상이면 이어서 재생 */
-function spbYtPlay(id, title) {
+/* 영상 걸기 — kind: 'vert'(세로 쇼츠) · 'wide'(가로) · 생략하면 지금 비율 유지 */
+function spbYtPlay(id, title, kind, quiet, auto) {
   id = String(id || '');
   if (!/^[A-Za-z0-9_-]{11}$/.test(id)) { spbYtSay('⚠️ 영상 ID 가 올바르지 않습니다'); return false; }
   var dom = spbDomeDom();
@@ -4972,30 +5411,48 @@ function spbYtPlay(id, title) {
   dom.ov.classList.add('show');
   document.body.classList.add('dome-open');
   spbDomeBarSync();
+  if (kind) spbYtSetKind(kind);
 
   var Y = SPB_YT;
-  if (Y.frame && Y.id === id) { spbYtCmd('playVideo'); spbYtAskSound(); return true; }
+  if (Y.frame && Y.id === id) {
+    spbYtCmd('playVideo');
+    spbYtAskSound();
+    try { spbYtFit(); } catch (e0) {}
+    return true;
+  }
 
   spbYtStopFrame();
   var f = document.createElement('iframe');
   f.id = 'dt-frame';
   f.setAttribute('title', '돔 시어터 유튜브');
-  f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+  f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
   f.setAttribute('allowfullscreen', '');
   f.setAttribute('frameborder', '0');
   f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
   f.src = 'https://www.youtube.com/embed/' + id +
     '?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' +
     encodeURIComponent(spbYtOrigin());
-  dom.stage.innerHTML = '';
-  dom.stage.appendChild(f);
+  if (dom.fit) {
+    dom.fit.innerHTML = '';
+    dom.fit.appendChild(f);
+  } else {
+    dom.stage.innerHTML = '';
+    dom.stage.appendChild(f);
+  }
+  if (dom.empty) dom.empty.style.display = 'none';
   Y.frame = f; Y.id = id; Y.title = title || ''; Y.ready = false; Y.error = 0;
   Y.state = -1; Y.muted = null; Y.queue = []; Y.playing = true; Y.soundOn = true;
+  /* (?v=117) 임베드 금지(101·150) 영상이면 다음 카드로 3번까지 넘긴다 —
+     단, 방문자가 직접 고른 카드는 넘기지 않고 안내만 한다(고른 영상이 바뀌면 헷갈린다) */
+  Y.skipLeft = auto ? 3 : 0;
   if (dom.title) dom.title.textContent = '🎬 ' + (title ? title : (SPB.mode === 'moon' ? '달 본부' : '화성 기지') + ' 돔 시어터');
+  if (dom.fullTitle) dom.fullTitle.textContent = dom.title ? dom.title.textContent : '🎬 돔 시어터';
   spbYtPaintSound();
   spbYtListen();
   spbYtAskSound();                 /* ← 누른 손짓 안에서 음성까지 */
-  spbYtSay('🎬 유튜브 재생 중 — 🔊 소리 단추로 음성을 끄고 켤 수 있습니다');
+  if (!quiet) spbYtSay('🎬 유튜브 재생 중 — 🔊 소리 단추로 음성을 끄고 켤 수 있습니다');
+  try { spbYtFit(); } catch (e1) {}
+  setTimeout(function () { try { spbYtFit(); } catch (e2) {} }, 120);
   var cards = dom.list ? dom.list.querySelectorAll('.dt-card') : [];
   for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('on', cards[i].getAttribute('data-id') === id);
   return true;
@@ -5044,18 +5501,21 @@ function spbYtToggleSound() {
 }
 function spbYtPaintSound() {
   var dom = SPB.dome.dom;
-  if (!dom || !dom.sound) return;
+  if (!dom) return;
   var on = !!SPB_YT.soundOn;
-  dom.sound.textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
-  dom.sound.classList.toggle('off', !on);
-  dom.sound.setAttribute('aria-pressed', on ? 'true' : 'false');
+  [dom.sound, dom.sound2].forEach(function (b) {
+    if (!b) return;
+    b.textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    b.classList.toggle('off', !on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 function spbYtSay(msg) {
   SPB_YT.say = String(msg || '');
   var dom = SPB.dome.dom;
   if (dom && dom.msg) dom.msg.textContent = SPB_YT.say;
 }
-/* 플레이어 걷어내기 */
+/* 플레이어 걷어내기 — (?v=117) 상자는 dom.fit, 빈 화면 안내는 dom.empty */
 function spbYtStopFrame() {
   var Y = SPB_YT;
   if (Y.frame) {
@@ -5065,16 +5525,29 @@ function spbYtStopFrame() {
   Y.frame = null; Y.id = ''; Y.title = ''; Y.ready = false; Y.error = 0;
   Y.state = -1; Y.muted = null; Y.queue = []; Y.playing = false; Y.soundOn = true;
   var dom = SPB.dome.dom;
-  if (dom && dom.stage && !dom.stage.querySelector('#dt-empty')) {
-    dom.stage.innerHTML = '<div class="dt-empty" id="dt-empty"><b>🎬 돔 스크린에 걸 영상을 골라 주세요</b>' +
-      '<span>아래 목록을 누르면 바로 재생됩니다 — 영상과 음성이 함께 나옵니다</span></div>';
-  }
+  if (dom && dom.fit) dom.fit.innerHTML = '';
+  if (dom && dom.empty) dom.empty.style.display = '';
   if (dom && dom.title) dom.title.textContent = '🎬 돔 시어터 · 유튜브';
   spbYtPaintSound();
 }
+/* 다음 카드로 — 임베드 금지(101·150) 영상에 걸렸을 때 자동으로 넘어간다 */
+function spbYtNext(auto) {
+  var dom = SPB.dome.dom;
+  if (!dom || !dom.list) return false;
+  var cards = Array.prototype.slice.call(dom.list.querySelectorAll('.dt-card[data-id]'));
+  if (cards.length < 2) return false;
+  var i = 0;
+  for (var j = 0; j < cards.length; j++) {
+    if (cards[j].getAttribute('data-id') === SPB_YT.id) { i = j; break; }
+  }
+  var nxt = cards[(i + 1) % cards.length];
+  var id = nxt.getAttribute('data-id');
+  if (!id || id === SPB_YT.id) return false;
+  var t = nxt.querySelector('b');
+  return spbYtPlay(id, (t && t.textContent) || '', nxt.getAttribute('data-kind') || '', true, !!auto);
+}
 /* 다른 화면(우주 음향 덕킹)이 참고하는 값 */
-function spbYtPlaying() {
-  var Y = SPB_YT;
+function spbYtPlaying() {  var Y = SPB_YT;
   if (!Y.frame) return false;
   if (!Y.playing) return false;
   return true;
@@ -5117,9 +5590,18 @@ function spbDomeInfo() {
     bodyDome: document.body.classList.contains('dome-open'),
     hudLabel: SPB.dom.dome ? SPB.dom.dome.textContent : '',
     list: D.dom && D.dom.list ? D.dom.list.querySelectorAll('.dt-card').length : 0,
-    yt: { id: SPB_YT.id, ready: SPB_YT.ready, error: SPB_YT.error, state: SPB_YT.state,
+    /* (?v=117) ⛶ 풀 돔 · 영상 비율 · 검색 상태 — 검증용 */
+    full: !!SPB_YT.full,
+    fullBtn: D.dom && D.dom.fullBtn ? D.dom.fullBtn.textContent : '',
+    fullBarShown: !!(D.dom && D.dom.fullbar && getComputedStyle(D.dom.fullbar).display !== 'none'),
+    fit: { kind: SPB_YT.kind, w: SPB_YT.fitW, h: SPB_YT.fitH },
+    sr: { q: SPB_YT_SR.q, state: SPB_YT_SR.state, src: SPB_YT_SR.src,
+          count: SPB_YT_SR.total, local: SPB_YT_SR.local, ms: SPB_YT_SR.ms,
+          err: SPB_YT_SR.err, tried: SPB_YT_SR.tried.slice(0, 6) },
+    yt: { id: SPB_YT.id, kind: SPB_YT.kind, ready: SPB_YT.ready, error: SPB_YT.error, state: SPB_YT.state,
           muted: SPB_YT.muted, soundOn: !!SPB_YT.soundOn, playing: spbYtPlaying(),
           src: SPB_YT.frame ? String(SPB_YT.frame.src || '') : '',
+          allow: SPB_YT.frame ? String(SPB_YT.frame.getAttribute('allow') || '') : '',
           soundLabel: D.dom && D.dom.sound ? D.dom.sound.textContent : '',
           say: SPB_YT.say }
   };
