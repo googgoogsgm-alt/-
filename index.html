@@ -3296,8 +3296,8 @@
   #spbDome.full .dt-wrap{padding:0;display:block}
   #spbDome.full .dt-head,#spbDome.full .dt-tabs,#spbDome.full .dt-list,
   #spbDome.full .dt-url,#spbDome.full .dt-msg{display:none!important}
-  #spbDome.full .dt-dome{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;
-    border-radius:0;
+  #spbDome.full .dt-dome{position:fixed!important;inset:0!important;width:100vw!important;
+    height:100vh!important;height:100dvh!important;border-radius:0!important;
     background:radial-gradient(128% 84% at 50% -8%,#1c3f6c 0%,#0c1f38 32%,#050d19 62%,#01030a 100%);
     box-shadow:none}
   #spbDome.full .dt-arch{background:
@@ -3332,6 +3332,19 @@
     #spbDome .dt-dome.vert{height:min(58vh,440px)}
     #spbDome .dt-dome.wide{height:min(40vh,300px)}
     #spbDome .dt-card{flex:0 0 104px}
+    #spbDome .dt-list{flex:0 0 auto}
+  }
+  /* (?v=117) 폰을 누인 가로 화면 — 높이가 짧아 목록·입력창이 눌리므로 한 단 더 조인다 */
+  @media (max-height:560px){
+    #spbDome .dt-wrap{gap:5px;padding:calc(6px + env(safe-area-inset-top)) 10px calc(6px + env(safe-area-inset-bottom))}
+    #spbDome .dt-dome{height:min(40vh,220px)}
+    #spbDome .dt-dome.vert{height:min(40vh,220px)}
+    #spbDome .dt-dome.wide{height:min(34vh,190px)}
+    #spbDome .dt-head button{padding:5px 8px;font-size:10px}
+    #spbDome .dt-tabs button{padding:5px 6px;font-size:10px}
+    #spbDome .dt-card{flex:0 0 96px}
+    #spbDome .dt-url input,#spbDome .dt-url button{padding:7px 10px}
+    #spbDome .dt-msg{font-size:9px;min-height:12px}
   }
 
   #warpFx{position:fixed;inset:0;z-index:26;pointer-events:none;opacity:0;
