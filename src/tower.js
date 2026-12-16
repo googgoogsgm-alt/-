@@ -1577,11 +1577,11 @@ var TW_LIFT_FLOORS = [
   { n: 1, emoji: '🏛️', name: '1F 전시관 · 복합문화공간',
     desc: '중앙홀 · 6개 전시실 · 영화관 · 노래방 · 오락실 · 미술관' },
   { n: 2, emoji: '🌊', name: '2F 오션뷰 회의실',
-    desc: '독도가 보이는 통유리 회의실 · 포털' },
+    desc: '독도가 보이는 통유리 회의실 · 회장님 전용' },
   /* 💼 (?v=122) 경리과 — 회의실 동쪽에 이어 붙인 사무실(층은 그대로 2층).
      단추 한 번으로 경리과 문턱에 바로 서게 해서, 폰에서 찾기 어려운 문제를 없앤다. */
   { n: 2, emoji: '💼', name: '2F 경리과 · 본사 장부', acct: true,
-    desc: '실시간 경리 현황판 · 세리 과장 · 경리 장부(회장님 PIN)' },
+    desc: '실시간 경리 현황판 · 세리 과장 · 경리 장부(회장님 전용)' },
   { n: 3, emoji: '🔬', name: '3F 변곡 연구실 · 회장님 전용',
     desc: '매일 가격 추적 · 변곡 판정 근거 · 1주/1개월/3개월 추세 · 18개 연구대' },
   { n: 27, emoji: '📜', name: '27F 2027 매매일지 기록관',
@@ -1605,7 +1605,8 @@ function twLiftRenderList() {
     if (f.acct && typeof acctInRoom === 'function' && state.avatar) {
       here = (state.floor === 2) && acctInRoom(state.avatar.position.x, state.avatar.position.z);
     }
-    var locked = (f.n === 3 && typeof labLocked === 'function' && labLocked());
+    /* 🔒 (?v=123) 2F 본사(회의실·경리과)와 3F 변곡 연구실은 회장님 전용 — 목록에도 자물쇠로 알린다 */
+    var locked = ((f.n === 2 || f.n === 3) && typeof labLocked === 'function' && labLocked());
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'twl-item' + (here ? ' on' : '') + (locked ? ' locked' : '');
@@ -1625,10 +1626,17 @@ function twLiftRenderList() {
         }
         return;
       }
-      /* 🔬 (?v=76) 3F 는 회장님 전용 — 인증된 기기만 바로 올라간다 */
+      /* 🔒 (?v=123) 2F·3F 는 회장님 전용 — 인증된 기기만 바로 올라가고,
+         잠겨 있으면 PIN 한 번을 받은 뒤 방금 고른 층/방으로 올려 보낸다. */
       if (locked) {
         closeTowerLift();
-        if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
+        var lw = (f.n === 2) ? (f.acct ? '2F 경리과' : '2F 회의실') : '3F 변곡 연구실';
+        if (typeof labRequireAdmin === 'function') {
+          labRequireAdmin(lw, function () {
+            if (f.acct && typeof acctHomeSpawn === 'function') towerRide(2, acctHomeSpawn(), '2F 경리과');
+            else towerRide(f.n);
+          });
+        }
         return;
       }
       /* (?v=70) 사용자 터치 안에서 동기적으로 120F 유튜브 재생을 건다(모바일 자동재생 정책) */
@@ -1664,9 +1672,13 @@ function closeTowerLift() {
 function towerRide(to, spawn, label) {
   if (TW_LIFT.riding) return;
   if (!(to === 1 || to === 2 || to === 3 || to === 27 || to === 108 || to === 120 || to === 200)) return;
-  /* 🔬 3F 회장님 전용 — 잠긴 기기는 엘리베이터가 움직이지 않는다 */
-  if (to === 3 && typeof labLocked === 'function' && labLocked()) {
-    if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
+  /* 🔒 (?v=123) 2F 본사·3F 연구실은 회장님 전용 — 잠긴 기기는 엘리베이터가 움직이지 않는다.
+     PIN을 통과하면 방금 고른 층으로 그대로 올라간다. */
+  if ((to === 2 || to === 3) && typeof labLocked === 'function' && labLocked()) {
+    var lw = (to === 2) ? (/경리과/.test(String(label || '')) ? '2F 경리과' : '2F 회의실') : '3F 변곡 연구실';
+    if (typeof labRequireAdmin === 'function') {
+      labRequireAdmin(lw, function () { towerRide(to, spawn, label); });
+    }
     return;
   }
   TW_LIFT.riding = true;
@@ -1691,7 +1703,7 @@ function towerRide(to, spawn, label) {
     $('twl-ride').classList.add('hidden');
     document.body.classList.remove('modal-open');
     TW_LIFT.riding = false;
-    setFloor(to);
+    if (setFloor(to) === false) return;      // (?v=123) 잠긴 층(2F·3F)이면 내리지 않는다
     var sp = spawn || towerSpawn(to);
     teleport({ x: sp.x, z: sp.z, yaw: sp.yaw, pitch: sp.pitch, floor: to });
     toast('🛗 ' + (label || (towerFace(to) + ' ' + towerName(to).replace(/^\d+F\s*/, ''))) + ' 도착', 2800);

@@ -1505,12 +1505,25 @@ function labSlotData(i) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   🔒 3F 회장님 전용 잠금
-   · 관리자 PIN을 통과한 기기(mg_admin_device_v1 / mg_chairman_verified_v1)만 입장.
-   · 엘리베이터·텔레포트·setFloor API 모두 labLocked() 한 곳을 거친다.
-   · 잠긴 동안에는 lab_research.json 도 읽지 않는다(화면·기억에 데이터를 올리지 않음).
+   🔒 (?v=123) 2층 본사(회의실·경리과) + 3층 변곡 연구실 — 회장님 전용 잠금
+   · 관리자 PIN을 통과한 기기(mg_admin_device_v1 / mg_chairman_verified_v1)만 2·3층에 들어간다.
+   · 엘리베이터·포털·텔레포트·좌석·setFloor API 모두 labLocked() 한 곳을 거친다.
+   · 잠긴 동안에는 lab_research.json · accounting_books.json 도 요청조차 하지 않는다.
    ══════════════════════════════════════════════════════════════ */
-var LAB_LOCK = { KEY: 'mg_admin_device_v1', KEY2: 'mg_chairman_verified_v1', unlocked: false, busy: false, where: '' };
+var LAB_LOCK = { KEY: 'mg_admin_device_v1', KEY2: 'mg_chairman_verified_v1', unlocked: false, busy: false, where: '', pending: null };
+
+/* 잠금 창의 제목·안내 — 가려는 곳(where)에 맞춰 2층·3층 모두 자연스럽게 보여 준다 */
+function labLockCopy(where) {
+  var w = String(where || '3F 변곡 연구실');
+  var is2 = /^2F|^2층/.test(w);
+  return {
+    title: is2 ? '2층 본사 · 회장님 전용' : '회장님 전용 핵심 연구실',
+    sub: is2
+      ? '2층 회의실·경리과는 회장님 전용입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.'
+      : '3층 변곡 연구실은 우리 회사 핵심 연구실입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.',
+    msg: '🔒 ' + w + ' · 회장님 전용입니다 (관리자 PIN 필요)'
+  };
+}
 
 function labLocked() {
   if (LAB_LOCK.unlocked) return false;
@@ -1524,14 +1537,25 @@ function labLockClose() {
   if (m) hideOverlay('labLockModal');
 }
 
-function labRequireAdmin(where) {
-  if (!labLocked()) return true;
+/* where: 가려는 곳 이름 · run: PIN을 통과한 뒤에 할 일(그 층/그 자리로 이동).
+   이미 인증된 기기면 창을 띄우지 않고 run 을 바로 실행한다 — PIN 한 번으로 2·3층이 모두 열린다. */
+function labRequireAdmin(where, run) {
+  if (!labLocked()) {
+    if (typeof run === 'function') { try { run(); } catch (e) {} }
+    return true;
+  }
   LAB_LOCK.where = where || '3F 변곡 연구실';
+  if (typeof run === 'function') LAB_LOCK.pending = run;
+  var c = labLockCopy(LAB_LOCK.where);
+  var ttl = $('lab-lock-title');
+  if (ttl) ttl.textContent = c.title;
+  var sub = $('lab-lock-sub');
+  if (sub) sub.innerHTML = c.sub;
   var msg = $('lab-lock-msg');
-  if (msg) msg.textContent = '🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)';
+  if (msg) { msg.textContent = c.msg; msg.style.color = ''; }
   var pin = $('lab-lock-pin');
   if (pin) pin.value = '';
-  if (!$('labLockModal')) { toast('🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)', 3200); return false; }
+  if (!$('labLockModal')) { toast(c.msg, 3200); return false; }
   showOverlay('labLockModal');
   setTimeout(function () { try { $('lab-lock-pin').focus(); } catch (e) {} }, 140);
   return false;
@@ -1562,8 +1586,10 @@ function labLockSubmit() {
     try { if (typeof adminDeviceMark === 'function') adminDeviceMark(); } catch (e) {}
     try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {}
     LAB_LOCK.unlocked = true;
+    /* (?v=123) 회장님 인증 — 희망이도 이 기기를 회장님으로 알아본다 */
+    try { if (typeof heemangChairmanOn === 'function') heemangChairmanOn({ via: 'lab' }); } catch (e) {}
     LAB_ORDER.pin = pin;                       // 방금 넣은 PIN — 이번 접속 동안 서버 공유에 쓴다
-    if (msg) msg.textContent = '🔓 인증되었습니다 — 연구실로 안내합니다.';
+    if (msg) msg.textContent = '🔓 인증되었습니다 — 가려던 곳으로 안내합니다.';
     if (msg) msg.style.color = '#7df0b0';
     setTimeout(function () {
       labLockClose();
@@ -1571,6 +1597,10 @@ function labLockSubmit() {
       LAB.promise = null;
       labLoadData();
       try { labOrderLoad(true); } catch (e) {}
+      /* (?v=123) 인증 직후에는 **방금 가려던 층/자리**로 바로 간다(2F 회의실 · 2F 경리과 · 3F) */
+      var go = LAB_LOCK.pending;
+      LAB_LOCK.pending = null;
+      if (typeof go === 'function') { try { go(); return; } catch (e) {} }
       towerRide(3);
     }, 520);
   }

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🔒 (?v=123) 2·3층 회장님 전용 — 2층 본사(오션뷰 회의실·경리과)와 3층 변곡 연구실을 관리자 PIN 인증 기기만 출입한다. 엘리베이터·포털·teleport·좌석·setFloor·콘솔 API 전 경로 차단, 잠금 창 문구·PIN 뒤 이동 위치 통일(2F 회의실·2F 경리과·3F), 2층 직원 코드 입장 폐지(회장님 PIN 하나로 통일), 2층 보물상자는 1층으로 이동 -->
 <!-- 💼 (?v=122) 2층 본사 「경리과」 — 회의실 동쪽에 기둥·칸막이 없이 이어 붙인 사무실 · 실시간 경리 현황판(accounting.json + positions.json) · 세리 과장(다가가면 브리핑) · 🛗 엘리베이터 「💼 2F 경리과」 · 경리 장부 창(방문자=매매 수익율 요약만 / 회장님 PIN 뒤=수입·지출·예정 예산·세무·간이 전표) -->
 <!-- 🪙 (?v=105) 달 본부 「상품 정보 거래소」 — 돔 안 3D 키오스크 블라인드 티저 + 모바일 거래소 모달(판매 상품·내 구매함·성적표) · 한정판·얼리버드 · 보증형/10배 도전형 · 내 한 표 · 주간 안목 랭킹 -->
 <!-- 🎧 (?v=103) 달·화성 분점 — 상단 분점 배지 삭제 · 폰 스피커 가청 대역(200~1200Hz) 우주 음향 보강 · 분점 HUD 🔊/🔇 단추 · 창밖 소리와 별개로 자동 켜짐 -->
@@ -3798,7 +3799,7 @@
       <p id="voice-msg">1층 중앙홀·전시실 방문자 음성 대화 (같은 1층 방문자끼리 연결)</p>
       <div class="voice-row">
         <button id="voice-join" disabled>🎙️ 1층 음성 대화 켜기</button>
-        <button id="voice-goto-meeting" type="button">🛗 2층 회의실로 이동</button>
+        <button id="voice-goto-meeting" type="button">🛗 엘리베이터 (2·3층은 회장님 전용)</button>
       </div>
     </div>
     <div class="chat-name-row">
@@ -3864,14 +3865,14 @@
   </div>
 </div>
 
-<!-- ══ 2층 회의실 입장 인증 · 관리자 직원 등급 관리 ══ -->
+<!-- ══ (?v=123) 2층 본사 입장 인증(회장님 전용) · 관리자 직원 등급 관리 ══ -->
 <div id="gate-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <div class="sheet small gate-sheet">
     <button class="x" id="gate-close" aria-label="닫기">✕</button>
     <div class="head">
-      <span class="chip" style="background:#1d3f78">🏛️ 2층 회의실</span>
-      <h2 id="gate-title">회의실 입장 인증</h2>
-      <p class="sub">직원 전용 · 음성 회의실 · 이름과 입장 코드를 확인합니다</p>
+      <span class="chip" style="background:#1d3f78">🏛️ 2층 본사</span>
+      <h2 id="gate-title">회장님 전용 입장 인증</h2>
+      <p class="sub">2층 회의실·경리과는 회장님 전용입니다 · 관리자 PIN으로 들어갑니다</p>
     </div>
     <form class="gate-form" id="gate-form">
       <div class="gate-row"><label for="gate-name">이름</label>
@@ -4963,18 +4964,18 @@
   </div>
 </div>
 
-<!-- 🔒 3F 회장님 전용 — 관리자 PIN 인증 -->
+<!-- 🔒 (?v=123) 2·3층 회장님 전용 — 관리자 PIN 인증 -->
 <div id="labLockModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lab-lock-title">
   <div class="sheet lab-lock-sheet">
     <button class="x" id="lab-lock-close" aria-label="닫기">✕</button>
     <div class="lab-lock-ico">🔒</div>
-    <h2 id="lab-lock-title">회장님 전용 핵심 연구실</h2>
-    <p class="lab-lock-sub">3F 변곡 연구실은 우리 회사 핵심 연구실입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.</p>
+    <h2 id="lab-lock-title">회장님 전용 · 2·3층</h2>
+    <p class="lab-lock-sub" id="lab-lock-sub">2층 본사(회의실·경리과)와 3층 변곡 연구실은 회장님 전용입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.</p>
     <div class="lab-lock-row">
       <input id="lab-lock-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="관리자 PIN" aria-label="관리자 PIN">
       <button type="button" id="lab-lock-go">🔓 인증</button>
     </div>
-    <p class="lab-lock-msg" id="lab-lock-msg">🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)</p>
+    <p class="lab-lock-msg" id="lab-lock-msg">🔒 회장님 전용입니다 (관리자 PIN 필요)</p>
     <p class="lab-lock-note">인증한 기기는 이 브라우저에 기억되어 다음부터 바로 올라갈 수 있습니다.</p>
   </div>
 </div>
@@ -15401,7 +15402,7 @@
     ctx.fillText('독도국제무역 회의실', W / 2, 92);
     ctx.fillStyle = '#e7cd77';
     ctx.font = '700 32px ' + fontOf();
-    ctx.fillText('VIP · 직원 전용 · 음성 회의', W / 2, 174);
+    ctx.fillText('VIP · 회장님 전용 · 음성 회의', W / 2, 174);
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
     return tex;
@@ -15477,7 +15478,7 @@
     var spec = side === 'hall' ? PORTAL.hall : PORTAL.meeting;
     var baseY = side === 'hall' ? 0 : FLOOR2_Y;
     var label = side === 'hall' ? '회의실' : '중앙홀';
-    var sub = side === 'hall' ? '2층 회의실 · 직원 전용' : '1층 중앙홀 복귀';
+    var sub = side === 'hall' ? '2층 회의실 · 회장님 전용' : '1층 중앙홀 복귀';
     var g = new THREE.Group();
     g.position.set(spec.x, baseY, spec.z);
     g.rotation.y = spec.ry;                 // 링 평면이 벽을 향하고 앞면은 -X(홀 안쪽)
@@ -18265,7 +18266,7 @@
       pl.position.set(cx, Y + R.h - 0.7, zz); g.add(pl);
     });
 
-    // 현판 — 독도국제무역 회의실 · VIP · 직원 전용
+    // 현판 — 독도국제무역 회의실 · VIP · 회장님 전용 (?v=123)
     // 창밖 시야를 가리지 않도록 천장 들보 바로 아래에 슬림하게 매단다
     var plaqueBack = new THREE.Mesh(new THREE.BoxGeometry(4.04, 0.9, 0.07), navyDeep);
     plaqueBack.position.set(cx, Y + R.h - 0.62, R.z0 + 0.13); g.add(plaqueBack);
@@ -18275,7 +18276,7 @@
       new THREE.MeshBasicMaterial({ map: makeMeetingPlaqueTexture(), toneMapped: false }));
     plaque.position.set(cx, Y + R.h - 0.62, R.z0 + 0.175); g.add(plaque);
     state.meetingPlaque = plaque;
-    state.meetingPlaqueLabel = '독도국제무역 회의실 · VIP · 직원 전용';
+    state.meetingPlaqueLabel = '독도국제무역 회의실 · VIP · 회장님 전용';
 
     // 벽 충돌(2층) — 벽 밖으로 걸어 나가지 못하게
     state.colliders.push({ type: 'box', x: R.x0, z: cz, hw: 0.22, hd: d / 2, level: 2 });
@@ -19933,14 +19934,16 @@
   }
 
   function teleport(view) {
-    if (!view || !state.avatar) return;
-    setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 27 || view.floor === 108 || view.floor === 120 || view.floor === 200 ? view.floor : 1)));
+    if (!view || !state.avatar) return false;
+    /* (?v=123) 잠긴 층(2F·3F)이면 setFloor 가 false — 좌표를 옮기지 않고 여기서 멈춘다 */
+    if (setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 27 || view.floor === 108 || view.floor === 120 || view.floor === 200 ? view.floor : 1))) === false) return false;
     state.avatar.position.set(view.x, state.floorY, view.z);
     state.yaw = view.yaw;
     state.pitch = view.pitch != null ? view.pitch : 0.14;
     state.vel.set(0, 0, 0);
     state.camPos.set(view.x, state.floorY + 2.4, view.z);
     updateCamera(1);
+    return true;
   }
 
   /* ── 층 이동(1층 중앙홀 ↔ 2층 회의실) ───────────────
@@ -19948,12 +19951,17 @@
      층이 바뀌면 음성을 먼저 끊어 1층 대화와 2층 회의 음성이 절대 섮이지 않게 하고,
      곧바로 hello/broadcast 로 새 room(1층 gallery · 2층 meeting)을 알린다. */
   function setFloor(n) {
-    /* 🔒 (?v=76) 3F 변곡 연구실은 회장님 전용 — PIN 인증 기기가 아니면 어떤 경로로도 올라갈 수 없다.
-       (엘리베이터·텔레포트·콘솔 API 모두 이 한 곳을 지나므로 여기서 막으면 다 막힌다.) */
-    if (n === 3 && typeof labLocked === 'function' && labLocked()) {
-      toast('🔒 회장님 전용 핵심 연구실입니다 (관리자 인증 필요)', 3000);
-      if (typeof labRequireAdmin === 'function') labRequireAdmin('3F 변곡 연구실');
-      return;
+    /* 🔒 (?v=123) 2층 본사(회의실·경리과)와 3층 변곡 연구실은 회장님 전용 —
+       PIN 인증 기기가 아니면 어떤 경로로도 올라갈 수 없다.
+       (엘리베이터·포털·텔레포트·좌석·콘솔 API 모두 이 한 곳을 지나므로 여기서 막으면 다 막힌다.)
+       막혔을 때는 false 를 돌려주어 부른 쪽(teleport · sitOn)이 좌표를 옮기지 않게 한다. */
+    if ((n === 2 || n === 3) && typeof labLocked === 'function' && labLocked()) {
+      var lfWhere = (n === 2) ? '2F 본사(회의실·경리과)' : '3F 변곡 연구실';
+      toast('🔒 ' + lfWhere + ' · 회장님 전용입니다 (관리자 PIN 필요)', 3000);
+      if (typeof labRequireAdmin === 'function') {
+        labRequireAdmin(lfWhere, function () { towerRide(n); });
+      }
+      return false;
     }
     var f = (n === 2 || n === 3 || n === 27 || n === 108 || n === 120 || n === 200) ? n : 1;
     var y = towerFloorY(f);
@@ -19983,6 +19991,7 @@
       helloOwn(ownName());
       broadcastState(true);
     }
+    return true;
   }
 
   function isAdminMeeting() { return !!(state.meeting && state.meeting.admin); }
@@ -20013,7 +20022,8 @@
   function sitOn(index) {
     var c = CHAIRS[index];
     if (!c || !state.avatar) return;
-    setFloor(towerFloorAtY(c.y) === 2 ? 2 : towerFloorAtY(c.y));       // 의자가 있는 층으로 맞춘다(2층 의자에서 1층으로 떨어지지 않게)
+    /* (?v=123) 2층 회의실 의자는 잠긴 기기에서 앉을 수 없다 — setFloor 가 막으면 멈춘다 */
+    if (setFloor(towerFloorAtY(c.y) === 2 ? 2 : towerFloorAtY(c.y)) === false) return;   // 의자가 있는 층으로 맞춘다(2층 의자에서 1층으로 떨어지지 않게)
     state.seated = { index: index };
     state.avatar.position.set(c.x, state.floorY, c.z);
     state.avatar.rotation.y = c.ry;
@@ -20832,8 +20842,8 @@
       if (!state.meeting && Math.hypot(p.x - MEETING.cx, p.z - MEETING.cz) < 4.6) {
         state.nearMeetJoin = true;
         state.nearPortal = null;
-        if ($('near-text').textContent !== '🎙️ 회의실 음성회의 · 눌러서 입장(직원 코드)') {
-          $('near-text').textContent = '🎙️ 회의실 음성회의 · 눌러서 입장(직원 코드)';
+        if ($('near-text').textContent !== '🎙️ 회의실 음성회의 · 눌러서 입장(회장님 전용)') {
+          $('near-text').textContent = '🎙️ 회의실 음성회의 · 눌러서 입장(회장님 전용)';
         }
         el.classList.add('show');
         return;
@@ -28692,7 +28702,7 @@
     var inCulture = inKaraoke || inCinemaHere || here === 'culture' || inCafeHere || inShelterHere;
     var onHere = VOICE.active && VOICE.room === here;
     var where = inMeeting
-      ? '2층 회의실 전용 음성 회의 (직원 전용)'
+      ? '2층 회의실 전용 음성 회의 (회장님 전용)'
       : (inKaraoke
         ? '1층 노래방 전용 음성방 (같은 노래방 방문자끼리 연결)'
         : (inCinemaHere
@@ -30184,7 +30194,7 @@
     if (/보물|상자|이벤트|포인트|복권/.test(low)) {
       var items = (typeof TREASURE !== 'undefined' && TREASURE.items) || [];
       if (!items.length) return null;
-      var lines = [lead + '3D 보물찾기는 1층 6개 · 2층 2개, 모두 ' + items.length + '개 상자입니다.',
+      var lines = [lead + '3D 보물찾기는 1층 곳곳 ' + items.length + '개 상자입니다.',
         '상자를 열면 지금 실제 진행 중인 공식 이벤트(가입비·참여비 없음)의 신청 방법과 링크가 나옵니다.'];
       items.forEach(function (it) {
         lines.push('· ' + String(it.title || '').split(' — ')[0] + ' — ' + (it.hint || ''));
@@ -31064,7 +31074,7 @@
     var gallery = {
       name: '독도국제무역.com 국제상품 3D 전시관',
       channel: '@재롱둥이-r4y',
-      layout: '1층 — 중앙홀(뉴스 TV · 양면 방문자 메모판 · 안내데스크 · 희망이) + 국제상품 전시실 6개(통화 · 금속 · 지수 · 금리 · 에너지 · 농축산물) + 남쪽 「🎬 문화공간」(긴 통로 43m · 왼쪽 첫 방 무료 영화관 · 두 번째 방 노래방 · 서쪽 🕹️ 오락실 10종 게임) · 2층 — 독도 오션뷰 회의실',
+      layout: '1층 — 중앙홀(뉴스 TV · 양면 방문자 메모판 · 안내데스크 · 희망이) + 국제상품 전시실 6개(통화 · 금속 · 지수 · 금리 · 에너지 · 농축산물) + 남쪽 「🎬 문화공간」(긴 통로 43m · 왼쪽 첫 방 무료 영화관 · 두 번째 방 노래방 · 서쪽 🕹️ 오락실 10종 게임) · 2층 — 독도 오션뷰 회의실·경리과(회장님 전용) · 3층 — 변곡 연구실(회장님 전용)',
       exhibits: '종목 ' + allTickers.length + '개 · 부스마다 쇼츠 판넬 5칸(#1 자동 최신, #2~#5 직접 등록)',
       indicators: 'MACD 12·130·9 / CCI 90 ±100 / OI / COT / 만기·롤오버 / 1~6개월 스윙',
       features: {
@@ -31072,8 +31082,8 @@
           ? '1층 남쪽 「🎬 문화공간」 문으로 들어가 긴 통로를 따라가면 왼쪽 두 번째 독립 방이 「🎤 노래방」입니다. 동쪽 벽의 3D 노래방 기기(또는 그 위 마이크)를 누르면 창이 열립니다(3.4m 안에서는 E 키나 아래 알약으로도 열림 · 포털·비밀번호·인증 절차 없음). 기본 선곡 36곡(채널 노래 쇼츠)에 유튜브 주소·검색으로 반주(MR)를 찾아 부르고, 에코·마이크·반주 음량을 조절합니다. 부르는 소리는 노래방 음성방(karaoke)의 같은 방 방문자에게만 듣기 전용으로 실시간 전달됩니다(마이크를 켜지 않아도 들립니다). 기기 앞 3.4m 안에서 안내가 뜨고, 창을 닫으면 반주가 멈춥니다.'
           : '1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」의 3D 기기 — 36곡·유튜브 반주, 에코·마이크, 같은 노래방 방 사람에게만 듣기 전용으로 들린다',
         treasure: askTre
-          ? '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 상자를 열면 지금 실제 진행 중인 공식 이벤트(탄소중립포인트·손목닥터9988·모두의카드·토스·카카오뱅크·U+one·네이버페이·T멤버십, 가입비 없는 이벤트만)의 신청 방법과 링크로 이어집니다. 상자 위치는 매일 자정(한국 시간)에 새로 바뀌고, 하루 5회까지 새로 열 수 있으며, 그날 안에서는 이미 찾은 상자를 횟수 없이 다시 볼 수 있습니다.'
-          : '3D 보물찾기 — 1층 6개 · 2층 2개, 모두 8개 보물상자. 위치는 매일 자정 새로 바뀌고 오늘 자리는 🎁 보물찾기 창 목록에서만 안내되며, 열면 진행 중인 공식 이벤트 신청으로 이어진다. 하루 5회',
+          ? '3D 보물찾기 — 1층 곳곳 8개 보물상자. 상자를 열면 지금 실제 진행 중인 공식 이벤트(탄소중립포인트·손목닥터9988·모두의카드·토스·카카오뱅크·U+one·네이버페이·T멤버십, 가입비 없는 이벤트만)의 신청 방법과 링크로 이어집니다. 상자 위치는 매일 자정(한국 시간)에 새로 바뀌고, 하루 5회까지 새로 열 수 있으며, 그날 안에서는 이미 찾은 상자를 횟수 없이 다시 볼 수 있습니다.'
+          : '3D 보물찾기 — 1층 곳곳 8개 보물상자. 위치는 매일 자정 새로 바뀌고 오늘 자리는 🎁 보물찾기 창 목록에서만 안내되며, 열면 진행 중인 공식 이벤트 신청으로 이어진다. 하루 5회',
         memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
         cinema: askCin
           ? '1층 남쪽 「🎬 문화공간」 — 중앙홀 남쪽 벽(z=13) 문(x=-5.5, 폭 5m)으로 들어가면 남쪽으로 43m 뚫린 긴 통로(폭 5m · 천장 6m · 레드/골드 카펫 런웨이)가 있고, 왼쪽(동쪽)에 독립된 방이 둘 있습니다. 첫 번째 방이 「🎬 무료 영화관」 — x -3~17 × z 15~35(20×20m · 천장 7m), 문은 통로 쪽 z=25(폭 4m)이며 동쪽 벽(x=16.5)에 폭 10.8m 대형 시네마 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석, 앉으면 동쪽 스크린 정면을 바라봄)이 있습니다. 두 번째 방은 「🎤 노래방」입니다. 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열리고, 지금은 ' + CINEMA_FILMS.length + '편(한국 고전 명작 ' + CINEMA_FILMS.filter(function (f) { return f.cats.indexOf('korean') >= 0; }).length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작)을 장르별로 고를 수 있습니다. 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선, 자동 재생 없음, ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게 재생됩니다. 유튜브 주소를 직접 넣어 재생할 수도 있습니다.'
@@ -31081,7 +31091,7 @@
         dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 새 보물상자 +50, 오락실은 그날 처음 게임 레벨을 깰 때 +20(하루 1회 · 게임 레벨은 매일 자정에 Lv.1로 초기화)을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
       },
       doctrine: '독도국제무역.com — 정확한 정보와 신뢰가 1순위. 확인된 값만 수치로 말하고, 보물·노래방·메모판 위치와 이벤트 내용은 features·treasure_boxes에 적힌 그대로만 말한다(적혀 있지 않으면 지어내지 말고 전시관 창에서 확인을 안내).',
-      access: '누구나 자유롭게 입장합니다. 2층 독도 오션뷰 회의실도 방문자에게 열려 있고, 1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」 기기도 누구나 직접 열 수 있습니다(직원 전용 아님).'
+      access: '1층(중앙홀·6개 전시실·문화공간)과 27F·108F·120F·200F는 누구나 자유롭게 들어갑니다. 다만 2층 본사(독도 오션뷰 회의실·경리과)와 3층 변곡 연구실은 회장님 전용이라 관리자 PIN을 넣은 기기만 들어갈 수 있습니다(방문자에게 열려 있지 않음). 1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」 기기는 누구나 직접 열 수 있습니다.'
     };
     // 보물·노래방을 물었을 때만 상자·곡 목록을 붙인다(문맥 절약)
     if (askTre && typeof TREASURE !== 'undefined' && TREASURE.items && TREASURE.items.length) {
@@ -33122,49 +33132,48 @@
     el.textContent = text || '';
     el.className = 'gate-msg' + (kind ? ' ' + kind : '');
   }
+  /* 🔒 (?v=123) 2층 본사(회의실·경리과)는 회장님 전용 —
+     포털·안내 알약·콘솔 어디로 눌러도 직원 코드 창이 아니라 관리자 PIN 창을 띄우고,
+     PIN 한 번을 통과하면 곧바로 회의실로 들어간다. 인증된 기기에서는 바로 입장한다. */
   function openMeetingGate() {
-    var box = $('gate-modal');
-    if (!box) return;
-    var nm = $('gate-name');
-    if (nm && !String(nm.value || '').trim()) nm.value = savedChatName() || '';
-    var cd = $('gate-code');
-    if (cd) cd.value = '';
-    var pr = $('gate-pinrow');
-    if (pr) pr.classList.add('hidden');
-    var gp = $('gate-pin');
-    if (gp) gp.value = '';
-    gateMsg('직원은 이름과 개인 입장 코드를 입력하세요.');
-    showOverlay('gate-modal');
+    if (typeof labLocked === 'function' && labLocked()) {
+      toast('🔒 2F 본사(회의실·경리과) · 회장님 전용입니다 (관리자 PIN 필요)', 3000);
+      if (typeof labRequireAdmin === 'function') {
+        labRequireAdmin('2F 회의실', function () {
+          enterMeetingRoom({ name: '회장님', grade: 'A', admin: true });
+        });
+      }
+      return;
+    }
+    enterMeetingRoom({ name: '회장님', grade: 'A', admin: true });
   }
   function closeGate() { hideOverlay('gate-modal'); }
 
+  /* (?v=123) 직원 이름·개인 입장 코드로 들어가는 길은 닫았다 — 2층 본사는 회장님 PIN 하나로만 들어간다.
+     (남아 있는 호출·옛 화면은 관리자 PIN 창으로 안내한다) */
   function submitGate() {
-    var name = String(($('gate-name') && $('gate-name').value) || '').trim();
-    var code = String(($('gate-code') && $('gate-code').value) || '').trim();
-    if (!name) { gateMsg('이름을 입력해 주세요.', 'err'); return; }
-    if (!code) { gateMsg('입장 코드를 입력해 주세요.', 'err'); return; }
-    gateMsg('확인 중…');
-    STAFF.verify(name, code).then(function (r) {
-      if (r.ok) {
-        enterMeetingRoom({ name: r.name, grade: r.grade, admin: false });
-        return;
-      }
-      if (r.error === 'grade') {
-        gateMsg('직원 C 등급은 회의실에 입장할 수 없습니다. 관리자에게 A·B 등급 승인을 요청해 주세요.', 'err');
-      } else if (r.error === 'sql') {
-        gateMsg('직원 명단 DB가 아직 적용되지 않았습니다(supabase_upgrade_staff.sql). 관리자 PIN으로 테스트 입장할 수 있습니다.', 'err');
-      } else if (r.error === 'net') {
-        gateMsg('확인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'err');
-      } else if (r.error === 'empty') {
-        gateMsg('이름과 입장 코드를 모두 입력해 주세요.', 'err');
-      } else {
-        gateMsg('이름 또는 입장 코드가 맞지 않습니다. 관리자에게 코드를 확인해 주세요.', 'err');
-      }
-    });
+    if (typeof labRequireAdmin === 'function') {
+      labRequireAdmin('2F 회의실', function () {
+        enterMeetingRoom({ name: '회장님', grade: 'A', admin: true });
+      });
+      return;
+    }
+    gateMsg('🔒 2층 본사는 회장님 전용입니다 — 관리자 PIN으로 입장해 주세요.', 'err');
   }
 
   function enterMeetingRoom(info) {
     info = info || {};
+    /* 🔒 (?v=123) 2층 본사는 회장님 전용 — 포털·콘솔 등 어떤 우회 호출도 여기서 막는다 */
+    if (typeof labLocked === 'function' && labLocked()) {
+      hideOverlay('gate-modal');
+      toast('🔒 2F 본사(회의실·경리과) · 회장님 전용입니다 (관리자 PIN 필요)', 3000);
+      if (typeof labRequireAdmin === 'function') {
+        labRequireAdmin('2F 회의실', function () {
+          enterMeetingRoom({ name: '회장님', grade: 'A', admin: true });
+        });
+      }
+      return;
+    }
     var name = info.name || '직원';
     var grade = info.grade || 'A';
     hideOverlay('gate-modal');
@@ -33260,6 +33269,10 @@
       STAFF.checkPin(pin).then(function (r) {
         if (r.ok) {
           STAFF.pin = pin;
+          /* (?v=123) 회의실 관리자 PIN 통과 = 회장님 인증 — 이 기기의 2·3층 잠금도 함께 열린다 */
+          try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {}
+          try { if (typeof adminDeviceMark === 'function') adminDeviceMark(); } catch (e) {}
+          LAB_LOCK.unlocked = true;
           heemangChairmanOn({ via: 'meeting' });   // 🩷 회장님 인증 → 희망이 수행
           enterMeetingRoom({ name: '관리자', grade: 'A', admin: true });
         } else if (r.error === 'net') {
@@ -33375,7 +33388,7 @@
       closeChat();
       teleport({ x: -10.4, z: -8.2, yaw: 0, pitch: 0.05 });
       setTimeout(openTowerLift, 380);
-      toast('🛗 초고속 엘리베이터로 2층 회의실에 올라가세요', 3600);
+      toast('🛗 엘리베이터에서 층을 고르세요 — 2·3층은 회장님 PIN이 필요합니다', 3600);
     });
     // 목소리 응답 토글 · 정지
     var dv = $('dm-voice');
@@ -33532,10 +33545,12 @@
     { x: 15.0, z: 10.0, floor: 1, where: '1층 농축산물 전시실 · 서남쪽' },
     { x: 44.0, z: 2.0, floor: 1, where: '1층 농축산물 전시실 · 동북쪽' },
     { x: 31.0, z: 11.0, floor: 1, where: '1층 농축산물 전시실 · 남쪽' },
-    { x: -6.0, z: -3.0, floor: 2, where: '2층 회의실 · 서북쪽' },
-    { x: 6.0, z: 5.0, floor: 2, where: '2층 회의실 · 동남쪽' },
-    { x: -3.0, z: 5.0, floor: 2, where: '2층 회의실 · 서남쪽' },
-    { x: 3.0, z: -3.0, floor: 2, where: '2층 회의실 · 동북쪽' }
+    /* (?v=123) 2층 본사가 회장님 전용이 되면서 2층 회의실 자리 4곳은 1층 문화공간으로 옮겼다
+       (방문자가 열 수 없는 층에 상자가 놓이면 그날 보물찾기가 막힌다). */
+    { x: -16.5, z: 50.0, floor: 1, where: '1층 미술관 · 남서쪽' },
+    { x: -12.0, z: 27.0, floor: 1, where: '1층 오락실 · 게임 통로' },
+    { x: 2.0, z: 47.5, floor: 1, where: '1층 노래방 · 남쪽' },
+    { x: 5.5, z: 17.5, floor: 1, where: '1층 무료 영화관 · 북쪽' }
   ];
 
   /* 날짜 문자열 → 32비트 시드(FNV-1a), 시드 → 0~1 난수(mulberry32).
@@ -33578,13 +33593,7 @@
         if (far) picks.push(s);
       }
     });
-    /* 2층 회의실에도 하루에 최소 한 상자는 놓는다(하루 종일 1층만 나오지 않게) */
-    var has2 = picks.some(function (s) { return s.floor === 2; });
-    if (!has2 && picks.length) {
-      for (var q = 0; q < pool.length; q++) {
-        if (pool[q].floor === 2) { picks[picks.length - 1] = pool[q]; break; }
-      }
-    }
+    /* (?v=123) 2층은 회장님 전용 — 보물상자는 방문자가 걸어갈 수 있는 1층에만 놓는다(예전 '2층 최소 1상자' 규칙 삭제) */
     return picks;
   }
   /* 오늘 자리를 항목에 붙인다 — 상자 위치·층·목록 안내 글이 함께 바뀐다 */
@@ -38287,6 +38296,23 @@
                    seated: state.seated ? state.seated.index : null };
         },
         setFloor: setFloor,
+        /* 🔒 (?v=123) 2·3층 잠금 — 검증용 */
+        lock: {
+          locked: function () { return labLocked(); },
+          where: function () { return LAB_LOCK.where; },
+          pending: function () { return typeof LAB_LOCK.pending === 'function'; },
+          modal: function () {
+            var m = $('labLockModal');
+            return !!m && !m.classList.contains('hidden');
+          },
+          title: function () { return ($('lab-lock-title') || {}).textContent || ''; },
+          sub: function () { return ($('lab-lock-sub') || {}).textContent || ''; },
+          msg: function () { return ($('lab-lock-msg') || {}).textContent || ''; },
+          prompt: function (where) { return labRequireAdmin(where || '2F 본사(회의실·경리과)'); },
+          enter: function (n) { return enterMeetingRoom({ name: '테스트', grade: 'A', admin: true }); },
+          unlockDevice: function () { LAB_LOCK.unlocked = true; try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {} return true; },
+          lockDevice: function () { LAB_LOCK.unlocked = false; try { localStorage.removeItem(LAB_LOCK.KEY); localStorage.removeItem(LAB_LOCK.KEY2); } catch (e) {} return true; }
+        },
         /* 💼 (?v=122) 경리과 — 자리·현황판·세리 과장·장부 창 (검증용) */
         acct: {
           spec: acctSpec,
