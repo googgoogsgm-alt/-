@@ -471,8 +471,10 @@ def main():
         check("데스크톱 페이지 오류 0건", not ev2, ev2[:2])
         pg2.evaluate("() => { const f = document.querySelector('#yt3d-stage iframe'); if (f) f.style.visibility = 'hidden'; }")
         pg2.wait_for_timeout(900)
-        pg2.screenshot(path=os.path.join(SHOTS, "v120_dome_desktop_1280x900.png"))
-        print("    · shot v120_dome_desktop_1280x900.png", flush=True)
+        try:
+            snap(pg2, "v120_dome_desktop_1280x900.png")
+        except Exception as eS:
+            soft("데스크톱 캡처(헤드리스 GPU 사정)", False, str(eS)[:60])
         pg2.close()
 
         print("⑭ 실서버", flush=True)
