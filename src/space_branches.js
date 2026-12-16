@@ -5594,6 +5594,7 @@ function spbDomeMode(mode) {
     spbYt3dHide();
     spbYtStopFrame();
     spbYtDrawer(false);
+    SPB_YT.full = false;
     document.body.classList.remove('dome-yt3d');
   }
   /* (?v=116) 유튜브 화면 동안에도 360° 돔은 꺼지지 않는다 — 글자만 걷고
