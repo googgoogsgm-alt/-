@@ -4094,7 +4094,10 @@ var SPB_YT = {
   soundOn: true, playing: false, volume: 100, queue: [], listens: 0, say: '',
   /* (?v=117) 화면 비율 — 'vert' = 세로 쇼츠(9:16) · 'wide' = 가로 영상(16:9).
      fitW·fitH 는 지금 플레이어 상자의 픽셀 크기(돔 안에서 남는 곳은 성운이 채운다) */
-  kind: 'wide', fitW: 0, fitH: 0, full: false, starsOn: false, starsSeq: 0
+  kind: 'wide', fitW: 0, fitH: 0, full: false, starsOn: false, starsSeq: 0,
+  /* (?v=118) 화면 맞춤 — 'fill' = 돔 꽉 채우기(기본) · 'fit' = 원본 비율.
+     covW·covH 는 꽉 채울 때 실제로 키운 영상(iframe) 크기 — 상자 밖은 아치 틀로 잘린다 */
+  zoom: 'fill', covW: 0, covH: 0
 };
 
 /* (?v=117) 🔍 돔 시어터 검색 상태 — 검증용으로도 그대로 읽는다 */
@@ -4884,15 +4887,21 @@ function spbDomeDom() {
     '<div class="dt-wrap">' +
       '<div class="dt-dome wide" id="dt-dome">' +
         '<div class="dt-arch"></div>' +
-        '<canvas class="dt-stars" id="dt-stars"></canvas>' +
+        '<div class="dt-space" id="dt-space">' +
+          '<div class="dt-neb"></div>' +
+          '<canvas class="dt-stars" id="dt-stars"></canvas>' +
+          '<div class="dt-ribs" id="dt-ribs"></div>' +
+        '</div>' +
         '<div class="dt-stage" id="dt-stage">' +
           '<div class="dt-fit" id="dt-fit"></div>' +
           '<div class="dt-empty" id="dt-empty"><b>🎬 돔 스크린에 걸 영상을 골라 주세요</b>' +
           '<span>아래 목록을 누르거나 「캐롤」처럼 검색어를 넣으면 바로 재생됩니다</span></div>' +
         '</div>' +
         '<div class="dt-vig"></div>' +
+        '<div class="dt-glass" id="dt-glass"><div class="dt-ribs-glass" id="dt-ribs-glass"></div></div>' +
         '<div class="dt-fullbar"><button type="button" id="dt-shrink">⛶ 축소</button>' +
           '<b id="dt-fulltitle">🎬 돔 시어터</b>' +
+          '<button type="button" id="dt-zoom" aria-pressed="true">⛶ 돔 꽉채움</button>' +
           '<button type="button" id="dt-sound2" aria-pressed="true">🔊 소리</button>' +
           '<button type="button" id="dt-close2" title="돔 스크린 닫기">✕</button></div>' +
         '<div class="dt-fullhint"><span>영상 바깥 여백을 누르거나 위 「⛶ 축소」를 누르면 목록으로 돌아갑니다</span></div>' +
@@ -4917,6 +4926,10 @@ function spbDomeDom() {
     bar: bar, ov: ov,
     dome: ov.querySelector('#dt-dome'),
     arch: ov.querySelector('.dt-arch'),
+    space: ov.querySelector('#dt-space'),
+    ribs: ov.querySelector('#dt-ribs'),
+    glass: ov.querySelector('#dt-glass'),
+    ribsGlass: ov.querySelector('#dt-ribs-glass'),
     stars: ov.querySelector('#dt-stars'),
     stage: ov.querySelector('#dt-stage'),
     fit: ov.querySelector('#dt-fit'),
@@ -4928,6 +4941,7 @@ function spbDomeDom() {
     input: ov.querySelector('#dt-input'),
     msg: ov.querySelector('#dt-msg'),
     fullBtn: ov.querySelector('#dt-full'),
+    zoomBtn: ov.querySelector('#dt-zoom'),
     shrink: ov.querySelector('#dt-shrink'),
     fullTitle: ov.querySelector('#dt-fulltitle'),
     fullbar: ov.querySelector('.dt-fullbar'),
@@ -4950,13 +4964,16 @@ function spbDomeDom() {
   dom.sound2.addEventListener('click', function () { spbYtToggleSound(); });
   ov.querySelector('#dt-load').addEventListener('click', function () { spbYtSubmit(); });
   dom.fullBtn.addEventListener('click', function () { spbYtFull(!SPB_YT.full); });
+  if (dom.zoomBtn) dom.zoomBtn.addEventListener('click', function () { spbYtZoom(); });
   dom.shrink.addEventListener('click', function (e) {
     if (e && e.stopPropagation) e.stopPropagation();
     spbYtFull(false);
   });
-  /* 풀 돔에서 영상 바깥 여백을 누르면 목록으로 — 영상·위 조작 바는 그대로 */
+  /* 풀 돔에서 영상 바깥 여백을 누르면 목록으로 — 영상·위 조작 바는 그대로.
+     (?v=118) 방금 끌어서 돔을 돌린 손짓은 「축소」로 받지 않는다 */
   dom.dome.addEventListener('click', function (e) {
     if (!SPB_YT.full) return;
+    if (SPB_YT_PAR.lastMoves > 2) { SPB_YT_PAR.lastMoves = 0; return; }
     var t = e.target;
     if (dom.fit && dom.fit.contains(t)) return;
     if (dom.fullbar && dom.fullbar.contains(t)) return;
@@ -4971,6 +4988,8 @@ function spbDomeDom() {
   });
   spbYtSetKind(SPB_YT.kind);
   spbYtPaintList();
+  spbYtParInit();                 /* (?v=118) 360° 돔 시점 — 끌어 돌리기 */
+  spbYtPaintZoom();
   return dom;
 }
 
@@ -5244,31 +5263,75 @@ function spbYtSetKind(kind) {
     dom.dome.classList.toggle('vert', kind === 'vert');
     dom.dome.classList.toggle('wide', kind === 'wide');
   }
-  if (dom && dom.fullHint) {
-    dom.fullHint.textContent = (kind === 'wide')
-      ? '↻ 폰을 누이면 가로 영상이 화면을 가득 채웁니다 · 영상 바깥 여백을 누르면 목록으로'
-      : '영상 바깥 여백을 누르거나 위 「⛶ 축소」를 누르면 목록으로 돌아갑니다';
-  }
+  spbYtHint();
   return kind;
 }
 
-/* 플레이어 상자 크기 — 화면(돔) 안에 영상 비율 그대로 꽉 차게(레터박스 0) */
+/* 플레이어 상자 크기 — (?v=118) 기본은 「돔 꽉 채우기」
+   · full + zoom='fill' → 상자 = 무대(아치 창) 전체 · 영상은 비율대로 키워 넘치게 두고
+     아치 틀(overflow:hidden)로 잘라 낸다 → 위·아래·좌·우 검은 여백 0
+   · full + zoom='fit'  → 상자 = 영상 비율 그대로(원본 전체가 한눈에)
+   · 목록 화면(!full)    → 돔 창 자체를 영상 비율에 맞춘다 → 위아래 검은 여백 0 */
 function spbYtFit() {
   var dom = SPB.dome.dom;
   if (!dom || !dom.stage || !dom.fit) return null;
+  var Y = SPB_YT;
+  var ar = (Y.kind === 'vert') ? (9 / 16) : (16 / 9);
+
+  /* ① 목록 화면 — 돔 창 높이를 영상 비율에 맞춘다(빈 아치 여백을 남기지 않는다) */
+  if (!Y.full && dom.dome) {
+    var vh = window.innerHeight || 800, vw = window.innerWidth || 400;
+    var cap = Math.min(vh * (Y.kind === 'vert' ? 0.62 : 0.44), Y.kind === 'vert' ? 520 : 380);
+    var W = dom.dome.clientWidth || (vw - 22);
+    var hh = Math.min(W / ar, cap);
+    dom.dome.style.height = Math.max(120, Math.round(hh) + 12) + 'px';
+  } else if (dom.dome && dom.dome.style.height) {
+    dom.dome.style.height = '';
+  }
+
   var r = dom.stage.getBoundingClientRect();
   if (!r || !r.width || !r.height) return null;
-  var ar = (SPB_YT.kind === 'vert') ? (9 / 16) : (16 / 9);
-  var w = r.width, h = w / ar;
-  if (h > r.height) { h = r.height; w = h * ar; }
-  w = Math.max(80, Math.round(w));
-  h = Math.max(80, Math.round(h));
+  var fill = (Y.zoom !== 'fit') && !!Y.full;
+  var w, h;
+  if (fill) {
+    w = Math.round(r.width);
+    h = Math.round(r.height);
+  } else {
+    w = r.width; h = w / ar;
+    if (h > r.height) { h = r.height; w = h * ar; }
+    w = Math.max(80, Math.round(w));
+    h = Math.max(80, Math.round(h));
+  }
   dom.fit.style.width = w + 'px';
   dom.fit.style.height = h + 'px';
-  SPB_YT.fitW = w;
-  SPB_YT.fitH = h;
+
+  /* ② 영상(iframe) — 꽉채움이면 상자보다 크게 키워 가운데 맞춤(넘치는 쪽은 잘림),
+     원본이면 상자에 그대로. 두 경우 모두 영상 비율과 iframe 비율을 맞춰 내부 레터박스도 0 */
+  var f = dom.fit.querySelector('iframe');
+  if (f) {
+    if (fill) {
+      var iw = w, ih = w / ar;
+      if (ih < h) { ih = h; iw = h * ar; }
+      iw = Math.ceil(iw); ih = Math.ceil(ih);
+      f.style.width = iw + 'px'; f.style.height = ih + 'px';
+      f.style.left = '50%'; f.style.top = '50%';
+      f.style.right = 'auto'; f.style.bottom = 'auto';
+      f.style.transform = 'translate(-50%,-50%)';
+      Y.covW = iw; Y.covH = ih;
+    } else {
+      f.style.width = '100%'; f.style.height = '100%';
+      f.style.left = '0'; f.style.top = '0';
+      f.style.right = '0'; f.style.bottom = '0';
+      f.style.transform = 'none';
+      Y.covW = w; Y.covH = h;
+    }
+  }
+  Y.fitW = w; Y.fitH = h;
+  if (dom.dome) dom.dome.classList.toggle('fill', fill);
+  spbYtPaintZoom();
   return { w: w, h: h, stageW: Math.round(r.width), stageH: Math.round(r.height),
-           kind: SPB_YT.kind, full: !!SPB_YT.full };
+           kind: Y.kind, full: !!Y.full, fill: fill, zoom: Y.zoom,
+           covW: Y.covW, covH: Y.covH };
 }
 
 /* ⛶ 풀 돔 화면 — 켜고 끄기 */
@@ -5290,11 +5353,65 @@ function spbYtFull(on) {
   }
   if (dom.fullTitle) dom.fullTitle.textContent = dom.title ? dom.title.textContent : '🎬 돔 시어터';
   spbYtStars(on);
+  if (!on) { SPB_YT_PAR.ry = 0; SPB_YT_PAR.rx = 0; SPB_YT_PAR.userRy = 0; SPB_YT_PAR.userRx = 0;
+             SPB_YT_PAR.drag = false;
+             try { spbYtParApply(); } catch (eP) {} }
+  spbYtPar(on);                                  /* (?v=118) 360° 돔 — 천천히 스스로 돈다 */
+  spbYtHint();
   setTimeout(function () { try { spbYtFit(); } catch (e1) {} }, 70);
   try { spbYtFit(); } catch (e0) {}
-  if (on) spbYtSay('⛶ 풀 돔 화면 — 화면 전체가 돔 시어터입니다 · 위 「⛶ 축소」로 돌아갑니다');
+  if (on) spbYtSay(SPB_YT.zoom === 'fit'
+    ? '⛶ 풀 돔 화면 — 영상 전체가 보입니다 · 「돔 꽉채움」을 누르면 돔을 가득 채웁니다'
+    : '⛶ 풀 돔 화면 — 돔 아치를 영상으로 가득 채웁니다 · 화면을 끌면 돔이 돌아갑니다');
   else spbYtSay('목록 화면으로 돌아왔습니다 — 목록·검색창에서 다른 영상을 고르세요');
   return true;
+}
+
+/* (?v=118) ⛶ 돔 꽉채움 ↔ 🖼 원본 비율 — 상단 캡슐 바의 한 단추로 오간다 */
+function spbYtPaintZoom() {
+  var dom = SPB.dome.dom;
+  if (!dom || !dom.zoomBtn) return false;
+  var on = (SPB_YT.zoom !== 'fit');
+  dom.zoomBtn.textContent = on ? '⛶ 돔 꽉채움' : '🖼 원본 비율';
+  dom.zoomBtn.classList.toggle('zoom-off', !on);
+  dom.zoomBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  dom.zoomBtn.title = on ? '누르면 원본 비율(영상 전체)로' : '누르면 돔 꽉채움으로';
+  return true;
+}
+function spbYtZoom(z) {
+  var dom = spbDomeDom();
+  if (!dom) return false;
+  var Y = SPB_YT;
+  if (z === undefined || z === null) z = (Y.zoom === 'fit') ? 'fill' : 'fit';
+  Y.zoom = (z === 'fit') ? 'fit' : 'fill';
+  spbYtPaintZoom();
+  spbYtHint();
+  try { spbYtFit(); } catch (e0) {}
+  setTimeout(function () { try { spbYtFit(); } catch (e1) {} }, 80);
+  if (Y.full) {
+    spbYtSay(Y.zoom === 'fit'
+      ? '🖼 원본 비율 — 영상 전체가 보입니다 · 「돔 꽉채움」을 누르면 다시 가득 채웁니다'
+      : '⛶ 돔 꽉채움 — 돔 아치를 영상으로 가득 채웁니다(가로 영상은 양끝이 잘립니다)');
+  }
+  return Y.zoom;
+}
+
+/* 안내 줄 — 지금 맞춤·회전을 짧게 알린다 */
+function spbYtHint() {
+  var dom = SPB.dome.dom, Y = SPB_YT;
+  if (!dom || !dom.fullHint) return '';
+  var on = (Y.zoom !== 'fit'), t;
+  if (Y.full) {
+    t = on ? '🖐 영상 둘레·위 바를 끌면 돔 시점이 천천히 돌아갑니다 · 「원본 비율」로 영상 전체'
+           : '🖼 원본 비율 — 「돔 꽉채움」을 누르면 돔을 영상으로 가득 채웁니다';
+    t += ' · 영상 바깥을 누르거나 「⛶ 축소」로 목록';
+  } else {
+    t = (Y.kind === 'wide')
+      ? '↻ 폰을 누이면 가로 영상이 더 넓게 · ⛶ 풀 돔 화면에서 돔을 꽉 채웁니다'
+      : '⛶ 풀 돔 화면에서 돔을 영상으로 꽉 채웁니다 · 영상 바깥 여백을 누르면 목록으로';
+  }
+  dom.fullHint.textContent = t;
+  return t;
 }
 
 /* 풀 돔 별빛 — 15fps 로 은은하게 반짝인다(3D 장면과 함께 돌아도 가볍게) */
@@ -5335,6 +5452,137 @@ function spbYtStars(on) {
   }
   if (window.requestAnimationFrame) window.requestAnimationFrame(draw);
   else setTimeout(function () { draw(Date.now()); }, 60);
+  return true;
+}
+
+/* ── (?v=118) 360° 돔 시점 — 돌아가는 천장 ───────────────────────────────
+   회장님 요청(2026-12-16, 「360도 전체」)
+     · 유튜브 iframe 은 보안상 3D 구체 텍스처로 직접 입힐 수 없다
+       → 영상은 돔 아치 창에 꽉 채워 걸고, 그 **둘레의 돔 배경**(별빛·성운·금장 리브)을
+         진짜 3D 처럼 움직여 「돔 안에서 천장을 올려다보는」 느낌을 만든다
+     · ① 아주 천천히 스스로 회전(12초에 한 번 ±7° 좌우 · 2.4° 위아래)
+       ② 손가락으로 끌면 그 방향으로 돔이 돌아간다(pointer capture · 최대 ±26°)
+       ③ 영상(iframe)은 제자리에 — 재생·일시정지 터치를 방해하지 않는다
+     · 움직이는 층은 #dt-space(성운·별·금장 골)과 영상 위 #dt-glass(가장자리 금장 골)뿐
+   ────────────────────────────────────────────────────────────────────── */
+var SPB_YT_PAR = { ry: 0, rx: 0, auto: true, drag: false, seq: 0, timer: 0,
+                   t0: 0, moves: 0, lastMoves: 0, userRy: 0, userRx: 0 };
+
+/* 금장 돔 골조 — 천장(위)에서 바닥으로 뻗은 골 + 위도 고리 */
+function spbYtRibsSvg() {
+  var xs = [-104, -70, -40, -16, 16, 40, 70, 104], i, k, ribs = '';
+  for (i = 0; i < xs.length; i++) {
+    k = xs[i];
+    ribs += '<path d="M50 2 Q ' + (50 + k * 0.34).toFixed(1) + ' 46 ' + (50 + k) + ' 106"/>';
+  }
+  var ys = [14, 30, 52, 80], rx = [24, 38, 54, 72], rings = '';
+  for (i = 0; i < ys.length; i++) {
+    rings += '<ellipse cx="50" cy="' + ys[i] + '" rx="' + rx[i] + '" ry="' +
+      (rx[i] * 0.26).toFixed(1) + '"/>';
+  }
+  return '<svg viewBox="0 0 100 108" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width=".6" opacity=".5">' +
+    rings + '</g>' +
+    '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width=".9" opacity=".8">' +
+    ribs + '</g></svg>';
+}
+
+function spbYtRibs() {
+  var dom = SPB.dome.dom;
+  if (!dom) return false;
+  if (dom.ribs && !dom.ribs.firstChild) dom.ribs.innerHTML = spbYtRibsSvg();
+  if (dom.ribsGlass && !dom.ribsGlass.firstChild) dom.ribsGlass.innerHTML = spbYtRibsSvg();
+  return true;
+}
+
+/* 회전값을 CSS 변수로 넘긴다 — 별·성운·골조가 한꺼번에 같은 각도로 돈다 */
+function spbYtParApply() {
+  var dom = SPB.dome.dom, P = SPB_YT_PAR;
+  if (!dom || !dom.dome) return null;
+  var ry = +P.ry.toFixed(2), rx = +P.rx.toFixed(2);
+  try {
+    dom.dome.style.setProperty('--dt-ry', ry + 'deg');
+    dom.dome.style.setProperty('--dt-rx', rx + 'deg');
+  } catch (e0) {}
+  return { ry: ry, rx: rx };
+}
+
+/* 자동 회전 — 90ms(11fps) 마다 조금씩. 풀 돔·유튜브 시어터일 때만 */
+function spbYtParTick() {
+  var P = SPB_YT_PAR;
+  P.timer = 0;
+  if (!P.auto || !SPB.dome.on || SPB.dome.mode !== 'yt' || !SPB_YT.full) return false;
+  if (!P.drag) {
+    var t = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!P.t0) P.t0 = t;
+    var s = (t - P.t0) / 1000;
+    /* 손가락으로 돌려 둔 각도(userRy·userRx)에 아주 느린 자동 회전을 더한다 */
+    P.ry = P.userRy + 7 * Math.sin(s * 0.52);
+    P.rx = P.userRx + 2.4 * Math.sin(s * 0.31 + 1.1);
+  }
+  spbYtParApply();
+  P.timer = setTimeout(spbYtParTick, 90);
+  return true;
+}
+
+function spbYtPar(on) {
+  var P = SPB_YT_PAR;
+  P.auto = (on !== false);
+  if (!P.auto) {
+    if (P.timer) { clearTimeout(P.timer); P.timer = 0; }
+    return false;
+  }
+  P.t0 = 0;
+  if (!P.timer) spbYtParTick();
+  return true;
+}
+
+/* 끌어서 돌리기 — 영상(iframe)·버튼·입력창 위의 손짓은 건드리지 않는다 */
+function spbYtParInit() {
+  var dom = SPB.dome.dom, P = SPB_YT_PAR;
+  if (!dom || !dom.dome || dom.dome.__parBound) return false;
+  dom.dome.__parBound = true;
+  spbYtRibs();
+
+  function skip(el) {
+    if (!el || !el.closest) return false;
+    return !!(el.closest('iframe') || el.closest('button') || el.closest('input') ||
+              el.closest('a') || el.closest('select'));
+  }
+  var sx = 0, sy = 0, bx = 0, by = 0, pid = null;
+
+  function down(e) {
+    if (!SPB_YT.full) return;                 /* 목록 화면에서는 목록 스크롤을 살린다 */
+    if (skip(e.target)) return;
+    P.drag = true; P.moves = 0; P.lastMoves = 0;
+    pid = e.pointerId;
+    sx = e.clientX; sy = e.clientY; bx = P.userRy; by = P.userRx;
+    try { dom.dome.setPointerCapture(pid); } catch (eC) {}
+    dom.dome.classList.add('grabbing');
+  }
+  function move(e) {
+    if (!P.drag || (pid !== null && e.pointerId !== pid)) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    P.userRy = Math.max(-22, Math.min(22, bx + dx * 0.26));
+    P.userRx = Math.max(-10, Math.min(10, by - dy * 0.16));
+    P.ry = P.userRy; P.rx = P.userRx;
+    P.moves++;
+    spbYtParApply();
+    try { if (e.cancelable) e.preventDefault(); } catch (eP) {}
+  }
+  function up() {
+    if (!P.drag) return;
+    P.drag = false;
+    P.lastMoves = P.moves;
+    try { if (pid !== null) dom.dome.releasePointerCapture(pid); } catch (eR) {}
+    pid = null;
+    dom.dome.classList.remove('grabbing');
+  }
+  dom.dome.addEventListener('pointerdown', down, { passive: true });
+  dom.dome.addEventListener('pointermove', move, { passive: false });
+  dom.dome.addEventListener('pointerup', up, { passive: true });
+  dom.dome.addEventListener('pointercancel', up, { passive: true });
+  spbYtParApply();
   return true;
 }
 
@@ -5396,6 +5644,8 @@ function spbYtTheater(autoPlay) {
     else spbYtSay('📺 목록이 비어 있습니다 — 아래에 유튜브 주소나 검색어를 넣어 주세요');
   }
   if (dom && dom.input) { try { dom.input.blur(); } catch (e) {} }
+  spbYtParInit();                                 /* (?v=118) 360° 돔 시점 */
+  spbYtPar(!!SPB_YT.full);
   if (dom) setTimeout(function () { try { spbYtFit(); } catch (e2) {} }, 60);
   return true;
 }
@@ -5435,6 +5685,14 @@ function spbYtPlay(id, title, kind, quiet, auto) {
   if (dom.fit) {
     dom.fit.innerHTML = '';
     dom.fit.appendChild(f);
+    /* (?v=118) 영상이 뜨기 전(·임베드가 막힌 때)에도 돔이 비지 않게 — 유튜브 썸네일을 깔아 둔다 */
+    try {
+      dom.fit.style.backgroundImage =
+        "url('https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg')," +
+        "url('https://i.ytimg.com/vi/" + id + "/hqdefault.jpg')";
+      dom.fit.style.backgroundSize = 'cover, cover';
+      dom.fit.style.backgroundPosition = 'center, center';
+    } catch (eBg) {}
   } else {
     dom.stage.innerHTML = '';
     dom.stage.appendChild(f);
@@ -5590,9 +5848,17 @@ function spbDomeInfo() {
     bodyDome: document.body.classList.contains('dome-open'),
     hudLabel: SPB.dom.dome ? SPB.dom.dome.textContent : '',
     list: D.dom && D.dom.list ? D.dom.list.querySelectorAll('.dt-card').length : 0,
-    /* (?v=117) ⛶ 풀 돔 · 영상 비율 · 검색 상태 — 검증용 */
+    /* (?v=117) ⛶ 풀 돔 · 영상 비율 · 검색 상태 — 검증용
+       (?v=118) 돔 꽉채움/원본 비율 · 키운 영상 크기 · 360° 돔 회전각 */
     full: !!SPB_YT.full,
     fullBtn: D.dom && D.dom.fullBtn ? D.dom.fullBtn.textContent : '',
+    zoom: SPB_YT.zoom,
+    zoomBtn: D.dom && D.dom.zoomBtn ? D.dom.zoomBtn.textContent : '',
+    vio: { w: SPB_YT.fitW, h: SPB_YT.fitH, covW: SPB_YT.covW || 0, covH: SPB_YT.covH || 0 },
+    par: { ry: +SPB_YT_PAR.ry.toFixed(2), rx: +SPB_YT_PAR.rx.toFixed(2),
+           auto: !!SPB_YT_PAR.auto, drag: !!SPB_YT_PAR.drag,
+           moves: SPB_YT_PAR.moves, dome: SPB_YT_PAR.lastMoves },
+    hint: D.dom && D.dom.fullHint ? D.dom.fullHint.textContent : '',
     fullBarShown: !!(D.dom && D.dom.fullbar && getComputedStyle(D.dom.fullbar).display !== 'none'),
     fit: { kind: SPB_YT.kind, w: SPB_YT.fitW, h: SPB_YT.fitH },
     sr: { q: SPB_YT_SR.q, state: SPB_YT_SR.state, src: SPB_YT_SR.src,

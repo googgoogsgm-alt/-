@@ -3212,9 +3212,11 @@
   #spbDome .dt-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;
     justify-content:center;
     padding:calc(10px + env(safe-area-inset-top)) 11px calc(10px + env(safe-area-inset-bottom))}
-  /* 곡면 돔 창 — 안쪽은 성운, 테두리는 금장 아치. (?v=117) 영상 비율에 따라 창 높이가 바뀐다 */
+  /* 곡면 돔 창 — 안쪽은 성운, 테두리는 금장 아치. (?v=117) 영상 비율에 따라 창 높이가 바뀐다
+     (?v=118) perspective — 안쪽 360° 돔 층(별·성운·골조)에 회전 깊이를 준다 */
   #spbDome .dt-dome{position:relative;width:100%;flex:0 0 auto;height:min(52vh,420px);
-    border-radius:46% 46% 14px 14px/26% 26% 10px 10px;overflow:hidden;
+    border-radius:32% 32% 14px 14px/15% 15% 10px 10px;overflow:hidden;
+    perspective:760px;perspective-origin:50% 44%;
     background:radial-gradient(120% 90% at 50% 0%,#12304f 0%,#08182c 46%,#03070f 100%);
     box-shadow:0 0 0 1.5px rgba(201,162,39,.72), 0 0 26px rgba(90,170,230,.22),
       0 16px 38px rgba(0,0,0,.55)}
@@ -3228,9 +3230,38 @@
       radial-gradient(46% 34% at 12% 88%,rgba(140,110,255,.15),rgba(0,0,0,0) 72%),
       radial-gradient(50% 36% at 88% 78%,rgba(0,190,255,.11),rgba(0,0,0,0) 72%)}
   #spbDome .dt-arch::after{content:'';position:absolute;inset:0;pointer-events:none;
-    border-radius:46% 46% 14px 14px/26% 26% 10px 10px;
+    border-radius:32% 32% 14px 14px/15% 15% 10px 10px;
     box-shadow:inset 0 0 0 1px rgba(201,162,39,.34), inset 0 18px 44px rgba(0,0,0,.48),
       inset 0 -22px 44px rgba(0,0,0,.52)}
+  /* (?v=118) 360° 돔 층 — 성운·별빛·금장 골조가 한 덩어리로 돌아간다(영상은 제자리) */
+  #spbDome .dt-space{position:absolute;inset:-16% -18%;z-index:0;pointer-events:none;
+    transform-style:preserve-3d;will-change:transform;
+    transform:rotateY(var(--dt-ry,0deg)) rotateX(var(--dt-rx,0deg)) scale(1.04)}
+  #spbDome .dt-neb{position:absolute;inset:0;
+    background:
+      radial-gradient(44% 30% at 50% 2%,rgba(150,215,255,.26),rgba(0,0,0,0) 72%),
+      radial-gradient(36% 32% at 4% 32%,rgba(150,110,255,.30),rgba(0,0,0,0) 74%),
+      radial-gradient(36% 32% at 96% 44%,rgba(0,190,255,.26),rgba(0,0,0,0) 74%),
+      radial-gradient(52% 24% at 50% 102%,rgba(255,200,120,.16),rgba(0,0,0,0) 76%)}
+  #spbDome .dt-ribs{position:absolute;inset:0;color:#dcb764;opacity:0;
+    transition:opacity .5s;pointer-events:none}
+  #spbDome .dt-ribs svg,#spbDome .dt-ribs-glass svg{display:block;width:100%;height:100%}
+  #spbDome .dt-ribs svg path,#spbDome .dt-ribs svg ellipse,
+  #spbDome .dt-ribs-glass svg path,#spbDome .dt-ribs-glass svg ellipse{vector-effect:non-scaling-stroke}
+  #spbDome.full .dt-ribs{opacity:.5}
+  /* 영상 위에 은은하게 겹치는 가장자리 금장 골 — 영상이 화면을 꽉 채워도 돔 곡면이 읽힌다 */
+  #spbDome .dt-glass{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+    transition:opacity .5s}
+  #spbDome .dt-glass .dt-ribs-glass{position:absolute;inset:0;color:#f0d79a;
+    transform:rotateY(var(--dt-ry,0deg)) rotateX(var(--dt-rx,0deg)) scale(1.5);
+    will-change:transform;
+    -webkit-mask-image:radial-gradient(76% 64% at 50% 44%,rgba(0,0,0,0) 44%,#000 96%);
+    mask-image:radial-gradient(76% 64% at 50% 44%,rgba(0,0,0,0) 44%,#000 96%)}
+  #spbDome.full .dt-dome.fill .dt-glass{opacity:.42}
+  #spbDome.full .dt-dome.grabbing{touch-action:none}
+  #spbDome.full .dt-dome.grabbing::before{content:'';position:absolute;inset:0;z-index:5;
+    pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,236,192,.5),
+    inset 0 0 90px rgba(120,200,255,.18)}
   #spbDome .dt-stars{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;
     opacity:0;transition:opacity .4s}
   #spbDome .dt-stage{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center}
@@ -3309,7 +3340,13 @@
     box-shadow:inset 0 0 0 2px rgba(219,184,96,.78), 0 0 30px rgba(201,162,39,.26),
       inset 0 0 110px rgba(120,200,255,.12), inset 0 0 260px rgba(0,0,0,.72)}
   #spbDome.full .dt-stars{opacity:.92}
-  #spbDome.full .dt-stage{inset:calc(58px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom))}
+  /* (?v=118) 꽉 채우는 아치 창은 화면 가장자리까지 — 위 조작 바·아래 안내 줄만큼만 비켜 놓는다 */
+  #spbDome.full .dt-stage{inset:calc(56px + env(safe-area-inset-top)) 6px calc(38px + env(safe-area-inset-bottom))}
+  #spbDome.full .dt-dome.fill .dt-fit{border-radius:50% 50% 16px 16px/22% 22% 14px 14px;
+    box-shadow:none}
+  #spbDome.full .dt-dome.fill .dt-fit::after{content:'';position:absolute;inset:0;z-index:2;
+    border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 0 2px rgba(222,188,104,.8), inset 0 0 46px rgba(0,0,0,.42)}
   #spbDome.full .dt-vig{background:radial-gradient(88% 72% at 50% 46%,rgba(0,0,0,0) 66%,rgba(0,0,0,.5) 100%)}
   #spbDome .dt-fullbar{position:absolute;left:0;right:0;top:0;z-index:4;display:none;align-items:center;gap:6px;
     padding:calc(9px + env(safe-area-inset-top)) 10px 10px;
@@ -3320,6 +3357,11 @@
     cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   #spbDome .dt-fullbar button:active{transform:scale(.96)}
+  /* (?v=118) 돔 꽉채움(금색=켜짐) ↔ 원본 비율(푸른색) */
+  #spbDome .dt-fullbar button#dt-zoom{color:#04121c;
+    background:linear-gradient(160deg,#ffe6a8,#e0b659);border-color:rgba(255,236,192,.8)}
+  #spbDome .dt-fullbar button#dt-zoom.zoom-off{color:#dff0ff;background:rgba(8,18,32,.74);
+    border-color:rgba(159,232,255,.32)}
   #spbDome .dt-fullbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-size:10.5px;font-weight:800;color:#dbeaf8;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.9)}
   #spbDome .dt-fullhint{position:absolute;left:0;right:0;bottom:calc(9px + env(safe-area-inset-bottom));
@@ -38082,6 +38124,14 @@
             clearResults: function () { return spbYtClearResults(); },
             full: function (on) { return spbYtFull(on); },
             fit: function () { return spbYtFit(); },
+            /* (?v=118) 돔 꽉채움 ↔ 원본 비율 · 360° 돔 회전 — 검증용 */
+            zoom: function (z) { return spbYtZoom(z); },
+            par: function (on) { return spbYtPar(on); },
+            parState: function () {
+              return { ry: +SPB_YT_PAR.ry.toFixed(2), rx: +SPB_YT_PAR.rx.toFixed(2),
+                       auto: !!SPB_YT_PAR.auto, drag: !!SPB_YT_PAR.drag,
+                       timer: !!SPB_YT_PAR.timer };
+            },
             sound: function () { return spbYtToggleSound(); },
             ask: function () { return spbYtAskSound(); },
             parse: spbYtParse,
