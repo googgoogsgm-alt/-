@@ -3404,26 +3404,34 @@
        · 층은 pointer-events:none — 끌어 돌리기·조이스틱·HUD 는 캔버스가 그대로 받는다. */
   #spb-css3d{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;
     pointer-events:none;overflow:hidden;background:#02050c}
+  /* 화면이 없는 쪽(뒤 출입구)은 깊은 우주 — 새까맣지 않게 별 몇 점 */
   #spb-css3d.on{background:
-    radial-gradient(122% 90% at 50% 36%,#0a1728 0%,#060d1a 44%,#01030a 100%)}
-  #spb-yt3d-el{position:absolute;pointer-events:none;background:#04070d;overflow:hidden;
+    radial-gradient(1.1px 1.1px at 18% 22%,rgba(255,255,255,.75) 50%,transparent 51%),
+    radial-gradient(1.3px 1.3px at 72% 14%,rgba(214,236,255,.7) 50%,transparent 51%),
+    radial-gradient(1px 1px at 44% 8%,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 88% 34%,rgba(255,255,255,.55) 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 30% 46%,rgba(200,230,255,.5) 50%,transparent 51%),
+    radial-gradient(1px 1px at 62% 30%,rgba(255,255,255,.45) 50%,transparent 51%),
+    radial-gradient(130% 92% at 50% 30%,#0b1a2d 0%,#071021 46%,#02050e 100%)}
+  /* (?v=121) 화면 두 장 — 클래스(.spb-yt3d-el)로 같은 모양을 두 번 쓴다 */
+  .spb-yt3d-el{position:absolute;pointer-events:none;background:#04070d;overflow:hidden;
     -webkit-backface-visibility:hidden;backface-visibility:hidden}
-  #spb-yt3d-el .yt3d-amb{position:absolute;inset:-2%;background:#060b14 center/cover no-repeat;
-    filter:blur(34px) saturate(1.1) brightness(.30);transform:scale(1.08)}
-  #spb-yt3d-el .yt3d-amb::after{content:'';position:absolute;inset:0;background:rgba(2,6,13,.46)}
-  #spb-yt3d-el .yt3d-stage{position:absolute;background:#04070d center/cover no-repeat;
-    overflow:hidden;box-shadow:0 0 60px rgba(120,190,255,.30)}
-  #spb-yt3d-el iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#000}
-  #spb-yt3d-el .yt3d-vig{position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(118% 96% at 50% 46%,rgba(0,0,0,0) 50%,rgba(2,5,11,.40) 84%,rgba(1,3,9,.94) 100%);
-    box-shadow:inset 0 0 96px rgba(3,8,18,.86)}
+  .spb-yt3d-el .yt3d-amb{position:absolute;inset:-2%;background:#060b14 center/cover no-repeat;
+    filter:blur(30px) saturate(1.1) brightness(.34);transform:scale(1.06)}
+  .spb-yt3d-el .yt3d-amb::after{content:'';position:absolute;inset:0;background:rgba(2,6,13,.34)}
+  .spb-yt3d-el .yt3d-stage{position:absolute;background:#04070d center/cover no-repeat;
+    overflow:hidden}
+  .spb-yt3d-el iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#000}
+  /* 영상이 판을 꽉 채우므로 비네트는 아주 옅게 — 두 장이 만나는 자리가 드러나지 않게 */
+  .spb-yt3d-el .yt3d-vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(135% 110% at 50% 50%,rgba(0,0,0,0) 72%,rgba(2,5,11,.28) 100%)}
   /* (?v=120) 빈 화면 안내 — 판이 6m 짜리라 글자 크기를 '판 1m' 기준(var(--yt3d-m))으로 잡는다 */
-  #spb-yt3d-el .yt3d-empty{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;
+  .spb-yt3d-el .yt3d-empty{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:calc(var(--yt3d-m,220px) * .22);text-align:center;
     padding:0 9%;color:#9fd8f5;pointer-events:none}
-  #spb-yt3d-el .yt3d-empty b{font-size:calc(var(--yt3d-m,220px) * .54);font-weight:900;color:#eaf6ff;
+  .spb-yt3d-el .yt3d-empty b{font-size:calc(var(--yt3d-m,220px) * .54);font-weight:900;color:#eaf6ff;
     line-height:1.35;letter-spacing:-.5px}
-  #spb-yt3d-el .yt3d-empty span{font-size:calc(var(--yt3d-m,220px) * .27);font-weight:700;color:#8fb2c8;
+  .spb-yt3d-el .yt3d-empty span{font-size:calc(var(--yt3d-m,220px) * .27);font-weight:700;color:#8fb2c8;
     line-height:1.6}
 
   /* 접이식 서랍 — 검색·24편 목록. 영상을 고르면 스스로 접힌다. */
@@ -38226,6 +38234,14 @@
             layout: function (bearing) { return spbYt3dLayout(bearing === undefined ? state.yaw : bearing); },
             backdrop: function (on) { return spbYt3dBackdrop(on === undefined ? true : on); },
             art: function (id) { return spbYt3dArt(id); },
+            ytCfg: function (o) {
+              if (o && typeof o === 'object') {
+                for (var kk in o) if (Object.prototype.hasOwnProperty.call(o, kk)) SPB_YT3D.cfg[kk] = +o[kk];
+                spbYt3dLayout(state.yaw);
+              }
+              return SPB_YT3D.cfg;
+            },
+            fill: function () { return spbYt3dInfo().fill; },
             togglePlay: function () { return spbYtTogglePlay(); },
             playState: function () { return { playing: !!SPB_YT.playing, label: (SPB.dome.dom && SPB.dome.dom.barPlay) ? SPB.dome.dom.barPlay.textContent : '' }; },
             drawer: function (on) { return spbYtDrawer(on); },

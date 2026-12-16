@@ -2054,6 +2054,10 @@ function spbBuildMars() {
   /* (?v=101) 돔 반구에 문 구멍을 진짜로 뚫는다 — 아래 벽 띠(문 폭 2.22m · 높이 2.70m) + 위쪽 반구 */
   var shell = spbDomeShell(BR, GM.door, GM.doorH, 20, baseMat);
   domeG.add(shell);
+  /* (?v=121) 화성 돔은 **불투명 패널** 돔이다 — 유튜브 돔 모드에서는 이 껍질을 걷어야
+     영상이 벽면·천장으로 비친다(달의 유리 돔과 달리 빛이 통하지 않는다) */
+  SPB.domeShell = SPB.domeShell || {};
+  SPB.domeShell.mars = shell;
   /* 돔 기초 — 회색 플린스(지면에 단단히 붙은 느낌) — 문 앞은 비운다 */
   var plinth = spbDoorBand(BR + 0.12, BR + 0.3, 0.7, 32,
     new THREE.MeshStandardMaterial({ color: 0x6b6560, roughness: 0.85, metalness: 0.2 }),
@@ -2069,6 +2073,9 @@ function spbBuildMars() {
   belt.position.y = 0.72;
   domeG.add(belt);
   /* 출입 현관 — 사각 복도(열린 앞면)를 돔 앞으로 내민다 (?v=115 문·복도를 돔에 맞춰 키우다) */
+  /* (?v=121) 현관 복도·간판은 한 묶음으로 기억해 둔다 — 유튜브 돔 모드에서는 걷는다
+     (3인칭 카메라가 현관 안에 서면 복도 지붕이 화면 위쪽을 가린다) */
+  var vestStart = domeG.children.length;
   var vesMat = new THREE.MeshStandardMaterial({ color: 0xc9cfd6, roughness: 0.52, metalness: 0.42,
     side: THREE.DoubleSide });
   if (SPB.env) { vesMat.envMap = SPB.env; vesMat.envMapIntensity = 0.7; }
@@ -2109,6 +2116,7 @@ function spbBuildMars() {
     arm.rotation.x = 0.42;
     domeG.add(arm);
   });
+  SPB.marsVest = domeG.children.slice(vestStart);
   /* 통신 안테나 · 산소 탱크 — 기지 옆 */
   var statM = new THREE.MeshStandardMaterial({ color: 0xb9bfc7, roughness: 0.4, metalness: 0.75 });
   var tank = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 3.4, 18), statM);
@@ -2991,8 +2999,10 @@ function spbWorldFrame(dt, noRender) {
   /* (?v=107) 화성 — 자원 시추 연출 · 모래폭풍(변동성) · 변곡점 방어막 */
   try { mrsTick(dt, t); } catch (e) {}
 
-  /* 🌐 (?v=119) 3D 돔 벽면 유튜브 스크린 — WebGL 카메라와 같은 행렬로 CSS3D 를 그린다 */
+  /* 🌐 (?v=119→121) 3D 돔 벽면 유튜브 스크린 — WebGL 카메라와 같은 행렬로 CSS3D 두 장 */
   try { spbYt3dTick(); } catch (e3) {}
+  /* (?v=121) 캔버스 투명 상태가 남아 있으면 되돌린다(모드가 꺼졌는데 alpha 0 이면 돔이 비어 보인다) */
+  try { spbYt3dGuard(); } catch (e4) {}
 
   if (!noRender) state.renderer.render(scene, cam);
   return true;
@@ -4108,7 +4118,10 @@ function spbMainTick() {
      · 파노라마는 45초에 한 번만 다시 그린다
    ══════════════════════════════════════════════════════════════════════════ */
 var SPB_YT = {
-  frame: null, id: '', title: '', ready: false, error: 0, state: -1, muted: null,
+  /* (?v=121) 화면 두 장 — frames[0] = 소리 나는 화면(왼쪽) · frames[1] = 항상 무음(오른쪽)
+     frame 은 예전 코드와의 호환용(frames[0]) */
+  frames: [], frame: null,
+  id: '', title: '', ready: false, error: 0, state: -1, muted: null,
   soundOn: true, playing: false, volume: 100, queue: [], listens: 0, say: '',
   /* (?v=117) 화면 비율 — 'vert' = 세로 쇼츠(9:16) · 'wide' = 가로 영상(16:9).
      fitW·fitH 는 지금 플레이어 상자의 픽셀 크기(돔 안에서 남는 곳은 성운이 채운다) */
@@ -4127,47 +4140,97 @@ function spbYtOrigin() {
   return (location.origin && location.origin !== 'null')
     ? location.origin : 'https://googgoogsgm-alt.github.io';
 }
-function spbYtPost(msg) {
-  var Y = SPB_YT, f = Y.frame;
+/* 한 화면(idx)에 보낸다 — 아직 준비 전이면 그 화면의 대기열에 쌓아 둔다 */
+function spbYtPost(msg, idx) {
+  var Y = SPB_YT;
+  var i = (idx === undefined || idx === null) ? 0 : idx;
+  var f = Y.frames[i];
   if (!f || !f.contentWindow) return false;
-  if (!Y.ready && msg && msg.event === 'command') {
-    Y.queue.push(msg);
-    if (Y.queue.length > 10) Y.queue.shift();
+  f.__ytLast = (msg && (msg.func || msg.event)) || '';     /* 검증용 — 마지막으로 보낸 명령 */
+  f.__ytCmds = (f.__ytCmds || 0) + 1;
+  if (!f.__ytReady && msg && msg.event === 'command') {
+    f.__ytQ = f.__ytQ || [];
+    f.__ytQ.push(msg);
+    if (f.__ytQ.length > 12) f.__ytQ.shift();
     return false;
   }
-  try { f.contentWindow.postMessage(JSON.stringify(msg), '*'); return true; } catch (e) { return false; }
+  try {
+    f.contentWindow.postMessage(JSON.stringify(msg), '*');
+    return true;
+  } catch (e) { return false; }
 }
-function spbYtFlush() {
-  var Y = SPB_YT, q = Y.queue;
-  Y.queue = [];
+function spbYtFlushOne(f) {
+  if (!f) return;
+  var q = f.__ytQ || [];
+  f.__ytQ = [];
   for (var i = 0; i < q.length; i++) {
-    try { if (Y.frame) Y.frame.contentWindow.postMessage(JSON.stringify(q[i]), '*'); } catch (e) {}
+    try { f.contentWindow.postMessage(JSON.stringify(q[i]), '*'); } catch (e) {}
   }
 }
+function spbYtFlush() {
+  for (var i = 0; i < SPB_YT.frames.length; i++) spbYtFlushOne(SPB_YT.frames[i]);
+}
+/* 모든 화면에 같은 명령(재생·일시정지·영상 바꾸기) — 소리는 spbYtCmdTo 로 따로 */
 function spbYtCmd(func, args) {
-  return spbYtPost({ event: 'command', func: func, args: args || [] });
+  var ok = false;
+  for (var i = 0; i < SPB_YT.frames.length; i++) {
+    ok = spbYtPost({ event: 'command', func: func, args: args || [] }, i) || ok;
+  }
+  return ok;
+}
+function spbYtCmdTo(i, func, args) {
+  return spbYtPost({ event: 'command', func: func, args: args || [] }, i);
 }
 /* 유튜브는 'listening' 을 보내야 상태를 알려 준다 — 몇 번 나눠 보낸다 */
 function spbYtListen() {
   var Y = SPB_YT;
   Y.listens = 0;
   function ping() {
-    if (!Y.frame || Y.ready) return;
-    spbYtPost({ event: 'listening', id: 'spb-dome-' + (Y.id || ''), channel: 'spb-dome' });
+    if (!Y.frames.length) return;
+    var allReady = true;
+    for (var i = 0; i < Y.frames.length; i++) {
+      var f = Y.frames[i];
+      if (!f) continue;
+      if (!f.__ytReady) {
+        allReady = false;
+        spbYtPost({ event: 'listening', id: 'spb-dome-' + i + '-' + (Y.id || ''), channel: 'spb-dome' }, i);
+      }
+    }
+    if (allReady) return;
     if (++Y.listens >= 8) return;
     setTimeout(ping, 700);
   }
   ping();
 }
+/* 오른쪽(2번) 화면은 항상 무음 — 준비되는 대로 몇 번 더 조여 준다 */
+function spbYtMuteSecond() {
+  var Y = SPB_YT;
+  if (Y.frames.length < 2) return false;
+  spbYtCmdTo(1, 'mute');
+  spbYtCmdTo(1, 'setVolume', [0]);
+  Y.muteSent = (Y.muteSent || 0) + 1;
+  return true;
+}
 /* 유튜브가 보내는 상태 — 재생 중인지·음소거인지 알아 둔다 */
 function spbYtOnMessage(ev) {
-  var Y = SPB_YT;
-  if (!Y.frame || ev.source !== Y.frame.contentWindow) return;
+  var Y = SPB_YT, idx = -1;
+  for (var fi = 0; fi < Y.frames.length; fi++) {
+    if (Y.frames[fi] && ev.source === Y.frames[fi].contentWindow) { idx = fi; break; }
+  }
+  if (idx < 0) return;
+  var fr = Y.frames[idx];
   var d = ev && ev.data;
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
   if (!d || typeof d !== 'object') return;
-  if (d.event === 'onReady') { Y.ready = true; spbYtFlush(); return; }
+  if (d.event === 'onReady') {
+    fr.__ytReady = true;
+    spbYtFlushOne(fr);
+    if (idx === 0) Y.ready = true;
+    if (idx > 0) spbYtMuteSecond();          /* 2번 화면은 준비되자마자 무음 */
+    return;
+  }
   if (d.event === 'onError') {
+    if (idx > 0) return;                     /* 오른쪽 화면 오류는 소리 화면만 본다 */
     Y.error = (typeof d.info === 'number') ? d.info : 0;
     if (Y.error) {
       /* (?v=117) 101·150 = 영상 주인이 다른 사이트 재생을 막은 영상 — 다음 카드로 넘긴다 */
@@ -4182,6 +4245,10 @@ function spbYtOnMessage(ev) {
     return;
   }
   var info = d.info;
+  if (idx > 0) {                             /* 오른쪽 화면은 무음만 유지하고 상태는 왼쪽 것을 따른다 */
+    if (info && typeof info.muted === 'boolean' && info.muted === false) spbYtMuteSecond();
+    return;
+  }
   if (info && typeof info === 'object') {
     if (typeof info.playerState === 'number') {
       Y.state = info.playerState;
@@ -4197,7 +4264,9 @@ function spbYtOnMessage(ev) {
     }
     if (typeof info.muted === 'boolean') {
       Y.muted = info.muted;
-      if (info.muted === false) { Y.soundOn = true; Y.playing = true; }
+      /* (?v=120) 소리 상태가 재생 상태를 덮어쓰지 않는다 — ⏸ 로 멈춘 영상이
+         unMute 응답 때문에 저절로 '재생'으로 되돌아가던 문제 */
+      if (info.muted === false) Y.soundOn = true;
       spbYtPaintSound();
     }
   }
@@ -4916,33 +4985,39 @@ function spbDomeBarSync() {
      · transform 이 바뀔 때만 요소 스타일을 다시 쓴다(CSS3DRenderer 자체 캐시).
    ══════════════════════════════════════════════════════════════════════════ */
 /* ══════════════════════════════════════════════════════════════════════════
-   🌐 (?v=120) 돔 전체를 꽉 채우는 단일 3D 유튜브 스크린 — CSS3DRenderer + 투명 WebGL
+   🌐 (?v=121) 돔 전체(벽면 + 천장)를 꽉 채우는 2면 3D 유튜브 스크린
    ──────────────────────────────────────────────────────────────────────────
-   회장님 피드백(2026-12-16 · 폰 스크린샷 · [#31838])
-     "돔 전체화면이 아니고 판넬 하나 덜렁 걸리네"
+   회장님 지시(2026-12-16 · [#31894] · [#31922])
+     · "360도로 벽면과 천장이 꽉 채워져야 해"
+     · "되(뒤)에는 출입구가 있으니 양옆으로 해서 가득 채우는 걸로 해"
    ──────────────────────────────────────────────────────────────────────────
-   (?v=119)는 캐릭터를 가리지 않으려고 영상을 머리 위(y 4~44%)에만 작게 걸었다
-   → 폰에서는 공중에 뜬 작은 판넬 하나로 보였다.
-   (?v=120)는 **층을 뒤집는다.**
-     ① #spb-css3d 를 WebGL 캔버스 **뒤**(z-index 1)로 내린다.
-     ② WebGL 캔버스를 투명(alpha:true · setClearAlpha(0) · scene.background=null)으로
-        비우고, 유튜브 모드에서는 하늘·별·지구·위성·360° 파노라마 반구를 걷는다
-        → 영상이 돔 벽면·천장 전체로 훤히 비친다.
-     ③ 유튜브 화면 1장(CSS3DObject)을 돔 벽면 크기로 크게 건다 — 폭은 시야의 2.4배,
-        세로 쇼츠는 바닥에서부터. 영상 둘레는 같은 영상의 흐린 앰비언트가 이어 받아
-        '판넬'이 아니라 '돔 벽이 화면'이 된다.
-     ④ 캐릭터·달/화성 바닥·시세 띠·궤도차·HUD·조이스틱·조작 바는 그대로 앞(WebGL·HUD)에
-        서서 영상 위에 겹친다 — 3D 공간은 하나도 잃지 않는다.
+   구성
+     ① (?v=120)의 '층 뒤집기' 그대로 — #spb-css3d 는 캔버스 **뒤**(z 1),
+        유튜브 모드에서 WebGL 캔버스는 투명(alpha · clearAlpha 0),
+        하늘·별·지구·위성·360° 파노라마 반구는 잠시 걷는다.
+     ② 화면은 **두 장**(CSS3DObject 2개) — 정면을 사이에 두고 좌우로 벌려
+        돔 벽면에서 천장 꼭대기까지 이어지게 기울여 세운다.
+          · 왼쪽 화면 : 보는 방향 -32° 를 가운데로 좌측 벽 ~ 정면
+          · 오른쪽 화면: 보는 방향 +32° 를 가운데로 정면 ~ 우측 벽
+          · 두 화면은 위로 갈수록 안쪽(머리 위)으로 기울어 **천장까지** 덮는다.
+          · 뒤(출입구·궤도차 쪽)는 비워 둔다 — 들어오고 나가는 길이 보이게.
+     ③ 영상은 두 화면 모두 **꽉 차게(cover)** — 벽면·천장 어디에도 검은 여백이
+        남지 않는다. 가로 영상은 위아래로, 세로 쇼츠는 좌우로 조금 잘린다.
+     ④ 소리 — 1번(왼쪽) 화면만 소리가 나고 2번(오른쪽) 화면은 **항상 무음**.
+        재생·일시정지·영상 바꾸기·검색은 두 화면이 함께 움직인다.
+     ⑤ 캐릭터·달/화성 바닥·시세 띠·돔 골조·HUD·조이스틱·조작 바는 그대로
+        앞(WebGL·HUD)에 서서 영상 위에 겹친다.
    성능(안드로이드 폰)
-     · CSS3D 씬에는 화면 1장 · transform 이 바뀔 때만 다시 쓴다.
+     · CSS3D 씬에는 화면 2장 · transform 이 바뀔 때만 다시 쓴다.
      · 다시 배치(re-layout)는 시야가 크게 바뀔 때만 — 1인칭↔3인칭, 창 회전,
-       고개를 34° 넘게 돌릴 때(화면이 돔 벽을 따라 미끄러진다), 3m 넘게 걸을 때.
+       고개를 40° 넘게 돌릴 때, 3m 넘게 걸을 때.
    ══════════════════════════════════════════════════════════════════════════ */
 var SPB_YT3D = {
-  r: null, scene: null, obj: null, el: null, stage: null, amb: null, empty: null,
-  on: false, kind: '', w: 0, h: 0, vw: 0, vh: 0, dist: 0, scale: 1,
-  px: 0, py: 0, pz: 0, ry: 0, tf: '', frames: 0, shown: 0, bound: false,
-  anchorYaw: 0, camX: 0, camZ: 0, last: 0, bd: null, laid: 0
+  r: null, scene: null, screens: [], on: false, kind: '',
+  /* spread = 화면 중심이 보는 방향에서 벌어진 각 · half = 한 장이 덮는 반각(라디안) */
+  cfg: { spread: 0.56, half: 0.70, dBot: 7.6, dTop: 1.5, up: 10.2, depth: 0.32, bury: 2.4 },
+  anchorYaw: 0, camX: 0, camZ: 0, last: 0, frames: 0, shown: 0, bound: false, laid: 0, bd: null,
+  pxw: 1080, w: 0, h: 0, vw: 0, vh: 0
 };
 
 /* 렌더러·층 만들기 — 화면 전체를 덮되 pointer-events:none · 캔버스 **뒤** */
@@ -4956,7 +5031,7 @@ function spbYt3dInit() {
   d.style.position = 'fixed';
   d.style.left = '0'; d.style.top = '0';
   d.style.width = '100vw'; d.style.height = '100vh';
-  d.style.zIndex = '1';                 /* (?v=120) 캔버스 뒤 — 영상이 돔 벽면으로 비친다 */
+  d.style.zIndex = '1';                 /* 캔버스 뒤 — 영상이 돔 벽면으로 비친다 */
   d.style.pointerEvents = 'none';
   d.style.overflow = 'hidden';
   d.style.display = 'none';
@@ -4982,188 +5057,154 @@ function spbYt3dResize() {
   return true;
 }
 
-/* 화면 요소 — 액자가 아니라 '돔 벽면' 한 장.
-   · .yt3d-amb   같은 영상 썸네일을 크게 흐린 앰비언트 — 영상 둘레를 이어 받는다
-   · .yt3d-stage 실제 유튜브 플레이어(영상 비율 그대로, 가운데)
-   · .yt3d-vig   가장자리로 갈수록 어두워져 돔 벽과 이어지는 비네트 */
-function spbYt3dEl() {
+/* 화면 한 장의 요소 — 액자가 아니라 '돔 벽면'. 영상이 판을 꽉 채운다 */
+function spbYt3dEl(i) {
   var S = SPB_YT3D;
-  if (S.el) return S.el;
+  if (S.screens[i]) return S.screens[i].el;
   var el = document.createElement('div');
-  el.id = 'spb-yt3d-el';
+  el.className = 'spb-yt3d-el';
+  el.id = 'spb-yt3d-el-' + i;
   el.innerHTML =
-    '<div class="yt3d-amb" id="yt3d-amb"></div>' +
-    '<div class="yt3d-stage" id="yt3d-stage"></div>' +
+    '<div class="yt3d-amb" id="yt3d-amb-' + i + '"></div>' +
+    '<div class="yt3d-stage" id="yt3d-stage-' + i + '"></div>' +
     '<div class="yt3d-vig"></div>' +
-    '<div class="yt3d-empty" id="yt3d-empty"><b>🎬 돔 스크린에 걸 영상을 골라 주세요</b>' +
-    '<span>위 「🔍 목록」에서 24편을 고르거나 「캐롤」처럼 검색하면 돔 벽 전체가 화면이 됩니다</span></div>';
-  S.el = el;
-  S.stage = el.querySelector('#yt3d-stage');
-  S.amb = el.querySelector('#yt3d-amb');
-  S.empty = el.querySelector('#yt3d-empty');
+    (i === 0
+      ? '<div class="yt3d-empty" id="yt3d-empty"><b>🎬 돔 스크린에 걸 영상을 골라 주세요</b>' +
+        '<span>위 「🔍 목록」에서 24편을 고르거나 「캐롤」처럼 검색하면 돔 벽면·천장 전체가 화면이 됩니다</span></div>'
+      : '');
+  S.screens[i] = {
+    el: el,
+    stage: el.querySelector('#yt3d-stage-' + i),
+    amb: el.querySelector('#yt3d-amb-' + i),
+    empty: el.querySelector('#yt3d-empty')
+  };
   return el;
 }
 
-/* 영상 썸네일을 앰비언트 판에 깐다 — 영상이 뜨기 전·둘레가 비지 않게 */
+/* 영상 썸네일을 앰비언트 판에 깐다 — 영상이 뜨기 전 판이 비지 않게 */
 function spbYt3dArt(id) {
   var S = SPB_YT3D;
-  if (!S.amb) return false;
   id = String(id || '');
-  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) { S.amb.style.backgroundImage = ''; return false; }
-  S.amb.style.backgroundImage =
-    "url('https://i.ytimg.com/vi/" + id + "/hqdefault.jpg')," +
-    "url('https://i.ytimg.com/vi/" + id + "/mqdefault.jpg')";
-  S.amb.style.backgroundSize = 'cover, cover';
-  S.amb.style.backgroundPosition = 'center, center';
-  return true;
+  var ok = /^[A-Za-z0-9_-]{11}$/.test(id);
+  for (var i = 0; i < S.screens.length; i++) {
+    var a = S.screens[i] && S.screens[i].amb;
+    if (!a) continue;
+    a.style.backgroundImage = ok
+      ? ("url('https://i.ytimg.com/vi/" + id + "/hqdefault.jpg'),url('https://i.ytimg.com/vi/" + id + "/mqdefault.jpg')")
+      : '';
+  }
+  return ok;
 }
 
 /* ── 화면 배치 ─────────────────────────────────────────────────────────────
-   · 자리 = 지금 보는 방향(bearing)으로 dist 미터, 세로로 선 평면(기울이지 않는다)
-   · 영상 = 돔 벽면을 채우는 크기 (세로 쇼츠는 바닥에서 위로 · 가로 영상은 벽면 가운데)
-   · 앰비언트 판 = 시야의 2.4배 폭 · 영상보다 위아래로 넓게 → 판넬이 아니라 벽 */
+   화면 한 장은 '바닥에서 머리 위(천장)까지 기운 평면'이다.
+     · 아래 끝 B = 보는 방향 β 로 dBot 미터, 바닥 높이
+     · 위 끝  T = 보는 방향 β 로 dTop 미터, 바닥 + up 높이  (위로 갈수록 안쪽)
+     · 폭 W = 2·dBot·tan(half) — 그 방향 ±half 각을 덮는다
+   두 장을 β = 보는방향 ± spread 로 벌리면 정면·양옆·천장이 이어지고 뒤는 빈다. */
 function spbYt3dLayout(bearing) {
   var S = SPB_YT3D, k = SPB.mode;
-  if (!k || !S.obj) return null;
+  if (!k || !S.screens.length) return null;
   var cam = SPB.cams[k];
   if (!cam) return null;
-  var R = spbR(k), G = spbGeo(k);
   var kind = (S.kind === 'vert') ? 'vert' : 'wide';
   var ratio = (kind === 'vert') ? (9 / 16) : (16 / 9);
   var by = (bearing === undefined || bearing === null || !isFinite(bearing)) ? state.yaw : bearing;
+  var cfg = S.cfg;
+  var floorY = SPB.ground + 0.05;
+  var out = [];
 
-  /* ① 지금 보는 방향의 거리 — 돔 벽 안쪽까지만 (평면이 벽을 뚫지 않게) */
-  var dx = Math.sin(by), dz = Math.cos(by);
-  var cr = Math.hypot(cam.position.x, cam.position.z);
-  var proj = cam.position.x * dx + cam.position.z * dz;
-  var lim = Math.max(2.6, G.wallR - 1.35);
-  var disc = proj * proj - cr * cr + lim * lim;
-  var wallD = (disc > 0) ? (-proj + Math.sqrt(disc)) : (lim - cr);
-  var dist = Math.min(R * 0.64, Math.max(2.6, wallD));
-  if (!isFinite(dist) || dist < 2.2) dist = Math.max(2.2, R * 0.5);
+  for (var i = 0; i < S.screens.length; i++) {
+    var sc = S.screens[i];
+    if (!sc || !sc.obj) continue;
+    var sgn = i ? 1 : -1;
+    var b = by + sgn * cfg.spread;
+    var dx = Math.sin(b), dz = Math.cos(b);
+    var dB = cfg.dBot + (i ? cfg.depth : -cfg.depth);
+    /* 아래 끝은 바닥 **아래**로 묻는다 — 영상 아래쪽 경계선이 보이지 않게(바닥이 앞에서 가린다) */
+    var B = new THREE.Vector3(cam.position.x + dx * dB, floorY - cfg.bury, cam.position.z + dz * dB);
+    var T = new THREE.Vector3(cam.position.x + dx * cfg.dTop, floorY + cfg.up,
+                              cam.position.z + dz * cfg.dTop);
+    var u = new THREE.Vector3().subVectors(T, B);
+    var H = u.length();
+    if (!(H > 0.5)) continue;
+    u.normalize();
+    var C = new THREE.Vector3().addVectors(B, T).multiplyScalar(0.5);
+    var n = new THREE.Vector3().subVectors(cam.position, C).normalize();
+    var r = new THREE.Vector3().crossVectors(u, n).normalize();
+    n.crossVectors(r, u).normalize();
+    var W = 2 * dB * Math.tan(cfg.half);
 
-  /* ② 그 자리에서의 시야 크기 */
-  var vfov = (cam.fov || 68) * Math.PI / 180;
-  var aspect = cam.aspect || (window.innerWidth / Math.max(1, window.innerHeight));
-  if (!isFinite(aspect) || aspect < 0.05) aspect = 0.45;
-  var halfTan = Math.tan(vfov / 2);
-  var viewH = 2 * dist * halfTan;
-  var viewW = 2 * dist * halfTan * aspect;
-  var fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-  var pitchUp = Math.asin(spbClamp(fwd.y, -0.97, 0.97));
+    var pxw = S.pxw;
+    var pxh = Math.max(360, Math.min(3200, Math.round(pxw * H / W)));
+    sc.el.style.width = pxw + 'px';
+    sc.el.style.height = pxh + 'px';
+    sc.el.style.setProperty('--yt3d-m', +(pxw / W).toFixed(2) + 'px');   /* 판 1m = 몇 px */
 
-  function yAt(frac) {
-    var th = spbClamp(pitchUp + Math.atan((0.5 - frac) * 2 * halfTan), -1.45, 1.45);
-    return cam.position.y + Math.tan(th) * dist;
+    /* 영상 — 판을 꽉 채우게(cover). 남는 쪽은 잘라 낸다 */
+    var stW, stH;
+    if (ratio <= W / H) {            /* 영상이 판보다 세로로 길다 → 폭을 채운다 */
+      stW = pxw; stH = Math.round(pxw / ratio);
+    } else {                         /* 영상이 판보다 가로로 길다 → 높이를 채운다 */
+      stH = pxh; stW = Math.round(pxh * ratio);
+    }
+    var stL = Math.round((pxw - stW) / 2);
+    var stT = Math.round((pxh - stH) / 2);
+    if (sc.stage) {
+      sc.stage.style.left = stL + 'px';
+      sc.stage.style.top = stT + 'px';
+      sc.stage.style.width = stW + 'px';
+      sc.stage.style.height = stH + 'px';
+    }
+
+    /* 요소는 px 단위 — 1px 이 월드 몇 m 인지로 축을 만든다 (W/pxw) */
+    var m = new THREE.Matrix4();
+    var kx = W / pxw, ky = H / pxh;
+    m.makeBasis(r.clone().multiplyScalar(kx), u.clone().multiplyScalar(ky), n.clone());
+    m.setPosition(C);
+    sc.obj.matrixAutoUpdate = false;
+    sc.obj.matrix.copy(m);
+    sc.obj.matrixWorld.copy(m);
+    sc.obj.matrixWorldNeedsUpdate = true;
+
+    sc.w = W; sc.h = H; sc.c = C;
+    sc.cx = C.x; sc.cy = C.y; sc.cz = C.z;
+    sc.u = u; sc.r = r; sc.n = n;
+    out.push({ i: i, w: +W.toFixed(2), h: +H.toFixed(2),
+               c: { x: +C.x.toFixed(2), y: +C.y.toFixed(2), z: +C.z.toFixed(2) },
+               bearing: +(b * 180 / Math.PI).toFixed(1),
+               stage: { l: stL, t: stT, w: stW, h: stH } });
   }
-
-  var px = cam.position.x + dx * dist;
-  var pz = cam.position.z + dz * dist;
-  var pr = Math.hypot(px, pz);
-  var ceilY = Math.sqrt(Math.max(0.04, R * R - pr * pr)) * 0.99;
-  var floorY = SPB.ground + 0.06;
-
-  /* ③ 영상 상자 — 돔 벽면을 가득 채운다
-     · 목표 = 가로 103% · 세로 92% 를 덮는 크기(cover) — 16:9·9:16 모두 '벽이 화면'
-     · 세로 쇼츠 = 바닥에서 위로 (천장을 넘으면 높이 기준으로 줄인다)
-     · 가로 영상 = 폭을 채우고 벽면 한가운데 높이에 띠로 (위아래는 앰비언트가 잇는다) */
-  var targetW = viewW * 1.03, targetH = viewH * 0.97;
-  var vw, vh;
-  if (kind === 'vert') {
-    vw = Math.max(targetW, targetH * ratio);
-    vh = vw / ratio;
-  } else {
-    vw = targetW;
-    vh = vw / ratio;
-  }
-  var yTopWall = Math.min(Math.max(yAt(0), floorY + 0.6), Math.max(floorY + 0.6, ceilY));
-  var vyBot;
-  if (kind === 'vert') {
-    vyBot = floorY;
-    var room = Math.max(1.2, ceilY - floorY);
-    if (vh > room) { vh = room; vw = vh * ratio; }
-  } else {
-    vyBot = Math.max(floorY, (yTopWall + floorY) / 2 - vh / 2);
-    if (vyBot + vh > ceilY) vyBot = Math.max(floorY, ceilY - vh);
-  }
-
-  /* ④ 앰비언트 판 — 시야를 넘겨서 돔 벽처럼 */
-  var padY = Math.max(0.45, viewH * 0.10);
-  var pBot = Math.min(yAt(1), floorY) - padY;
-  var pTop = Math.max(yAt(0), vyBot + vh) + padY;
-  if (pTop > ceilY + 0.9) pTop = ceilY + 0.9;
-  if (pTop - pBot < viewH * 1.04) {
-    var mid0 = (pTop + pBot) / 2;
-    pBot = mid0 - viewH * 0.55;
-    pTop = mid0 + viewH * 0.55;
-  }
-  var ph = Math.max(1.4, pTop - pBot);
-  var pcy = (pTop + pBot) / 2;
-  var pw = Math.max(vw * 1.02, viewW * 2.40);
-  /* 돔 둘레(현)를 넘지 않게 — 판이 돔 밖으로 삐져나오지 않는다 */
-  var chord = 2 * Math.sqrt(Math.max(0.1, (R * 0.99) * (R * 0.99) - pr * pr));
-  if (pw > chord * 1.04) pw = chord * 1.04;
-
-  var pxw = 1440;
-  var pxh = Math.max(360, Math.min(3200, Math.round(pxw * ph / pw)));
-  var sc = pw / pxw;
-  S.scale = sc;
-  S.w = pw; S.h = ph; S.vw = vw; S.vh = vh; S.dist = dist;
-  S.px = px; S.py = pcy; S.pz = pz;
-  S.ry = Math.atan2(-dx, -dz);
-
-  S.vcy = vyBot + vh / 2;
-
-  var stW = Math.max(80, Math.round(vw / sc));
-  var stH = Math.max(80, Math.round(vh / sc));
-  var stL = Math.round((pxw - stW) / 2);
-  var stT = Math.round((pTop - (vyBot + vh)) / sc);
-
-  S.el.style.width = pxw + 'px';
-  S.el.style.height = pxh + 'px';
-  S.el.style.setProperty('--yt3d-m', +(1 / sc).toFixed(2) + 'px');   /* 판 1m = 몇 px */
-
-  if (S.stage) {
-    S.stage.style.left = stL + 'px';
-    S.stage.style.top = Math.max(0, Math.min(pxh - 40, stT)) + 'px';
-    S.stage.style.width = stW + 'px';
-    S.stage.style.height = stH + 'px';
-  }
-  S.obj.scale.set(sc, sc, sc);
-  S.obj.position.set(px, pcy, pz);
-  S.obj.lookAt(cam.position.x, pcy, cam.position.z);   /* 세로로만 세운다(기울이지 않음) */
-  S.obj.updateMatrixWorld(true);
 
   S.anchorYaw = by;
   S.camX = cam.position.x; S.camZ = cam.position.z;
   S.laid++;
-
-  SPB_YT.fitW = +vw.toFixed(2);
-  SPB_YT.fitH = +vh.toFixed(2);
-  return { w: +pw.toFixed(2), h: +ph.toFixed(2), vw: +vw.toFixed(2), vh: +vh.toFixed(2),
-           dist: +dist.toFixed(2), x: +px.toFixed(2), y: +pcy.toFixed(2), z: +pz.toFixed(2),
-           kind: kind, scale: +sc.toFixed(5),
-           stage: { l: stL, t: stT, w: stW, h: stH },
-           plane: { bot: +pBot.toFixed(2), top: +pTop.toFixed(2) },
-           wall: { bot: +floorY.toFixed(2), top: +yTopWall.toFixed(2), ceil: +ceilY.toFixed(2) } };
+  S.w = out.length ? out[0].w : 0; S.h = out.length ? out[0].h : 0;
+  SPB_YT.fitW = S.w; SPB_YT.fitH = S.h;
+  return { kind: kind, by: +(by * 180 / Math.PI).toFixed(1), screens: out };
 }
 
-/* 화면 걸기 */
+/* 화면 걸기 — 두 장을 만들고 / 보이게 */
 function spbYt3dShow() {
   var k = SPB.mode;
   if (!k) return false;
   var r = spbYt3dInit();
   if (!r) return false;
   var S = SPB_YT3D;
-  if (!S.obj) {
-    var el = spbYt3dEl();
-    var obj = new THREE.CSS3DObject(el);
-    S.scene.add(obj);
-    S.obj = obj;
+  if (!S.screens.length) {
+    for (var i = 0; i < 2; i++) {
+      var el = spbYt3dEl(i);
+      var obj = new THREE.CSS3DObject(el);
+      obj.matrixAutoUpdate = false;
+      S.scene.add(obj);
+      S.screens[i].obj = obj;
+    }
   }
   S.kind = (SPB_YT.kind === 'vert') ? 'vert' : 'wide';
-  S.el.style.display = '';
-  S.obj.visible = true;
+  for (var j = 0; j < S.screens.length; j++) {
+    S.screens[j].el.style.display = '';
+    S.screens[j].obj.visible = true;
+  }
   S.on = true;
   S.shown++;
   r.domElement.style.display = '';
@@ -5178,39 +5219,34 @@ function spbYt3dShow() {
 function spbYt3dHide() {
   var S = SPB_YT3D;
   S.on = false;
-  if (S.obj) S.obj.visible = false;
+  for (var i = 0; i < S.screens.length; i++) {
+    if (S.screens[i].obj) S.screens[i].obj.visible = false;
+    if (S.screens[i].el) { S.screens[i].el.style.display = 'none'; S.screens[i].el.style.transform = ''; }
+  }
   if (S.r) { S.r.domElement.style.display = 'none'; S.r.domElement.classList.remove('on'); }
-  if (S.el) { S.el.style.display = 'none'; S.el.style.transform = ''; }
-  S.tf = '';
   try { spbYt3dBackdrop(false); } catch (e) {}
   return true;
 }
 
-/* 매 프레임 — WebGL 카메라와 같은 행렬로 CSS3D 를 그린다.
-   고개를 34° 넘게 돌리거나 3m 넘게 걸으면 돔 벽을 따라 화면을 다시 건다
-   (한 장의 평면이라도 어느 방향에서든 '돔 벽면이 화면'이 되게) */
+/* 매 프레임 — WebGL 카메라와 같은 행렬로 CSS3D 두 장을 그린다.
+   화면은 **열어 둔 때의 방향에 고정**된다 — 고개를 돌리면 뒤 출입구가 열려 보이고,
+   3m 넘게 걸으면 그 방향 그대로 지금 자리에서 다시 건다(원근이 살아 있다). */
 function spbYt3dTick() {
   var S = SPB_YT3D, k = SPB.mode;
-  if (!S.on || !S.r || !S.obj) return false;
+  if (!S.on || !S.r || !S.screens.length) return false;
   var cam = k ? SPB.cams[k] : null;
   if (!cam) return false;
-  var now = (window.performance && performance.now) ? performance.now() : Date.now();
-  var dt = S.last ? Math.min(0.25, Math.max(0.001, (now - S.last) / 1000)) : 0.016;
-  S.last = now;
+  S.last = (window.performance && performance.now) ? performance.now() : Date.now();
 
-  var dyaw = ((state.yaw - S.anchorYaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
   var moved = Math.hypot(cam.position.x - S.camX, cam.position.z - S.camZ);
-  if (Math.abs(dyaw) > 0.60 || moved > 3.0) {
-    var target = state.yaw - (dyaw > 0 ? 0.60 : -0.60);
-    var next = (Math.abs(dyaw) > 0.60)
-      ? S.anchorYaw + ((((target - S.anchorYaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 3.2)
-      : state.yaw;
-    spbYt3dLayout(next);
-  }
+  if (moved > 3.0) spbYt3dLayout(S.anchorYaw);
 
   try { S.r.render(S.scene, cam); } catch (e) { return false; }
-  var tf = S.el ? String(S.el.style.transform || '') : '';
-  if (tf && tf !== S.tf) { S.tf = tf; S.frames++; }
+  for (var i = 0; i < S.screens.length; i++) {
+    var el = S.screens[i].el;
+    var tf = el ? String(el.style.transform || '') : '';
+    if (tf && tf !== S.screens[i].tf) { S.screens[i].tf = tf; S.frames++; }
+  }
   return true;
 }
 
@@ -5240,7 +5276,11 @@ function spbYt3dBackdrop(on) {
     hide(SPB.sky[k]);
     (SPB.stars[k] || []).forEach(hide);
     if (k === 'moon') hide(SPB.earthGroup);
-    if (k === 'mars') { hide(SPB.phobos); hide(SPB.deimos); }
+    if (k === 'mars') {
+      hide(SPB.phobos); hide(SPB.deimos);
+      hide(SPB.domeShell && SPB.domeShell.mars);   /* 불투명 패널 돔 껍질 */
+      (SPB.marsVest || []).forEach(hide);          /* 현관 복도·간판(카메라가 그 안에 선다) */
+    }
     hide(D.mesh[k]);          /* 360° 브리핑 파노라마 반구 */
     hide(D.aur[k]);           /* 오로라 반구 — 영상 위에 빛이 겹치지 않게 */
     scene.background = null;
@@ -5258,87 +5298,140 @@ function spbYt3dBackdrop(on) {
   return true;
 }
 
+/* 돔 유튜브 모드가 꺼졌는데 캔버스가 아직 투명이면 되돌린다 — 잔상·빈 돔 방지 */
+function spbYt3dGuard() {
+  var S = SPB_YT3D;
+  if (!state.renderer || S.on) return false;
+  try {
+    if (state.renderer.getClearAlpha() !== 1) { state.renderer.setClearAlpha(1); return true; }
+  } catch (e) {}
+  return false;
+}
+
+/* 캔버스 상태를 안전하게 읽는다 — GPU 컨텍스트를 잃은 순간에도 던지지 않게 */
+function spbYt3dCtxAlpha() {
+  try {
+    var r = state.renderer;
+    if (!r || !r.getContextAttributes) return null;
+    var a = r.getContextAttributes();
+    return a ? !!a.alpha : null;
+  } catch (e) { return null; }
+}
+function spbYt3dClearAlpha() {
+  try {
+    var r = state.renderer;
+    if (!r || !r.getClearAlpha) return null;
+    return +(r.getClearAlpha()).toFixed(2);
+  } catch (e) { return null; }
+}
+
+/* 화면(판) 네 꼭짓점이 뷰포트 어디에 비치는지 — 검증·계산 공용 */
+function spbYt3dQuad(sc, cam, verts) {
+  var o = { l: 999, r: -999, t: 999, b: -999, n: 0 };
+  var q = [];
+  for (var i = 0; i < verts.length; i++) {
+    var v = new THREE.Vector3().copy(sc.c)
+      .addScaledVector(sc.r, verts[i][0])
+      .addScaledVector(sc.u, verts[i][1]);
+    var p = v.clone().project(cam);
+    var x = (p.x * 0.5 + 0.5) * 100, y = (-p.y * 0.5 + 0.5) * 100;
+    q.push({ x: +x.toFixed(1), y: +y.toFixed(1) });
+    if (x < o.l) o.l = x; if (x > o.r) o.r = x;
+    if (y < o.t) o.t = y; if (y > o.b) o.b = y;
+    o.n++;
+  }
+  o.q = q;
+  return o;
+}
+
+/* 화면 안쪽을 채운 비율(%) — 뷰포트를 격자로 찍어 두 화면이 덮는지 센다 */
+function spbYt3dFill(scs, cam) {
+  var quads = [];
+  for (var i = 0; i < scs.length; i++) {
+    if (!scs[i] || !scs[i].obj) continue;
+    quads.push(spbYt3dQuad(scs[i], cam,
+      [[-scs[i].w / 2, scs[i].h / 2], [scs[i].w / 2, scs[i].h / 2],
+       [scs[i].w / 2, -scs[i].h / 2], [-scs[i].w / 2, -scs[i].h / 2]]).q);
+  }
+  function inside(q, px, py) {
+    var res = false;
+    for (var j = 0; j < q.length; j++) {
+      var a = q[j], b = q[(j + 1) % q.length];
+      if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / ((b.y - a.y) || 1e-9) + a.x) res = !res;
+    }
+    return res;
+  }
+  var NX = 25, NY = 45, hit = 0, tot = 0;
+  for (var ix = 0; ix < NX; ix++) {
+    for (var iy = 0; iy < NY; iy++) {
+      var px = (ix + 0.5) / NX * 100, py = (iy + 0.5) / NY * 100;
+      tot++;
+      for (var k2 = 0; k2 < quads.length; k2++) if (inside(quads[k2], px, py)) { hit++; break; }
+    }
+  }
+  return tot ? Math.round(hit / tot * 1000) / 10 : 0;
+}
+
 /* 검증용 상태 — 3D 스크린의 실제 자리·크기·transform·화면 좌표 */
 function spbYt3dInfo() {
-  var S = SPB_YT3D, el = S.el;
+  var S = SPB_YT3D;
+  var k = SPB.mode, cam = k ? SPB.cams[k] : null;
   var out = {
-    ready: !!S.r, built: !!S.obj, on: !!S.on,
-    visible: !!(S.obj && S.obj.visible),
-    kind: S.kind, w: +S.w.toFixed(2), h: +S.h.toFixed(2), dist: +S.dist.toFixed(2),
-    vw: +S.vw.toFixed(2), vh: +S.vh.toFixed(2),
-    pos: { x: +S.px.toFixed(2), y: +S.py.toFixed(2), z: +S.pz.toFixed(2) },
-    scale: +S.scale.toFixed(5), frames: S.frames, laid: S.laid,
-    tf: el ? String(el.style.transform || '') : '',
-    camTf: (S.r && S.r.domElement && S.r.domElement.firstChild)
-      ? String(S.r.domElement.firstChild.style.transform || '') : '',
+    ready: !!S.r, on: !!S.on, built: S.screens.length > 0,
+    visible: !!(S.screens[0] && S.screens[0].obj && S.screens[0].obj.visible),
+    count: S.screens.length, kind: S.kind, laid: S.laid, frames: S.frames,
+    cfg: S.cfg,
+    w: +(+S.w).toFixed(2), h: +(+S.h).toFixed(2),
     layer: (S.r ? getComputedStyle(S.r.domElement).display : 'none'),
     layerZ: (S.r ? getComputedStyle(S.r.domElement).zIndex : ''),
-    layerBg: (S.r ? getComputedStyle(S.r.domElement).backgroundImage.slice(0, 40) : ''),
     pe: (S.r ? getComputedStyle(S.r.domElement).pointerEvents : ''),
-    elPe: (el ? getComputedStyle(el).pointerEvents : ''),
-    hasIframe: !!(S.stage && S.stage.querySelector('iframe')),
+    hasIframe: false,
     /* (?v=120) 돔 배경 처리 — 캔버스 투명도·걷어 둔 오브젝트 수 */
-    canvas: { alpha: (state.renderer ? state.renderer.getContextAttributes().alpha : null),
-              clearAlpha: (state.renderer ? +(state.renderer.getClearAlpha()).toFixed(2) : null),
+    canvas: { alpha: spbYt3dCtxAlpha(), clearAlpha: spbYt3dClearAlpha(),
               bg: (SPB.mode && SPB.scenes[SPB.mode] && SPB.scenes[SPB.mode].background)
                 ? 'color' : null },
-    backdrop: { on: !!(S.bd && S.bd.on), hidden: (S.bd && S.bd.list ? S.bd.list.length : 0) },
-    box: null, stageBox: null, iframe: null
+    backdrop: { on: !!S.bd && !!S.bd.on, hidden: (S.bd && S.bd.list ? S.bd.list.length : 0) },
+    screens: []
   };
-  try {
-    if (el && el.style.display !== 'none') {
-      var r0 = el.getBoundingClientRect();
-      out.box = { t: Math.round(r0.top), l: Math.round(r0.left), w: Math.round(r0.width),
-                  h: Math.round(r0.height), b: Math.round(r0.bottom), r: Math.round(r0.right) };
-    }
-    if (S.stage && S.stage.style.display !== 'none') {
-      var r1 = S.stage.getBoundingClientRect();
-      out.stageBox = { t: Math.round(r1.top), l: Math.round(r1.left), w: Math.round(r1.width),
-                       h: Math.round(r1.height), b: Math.round(r1.bottom), r: Math.round(r1.right) };
-      out.cover = { x: +(r1.width / Math.max(1, window.innerWidth) * 100).toFixed(1),
-                    y: +(r1.height / Math.max(1, window.innerHeight) * 100).toFixed(1) };
-    }
-    if (S.stage) {
-      var f = S.stage.querySelector('iframe');
-      if (f) {
-        var r2 = f.getBoundingClientRect();
-        out.iframe = { t: Math.round(r2.top), l: Math.round(r2.left), w: Math.round(r2.width),
-                       h: Math.round(r2.height), br: +(r2.width / Math.max(1, r2.height)).toFixed(3) };
+  var iframes = 0;
+  for (var i = 0; i < S.screens.length; i++) {
+    var sc = S.screens[i];
+    var one = { i: i, w: +(+sc.w).toFixed(2), h: +(+sc.h).toFixed(2),
+                c: sc.cx !== undefined ? { x: +sc.cx.toFixed(2), y: +sc.cy.toFixed(2), z: +sc.cz.toFixed(2) } : null,
+                elPe: sc.el ? getComputedStyle(sc.el).pointerEvents : '',
+                hasIframe: !!(sc.stage && sc.stage.querySelector('iframe')) };
+    if (one.hasIframe) iframes++;
+    try {
+      if (sc.stage) {
+        var r1 = sc.stage.getBoundingClientRect();
+        one.stageBox = { t: Math.round(r1.top), l: Math.round(r1.left), w: Math.round(r1.width),
+                         h: Math.round(r1.height), b: Math.round(r1.bottom), r: Math.round(r1.right) };
       }
+    } catch (e0) {}
+    if (cam && sc.obj && S.on) {
+      try {
+        var qp = spbYt3dQuad(sc, cam,
+          [[-sc.w / 2, sc.h / 2], [sc.w / 2, sc.h / 2], [sc.w / 2, -sc.h / 2], [-sc.w / 2, -sc.h / 2]]);
+        one.quad = { l: +qp.l.toFixed(1), r: +qp.r.toFixed(1), t: +qp.t.toFixed(1), b: +qp.b.toFixed(1) };
+        one.corners = qp.q;
+      } catch (e1) {}
     }
-  } catch (e0) {}
-  /* 화면 네 꼭짓점이 화면(뷰포트) 안 어디에 비치는지 — 3D 배치 검증용 */
-  try {
-    var k2 = SPB.mode, cam2 = k2 ? SPB.cams[k2] : null;
-    if (S.obj && cam2 && S.on) {
-      var c = [];
-      var m = S.obj.matrixWorld;
-      var u = new THREE.Vector3().setFromMatrixColumn(m, 1).normalize();
-      var rt = new THREE.Vector3().setFromMatrixColumn(m, 0).normalize();
-      [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(function (q) {
-        var v = new THREE.Vector3().copy(S.obj.position)
-          .addScaledVector(rt, q[0] * S.w / 2)
-          .addScaledVector(u, q[1] * S.h / 2);
-        v.project(cam2);
-        c.push({ x: +((v.x * 0.5 + 0.5) * 100).toFixed(1), y: +((-v.y * 0.5 + 0.5) * 100).toFixed(1) });
-      });
-      out.corners = c;
-      /* 영상 상자 네 꼭짓점 — 시야를 실제로 덮는지 */
-      var cv = [], hw = S.vw / 2, hh = S.vh / 2;
-      var vc = new THREE.Vector3(S.px, (S.vcy === undefined ? S.py : S.vcy), S.pz);
-      [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(function (q) {
-        var v2 = new THREE.Vector3().copy(vc)
-          .addScaledVector(rt, q[0] * hw)
-          .addScaledVector(u, q[1] * hh);
-        v2.project(cam2);
-        cv.push({ x: +((v2.x * 0.5 + 0.5) * 100).toFixed(1), y: +((-v2.y * 0.5 + 0.5) * 100).toFixed(1) });
-      });
-      out.vcorners = cv;
-      out.cam = { x: +cam2.position.x.toFixed(2), y: +cam2.position.y.toFixed(2),
-                  z: +cam2.position.z.toFixed(2), pitch: +state.pitch.toFixed(3),
-                  yaw: +state.yaw.toFixed(3) };
-    }
-  } catch (e1) {}
+    out.screens.push(one);
+  }
+  out.hasIframe = iframes > 0;
+  out.iframes = iframes;
+  if (cam && S.on) {
+    try { out.fill = spbYt3dFill(S.screens, cam); } catch (e2) {}
+    out.cam = { x: +cam.position.x.toFixed(2), y: +cam.position.y.toFixed(2),
+                z: +cam.position.z.toFixed(2), pitch: +state.pitch.toFixed(3),
+                yaw: +state.yaw.toFixed(3) };
+  }
+  /* 이전 판(한 장)과의 호환 — 0번 화면의 영상 사각형 */
+  if (out.screens.length) {
+    out.vcorners = (out.screens[0].corners || []).slice();
+    out.box = out.screens[0].stageBox || null;
+    out.stageBox = out.screens[0].stageBox || null;
+  }
   return out;
 }
 
@@ -5827,7 +5920,7 @@ function spbYtTheater(autoPlay) {
   if (!SPB.dome.on) spbDomeOn(true);
   spbDomeMode('yt');
   spbYtDrawer(true);
-  if (autoPlay !== false && !SPB_YT.frame) {
+  if (autoPlay !== false && !SPB_YT.frames.length) {
     var items = spbYtListItems();
     if (items.length) spbYtPlay(items[0].id, items[0].title, items[0].kind, false, true);
     else spbYtSay('📺 목록이 비어 있습니다 — 위 검색창에 유튜브 주소나 검색어를 넣어 주세요');
@@ -5863,32 +5956,42 @@ function spbYtPlay(id, title, kind, quiet, auto) {
   }
 
   spbYtStopFrame(true);
-  var f = document.createElement('iframe');
-  f.id = 'dt-frame';
-  f.setAttribute('title', '돔 스크린 유튜브');
-  f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
-  f.setAttribute('allowfullscreen', '');
-  f.setAttribute('frameborder', '0');
-  f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-  f.src = 'https://www.youtube.com/embed/' + id +
-    '?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' +
-    encodeURIComponent(spbYtOrigin());
-  if (S.stage) {
-    S.stage.innerHTML = '';
-    S.stage.appendChild(f);
-    /* 영상이 뜨기 전(·임베드가 막힌 때)에도 돔이 비지 않게 — 유튜브 썸네일을 깔아 둔다 */
-    try {
-      S.stage.style.backgroundImage =
-        "url('https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg')," +
-        "url('https://i.ytimg.com/vi/" + id + "/hqdefault.jpg')";
-      S.stage.style.backgroundSize = 'cover, cover';
-      S.stage.style.backgroundPosition = 'center, center';
-    } catch (eBg) {}
+  /* (?v=121) 화면 두 장 — 왼쪽(0)은 소리, 오른쪽(1)은 무음. 같은 영상을 함께 튼다 */
+  var made = [];
+  for (var si = 0; si < S.screens.length; si++) {
+    var f = document.createElement('iframe');
+    f.id = 'dt-frame-' + si;
+    f.setAttribute('title', si ? '돔 스크린 유튜브(오른쪽·무음)' : '돔 스크린 유튜브');
+    f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('frameborder', '0');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    f.src = 'https://www.youtube.com/embed/' + id +
+      '?autoplay=1&mute=' + (si ? '1' : '0') +
+      '&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' +
+      encodeURIComponent(spbYtOrigin());
+    var st = S.screens[si].stage;
+    if (st) {
+      st.innerHTML = '';
+      st.appendChild(f);
+      /* 영상이 뜨기 전(·임베드가 막힌 때)에도 돔이 비지 않게 — 유튜브 썸네일을 깔아 둔다 */
+      try {
+        st.style.backgroundImage =
+          "url('https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg')," +
+          "url('https://i.ytimg.com/vi/" + id + "/hqdefault.jpg')";
+        st.style.backgroundSize = 'cover, cover';
+        st.style.backgroundPosition = 'center, center';
+      } catch (eBg) {}
+    }
+    made.push(f);
   }
-  /* (?v=120) 영상 둘레의 앰비언트 판에도 같은 영상의 썸네일을 크게 흐려 깐다 */
   try { spbYt3dArt(id); } catch (eArt) {}
-  if (S.empty) S.empty.style.display = 'none';
-  Y.frame = f; Y.id = id; Y.title = title || ''; Y.ready = false; Y.error = 0;
+  for (var ei = 0; ei < S.screens.length; ei++) {
+    if (S.screens[ei].empty) S.screens[ei].empty.style.display = 'none';
+  }
+  Y.frames = made;
+  Y.frame = made[0] || null;
+  Y.id = id; Y.title = title || ''; Y.ready = false; Y.error = 0;
   Y.state = -1; Y.muted = null; Y.queue = []; Y.playing = true; Y.soundOn = true;
   /* (?v=117) 임베드 금지(101·150) 영상이면 다음 카드로 3번까지 넘긴다 —
      단, 방문자가 직접 고른 카드는 넘기지 않고 안내만 한다(고른 영상이 바뀌면 헷갈린다) */
@@ -5911,16 +6014,17 @@ function spbYtPlay(id, title, kind, quiet, auto) {
 /* 음성 켜기 — unMute + setVolume(100) + playVideo 를 손짓 흐름 안에서 반복 */
 function spbYtAskSound() {
   var Y = SPB_YT;
-  if (!Y.frame) return false;
+  if (!Y.frames.length) return false;
   Y.soundOn = true;
   Y.playing = true;
   spbYtPaintSound();
   var n = 0;
   function shoot() {
-    if (!Y.frame) return;
-    spbYtCmd('unMute');
-    spbYtCmd('setVolume', [Y.volume]);
-    spbYtCmd('playVideo');
+    if (!Y.frames.length) return;
+    spbYtCmdTo(0, 'unMute');
+    spbYtCmdTo(0, 'setVolume', [Y.volume]);
+    spbYtCmdTo(0, 'playVideo');
+    spbYtMuteSecond();                    /* 오른쪽 화면은 언제나 무음 */
     if (Y.muted === false) return;
     if (++n >= 5) return;
     setTimeout(shoot, 620);
@@ -5935,7 +6039,7 @@ function spbYtAskSound() {
 }
 function spbYtToggleSound() {
   var Y = SPB_YT;
-  if (!Y.frame) {
+  if (!Y.frames.length) {
     spbYtSay('먼저 들을 영상을 골라 주세요');
     return false;
   }
@@ -5952,7 +6056,7 @@ function spbYtToggleSound() {
 /* (?v=120) ⏯ 재생/일시정지 — 유튜브 iframe 이 캔버스 뒤에 있어도 조작 바에서 확실하게 */
 function spbYtTogglePlay() {
   var Y = SPB_YT;
-  if (!Y.frame) { spbYtSay('먼저 들을 영상을 골라 주세요'); return false; }
+  if (!Y.frames.length) { spbYtSay('먼저 들을 영상을 골라 주세요'); return false; }
   Y.toggleAt = (window.performance && performance.now) ? performance.now() : Date.now();
   if (Y.playing) {
     spbYtCmd('pauseVideo');
@@ -5969,7 +6073,7 @@ function spbYtTogglePlay() {
 function spbYtPaintPlay() {
   var dom = SPB.dome.dom;
   if (!dom || !dom.barPlay) return false;
-  var on = !!SPB_YT.playing && !!SPB_YT.frame;
+  var on = !!SPB_YT.playing && SPB_YT.frames.length > 0;
   dom.barPlay.textContent = on ? '⏸ 멈춤' : '⏵ 재생';
   dom.barPlay.setAttribute('aria-pressed', on ? 'true' : 'false');
   return on;
@@ -5997,18 +6101,22 @@ function spbYtSay(msg) {
 /* 플레이어 걷어내기 — (?v=119) 상자는 CSS3D 화면 안 .yt3d-stage */
 function spbYtStopFrame(keepEl) {
   var Y = SPB_YT, S = SPB_YT3D;
-  if (Y.frame) {
+  if (Y.frames.length) {
     try { spbYtCmd('stopVideo'); } catch (e0) {}
-    try { if (Y.frame.parentNode) Y.frame.parentNode.removeChild(Y.frame); } catch (e1) {}
+    for (var i = 0; i < Y.frames.length; i++) {
+      var fr = Y.frames[i];
+      try { if (fr && fr.parentNode) fr.parentNode.removeChild(fr); } catch (e1) {}
+    }
   }
-  Y.frame = null; Y.id = ''; Y.title = ''; Y.ready = false; Y.error = 0;
+  Y.frames = []; Y.frame = null;
+  Y.id = ''; Y.title = ''; Y.ready = false; Y.error = 0;
   Y.state = -1; Y.muted = null; Y.queue = []; Y.playing = false; Y.soundOn = true;
-  if (S.stage) {
-    S.stage.innerHTML = '';
-    S.stage.style.backgroundImage = '';
+  for (var j = 0; j < S.screens.length; j++) {
+    var sc = S.screens[j];
+    if (sc.stage) { sc.stage.innerHTML = ''; sc.stage.style.backgroundImage = ''; }
+    if (sc.amb) sc.amb.style.backgroundImage = '';
+    if (sc.empty && !keepEl) sc.empty.style.display = '';
   }
-  if (S.amb) S.amb.style.backgroundImage = '';
-  if (S.empty && !keepEl) S.empty.style.display = '';
   var dom = SPB.dome.dom;
   if (dom && dom.title) dom.title.textContent = '🎬 유튜브 · 돔 스크린';
   spbYtPaintSound();
@@ -6032,7 +6140,7 @@ function spbYtNext(auto) {
 /* 다른 화면(우주 음향 덕킹)이 참고하는 값 */
 function spbYtPlaying() {
   var Y = SPB_YT;
-  if (!Y.frame) return false;
+  if (!Y.frames.length) return false;
   if (!Y.playing) return false;
   return true;
 }
@@ -6089,6 +6197,12 @@ function spbDomeInfo() {
           muted: SPB_YT.muted, soundOn: !!SPB_YT.soundOn, playing: spbYtPlaying(),
           src: SPB_YT.frame ? String(SPB_YT.frame.src || '') : '',
           allow: SPB_YT.frame ? String(SPB_YT.frame.getAttribute('allow') || '') : '',
+          frames: SPB_YT.frames.map(function (f) {
+            return { src: String((f && f.src) || '').replace(/^.*embed\//, '').slice(0, 30),
+                     ready: !!(f && f.__ytReady), last: (f && f.__ytLast) || '',
+                     cmds: (f && f.__ytCmds) || 0 };
+          }),
+          muteSent: SPB_YT.muteSent || 0,
           soundLabel: D.dom && D.dom.barSound ? D.dom.barSound.textContent : '',
           say: SPB_YT.say }
   };
