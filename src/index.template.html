@@ -62,7 +62,7 @@
   html,body{height:100%;margin:0;overflow:hidden;background:#dfe6f1;color:var(--ink);
     font-family:var(--font);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
   body.modal-open #scene{filter:blur(2px) brightness(.86)}
-  #scene{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}
+  #scene{position:fixed;inset:0;display:block;touch-action:none;cursor:grab;z-index:2}
   #scene.dragging{cursor:grabbing}
   .hidden{display:none !important}
 
@@ -3393,32 +3393,38 @@
     #spbDome .dt-msg{font-size:9px;min-height:12px}
   }
 
-  /* ══ 🌐 (?v=119) 3D 돔 벽면 유튜브 스크린 — CSS3DRenderer ══════════════════
-     회장님 피드백(2026-12-16 · 스크린샷 2장 · [#31762])
-       · 2D 전체 덮개 창을 없앴다 — 캐릭터·바닥·조이스틱·오른쪽 HUD 가 그대로 보이고,
-         유튜브는 돔 안쪽 3D 공간에 **한 장의 거대 스크린**으로 걸린다.
-       · CSS3D 층은 pointer-events:none · z-index 7(캔버스 위 · HUD 아래).
-         실제 영상(iframe)만 pointer-events:auto → 돔 끌기·유튜브 터치 모두 산다. */
-  #spb-css3d{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:7;
-    pointer-events:none;overflow:hidden}
-  #spb-yt3d-el{position:absolute;pointer-events:auto;background:#05080f;overflow:hidden;
-    border-radius:10% 10% 1.8% 1.8%/7% 7% 1.2% 1.2%;
-    box-shadow:0 0 0 3px rgba(232,198,110,.95), 0 0 0 8px rgba(22,38,60,.92),
-      0 0 0 9px rgba(159,232,255,.18), 0 0 58px rgba(120,196,255,.36),
-      0 28px 76px rgba(0,0,0,.66), inset 0 0 44px rgba(0,0,0,.5);
+  /* ══ 🌐 (?v=120) 돔 전체를 꽉 채우는 단일 3D 유튜브 스크린 — CSS3DRenderer ══════
+     회장님 피드백(2026-12-16 · 폰 스크린샷 · [#31838]) "돔 전체화면이 아니고 판넬 하나 덜렁 걸리네"
+       · (?v=119)는 캐릭터를 가리지 않으려고 영상을 머리 위에만 작게 걸었다 → 공중에 뜬 판넬.
+       · (?v=120)는 **층을 뒤집었다** — CSS3D 층을 캔버스 **뒤**(z 1)로 내리고 WebGL 을
+         투명하게 비워, 영상이 돔 벽면·천장 전체로 비친다. 캐릭터·바닥·HUD 는 앞(캔버스)에.
+       · 그래서 액자(금장 테두리·그림자)를 없앴다 — 돔 벽 자체가 화면이다.
+       · 영상 둘레는 같은 영상의 흐린 앰비언트(.yt3d-amb)가 이어 받고, 가장자리는
+         비네트(.yt3d-vig)로 돔 어둠에 잠긴다 → '판넬' 느낌 0.
+       · 층은 pointer-events:none — 끌어 돌리기·조이스틱·HUD 는 캔버스가 그대로 받는다. */
+  #spb-css3d{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;
+    pointer-events:none;overflow:hidden;background:#02050c}
+  #spb-css3d.on{background:
+    radial-gradient(122% 90% at 50% 36%,#0a1728 0%,#060d1a 44%,#01030a 100%)}
+  #spb-yt3d-el{position:absolute;pointer-events:none;background:#04070d;overflow:hidden;
     -webkit-backface-visibility:hidden;backface-visibility:hidden}
-  #spb-yt3d-el .yt3d-stage{position:absolute;inset:0;background:#04070d;overflow:hidden}
-  #spb-yt3d-el iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;
-    pointer-events:auto;background:#000}
-  #spb-yt3d-el .yt3d-glass{position:absolute;inset:0;z-index:2;pointer-events:none;
-    background:radial-gradient(120% 92% at 50% 46%,rgba(0,0,0,0) 56%,rgba(2,6,14,.46) 100%);
-    box-shadow:inset 0 0 64px rgba(6,14,26,.6), inset 0 0 0 1px rgba(255,232,180,.22)}
+  #spb-yt3d-el .yt3d-amb{position:absolute;inset:-2%;background:#060b14 center/cover no-repeat;
+    filter:blur(34px) saturate(1.1) brightness(.30);transform:scale(1.08)}
+  #spb-yt3d-el .yt3d-amb::after{content:'';position:absolute;inset:0;background:rgba(2,6,13,.46)}
+  #spb-yt3d-el .yt3d-stage{position:absolute;background:#04070d center/cover no-repeat;
+    overflow:hidden;box-shadow:0 0 60px rgba(120,190,255,.30)}
+  #spb-yt3d-el iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#000}
+  #spb-yt3d-el .yt3d-vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(118% 96% at 50% 46%,rgba(0,0,0,0) 50%,rgba(2,5,11,.40) 84%,rgba(1,3,9,.94) 100%);
+    box-shadow:inset 0 0 96px rgba(3,8,18,.86)}
+  /* (?v=120) 빈 화면 안내 — 판이 6m 짜리라 글자 크기를 '판 1m' 기준(var(--yt3d-m))으로 잡는다 */
   #spb-yt3d-el .yt3d-empty{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 9%;
-    color:#9fd8f5;pointer-events:none}
-  #spb-yt3d-el .yt3d-empty b{font-size:38px;font-weight:900;color:#eaf6ff;line-height:1.35;
-    letter-spacing:-.5px}
-  #spb-yt3d-el .yt3d-empty span{font-size:24px;font-weight:700;color:#8fb2c8;line-height:1.6}
+    align-items:center;justify-content:center;gap:calc(var(--yt3d-m,220px) * .22);text-align:center;
+    padding:0 9%;color:#9fd8f5;pointer-events:none}
+  #spb-yt3d-el .yt3d-empty b{font-size:calc(var(--yt3d-m,220px) * .54);font-weight:900;color:#eaf6ff;
+    line-height:1.35;letter-spacing:-.5px}
+  #spb-yt3d-el .yt3d-empty span{font-size:calc(var(--yt3d-m,220px) * .27);font-weight:700;color:#8fb2c8;
+    line-height:1.6}
 
   /* 접이식 서랍 — 검색·24편 목록. 영상을 고르면 스스로 접힌다. */
   #spbDome{position:fixed;inset:0;z-index:16;display:none;pointer-events:none;background:none}
@@ -7165,7 +7171,8 @@
 
   function initRenderer() {
     var canvas = $('scene');
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true,
+      powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight, true);
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -38216,7 +38223,11 @@
             fit: function () { return spbYtFit(); },
             /* (?v=119) 🌐 3D 돔 벽면 스크린 — CSS3D 상태·배치·서랍 (검증용) */
             css3d: function () { return spbYt3dInfo(); },
-            layout: function () { return spbYt3dLayout(); },
+            layout: function (bearing) { return spbYt3dLayout(bearing === undefined ? state.yaw : bearing); },
+            backdrop: function (on) { return spbYt3dBackdrop(on === undefined ? true : on); },
+            art: function (id) { return spbYt3dArt(id); },
+            togglePlay: function () { return spbYtTogglePlay(); },
+            playState: function () { return { playing: !!SPB_YT.playing, label: (SPB.dome.dom && SPB.dome.dom.barPlay) ? SPB.dome.dom.barPlay.textContent : '' }; },
             drawer: function (on) { return spbYtDrawer(on); },
             css3dTick: function () { return spbYt3dTick(); },
             /* (?v=118) 돔 꽉채움 ↔ 원본 비율 · 360° 돔 회전 — 검증용 */
