@@ -3259,6 +3259,9 @@
     mask-image:radial-gradient(76% 64% at 50% 44%,rgba(0,0,0,0) 44%,#000 96%)}
   #spbDome.full .dt-dome.fill .dt-glass{opacity:.42}
   #spbDome.full .dt-dome.grabbing{touch-action:none}
+  /* (?v=118) 풀 돔에서는 세로 스크롤할 것이 없으므로 끌기 손짓을 돔 회전이 가져간다 */
+  #spbDome.full .dt-dome{touch-action:none;cursor:grab}
+  #spbDome.full .dt-dome.grabbing{cursor:grabbing}
   #spbDome.full .dt-dome.grabbing::before{content:'';position:absolute;inset:0;z-index:5;
     pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,236,192,.5),
     inset 0 0 90px rgba(120,200,255,.18)}
