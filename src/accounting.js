@@ -35,7 +35,7 @@ function acctSpec() {
       door: { z0: ACCT_DOOR.z0, z1: ACCT_DOOR.z1 },            /* 회의실 동쪽 유리의 출입구 */
       desk: { x: 12.4, z: -2.2, w: 4.6, d: 1.4, top: 0.76 },
       board: { x: 19.72, z: 1.0, w: 7.6, h: 3.2 },       /* 동쪽 벽 전광판 */
-      keeper: { x: 17.6, z: 5.5, ry: -1.86 },            /* 세리 과장 */
+      keeper: { x: 17.3, z: 5.95, ry: -2.1 },           /* 세리 과장 — 현황판 남쪽 끝 옆 */
       home: { x: 12.6, z: 3.2, yaw: -Math.PI / 2 }       /* 엘리베이터로 도착했을 때 서는 자리 */
     };
   }
@@ -190,13 +190,8 @@ function acctBuildBoard(g, S, Y, M) {
   ACCT.board.cv = cv; ACCT.board.ctx = cv.getContext('2d');
   ACCT.board.tex = tex; ACCT.board.mesh = mesh;
 
-  /* 스캔 라인 — 아주 천천히 위아래로 훑는 '돌아가는 장부' 표시 (얇은 막대를 판 앞에 세운다) */
-  var scan = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, BW - 0.2),
-    new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.18,
-      toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scan.position.set(S.x1 - 0.68, by - BH / 2 + 0.2, bz);
-  g.add(scan);
-  ACCT.board.scan = scan;
+  /* 현황판은 숫자가 생명이다 — 앞을 지나가는 장식(스캔 막대)은 두지 않는다.
+     비스듬한 시점에서 막대 그림자가 숫자에 겹쳐 글자가 두 번 생긴 것처럼 보였다. */
 
   var tag = makeNameTag('💼 경리과 실시간 현황판 · 눌러서 장부');
   tag.position.set(S.x1 - 0.9, Y + S.h - 0.44, bz);
@@ -359,39 +354,50 @@ function acctDrawBoard() {
   ctx.fillStyle = '#9fd9e8'; ctx.font = font(18);
   ctx.fillText('호스팅 무료(GitHub Pages) · 유료 판매 전(신고 전)', 578, 228);
 
-  /* 종목별 줄 */
+  /* 종목별 줄 — 아래 띠(390~448)와 절대 겹치지 않게 3줄을 276~372 안에 둔다 */
   var rows = (m.positions || []).slice(0, 3);
-  var y0 = 292;
-  ctx.fillStyle = '#8fb8c9'; ctx.font = font(18);
-  ctx.fillText('종목 · 방향 · 진입 → 현재 · 수익률 · 평가손익', 36, y0 - 14);
+  var y0 = 282;
+  ctx.fillStyle = '#8fb8c9'; ctx.font = font(17);
+  ctx.fillText('종목 · 방향 · 진입 → 현재 · 수익률 · 평가손익', 36, y0 - 10);
   rows.forEach(function (p, i) {
-    var y = y0 + 16 + i * 38;
+    var y = y0 + 24 + i * 30;
     var up = (+p.pnl_usd >= 0);
-    ctx.fillStyle = '#eafcff'; ctx.font = font(23);
+    ctx.fillStyle = '#eafcff'; ctx.font = font(21);
     ctx.fillText((p.name || p.id) + ' ' + (p.side === 'sell' ? '매도' : '매수'), 36, y);
-    ctx.fillStyle = '#8fb8c9'; ctx.font = font(19);
+    ctx.fillStyle = '#8fb8c9'; ctx.font = font(18);
     ctx.fillText(String(p.entry_price) + ' → ' + String(p.price) + ' ' + (p.unit || ''), 300, y);
-    ctx.fillStyle = up ? '#5df0a6' : '#ff9b8a'; ctx.font = font(23);
+    ctx.fillStyle = up ? '#5df0a6' : '#ff9b8a'; ctx.font = font(21);
     ctx.fillText(pct(p.return_pct) + '  ' + usd(p.pnl_usd), 700, y);
   });
   if (!rows.length) {
-    ctx.fillStyle = '#8fb8c9'; ctx.font = font(21);
-    ctx.fillText('보유 포지션이 없습니다 — 1층 「매매중인 상품 수익율」과 같은 원천입니다.', 36, y0 + 16);
+    ctx.fillStyle = '#8fb8c9'; ctx.font = font(20);
+    ctx.fillText('보유 포지션이 없습니다 — 1층 「매매중인 상품 수익율」과 같은 원천입니다.', 36, y0 + 24);
   }
 
-  /* 아래 띠 — 세무·예정 예산·DKD (공개 가능한 상태만) */
-  var by2 = H - 46;
+  /* 아래 띠 — 세무·예정 예산·DKD (공개 가능한 상태만) — 띠는 376부터, 판 아래쪽에 여유 */
+  var bandTop = 376;
   ctx.fillStyle = 'rgba(255,255,255,.04)';
-  ctx.fillRect(0, by2 - 46, W, H - (by2 - 46));
-  ctx.fillStyle = '#e7cd77'; ctx.font = font(19);
-  ctx.fillText('세무: ' + (hl.tax || '사업자등록 · 유사투자자문업 신고 대기'), 36, by2);
-  ctx.fillStyle = '#9fd9e8';
+  ctx.fillRect(0, bandTop, W, H - bandTop);
+  ctx.fillStyle = '#e7cd77'; ctx.font = font(18);
+  ctx.fillText('세무: ' + (hl.tax || '사업자등록 · 유사투자자문업 신고 대기'), 36, bandTop + 22);
+  ctx.fillStyle = '#9fd9e8'; ctx.font = font(18);
   ctx.fillText((hl.budget || '예정 예산 집계 중') + '  ·  DKD ' +
-    (d.dkd && d.dkd.total_supply ? (Number(d.dkd.total_supply).toLocaleString('ko-KR') + '개 · 내부 포인트') : '내부 포인트(현금 환전 없음)'), 470, by2);
-  ctx.fillStyle = '#7fa7b8'; ctx.font = font(16);
-  ctx.fillText('👉 눌러서 경리 장부 열기 · 방문자에게는 매매 수익율 요약만 공개됩니다', 36, H - 16);
+    (d.dkd && d.dkd.total_supply ? (acctBigK(d.dkd.total_supply) + ' · 내부 포인트') : '내부 포인트(현금 환전 없음)'), 36, bandTop + 46);
+  ctx.textAlign = 'left';
 
   acctFlush();
+}
+
+/* 1억 250만 처럼 큰 수를 한국식으로 — 전광판 띠에서 자리수를 줄인다 */
+function acctBigK(n) {
+  n = +n;
+  if (!isFinite(n)) return '—';
+  var eok = Math.floor(n / 1e8);
+  var man = Math.round((n - eok * 1e8) / 1e4);
+  var s = '';
+  if (eok) s += eok + '억 ';
+  if (man) s += man.toLocaleString('ko-KR') + '만';
+  return s ? (s + ' 개') : (n.toLocaleString('ko-KR') + '개');
 }
 
 /* 안드로이드 폰이 2D 캔버스를 덜어 내도 텍스처가 살아 있게 한 번 픽셀을 읽어 확정한다(3층과 같은 규칙) */
@@ -927,12 +933,7 @@ function acctTick(dt) {
     acctBrief(true);
   }
 
-  /* 현황판 스캔 라인 · 20초마다 다시 그리기(폰 캔버스 회수 대비) */
-  if (ACCT.board.scan) {
-    var k = (Math.sin(state.elapsed * 0.55) + 1) / 2;
-    ACCT.board.scan.position.z = acctSpec().board.z - (acctSpec().board.w / 2 - 0.5) + k * (acctSpec().board.w - 1.0);
-    ACCT.board.scan.material.opacity = 0.12 + 0.10 * Math.abs(Math.cos(state.elapsed * 0.55));
-  }
+  /* 현황판은 20초마다 다시 그려 올린다(폰이 2D 캔버스를 덜어 내도 검게 남지 않게) */
   if (state.elapsed - ACCT.drawnAt > ACCT.BOARD_EVERY) {
     ACCT.drawnAt = state.elapsed;
     if (!ACCT.data) acctLoad(false);
