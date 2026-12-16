@@ -1578,6 +1578,10 @@ var TW_LIFT_FLOORS = [
     desc: '중앙홀 · 6개 전시실 · 영화관 · 노래방 · 오락실 · 미술관' },
   { n: 2, emoji: '🌊', name: '2F 오션뷰 회의실',
     desc: '독도가 보이는 통유리 회의실 · 포털' },
+  /* 💼 (?v=122) 경리과 — 회의실 동쪽에 이어 붙인 사무실(층은 그대로 2층).
+     단추 한 번으로 경리과 문턱에 바로 서게 해서, 폰에서 찾기 어려운 문제를 없앤다. */
+  { n: 2, emoji: '💼', name: '2F 경리과 · 본사 장부', acct: true,
+    desc: '실시간 경리 현황판 · 세리 과장 · 경리 장부(회장님 PIN)' },
   { n: 3, emoji: '🔬', name: '3F 변곡 연구실 · 회장님 전용',
     desc: '매일 가격 추적 · 변곡 판정 근거 · 1주/1개월/3개월 추세 · 18개 연구대' },
   { n: 27, emoji: '📜', name: '27F 2027 매매일지 기록관',
@@ -1597,18 +1601,30 @@ function twLiftRenderList() {
   box.innerHTML = '';
   TW_LIFT_FLOORS.forEach(function (f) {
     var here = (state.floor === f.n);
+    /* 💼 경리과는 2층 안의 다른 방 — 경리과 안에 서 있을 때만 '지금 층' */
+    if (f.acct && typeof acctInRoom === 'function' && state.avatar) {
+      here = (state.floor === 2) && acctInRoom(state.avatar.position.x, state.avatar.position.z);
+    }
     var locked = (f.n === 3 && typeof labLocked === 'function' && labLocked());
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'twl-item' + (here ? ' on' : '') + (locked ? ' locked' : '');
-    b.setAttribute('data-floor', String(f.n));
+    b.setAttribute('data-floor', String(f.n) + (f.acct ? 'acct' : ''));
     b.innerHTML =
       '<span class="twl-emoji">' + f.emoji + '</span>' +
       '<span class="twl-txt"><b>' + f.name + (locked ? ' 🔒' : '') + '</b><i>' +
         (locked ? '회장님 전용 · 관리자 PIN이 필요합니다' : f.desc) + '</i></span>' +
       '<span class="twl-go">' + (here ? '지금 층' : (locked ? '🔒 PIN' : '이동')) + '</span>';
     b.addEventListener('click', function () {
-      if (here) { closeTowerLift(); return; }
+      if (here) {
+        closeTowerLift();
+        /* 💼 경리과 안에 있으면 문턱 자리로 한 번 더 맞춰 준다(시점 초기화) */
+        if (f.acct && typeof acctHomeSpawn === 'function') {
+          var sp0 = acctHomeSpawn();
+          teleport({ x: sp0.x, z: sp0.z, yaw: sp0.yaw, pitch: sp0.pitch, floor: 2 });
+        }
+        return;
+      }
       /* 🔬 (?v=76) 3F 는 회장님 전용 — 인증된 기기만 바로 올라간다 */
       if (locked) {
         closeTowerLift();
@@ -1617,7 +1633,8 @@ function twLiftRenderList() {
       }
       /* (?v=70) 사용자 터치 안에서 동기적으로 120F 유튜브 재생을 건다(모바일 자동재생 정책) */
       if (f.n === 120) { try { tw120StartAudio(); } catch (e) {} }
-      towerRide(f.n);
+      if (f.acct && typeof acctHomeSpawn === 'function') towerRide(2, acctHomeSpawn(), '2F 경리과');
+      else towerRide(f.n);
     });
     box.appendChild(b);
   });
@@ -1641,8 +1658,10 @@ function closeTowerLift() {
   document.body.classList.remove('modal-open');
 }
 
-/* 1F에서 200F까지 — 1.6초 카운트업으로 '초고속'을 보여 준다 */
-function towerRide(to) {
+/* 1F에서 200F까지 — 1.6초 카운트업으로 '초고속'을 보여 준다
+   · spawn: 도착해서 설 자리를 따로 준다(2F 경리과처럼 같은 층 안의 다른 방으로 갈 때)
+   · label: 토스트에 쓸 도착지 이름 */
+function towerRide(to, spawn, label) {
   if (TW_LIFT.riding) return;
   if (!(to === 1 || to === 2 || to === 3 || to === 27 || to === 108 || to === 120 || to === 200)) return;
   /* 🔬 3F 회장님 전용 — 잠긴 기기는 엘리베이터가 움직이지 않는다 */
@@ -1673,9 +1692,9 @@ function towerRide(to) {
     document.body.classList.remove('modal-open');
     TW_LIFT.riding = false;
     setFloor(to);
-    var sp = towerSpawn(to);
+    var sp = spawn || towerSpawn(to);
     teleport({ x: sp.x, z: sp.z, yaw: sp.yaw, pitch: sp.pitch, floor: to });
-    toast('🛗 ' + towerFace(to) + ' ' + towerName(to).replace(/^\d+F\s*/, '') + ' 도착', 2800);
+    toast('🛗 ' + (label || (towerFace(to) + ' ' + towerName(to).replace(/^\d+F\s*/, ''))) + ' 도착', 2800);
     /* 📺 (?v=70) 120F 에 도착하면 유튜브가 실제로 재생된다 — 숨기지 않은 작은 플레이어에서
        무음으로 먼저 재생을 보장하고 소리는 바로 unMute 시도(터치 제스처 안에서 시작됨).
        다른 층으로 내려가면 정지한다. */

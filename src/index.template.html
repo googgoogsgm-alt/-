@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 💼 (?v=122) 2층 본사 「경리과」 — 회의실 동쪽에 기둥·칸막이 없이 이어 붙인 사무실 · 실시간 경리 현황판(accounting.json + positions.json) · 세리 과장(다가가면 브리핑) · 🛗 엘리베이터 「💼 2F 경리과」 · 경리 장부 창(방문자=매매 수익율 요약만 / 회장님 PIN 뒤=수입·지출·예정 예산·세무·간이 전표) -->
 <!-- 🪙 (?v=105) 달 본부 「상품 정보 거래소」 — 돔 안 3D 키오스크 블라인드 티저 + 모바일 거래소 모달(판매 상품·내 구매함·성적표) · 한정판·얼리버드 · 보증형/10배 도전형 · 내 한 표 · 주간 안목 랭킹 -->
 <!-- 🎧 (?v=103) 달·화성 분점 — 상단 분점 배지 삭제 · 폰 스피커 가청 대역(200~1200Hz) 우주 음향 보강 · 분점 HUD 🔊/🔇 단추 · 창밖 소리와 별개로 자동 켜짐 -->
 <!-- 🚀 (?v=102) 달·화성 분점 전용 우주 음향 — 진공 심우주 드론(달)·사막 바람(화성)을 Web Audio 로 합성, 분점에서는 본점 파도·창밖 소리 정지 -->
@@ -1330,6 +1331,96 @@
     .fs-dexc b{font-size:9px}
     .fs-stage{height:176px}
   }
+
+  /* ── 💼 (?v=122) 2층 본사 「경리과」 장부 창 (acctModal) ─────────────
+     회의실과 같은 네이비·골드 톤이되 종이 장부처럼 밝은 카드를 섞는다.
+     폰 390×844 에서 표·금액이 잘리지 않게 전부 tabular-nums + 줄바꿈 허용. */
+  #acctModal{padding:calc(10px + env(safe-area-inset-top)) 9px calc(10px + env(safe-area-inset-bottom))}
+  #acctModal .acct-sheet{max-width:640px;background:linear-gradient(180deg,#f7f3e8 0%,#efe9da 100%);
+    color:#20293a;border:1px solid #d9cfb4;box-shadow:0 26px 70px rgba(3,10,18,.45)}
+  #acctModal .acct-sheet .x{background:rgba(20,30,45,.08);color:#22303f;border:1px solid rgba(20,30,45,.14)}
+  .ac-head .ac-chip{background:linear-gradient(140deg,#14243a,#26405c);color:#f6e3a3;border:1.3px solid rgba(201,162,39,.7)}
+  .ac-head h2{margin:9px 0 5px;font-size:20px;letter-spacing:-.3px;color:#16233a}
+  .ac-sub{margin:0 0 11px;font-size:11.5px;font-weight:700;line-height:1.5;color:#5d6a7c}
+  .ac-sub b{color:#16233a}
+  .ac-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 10px}
+  .ac-stat{display:block;background:#fff;border:1px solid #e2d9c2;border-radius:13px;padding:8px 9px 9px;
+    box-shadow:0 2px 8px rgba(30,40,55,.05)}
+  .ac-stat i{display:block;font-style:normal;font-size:9.5px;font-weight:900;color:#8a8272;letter-spacing:.02em;margin-bottom:3px}
+  .ac-stat b{display:block;font-size:17px;font-weight:900;color:#16233a;font-variant-numeric:tabular-nums;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ac-sec{background:#fff;border:1px solid #e2d9c2;border-radius:15px;padding:12px 12px 10px;margin:0 0 10px;
+    box-shadow:0 3px 12px rgba(30,40,55,.05)}
+  .ac-sec .ac-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+  .ac-sec .ac-h b{font-size:13px;font-weight:900;color:#16233a}
+  .ac-sec .ac-h span{font-size:9.5px;font-weight:900;color:#8a8272;background:#f2ecdd;border:1px solid #e2d9c2;
+    border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .ac-intro p{margin:0;font-size:11.5px;font-weight:700;line-height:1.65;color:#41506a}
+  .ac-intro p b{color:#16233a}
+  .ac-note{margin:7px 0 0;font-size:10.5px;font-weight:700;line-height:1.6;color:#6b7686}
+  .ac-note b{color:#16233a}
+  .ac-tbl{display:flex;flex-direction:column;gap:2px}
+  .ac-tr{display:grid;grid-template-columns:1.25fr 1.5fr .85fr .95fr;gap:4px;align-items:center;
+    padding:6px 2px;border-bottom:1px solid #f0eadb;font-size:11px;font-weight:800;color:#2b3648;
+    font-variant-numeric:tabular-nums}
+  .ac-tr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ac-tr span b{font-weight:900;color:#16233a}
+  .ac-tr span i{font-style:normal;font-size:9.5px;color:#8a8272}
+  .ac-tr.ac-th{font-size:9.5px;font-weight:900;color:#9a927f;border-bottom:1px solid #e2d9c2}
+  .ac-tr:last-child{border-bottom:0}
+  .up{color:#1f8f5c!important}.dn{color:#cf5343!important}
+  .ac-lock{background:linear-gradient(160deg,#fffdf7,#f4edda);border-color:#dccfae}
+  .ac-lock-p{margin:0 0 9px;font-size:11px;font-weight:700;line-height:1.6;color:#4a5568}
+  .ac-pin{display:flex;gap:7px}
+  .ac-pin input{flex:1;min-width:0;border:1px solid #d9cfb4;background:#fff;border-radius:11px;padding:10px 11px;
+    font-size:15px;font-weight:800;color:#16233a;letter-spacing:.14em}
+  .ac-pin button{border:0;border-radius:11px;padding:10px 14px;font-size:12px;font-weight:900;color:#1b2a1f;
+    background:linear-gradient(140deg,#f0d47a,#d8b344);white-space:nowrap}
+  .ac-pin button:active{transform:scale(.97)}
+  .ac-pin-msg{margin:6px 0 0;font-size:10.5px;font-weight:800;color:#cf5343;min-height:14px}
+  .ac-lock-list{margin:8px 0 0;padding-left:17px;font-size:10.5px;font-weight:700;line-height:1.7;color:#5d6a7c}
+  .ac-sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 9px}
+  .ac-sums.small{margin-bottom:8px}
+  .ac-sums span{display:block;background:#faf6ea;border:1px solid #ece3cd;border-radius:10px;padding:6px 8px;
+    font-size:9.5px;font-weight:900;color:#8a8272;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ac-sums b{display:block;margin-top:2px;font-size:13.5px;font-weight:900;color:#16233a;font-variant-numeric:tabular-nums}
+  .ac-sub2{display:flex;justify-content:space-between;align-items:baseline;margin:9px 0 4px;font-size:11px;
+    font-weight:900;color:#16233a;border-top:1px dashed #e6dcc4;padding-top:8px}
+  .ac-sub2 span{font-size:10px;font-weight:800;color:#8a8272;font-variant-numeric:tabular-nums}
+  .ac-items,.ac-tax,.ac-rules,.ac-vlist{list-style:none;margin:0;padding:0}
+  .ac-items li,.ac-tax li{border-bottom:1px solid #f0eadb;padding:7px 0}
+  .ac-items li:last-child,.ac-tax li:last-child{border-bottom:0}
+  .ac-it-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .ac-it-top b{font-size:11.5px;font-weight:900;color:#16233a;line-height:1.4}
+  .ac-it-top em{font-style:normal;font-size:11.5px;font-weight:900;color:#16233a;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .ac-tax li.no .ac-it-top em{color:#cf5343}
+  .ac-tax li.ok .ac-it-top em{color:#1f8f5c}
+  .ac-tax li.warn .ac-it-top em{color:#b8860b}
+  .ac-items li p,.ac-tax li p{margin:3px 0 0;font-size:10.5px;font-weight:700;line-height:1.6;color:#6b7686}
+  .ac-items li p i,.ac-tax li p i{font-style:normal;color:#9a927f}
+  .ac-rules li{position:relative;padding:5px 0 5px 15px;font-size:10.5px;font-weight:700;line-height:1.6;color:#4a5568}
+  .ac-rules li::before{content:'·';position:absolute;left:4px;color:#c9a227;font-weight:900}
+  .ac-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
+  .ac-form label{display:block;font-size:9.5px;font-weight:900;color:#8a8272}
+  .ac-form label.wide{grid-column:1 / -1}
+  .ac-form input,.ac-form select{width:100%;box-sizing:border-box;margin-top:3px;border:1px solid #d9cfb4;
+    background:#fff;border-radius:10px;padding:8px 9px;font-size:12px;font-weight:800;color:#16233a}
+  .ac-form button{grid-column:1 / -1;border:0;border-radius:11px;padding:10px;font-size:12px;font-weight:900;
+    color:#f8f3e2;background:linear-gradient(140deg,#16233a,#26405c)}
+  .ac-form button:active{transform:scale(.985)}
+  .ac-vlist{margin:2px 0 8px}
+  .ac-vlist li{display:grid;grid-template-columns:52px 1fr auto 22px;gap:5px;align-items:center;
+    padding:6px 0;border-bottom:1px solid #f0eadb;font-size:10.5px;font-weight:800;color:#2b3648}
+  .ac-vd{color:#8a8272;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ac-vi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ac-vi i{font-style:normal;color:#9a927f;font-size:9.5px}
+  .ac-vlist em{font-style:normal;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ac-vdel{border:1px solid #e6dcc4;background:#faf6ea;border-radius:8px;width:20px;height:20px;padding:0;
+    font-size:10px;font-weight:900;color:#9a927f;line-height:1}
+  .ac-export{width:100%;border:1px solid #cbbd96;background:#fffdf6;border-radius:11px;padding:9px;
+    font-size:11.5px;font-weight:900;color:#5a4a1e}
+  .ac-foot{margin:2px 2px 0;font-size:9.5px;font-weight:700;line-height:1.6;color:#8a8272}
 
   /* ── 🔬 3F 변곡 연구실 (labModal · ?v=76) ─────────────────────────
      네이비·틸·골드의 연구소 톤. 데이터가 많은 창이라 카드 단위로 끊어 읽는다.
@@ -3679,6 +3770,9 @@
   <!-- 🔮 (?v=110) 3F 회장님 전용 「반대 변곡」 — 3층 연구실(PIN 인증)에서만 JS(labFiHudSync)가 보인다 -->
   <button class="fab" id="btn-fi" style="display:none" aria-haspopup="dialog" aria-hidden="true"
           title="예상 반대 변곡 창 — 보유·추적 종목의 반대 변곡 확률"><span class="ico">🔮</span>반대 변곡</button>
+  <!-- 💼 (?v=122) 경리과 장부 — 2층 경리과 근처에서만 JS(acctHud)가 보인다 -->
+  <button class="fab" id="btn-acct" style="display:none" aria-haspopup="dialog" aria-hidden="true"
+          title="경리과 장부 — 회사 매매 손익·수입/지출·예정 예산·세무 상태"><span class="ico">💼</span>경리 장부</button>
   <!-- 🎁 보물찾기 진행 알약 — 글자가 가장 길어서 단추 줄의 맨 아래에 두어 정렬이 안정적이다 (?v=70) -->
   <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="보물찾기 진행 상황과 힌트"><span class="ico">🎁</span><span class="tr-hud" id="tr-hud">0/8</span><em class="tr-today" id="tr-today">오늘 0/5</em></button>
   <div id="greet" style="display:none">
@@ -4741,6 +4835,21 @@
   </div>
 </div>
 
+<!-- ══ 💼 (?v=122) 경리과 장부 창 — 공개 요약 / 회장님 PIN 뒤 내부 장부 ══ -->
+<div id="acctModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ac-title">
+  <div class="sheet acct-sheet">
+    <button class="x" id="ac-close" aria-label="닫기">✕</button>
+    <div class="ac-head">
+      <span class="chip ac-chip">💼 경리과 · 2F 본사</span>
+      <h2 id="ac-title">경리과 장부</h2>
+      <p class="ac-sub" id="ac-sub">회사 매매 손익과 수입·지출을 한 장으로 봅니다.</p>
+      <div class="ac-stats" id="ac-stats"></div>
+    </div>
+    <div id="ac-body"></div>
+    <p class="ac-foot" id="ac-foot">정보 제공용 · 개인 투자 상담이 아닙니다.</p>
+  </div>
+</div>
+
 <!-- 🌾 1층 해변 농장 상점·밭 창 (?v=71) — 입구 두 상점과 논·밭·과수원 칸을 누르면 열린다 -->
 <div id="farmModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fm-title">
   <div class="sheet fm-sheet">
@@ -4953,6 +5062,14 @@
      아바타·의자·카메라·충돌은 층(level)으로 나누어 1층과 섞이지 않는다. */
   var FLOOR2_Y = 12.0;
   var MEETING_ROOM = { x0: -8, x1: 8, z0: -5, z1: 7, h: 4.6, y: FLOOR2_Y };
+  /* 💼 (?v=122) 2층 본사 「경리과」 — 회의실 동쪽에 기둥·칸막이 없이 이어 붙인 사무실.
+     회의실 동쪽 통유리를 4.4m 출입구로 열어 걸어서 드나든다(문짝 없음 · 층은 그대로 2층).
+     · 출입구 z 1.0~5.4   · 경리과 x 8~20 × z -5~7 · 높이 4.6m · 바닥 FLOOR2_Y */
+  var ACCT_DOOR = {
+    z0: 1.0, z1: 5.4,
+    northZ: -2.0, northLen: 6.0,      /* 유리벽 북쪽 칸 z -5~1.0 */
+    southZ: 6.2, southLen: 1.6        /* 유리벽 남쪽 칸 z 5.4~7 */
+  };
   /* 공간이동 포털 — 중앙홀 동쪽 빈 벽면(에너지 문 z=-5.5 · 농축산물 문 z=6.5 사이) */
   var PORTAL = {
     hall: { x: 12.3, z: 0.6, r: 2.5, ry: -Math.PI / 2 },
@@ -18122,7 +18239,16 @@
       return grp;
     }
     wallPane(R.x0, cz, d, Math.PI / 2);      // 서쪽 (안쪽 +X)
-    wallPane(R.x1, cz, d, -Math.PI / 2);     // 동쪽 (안쪽 -X)
+    /* 💼 (?v=122) 경리과 — 동쪽 벽은 4.4m 출입구를 남기고 두 칸으로 나눈다.
+       문이 아니라 **열린 통로**다(문짝·기둥·칸막이 없음) — 경리과로 걸어서 바로 들어간다.
+       출입구 z 1.0~5.4 · 북쪽 칸 z -5~1.0(길이 6.0, 가운데 z=-2.0) · 남쪽 칸 z 5.4~7(길이 1.6, 가운데 z=6.2) */
+    wallPane(R.x1, ACCT_DOOR.northZ, ACCT_DOOR.northLen, -Math.PI / 2);
+    wallPane(R.x1, ACCT_DOOR.southZ, ACCT_DOOR.southLen, -Math.PI / 2);
+    /* 출입구 바닥 금장 문턱 — 문턱턱이지 장애물은 아니다 */
+    var sill = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, ACCT_DOOR.z1 - ACCT_DOOR.z0 - 0.1),
+      MAT.gold || goldMat);
+    sill.position.set(R.x1, Y + 0.012, (ACCT_DOOR.z0 + ACCT_DOOR.z1) / 2);
+    g.add(sill);
     wallPane(cx, R.z0, w, 0);                // 북쪽 (안쪽 +Z)
     wallPane(cx, R.z1, w, Math.PI);          // 남쪽 (안쪽 -Z)
 
@@ -18153,7 +18279,9 @@
 
     // 벽 충돌(2층) — 벽 밖으로 걸어 나가지 못하게
     state.colliders.push({ type: 'box', x: R.x0, z: cz, hw: 0.22, hd: d / 2, level: 2 });
-    state.colliders.push({ type: 'box', x: R.x1, z: cz, hw: 0.22, hd: d / 2, level: 2 });
+    /* 💼 (?v=122) 동쪽은 경리과로 이어지는 출입구(z 1.0~5.4)를 비우고 두 토막만 막는다 */
+    state.colliders.push({ type: 'box', x: R.x1, z: ACCT_DOOR.northZ, hw: 0.22, hd: ACCT_DOOR.northLen / 2, level: 2 });
+    state.colliders.push({ type: 'box', x: R.x1, z: ACCT_DOOR.southZ, hw: 0.22, hd: ACCT_DOOR.southLen / 2, level: 2 });
     state.colliders.push({ type: 'box', x: cx, z: R.z0, hw: w / 2, hd: 0.22, level: 2 });
     state.colliders.push({ type: 'box', x: cx, z: R.z1, hw: w / 2, hd: 0.22, level: 2 });
 
@@ -18284,6 +18412,7 @@
   function updateBubbles(dt) {
     var list = [state.fig, HOSTS.lua, HOSTS.dohyun];
     if (HEEMANG.fig) list.push(HEEMANG.fig);
+    if (typeof ACCT !== 'undefined' && ACCT && ACCT.fig) list.push(ACCT.fig);
     Object.keys(visitors).forEach(function (k) { list.push(visitors[k].fig); });
     list.forEach(function (fig) {
       if (!fig || !fig.bubbleState) return;
@@ -20387,6 +20516,8 @@
     else if (hit.kind === 'fishing') fishTry(hit.spot);
     else if (hit.kind === 'lab') labTrySlot(hit.slot);
     else if (hit.kind === 'lab-board') labOpen(-1);
+    else if (hit.kind === 'acct-board') acctOpenLedger();      // 💼 (?v=122) 경리과 현황판
+    else if (hit.kind === 'acct-keeper') acctBrief(true);      // 💼 (?v=122) 세리 과장
     else if (hit.kind === 'j27-panel') j27TrySlot(hit.slot);
     else if (hit.kind === 'j27-board') j27OpenSummary();
     else if (hit.kind === 'j27-filter') j27SetFilter(hit.f);
@@ -29240,6 +29371,7 @@
     updateBubbles(dt);
     updateHosts(dt);      // 프런트데스크 두 캐릭터
     updateHeemang(dt);    // 🩷 희망이(피클 비서) · 200층 회장실 대기
+    acctTick(dt);         // 💼 (?v=122) 경리과 세리 과장 · 현황판 스캔 · 경리 장부 단추
     updateNewsTV(dt);
     updatePortals(dt);    // 회의실 ↔ 중앙홀 포털 링 회전
     updateDokdoVista(dt); // 창밖 동해 물결·선박·갈매기·독도 LIVE(2층에서만)
@@ -36993,6 +37125,11 @@
      ══════════════════════════════════════════════════════════════ */
 /*__LAB_JS__*/
 
+  /* ══════════════════════════════════════════════════════════════
+     💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
+     ══════════════════════════════════════════════════════════════ */
+/*__ACCT_JS__*/
+
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
@@ -37023,6 +37160,7 @@
     healBind();           // 🏆 (?v=93) 주간 랭킹 창 닫기 결선
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
+    acctBuildInterior();    // 💼 (?v=122) 2층 본사 「경리과」 — 회의실 동쪽에 이어 붙인 사무실
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
     buildKaraokeMirrorball(); // 🪩 노래방 천장 미러볼 + LED 사이키 조명
     buildArcadeHall();      // 🕹️ 1층 문화공간 서쪽 독립 방 · 아케이드 캐비닛 10대
@@ -38149,6 +38287,61 @@
                    seated: state.seated ? state.seated.index : null };
         },
         setFloor: setFloor,
+        /* 💼 (?v=122) 경리과 — 자리·현황판·세리 과장·장부 창 (검증용) */
+        acct: {
+          spec: acctSpec,
+          room: function () {
+            var s = acctSpec();
+            return { x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, h: s.h, y: s.y,
+                     door: s.door, home: s.home };
+          },
+          state: function () {
+            var d = ACCT.data || {};
+            var m = d.market || {};
+            return {
+              open: ACCT.open, authed: ACCT.authed,
+              loaded: !!ACCT.data, books: !!ACCT.books, booksFile: !!(ACCT.books && ACCT.books.kind),
+              asof: d.asof || '', marketLive: !!d.market_live,
+              count: m.count || 0, pnl: m.pnl_usd, win: m.win, lose: m.lose,
+              positions: (m.positions || []).map(function (p) {
+                return { id: p.id, name: p.name, return_pct: p.return_pct, pnl_usd: p.pnl_usd };
+              }),
+              headline: d.headline || {},
+              voucherCount: acctVouchersLoad().length,
+              figVisible: !!(ACCT.fig && ACCT.fig.group.visible),
+              figPos: ACCT.fig ? { x: +ACCT.fig.group.position.x.toFixed(2),
+                                   z: +ACCT.fig.group.position.z.toFixed(2) } : null,
+              bubble: (ACCT.fig && ACCT.fig.bubbleState) ? ACCT.fig.bubbleState.text : '',
+              hud: !!(document.getElementById('btn-acct') &&
+                      document.getElementById('btn-acct').style.display !== 'none'),
+              board: !!ACCT.board.mesh,
+              pickup: !!ACCT.proxy
+            };
+          },
+          open: acctOpenLedger, close: acctClose, load: acctLoad, loadBooks: acctLoadBooks,
+          brief: acctBrief,
+          /* 검증용 — **이 기기(로컬 파일·127.0.0.1·localhost)에서만** 인증 뒤 화면을 그려 본다.
+             공개 주소(실서버)에서는 무조건 false 를 돌려준다 — 방문자가 PIN 없이 내부 장부를 여는 길이 되지 않게. */
+          previewAuth: function () {
+            var h = location.hostname;
+            if (!(h === '127.0.0.1' || h === 'localhost' || location.protocol === 'file:')) return false;
+            ACCT.authed = true; ACCT.books = null; acctRender(); acctLoadBooks(true); return true;
+          },
+          vouchers: acctVouchersLoad,
+          addVoucher: acctVoucherAdd, delVoucher: acctVoucherDel,
+          homeSpawn: acctHomeSpawn,
+          inRoom: function () { return !!(state.avatar && acctInRoom(state.avatar.position.x, state.avatar.position.z)); },
+          lift: function () {
+            try {
+              var arr = [];
+              document.querySelectorAll('#twl-list .twl-item').forEach(function (b) {
+                arr.push({ f: b.getAttribute('data-floor'), label: b.querySelector('b').textContent,
+                           go: b.querySelector('.twl-go').textContent });
+              });
+              return arr;
+            } catch (e) { return []; }
+          }
+        },
         /* 🚀 (?v=100→101) 우주 포털·달·화성 분점 검증용 */
         space: {
           state: function () {

@@ -24,6 +24,7 @@ TOWER = os.path.join(HERE, "src", "tower.js")
 FARM = os.path.join(HERE, "src", "farm.js")
 FISH = os.path.join(HERE, "src", "fishing.js")
 LAB = os.path.join(HERE, "src", "lab.js")
+ACCT = os.path.join(HERE, "src", "accounting.js")
 JOURNAL = os.path.join(HERE, "src", "journal27.js")
 HEAL = os.path.join(HERE, "src", "healing108.js")
 SPACE = os.path.join(HERE, "src", "space_branches.js")
@@ -66,6 +67,12 @@ def main():
         lab_js = f.read()
     if "</script" in lab_js.lower():
         raise SystemExit("src/lab.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
+    # 💼 (?v=122) 경리과 — 장부 데이터(accounting.json)는 페이지에 내장하지 않고,
+    #   화면을 열 때(내부 장부는 회장님 PIN 뒤에서) 그때 fetch 한다. 3F 연구실과 같은 방식.
+    with open(ACCT, encoding="utf-8") as f:
+        acct_js = f.read()
+    if "</script" in acct_js.lower():
+        raise SystemExit("src/accounting.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
     with open(JOURNAL, encoding="utf-8") as f:
         journal_js = f.read()
     if "</script" in journal_js.lower():
@@ -134,6 +141,7 @@ def main():
             # 🔬 (?v=76) 3F 연구실 데이터는 페이지에 내장하지 않는다 —
             #    회장님 인증을 통과한 뒤 lab_research.json 을 그때 fetch 한다.
             .replace("/*__LAB_JS__*/", lab_js)
+            .replace("/*__ACCT_JS__*/", acct_js)
             .replace("/*__JOURNAL_JS__*/", journal_js)
             .replace("/*__HEAL108_JS__*/", heal_js)
             .replace("/*__SPACE_BRANCHES_JS__*/", space_js)
