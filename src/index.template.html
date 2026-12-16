@@ -3392,6 +3392,86 @@
     #spbDome .dt-msg{font-size:9px;min-height:12px}
   }
 
+  /* ══ 🌐 (?v=119) 3D 돔 벽면 유튜브 스크린 — CSS3DRenderer ══════════════════
+     회장님 피드백(2026-12-16 · 스크린샷 2장 · [#31762])
+       · 2D 전체 덮개 창을 없앴다 — 캐릭터·바닥·조이스틱·오른쪽 HUD 가 그대로 보이고,
+         유튜브는 돔 안쪽 3D 공간에 **한 장의 거대 스크린**으로 걸린다.
+       · CSS3D 층은 pointer-events:none · z-index 7(캔버스 위 · HUD 아래).
+         실제 영상(iframe)만 pointer-events:auto → 돔 끌기·유튜브 터치 모두 산다. */
+  #spb-css3d{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:7;
+    pointer-events:none;overflow:hidden}
+  #spb-yt3d-el{position:absolute;pointer-events:auto;background:#05080f;overflow:hidden;
+    border-radius:10% 10% 1.8% 1.8%/7% 7% 1.2% 1.2%;
+    box-shadow:0 0 0 3px rgba(232,198,110,.95), 0 0 0 8px rgba(22,38,60,.92),
+      0 0 0 9px rgba(159,232,255,.18), 0 0 58px rgba(120,196,255,.36),
+      0 28px 76px rgba(0,0,0,.66), inset 0 0 44px rgba(0,0,0,.5);
+    -webkit-backface-visibility:hidden;backface-visibility:hidden}
+  #spb-yt3d-el .yt3d-stage{position:absolute;inset:0;background:#04070d;overflow:hidden}
+  #spb-yt3d-el iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;
+    pointer-events:auto;background:#000}
+  #spb-yt3d-el .yt3d-glass{position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(120% 92% at 50% 46%,rgba(0,0,0,0) 56%,rgba(2,6,14,.46) 100%);
+    box-shadow:inset 0 0 64px rgba(6,14,26,.6), inset 0 0 0 1px rgba(255,232,180,.22)}
+  #spb-yt3d-el .yt3d-empty{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 9%;
+    color:#9fd8f5;pointer-events:none}
+  #spb-yt3d-el .yt3d-empty b{font-size:38px;font-weight:900;color:#eaf6ff;line-height:1.35;
+    letter-spacing:-.5px}
+  #spb-yt3d-el .yt3d-empty span{font-size:24px;font-weight:700;color:#8fb2c8;line-height:1.6}
+
+  /* 접이식 서랍 — 검색·24편 목록. 영상을 고르면 스스로 접힌다. */
+  #spbDome{position:fixed;inset:0;z-index:16;display:none;pointer-events:none;background:none}
+  #spbDome.show{display:block}
+  #spbDome .dt3-drawer{position:fixed;left:calc(8px + env(safe-area-inset-left));
+    right:calc(8px + env(safe-area-inset-right));top:calc(7px + env(safe-area-inset-top));
+    z-index:17;display:none;flex-direction:column;gap:6px;pointer-events:auto;
+    max-height:min(52vh,440px);overflow:auto;padding:8px 9px 9px;border-radius:16px;
+    background:linear-gradient(160deg,rgba(10,20,34,.95),rgba(5,11,20,.96));
+    border:1px solid rgba(159,232,255,.26);box-shadow:0 16px 44px rgba(2,6,14,.62);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #spbDome .dt3-drawer.open{display:flex}
+  #spbDome .dt3-head{display:flex;align-items:center;gap:6px}
+  #spbDome .dt3-head b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:12px;font-weight:900;color:#eaf6ff;letter-spacing:-.2px}
+  #spbDome .dt3-head button{border:1px solid rgba(159,232,255,.26);background:rgba(18,30,48,.92);
+    color:#dceeff;font-family:inherit;font-weight:800;font-size:10.5px;padding:6px 10px;border-radius:999px;
+    cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  #spbDome .dt3-drawer .dt-url{display:flex;gap:6px}
+  #spbDome .dt3-drawer .dt-url input{flex:1;min-width:0;border:1px solid rgba(159,232,255,.24);
+    border-radius:11px;background:rgba(10,18,30,.95);color:#eaf6ff;font-family:inherit;
+    font-size:11.5px;font-weight:700;padding:9px 11px;-webkit-appearance:none;appearance:none}
+  #spbDome .dt3-drawer .dt-url input::placeholder{color:#6f8ba0;font-weight:700}
+  #spbDome .dt3-drawer .dt-url button{border:0;border-radius:11px;cursor:pointer;font-family:inherit;
+    font-weight:900;font-size:11.5px;padding:9px 13px;color:#04121c;
+    background:linear-gradient(160deg,#b8ecff,#6cc6ea);white-space:nowrap}
+  #spbDome .dt3-drawer .dt-msg{font-size:9.5px;font-weight:700;line-height:1.45;color:#8fb2c8;min-height:14px}
+  #spbDome .dt3-drawer .dt-list{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:1px 0 3px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  #spbDome .dt-card{flex:0 0 116px;scroll-snap-align:start;border:1px solid rgba(159,232,255,.18);
+    background:rgba(12,22,36,.92);border-radius:11px;padding:4px;cursor:pointer;text-align:left;
+    font-family:inherit;-webkit-tap-highlight-color:transparent}
+  #spbDome .dt-card.on{border-color:rgba(201,162,39,.85);box-shadow:0 0 0 1px rgba(201,162,39,.45)}
+  #spbDome .dt-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;
+    background:#12202f}
+  #spbDome .dt-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    margin-top:4px;font-size:9.5px;font-weight:800;line-height:1.28;color:#dceeff}
+  #spbDome .dt-card span{display:block;margin-top:2px;font-size:8.5px;font-weight:700;color:#7f9db2;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #spbDome .dt-card.dt-back{border-color:rgba(201,162,39,.55);background:linear-gradient(160deg,#16273d,#0b1524);
+    display:flex;flex-direction:column;justify-content:center;gap:3px;padding:9px 8px;min-height:88px}
+  #spbDome .dt-card.dt-back i{font-style:normal;font-size:17px;line-height:1;color:#ffd98a}
+  #spbDome .dt-card.dt-back b{margin-top:2px;font-size:9.5px;color:#ffeec3}
+  #spbDome .dt-card.dt-note{flex:0 0 176px;border-style:dashed;border-color:rgba(159,232,255,.3);
+    background:rgba(10,18,30,.9);display:flex;flex-direction:column;justify-content:center;gap:4px;
+    padding:9px 8px;min-height:88px;cursor:default}
+  #spbDome .dt-card.dt-note b{font-size:9.5px;color:#cfe6f6;line-height:1.35}
+  #spbDome .dt-card.dt-open{border-color:rgba(143,192,255,.55);background:linear-gradient(160deg,#14263c,#0a1220);
+    display:flex;flex-direction:column;justify-content:center;gap:3px;padding:9px 8px;min-height:88px}
+  #spbDome .dt-card.dt-open i{font-style:normal;font-size:16px;line-height:1;color:#8fc0ff}
+  /* (?v=119) 돔 스크린 조작 바 — 유튜브 3D 화면에서는 「🔍 목록 · 🔊 소리」가 더 붙는다 */
+  #spb-dome-bar #spb-dm-find.on{background:linear-gradient(160deg,#ffe6a8,#e0b659);color:#241c00}
+  #spb-dome-bar #spb-dm-sound.off{color:#ffd2c4;border-color:rgba(255,176,150,.45)}
+
   #warpFx{position:fixed;inset:0;z-index:26;pointer-events:none;opacity:0;
     background:radial-gradient(circle at 50% 50%,#ffffff 0%,#e8f7ff 26%,#9ed7ff 54%,#3f6aa8 82%,#0a1222 100%)}
 
@@ -4813,6 +4893,7 @@
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;margin:0">이 전시관은 자바스크립트가 필요합니다.</p></noscript>
 
 <script>/*__THREE_JS__*/</script>
+<script>/*__CSS3D_JS__*/</script>
 <script>window.__EXHIBITS_FALLBACK__ = /*__EXHIBITS_JSON__*/;</script>
 <script>window.__CATALOG_FALLBACK__ = /*__CATALOG_JSON__*/;</script>
 <script>window.__NEWS_FALLBACK__ = /*__NEWS_JSON__*/;</script>
@@ -38127,6 +38208,11 @@
             clearResults: function () { return spbYtClearResults(); },
             full: function (on) { return spbYtFull(on); },
             fit: function () { return spbYtFit(); },
+            /* (?v=119) 🌐 3D 돔 벽면 스크린 — CSS3D 상태·배치·서랍 (검증용) */
+            css3d: function () { return spbYt3dInfo(); },
+            layout: function () { return spbYt3dLayout(); },
+            drawer: function (on) { return spbYtDrawer(on); },
+            css3dTick: function () { return spbYt3dTick(); },
             /* (?v=118) 돔 꽉채움 ↔ 원본 비율 · 360° 돔 회전 — 검증용 */
             zoom: function (z) { return spbYtZoom(z); },
             par: function (on) { return spbYtPar(on); },
