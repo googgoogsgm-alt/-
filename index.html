@@ -56062,6 +56062,21 @@ window.addEventListener('resize', function () {
           go: function (n) { setFloor(n); },
           reload: function () { return j27Load(true); },
           boardData: function () { return J27.board && J27.board.cv ? J27.board.cv.toDataURL('image/png') : ''; },
+          /* (?v=126) journal_2027.json 자동 연동 — 검증용 */
+          auto: function () {
+            var d = J27.auto;
+            return {
+              ok: !!d, err: J27.autoErr || '', at: J27.autoAt || 0,
+              asof: d ? (d.asof || d.generated_at || '') : '',
+              count: (d && d.entries) ? d.entries.length : 0,
+              stats: d ? (d.stats || null) : null,
+              manual: (J27.manual || []).length,
+              entries: (d && d.entries) ? d.entries.map(function (e) {
+                return { id: e.id, symbol: e.symbol, result: e.result, entry: e.entry_date || e.entry,
+                  exit: e.exit_date || e.exit, return_pct: e.return_pct, pnl_usd: e.pnl_usd };
+              }) : []
+            };
+          },
           panelData: function (i) { var s = J27.panels[i]; return s && s.cv ? s.cv.toDataURL('image/png') : ''; },
           view: function () { return { view: J27.view, cur: J27.cur, html: ($('j27-body') || {}).innerHTML || '' }; }
         },
