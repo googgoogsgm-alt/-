@@ -1839,8 +1839,8 @@
   .j27-t.on.loss{background:linear-gradient(135deg,#a03636,#5c1d1d);border-color:#ff8f8f;color:#fff0f0}
   .j27-t.add{background:linear-gradient(135deg,#1c6f66,#0d3f47);border-color:#39cdbf;color:#eafffb}
   .j27-body{max-height:min(62vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 1px 6px}
-  .j27-grid{display:grid;grid-template-columns:1fr;gap:8px}
-  .j27-card{display:flex;gap:9px;align-items:stretch;width:100%;text-align:left;font-family:inherit;cursor:pointer;
+  .j27-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .j27-card{display:flex;gap:9px;align-items:stretch;width:100%;min-width:0;text-align:left;font-family:inherit;cursor:pointer;
     background:rgba(255,255,255,.045);border:1px solid rgba(140,185,210,.2);border-radius:15px;padding:8px;color:#e8f3fa}
   .j27-card.win{border-color:rgba(63,224,138,.5)}
   .j27-card.loss{border-color:rgba(255,125,125,.5)}
@@ -1936,7 +1936,7 @@
   .j27-src{margin:10px 0 0;font-size:9.5px;font-weight:800;color:#a9945a;line-height:1.55;
     word-break:keep-all;overflow-wrap:anywhere}
   .j27-src b{color:#e0c477}
-  @media (min-width:520px){ .j27-grid{grid-template-columns:1fr 1fr} }
+  @media (min-width:520px){ .j27-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
   /* ── 🌾 1층 해변 농장 (farmModal · ?v=71) ─────────────────────────
      입구 두 상점과 논·밭·과수원 칸을 누르면 열린다. 초록·흙빛 종이 질감으로

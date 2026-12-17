@@ -56,7 +56,8 @@ function j27PctText(v) {
   var s = String(v == null ? '' : v).trim();
   if (!s) return '—';
   var n = j27Num(s);
-  if (!n) return s;
+  /* '0' 은 0% 로 적고, '보유중' 같은 글은 그대로 둔다 */
+  if (!n && !/^[+-]?0(\.0+)?$/.test(s)) return s;
   return (n > 0 ? '+' : '') + (Math.round(n * 100) / 100) + '%';
 }
 function j27Entry(slot) {
