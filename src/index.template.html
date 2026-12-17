@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 📜 (?v=126) 27층 「2027 매매일지 기록관」 자동 연동 — 연구소가 한 시간마다 새로 쓰는 journal_2027.json(청산 기록·원인 분석·대책·복기·실현손익)을 방에 들어올 때·2분마다 fetch 해서 벽 판넬 16개·요약 전광판·매매일지 목록·상세에 그대로 그린다 · 손으로 적은 일지(Supabase j27e*·PIN 편집)는 그대로 두고 같은 종목·같은 진입일이면 한 칸으로 합침(자동이 내용, 손 기록이 사진·쇼츠) · 6AH27 호주달러 1패(-2.50% · -$1,641)의 원인 3건·대책 3건·복기 메모를 폰에서도 잘리지 않게 표시 -->
 <!-- 💎 (?v=125) 보물찾기 개인당 하루 10회 제한 — 20곳 랜덤 배치는 그대로, 10회를 채우면 더 줍지 못하고 DKD도 적립되지 않는다(새로고침 우회 불가 · mg_treasure_daily_v2) · 한국 시간 자정에 0/10 초기화 · HUD `오늘 4/10`·모달 배지·희망이 안내 정합 · 폰에서 보물 줍기 알약이 오른쪽 💎 단추와 겹치지 않게 정돈 -->
 <!-- 💎 (?v=124) 보물찾기 전면 개편 — 기존 이벤트 보물상자 8개·하루 5회 제한 삭제, 1층 로비+6개 종목방 후보 87곳 중 매 방문·새로고침마다 20곳 랜덤 배치, 반짝이는 황금 다면체 보석(회전·발광·스파클), 줍기(2.9m) → 10~50 DKD 랜덤 적립, HUD·모달 구역별 남은 보물·희망이/프런트데스크 안내 정합 -->
 <!-- 🔒 (?v=123) 2·3층 회장님 전용 — 2층 본사(오션뷰 회의실·경리과)와 3층 변곡 연구실을 관리자 PIN 인증 기기만 출입한다. 엘리베이터·포털·teleport·좌석·setFloor·콘솔 API 전 경로 차단, 잠금 창 문구·PIN 뒤 이동 위치 통일(2F 회의실·2F 경리과·3F), 2층 직원 코드 입장 폐지(회장님 PIN 하나로 통일), 2층 보물상자는 1층으로 이동 -->
@@ -1896,6 +1897,45 @@
   .j27-pin input{letter-spacing:2px;text-align:center;max-width:200px}
   .j27-pin-note{margin:5px 0 0;font-size:9.5px;font-weight:700;color:#7f97a6;line-height:1.45}
   .j27-msg{margin:8px 0 0;font-size:11px;font-weight:900;color:#ffc857;min-height:15px;line-height:1.4}
+  /* ── (?v=126) 📊 journal_2027.json 자동 기록 — 카드 배지·상세 원인 분석·대책 ──
+     긴 한국어 문장이 폰 화면에서 단어 중간에 끊기거나 옆으로 넘치지 않게
+     word-break:keep-all + overflow-wrap:anywhere 로 줄을 바꾼다. */
+  .j27-auto{font-size:8.5px;font-weight:900;color:#3a2b05;background:linear-gradient(135deg,#ffe9b0,#d8b03a);
+    border-radius:999px;padding:1px 5px;letter-spacing:-.2px;white-space:nowrap}
+  .j27-card.auto{border-color:rgba(201,162,39,.5)}
+  .j27-usd{font-style:normal;font-size:10.5px;font-weight:900;opacity:.95;white-space:nowrap}
+  .j27-name{font-size:11.5px;font-weight:800;color:#b9ccd9}
+  .j27-money{font-size:17px;font-weight:900;margin-left:10px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .j27-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 9px;margin:8px 0 0;
+    background:rgba(255,255,255,.04);border:1px solid rgba(140,185,210,.18);border-radius:11px;padding:7px 9px}
+  .j27-kv span{font-size:10.5px;font-weight:800;color:#96b4c6;white-space:nowrap}
+  .j27-kv b{font-size:11.5px;font-weight:900;color:#eaf6ff;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .j27-lead{margin:6px 0 0;font-size:11.5px;font-weight:700;color:#dcecf6;line-height:1.68;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .j27-sec{margin:10px 0 0;border-top:1px dashed rgba(140,185,210,.22);padding-top:8px}
+  .j27-sec>b{display:block;font-size:11px;font-weight:900;color:#c8a94e;letter-spacing:-.1px}
+  .j27-cause{display:flex;gap:7px;margin:7px 0 0;background:rgba(255,255,255,.045);
+    border:1px solid rgba(140,185,210,.16);border-radius:11px;padding:7px 8px}
+  .j27-cause .n{flex:0 0 18px;height:18px;border-radius:9px;background:linear-gradient(135deg,#ffe9b0,#c9a227);
+    color:#3a2b05;font-size:10.5px;font-weight:900;text-align:center;line-height:18px}
+  .j27-cause>div{min-width:0}
+  .j27-cause b{display:block;font-size:12px;font-weight:900;color:#fff;line-height:1.5;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .j27-cause p{margin:4px 0 0;font-size:11px;font-weight:700;color:#c6dbe8;line-height:1.66;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .j27-cause p i{font-style:normal;font-weight:900;color:#8fb0c2;margin-right:4px}
+  .j27-cause p.eff{color:#ffd9d9}
+  .j27-meas{margin:2px 0 0;padding:0;list-style:none}
+  .j27-meas li{margin:7px 0 0;font-size:11.5px;font-weight:700;color:#dcecf6;line-height:1.66;
+    background:rgba(20,90,60,.18);border:1px solid rgba(126,242,180,.22);border-radius:11px;padding:7px 9px;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .j27-meas li b{display:block;color:#7ef2b4;font-weight:900;margin-bottom:2px}
+  .j27-lesson{margin:9px 0 0;background:linear-gradient(135deg,rgba(154,122,28,.3),rgba(92,70,9,.16));
+    border:1px solid rgba(226,196,112,.5);border-radius:11px;padding:8px 9px;font-size:11.5px;font-weight:900;
+    color:#ffe9b0;line-height:1.66;word-break:keep-all;overflow-wrap:anywhere}
+  .j27-src{margin:10px 0 0;font-size:9.5px;font-weight:800;color:#a9945a;line-height:1.55;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .j27-src b{color:#e0c477}
   @media (min-width:520px){ .j27-grid{grid-template-columns:1fr 1fr} }
 
   /* ── 🌾 1층 해변 농장 (farmModal · ?v=71) ─────────────────────────

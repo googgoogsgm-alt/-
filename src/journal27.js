@@ -20,14 +20,22 @@
                 한 줄에 담고 남는 복기는 n1·n2… 줄로 나눠 담는다.)
    · 권한  작성·수정·삭제는 관리자 PIN 인증 기기 + PIN 입력이 있어야 서버에 저장된다.
            PIN 없이 저장하면 이 기기에만 남고, 그 사실을 창에 그대로 적는다.
+   · (?v=126) 자동 연동 — 연구소가 만드는 journal_2027.json(청산 기록·연간 성적표)을
+           방에 들어올 때·주기적으로 fetch 해서 판넬·전광판·목록·상세에 그대로 그린다.
+           손으로 적은 일지(Supabase j27e*)와 같은 종목·같은 진입일이면 한 칸으로 합치고
+           (자동 기록이 내용을, 손 기록이 사진·쇼츠를 맡는다), 겹치지 않으면 빈 칸에 앉힌다.
+           자동 기록은 창에서 읽기 전용 — 원본은 저장소의 journal_2027.json 한 곳이다.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var J27 = {
   YEAR: 2027,
   SLOTS: 16,
   KEY: 'mg_journal27_v1',
+  FILE: 'journal_2027.json',   // (?v=126) 연구소가 만드는 자동 매매일지
+  auto: null, autoAt: 0, autoPromise: null, autoErr: '',
+  manual: [],                  // 손으로 적은 일지(서버 j27e* · 이 기기) — 자동 기록과 합치기 전 원본
   TINY: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  entries: [],            // 슬롯 순서대로 — [{slot, symbol, side, entry, exit, result, pnl, note, yt, photo}]
+  entries: [],            // 슬롯 순서대로 — 자동(journal_2027.json) + 손 기록을 합친 화면용 목록
   filter: 'all',          // all | win | loss
   source: 'local',        // local | server
   loading: false, promise: null,
@@ -64,7 +72,7 @@ function j27Sorted() {
 }
 function j27Summary(list) {
   list = list || J27.entries;
-  var w = 0, l = 0, h = 0, pnl = 0, n = 0;
+  var w = 0, l = 0, h = 0, pnl = 0, n = 0, usd = 0, usdN = 0;
   for (var i = 0; i < list.length; i++) {
     var e = list[i];
     if (!e || !e.symbol) continue;
@@ -73,12 +81,14 @@ function j27Summary(list) {
     else if (e.result === 'loss') l++;
     else h++;
     pnl += j27Num(e.pnl);
+    if (typeof e.pnlUsd === 'number' && isFinite(e.pnlUsd)) { usd += e.pnlUsd; usdN++; }
   }
   var decided = w + l;
   return {
     n: n, w: w, l: l, h: h,
     rate: decided ? Math.round((w / decided) * 1000) / 10 : 0,
-    pnl: Math.round(pnl * 100) / 100
+    pnl: Math.round(pnl * 100) / 100,
+    usd: Math.round(usd * 100) / 100, usdN: usdN
   };
 }
 function j27FirstFree() {
@@ -93,6 +103,167 @@ function j27ResultColor(r) {
 }
 function j27Field(v) {
   return String(v == null ? '' : v).replace(/[|\r\n]+/g, '·').trim();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📊 (?v=126) 자동 연동 — journal_2027.json
+   ──────────────────────────────────────────────────────────────
+   연구소가 한 시간마다 새로 쓰는 매매일지(청산 기록 · 연간 성적표)를
+   방에 들어올 때 · 2분마다 · 실시간 신호에 다시 읽는다.
+   파일이 없거나 읽히지 않으면(오프라인·file://) 손 기록만으로 그대로 동작한다.
+   ══════════════════════════════════════════════════════════════ */
+function j27UsdNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  var s = String(v == null ? '' : v).replace(/[$,\s]/g, '');
+  if (!s) return null;
+  var n = parseFloat(s);
+  return isFinite(n) ? n : null;
+}
+function j27Comma(n) {
+  var s = String(Math.abs(Math.round(n))), out = '';
+  for (var i = 0; i < s.length; i++) {
+    if (i && (s.length - i) % 3 === 0) out += ',';
+    out += s.charAt(i);
+  }
+  return out;
+}
+/* 실현손익 표기 — -$1,641 / +$3,300 */
+function j27UsdText(v) {
+  var n = j27UsdNum(v);
+  if (n == null) return '—';
+  return (n > 0 ? '+' : (n < 0 ? '-' : '')) + '$' + j27Comma(n);
+}
+function j27UsdColor(v) {
+  var n = j27UsdNum(v);
+  if (n == null) return '#cfe2ee';
+  return n > 0 ? '#7ef2b4' : (n < 0 ? '#ff9d9d' : '#cfe2ee');
+}
+/* 진입가·청산가 — 값 크기에 맞춰 소수 자리를 줄인다(0.65731 / 889.4 / 3.689) */
+function j27PriceText(v) {
+  var n = typeof v === 'number' ? v : j27UsdNum(v);
+  if (n == null) return '—';
+  var a = Math.abs(n);
+  var s = a >= 100 ? n.toFixed(2) : (a >= 10 ? n.toFixed(3) : n.toFixed(5));
+  s = s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  return s;
+}
+/* 같은 매매인지 가리는 열쇠 — 종목 + 진입일 */
+function j27KeyOf(e) {
+  if (!e || !e.symbol) return '';
+  var d = String(e.entry_date || e.entry || '').slice(0, 10);
+  return String(e.symbol).toUpperCase() + '|' + d;
+}
+
+/* 파일의 entries → 화면용 일지 항목(손 기록과 같은 모양) */
+function j27AutoEntries() {
+  var d = J27.auto;
+  if (!d || !d.entries || !d.entries.length) return [];
+  var out = [];
+  for (var i = 0; i < d.entries.length; i++) {
+    var e = d.entries[i];
+    if (!e || !e.symbol) continue;
+    var pct = (typeof e.return_pct === 'number') ? e.return_pct : j27UsdNum(e.return_pct);
+    var usd = (typeof e.pnl_usd === 'number') ? e.pnl_usd : j27UsdNum(e.pnl_usd);
+    var res = (e.result === 'win' || e.result === 'loss' || e.result === 'hold') ? e.result : 'hold';
+    out.push({
+      slot: 0, auto: true, autoId: e.id || '', autoNo: e.no || (i + 1),
+      symbol: String(e.symbol).toUpperCase(), name: e.name || '',
+      side: e.side === 'sell' ? 'sell' : 'buy',
+      entry: String(e.entry_date || e.entry || '').slice(0, 10),
+      exit: String(e.exit_date || e.exit || '').slice(0, 10),
+      entryPrice: e.entry_price, exitPrice: e.exit_price,
+      holdDays: e.hold_days, returnPct: pct, pnlUsd: usd,
+      pnl: (pct == null ? '' : String(pct)),
+      reason: e.reason || '', exitReason: e.exit_reason || '',
+      notes: e.notes || '', analysis: e.analysis || null,
+      measures: e.measures || [], lesson: e.lesson || '',
+      mfePct: e.mfe_pct, maePct: e.mae_pct, maeAt: e.mae_at || '',
+      srcKind: e.source || 'manual',
+      note: e.reason || '',      // 판넬·카드의 한 줄은 진입 근거
+      photo: '', yt: '',
+      result: res
+    });
+  }
+  return out;
+}
+
+/* 자동 기록의 짧은 한 줄 — 판넬·카드에 쓰는 원인 첫머리 */
+function j27AutoLine(e) {
+  if (!e) return '';
+  var a = e.analysis || {};
+  var cs = a.causes || [];
+  if (cs.length && cs[0].title) {
+    var no = Number(cs[0].no) || 1;
+    var mark = ['①', '②', '③', '④', '⑤'][no - 1] || (no + '.');
+    return '원인 ' + mark + ' ' + cs[0].title;
+  }
+  if (a.summary) return a.summary;
+  if (e.reason) return e.reason;
+  return e.notes || '';
+}
+
+function j27AutoApply(d) {
+  J27.auto = (d && d.entries) ? d : null;
+  J27.autoErr = J27.auto ? '' : 'empty';
+  J27.autoAt = (typeof state !== 'undefined' && state && state.elapsed) || 0;
+  j27Merge();
+  return J27.auto;
+}
+
+function j27AutoFetch(force) {
+  var now = (typeof state !== 'undefined' && state && state.elapsed) || 0;
+  if (!force && J27.autoAt && now - J27.autoAt < 120) return Promise.resolve(J27.auto);
+  if (J27.autoPromise) return J27.autoPromise;
+  if (!window.fetch || location.protocol === 'file:') return Promise.resolve(J27.auto);
+  J27.autoPromise = fetch(J27.FILE + '?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { J27.autoPromise = null; return j27AutoApply(d); })
+    .catch(function () {
+      J27.autoPromise = null;
+      J27.autoErr = J27.auto ? '' : 'fail';      // 한 번 읽은 파일은 지우지 않는다
+      return J27.auto;
+    });
+  return J27.autoPromise;
+}
+
+/* 손 기록 + 자동 기록을 한 목록으로 — 같은 매매는 한 칸에(자동이 내용, 손이 사진·쇼츠) */
+function j27Merge() {
+  var man = (J27.manual || []).slice();
+  var used = {}, byKey = {}, out = [];
+  man.forEach(function (m) {
+    if (!m) return;
+    m._merged = false;
+    if (!m.symbol) return;
+    used[m.slot] = 1;
+    byKey[j27KeyOf(m)] = m;
+  });
+  var autos = j27AutoEntries();
+  autos.forEach(function (a, i) {
+    var m = byKey[j27KeyOf(a)] || null;
+    var slot = m ? m.slot : 0;
+    if (!slot) {
+      for (var s = 1; s <= J27.SLOTS; s++) { if (!used[s]) { slot = s; break; } }
+    }
+    if (!slot) slot = 100 + i;                  // 16칸이 다 차도 목록·상세에서는 읽힌다
+    used[slot] = 1;
+    a.slot = slot;
+    if (m) {
+      a.photo = m.photo || '';
+      a.yt = m.yt || '';
+      a._notes = m._notes || 0;
+      a.manualSlot = m.slot;
+      /* 손으로 적은 복기가 더 길면 그것도 남긴다(자동 복기와 다를 때만) */
+      if (m.note && a.notes && m.note !== a.notes && m.note.indexOf(a.notes) !== 0) a.manualNote = m.note;
+      m._merged = true;
+    }
+    out.push(a);
+  });
+  man.forEach(function (m) { if (m && m.symbol && !m._merged) out.push(m); });
+  out.sort(function (a, b) { return a.slot - b.slot; });
+  J27.entries = out;
+  j27RefreshAll();
+  var box = document.getElementById('j27Modal');
+  if (box && !box.classList.contains('hidden')) j27Render();
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -127,9 +298,8 @@ function j27LocalWrite(list) {
   }
 }
 function j27SetEntries(list) {
-  J27.entries = list.slice().sort(function (a, b) { return a.slot - b.slot; });
-  j27RefreshAll();
-  if (!$('j27Modal').classList.contains('hidden')) j27Render();
+  J27.manual = list.slice().sort(function (a, b) { return a.slot - b.slot; });
+  j27Merge();
 }
 
 /* 서버 한 줄 읽기 — ticker_id 가 j27e 로 시작하는 줄만 */
@@ -191,17 +361,24 @@ function j27FromRows(rows) {
 }
 
 function j27Load(force) {
-  if (J27.loading && !force) return J27.promise;
+  if (J27.loading) return J27.promise;
   var local = j27LocalRead();
-  if (local.length) {
-    J27.entries = local;
+  if (local.length && !J27.manual.length) {
+    J27.manual = local;
     J27.source = 'local';
-    j27RefreshAll();
+    j27Merge();
   }
   J27.loading = true;
-  J27.promise = j27ServerFetch().then(function (rows) {
+  /* 서버 손 기록과 자동 파일을 함께 읽는다 — 어느 하나가 늦거나 실패해도 나머지로 그린다 */
+  J27.promise = Promise.all([j27ServerFetch(), j27AutoFetch(force)]).then(function (res) {
     J27.loading = false;
-    if (rows === null) return J27.entries;          // 서버 없음/실패 → 이 기기 값 유지
+    var rows = res[0];
+    if (rows === null) {
+      /* 서버 없음/실패 — 이 기기 값 유지(이미 읽어 둔 서버 값도 지우지 않는다) */
+      if (!J27.manual.length) { J27.manual = local; if (local.length) J27.source = 'local'; }
+      j27Merge();
+      return J27.entries;
+    }
     var remote = j27FromRows(rows);
     var remoteSlots = {};
     remote.forEach(function (e) { remoteSlots[e.slot] = 1; });
@@ -211,10 +388,10 @@ function j27Load(force) {
       if (e._dirty) remote.push(e);
     });
     remote.sort(function (a, b) { return a.slot - b.slot; });
-    J27.entries = remote;
+    J27.manual = remote;
     J27.source = 'server';
-    j27RefreshAll();
-    return remote;
+    j27Merge();
+    return J27.entries;
   });
   return J27.promise;
 }
@@ -257,12 +434,12 @@ function j27Chunks(note) {
 
 /* 일지 1건 저장 — 이 기기 먼저, PIN 이 있으면 서버에도 */
 function j27SaveEntry(entry, pin) {
-  var local = J27.entries.filter(function (e) { return e.slot !== entry.slot; });
+  var local = (J27.manual || []).filter(function (e) { return e.slot !== entry.slot; });
   local.push(entry);
   local.sort(function (a, b) { return a.slot - b.slot; });
-  J27.entries = local;
+  J27.manual = local;
   j27LocalWrite(local);
-  j27RefreshAll();
+  j27Merge();
 
   if (!pin || typeof PANELS === 'undefined' || !PANELS.online()) {
     entry._pending = true; entry._dirty = true;
@@ -289,23 +466,23 @@ function j27SaveEntry(entry, pin) {
     .then(function () {
       entry._notes = chunks.length;
       entry._srv = true; entry._pending = false; entry._dirty = false;
-      j27LocalWrite(J27.entries);
+      j27LocalWrite(J27.manual);
       J27.busy = false;
       return { ok: true, mode: 'server' };
     })
     .catch(function (e) {
       J27.busy = false;
       entry._pending = true; entry._dirty = true;      // 이 기기에는 남아 있다
-      j27LocalWrite(J27.entries);
+      j27LocalWrite(J27.manual);
       return { ok: false, error: (e && e.message) || 'net', mode: 'local' };
     });
 }
 
 function j27DeleteEntry(slot, pin) {
   var e = j27Entry(slot);
-  J27.entries = J27.entries.filter(function (x) { return x.slot !== slot; });
-  j27LocalWrite(J27.entries);
-  j27RefreshAll();
+  J27.manual = (J27.manual || []).filter(function (x) { return x.slot !== slot; });
+  j27LocalWrite(J27.manual);
+  j27Merge();
   if (!pin || typeof PANELS === 'undefined' || !PANELS.online()) return Promise.resolve({ ok: true, mode: 'local' });
   /* 서버에서 이 슬롯이 실제로 쓴 줄(본줄 + 복기 줄)을 먼저 확인한 뒤 그 줄만 지운다.
      (이 기기가 그 일지를 읽지 못한 상태에서 지워도 복기 줄이 남지 않게) */
@@ -419,7 +596,8 @@ function j27DrawBoard() {
     { x: 600, label: '승률(표본 ' + (S.w + S.l) + '건)',
       big: (S.w + S.l) ? S.rate.toFixed(1) + '%' : '—',
       sub: (S.w + S.l) ? (S.w + '승 / ' + (S.w + S.l) + '전') : '표본 없음(0건)' },
-    { x: 985, label: '청산 손익 합계', big: (S.pnl > 0 ? '+' : '') + S.pnl.toFixed(1) + '%', sub: '기록 표본 ' + S.n + '건 · 미래 성과 아님' }
+    { x: 985, label: '청산 손익 합계', big: (S.pnl > 0 ? '+' : '') + S.pnl.toFixed(1) + '%',
+      sub: (S.usdN ? '실현 ' + j27UsdText(S.usd) + ' · ' : '') + '표본 ' + S.n + '건 · 미래 성과 아님' }
   ];
   cols.forEach(function (col, i) {
     c.fillStyle = 'rgba(143,182,200,.95)';
@@ -429,7 +607,7 @@ function j27DrawBoard() {
     c.fillStyle = color;
     c.font = '900 86px ' + J27_FONT;
     c.fillText(col.big, col.x, base);
-    c.fillStyle = 'rgba(180,214,236,.86)';
+    c.fillStyle = i === 2 && S.usdN && S.usd < 0 ? 'rgba(255,190,190,.9)' : 'rgba(180,214,236,.86)';
     c.font = '800 23px ' + J27_FONT;
     c.fillText(col.sub, col.x, base + 38);
   });
@@ -451,6 +629,12 @@ function j27DrawBoard() {
   c.fillStyle = 'rgba(158,196,214,.82)';
   c.font = '700 20px ' + J27_FONT;
   c.fillText('🏆 승   📉 패   ⏳ 보유중 — 판넬을 누르면 일지를 읽습니다', 30, H - 58);
+  if (J27.auto && (J27.auto.asof || J27.auto.generated_at)) {
+    c.textAlign = 'right';
+    c.fillStyle = 'rgba(201,162,39,.9)';
+    c.font = '800 20px ' + J27_FONT;
+    c.fillText('📊 journal_2027.json 자동 · ' + String(J27.auto.asof || J27.auto.generated_at), W - 30, H - 58);
+  }
   if (B.tex) B.tex.needsUpdate = true;
 }
 
@@ -513,9 +697,14 @@ function j27DrawPanel(i) {
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = 'rgba(160,200,220,.5)';
     c.font = '900 46px ' + J27_FONT;
-    c.fillText(e && e.yt ? '▶' : '📜', ix + iw / 2, iy + ih / 2 - 8);
+    c.fillText(e && e.yt ? '▶' : ((has && e.auto) ? '📊' : '📜'), ix + iw / 2, iy + ih / 2 - 8);
     c.font = '800 17px ' + J27_FONT;
-    c.fillText(e && e.yt ? '쇼츠 미리보기 불러오는 중' : (has ? '쇼츠·사진 없음' : '빈 일지'), ix + iw / 2, iy + ih / 2 + 30);
+    c.fillText(e && e.yt ? '쇼츠 미리보기 불러오는 중' : (has ? ((e.auto) ? '연구소 자동 기록' : '쇼츠·사진 없음') : '빈 일지'), ix + iw / 2, iy + ih / 2 + 30);
+    if (has && e.auto) {
+      c.font = '800 15px ' + J27_FONT;
+      c.fillStyle = 'rgba(150,190,210,.62)';
+      c.fillText([e.name, (e.holdDays ? e.holdDays + '일 보유' : '')].filter(Boolean).join(' · '), ix + iw / 2, iy + ih / 2 + 54);
+    }
   }
   c.restore();
 
@@ -566,16 +755,22 @@ function j27DrawPanel(i) {
     var d2 = e.exit ? e.exit : (e.result === 'hold' ? '보유중' : '—');
     c.fillText(d1 + '  →  ' + d2, 20, 300);
 
-    /* 수익률 */
+    /* 수익률 · 실현손익 — 연구소 자동 기록은 달러까지 같이 적는다 */
     var pv = j27Num(e.pnl);
+    var hasUsd = (typeof e.pnlUsd === 'number' && isFinite(e.pnlUsd));
     c.fillStyle = pv > 0 ? '#7ef2b4' : (pv < 0 ? '#ff9d9d' : '#cfe2ee');
-    c.font = '900 44px ' + J27_FONT;
-    c.fillText(j27PctText(e.pnl), 20, 356);
+    c.font = '900 ' + (hasUsd ? 40 : 44) + 'px ' + J27_FONT;
+    c.fillText(j27PctText(e.pnl), 20, hasUsd ? 350 : 356);
+    if (hasUsd) {
+      c.font = '900 22px ' + J27_FONT;
+      c.fillStyle = j27UsdColor(e.pnlUsd);
+      c.fillText(j27UsdText(e.pnlUsd), 20, 380);
+    }
 
-    /* 복기 */
+    /* 원인(자동) 또는 복기(손) */
     c.fillStyle = 'rgba(212,232,244,.9)';
     c.font = '700 17px ' + J27_FONT;
-    j27Wrap(c, e.note || '복기 없음', 20, 390, W - 40, 22, 2);
+    j27Wrap(c, e.auto ? j27AutoLine(e) : (e.note || '복기 없음'), 20, hasUsd ? 408 : 390, W - 40, 22, 2);
   } else {
     c.textAlign = 'center';
     c.fillStyle = 'rgba(160,200,220,.75)';
@@ -594,8 +789,8 @@ function j27DrawPanel(i) {
   c.fillText('📜 ' + J27.YEAR + ' 매매일지 · #' + String(st.slot).padStart(2, '0'), 20, H - 22);
   if (has) {
     c.textAlign = 'right';
-    c.fillStyle = 'rgba(150,190,210,.75)';
-    c.fillText(e.yt ? '▶ 쇼츠' : (e.photo ? '📷 사진' : ''), W - 20, H - 22);
+    c.fillStyle = e.auto ? 'rgba(226,196,112,.92)' : 'rgba(150,190,210,.75)';
+    c.fillText(e.yt ? '▶ 쇼츠' : (e.photo ? '📷 사진' : (e.auto ? '📊 자동' : '')), W - 20, H - 22);
   }
   if (st.tex) st.tex.needsUpdate = true;
 }
@@ -986,7 +1181,7 @@ function j27TrySlot(slot) {
 }
 
 function j27OnEnter() {
-  if (!J27.entries.length && !J27.loading) j27Load();
+  j27Load(true);               // (?v=126) 들어올 때마다 journal_2027.json 을 새로 읽는다
   j27RefreshAll();
   setTimeout(j27RefreshAll, 700);
   setTimeout(j27RefreshAll, 2200);
@@ -995,7 +1190,14 @@ function updateJ27(dt) {
   if (!J27.group || state.floor !== 27) return;
   var t = state.elapsed;
   if (J27.repaintAt == null) J27.repaintAt = t + 20;
-  if (t > J27.repaintAt) { J27.repaintAt = t + 20; try { j27RefreshAll(); } catch (e) {} }
+  if (t > J27.repaintAt) {
+    J27.repaintAt = t + 20;
+    try { j27RefreshAll(); } catch (e) {}
+    /* (?v=126) 2분마다 자동 매매일지를 다시 읽는다(연구소가 한 시간마다 새로 쓴다) */
+    if (t - (J27.autoAt || 0) > 120 && !J27.autoPromise) {
+      j27AutoFetch(true).then(function () { try { j27RefreshAll(); } catch (e2) {} });
+    }
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1029,21 +1231,72 @@ function j27CardsHtml() {
     var rc = j27ResultColor(e.result);
     var thumb = j27ThumbUrl(e);
     var pv = j27Num(e.pnl);
-    out.push('<button type="button" class="j27-card ' + (e.result || 'hold') + '" data-slot="' + e.slot + '">' +
+    var hasUsd = (typeof e.pnlUsd === 'number' && isFinite(e.pnlUsd));
+    out.push('<button type="button" class="j27-card ' + (e.result || 'hold') + (e.auto ? ' auto' : '') + '" data-slot="' + e.slot + '">' +
       '<span class="j27-thumb">' +
-        (thumb ? '<img src="' + labEsc(thumb) + '" alt="" loading="lazy">' : '<i>📜</i>') +
+        (thumb ? '<img src="' + labEsc(thumb) + '" alt="" loading="lazy">' : '<i>' + (e.auto ? '📊' : '📜') + '</i>') +
         '<span class="j27-badge">' + j27ResultText(e.result) + '</span>' +
       '</span>' +
       '<span class="j27-cinfo">' +
         '<b class="j27-sym">' + labEsc(e.symbol) + '</b>' +
         '<span class="j27-side ' + (e.side === 'sell' ? 'sell' : 'buy') + '">' + (e.side === 'sell' ? '매도' : '매수') + '</span>' +
-        '<span class="j27-line">' + labEsc(e.entry || '—') + ' → ' + labEsc(e.exit || (e.result === 'hold' ? '보유중' : '—')) + '</span>' +
-        '<span class="j27-pnl" style="color:' + (pv > 0 ? '#57e79b' : (pv < 0 ? '#ff9d9d' : '#cfe2ee')) + '">' + labEsc(j27PctText(e.pnl)) + '</span>' +
-        (e.note ? '<span class="j27-note1">' + labEsc(e.note) + '</span>' : '') +
+        (e.auto ? '<span class="j27-auto">📊 자동</span>' : '') +
+        '<span class="j27-line">' + labEsc(e.entry || '—') + ' → ' + labEsc(e.exit || (e.result === 'hold' ? '보유중' : '—')) +
+          (e.name ? ' · ' + labEsc(e.name) : '') + '</span>' +
+        '<span class="j27-pnl" style="color:' + (pv > 0 ? '#57e79b' : (pv < 0 ? '#ff9d9d' : '#cfe2ee')) + '">' + labEsc(j27PctText(e.pnl)) +
+          (hasUsd ? ' <em class="j27-usd">' + labEsc(j27UsdText(e.pnlUsd)) + '</em>' : '') + '</span>' +
+        (e.auto ? (j27AutoLine(e) ? '<span class="j27-note1">' + labEsc(j27AutoLine(e)) + '</span>' : '') :
+          (e.note ? '<span class="j27-note1">' + labEsc(e.note) + '</span>' : '')) +
       '</span>' +
     '</button>');
   });
   return out.join('');
+}
+
+/* (?v=126) 자동 기록의 상세 — 원인 분석·대책·복기 메모를 잘리지 않게 그린다 */
+function j27AutoBody(e) {
+  var a = e.analysis || {};
+  var out = '';
+  /* 진입·청산 가격 · 보유일 */
+  var kv = [];
+  if (e.entryPrice != null) kv.push('<span>진입가</span><b>' + labEsc(j27PriceText(e.entryPrice)) + '</b>');
+  if (e.exitPrice != null) kv.push('<span>청산가</span><b>' + labEsc(j27PriceText(e.exitPrice)) + '</b>');
+  if (e.holdDays) kv.push('<span>보유</span><b>' + labEsc(e.holdDays + '일') + '</b>');
+  if (e.maePct != null) kv.push('<span>최대 역행(MAE)</span><b style="color:#ff9d9d">' + labEsc(j27PctText(e.maePct)) + '</b>');
+  if (e.mfePct != null) kv.push('<span>최대 이익(MFE)</span><b style="color:#7ef2b4">' + labEsc(j27PctText(e.mfePct)) + '</b>');
+  if (kv.length) out += '<div class="j27-kv">' + kv.join('') + '</div>';
+
+  if (e.reason) out += '<div class="j27-dnote"><b>진입 근거</b><p>' + labEsc(e.reason) + '</p></div>';
+  if (e.exitReason) out += '<div class="j27-dnote"><b>청산 사유</b><p>' + labEsc(e.exitReason) + '</p></div>';
+
+  if (a.summary) out += '<div class="j27-sec"><b>원인 분석</b><p class="j27-lead">' + labEsc(a.summary) + '</p>';
+  else if ((a.causes || []).length) out += '<div class="j27-sec"><b>원인 분석</b>';
+  (a.causes || []).forEach(function (c, i) {
+    out += '<div class="j27-cause"><span class="n">' + labEsc(c.no || (i + 1)) + '</span><div>' +
+      '<b>' + labEsc(c.title || '') + '</b>' +
+      (c.evidence ? '<p><i>근거</i>' + labEsc(c.evidence) + '</p>' : '') +
+      (c.effect ? '<p class="eff"><i>영향</i>' + labEsc(c.effect) + '</p>' : '') +
+      '</div></div>';
+  });
+  if (a.summary || (a.causes || []).length) out += '</div>';
+
+  if ((e.measures || []).length) {
+    out += '<div class="j27-sec"><b>대책 · 다음 매매에 적용</b><ul class="j27-meas">';
+    e.measures.forEach(function (m, i) {
+      out += '<li><b>' + labEsc((m.no || (i + 1)) + '. ' + (m.title || '')) + '</b>' +
+        (m.detail ? '<br>' + labEsc(m.detail) : '') + '</li>';
+    });
+    out += '</ul></div>';
+  }
+
+  if (e.notes) out += '<div class="j27-dnote"><b>복기 메모</b><p>' + labEsc(e.notes) + '</p></div>';
+  if (e.manualNote) out += '<div class="j27-dnote"><b>손으로 적은 복기</b><p>' + labEsc(e.manualNote) + '</p></div>';
+  if (e.lesson) out += '<div class="j27-lesson">💡 ' + labEsc(e.lesson) + '</div>';
+
+  out += '<p class="j27-src">📊 저장소의 <b>journal_2027.json</b> 에서 자동으로 옵니다' +
+    (J27.auto && J27.auto.asof ? ' (기준 ' + labEsc(J27.auto.asof) + ')' : '') +
+    ' · 손으로 고치려면 연구소 기록(trading/journal_manual.json)에서 고칩니다.' + '</p>';
+  return out;
 }
 function j27DetailHtml(e) {
   if (!e) return '<div class="j27-empty">일지를 찾지 못했습니다.</div>';
@@ -1057,19 +1310,25 @@ function j27DetailHtml(e) {
     media = '<div class="j27-photo"><img src="' + labEsc(e.photo) + '" alt="매매 차트 사진"></div>';
   }
   var pv = j27Num(e.pnl);
+  var hasUsd = (typeof e.pnlUsd === 'number' && isFinite(e.pnlUsd));
   return '<div class="j27-detail" style="border-color:' + rc + '">' +
     media +
     '<div class="j27-dhead"><b>' + labEsc(e.symbol) + '</b>' +
+      (e.name ? '<span class="j27-name">' + labEsc(e.name) + '</span>' : '') +
       '<span class="j27-side ' + (e.side === 'sell' ? 'sell' : 'buy') + '">' + (e.side === 'sell' ? '매도' : '매수') + '</span>' +
-      '<span class="j27-res" style="color:' + rc + ';border-color:' + rc + '">' + j27ResultText(e.result) + '</span></div>' +
+      '<span class="j27-res" style="color:' + rc + ';border-color:' + rc + '">' + j27ResultText(e.result) + '</span>' +
+      (e.auto ? '<span class="j27-auto">📊 자동</span>' : '') + '</div>' +
     '<div class="j27-drow"><span>진입</span><b>' + labEsc(e.entry || '—') + '</b>' +
       '<span>청산</span><b>' + labEsc(e.exit || (e.result === 'hold' ? '보유중' : '—')) + '</b></div>' +
     '<div class="j27-dpnl" style="color:' + (pv > 0 ? '#57e79b' : (pv < 0 ? '#ff9d9d' : '#cfe2ee')) + '">' +
-      labEsc(j27PctText(e.pnl)) + '<i>수익률</i></div>' +
-    '<div class="j27-dnote"><b>복기</b><p>' + (e.note ? labEsc(e.note) : '<i class="dim">아직 복기를 쓰지 않았습니다.</i>') + '</p></div>' +
+      labEsc(j27PctText(e.pnl)) + '<i>수익률</i>' +
+      (hasUsd ? '<span class="j27-money" style="color:' + j27UsdColor(e.pnlUsd) + '">' + labEsc(j27UsdText(e.pnlUsd)) + '</span><i>실현손익</i>' : '') +
+    '</div>' +
+    (e.auto ? j27AutoBody(e) :
+      '<div class="j27-dnote"><b>복기</b><p>' + (e.note ? labEsc(e.note) : '<i class="dim">아직 복기를 쓰지 않았습니다.</i>') + '</p></div>') +
     '<div class="j27-dacts">' +
       '<button type="button" class="j27-b" id="j27-back">← 목록</button>' +
-      (j27Admin() ? '<button type="button" class="j27-b key" id="j27-edit">✏️ 수정</button>' +
+      ((!e.auto && j27Admin()) ? '<button type="button" class="j27-b key" id="j27-edit">✏️ 수정</button>' +
         '<button type="button" class="j27-b danger" id="j27-del">🗑️ 삭제</button>' : '') +
     '</div>' +
   '</div>';
@@ -1120,11 +1379,19 @@ function j27Render() {
       '<div class="j27-s1"><b>' + S.n + '전</b><span>' + S.w + '승 ' + S.l + '패' + (S.h ? ' · 보유중 ' + S.h : '') + '</span></div>' +
       '<div class="j27-s2"><b>' + ((S.w + S.l) ? S.rate.toFixed(1) + '%' : '—') + '</b><span>승률 · 표본 ' + (S.w + S.l) + '건</span></div>' +
       '<div class="j27-s3"><b style="color:' + (S.pnl >= 0 ? '#7ef2b4' : '#ff9d9d') + '">' +
-        (S.pnl > 0 ? '+' : '') + (Math.round(S.pnl * 10) / 10) + '%</b><span>청산 손익 합계</span></div>';
+        (S.pnl > 0 ? '+' : '') + (Math.round(S.pnl * 10) / 10) + '%</b><span>' +
+        (S.usdN ? '실현 ' + j27UsdText(S.usd) : '청산 손익 합계') + '</span></div>';
   }
   if (sub) {
+    var autoTxt = '';
+    if (J27.auto) {
+      var an = (J27.auto.entries || []).length;
+      autoTxt = ' · 📊 자동 ' + an + '건(' + (J27.auto.asof || J27.auto.generated_at || '') + ')';
+    } else if (J27.autoErr) {
+      autoTxt = ' · 📊 자동 파일 읽기 실패';
+    }
     sub.textContent = '독도국제무역 매매 정보 연구소 · ' + J27.YEAR + '년 매매 승패 기록(표본·기간 함께 표기) · ' +
-      (J27.source === 'server' ? '서버 저장' : '이 기기 저장');
+      (J27.source === 'server' ? '서버 저장' : '이 기기 저장') + autoTxt;
   }
   if (tabs) {
     var f = J27.filter;
