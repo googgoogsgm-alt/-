@@ -123,8 +123,8 @@ def main():
         except ValueError as e:
             raise SystemExit(f"secretary_brief.json 을 읽지 못했습니다: {e}")
 
-    # (?v=124) 보물찾기는 1층 로비·종목방 후보 좌표 중 20곳을 매 방문 무작위 배치하는 방식으로
-    #   바뀌어 페이지에 외부 이벤트 목록을 내장하지 않는다. treasures.json 은 설정 메타만 남긴다.
+    # (?v=125) 보물찾기는 1층 로비·종목방 후보 좌표 중 20곳을 매 방문 무작위 배치하고
+    #   개인당 하루 10회까지만 주울 수 있다. treasures.json 은 설정 메타만 남긴다.
     treasure_meta = None
     if os.path.exists(TREASURES):
         try:
@@ -182,7 +182,8 @@ def main():
     if treasure_meta:
         print(f"  treasures.json = 💎 반짝이는 보물찾기 설정 메타(외부 이벤트 목록 없음 · 후보 "
               f"{treasure_meta.get('candidate_spots', 87)}곳 중 {treasure_meta.get('count', 20)}곳 랜덤 · "
-              f"{treasure_meta.get('reward_min', 10)}~{treasure_meta.get('reward_max', 50)} DKD)")
+              f"{treasure_meta.get('reward_min', 10)}~{treasure_meta.get('reward_max', 50)} DKD · "
+              f"개인당 하루 {treasure_meta.get('daily_limit', 10)}회)")
     else:
         print("  treasures.json 없음 · 보물찾기 후보 좌표는 페이지 내장 TR_SPOTS 사용")
 

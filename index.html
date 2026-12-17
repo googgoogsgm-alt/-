@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 💎 (?v=125) 보물찾기 개인당 하루 10회 제한 — 20곳 랜덤 배치는 그대로, 10회를 채우면 더 줍지 못하고 DKD도 적립되지 않는다(새로고침 우회 불가 · mg_treasure_daily_v2) · 한국 시간 자정에 0/10 초기화 · HUD `오늘 4/10`·모달 배지·희망이 안내 정합 · 폰에서 보물 줍기 알약이 오른쪽 💎 단추와 겹치지 않게 정돈 -->
 <!-- 💎 (?v=124) 보물찾기 전면 개편 — 기존 이벤트 보물상자 8개·하루 5회 제한 삭제, 1층 로비+6개 종목방 후보 87곳 중 매 방문·새로고침마다 20곳 랜덤 배치, 반짝이는 황금 다면체 보석(회전·발광·스파클), 줍기(2.9m) → 10~50 DKD 랜덤 적립, HUD·모달 구역별 남은 보물·희망이/프런트데스크 안내 정합 -->
 <!-- 🔒 (?v=123) 2·3층 회장님 전용 — 2층 본사(오션뷰 회의실·경리과)와 3층 변곡 연구실을 관리자 PIN 인증 기기만 출입한다. 엘리베이터·포털·teleport·좌석·setFloor·콘솔 API 전 경로 차단, 잠금 창 문구·PIN 뒤 이동 위치 통일(2F 회의실·2F 경리과·3F), 2층 직원 코드 입장 폐지(회장님 PIN 하나로 통일), 2층 보물상자는 1층으로 이동 -->
 <!-- 💼 (?v=122) 2층 본사 「경리과」 — 회의실 동쪽에 기둥·칸막이 없이 이어 붙인 사무실 · 실시간 경리 현황판(accounting.json + positions.json) · 세리 과장(다가가면 브리핑) · 🛗 엘리베이터 「💼 2F 경리과」 · 경리 장부 창(방문자=매매 수익율 요약만 / 회장님 PIN 뒤=수입·지출·예정 예산·세무·간이 전표) -->
@@ -2357,6 +2358,10 @@
     background:#fff;border:1px solid #ead9a4;border-radius:999px;padding:2px 6px;white-space:nowrap}
   #btn-treasure.full{background:linear-gradient(140deg,#f2f7ff,#dfe9ff);border-color:#b9cdf2}
   #btn-treasure.full .tr-hud{color:#1d3f78}
+  /* (?v=125) 💎 보물 줍기 알약 — 폰에서 왼쪽 조이스틱(끝 96px)과 오른쪽 💎 단추(시작 100vw-153px) 사이에
+     들어가도록 가운데에서 살짝 왼쪽으로 옮긴다(옛 ?v=124는 알약 오른쪽이 단추 모서리에 30px 걸쳤다). */
+  #near.tr-near{left:calc(50% - 36px);max-width:calc(100vw - 272px);font-size:11px;padding:5px 9px}
+  #near.tr-near.done{background:rgba(255,247,229,.97);border:1px solid #ecd9a0}
 
   #treasure-modal .sheet{max-width:560px;min-width:0}
   #treasure-modal .tr-head{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-right:40px}
@@ -2399,6 +2404,10 @@
   .tr-row.zone{background:#fffdf6;border-color:#ecdfb4;cursor:default}
   .tr-row.zone.found{background:#f6fbf3;border-color:#cfe4c4}
   .tr-row.zone .n{white-space:normal;line-height:1.35}
+  /* (?v=125) 오늘 10회를 모두 채웠을 때 목록 맨 위에 뜨는 완료 줄 */
+  .tr-row.zone.done{background:#fff7e5;border-color:#e8c766;color:#6f5306}
+  .tr-row.zone.done .n{font-weight:900;color:#6f5306}
+  .tr-row.zone.done .h{color:#8a6d1f}
   #treasure-modal .tr-footnote{margin:10px 0 0;font-size:11px;font-weight:700;line-height:1.55;color:#7c8aa0}
   #treasure-modal .tr-footnote b{color:#8a6d1f}
   .tr-foot{margin:10px 0 0;font-size:10.5px;font-weight:700;line-height:1.5;color:#8d9bb3}
@@ -3780,8 +3789,8 @@
   <!-- 💼 (?v=122) 경리과 장부 — 2층 경리과 근처에서만 JS(acctHud)가 보인다 -->
   <button class="fab" id="btn-acct" style="display:none" aria-haspopup="dialog" aria-hidden="true"
           title="경리과 장부 — 회사 매매 손익·수입/지출·예정 예산·세무 상태"><span class="ico">💼</span>경리 장부</button>
-  <!-- 💎 (?v=124) 반짝이는 보물찾기 진행 알약 — 1층 로비·종목방 20곳 랜덤 배치, 주우면 10~50 DKD -->
-  <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="반짝이는 보물찾기 — 1층 로비·종목방 20곳, 주우면 10~50 DKD"><span class="ico">💎</span><span class="tr-hud" id="tr-hud">0/20</span><em class="tr-today" id="tr-today">오늘 +0 DKD</em></button>
+  <!-- 💎 (?v=125) 반짝이는 보물찾기 진행 알약 — 1층 로비·종목방 20곳 랜덤 배치(10~50 DKD) · 개인당 하루 10회 -->
+  <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="반짝이는 보물찾기 — 1층 로비·종목방 20곳, 주우면 10~50 DKD(개인당 하루 10회)"><span class="ico">💎</span><span class="tr-hud" id="tr-hud">0/10</span><em class="tr-today" id="tr-today">오늘 +0 DKD</em></button>
   <div id="greet" style="display:none">
     <button type="button" class="fab greet" id="btn-wave" title="손 흔들어 인사" aria-label="손 흔들어 인사"><span class="ico">👋</span>손흔들기</button>
     <button type="button" class="fab greet" id="btn-bow" title="꾸벅 인사" aria-label="꾸벅 인사"><span class="ico">🙇</span>인사</button>
@@ -4319,7 +4328,7 @@
   </div>
 </div>
 
-<!-- 💎 (?v=124) 반짝이는 보물찾기 — 1층 로비·종목방 20곳 랜덤 배치, 주우면 10~50 DKD -->
+<!-- 💎 (?v=125) 반짝이는 보물찾기 — 1층 로비·종목방 20곳 랜덤 배치, 주우면 10~50 DKD · 개인당 하루 10회(한국 시간 자정 초기화) -->
 <div id="treasure-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tr-title">
   <div class="sheet small">
     <button class="x" id="tr-close" aria-label="닫기">✕</button>
@@ -4327,12 +4336,13 @@
       <span class="chip tr-chip">💎 3D 보물찾기</span>
       <h2 id="tr-title">1층 로비·종목방의 반짝이는 보물을 주우세요</h2>
       <div class="tr-count">
-        <span class="tr-pill" id="tr-found-pill">주운 보물 <b>0/20</b></span>
+        <span class="tr-pill" id="tr-found-pill">오늘 주운 보물 <b>0/10회</b></span>
         <span class="tr-pill" id="tr-today-pill">오늘 얻은 DKD <b>+0 DKD</b></span>
+        <span class="tr-pill" id="tr-board-pill">이번 판 <b>0/20</b></span>
       </div>
     </div>
     <ul class="tr-list" id="tr-list"></ul>
-    <p class="tr-footnote">💎 반짝이는 보물 <b>20곳</b>이 <b>1층 로비(중앙홀)와 6개 종목방</b>의 안전한 자리 중에서 무작위로 뽑혀 배치됩니다. 가까이 다가가 보석을 탭하거나 안내 알약(<b>💎 반짝이는 보물 · 줍기</b>)·E 키로 주우면 <b>10~50 DKD</b>가 바로 적립됩니다. 보물 위치는 <b>새로고침할 때마다 랜덤하게 바뀌며</b>, 20개를 모두 주우면 새로고침해서 다시 찾을 수 있어요. 오늘 얻은 보물 DKD는 한국 시간 자정에 새로 시작됩니다.</p>
+    <p class="tr-footnote">💎 <b>1층 로비(중앙홀)와 6개 종목방 20곳</b>에 랜덤 배치된 보물 중 <b>개인당 하루 10회까지</b> 주울 수 있으며(보물마다 <b>10~50 DKD</b>), <b>한국 시간 자정에 횟수가 초기화</b>됩니다. 가까이 다가가 보석을 탭하거나 안내 알약(<b>💎 보물 줍기</b>)·E 키로 주우면 바로 적립되고, 위치는 <b>새로고침할 때마다 랜덤하게</b> 바뀝니다. 10회를 모두 채우면 내일 자정(한국 시간)에 다시 열립니다.</p>
   </div>
 </div>
 
@@ -20816,6 +20826,7 @@
 
   function updateNearHint() {
     var el = $('near');
+    el.classList.remove('tr-near'); el.classList.remove('done');   // 💎 보물 알약 전용 모양은 매 프레임 새로 정한다(?v=125)
     state.nearArcade = null;
     state.nearArt = null;
     state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
@@ -21120,13 +21131,16 @@
         return;
       }
     }
-    // 💎 반짝이는 보물 — 2.9m 안에 서면 줍기 안내 알약
+    // 💎 반짝이는 보물 — 2.9m 안에 서면 줍기 안내 알약(오늘 10회를 채웠으면 완료 안내)
     var ch1 = trNearestChest(p);
     if (ch1) {
       state.nearTreasure = ch1; state.near = null; state.nearTV = null;
       state.nearDesk = null; state.nearPickle = null;
-      var ct1 = '💎 반짝이는 보물 · 줍기';
+      var trDone = trLimitDone();
+      var ct1 = trDone ? '🎁 10회 완료' : '💎 보물 줍기';
       if ($('near-text').textContent !== ct1) $('near-text').textContent = ct1;
+      el.classList.add('tr-near');
+      if (trDone) el.classList.add('done');
       el.classList.add('show');
       return;
     }
@@ -30430,8 +30444,10 @@
       if (typeof TREASURE === 'undefined') return null;
       var tzs = trZoneSummary(), tot = TREASURE.total, got = TREASURE.collected.length;
       var lines = [lead + '3D 보물찾기는 1층 로비(중앙홀)와 6개 국제상품 전시실(종목방)에 반짝이는 보석 보물 ' + tot + '곳을 무작위로 배치한 놀이입니다.',
-        '보석에 2.9m 안으로 다가가 보석을 탭하거나 안내 알약(💎 반짝이는 보물 · 줍기) 또는 E 키로 주우면 10~50 DKD가 바로 적립됩니다(지금 이 판 ' + got + '/' + tot + ' 주움 · 오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD).',
-        '보물 자리는 후보 87곳 중에서 매 방문·새로고침마다 무작위로 20곳이 뽑혀 바뀌고, 20개를 모두 주울 수 있습니다. 오늘 얻은 보물 DKD는 한국 시간 자정에 새로 시작됩니다.'];
+        '보석에 2.9m 안으로 다가가 보석을 탭하거나 안내 알약(💎 보물 줍기) 또는 E 키로 주우면 10~50 DKD가 바로 적립됩니다(지금 이 판 ' + got + '/' + tot + ' 주움 · 오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD).',
+        '개인당 하루 ' + TREASURE_LIMIT + '회까지 주울 수 있고, ' + TREASURE_LIMIT + '회를 채우면 더 주울 수 없으며 DKD도 적립되지 않습니다(새로고침해도 횟수는 그대로). 지금 오늘 ' + trTodayCount() + '/' + TREASURE_LIMIT + '회 사용 · 남은 ' + trRemaining() + '회이고, 한국 시간 자정에 0/' + TREASURE_LIMIT + '로 초기화됩니다.',
+        '보물 자리는 후보 87곳 중에서 매 방문·새로고침마다 무작위로 20곳이 뽑혀 바뀝니다.'];
+      if (trLimitDone()) lines.push('오늘 ' + TREASURE_LIMIT + '회를 모두 완료하셨습니다 — 내일 자정(한국 시간)에 다시 열립니다.');
       lines.push('구역별 남은 보물 — ' + tzs.map(function (z) { return z.name + ' ' + z.remaining + '개'; }).join(' · '));
       return { reply: lines.join('\n') + tail, moves: null };
     }
@@ -31313,13 +31329,13 @@
           ? '1층 남쪽 「🎬 문화공간」 문으로 들어가 긴 통로를 따라가면 왼쪽 두 번째 독립 방이 「🎤 노래방」입니다. 동쪽 벽의 3D 노래방 기기(또는 그 위 마이크)를 누르면 창이 열립니다(3.4m 안에서는 E 키나 아래 알약으로도 열림 · 포털·비밀번호·인증 절차 없음). 기본 선곡 36곡(채널 노래 쇼츠)에 유튜브 주소·검색으로 반주(MR)를 찾아 부르고, 에코·마이크·반주 음량을 조절합니다. 부르는 소리는 노래방 음성방(karaoke)의 같은 방 방문자에게만 듣기 전용으로 실시간 전달됩니다(마이크를 켜지 않아도 들립니다). 기기 앞 3.4m 안에서 안내가 뜨고, 창을 닫으면 반주가 멈춥니다.'
           : '1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」의 3D 기기 — 36곡·유튜브 반주, 에코·마이크, 같은 노래방 방 사람에게만 듣기 전용으로 들린다',
         treasure: askTre
-          ? '3D 보물찾기 — 1층 로비(중앙홀)와 6개 국제상품 전시실(통화·금속·지수·금리·에너지·농축산물)의 안전한 후보 자리 87곳 중에서 매 방문·새로고침마다 무작위로 20곳을 뽑아 반짝이는 황금 다면체 보석을 배치합니다. 2.9m 안으로 다가가 보석을 탭하거나 안내 알약(💎 반짝이는 보물 · 줍기) 또는 E 키로 주우면 10~50 DKD가 랜덤으로 즉시 적립되고(한 판 20개 모두 수집 가능), 반짝이며 사라집니다. 💎 보물찾기 창에서 구역별(로비·6개 종목방) 남은 보물 개수를 볼 수 있고, 위치는 새로고침할 때마다 랜덤하게 바뀝니다. 오늘 얻은 보물 DKD는 한국 시간 자정에 새로 시작됩니다.'
-          : '3D 보물찾기 — 1층 로비·6개 종목방에 반짝이는 보석 20곳 랜덤 배치, 다가가서 주우면 10~50 DKD, 위치는 새로고침마다 랜덤 변경',
+          ? '3D 보물찾기 — 1층 로비(중앙홀)와 6개 국제상품 전시실(통화·금속·지수·금리·에너지·농축산물)의 안전한 후보 자리 87곳 중에서 매 방문·새로고침마다 무작위로 20곳을 뽑아 반짝이는 황금 다면체 보석을 배치합니다. 2.9m 안으로 다가가 보석을 탭하거나 안내 알약(💎 보물 줍기) 또는 E 키로 주우면 10~50 DKD가 랜덤으로 즉시 적립됩니다. 개인당 하루 ' + TREASURE_LIMIT + '회 제한으로, ' + TREASURE_LIMIT + '회를 모두 주우면 그날은 더 주울 수 없고 DKD도 적립되지 않으며(새로고침해도 우회 불가), 한국 시간 자정에 ' + TREASURE_LIMIT + '회가 다시 열립니다. 💎 보물찾기 창에서 오늘 주운 횟수(10회 중 몇 회)·오늘 얻은 DKD와 구역별(로비·6개 종목방) 남은 보물 개수를 볼 수 있고, 보물 위치는 새로고침할 때마다 랜덤하게 바뀝니다.'
+          : '3D 보물찾기 — 1층 로비·6개 종목방 20곳 랜덤 배치, 다가가서 주우면 10~50 DKD, 개인당 하루 ' + TREASURE_LIMIT + '회(한국 시간 자정 초기화), 위치는 새로고침마다 랜덤 변경',
         memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
         cinema: askCin
           ? '1층 남쪽 「🎬 문화공간」 — 중앙홀 남쪽 벽(z=13) 문(x=-5.5, 폭 5m)으로 들어가면 남쪽으로 43m 뚫린 긴 통로(폭 5m · 천장 6m · 레드/골드 카펫 런웨이)가 있고, 왼쪽(동쪽)에 독립된 방이 둘 있습니다. 첫 번째 방이 「🎬 무료 영화관」 — x -3~17 × z 15~35(20×20m · 천장 7m), 문은 통로 쪽 z=25(폭 4m)이며 동쪽 벽(x=16.5)에 폭 10.8m 대형 시네마 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석, 앉으면 동쪽 스크린 정면을 바라봄)이 있습니다. 두 번째 방은 「🎤 노래방」입니다. 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열리고, 지금은 ' + CINEMA_FILMS.length + '편(한국 고전 명작 ' + CINEMA_FILMS.filter(function (f) { return f.cats.indexOf('korean') >= 0; }).length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작)을 장르별로 고를 수 있습니다. 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선, 자동 재생 없음, ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게 재생됩니다. 유튜브 주소를 직접 넣어 재생할 수도 있습니다.'
           : '1층 남쪽 「🎬 문화공간」 긴 통로 왼쪽 첫 번째 방이 「🎬 무료 영화관」 — 10.8m 스크린 · 극장 의자 32석 · 무료 공개 영화 ' + CINEMA_FILMS.length + '편, 두 번째 방이 「🎤 노래방」 (3D 기기·무대)',
-        dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 반짝이는 보물 줍기 10~50 DKD(보물마다 랜덤 · 20곳 모두 수집 가능), 오락실은 그날 처음 게임 레벨을 깰 때 +20(하루 1회 · 게임 레벨은 매일 자정에 Lv.1로 초기화)을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
+        dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 반짝이는 보물 줍기 10~50 DKD(보물마다 랜덤 · 개인당 하루 ' + TREASURE_LIMIT + '회까지), 오락실은 그날 처음 게임 레벨을 깰 때 +20(하루 1회 · 게임 레벨은 매일 자정에 Lv.1로 초기화)을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
       },
       doctrine: '독도국제무역.com — 정확한 정보와 신뢰가 1순위. 확인된 값만 수치로 말하고, 보물·노래방·메모판 위치와 이벤트 내용은 features·treasure_boxes에 적힌 그대로만 말한다(적혀 있지 않으면 지어내지 말고 전시관 창에서 확인을 안내).',
       access: '1층(중앙홀·6개 전시실·문화공간)과 27F·108F·120F·200F는 누구나 자유롭게 들어갑니다. 다만 2층 본사(독도 오션뷰 회의실·경리과)와 3층 변곡 연구실은 회장님 전용이라 관리자 PIN을 넣은 기기만 들어갈 수 있습니다(방문자에게 열려 있지 않음). 1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」 기기는 누구나 직접 열 수 있습니다.'
@@ -31331,7 +31347,8 @@
       });
       gallery.treasure_today = { found: TREASURE.collected.length, total: TREASURE.total,
                                  dkd: TREASURE.today.dkd, count: TREASURE.today.count,
-                                 note: '보물 위치는 새로고침할 때마다 랜덤하게 바뀐다 · 한 판 20곳 모두 수집 가능 · 10~50 DKD' };
+                                 limit: TREASURE_LIMIT, remaining: trRemaining(), done: trLimitDone(),
+                                 note: '보물 위치는 새로고침할 때마다 랜덤하게 바뀐다 · 개인당 하루 ' + TREASURE_LIMIT + '회 제한(10~50 DKD) · 한국 시간 자정에 횟수 초기화' };
     }
     if (/노래|반주|마이크|에코|가요|karaoke/i.test(low) && typeof KARAOKE_SONGS !== 'undefined') {
       gallery.karaoke_songs = KARAOKE_SONGS.map(function (s) { return s.title; }).slice(0, 40);
@@ -31422,9 +31439,9 @@
             : (/보물|상자|반짝|이벤트/.test(low) ? 'treasure'
             : (/메모|방명록/.test(low) ? 'memo'
             : (/영화|영화관|극장|시네마|상영/.test(low) ? 'cinema' : '')));
-          var briefF = { karaoke: '1층 문화공간 통로 왼쪽 두 번째 방 「🎤 노래방」(누구나 이용)', treasure: '3D 보물찾기 — 1층 로비·종목방 20곳 반짝이는 보물(10~50 DKD)',
+          var briefF = { karaoke: '1층 문화공간 통로 왼쪽 두 번째 방 「🎤 노래방」(누구나 이용)', treasure: '3D 보물찾기 — 1층 로비·종목방 20곳 반짝이는 보물(10~50 DKD · 개인당 하루 ' + TREASURE_LIMIT + '회)',
                          memo: '중앙홀 양면 메모판', cinema: '1층 문화공간 통로 왼쪽 첫 번째 방 「🎬 무료 영화관」 — 10.8m 스크린·32석',
-                         dkd: '🪙 독도코인(DKD) 지갑 — 출석 +10·보물 줍기 10~50·오락실 하루 1회 +20(자정 Lv.1 초기화), 브라우저에만 저장되는 내부 전용 코인' };
+                         dkd: '🪙 독도코인(DKD) 지갑 — 출석 +10·보물 줍기 10~50(하루 ' + TREASURE_LIMIT + '회까지)·오락실 하루 1회 +20(자정 Lv.1 초기화), 브라우저에만 저장되는 내부 전용 코인' };
           var out = {};
           Object.keys(f).forEach(function (k) { out[k] = (k === keepF) ? f[k] : (briefF[k] || ''); });
           c.gallery.features = out;
@@ -33731,17 +33748,21 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     💎 3D 반짝이는 보물찾기 (?v=124) — 1층 로비(중앙홀)와 6개 국제상품
+     💎 3D 반짝이는 보물찾기 (?v=125) — 1층 로비(중앙홀)와 6개 국제상품
      전시실(종목방)의 안전한 후보 자리 TR_SPOTS(87곳) 중에서 매 방문·새로고침마다
      20곳을 무작위로 뽑아 반짝이는 황금 보석을 놓는다.
      · 다가가서 줍기(보석 탭 · 안내 알약 · E 키) → 10~50 DKD 랜덤 적립(5 DKD 단위).
-     · 한 판 20개를 모두 주울 수 있고, 새로고침하면 자리가 새로 랜덤 배치된다.
-     · 오늘 얻은 보물 DKD는 localStorage('mg_treasure_daily_v2')에 날짜와 함께 남기고
-       한국 시간 자정이 지나면 새 판이 된다.
+     · **개인당 하루 10회 제한** — 10회를 채우면 11번째 보물은 주울 수 없고 DKD도
+       적립되지 않는다(새로고침해도 횟수가 localStorage('mg_treasure_daily_v2')에
+       남아 있어 우회할 수 없다).
+     · 오늘 횟수·오늘 얻은 DKD는 한국 시간 자정에 0으로 초기화된다.
+     · 20곳 랜덤 배치와 새로고침 시 재배치는 그대로다(보물은 보이지만 10회를 채우면 못 준다).
      · 2·3층(회장님 전용)과 문화공간에는 놓지 않는다.
      ══════════════════════════════════════════════════════════════════ */
+  var TREASURE_LIMIT = 10;        // 🎁 개인당 하루 10회(한국 시간 자정 초기화)
   var TREASURE = {
-    total: 20, chosen: [], collected: [], today: { date: '', dkd: 0, count: 0 },
+    total: 20, limit: TREASURE_LIMIT, chosen: [], collected: [],
+    today: { date: '', dkd: 0, count: 0 },
     chests: {}, group: null, ready: false, bursts: [], day: '', dayT: 0
   };
   var TR_TODAY_KEY = 'mg_treasure_daily_v2';
@@ -33924,6 +33945,13 @@
 
   function trIsCollected(id) { return TREASURE.collected.indexOf(id) >= 0; }
   function trTotal() { return TREASURE.total; }
+  /* 🎁 개인당 하루 10회 — 오늘 사용 횟수·남은 횟수·완료 여부 */
+  function trTodayCount() { return Math.max(0, Math.floor(TREASURE.today.count || 0)); }
+  function trRemaining() { return Math.max(0, TREASURE_LIMIT - trTodayCount()); }
+  function trLimitDone() { return trRemaining() <= 0; }
+  function trLimitMsg() {
+    return '🎁 오늘 보물찾기 ' + TREASURE_LIMIT + '회를 모두 완료했어요! 내일 자정(한국 시간)에 다시 열립니다.';
+  }
 
   function trZoneSummary() {
     var out = [];
@@ -33942,16 +33970,22 @@
 
   function trUpdateHud() {
     var total = TREASURE.total, got = TREASURE.collected.length;
+    var used = trTodayCount(), lim = TREASURE_LIMIT, left = trRemaining();
     var hud = $('tr-hud'), today = $('tr-today'), btn = $('btn-treasure');
-    if (hud) hud.textContent = got + '/' + total;
+    if (hud) hud.textContent = used + '/' + lim;
     if (today) today.textContent = '오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD';
     if (btn) {
-      btn.classList.toggle('full', got >= total);
-      btn.setAttribute('aria-label', '반짝이는 보물찾기 ' + got + '/' + total + ' · 오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD');
+      btn.classList.toggle('full', trLimitDone());
+      btn.title = trLimitDone()
+        ? '오늘 보물찾기 ' + lim + '회 완료 — 내일 자정(한국 시간)에 다시 열립니다'
+        : '반짝이는 보물찾기 — 오늘 ' + used + '/' + lim + '회 사용 · 남은 ' + left + '회 · 10~50 DKD';
+      btn.setAttribute('aria-label', '반짝이는 보물찾기 · 오늘 ' + used + '/' + lim + '회 사용 · 남은 ' +
+        left + '회 · 오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD');
     }
-    var fp = $('tr-found-pill'), tp = $('tr-today-pill');
-    if (fp) fp.innerHTML = '주운 보물 <b>' + got + '/' + total + '</b>';
+    var fp = $('tr-found-pill'), tp = $('tr-today-pill'), bp = $('tr-board-pill');
+    if (fp) fp.innerHTML = '오늘 주운 보물 <b>' + used + '/' + lim + '회</b>';
     if (tp) tp.innerHTML = '오늘 얻은 DKD <b>+' + dkdFmt(TREASURE.today.dkd) + ' DKD</b>';
+    if (bp) bp.innerHTML = '이번 판 <b>' + got + '/' + total + '</b>';
   }
 
   /* ── 3D 반짝이는 보물 — 도형·재질·텍스처는 20곳이 함께 쓴다(모바일 WebGL 부담 최소) ── */
@@ -34163,19 +34197,34 @@
 
   function trRenderZones() {
     var ul = $('tr-list'); if (!ul) return;
-    ul.innerHTML = trZoneSummary().map(function (z) {
+    var html = '';
+    /* (?v=125) 오늘 10회를 채웠으면 맨 위에 완료 줄을 둔다 */
+    if (trLimitDone()) {
+      html += '<li><div class="tr-row zone done">' +
+        '<span class="st">🎁</span>' +
+        '<span class="n">오늘 보물찾기 ' + TREASURE_LIMIT + '회 완료 — 내일 자정(한국 시간)에 다시 열립니다</span>' +
+        '<span class="h">' + TREASURE_LIMIT + '/' + TREASURE_LIMIT + '</span></div></li>';
+    }
+    html += trZoneSummary().map(function (z) {
       var done = z.remaining <= 0;
       return '<li><div class="tr-row zone ' + (done ? 'found' : '') + '">' +
         '<span class="st">' + z.icon + '</span>' +
         '<span class="n">' + escapeHtml(z.name) + ' · ' + z.got + '/' + z.total + ' 주움</span>' +
         '<span class="h">' + (done ? '✅ 모두 주움' : '남은 보물 ' + z.remaining + '개') + '</span></div></li>';
     }).join('');
+    ul.innerHTML = html;
   }
 
-  /* 💎 줍기 — 가까이(2.9m 안) 있으면 10~50 DKD(5 단위)를 바로 적립하고 반짝이며 사라진다 */
+  /* 💎 줍기 — 가까이(2.9m 안) 있으면 10~50 DKD(5 단위)를 바로 적립하고 반짝이며 사라진다.
+     (?v=125) 개인당 하루 10회를 채우면 더 주을 수 없고 DKD도 적립되지 않는다. */
   function trCollect(id) {
     var c = TREASURE.chests[id];
     if (!c || c.taken) return 0;
+    if (trLimitDone()) {
+      toast(trLimitMsg(), 4200);
+      trUpdateHud(); trRenderZones();
+      return 0;
+    }
     var pp = state.avatar ? state.avatar.position : null;
     if (pp && Math.hypot(pp.x - c.group.position.x, pp.z - c.group.position.z) > TR_R + 0.35) {
       toast('💎 가까이 다가가서 주워 주세요', 1800);
@@ -34190,12 +34239,17 @@
     trSpawnBurst(c.group.position.x, c.group.position.z);
 
     var amt = 10 + 5 * Math.floor(Math.random() * 9);          // 10, 15, 20, … 50 DKD
-    TREASURE.today.dkd += amt; TREASURE.today.count += 1;
+    TREASURE.today.dkd += amt;
+    TREASURE.today.count = Math.min(TREASURE_LIMIT, trTodayCount() + 1);
     trSaveToday();
     dkdReward(amt, '💎 보물 줍기', true);                      // 지갑·거래 내역에 기록(토스트는 아래에서)
-    toast('💎 +' + amt + ' DKD 획득! (오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD)', 2600);
+    toast('💎 +' + amt + ' DKD 획득! (오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD · ' +
+          trTodayCount() + '/' + TREASURE_LIMIT + '회)', 2600);
     trUpdateHud(); trRenderZones();
-    if (TREASURE.collected.length >= TREASURE.total) {
+    if (trLimitDone()) {
+      /* (?v=125) 10회째를 주운 직후 — 오늘 몫을 다 채웠다고 알린다 */
+      setTimeout(function () { toast(trLimitMsg(), 4400); trUpdateHud(); trRenderZones(); }, 1500);
+    } else if (TREASURE.collected.length >= TREASURE.total) {
       setTimeout(function () {
         toast('🎉 반짝이는 보물 20개를 모두 주웠어요! 새로고침하면 새 자리로 다시 배치됩니다', 4200);
       }, 700);
@@ -34254,7 +34308,7 @@
   }
 
   /* ══ 🪙 독도코인(DKD) 지갑 — 1단계 전시관 내부 전용 포인트 ═══════════
-     · 보상: 일일 출석 +10 (한국 시간 하루 1회) · 반짝이는 보물 줍기 10~50 · 오락실 그날 첫 클리어 +20 (하루 1회)
+     · 보상: 일일 출석 +10 (한국 시간 하루 1회) · 반짝이는 보물 줍기 10~50 (하루 10회까지) · 오락실 그날 첫 클리어 +20 (하루 1회)
      · 잔액·내역은 이 브라우저(localStorage 'mg_dkd_v1')에만 저장한다 — 서버 전송 없음.
      · 발행량·배분·비전은 dkd_token.json(없거나 file://이면 내장 FALLBACK)을 따른다.
      ═════════════════════════════════════════════════════════════ */
@@ -56255,13 +56309,26 @@ window.addEventListener('resize', function () {
             });
           },
           collected: function () { return TREASURE.collected.slice(); },
-          today: function () { return { date: TREASURE.today.date, dkd: TREASURE.today.dkd, count: TREASURE.today.count }; },
+          today: function () {
+            return { date: TREASURE.today.date, dkd: TREASURE.today.dkd, count: TREASURE.today.count,
+                     limit: TREASURE_LIMIT, remaining: trRemaining(), done: trLimitDone() };
+          },
+          limit: function () { return TREASURE_LIMIT; },
+          remaining: trRemaining,
+          done: trLimitDone,
           date: trKstDate,
+          near: function () {
+            var n = $('near');
+            return { show: !!(n && n.classList.contains('show')), trClass: !!(n && n.classList.contains('tr-near')),
+                     doneClass: !!(n && n.classList.contains('done')),
+                     text: $('near-text') ? $('near-text').textContent : '' };
+          },
           hud: function () {
             return { hud: $('tr-hud') ? $('tr-hud').textContent : '',
                      today: $('tr-today') ? $('tr-today').textContent : '',
                      found: $('tr-found-pill') ? $('tr-found-pill').textContent : '',
                      todayPill: $('tr-today-pill') ? $('tr-today-pill').textContent : '',
+                     boardPill: $('tr-board-pill') ? $('tr-board-pill').textContent : '',
                      zones: $('tr-list') ? $('tr-list').innerText : '' };
           },
           chests: function () {
