@@ -123,12 +123,13 @@ def main():
         except ValueError as e:
             raise SystemExit(f"secretary_brief.json 을 읽지 못했습니다: {e}")
 
-    treasures = None
+    # (?v=124) 보물찾기는 1층 로비·종목방 후보 좌표 중 20곳을 매 방문 무작위 배치하는 방식으로
+    #   바뀌어 페이지에 외부 이벤트 목록을 내장하지 않는다. treasures.json 은 설정 메타만 남긴다.
+    treasure_meta = None
     if os.path.exists(TREASURES):
         try:
             treasures = _load_json(TREASURES)
-            if not treasures.get("items"):
-                treasures = None
+            treasure_meta = treasures.get("meta")
         except ValueError as e:
             raise SystemExit(f"treasures.json 을 읽지 못했습니다: {e}")
 
@@ -149,8 +150,7 @@ def main():
             .replace("/*__EXHIBITS_JSON__*/", _embed(data))
             .replace("/*__CATALOG_JSON__*/", _embed(catalog) if catalog else "null")
             .replace("/*__NEWS_JSON__*/", _embed(news) if news else "null")
-            .replace("/*__SECRETARY_BRIEF_JSON__*/", _embed(brief) if brief else "null")
-            .replace("/*__TREASURES_JSON__*/", _embed(treasures) if treasures else "null"))
+            .replace("/*__SECRETARY_BRIEF_JSON__*/", _embed(brief) if brief else "null"))
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(html)
 
@@ -179,11 +179,12 @@ def main():
     else:
         print("  secretary_brief.json 없음 · 희망이는 뉴스·종목 데이터로만 답합니다"
               "(python3 export_brief.py 로 만들 수 있습니다)")
-    if treasures:
-        print(f"  treasures.json 내장 · 🎁 보물상자 {len(treasures.get('items', []))}개 "
-              f"(하루 {treasures.get('meta', {}).get('daily_limit', 5)}회 · 확인 {treasures.get('meta', {}).get('checked_at', '')})")
+    if treasure_meta:
+        print(f"  treasures.json = 💎 반짝이는 보물찾기 설정 메타(외부 이벤트 목록 없음 · 후보 "
+              f"{treasure_meta.get('candidate_spots', 87)}곳 중 {treasure_meta.get('count', 20)}곳 랜덤 · "
+              f"{treasure_meta.get('reward_min', 10)}~{treasure_meta.get('reward_max', 50)} DKD)")
     else:
-        print("  treasures.json 없음 · 보물찾기는 '준비 중' 상태로 남습니다")
+        print("  treasures.json 없음 · 보물찾기 후보 좌표는 페이지 내장 TR_SPOTS 사용")
 
 
 if __name__ == "__main__":

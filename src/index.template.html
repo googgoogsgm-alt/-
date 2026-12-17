@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 💎 (?v=124) 보물찾기 전면 개편 — 기존 이벤트 보물상자 8개·하루 5회 제한 삭제, 1층 로비+6개 종목방 후보 87곳 중 매 방문·새로고침마다 20곳 랜덤 배치, 반짝이는 황금 다면체 보석(회전·발광·스파클), 줍기(2.9m) → 10~50 DKD 랜덤 적립, HUD·모달 구역별 남은 보물·희망이/프런트데스크 안내 정합 -->
 <!-- 🔒 (?v=123) 2·3층 회장님 전용 — 2층 본사(오션뷰 회의실·경리과)와 3층 변곡 연구실을 관리자 PIN 인증 기기만 출입한다. 엘리베이터·포털·teleport·좌석·setFloor·콘솔 API 전 경로 차단, 잠금 창 문구·PIN 뒤 이동 위치 통일(2F 회의실·2F 경리과·3F), 2층 직원 코드 입장 폐지(회장님 PIN 하나로 통일), 2층 보물상자는 1층으로 이동 -->
 <!-- 💼 (?v=122) 2층 본사 「경리과」 — 회의실 동쪽에 기둥·칸막이 없이 이어 붙인 사무실 · 실시간 경리 현황판(accounting.json + positions.json) · 세리 과장(다가가면 브리핑) · 🛗 엘리베이터 「💼 2F 경리과」 · 경리 장부 창(방문자=매매 수익율 요약만 / 회장님 PIN 뒤=수입·지출·예정 예산·세무·간이 전표) -->
 <!-- 🪙 (?v=105) 달 본부 「상품 정보 거래소」 — 돔 안 3D 키오스크 블라인드 티저 + 모바일 거래소 모달(판매 상품·내 구매함·성적표) · 한정판·얼리버드 · 보증형/10배 도전형 · 내 한 표 · 주간 안목 랭킹 -->
@@ -2357,7 +2358,7 @@
   #btn-treasure.full{background:linear-gradient(140deg,#f2f7ff,#dfe9ff);border-color:#b9cdf2}
   #btn-treasure.full .tr-hud{color:#1d3f78}
 
-  #treasure-modal .sheet{max-width:560px}
+  #treasure-modal .sheet{max-width:560px;min-width:0}
   #treasure-modal .tr-head{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-right:40px}
   #treasure-modal .tr-chip{background:linear-gradient(135deg,#7a5c07,#c9a227);color:#fff}
   #treasure-modal h2{margin:6px 0 0;font-size:19px;letter-spacing:-.4px;line-height:1.3}
@@ -2395,6 +2396,11 @@
   .tr-row.found{background:#f6fbf3;border-color:#cfe4c4}
   .tr-row.found .n{color:#2f5c1f}
   .tr-row.locked{background:#f8fafd;border-style:dashed;cursor:default}
+  .tr-row.zone{background:#fffdf6;border-color:#ecdfb4;cursor:default}
+  .tr-row.zone.found{background:#f6fbf3;border-color:#cfe4c4}
+  .tr-row.zone .n{white-space:normal;line-height:1.35}
+  #treasure-modal .tr-footnote{margin:10px 0 0;font-size:11px;font-weight:700;line-height:1.55;color:#7c8aa0}
+  #treasure-modal .tr-footnote b{color:#8a6d1f}
   .tr-foot{margin:10px 0 0;font-size:10.5px;font-weight:700;line-height:1.5;color:#8d9bb3}
   .tr-foot b{color:#8a6d1f}
   @media (max-width:760px){
@@ -3774,8 +3780,8 @@
   <!-- 💼 (?v=122) 경리과 장부 — 2층 경리과 근처에서만 JS(acctHud)가 보인다 -->
   <button class="fab" id="btn-acct" style="display:none" aria-haspopup="dialog" aria-hidden="true"
           title="경리과 장부 — 회사 매매 손익·수입/지출·예정 예산·세무 상태"><span class="ico">💼</span>경리 장부</button>
-  <!-- 🎁 보물찾기 진행 알약 — 글자가 가장 길어서 단추 줄의 맨 아래에 두어 정렬이 안정적이다 (?v=70) -->
-  <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="보물찾기 진행 상황과 힌트"><span class="ico">🎁</span><span class="tr-hud" id="tr-hud">0/8</span><em class="tr-today" id="tr-today">오늘 0/5</em></button>
+  <!-- 💎 (?v=124) 반짝이는 보물찾기 진행 알약 — 1층 로비·종목방 20곳 랜덤 배치, 주우면 10~50 DKD -->
+  <button class="fab" id="btn-treasure" aria-haspopup="dialog" title="반짝이는 보물찾기 — 1층 로비·종목방 20곳, 주우면 10~50 DKD"><span class="ico">💎</span><span class="tr-hud" id="tr-hud">0/20</span><em class="tr-today" id="tr-today">오늘 +0 DKD</em></button>
   <div id="greet" style="display:none">
     <button type="button" class="fab greet" id="btn-wave" title="손 흔들어 인사" aria-label="손 흔들어 인사"><span class="ico">👋</span>손흔들기</button>
     <button type="button" class="fab greet" id="btn-bow" title="꾸벅 인사" aria-label="꾸벅 인사"><span class="ico">🙇</span>인사</button>
@@ -4313,20 +4319,20 @@
   </div>
 </div>
 
+<!-- 💎 (?v=124) 반짝이는 보물찾기 — 1층 로비·종목방 20곳 랜덤 배치, 주우면 10~50 DKD -->
 <div id="treasure-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tr-title">
   <div class="sheet small">
     <button class="x" id="tr-close" aria-label="닫기">✕</button>
     <div class="tr-head">
-      <span class="chip tr-chip">🎁 3D 보물찾기</span>
-      <h2 id="tr-title">전시관 곳곳의 보물상자를 찾아보세요</h2>
+      <span class="chip tr-chip">💎 3D 보물찾기</span>
+      <h2 id="tr-title">1층 로비·종목방의 반짝이는 보물을 주우세요</h2>
       <div class="tr-count">
-        <span class="tr-pill" id="tr-found-pill">찾은 보물 <b>0/8</b></span>
-        <span class="tr-pill" id="tr-today-pill">오늘 남은 횟수 <b>5/5회</b></span>
+        <span class="tr-pill" id="tr-found-pill">주운 보물 <b>0/20</b></span>
+        <span class="tr-pill" id="tr-today-pill">오늘 얻은 DKD <b>+0 DKD</b></span>
       </div>
     </div>
-    <div id="tr-card" class="tr-card hidden" aria-live="polite"></div>
     <ul class="tr-list" id="tr-list"></ul>
-    <p class="tr-foot">보물상자는 하루 <b>5개</b>까지 새로 열 수 있어요. 남은 횟수는 한국 시간 자정에 다시 채워지고, 상자 자리도 매일 자정에 새로 바뀝니다. 그날 안에서는 이미 찾은 상자를 횟수 없이 몇 번이든 다시 볼 수 있습니다.</p>
+    <p class="tr-footnote">💎 반짝이는 보물 <b>20곳</b>이 <b>1층 로비(중앙홀)와 6개 종목방</b>의 안전한 자리 중에서 무작위로 뽑혀 배치됩니다. 가까이 다가가 보석을 탭하거나 안내 알약(<b>💎 반짝이는 보물 · 줍기</b>)·E 키로 주우면 <b>10~50 DKD</b>가 바로 적립됩니다. 보물 위치는 <b>새로고침할 때마다 랜덤하게 바뀌며</b>, 20개를 모두 주우면 새로고침해서 다시 찾을 수 있어요. 오늘 얻은 보물 DKD는 한국 시간 자정에 새로 시작됩니다.</p>
   </div>
 </div>
 
@@ -5028,7 +5034,6 @@
 <script>window.__CATALOG_FALLBACK__ = /*__CATALOG_JSON__*/;</script>
 <script>window.__NEWS_FALLBACK__ = /*__NEWS_JSON__*/;</script>
 <script>window.__SECRETARY_BRIEF_FALLBACK__ = /*__SECRETARY_BRIEF_JSON__*/;</script>
-<script>window.__TREASURES_FALLBACK__ = /*__TREASURES_JSON__*/;</script>
 <script>window.__LAB_FALLBACK__ = /*__LAB_JSON__*/;</script>
 <script>
 (function () {
@@ -20517,7 +20522,7 @@
     else if (hit.kind === 'shelter-console') shelterConsoleTap();
     else if (hit.kind === 'cafe-voice') cafeVoiceToggle();
     else if (hit.kind === 'cafe-chat') cafeChatOpen();
-    else if (hit.kind === 'treasure') trOpen(hit.id);
+    else if (hit.kind === 'treasure') trCollect(hit.id);
     else if (hit.kind === 'chair') sitOn(hit.index);
     else if (hit.kind === 'elevator') openTowerLift();
     else if (hit.kind === 'yt120') tw120Open();
@@ -20827,16 +20832,7 @@
     if (state.floor === 2) {
       state.near = null; state.nearTV = null; state.nearDesk = null;
       state.nearKaraoke = false;
-      // 🎁 보물상자 — 3.1m 안에 서면 열기 안내 알약
-      var ch2 = trNearestChest(p);
-      if (ch2) {
-        state.nearTreasure = ch2; state.nearPortal = null; state.nearKaraoke = false;
-        var ct2 = trIsFound(ch2) ? '🎁 보물상자(찾음) · 다시 보기' : '🎁 보물상자 · 열기';
-        if ($('near-text').textContent !== ct2) $('near-text').textContent = ct2;
-        el.classList.add('show');
-        return;
-      }
-      state.nearTreasure = null;
+      state.nearTreasure = null;       // 💎 반짝이는 보물은 1층 로비·종목방에만 있다(?v=124)
       /* 🎙️ 회의실 음성회의 — 1층 '회의실' 문을 없앴으니(2026-12-06) 엘리베이터로 올라온
          이 자리(회의 테이블)에서 직원 코드로 바로 입장할 수 있게 한다. */
       if (!state.meeting && Math.hypot(p.x - MEETING.cx, p.z - MEETING.cz) < 4.6) {
@@ -20873,9 +20869,10 @@
     }
     var capD = Math.hypot(p.x - EVT_POS.capsule.x, p.z - EVT_POS.capsule.z);
     if (capD < 2.2) {
-      // 그날 보물상자가 우체통 옆에 놓이면, 더 가까운 쪽을 안내한다
+      // 반짝이는 보물이 우체통 옆에 놓이면, 더 가까운 쪽을 안내한다
       var chNearCap = trNearestChest(p);
-      var chCapD = chNearCap ? Math.hypot(p.x - chNearCap.x, p.z - chNearCap.z) : 99;
+      var chCapC = chNearCap ? TREASURE.chests[chNearCap] : null;
+      var chCapD = chCapC ? Math.hypot(p.x - chCapC.group.position.x, p.z - chCapC.group.position.z) : 99;
       if (chCapD > capD) {
         state.nearCapsule = true;
         if ($('near-text').textContent !== '🕰️ 독도 타임캡슐 · 눌러서 봉인·열람') {
@@ -20885,12 +20882,12 @@
         return;
       }
     }
-    // 🎁 보물상자 — 벽가에 놓인 상자 3.1m 안
+    // 💎 반짝이는 보물 — 2.9m 안에 서면 줍기 안내 알약
     var ch1 = trNearestChest(p);
     if (ch1) {
       state.nearTreasure = ch1; state.near = null; state.nearTV = null;
       state.nearDesk = null; state.nearPickle = null;
-      var ct1 = trIsFound(ch1) ? '🎁 보물상자(찾음) · 다시 보기' : '🎁 보물상자 · 열기';
+      var ct1 = '💎 반짝이는 보물 · 줍기';
       if ($('near-text').textContent !== ct1) $('near-text').textContent = ct1;
       el.classList.add('show');
       return;
@@ -29005,7 +29002,7 @@
         if (state.nearCinema) { openCinema(); e.preventDefault(); return; }
         if (state.nearLiveCam) { openLiveCam(state.nearLiveCam); e.preventDefault(); return; }
         if (state.nearKaraoke) { openKaraoke(); e.preventDefault(); return; }
-        if (state.nearTreasure) { trOpen(state.nearTreasure); e.preventDefault(); return; }
+        if (state.nearTreasure) { trCollect(state.nearTreasure); e.preventDefault(); return; }
         if (state.nearPickle) { openPickle(state.nearPickle); e.preventDefault(); return; }
         if (state.nearDesk) { openDeskModal(state.nearDesk.who); e.preventDefault(); return; }
         // 안내 알약이 📺 뉴스 TV 를 가리키고 있으면 E 도 그 화면을 연다
@@ -29197,7 +29194,7 @@
       if (state.nearCinema) { openCinema(); return; }
       if (state.nearLiveCam) { openLiveCam(state.nearLiveCam); return; }
       if (state.nearKaraoke) { openKaraoke(); return; }
-      if (state.nearTreasure) { trOpen(state.nearTreasure); return; }
+      if (state.nearTreasure) { trCollect(state.nearTreasure); return; }
       if (state.nearPickle) { openPickle(state.nearPickle); return; }
       if (state.nearDesk) { openDeskModal(state.nearDesk.who); return; }
       if (state.nearTV) { openNewsTV(state.nearTV); return; }
@@ -29395,7 +29392,7 @@
     tickLiveCamScreens(performance.now());   // 🌎 라운지 4면 현지 시계 · 🎧 입체음향 리스너
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
-    updateTreasures(dt);  // 🎁 보물상자 금빛 숨쉬기·둥둥 떠오름
+    updateTreasures(dt);  // 💎 반짝이는 보물 회전·발광·스파클·줍기 연출
     updateFishing(dt);    // 🎣 낚시터 부표 둥실둥실·물결 링 퍼짐
     updateLab(dt);        // 🔬 (?v=76) 3F 연구실 레이더 스캔·바닥 데이터 링
     updateJ27(dt);        // 📜 (?v=81) 27F 매매일지 기록관 — 캔버스 되살리기
@@ -30191,17 +30188,13 @@
     var lead = isH ? heemangAddress() + ', ' : (who === 'lua' ? '네! ' : '');
     var tail = isH ? '' : (who === 'lua' ? '\n\n더 궁금한 게 있으면 또 불러 주세요! 💛'
                                           : '\n\n추가로 확인하실 사항이 있으면 말씀해 주십시오.');
-    if (/보물|상자|이벤트|포인트|복권/.test(low)) {
-      var items = (typeof TREASURE !== 'undefined' && TREASURE.items) || [];
-      if (!items.length) return null;
-      var lines = [lead + '3D 보물찾기는 1층 곳곳 ' + items.length + '개 상자입니다.',
-        '상자를 열면 지금 실제 진행 중인 공식 이벤트(가입비·참여비 없음)의 신청 방법과 링크가 나옵니다.'];
-      items.forEach(function (it) {
-        lines.push('· ' + String(it.title || '').split(' — ')[0] + ' — ' + (it.hint || ''));
-      });
-      if (typeof TREASURE !== 'undefined') {
-        lines.push('오늘 새로 열 수 있는 횟수는 ' + trRemaining() + '/' + TREASURE.limit + '회이고, 상자 자리는 매일 자정(한국 시간)에 새로 바뀝니다. 그날 안에서는 이미 찾은 상자를 횟수 없이 다시 볼 수 있습니다.');
-      }
+    if (/보물|상자|반짝|이벤트|포인트|복권/.test(low)) {
+      if (typeof TREASURE === 'undefined') return null;
+      var tzs = trZoneSummary(), tot = TREASURE.total, got = TREASURE.collected.length;
+      var lines = [lead + '3D 보물찾기는 1층 로비(중앙홀)와 6개 국제상품 전시실(종목방)에 반짝이는 보석 보물 ' + tot + '곳을 무작위로 배치한 놀이입니다.',
+        '보석에 2.9m 안으로 다가가 보석을 탭하거나 안내 알약(💎 반짝이는 보물 · 줍기) 또는 E 키로 주우면 10~50 DKD가 바로 적립됩니다(지금 이 판 ' + got + '/' + tot + ' 주움 · 오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD).',
+        '보물 자리는 후보 87곳 중에서 매 방문·새로고침마다 무작위로 20곳이 뽑혀 바뀌고, 20개를 모두 주울 수 있습니다. 오늘 얻은 보물 DKD는 한국 시간 자정에 새로 시작됩니다.'];
+      lines.push('구역별 남은 보물 — ' + tzs.map(function (z) { return z.name + ' ' + z.remaining + '개'; }).join(' · '));
       return { reply: lines.join('\n') + tail, moves: null };
     }
     if (/노래|반주|마이크|에코|가요|karaoke/i.test(low)) {
@@ -31068,7 +31061,7 @@
     });
 
     // 전시관 소개 — 희망이가 노래방·보물찾기·메모판까지 안내할 수 있게 최신 기능을 모두 담는다
-    var askTre = /보물|상자|이벤트|포인트|복권/.test(low);
+    var askTre = /보물|상자|반짝|이벤트|포인트|복권/.test(low);
     var askKar = /노래|반주|마이크|에코|가요|karaoke/i.test(low);
     var askCin = /영화|영화관|극장|시네마|상영|cinema|movie/i.test(low);
     var gallery = {
@@ -31082,25 +31075,25 @@
           ? '1층 남쪽 「🎬 문화공간」 문으로 들어가 긴 통로를 따라가면 왼쪽 두 번째 독립 방이 「🎤 노래방」입니다. 동쪽 벽의 3D 노래방 기기(또는 그 위 마이크)를 누르면 창이 열립니다(3.4m 안에서는 E 키나 아래 알약으로도 열림 · 포털·비밀번호·인증 절차 없음). 기본 선곡 36곡(채널 노래 쇼츠)에 유튜브 주소·검색으로 반주(MR)를 찾아 부르고, 에코·마이크·반주 음량을 조절합니다. 부르는 소리는 노래방 음성방(karaoke)의 같은 방 방문자에게만 듣기 전용으로 실시간 전달됩니다(마이크를 켜지 않아도 들립니다). 기기 앞 3.4m 안에서 안내가 뜨고, 창을 닫으면 반주가 멈춥니다.'
           : '1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」의 3D 기기 — 36곡·유튜브 반주, 에코·마이크, 같은 노래방 방 사람에게만 듣기 전용으로 들린다',
         treasure: askTre
-          ? '3D 보물찾기 — 1층 곳곳 8개 보물상자. 상자를 열면 지금 실제 진행 중인 공식 이벤트(탄소중립포인트·손목닥터9988·모두의카드·토스·카카오뱅크·U+one·네이버페이·T멤버십, 가입비 없는 이벤트만)의 신청 방법과 링크로 이어집니다. 상자 위치는 매일 자정(한국 시간)에 새로 바뀌고, 하루 5회까지 새로 열 수 있으며, 그날 안에서는 이미 찾은 상자를 횟수 없이 다시 볼 수 있습니다.'
-          : '3D 보물찾기 — 1층 곳곳 8개 보물상자. 위치는 매일 자정 새로 바뀌고 오늘 자리는 🎁 보물찾기 창 목록에서만 안내되며, 열면 진행 중인 공식 이벤트 신청으로 이어진다. 하루 5회',
+          ? '3D 보물찾기 — 1층 로비(중앙홀)와 6개 국제상품 전시실(통화·금속·지수·금리·에너지·농축산물)의 안전한 후보 자리 87곳 중에서 매 방문·새로고침마다 무작위로 20곳을 뽑아 반짝이는 황금 다면체 보석을 배치합니다. 2.9m 안으로 다가가 보석을 탭하거나 안내 알약(💎 반짝이는 보물 · 줍기) 또는 E 키로 주우면 10~50 DKD가 랜덤으로 즉시 적립되고(한 판 20개 모두 수집 가능), 반짝이며 사라집니다. 💎 보물찾기 창에서 구역별(로비·6개 종목방) 남은 보물 개수를 볼 수 있고, 위치는 새로고침할 때마다 랜덤하게 바뀝니다. 오늘 얻은 보물 DKD는 한국 시간 자정에 새로 시작됩니다.'
+          : '3D 보물찾기 — 1층 로비·6개 종목방에 반짝이는 보석 20곳 랜덤 배치, 다가가서 주우면 10~50 DKD, 위치는 새로고침마다 랜덤 변경',
         memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
         cinema: askCin
           ? '1층 남쪽 「🎬 문화공간」 — 중앙홀 남쪽 벽(z=13) 문(x=-5.5, 폭 5m)으로 들어가면 남쪽으로 43m 뚫린 긴 통로(폭 5m · 천장 6m · 레드/골드 카펫 런웨이)가 있고, 왼쪽(동쪽)에 독립된 방이 둘 있습니다. 첫 번째 방이 「🎬 무료 영화관」 — x -3~17 × z 15~35(20×20m · 천장 7m), 문은 통로 쪽 z=25(폭 4m)이며 동쪽 벽(x=16.5)에 폭 10.8m 대형 시네마 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석, 앉으면 동쪽 스크린 정면을 바라봄)이 있습니다. 두 번째 방은 「🎤 노래방」입니다. 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열리고, 지금은 ' + CINEMA_FILMS.length + '편(한국 고전 명작 ' + CINEMA_FILMS.filter(function (f) { return f.cats.indexOf('korean') >= 0; }).length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작)을 장르별로 고를 수 있습니다. 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선, 자동 재생 없음, ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게 재생됩니다. 유튜브 주소를 직접 넣어 재생할 수도 있습니다.'
           : '1층 남쪽 「🎬 문화공간」 긴 통로 왼쪽 첫 번째 방이 「🎬 무료 영화관」 — 10.8m 스크린 · 극장 의자 32석 · 무료 공개 영화 ' + CINEMA_FILMS.length + '편, 두 번째 방이 「🎤 노래방」 (3D 기기·무대)',
-        dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 새 보물상자 +50, 오락실은 그날 처음 게임 레벨을 깰 때 +20(하루 1회 · 게임 레벨은 매일 자정에 Lv.1로 초기화)을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
+        dkd: '🪙 독도코인(DKD) 지갑 — 화면 오른쪽 아래 🪙 DKD 단추로 엽니다. 일일 출석 +10(한국 시간 하루 1회), 반짝이는 보물 줍기 10~50 DKD(보물마다 랜덤 · 20곳 모두 수집 가능), 오락실은 그날 처음 게임 레벨을 깰 때 +20(하루 1회 · 게임 레벨은 매일 자정에 Lv.1로 초기화)을 받습니다. 잔액·거래 내역은 그 브라우저에만 저장되는 1단계 내부 전용 코인이고(현금 환전·외부 전송·양도 불가), 총 발행량은 102,500,000 DKD 고정입니다.'
       },
       doctrine: '독도국제무역.com — 정확한 정보와 신뢰가 1순위. 확인된 값만 수치로 말하고, 보물·노래방·메모판 위치와 이벤트 내용은 features·treasure_boxes에 적힌 그대로만 말한다(적혀 있지 않으면 지어내지 말고 전시관 창에서 확인을 안내).',
       access: '1층(중앙홀·6개 전시실·문화공간)과 27F·108F·120F·200F는 누구나 자유롭게 들어갑니다. 다만 2층 본사(독도 오션뷰 회의실·경리과)와 3층 변곡 연구실은 회장님 전용이라 관리자 PIN을 넣은 기기만 들어갈 수 있습니다(방문자에게 열려 있지 않음). 1층 문화공간 긴 통로 왼쪽 두 번째 방 「🎤 노래방」 기기는 누구나 직접 열 수 있습니다.'
     };
-    // 보물·노래방을 물었을 때만 상자·곡 목록을 붙인다(문맥 절약)
-    if (askTre && typeof TREASURE !== 'undefined' && TREASURE.items && TREASURE.items.length) {
-      gallery.treasure_boxes = TREASURE.items.map(function (it) {
-        return { name: String(it.title || '').split(' — ')[0], where: it.hint || '',
-                 reward: String(it.reward || '').slice(0, 40) };
+    // 보물·노래방을 물었을 때만 구역별 남은 보물·곡 목록을 붙인다(문맥 절약)
+    if (askTre && typeof TREASURE !== 'undefined') {
+      gallery.treasure_zones = trZoneSummary().map(function (z) {
+        return { zone: z.zone, name: z.name, remaining: z.remaining, total: z.total, got: z.got };
       });
-      gallery.treasure_today = { limit: TREASURE.limit, used: trTodayCount(),
-                                 found: TREASURE.found.length, total: TREASURE.items.length };
+      gallery.treasure_today = { found: TREASURE.collected.length, total: TREASURE.total,
+                                 dkd: TREASURE.today.dkd, count: TREASURE.today.count,
+                                 note: '보물 위치는 새로고침할 때마다 랜덤하게 바뀐다 · 한 판 20곳 모두 수집 가능 · 10~50 DKD' };
     }
     if (/노래|반주|마이크|에코|가요|karaoke/i.test(low) && typeof KARAOKE_SONGS !== 'undefined') {
       gallery.karaoke_songs = KARAOKE_SONGS.map(function (s) { return s.title; }).slice(0, 40);
@@ -31188,12 +31181,12 @@
           if (!c.gallery || !c.gallery.features) return;
           var f = c.gallery.features;
           var keepF = /노래|반주|마이크|에코/.test(low) ? 'karaoke'
-            : (/보물|상자|이벤트/.test(low) ? 'treasure'
+            : (/보물|상자|반짝|이벤트/.test(low) ? 'treasure'
             : (/메모|방명록/.test(low) ? 'memo'
             : (/영화|영화관|극장|시네마|상영/.test(low) ? 'cinema' : '')));
-          var briefF = { karaoke: '1층 문화공간 통로 왼쪽 두 번째 방 「🎤 노래방」(누구나 이용)', treasure: '3D 보물찾기 8상자',
+          var briefF = { karaoke: '1층 문화공간 통로 왼쪽 두 번째 방 「🎤 노래방」(누구나 이용)', treasure: '3D 보물찾기 — 1층 로비·종목방 20곳 반짝이는 보물(10~50 DKD)',
                          memo: '중앙홀 양면 메모판', cinema: '1층 문화공간 통로 왼쪽 첫 번째 방 「🎬 무료 영화관」 — 10.8m 스크린·32석',
-                         dkd: '🪙 독도코인(DKD) 지갑 — 출석 +10·보물 +50·오락실 하루 1회 +20(자정 Lv.1 초기화), 브라우저에만 저장되는 내부 전용 코인' };
+                         dkd: '🪙 독도코인(DKD) 지갑 — 출석 +10·보물 줍기 10~50·오락실 하루 1회 +20(자정 Lv.1 초기화), 브라우저에만 저장되는 내부 전용 코인' };
           var out = {};
           Object.keys(f).forEach(function (k) { out[k] = (k === keepF) ? f[k] : (briefF[k] || ''); });
           c.gallery.features = out;
@@ -33500,116 +33493,134 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     🎁 3D 보물찾기 — 전시관 곳곳의 보물상자를 열면 실제로 진행 중인
-     국내 공식 이벤트(포인트·쿠폰·교통비 환급)를 알려 준다.
-     · treasures.json(서버가 없으면 내장값)의 항목만 상자로 세운다.
-     · 하루 5개까지 새로 열 수 있다(한국 시간 자정에 초기화 · localStorage).
-     · 상자 자리는 매일(KST 자정) 새로 섞인다 — 날짜를 시드로 써서 같은 날에는
-       모든 방문자가 같은 배치를 보고, 자정이 지나면 자리가 바뀌고 열린 상자도 다시 닫힌다.
-     · 이미 찾은 상자는 그날 안에서는 횟수를 쓰지 않고 다시 볼 수 있다.
-     · 상자는 벽·부스·문 앞·가구를 피한, 실제로 걸어갈 수 있는 자리에만 놓는다(후보는 아래 TR_SPOTS).
+     💎 3D 반짝이는 보물찾기 (?v=124) — 1층 로비(중앙홀)와 6개 국제상품
+     전시실(종목방)의 안전한 후보 자리 TR_SPOTS(87곳) 중에서 매 방문·새로고침마다
+     20곳을 무작위로 뽑아 반짝이는 황금 보석을 놓는다.
+     · 다가가서 줍기(보석 탭 · 안내 알약 · E 키) → 10~50 DKD 랜덤 적립(5 DKD 단위).
+     · 한 판 20개를 모두 주울 수 있고, 새로고침하면 자리가 새로 랜덤 배치된다.
+     · 오늘 얻은 보물 DKD는 localStorage('mg_treasure_daily_v2')에 날짜와 함께 남기고
+       한국 시간 자정이 지나면 새 판이 된다.
+     · 2·3층(회장님 전용)과 문화공간에는 놓지 않는다.
      ══════════════════════════════════════════════════════════════════ */
   var TREASURE = {
-    items: [], byId: {}, limit: 5, found: [], daily: { date: '', ids: [] },
-    chests: {}, group: null, ready: false, idsKey: '', activeId: null,
-    day: '', dayT: 0
+    total: 20, chosen: [], collected: [], today: { date: '', dkd: 0, count: 0 },
+    chests: {}, group: null, ready: false, bursts: [], day: '', dayT: 0
   };
-  var TR_FOUND_KEY = 'mg_treasure_found_v1', TR_DAILY_KEY = 'mg_treasure_daily_v1';
+  var TR_TODAY_KEY = 'mg_treasure_daily_v2';
+  var TR_R = 2.9;                 // 다가가면 안내가 뜨고 주울 수 있는 거리(m)
 
-  /* 🗓️ 보물상자 후보 자리 — 충돌 검사(blockedAt)로 걸어 다닐 수 있음을 확인한 좌표만 모았다.
-     방마다 여러 자리를 두고, 매일 그중 8개를 뽑아 쓴다(최소 간격 · 문 앞 4m 이내 제외).
-     ※ (2026-12-05 ?v=65 지시) 중앙홀 **남쪽 데스크·수익율 판 앞(z>=7 이면서 x>=0, 예전 (7.8,10.8))** 은
-        상자가 놓이면 판과 데스크 시야를 가리므로 후보에서 빼고 동쪽(10.8,-3.0)으로 옮겼다. 이 구역은 다시 넣지 않는다. */
+  /* 1층 로비 + 6개 종목방 구역 — 화면·모달의 구역별 남은 보물 요약에 쓴다 */
+  var TR_ZONES = {
+    hall:   { name: '1층 중앙홀(로비)', icon: '🏛️' },
+    fx:     { name: '통화 전시실', icon: '💱' },
+    metals: { name: '금속 전시실', icon: '🥇' },
+    index:  { name: '지수 전시실', icon: '📈' },
+    rates:  { name: '금리 전시실', icon: '🏦' },
+    energy: { name: '에너지 전시실', icon: '🛢️' },
+    ags:    { name: '농축산물 전시실', icon: '🌾' }
+  };
+
+  /* 💎 보물 후보 자리 87곳 — 옛 상자 자리에서 검증된 좌표를 포함해 blockedAt(1.0m) 충돌 검사와
+     문 앞 통행로(문에서 3m 이상)·데스크 시야(z>=7 이면서 x>=0 제외)를 피한 바닥 좌표만 모았다.
+     매 세션 그중 20곳을 구역별로 고르게(로비 4~5 · 종목방 각 2~3) 무작위로 뽑는다. */
   var TR_SPOTS = [
-    { x: -11.2, z: -1.2, floor: 1, where: '1층 중앙홀 · 서쪽' },
-    { x: 10.8, z: -3.0, floor: 1, where: '1층 중앙홀 · 동쪽' },
-    { x: 9.8, z: -8.2, floor: 1, where: '1층 중앙홀 · 동북쪽' },
-    { x: -9.2, z: 10.8, floor: 1, where: '1층 중앙홀 · 서남쪽' },
-    { x: 0.8, z: 0.8, floor: 1, where: '1층 중앙홀 · 가운데' },
-    { x: -3.2, z: -8.2, floor: 1, where: '1층 중앙홀 · 서북쪽' },
-    { x: -54.0, z: -9.0, floor: 1, where: '1층 외환 전시실 · 서북쪽' },
-    { x: -15.0, z: -9.0, floor: 1, where: '1층 외환 전시실 · 동북쪽' },
-    { x: -35.0, z: -2.0, floor: 1, where: '1층 외환 전시실 · 남쪽' },
-    { x: -44.0, z: 2.0, floor: 1, where: '1층 금속 전시실 · 서북쪽' },
-    { x: -16.0, z: 11.0, floor: 1, where: '1층 금속 전시실 · 동남쪽' },
-    { x: -31.0, z: 10.0, floor: 1, where: '1층 금속 전시실 · 남쪽' },
-    { x: -11.0, z: -42.0, floor: 1, where: '1층 지수 전시실 · 서북쪽' },
-    { x: -3.0, z: -14.0, floor: 1, where: '1층 지수 전시실 · 동남쪽' },
-    { x: -2.0, z: -29.0, floor: 1, where: '1층 지수 전시실 · 동쪽' },
-    { x: 2.0, z: -42.0, floor: 1, where: '1층 금리 전시실 · 서북쪽' },
-    { x: 11.0, z: -13.0, floor: 1, where: '1층 금리 전시실 · 동남쪽' },
-    { x: 2.0, z: -26.0, floor: 1, where: '1층 금리 전시실 · 서쪽' },
-    { x: 15.0, z: -2.0, floor: 1, where: '1층 에너지 전시실 · 서남쪽' },
-    { x: 44.0, z: -9.0, floor: 1, where: '1층 에너지 전시실 · 동북쪽' },
-    { x: 29.0, z: -8.0, floor: 1, where: '1층 에너지 전시실 · 가운데' },
-    { x: 15.0, z: 10.0, floor: 1, where: '1층 농축산물 전시실 · 서남쪽' },
-    { x: 44.0, z: 2.0, floor: 1, where: '1층 농축산물 전시실 · 동북쪽' },
-    { x: 31.0, z: 11.0, floor: 1, where: '1층 농축산물 전시실 · 남쪽' },
-    /* (?v=123) 2층 본사가 회장님 전용이 되면서 2층 회의실 자리 4곳은 1층 문화공간으로 옮겼다
-       (방문자가 열 수 없는 층에 상자가 놓이면 그날 보물찾기가 막힌다). */
-    { x: -16.5, z: 50.0, floor: 1, where: '1층 미술관 · 남서쪽' },
-    { x: -12.0, z: 27.0, floor: 1, where: '1층 오락실 · 게임 통로' },
-    { x: 2.0, z: 47.5, floor: 1, where: '1층 노래방 · 남쪽' },
-    { x: 5.5, z: 17.5, floor: 1, where: '1층 무료 영화관 · 북쪽' }
+    /* 1층 중앙홀(로비) 15곳 */
+    { x: -11.2, z: -1.2, zone: 'hall', where: '1층 중앙홀 · 서쪽' },
+    { x: 10.8, z: -3.0, zone: 'hall', where: '1층 중앙홀 · 동쪽' },
+    { x: 9.8, z: -8.2, zone: 'hall', where: '1층 중앙홀 · 동북쪽' },
+    { x: -9.2, z: 10.8, zone: 'hall', where: '1층 중앙홀 · 서남쪽' },
+    { x: 0.8, z: 0.8, zone: 'hall', where: '1층 중앙홀 · 가운데' },
+    { x: -10.5, z: 3.5, zone: 'hall', where: '1층 중앙홀 · 서쪽' },
+    { x: 10.5, z: 3.5, zone: 'hall', where: '1층 중앙홀 · 동쪽' },
+    { x: -9.0, z: -8.5, zone: 'hall', where: '1층 중앙홀 · 서북쪽' },
+    { x: 10.5, z: 0.5, zone: 'hall', where: '1층 중앙홀 · 동쪽' },
+    { x: -10.5, z: 0.5, zone: 'hall', where: '1층 중앙홀 · 서쪽' },
+    { x: 3.0, z: 3.0, zone: 'hall', where: '1층 중앙홀 · 가운데 동쪽' },
+    { x: -1.5, z: 5.0, zone: 'hall', where: '1층 중앙홀 · 가운데 남쪽' },
+    { x: 4.5, z: -2.5, zone: 'hall', where: '1층 중앙홀 · 동북쪽' },
+    { x: -4.5, z: 3.5, zone: 'hall', where: '1층 중앙홀 · 서남쪽' },
+    { x: 4.5, z: -8.5, zone: 'hall', where: '1층 중앙홀 · 북쪽' },
+    /* 통화(외환) 전시실 12곳 */
+    { x: -53.5, z: -8.5, zone: 'fx', where: '1층 통화 전시실 · 안쪽 북' },
+    { x: -53.5, z: -3.0, zone: 'fx', where: '1층 통화 전시실 · 안쪽 남' },
+    { x: -46.0, z: -7.5, zone: 'fx', where: '1층 통화 전시실 · 북쪽' },
+    { x: -40.0, z: -8.5, zone: 'fx', where: '1층 통화 전시실 · 북쪽' },
+    { x: -34.0, z: -3.0, zone: 'fx', where: '1층 통화 전시실 · 남쪽' },
+    { x: -28.0, z: -8.5, zone: 'fx', where: '1층 통화 전시실 · 북쪽' },
+    { x: -22.0, z: -4.0, zone: 'fx', where: '1층 통화 전시실 · 남쪽' },
+    { x: -16.0, z: -8.0, zone: 'fx', where: '1층 통화 전시실 · 입구 북' },
+    { x: -44.0, z: -5.5, zone: 'fx', where: '1층 통화 전시실 · 가운데 서' },
+    { x: -30.0, z: -6.0, zone: 'fx', where: '1층 통화 전시실 · 가운데' },
+    { x: -20.0, z: -7.5, zone: 'fx', where: '1층 통화 전시실 · 안쪽 북' },
+    { x: -48.0, z: -3.0, zone: 'fx', where: '1층 통화 전시실 · 남쪽' },
+    /* 금속 전시실 12곳 */
+    { x: -43.5, z: 2.5, zone: 'metals', where: '1층 금속 전시실 · 서북쪽' },
+    { x: -43.5, z: 10.0, zone: 'metals', where: '1층 금속 전시실 · 서남쪽' },
+    { x: -36.0, z: 6.5, zone: 'metals', where: '1층 금속 전시실 · 가운데' },
+    { x: -30.0, z: 2.8, zone: 'metals', where: '1층 금속 전시실 · 북쪽' },
+    { x: -24.0, z: 10.5, zone: 'metals', where: '1층 금속 전시실 · 남쪽' },
+    { x: -19.0, z: 5.0, zone: 'metals', where: '1층 금속 전시실 · 동쪽' },
+    { x: -16.0, z: 11.0, zone: 'metals', where: '1층 금속 전시실 · 입구 남' },
+    { x: -31.0, z: 10.0, zone: 'metals', where: '1층 금속 전시실 · 남쪽' },
+    { x: -40.0, z: 5.0, zone: 'metals', where: '1층 금속 전시실 · 서쪽' },
+    { x: -27.0, z: 5.5, zone: 'metals', where: '1층 금속 전시실 · 가운데' },
+    { x: -18.5, z: 8.5, zone: 'metals', where: '1층 금속 전시실 · 동남쪽' },
+    { x: -35.0, z: 8.5, zone: 'metals', where: '1층 금속 전시실 · 가운데 남' },
+    /* 지수 전시실 12곳 */
+    { x: -10.5, z: -41.5, zone: 'index', where: '1층 지수 전시실 · 안쪽 서' },
+    { x: -9.0, z: -40.0, zone: 'index', where: '1층 지수 전시실 · 안쪽' },
+    { x: -4.5, z: -36.0, zone: 'index', where: '1층 지수 전시실 · 동쪽' },
+    { x: -6.0, z: -30.0, zone: 'index', where: '1층 지수 전시실 · 가운데' },
+    { x: -9.0, z: -24.0, zone: 'index', where: '1층 지수 전시실 · 서쪽' },
+    { x: -3.0, z: -18.0, zone: 'index', where: '1층 지수 전시실 · 입구 동' },
+    { x: -7.5, z: -14.5, zone: 'index', where: '1층 지수 전시실 · 입구' },
+    { x: -10.5, z: -38.0, zone: 'index', where: '1층 지수 전시실 · 서쪽' },
+    { x: -4.5, z: -28.0, zone: 'index', where: '1층 지수 전시실 · 동쪽' },
+    { x: -10.5, z: -28.0, zone: 'index', where: '1층 지수 전시실 · 서쪽' },
+    { x: -6.0, z: -20.5, zone: 'index', where: '1층 지수 전시실 · 가운데' },
+    { x: -9.0, z: -34.0, zone: 'index', where: '1층 지수 전시실 · 서쪽' },
+    /* 금리 전시실 12곳 */
+    { x: 4.0, z: -40.0, zone: 'rates', where: '1층 금리 전시실 · 안쪽 서' },
+    { x: 10.0, z: -36.0, zone: 'rates', where: '1층 금리 전시실 · 동쪽' },
+    { x: 5.5, z: -30.0, zone: 'rates', where: '1층 금리 전시실 · 가운데' },
+    { x: 10.0, z: -24.0, zone: 'rates', where: '1층 금리 전시실 · 동쪽' },
+    { x: 4.0, z: -18.0, zone: 'rates', where: '1층 금리 전시실 · 서쪽' },
+    { x: 8.5, z: -14.5, zone: 'rates', where: '1층 금리 전시실 · 입구' },
+    { x: 2.5, z: -32.0, zone: 'rates', where: '1층 금리 전시실 · 서쪽' },
+    { x: 11.5, z: -28.0, zone: 'rates', where: '1층 금리 전시실 · 동쪽' },
+    { x: 7.0, z: -41.5, zone: 'rates', where: '1층 금리 전시실 · 안쪽' },
+    { x: 10.0, z: -32.0, zone: 'rates', where: '1층 금리 전시실 · 동쪽' },
+    { x: 5.5, z: -22.0, zone: 'rates', where: '1층 금리 전시실 · 가운데' },
+    { x: 11.5, z: -18.0, zone: 'rates', where: '1층 금리 전시실 · 동쪽' },
+    /* 에너지 전시실 12곳 */
+    { x: 17.0, z: -5.5, zone: 'energy', where: '1층 에너지 전시실 · 입구 북' },
+    { x: 21.5, z: -8.5, zone: 'energy', where: '1층 에너지 전시실 · 북쪽' },
+    { x: 27.5, z: -2.5, zone: 'energy', where: '1층 에너지 전시실 · 남쪽' },
+    { x: 33.5, z: -7.0, zone: 'energy', where: '1층 에너지 전시실 · 북쪽' },
+    { x: 39.5, z: -4.0, zone: 'energy', where: '1층 에너지 전시실 · 남쪽' },
+    { x: 44.0, z: -8.5, zone: 'energy', where: '1층 에너지 전시실 · 안쪽 북' },
+    { x: 17.0, z: -2.5, zone: 'energy', where: '1층 에너지 전시실 · 남쪽' },
+    { x: 36.5, z: -5.5, zone: 'energy', where: '1층 에너지 전시실 · 가운데' },
+    { x: 20.0, z: -5.5, zone: 'energy', where: '1층 에너지 전시실 · 가운데' },
+    { x: 29.0, z: -6.5, zone: 'energy', where: '1층 에너지 전시실 · 가운데' },
+    { x: 41.0, z: -2.5, zone: 'energy', where: '1층 에너지 전시실 · 남쪽' },
+    { x: 24.5, z: -4.0, zone: 'energy', where: '1층 에너지 전시실 · 가운데' },
+    /* 농축산물 전시실 12곳 */
+    { x: 15.5, z: 10.0, zone: 'ags', where: '1층 농축산물 전시실 · 입구 남' },
+    { x: 17.0, z: 4.0, zone: 'ags', where: '1층 농축산물 전시실 · 북쪽' },
+    { x: 23.0, z: 7.0, zone: 'ags', where: '1층 농축산물 전시실 · 가운데' },
+    { x: 29.0, z: 2.5, zone: 'ags', where: '1층 농축산물 전시실 · 북쪽' },
+    { x: 35.0, z: 10.0, zone: 'ags', where: '1층 농축산물 전시실 · 남쪽' },
+    { x: 41.0, z: 4.0, zone: 'ags', where: '1층 농축산물 전시실 · 북쪽' },
+    { x: 44.0, z: 11.5, zone: 'ags', where: '1층 농축산물 전시실 · 안쪽 남' },
+    { x: 31.0, z: 11.0, zone: 'ags', where: '1층 농축산물 전시실 · 남쪽' },
+    { x: 20.0, z: 9.0, zone: 'ags', where: '1층 농축산물 전시실 · 가운데 남' },
+    { x: 26.0, z: 4.0, zone: 'ags', where: '1층 농축산물 전시실 · 북쪽' },
+    { x: 38.0, z: 6.5, zone: 'ags', where: '1층 농축산물 전시실 · 가운데' },
+    { x: 43.0, z: 8.0, zone: 'ags', where: '1층 농축산물 전시실 · 동쪽' }
   ];
 
-  /* 날짜 문자열 → 32비트 시드(FNV-1a), 시드 → 0~1 난수(mulberry32).
-     같은 날짜면 어느 기기·어느 방문자든 똑같은 배치가 나온다. */
-  function trSeedOf(s) {
-    var h = 2166136261, i;
-    s = String(s || '');
-    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    return h >>> 0;
-  }
-  function trRng(seed) {
-    var a = seed >>> 0;
-    return function () {
-      a = (a + 0x6D2B79F5) >>> 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  /* 그날의 상자 자리 8곳 — 섞은 후보에서 서로 충분히 떨어진 자리를 차례로 고른다 */
-  function trDailySpots(date) {
-    var rnd = trRng(trSeedOf('dokdo-treasure-' + date));
-    var pool = TR_SPOTS.slice(), i, j, t;
-    for (i = pool.length - 1; i > 0; i--) {
-      j = Math.floor(rnd() * (i + 1));
-      t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-    }
-    var want = Math.max(1, Math.min(8, TREASURE.items.length || 8));
-    var picks = [];
-    [11, 8, 5].forEach(function (minD) {
-      for (var k = 0; k < pool.length && picks.length < want; k++) {
-        var s = pool[k];
-        if (picks.indexOf(s) >= 0) continue;
-        var far = true;
-        for (var m = 0; m < picks.length; m++) {
-          var p = picks[m];
-          var need = (p.floor === s.floor) ? minD : minD * 0.6;
-          if (Math.hypot(p.x - s.x, p.z - s.z) < need) { far = false; break; }
-        }
-        if (far) picks.push(s);
-      }
-    });
-    /* (?v=123) 2층은 회장님 전용 — 보물상자는 방문자가 걸어갈 수 있는 1층에만 놓는다(예전 '2층 최소 1상자' 규칙 삭제) */
-    return picks;
-  }
-  /* 오늘 자리를 항목에 붙인다 — 상자 위치·층·목록 안내 글이 함께 바뀐다 */
-  function trAssignSpots() {
-    var spots = trDailySpots(trKstDate());
-    if (!spots.length) return;
-    TREASURE.items.forEach(function (it, i) {
-      var sp = spots[i % spots.length];
-      it.pos = { x: sp.x, z: sp.z };
-      it.floor = sp.floor;
-      it.spot = sp.where;
-      it.hint = sp.where;
-    });
-  }
-
-  /* 한국 시간 기준 오늘 날짜(YYYY-MM-DD) — 자정에 하루 횟수가 새로 채워진다 */
+  /* 한국 시간 기준 오늘 날짜(YYYY-MM-DD) — 자정에 오늘 보물 DKD가 새로 시작된다 */
   function trKstDate() {
     try {
       return new Intl.DateTimeFormat('en-CA', {
@@ -33620,117 +33631,156 @@
     }
   }
 
-  function trLoad() {
+  function trLoadToday() {
     var today = trKstDate();
     TREASURE.day = today;
     try {
-      var f = JSON.parse(localStorage.getItem(TR_FOUND_KEY) || '[]');
-      if (f && !Array.isArray(f) && f.date === today && Array.isArray(f.ids)) {
-        /* 오늘 찾은 상자만 살아 있다 — 날이 바뀌면 다 다시 닫힌다 */
-        TREASURE.found = f.ids.filter(function (x) { return typeof x === 'string'; });
+      var d = JSON.parse(localStorage.getItem(TR_TODAY_KEY) || '{}');
+      if (d && d.date === today) {
+        TREASURE.today = { date: today, dkd: Math.max(0, Math.floor(+d.dkd || 0)),
+                           count: Math.max(0, Math.floor(+d.count || 0)) };
       } else {
-        TREASURE.found = [];
+        TREASURE.today = { date: today, dkd: 0, count: 0 };
       }
-    } catch (e) { TREASURE.found = []; }
-    try {
-      var d = JSON.parse(localStorage.getItem(TR_DAILY_KEY) || '{}');
-      if (d && d.date === today && Array.isArray(d.ids)) {
-        TREASURE.daily = { date: d.date, ids: d.ids.filter(function (x) { return typeof x === 'string'; }) };
-      } else {
-        TREASURE.daily = { date: today, ids: [] };      // 날짜가 바뀌었으면 오늘 몫은 비어 있다
-      }
-    } catch (e) { TREASURE.daily = { date: today, ids: [] }; }
+    } catch (e) { TREASURE.today = { date: today, dkd: 0, count: 0 }; }
+    /* 옛 이벤트 보물상자 저장값은 정리한다 */
+    try { localStorage.removeItem('mg_treasure_found_v1'); localStorage.removeItem('mg_treasure_daily_v1'); } catch (e) {}
+  }
+  function trSaveToday() {
+    try { localStorage.setItem(TR_TODAY_KEY, JSON.stringify(TREASURE.today)); } catch (e) {}
   }
 
-  function trSave() {
-    try {
-      localStorage.setItem(TR_FOUND_KEY, JSON.stringify({ date: TREASURE.day || trKstDate(), ids: TREASURE.found }));
-      localStorage.setItem(TR_DAILY_KEY, JSON.stringify(TREASURE.daily));
-    } catch (e) {}
+  function trShuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  /* 이번 판의 보물 20곳 — 구역별 후보를 섞어 로비 4곳 + 종목방 6곳×2곳 = 16곳을 먼저 뽑고,
+     남은 4곳을 무작위 구역에 하나씩 더한다 (로비 4~5 · 종목방 각 2~3곳). */
+  function trPickBoard() {
+    var zones = Object.keys(TR_ZONES), bag = {};
+    zones.forEach(function (z) {
+      bag[z] = trShuffle(TR_SPOTS.filter(function (s) { return s.zone === z; }).slice());
+    });
+    var out = [];
+    function take(z) {
+      var s = bag[z] && bag[z].pop();
+      if (!s) return false;
+      out.push({ x: s.x, z: s.z, zone: s.zone, where: s.where });
+      return true;
+    }
+    for (var k = 0; k < 4; k++) take('hall');                  // 로비 4곳
+    for (var r = 0; r < 2; r++) zones.forEach(function (z) { if (z !== 'hall') take(z); });   // 종목방 각 2곳 → 16곳
+    /* 남은 4곳은 일곱 구역 중 무작위 네 구역에 하나씩 더한다 (로비 4~5 · 종목방 2~3곳) */
+    var order = trShuffle(zones.slice());
+    for (var i = 0; i < order.length && out.length < TREASURE.total; i++) take(order[i]);
+    var guard = 0;
+    while (out.length < TREASURE.total && guard++ < 40) {
+      var any = false;
+      zones.forEach(function (z) { if (out.length < TREASURE.total && bag[z] && bag[z].length) { if (take(z)) any = true; } });
+      if (!any) break;
+    }
+    return trShuffle(out);
   }
 
-  /* 🌙 날이 바뀌었을 때 — 상자 자리를 새로 뽑고, 열린 상자·오늘 횟수를 새 날로 돌린다 */
-  function trDailyRefresh(quiet) {
-    if (TREASURE.day === trKstDate()) return false;
-    TREASURE.day = trKstDate();
-    TREASURE.found = [];
-    TREASURE.daily = { date: TREASURE.day, ids: [] };
-    trSave();
-    if (!TREASURE.ready) return true;
-    trAssignSpots();
-    trBuildChests();
-    trUpdateHud();
-    trRenderList();
-    if (!quiet) toast('🌙 날이 바뀌어 보물상자가 새 자리로 옮겨졌습니다', 3600);
-    return true;
-  }
-  /* 20초마다 날짜를 확인 — 전시관을 열어 둔 채 자정을 넘겨도 바로 새 배치가 된다 */
-  function trDayWatch() {
-    var now = Date.now();
-    if (TREASURE.dayT && now - TREASURE.dayT < 20000) return;
-    TREASURE.dayT = now;
-    trDailyRefresh(false);
-  }
+  function trIsCollected(id) { return TREASURE.collected.indexOf(id) >= 0; }
+  function trTotal() { return TREASURE.total; }
 
-  function trTodayIds() {
-    var today = trKstDate();
-    if (!TREASURE.daily || TREASURE.daily.date !== today) TREASURE.daily = { date: today, ids: [] };
-    return TREASURE.daily.ids;
+  function trZoneSummary() {
+    var out = [];
+    Object.keys(TR_ZONES).forEach(function (z) {
+      var total = 0, got = 0;
+      TREASURE.chosen.forEach(function (s, i) {
+        if (s.zone !== z) return;
+        total++;
+        if (trIsCollected('t' + i)) got++;
+      });
+      out.push({ zone: z, name: TR_ZONES[z].name, icon: TR_ZONES[z].icon,
+                 total: total, got: got, remaining: total - got });
+    });
+    return out;
   }
-  function trTodayCount() { return trTodayIds().length; }
-  function trRemaining() { return Math.max(0, TREASURE.limit - trTodayCount()); }
-  function trIsFound(id) { return TREASURE.found.indexOf(id) >= 0; }
-  function trTotal() { return TREASURE.items.length; }
 
   function trUpdateHud() {
-    var n = TREASURE.found.length, t = trTotal() || 8;
+    var total = TREASURE.total, got = TREASURE.collected.length;
     var hud = $('tr-hud'), today = $('tr-today'), btn = $('btn-treasure');
-    if (hud) hud.textContent = n + '/' + t;
-    if (today) today.textContent = '오늘 ' + trTodayCount() + '/' + TREASURE.limit;
+    if (hud) hud.textContent = got + '/' + total;
+    if (today) today.textContent = '오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD';
     if (btn) {
-      btn.classList.toggle('full', n >= t);
-      btn.setAttribute('aria-label',
-        '보물찾기 ' + n + '/' + t + ' · 오늘 ' + trTodayCount() + '/' + TREASURE.limit + '회 사용 · 남은 ' + trRemaining() + '회');
+      btn.classList.toggle('full', got >= total);
+      btn.setAttribute('aria-label', '반짝이는 보물찾기 ' + got + '/' + total + ' · 오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD');
     }
     var fp = $('tr-found-pill'), tp = $('tr-today-pill');
-    if (fp) fp.innerHTML = '찾은 보물 <b>' + n + '/' + t + '</b>';
-    if (tp) tp.innerHTML = '오늘 남은 횟수 <b>' + trRemaining() + '/' + TREASURE.limit + '회</b>';
+    if (fp) fp.innerHTML = '주운 보물 <b>' + got + '/' + total + '</b>';
+    if (tp) tp.innerHTML = '오늘 얻은 DKD <b>+' + dkdFmt(TREASURE.today.dkd) + ' DKD</b>';
   }
 
-  var trGlowTex = null;
+  /* ── 3D 반짝이는 보물 — 도형·재질·텍스처는 20곳이 함께 쓴다(모바일 WebGL 부담 최소) ── */
+  var trGlowTex = null, trStarTex = null, TR_ASSET = null;
   function trGlowTexture() {
     if (trGlowTex) return trGlowTex;
     var S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
     var g = cv.getContext('2d');
     var gr = g.createRadialGradient(S / 2, S / 2, 2, S / 2, S / 2, S / 2);
-    gr.addColorStop(0, 'rgba(255,232,160,.95)');
-    gr.addColorStop(.42, 'rgba(232,193,88,.40)');
+    gr.addColorStop(0, 'rgba(255,238,170,.95)');
+    gr.addColorStop(.42, 'rgba(240,198,84,.42)');
     gr.addColorStop(1, 'rgba(232,193,88,0)');
     g.fillStyle = gr; g.fillRect(0, 0, S, S);
     trGlowTex = new THREE.CanvasTexture(cv);
     return trGlowTex;
   }
-
-  /* 상자는 방 안쪽(가운데)을 바라보게 둔다 */
-  function trFaceYaw(it) {
-    var cx = 0, cz = 0.6;
-    if (it.floor !== 2) {
-      for (var i = 0; i < ROOMS.length; i++) {
-        var r = ROOMS[i];
-        if (it.pos.x >= r.x0 && it.pos.x <= r.x1 && it.pos.z >= r.z0 && it.pos.z <= r.z1) {
-          cx = (r.x0 + r.x1) / 2; cz = (r.z0 + r.z1) / 2; break;
-        }
-      }
-    }
-    return Math.atan2(cx - it.pos.x, cz - it.pos.z);
+  function trStarTexture() {
+    if (trStarTex) return trStarTex;
+    var S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var g = cv.getContext('2d'), c = S / 2;
+    var gr = g.createRadialGradient(c, c, 0, c, c, c);
+    gr.addColorStop(0, 'rgba(255,250,220,1)');
+    gr.addColorStop(.28, 'rgba(255,214,90,.8)');
+    gr.addColorStop(1, 'rgba(255,190,50,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    /* 네 갈래 반짝임 */
+    g.fillStyle = 'rgba(255,236,150,.98)';
+    g.beginPath();
+    g.moveTo(c, 3); g.lineTo(c + 3, c - 3); g.lineTo(S - 3, c); g.lineTo(c + 3, c + 3);
+    g.lineTo(c, S - 3); g.lineTo(c - 3, c + 3); g.lineTo(3, c); g.lineTo(c - 3, c - 3);
+    g.closePath(); g.fill();
+    trStarTex = new THREE.CanvasTexture(cv);
+    return trStarTex;
+  }
+  function trAssets() {
+    if (TR_ASSET) return TR_ASSET;
+    TR_ASSET = {
+      gem: new THREE.OctahedronGeometry(0.38, 0),
+      core: new THREE.OctahedronGeometry(0.19, 0),
+      ring: new THREE.TorusGeometry(0.62, 0.036, 8, 36),
+      base: new THREE.CylinderGeometry(0.5, 0.62, 0.07, 24),
+      halo: new THREE.RingGeometry(0.74, 0.92, 40),
+      hit: new THREE.SphereGeometry(0.85, 10, 8),
+      gemMat: new THREE.MeshStandardMaterial({
+        color: 0xffb81a, emissive: 0xff8c00, emissiveIntensity: 0.72, metalness: 0.9, roughness: 0.2
+      }),
+      coreMat: new THREE.MeshBasicMaterial({ color: 0xfff1a8 }),
+      ringMat: new THREE.MeshBasicMaterial({ color: 0xffc61e, transparent: true, opacity: 0.95 }),
+      baseMat: new THREE.MeshStandardMaterial({
+        color: 0xffe08a, emissive: 0xb37400, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.3
+      }),
+      haloMat: new THREE.MeshBasicMaterial({
+        color: 0xffb300, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false
+      }),
+      hitMat: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+      glowMat: new THREE.SpriteMaterial({
+        map: trGlowTexture(), color: 0xffc23a, transparent: true, opacity: 0.5, depthWrite: false
+      }),
+      starMat: new THREE.SpriteMaterial({
+        map: trStarTexture(), color: 0xffd24a, transparent: true, opacity: 0.98, depthWrite: false
+      })
+    };
+    return TR_ASSET;
   }
 
   function trClearChests() {
-    if (!TREASURE.group) return;
-    TREASURE.group.traverse(function (o) {
-      if (o.geometry && o.geometry.dispose) o.geometry.dispose();
-    });
-    state.scene.remove(TREASURE.group);
+    if (TREASURE.group) state.scene.remove(TREASURE.group);
     TREASURE.group = null;
     TREASURE.chests = {};
     state.pickable = state.pickable.filter(function (m) {
@@ -33740,227 +33790,212 @@
 
   function trBuildChests() {
     trClearChests();
-    var g = new THREE.Group(); g.name = 'treasure-chests';
+    var A = trAssets();
+    var g = new THREE.Group(); g.name = 'treasure-glints';
     state.scene.add(g);
     TREASURE.group = g;
 
-    TREASURE.items.forEach(function (it, i) {
-      var found = trIsFound(it.id);
-      var baseY = (it.floor === 2) ? FLOOR2_Y : 0;
+    TREASURE.chosen.forEach(function (sp, i) {
+      var id = 't' + i;
+      if (trIsCollected(id)) return;
       var cg = new THREE.Group();
-      cg.position.set(it.pos.x, baseY, it.pos.z);
-      cg.rotation.y = trFaceYaw(it);
+      cg.position.set(sp.x, 0, sp.z);
       g.add(cg);
 
-      var wood = new THREE.MeshStandardMaterial({ color: 0x7a4a22, roughness: .72, metalness: .12 });
-      var dark = new THREE.MeshStandardMaterial({ color: 0x46301b, roughness: .82, metalness: .10 });
-      var gold = new THREE.MeshStandardMaterial({
-        color: 0xe6c260, roughness: .26, metalness: .85,
-        emissive: 0x7a5906, emissiveIntensity: found ? .18 : .45
-      });
+      /* 황금 다면체 보석 + 흰빛 심 + 두 개의 회전 링 */
+      var spin = new THREE.Group(); spin.position.y = 1.12; cg.add(spin);
+      var gem = new THREE.Mesh(A.gem, A.gemMat); gem.scale.set(1, 1.32, 1); spin.add(gem);
+      var core = new THREE.Mesh(A.core, A.coreMat); core.scale.set(1, 1.32, 1); spin.add(core);
+      var ring1 = new THREE.Mesh(A.ring, A.ringMat); ring1.rotation.x = Math.PI / 2.5; spin.add(ring1);
+      var ring2 = new THREE.Mesh(A.ring, A.ringMat);
+      ring2.rotation.x = -Math.PI / 2.5; ring2.rotation.y = Math.PI / 3; ring2.scale.setScalar(0.8); spin.add(ring2);
 
-      var base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.58, 0.14, 20), dark);
-      base.position.y = 0.07; cg.add(base);
+      var base = new THREE.Mesh(A.base, A.baseMat); base.position.y = 0.035; cg.add(base);
+      var halo = new THREE.Mesh(A.halo, A.haloMat); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.05; cg.add(halo);
 
-      var ring = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.8, 36),
-        new THREE.MeshBasicMaterial({
-          color: found ? 0x6f9fe0 : 0xe6c25a, transparent: true,
-          opacity: found ? .28 : .55, side: THREE.DoubleSide, depthWrite: false
-        }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025; cg.add(ring);
+      var glow = new THREE.Sprite(A.glowMat); glow.scale.set(1.9, 1.9, 1); glow.position.y = 1.12; cg.add(glow);
 
-      var body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.44, 0.56), wood);
-      body.position.y = 0.36; cg.add(body);
+      var sparks = [];
+      for (var k = 0; k < 4; k++) {
+        var st = new THREE.Sprite(A.starMat);
+        st.userData = { a: k * Math.PI / 2 + i * 0.7, r: 0.6 + (k % 2) * 0.24,
+                        yy: 0.7 + k * 0.28, sp: 1.3 + (k % 3) * 0.45 };
+        cg.add(st); sparks.push(st);
+      }
 
-      [-0.29, 0.29].forEach(function (x) {
-        var band = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.45, 0.58), gold);
-        band.position.set(x, 0.36, 0); cg.add(band);
-      });
-      // 앞면 가로 장식띠 — 뚜껑과 몸통이 구분돼 보이게
-      var frontBand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.02), gold);
-      frontBand.position.set(0, 0.2, 0.285); cg.add(frontBand);
+      var hit = { kind: 'treasure', id: id };
+      var hm = new THREE.Mesh(A.hit, A.hitMat); hm.position.y = 1.12; hm.userData.hit = hit; cg.add(hm);
+      gem.userData.hit = hit; ring1.userData.hit = hit; ring2.userData.hit = hit;
+      state.pickable.push(hm, gem);
 
-      // 뚜껑 — 뒤쪽 모서리를 축으로 열린다
-      var lidPivot = new THREE.Group();
-      lidPivot.position.set(0, 0.58, -0.28); cg.add(lidPivot);
-      var lidWood = new THREE.MeshStandardMaterial({ color: 0x744721, roughness: .68, metalness: .14 });
-      var lid = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.17, 0.64), lidWood);
-      lid.position.set(0, 0.08, 0.28); lidPivot.add(lid);
-      var lidBand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.65), gold);
-      lidBand.position.set(0, 0.08, 0.28); lidPivot.add(lidBand);
-      var lidEdge = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.035, 0.02), gold);
-      lidEdge.position.set(0, -0.01, 0.60); lidPivot.add(lidEdge);
-
-      var lock = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.15, 0.06), gold);
-      lock.position.set(0, 0.46, 0.30); cg.add(lock);
-
-      // 열렸을 때 보이는 금화 더미
-      var coins = new THREE.Group(); coins.position.set(0, 0.52, 0); cg.add(coins);
-      [[-0.14, 0.03], [0.02, -0.05], [0.16, 0.04]].forEach(function (p, k) {
-        var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.022, 14), gold);
-        coin.position.set(p[0], k * 0.024, p[1]); coins.add(coin);
-      });
-      coins.visible = found;
-
-      var glow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: trGlowTexture(), transparent: true, opacity: found ? .16 : .55, depthWrite: false
-      }));
-      glow.scale.set(1.9, 1.9, 1); glow.position.set(0, 0.56, 0); cg.add(glow);
-
-      var hit = { kind: 'treasure', id: it.id };
-      [body, lid, base, lock].forEach(function (m) {
-        m.userData.hit = hit;
-        state.pickable.push(m);
-      });
-
-      TREASURE.chests[it.id] = {
-        group: cg, lidPivot: lidPivot, glow: glow, ring: ring, coins: coins,
-        baseY: baseY, seed: i * 1.7, gold: gold
+      TREASURE.chests[id] = {
+        group: cg, spin: spin, gem: gem, ring1: ring1, ring2: ring2, halo: halo, glow: glow,
+        sparks: sparks, seed: i * 1.37, taken: false, takenAt: 0
       };
-      if (found) lidPivot.rotation.x = -1.95;
     });
   }
 
-  function trRefreshChest(id) {
-    var c = TREASURE.chests[id]; if (!c) return;
-    var f = trIsFound(id);
-    c.coins.visible = f;
-    c.ring.material.color.set(f ? 0x6f9fe0 : 0xe6c25a);
-    c.ring.material.opacity = f ? .28 : .55;
-    c.gold.emissiveIntensity = f ? .18 : .42;
-    c.lidPivot.rotation.x = f ? -1.95 : 0;
+  /* 주울 때 터지는 반짝이 파티클 */
+  function trSpawnBurst(x, z) {
+    var A = trAssets();
+    var bg = new THREE.Group(); bg.position.set(x, 0.98, z);
+    var mat = A.starMat.clone(); mat.opacity = 1;
+    var parts = [];
+    for (var k = 0; k < 12; k++) {
+      var sp = new THREE.Sprite(mat);
+      var ang = (k / 12) * Math.PI * 2 + Math.random() * 0.4;
+      var spd = 1.2 + Math.random() * 1.3;
+      sp.userData.v = new THREE.Vector3(Math.cos(ang) * spd, 0.6 + Math.random() * 1.3, Math.sin(ang) * spd);
+      sp.scale.set(0.5, 0.5, 1);
+      bg.add(sp); parts.push(sp);
+    }
+    state.scene.add(bg);
+    TREASURE.bursts.push({ group: bg, mat: mat, parts: parts, t: 0, life: 0.8 });
+  }
+  function trUpdateBursts(dt) {
+    for (var i = TREASURE.bursts.length - 1; i >= 0; i--) {
+      var b = TREASURE.bursts[i];
+      b.t += dt;
+      var u = Math.min(1, b.t / b.life);
+      b.mat.opacity = 1 - u;
+      for (var k = 0; k < b.parts.length; k++) {
+        var p = b.parts[k], v = p.userData.v;
+        p.position.x += v.x * dt; p.position.y += v.y * dt; p.position.z += v.z * dt;
+        v.y -= dt * 2.4;
+        var s = 0.55 * (1 - u * 0.75);
+        p.scale.set(s, s, 1);
+      }
+      if (u >= 1) {
+        state.scene.remove(b.group);
+        try { b.mat.dispose(); } catch (e) {}
+        TREASURE.bursts.splice(i, 1);
+      }
+    }
   }
 
   function updateTreasures(dt) {
-    trDayWatch();             // 자정이 지나면 상자 자리를 새로
+    trDayWatch();             // 자정이 지나면 새 판
+    if (TREASURE.ready) trUpdateBursts(dt);
     if (!TREASURE.ready || !TREASURE.group) return;
     var t = state.elapsed;
+    if (TR_ASSET) TR_ASSET.gemMat.emissiveIntensity = 0.62 + 0.32 * (0.5 + 0.5 * Math.sin(t * 2.4));
     for (var id in TREASURE.chests) {
       var c = TREASURE.chests[id];
       if (!c || !c.group) continue;
-      var f = trIsFound(id);
-      // 아직 못 찾은 상자만 살짝 떠오르며 금빛으로 숨 쉰다
-      c.group.position.y = c.baseY + (f ? 0 : Math.sin(t * 1.5 + c.seed) * 0.045);
-      if (c.glow) c.glow.material.opacity = f ? .14 : (.42 + .18 * (0.5 + 0.5 * Math.sin(t * 2.1 + c.seed)));
-      if (c.ring) c.ring.rotation.z = t * (f ? 0.08 : 0.3);
-      c.lidPivot.rotation.x += ((f ? -1.95 : 0) - c.lidPivot.rotation.x) * Math.min(1, dt * 6);
+      if (c.taken) {
+        /* 빛나며 작아지며 사라진다 */
+        var age = t - c.takenAt;
+        if (age > 0.45) { c.group.visible = false; continue; }
+        var sc = Math.max(0.001, 1 - age / 0.45);
+        c.group.scale.setScalar(sc);
+        c.group.position.y = age * 1.6;
+        c.spin.rotation.y += dt * 12;
+        continue;
+      }
+      c.group.position.y = Math.sin(t * 1.9 + c.seed) * 0.07;
+      c.spin.rotation.y += dt * 1.7;
+      c.ring1.rotation.z = t * 1.1 + c.seed;
+      c.ring2.rotation.z = -t * 0.9 + c.seed;
+      c.halo.rotation.z = t * 0.5;
+      var pulse = 0.5 + 0.5 * Math.sin(t * 3.0 + c.seed * 2.3);
+      var gs = 1.55 + pulse * 0.55;
+      c.glow.scale.set(gs, gs, 1);
+      for (var k = 0; k < c.sparks.length; k++) {
+        var s = c.sparks[k], u = s.userData;
+        var ang = u.a + t * u.sp * 0.9;
+        s.position.set(Math.cos(ang) * u.r, u.yy + Math.sin(t * 2.2 + k + c.seed) * 0.12, Math.sin(ang) * u.r);
+        var tw = 0.5 + 0.5 * Math.sin(t * 4.2 + k * 1.9 + c.seed);
+        var ss = 0.2 + 0.4 * tw * tw;
+        s.scale.set(ss, ss, 1);
+      }
     }
   }
 
   function trNearestChest(p) {
-    var best = null, bestD = 3.1;
+    if (state.floor !== 1) return null;
+    var best = null, bestD = TR_R;
     for (var id in TREASURE.chests) {
-      var c = TREASURE.chests[id], it = TREASURE.byId[id];
-      if (!c || !it) continue;
-      if ((it.floor === 2 ? FLOOR2_Y : 0) !== state.floorY) continue;
+      var c = TREASURE.chests[id];
+      if (!c || c.taken) continue;
       var d = Math.hypot(p.x - c.group.position.x, p.z - c.group.position.z);
       if (d < bestD) { bestD = d; best = id; }
     }
     return best;
   }
 
-  function trCardHtml(it, already) {
-    return '<span class="tr-tag">' + (already ? '✅ 이미 찾은 보물' : '🎉 보물을 찾았어요!') + '</span>' +
-      '<h3>' + escapeHtml(it.title) + '</h3>' +
-      '<p class="tr-org">' + escapeHtml(it.org) + '</p>' +
-      '<p class="tr-reward">💰 ' + escapeHtml(it.reward) + '</p>' +
-      '<div class="tr-meta">' +
-        '<div><b>참여 방법</b> · ' + escapeHtml(it.how_to) + '</div>' +
-        '<div><b>기간</b> · ' + escapeHtml(it.period) + '</div>' +
-      '</div>' +
-      '<a class="tr-link" href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener">이벤트 바로가기 ↗</a>';
-  }
-
-  function trRenderList() {
+  function trRenderZones() {
     var ul = $('tr-list'); if (!ul) return;
-    var html = '';
-    TREASURE.items.forEach(function (it) {
-      var f = trIsFound(it.id);
-      var hint = it.hint;
-      if (f) {
-        html += '<li><button type="button" class="tr-row found" data-tr="' + escapeHtml(it.id) + '">' +
-          '<span class="st">✅</span><span class="n">' + escapeHtml(it.title) + '</span>' +
-          '<span class="h">다시 보기</span></button></li>';
-      } else {
-        html += '<li><div class="tr-row locked"><span class="st">🎁</span>' +
-          '<span class="n">' + escapeHtml(hint) + '</span><span class="h">미발견</span></div></li>';
-      }
-    });
-    ul.innerHTML = html;
+    ul.innerHTML = trZoneSummary().map(function (z) {
+      var done = z.remaining <= 0;
+      return '<li><div class="tr-row zone ' + (done ? 'found' : '') + '">' +
+        '<span class="st">' + z.icon + '</span>' +
+        '<span class="n">' + escapeHtml(z.name) + ' · ' + z.got + '/' + z.total + ' 주움</span>' +
+        '<span class="h">' + (done ? '✅ 모두 주움' : '남은 보물 ' + z.remaining + '개') + '</span></div></li>';
+    }).join('');
   }
 
-  function trShowNotice() {
-    var card = $('tr-card'); if (!card) return;
-    card.className = 'tr-card locked';
-    card.innerHTML = '<span class="tr-tag">🔒 오늘은 여기까지</span>' +
-      '<h3>오늘 보물찾기 ' + TREASURE.limit + '회를 모두 사용했어요.</h3>' +
-      '<p class="tr-org">내일 다시 도전해 주세요! 한국 시간 자정에 횟수가 다시 ' + TREASURE.limit + '회로 채워집니다.</p>' +
-      '<p class="tr-note">이미 찾은 보물 상자는 그대로 열어 볼 수 있어요.</p>';
-    card.classList.remove('hidden');
-  }
-
-  function trOpen(id) {
-    var it = TREASURE.byId[id];
-    var card = $('tr-card');
-    if (!it) return;                        // 데이터 준비 전
-    TREASURE.activeId = id;
-    if (trIsFound(id)) {
-      if (card) {
-        card.className = 'tr-card';
-        card.innerHTML = trCardHtml(it, true);
-        card.classList.remove('hidden');
-      }
-    } else if (trRemaining() <= 0) {
-      // 오늘 5회를 다 쓴 뒤에는 새 상자를 열지 않는다 — 내용도 보여 주지 않는다
-      trShowNotice();
-    } else {
-      TREASURE.found.push(id);
-      trTodayIds().push(id);
-      trSave();
-      trRefreshChest(id);
-      dkdReward(50, '보물찾기 상자 열기');      // 🪙 새 보물상자 +50 DKD
-      if (card) {
-        card.className = 'tr-card';
-        card.innerHTML = trCardHtml(it, false);
-        card.classList.remove('hidden');
-      }
+  /* 💎 줍기 — 가까이(2.9m 안) 있으면 10~50 DKD(5 단위)를 바로 적립하고 반짝이며 사라진다 */
+  function trCollect(id) {
+    var c = TREASURE.chests[id];
+    if (!c || c.taken) return 0;
+    var pp = state.avatar ? state.avatar.position : null;
+    if (pp && Math.hypot(pp.x - c.group.position.x, pp.z - c.group.position.z) > TR_R + 0.35) {
+      toast('💎 가까이 다가가서 주워 주세요', 1800);
+      return 0;
     }
-    trUpdateHud();
-    trRenderList();
-    showOverlay('treasure-modal');
+    c.taken = true; c.takenAt = state.elapsed;
+    TREASURE.collected.push(id);
+    state.pickable = state.pickable.filter(function (m) {
+      return !(m.userData && m.userData.hit && m.userData.hit.kind === 'treasure' && m.userData.hit.id === id);
+    });
+    if (state.nearTreasure === id) state.nearTreasure = null;
+    trSpawnBurst(c.group.position.x, c.group.position.z);
+
+    var amt = 10 + 5 * Math.floor(Math.random() * 9);          // 10, 15, 20, … 50 DKD
+    TREASURE.today.dkd += amt; TREASURE.today.count += 1;
+    trSaveToday();
+    dkdReward(amt, '💎 보물 줍기', true);                      // 지갑·거래 내역에 기록(토스트는 아래에서)
+    toast('💎 +' + amt + ' DKD 획득! (오늘 +' + dkdFmt(TREASURE.today.dkd) + ' DKD)', 2600);
+    trUpdateHud(); trRenderZones();
+    if (TREASURE.collected.length >= TREASURE.total) {
+      setTimeout(function () {
+        toast('🎉 반짝이는 보물 20개를 모두 주웠어요! 새로고침하면 새 자리로 다시 배치됩니다', 4200);
+      }, 700);
+    }
+    return amt;
   }
 
   function trOpenList() {
-    TREASURE.activeId = null;
-    var card = $('tr-card');
-    if (card) { card.classList.add('hidden'); card.innerHTML = ''; }
     trUpdateHud();
-    trRenderList();
+    trRenderZones();
     showOverlay('treasure-modal');
   }
 
-  function trApplyData(d) {
-    if (!d || !d.items || !d.items.length) return false;
-    var list = d.items.filter(function (x) {
-      return x && x.id && x.url && x.pos && typeof x.pos.x === 'number' && typeof x.pos.z === 'number';
-    });
-    if (!list.length) return false;
-    var key = list.map(function (x) { return x.id; }).join('|');
-    if (key === TREASURE.idsKey) return false;
-    TREASURE.idsKey = key;
-    TREASURE.items = list;
-    TREASURE.byId = {};
-    list.forEach(function (x) { TREASURE.byId[x.id] = x; });
-    if (d.meta && d.meta.daily_limit) {
-      TREASURE.limit = Math.max(1, Math.min(20, Number(d.meta.daily_limit) || 5));
-    }
-    TREASURE.day = trKstDate();
-    trAssignSpots();          // 오늘(KST)의 자리로 상자를 놓는다
+  /* 새 판 — 후보 87곳에서 20곳을 무작위로 다시 뽑고 주운 기록을 비운다 */
+  function trNewBoard() {
+    TREASURE.chosen = trPickBoard();
+    TREASURE.collected = [];
     TREASURE.ready = true;
     trBuildChests();
     trUpdateHud();
-    trRenderList();
-    return true;
+    trRenderZones();
+  }
+
+  /* 🌙 날이 바뀌었을 때 — 오늘 보물 DKD를 0으로 돌리고 새 판을 깐다 */
+  function trDayWatch() {
+    var now = Date.now();
+    if (TREASURE.dayT && now - TREASURE.dayT < 20000) return;
+    TREASURE.dayT = now;
+    var today = trKstDate();
+    if (TREASURE.day && TREASURE.day !== today) {
+      TREASURE.day = today;
+      TREASURE.today = { date: today, dkd: 0, count: 0 };
+      trSaveToday();
+      if (TREASURE.ready) {
+        trNewBoard();
+        toast('🌙 날이 바뀌어 반짝이는 보물 20곳이 새 자리로 바뀌었습니다', 3600);
+      }
+    }
   }
 
   function trBind() {
@@ -33972,30 +34007,16 @@
     if (ov) ov.addEventListener('click', function (e) {
       if (e.target === ov && performance.now() - state.modalOpenedAt > 400) hideOverlay('treasure-modal');
     });
-    var list = $('tr-list');
-    if (list) list.addEventListener('click', function (e) {
-      var row = e.target && e.target.closest ? e.target.closest('[data-tr]') : null;
-      if (!row) return;
-      var id = row.getAttribute('data-tr');
-      if (id && trIsFound(id)) trOpen(id);
-    });
   }
 
   function initTreasureHunt() {
-    trLoad();
-    trApplyData(window.__TREASURES_FALLBACK__);   // 내장값으로 먼저 세운다(오프라인·file:// 포함)
+    trLoadToday();
     trBind();
-    if (location.protocol !== 'file:') {
-      // 서버가 있으면 treasures.json 을 새로 읽어 최신 이벤트로 바꾼다
-      fetch('treasures.json?v=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { if (trApplyData(d)) { trUpdateHud(); trRenderList(); } })
-        .catch(function () {});
-    }
+    trNewBoard();             // 매 방문·새로고침마다 20곳을 새로 무작위 배치
   }
 
   /* ══ 🪙 독도코인(DKD) 지갑 — 1단계 전시관 내부 전용 포인트 ═══════════
-     · 보상: 일일 출석 +10 (한국 시간 하루 1회) · 새 보물상자 +50 · 오락실 그날 첫 클리어 +20 (하루 1회)
+     · 보상: 일일 출석 +10 (한국 시간 하루 1회) · 반짝이는 보물 줍기 10~50 · 오락실 그날 첫 클리어 +20 (하루 1회)
      · 잔액·내역은 이 브라우저(localStorage 'mg_dkd_v1')에만 저장한다 — 서버 전송 없음.
      · 발행량·배분·비전은 dkd_token.json(없거나 file://이면 내장 FALLBACK)을 따른다.
      ═════════════════════════════════════════════════════════════ */
@@ -37175,7 +37196,7 @@
     buildArcadeHall();      // 🕹️ 1층 문화공간 서쪽 독립 방 · 아케이드 캐비닛 10대
     bindArcade();           // 🕹️ 오락실 게임 모달 입력·키보드 연결
     bindArt();              // 🎨 미술관 감상·내 그림 걸기 모달 연결
-    initTreasureHunt();     // 🎁 3D 보물찾기 — 1층·2층 가장자리의 보물상자
+    initTreasureHunt();     // 💎 3D 반짝이는 보물찾기 — 1층 로비·종목방 20곳 랜덤 배치
     dkdInit();              // 🪙 독도코인(DKD) 지갑 — 잔액·출석·원장·발행량
     exchInit();             // 🪙 (?v=105) 달 본부 상품 정보 거래소 — 판매·구매함·성적표
     buildFrontDesk();     // 중앙 프런트데스크 + 루아·도현
@@ -38015,32 +38036,35 @@
           },
           listenUnlock: karaokeListenUnlock,
         },
-        // 🎁 보물찾기 — 검증용(상태·하루 횟수·상자 위치)
+        // 💎 반짝이는 보물찾기 — 검증용(후보·배치·주운 수·오늘 DKD)
         treasure: {
-          open: trOpen, list: trOpenList, close: function () { hideOverlay('treasure-modal'); },
-          items: function () { return TREASURE.items; },
-          found: function () { return TREASURE.found.slice(); },
-          today: function () { return trTodayIds().slice(); },
-          remaining: trRemaining,
-          limit: function () { return TREASURE.limit; },
+          open: trOpenList, list: trOpenList, close: function () { hideOverlay('treasure-modal'); },
+          collect: trCollect, reroll: trNewBoard,
+          total: function () { return TREASURE.total; },
+          spots: function () { return TR_SPOTS.map(function (s2) { return { x: s2.x, z: s2.z, zone: s2.zone, where: s2.where }; }); },
+          zones: trZoneSummary,
+          chosen: function () {
+            return TREASURE.chosen.map(function (s2, i) {
+              var id = 't' + i;
+              return { id: id, x: s2.x, z: s2.z, zone: s2.zone, where: s2.where, taken: trIsCollected(id) };
+            });
+          },
+          collected: function () { return TREASURE.collected.slice(); },
+          today: function () { return { date: TREASURE.today.date, dkd: TREASURE.today.dkd, count: TREASURE.today.count }; },
           date: trKstDate,
           hud: function () {
             return { hud: $('tr-hud') ? $('tr-hud').textContent : '',
                      today: $('tr-today') ? $('tr-today').textContent : '',
-                     pill: $('tr-today-pill') ? $('tr-today-pill').textContent : '' };
-          },
-          card: function () {
-            var c = $('tr-card');
-            return { text: c ? c.textContent : '', locked: c ? c.classList.contains('locked') : false,
-                     hidden: c ? c.classList.contains('hidden') : true,
-                     link: c ? (c.querySelector('.tr-link') || {}).href || '' : '' };
+                     found: $('tr-found-pill') ? $('tr-found-pill').textContent : '',
+                     todayPill: $('tr-today-pill') ? $('tr-today-pill').textContent : '',
+                     zones: $('tr-list') ? $('tr-list').innerText : '' };
           },
           chests: function () {
             var out = [];
             for (var id in TREASURE.chests) {
               var c = TREASURE.chests[id];
               out.push({ id: id, x: +c.group.position.x.toFixed(2), z: +c.group.position.z.toFixed(2),
-                         y: +c.baseY.toFixed(2), open: c.lidPivot.rotation.x < -1 });
+                         y: +c.spin.position.y.toFixed(2), visible: c.group.visible, taken: !!c.taken });
             }
             return out;
           }
