@@ -1,0 +1,2708 @@
+{
+  "schema_version": 1,
+  "kind": "inflection_audit_hash_chain",
+  "title": "변곡 신호 · 매매일지 일일 스냅샷 SHA-256 공증 체인",
+  "lab": "독도국제무역 매매 정보 연구소",
+  "hash_algorithm": "SHA-256",
+  "genesis_prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "canonicalization": "json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(',', ':')) → UTF-8 bytes",
+  "signal_hash_rule": "sha256_hex(canonical_json({seq, entry_type, anchored_at, prev_hash, core}))",
+  "snapshot_hash_rule": "sha256_hex(canonical_json({seq, entry_type, prev_hash, core}))",
+  "created_at": "2026-12-17 10:14 KST",
+  "updated_at": "2026-12-18 09:43 KST",
+  "record_count": 28,
+  "head_hash": "7f29dccab0d381e728076a164ae267094ca8735bfa94e7857c048afa277ae4ae",
+  "snapshot_count": 2,
+  "snapshot_head_hash": "66c551208b33dc13d036830453a6679a796cac4cecb851f5ff9024370280aaaf",
+  "entries": [
+    {
+      "seq": 1,
+      "id": "2026-12-10|6A=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-10",
+      "symbol": "6A=F",
+      "side": "buy",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entry_hash": "ab9dc330f30fde10b3138728e4a43fced9e1169d855d3fe3cd1098ef00c2c655",
+      "core": {
+        "id": "2026-12-10|6A=F|buy",
+        "signal_date": "2026-12-10",
+        "symbol": "6A=F",
+        "name": "호주달러 (CME Australian Dollar)",
+        "side": "buy",
+        "score": 3.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.6588,
+        "levels": {},
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "ROLLOVER_URGENT",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "ROLLOVER_URGENT (만기 잔존 2거래일 — 차근월물 전환 필요)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 6.5% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": true
+      }
+    },
+    {
+      "seq": 2,
+      "id": "2026-12-10|GC=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-10",
+      "symbol": "GC=F",
+      "side": "buy",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "ab9dc330f30fde10b3138728e4a43fced9e1169d855d3fe3cd1098ef00c2c655",
+      "entry_hash": "f50430307b0b03c35e6d98426833e1646c0c532a6378cc5181bc56b26d92ff21",
+      "core": {
+        "id": "2026-12-10|GC=F|buy",
+        "signal_date": "2026-12-10",
+        "symbol": "GC=F",
+        "name": "골드 (COMEX Gold)",
+        "side": "buy",
+        "score": 4.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 3798.8,
+        "levels": {},
+        "tags": [
+          "CCI 극단 탈출·0선",
+          "주봉 다중확인·12주 스윕",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "CCI 극단 탈출·0선": 2.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "CCI_EXIT_OVERSOLD",
+          "WEEKLY_BULL_ALIGNED",
+          "ROLLOVER_OI_CROSSOVER",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "CCI_EXIT_OVERSOLD (+2.0 핵심 매수: -100 상향 돌파)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "ROLLOVER_OI_CROSSOVER (차근월물 OI 비중 99.5% — 보유 월물 추월)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 4.6% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": true
+      }
+    },
+    {
+      "seq": 3,
+      "id": "2026-12-11|6A=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-11",
+      "symbol": "6A=F",
+      "side": "buy",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "f50430307b0b03c35e6d98426833e1646c0c532a6378cc5181bc56b26d92ff21",
+      "entry_hash": "07515a5fbf0f6da2781d6481eed76c6d84255a72b89e9ecf6d832f1dd7a63a25",
+      "core": {
+        "id": "2026-12-11|6A=F|buy",
+        "signal_date": "2026-12-11",
+        "symbol": "6A=F",
+        "name": "호주달러 (CME Australian Dollar)",
+        "side": "buy",
+        "score": 8.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.6516,
+        "levels": {
+          "support": 0.6476,
+          "resistance": 0.6549,
+          "stop": 0.64
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스",
+          "20·60일 스윕(꼬리)",
+          "주봉 다중확인·12주 스윕"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0,
+          "20·60일 스윕(꼬리)": 3.0,
+          "주봉 다중확인·12주 스윕": 2.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI",
+          "DAILY_SPRING_20D",
+          "DAILY_SPRING_60D",
+          "WEEKLY_SPRING_12W"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)",
+          "DAILY_SPRING_20D (+1.5 매수: 20일 저점 0.65 스윕 회복)",
+          "DAILY_SPRING_60D (+1.5 매수: 60일 저점 0.65 스윕 회복)",
+          "WEEKLY_SPRING_12W (+2.0 매수: 주봉 12주 저점 0.65 스윕 회복)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 4,
+      "id": "2026-12-11|6A=F|sell",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-11",
+      "symbol": "6A=F",
+      "side": "sell",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "07515a5fbf0f6da2781d6481eed76c6d84255a72b89e9ecf6d832f1dd7a63a25",
+      "entry_hash": "8efc2a87ae96cd0e2fc44a67d384742d83a60368c9b4f00584851528de269c3c",
+      "core": {
+        "id": "2026-12-11|6A=F|sell",
+        "signal_date": "2026-12-11",
+        "symbol": "6A=F",
+        "name": "호주달러 (CME Australian Dollar)",
+        "side": "sell",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 1.5,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.64905,
+        "levels": {},
+        "tags": [
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "LEVEL_BREAK_DOWN",
+          "LEVEL_BREAK_DOWN",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "LEVEL_BREAK_DOWN (support 0.65565 종가 이탈)",
+          "LEVEL_BREAK_DOWN (stop 0.65 종가 이탈)",
+          "ROLLOVER_URGENT (만기 잔존 1거래일 — 차근월물 전환 필요)",
+          "STOP_INVALIDATED_LONG (매수 무효화 손절선 0.65 종가 이탈)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 6.5% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": true
+      }
+    },
+    {
+      "seq": 5,
+      "id": "2026-12-11|6C=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-11",
+      "symbol": "6C=F",
+      "side": "buy",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "8efc2a87ae96cd0e2fc44a67d384742d83a60368c9b4f00584851528de269c3c",
+      "entry_hash": "3dfe3d28b449e12a2dc3357fb0867e0cb842c91c22954e2b7f444bb8ee112a42",
+      "core": {
+        "id": "2026-12-11|6C=F|buy",
+        "signal_date": "2026-12-11",
+        "symbol": "6C=F",
+        "name": "캐나다달러 (CME Canadian Dollar)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.69465,
+        "levels": {},
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)",
+          "ROLLOVER_URGENT (만기 잔존 1거래일 — 차근월물 전환 필요)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": true
+      }
+    },
+    {
+      "seq": 6,
+      "id": "2026-12-11|BTC=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-11",
+      "symbol": "BTC=F",
+      "side": "buy",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "3dfe3d28b449e12a2dc3357fb0867e0cb842c91c22954e2b7f444bb8ee112a42",
+      "entry_hash": "95cef5b075a0d270ebd716b79d6d4218ebe376c7e634aa7fbdd050ae815d72d7",
+      "core": {
+        "id": "2026-12-11|BTC=F|buy",
+        "signal_date": "2026-12-11",
+        "symbol": "BTC=F",
+        "name": "비트코인 (CME Bitcoin Futures)",
+        "side": "buy",
+        "score": 5.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 47430.0,
+        "levels": {},
+        "tags": [
+          "20·60일 스윕(꼬리)",
+          "주봉 다중확인·12주 스윕"
+        ],
+        "tag_scores": {
+          "20·60일 스윕(꼬리)": 3.0,
+          "주봉 다중확인·12주 스윕": 2.0
+        },
+        "codes": [
+          "DAILY_SPRING_20D",
+          "DAILY_SPRING_60D",
+          "WEEKLY_SPRING_12W"
+        ],
+        "evidence": [
+          "DAILY_SPRING_20D (+1.5 매수: 20일 저점 47120.00 스윕 회복)",
+          "DAILY_SPRING_60D (+1.5 매수: 60일 저점 47120.00 스윕 회복)",
+          "WEEKLY_SPRING_12W (+2.0 매수: 주봉 12주 저점 47120.00 스윕 회복)",
+          "ROLLOVER_SOON (만기 잔존 9거래일 — 롤오버 준비)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": true
+      }
+    },
+    {
+      "seq": 7,
+      "id": "2026-12-11|HE=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-11",
+      "symbol": "HE=F",
+      "side": "buy",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "95cef5b075a0d270ebd716b79d6d4218ebe376c7e634aa7fbdd050ae815d72d7",
+      "entry_hash": "523f13efb75bbeb9a1ff6c467c9a20925ec760254b74cb5beee2f97e37d5542d",
+      "core": {
+        "id": "2026-12-11|HE=F|buy",
+        "signal_date": "2026-12-11",
+        "symbol": "HE=F",
+        "name": "돈육 (CME Lean Hogs)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 61.5,
+        "levels": {
+          "support": 54.92,
+          "resistance": 58.5,
+          "stop": 54.92
+        },
+        "tags": [
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "LEVEL_RECLAIM_UP",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "LEVEL_RECLAIM_UP (resistance 61.3 종가 회복)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 4.0% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 8,
+      "id": "2026-12-11|NGF27.NYM|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-11",
+      "symbol": "NGF27.NYM",
+      "side": "buy",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "523f13efb75bbeb9a1ff6c467c9a20925ec760254b74cb5beee2f97e37d5542d",
+      "entry_hash": "866987c5639bbb4fd292080f5f50b86b448ce75dbb457ac3029d6f32061a99a0",
+      "core": {
+        "id": "2026-12-11|NGF27.NYM|buy",
+        "signal_date": "2026-12-11",
+        "symbol": "NGF27.NYM",
+        "name": "천연가스 (NYMEX Natural Gas 27.01)",
+        "side": "buy",
+        "score": 7.0,
+        "threshold": 3.0,
+        "other_side_score": 0.5,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 4.014,
+        "levels": {},
+        "tags": [
+          "CCI 극단 탈출·0선",
+          "이동평균 돌파·이탈",
+          "주봉 다중확인·12주 스윕",
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "CCI 극단 탈출·0선": 1.5,
+          "이동평균 돌파·이탈": 2.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "CCI_ENTER_OVERBOUGHT",
+          "CCI_ZERO_UP",
+          "MA60_RECLAIM",
+          "MA120_RECLAIM",
+          "WEEKLY_BULL_ALIGNED",
+          "LEVEL_RECLAIM_UP",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "CCI_ENTER_OVERBOUGHT (+0.5 과열권 진입: +100 이상)",
+          "CCI_ZERO_UP (+1.0 매수: 0선 상향 돌파)",
+          "MA60_RECLAIM (+1.0 매수: 60일 이평선 돌파)",
+          "MA120_RECLAIM (+1.0 매수: 120일 이평선 돌파)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "LEVEL_RECLAIM_UP (vprofile_res 3.873 종가 회복)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": true
+      }
+    },
+    {
+      "seq": 9,
+      "id": "2026-12-11|NGF27.NYM|sell",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-11",
+      "symbol": "NGF27.NYM",
+      "side": "sell",
+      "sealed_at": "2026-12-12 07:10 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "866987c5639bbb4fd292080f5f50b86b448ce75dbb457ac3029d6f32061a99a0",
+      "entry_hash": "c224114eed6af28da7794714bd728a655cb36fe97a08c7bb1f14aedb7e997bd0",
+      "core": {
+        "id": "2026-12-11|NGF27.NYM|sell",
+        "signal_date": "2026-12-11",
+        "symbol": "NGF27.NYM",
+        "name": "천연가스 (NYMEX Natural Gas 27.01)",
+        "side": "sell",
+        "score": 5.0,
+        "threshold": 3.0,
+        "other_side_score": 1.5,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 4.003,
+        "levels": {
+          "support": 3.351,
+          "resistance": 4.039,
+          "stop": 3.254
+        },
+        "tags": [
+          "20·60일 스윕(꼬리)",
+          "주봉 다중확인·12주 스윕",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "20·60일 스윕(꼬리)": 3.0,
+          "주봉 다중확인·12주 스윕": 2.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "DAILY_UPTHRUST_20D",
+          "DAILY_UPTHRUST_60D",
+          "WEEKLY_UPTHRUST_12W",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "DAILY_UPTHRUST_20D (+1.5 매도: 20일 고점 4.04 스윕 밀림)",
+          "DAILY_UPTHRUST_60D (+1.5 매도: 60일 고점 4.07 스윕 밀림)",
+          "WEEKLY_UPTHRUST_12W (+2.0 매도: 주봉 12주 고점 4.07 스윕 밀림)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 0.0% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.5,
+              "chg_1d_pct": -0.16,
+              "ret_20d_pct": 2.26,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.5 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 07:10 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 10,
+      "id": "2026-12-12|BTC=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-12",
+      "symbol": "BTC=F",
+      "side": "buy",
+      "sealed_at": "2026-12-12 09:45 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "c224114eed6af28da7794714bd728a655cb36fe97a08c7bb1f14aedb7e997bd0",
+      "entry_hash": "06c89f81872a878ddc4daff7c96bb2e70cc6757be0c4617d7d864e854694023c",
+      "core": {
+        "id": "2026-12-12|BTC=F|buy",
+        "signal_date": "2026-12-12",
+        "symbol": "BTC=F",
+        "name": "비트코인 (CME Bitcoin Futures)",
+        "side": "buy",
+        "score": 6.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 47320.0,
+        "levels": {
+          "support": 47035.0,
+          "resistance": 71515.0,
+          "stop": 45880.0
+        },
+        "tags": [
+          "20·60일 스윕(꼬리)",
+          "주봉 다중확인·12주 스윕",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "20·60일 스윕(꼬리)": 3.0,
+          "주봉 다중확인·12주 스윕": 2.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "DAILY_SPRING_20D",
+          "DAILY_SPRING_60D",
+          "WEEKLY_SPRING_12W",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "DAILY_SPRING_20D (+1.5 매수: 20일 저점 47035.00 스윕 회복)",
+          "DAILY_SPRING_60D (+1.5 매수: 60일 저점 47035.00 스윕 회복)",
+          "WEEKLY_SPRING_12W (+2.0 매수: 주봉 12주 저점 47035.00 스윕 회복)",
+          "ROLLOVER_SOON (만기 잔존 9거래일 — 롤오버 준비)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 11.0% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-11",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 105.49,
+              "chg_1d_pct": -0.17,
+              "ret_20d_pct": 2.25,
+              "sma20": 104.35,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.49 · 미국 10년물 4.883% · VIX 23.25 (2026-12-11 기준)"
+        },
+        "sealed_at": "2026-12-12 09:45 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 11,
+      "id": "2026-12-14|6C=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-14",
+      "symbol": "6C=F",
+      "side": "buy",
+      "sealed_at": "2026-12-14 09:39 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "06c89f81872a878ddc4daff7c96bb2e70cc6757be0c4617d7d864e854694023c",
+      "entry_hash": "b0cc1f4852e851e87983df155dc5e6f1a32d844520512f0fa13e4917ece15d8a",
+      "core": {
+        "id": "2026-12-14|6C=F|buy",
+        "signal_date": "2026-12-14",
+        "symbol": "6C=F",
+        "name": "캐나다달러 (CME Canadian Dollar)",
+        "side": "buy",
+        "score": 7.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.6987,
+        "levels": {
+          "support": 0.6939,
+          "resistance": 0.7057,
+          "stop": 0.69211
+        },
+        "tags": [
+          "CCI 극단 탈출·0선",
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스",
+          "주봉 다중확인·12주 스윕",
+          "기준선 회복·이탈"
+        ],
+        "tag_scores": {
+          "CCI 극단 탈출·0선": 2.0,
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "기준선 회복·이탈": 0.0
+        },
+        "codes": [
+          "CCI_EXIT_OVERSOLD",
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI",
+          "WEEKLY_BULL_ALIGNED",
+          "LEVEL_RECLAIM_UP"
+        ],
+        "evidence": [
+          "CCI_EXIT_OVERSOLD (+2.0 핵심 매수: -100 상향 돌파)",
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "LEVEL_RECLAIM_UP (매물대하단 0.6987 종가 회복)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-14",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 105.47,
+              "chg_1d_pct": -0.04,
+              "ret_20d_pct": 1.99,
+              "sma20": 104.45,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.47 · 미국 10년물 4.883% · VIX 23.25 (2026-12-14 기준)"
+        },
+        "sealed_at": "2026-12-14 09:39 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 12,
+      "id": "2026-12-14|PA=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-14",
+      "symbol": "PA=F",
+      "side": "buy",
+      "sealed_at": "2026-12-14 09:39 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "b0cc1f4852e851e87983df155dc5e6f1a32d844520512f0fa13e4917ece15d8a",
+      "entry_hash": "8184ced000e0654009424c1ca08f4e838eec1249aa4b3b56457a3e37ee0e75ef",
+      "core": {
+        "id": "2026-12-14|PA=F|buy",
+        "signal_date": "2026-12-14",
+        "symbol": "PA=F",
+        "name": "팔라듐 (NYMEX Palladium 27.03)",
+        "side": "buy",
+        "score": 4.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 914.0,
+        "levels": {
+          "support": 831.1,
+          "resistance": 1006.0,
+          "stop": 819.78
+        },
+        "tags": [
+          "CCI 극단 탈출·0선",
+          "주봉 다중확인·12주 스윕",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "CCI 극단 탈출·0선": 2.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "CCI_EXIT_OVERSOLD",
+          "WEEKLY_BULL_ALIGNED",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "CCI_EXIT_OVERSOLD (+2.0 핵심 매수: -100 상향 돌파)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 6.2% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-14",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 105.47,
+              "chg_1d_pct": -0.04,
+              "ret_20d_pct": 1.99,
+              "sma20": 104.45,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 4.883,
+              "chg_1d_pct": -0.93,
+              "ret_20d_pct": -4.31,
+              "sma20": 4.996,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-11",
+              "close": 23.25,
+              "chg_1d_pct": -11.36,
+              "ret_20d_pct": 20.47,
+              "sma20": 24.21,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 105.47 · 미국 10년물 4.883% · VIX 23.25 (2026-12-14 기준)"
+        },
+        "sealed_at": "2026-12-14 09:39 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 13,
+      "id": "2026-12-14|^HSI|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-14",
+      "symbol": "^HSI",
+      "side": "buy",
+      "sealed_at": "2026-12-16 09:40 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "8184ced000e0654009424c1ca08f4e838eec1249aa4b3b56457a3e37ee0e75ef",
+      "entry_hash": "7667f4356767b0eaac8ed10a8eed192db39ef43b2e4043ed5259c6e95ada4071",
+      "core": {
+        "id": "2026-12-14|^HSI|buy",
+        "signal_date": "2026-12-14",
+        "symbol": "^HSI",
+        "name": "항생 (홍콩 항셍지수 Hang Seng Index)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 22332.37,
+        "levels": {
+          "support": 21892.99,
+          "resistance": 22805.4,
+          "stop": 21711.0
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-15",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 105.81,
+              "chg_1d_pct": -0.11,
+              "ret_20d_pct": 2.18,
+              "sma20": 104.58,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 4.839,
+              "chg_1d_pct": -0.41,
+              "ret_20d_pct": -5.51,
+              "sma20": 4.967,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 25.4,
+              "chg_1d_pct": 3.21,
+              "ret_20d_pct": -0.24,
+              "sma20": 24.29,
+              "trend_20": "20일선 위(상승)"
+            }
+          },
+          "summary": "달러인덱스 105.81 · 미국 10년물 4.839% · VIX 25.4 (2026-12-15 기준)"
+        },
+        "sealed_at": "2026-12-16 09:40 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 14,
+      "id": "2026-12-15|6C=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-15",
+      "symbol": "6C=F",
+      "side": "buy",
+      "sealed_at": "2026-12-15 09:45 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "7667f4356767b0eaac8ed10a8eed192db39ef43b2e4043ed5259c6e95ada4071",
+      "entry_hash": "6b3df1b0497385f28e578e01d18a279eedb744c473d11b20807e23535a110d4c",
+      "core": {
+        "id": "2026-12-15|6C=F|buy",
+        "signal_date": "2026-12-15",
+        "symbol": "6C=F",
+        "name": "캐나다달러 (CME Canadian Dollar)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.69575,
+        "levels": {
+          "support": 0.6939,
+          "resistance": 0.7057,
+          "stop": 0.6922
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-14",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 105.93,
+              "chg_1d_pct": 0.4,
+              "ret_20d_pct": 2.44,
+              "sma20": 104.47,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 4.859,
+              "chg_1d_pct": -0.49,
+              "ret_20d_pct": -5.72,
+              "sma20": 4.981,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 24.61,
+              "chg_1d_pct": 5.85,
+              "ret_20d_pct": 7.42,
+              "sma20": 24.29,
+              "trend_20": "20일선 위(상승)"
+            }
+          },
+          "summary": "달러인덱스 105.93 · 미국 10년물 4.859% · VIX 24.61 (2026-12-14 기준)"
+        },
+        "sealed_at": "2026-12-15 09:45 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 15,
+      "id": "2026-12-15|BTC=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-15",
+      "symbol": "BTC=F",
+      "side": "buy",
+      "sealed_at": "2026-12-15 09:45 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "6b3df1b0497385f28e578e01d18a279eedb744c473d11b20807e23535a110d4c",
+      "entry_hash": "8c6be467fbadb7ef2841a048d7c5b548ecd159e8c70a970b017f85a316dc853b",
+      "core": {
+        "id": "2026-12-15|BTC=F|buy",
+        "signal_date": "2026-12-15",
+        "symbol": "BTC=F",
+        "name": "비트코인 (CME Bitcoin Futures)",
+        "side": "buy",
+        "score": 6.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 45755.0,
+        "levels": {
+          "support": 45575.0,
+          "resistance": 68300.0,
+          "stop": 44398.0
+        },
+        "tags": [
+          "20·60일 스윕(꼬리)",
+          "주봉 다중확인·12주 스윕",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "20·60일 스윕(꼬리)": 3.0,
+          "주봉 다중확인·12주 스윕": 2.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "DAILY_SPRING_20D",
+          "DAILY_SPRING_60D",
+          "WEEKLY_SPRING_12W",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "DAILY_SPRING_20D (+1.5 매수: 20일 저점 45575.00 스윕 회복)",
+          "DAILY_SPRING_60D (+1.5 매수: 60일 저점 45575.00 스윕 회복)",
+          "WEEKLY_SPRING_12W (+2.0 매수: 주봉 12주 저점 45575.00 스윕 회복)",
+          "ROLLOVER_SOON (만기 잔존 7거래일 — 롤오버 준비)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 11.0% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-14",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 105.93,
+              "chg_1d_pct": 0.4,
+              "ret_20d_pct": 2.44,
+              "sma20": 104.47,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 4.859,
+              "chg_1d_pct": -0.49,
+              "ret_20d_pct": -5.72,
+              "sma20": 4.981,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-14",
+              "close": 24.61,
+              "chg_1d_pct": 5.85,
+              "ret_20d_pct": 7.42,
+              "sma20": 24.29,
+              "trend_20": "20일선 위(상승)"
+            }
+          },
+          "summary": "달러인덱스 105.93 · 미국 10년물 4.859% · VIX 24.61 (2026-12-14 기준)"
+        },
+        "sealed_at": "2026-12-15 09:45 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 16,
+      "id": "2026-12-16|6C=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-16",
+      "symbol": "6C=F",
+      "side": "buy",
+      "sealed_at": "2026-12-16 09:40 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "8c6be467fbadb7ef2841a048d7c5b548ecd159e8c70a970b017f85a316dc853b",
+      "entry_hash": "78bc51e77fbf519514265d5dc2dd27e58ad819939d125357989d43854db8a30b",
+      "core": {
+        "id": "2026-12-16|6C=F|buy",
+        "signal_date": "2026-12-16",
+        "symbol": "6C=F",
+        "name": "캐나다달러 (CME Canadian Dollar)",
+        "side": "buy",
+        "score": 4.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.69625,
+        "levels": {
+          "support": 0.69215,
+          "resistance": 0.7057,
+          "stop": 0.69037
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스",
+          "주봉 다중확인·12주 스윕"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0,
+          "주봉 다중확인·12주 스윕": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI",
+          "WEEKLY_BULL_ALIGNED"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-15",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 105.81,
+              "chg_1d_pct": -0.11,
+              "ret_20d_pct": 2.18,
+              "sma20": 104.58,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 4.839,
+              "chg_1d_pct": -0.41,
+              "ret_20d_pct": -5.51,
+              "sma20": 4.967,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 25.4,
+              "chg_1d_pct": 3.21,
+              "ret_20d_pct": -0.24,
+              "sma20": 24.29,
+              "trend_20": "20일선 위(상승)"
+            }
+          },
+          "summary": "달러인덱스 105.81 · 미국 10년물 4.839% · VIX 25.4 (2026-12-15 기준)"
+        },
+        "sealed_at": "2026-12-16 09:40 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 17,
+      "id": "2026-12-16|PA=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-16",
+      "symbol": "PA=F",
+      "side": "buy",
+      "sealed_at": "2026-12-16 09:40 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "78bc51e77fbf519514265d5dc2dd27e58ad819939d125357989d43854db8a30b",
+      "entry_hash": "358eaa7e4787a63d373f4d4a49e49fc18a7792ef2b4e88afa732e5d124d16932",
+      "core": {
+        "id": "2026-12-16|PA=F|buy",
+        "signal_date": "2026-12-16",
+        "symbol": "PA=F",
+        "name": "팔라듐 (NYMEX Palladium 27.03)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 888.5,
+        "levels": {
+          "support": 831.1,
+          "resistance": 974.6,
+          "stop": 819.38
+        },
+        "tags": [
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "LEVEL_RECLAIM_UP",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "LEVEL_RECLAIM_UP (매물대하단 887.0 종가 회복)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 6.2% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-15",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 105.81,
+              "chg_1d_pct": -0.11,
+              "ret_20d_pct": 2.18,
+              "sma20": 104.58,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 4.839,
+              "chg_1d_pct": -0.41,
+              "ret_20d_pct": -5.51,
+              "sma20": 4.967,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-15",
+              "close": 25.4,
+              "chg_1d_pct": 3.21,
+              "ret_20d_pct": -0.24,
+              "sma20": 24.29,
+              "trend_20": "20일선 위(상승)"
+            }
+          },
+          "summary": "달러인덱스 105.81 · 미국 10년물 4.839% · VIX 25.4 (2026-12-15 기준)"
+        },
+        "sealed_at": "2026-12-16 09:40 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 18,
+      "id": "2026-12-16|ZW=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-16",
+      "symbol": "ZW=F",
+      "side": "buy",
+      "sealed_at": "2026-12-17 09:46 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "358eaa7e4787a63d373f4d4a49e49fc18a7792ef2b4e88afa732e5d124d16932",
+      "entry_hash": "4d2e6bf92a46926643bebbb8fae14eba33f21e5586836fefb0d2cacd543b2018",
+      "core": {
+        "id": "2026-12-16|ZW=F|buy",
+        "signal_date": "2026-12-16",
+        "symbol": "ZW=F",
+        "name": "소맥/밀 (CBOT Wheat)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 1.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 546.25,
+        "levels": {
+          "support": 528.75,
+          "resistance": 600.25,
+          "stop": 522.39
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "주봉 다중확인·12주 스윕",
+          "거래량 급증"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "거래량 급증": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "WEEKLY_BULL_ALIGNED",
+          "VOLUME_SURGE"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "VOLUME_SURGE (+1.0 거래량 20일 평균의 2.75배 급증)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-16",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 106.59,
+              "chg_1d_pct": 0.82,
+              "ret_20d_pct": 2.99,
+              "sma20": 104.73,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 4.895,
+              "chg_1d_pct": 1.16,
+              "ret_20d_pct": -4.08,
+              "sma20": 4.957,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 23.77,
+              "chg_1d_pct": -6.42,
+              "ret_20d_pct": -3.22,
+              "sma20": 24.25,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.59 · 미국 10년물 4.895% · VIX 23.77 (2026-12-16 기준)"
+        },
+        "sealed_at": "2026-12-17 09:46 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 19,
+      "id": "2026-12-17|CL=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-17",
+      "symbol": "CL=F",
+      "side": "buy",
+      "sealed_at": "2026-12-17 09:46 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "4d2e6bf92a46926643bebbb8fae14eba33f21e5586836fefb0d2cacd543b2018",
+      "entry_hash": "813addede58b86ea6ee519317534ea0af724f48598051c62c17a0096eb883eb1",
+      "core": {
+        "id": "2026-12-17|CL=F|buy",
+        "signal_date": "2026-12-17",
+        "symbol": "CL=F",
+        "name": "WTI 크루드오일 (NYMEX Crude Oil 27.01)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 78.73,
+        "levels": {
+          "support": 78.1,
+          "resistance": 88.09,
+          "stop": 76.5
+        },
+        "tags": [
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "LEVEL_RECLAIM_UP",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "LEVEL_RECLAIM_UP (support 78.1 종가 회복)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 0.0% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-16",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 106.59,
+              "chg_1d_pct": 0.82,
+              "ret_20d_pct": 2.99,
+              "sma20": 104.73,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 4.895,
+              "chg_1d_pct": 1.16,
+              "ret_20d_pct": -4.08,
+              "sma20": 4.957,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 23.77,
+              "chg_1d_pct": -6.42,
+              "ret_20d_pct": -3.22,
+              "sma20": 24.25,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.59 · 미국 10년물 4.895% · VIX 23.77 (2026-12-16 기준)"
+        },
+        "sealed_at": "2026-12-17 09:46 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 20,
+      "id": "2026-12-17|ES=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-17",
+      "symbol": "ES=F",
+      "side": "buy",
+      "sealed_at": "2026-12-17 09:46 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "813addede58b86ea6ee519317534ea0af724f48598051c62c17a0096eb883eb1",
+      "entry_hash": "c9c8fc99a6df3987ebea749f5ddb11cbf90640224cb74f57ae3f2197293aec6f",
+      "core": {
+        "id": "2026-12-17|ES=F|buy",
+        "signal_date": "2026-12-17",
+        "symbol": "ES=F",
+        "name": "S&P500 (CME E-mini S&P 500 27.03)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 7052.0,
+        "levels": {
+          "support": 6898.0,
+          "resistance": 7438.3,
+          "stop": 6830.0
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-16",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 106.59,
+              "chg_1d_pct": 0.82,
+              "ret_20d_pct": 2.99,
+              "sma20": 104.73,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 4.895,
+              "chg_1d_pct": 1.16,
+              "ret_20d_pct": -4.08,
+              "sma20": 4.957,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 23.77,
+              "chg_1d_pct": -6.42,
+              "ret_20d_pct": -3.22,
+              "sma20": 24.25,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.59 · 미국 10년물 4.895% · VIX 23.77 (2026-12-16 기준)"
+        },
+        "sealed_at": "2026-12-17 09:46 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 21,
+      "id": "2026-12-17|NGF27.NYM|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-17",
+      "symbol": "NGF27.NYM",
+      "side": "buy",
+      "sealed_at": "2026-12-17 09:46 KST",
+      "anchored_at": "2026-12-17 10:14 KST",
+      "prev_hash": "c9c8fc99a6df3987ebea749f5ddb11cbf90640224cb74f57ae3f2197293aec6f",
+      "entry_hash": "10902d34f23936fb79dcf522327b7d71e874ada86d781fcf3db0aba707130816",
+      "core": {
+        "id": "2026-12-17|NGF27.NYM|buy",
+        "signal_date": "2026-12-17",
+        "symbol": "NGF27.NYM",
+        "name": "천연가스 (NYMEX Natural Gas 27.01)",
+        "side": "buy",
+        "score": 6.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 3.926,
+        "levels": {
+          "support": 3.351,
+          "resistance": 4.1,
+          "stop": 3.254
+        },
+        "tags": [
+          "이동평균 돌파·이탈",
+          "주봉 다중확인·12주 스윕",
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "이동평균 돌파·이탈": 2.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "MA120_RECLAIM",
+          "MA_20_60_GOLDEN_CROSS",
+          "WEEKLY_BULL_ALIGNED",
+          "LEVEL_RECLAIM_UP",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "MA120_RECLAIM (+1.0 매수: 120일 이평선 돌파)",
+          "MA_20_60_GOLDEN_CROSS (+1.0 매수: 20·60일 골든크로스)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "LEVEL_RECLAIM_UP (vprofile_res 3.873 종가 회복)",
+          "ROLLOVER_SOON (만기 잔존 7거래일 — 롤오버 준비)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 4.9% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-16",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 106.59,
+              "chg_1d_pct": 0.82,
+              "ret_20d_pct": 2.99,
+              "sma20": 104.73,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 4.895,
+              "chg_1d_pct": 1.16,
+              "ret_20d_pct": -4.08,
+              "sma20": 4.957,
+              "trend_20": "20일선 아래(하락)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-16",
+              "close": 23.77,
+              "chg_1d_pct": -6.42,
+              "ret_20d_pct": -3.22,
+              "sma20": 24.25,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.59 · 미국 10년물 4.895% · VIX 23.77 (2026-12-16 기준)"
+        },
+        "sealed_at": "2026-12-17 09:46 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 22,
+      "id": "2026-12-16|^HSI|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-16",
+      "symbol": "^HSI",
+      "side": "buy",
+      "sealed_at": "2026-12-18 09:43 KST",
+      "anchored_at": "2026-12-18 09:43 KST",
+      "prev_hash": "10902d34f23936fb79dcf522327b7d71e874ada86d781fcf3db0aba707130816",
+      "entry_hash": "b1c34736aa79bbb1906938dca050589144d6013a3e50f465fb218dd4be60d2bd",
+      "core": {
+        "id": "2026-12-16|^HSI|buy",
+        "signal_date": "2026-12-16",
+        "symbol": "^HSI",
+        "name": "항생 (홍콩 항셍지수 Hang Seng Index)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 21956.81,
+        "levels": {
+          "support": 21892.99,
+          "resistance": 22805.4,
+          "stop": 21711.0
+        },
+        "tags": [
+          "20·60일 스윕(꼬리)"
+        ],
+        "tag_scores": {
+          "20·60일 스윕(꼬리)": 3.0
+        },
+        "codes": [
+          "DAILY_SPRING_20D",
+          "DAILY_SPRING_60D"
+        ],
+        "evidence": [
+          "DAILY_SPRING_20D (+1.5 매수: 20일 저점 21892.99 스윕 회복)",
+          "DAILY_SPRING_60D (+1.5 매수: 60일 저점 21892.99 스윕 회복)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-17",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 106.03,
+              "chg_1d_pct": -0.55,
+              "ret_20d_pct": 2.09,
+              "sma20": 104.85,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 4.971,
+              "chg_1d_pct": 1.55,
+              "ret_20d_pct": -1.88,
+              "sma20": 4.952,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 20.38,
+              "chg_1d_pct": -14.26,
+              "ret_20d_pct": -28.34,
+              "sma20": 23.85,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.03 · 미국 10년물 4.971% · VIX 20.38 (2026-12-17 기준)"
+        },
+        "sealed_at": "2026-12-18 09:43 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 23,
+      "id": "2026-12-17|ZW=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-17",
+      "symbol": "ZW=F",
+      "side": "buy",
+      "sealed_at": "2026-12-18 09:43 KST",
+      "anchored_at": "2026-12-18 09:43 KST",
+      "prev_hash": "b1c34736aa79bbb1906938dca050589144d6013a3e50f465fb218dd4be60d2bd",
+      "entry_hash": "08ee6d8b27cd9c646ff741b3f214713a0cd582a8c00b2f50c5d90f03fb6552c3",
+      "core": {
+        "id": "2026-12-17|ZW=F|buy",
+        "signal_date": "2026-12-17",
+        "symbol": "ZW=F",
+        "name": "소맥/밀 (CBOT Wheat)",
+        "side": "buy",
+        "score": 4.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 551.25,
+        "levels": {
+          "support": 528.75,
+          "resistance": 596.5,
+          "stop": 522.4
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스",
+          "거래량 급증"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0,
+          "거래량 급증": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI",
+          "VOLUME_SURGE"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)",
+          "VOLUME_SURGE (+1.0 거래량 20일 평균의 2.3배 급증)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-17",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 106.03,
+              "chg_1d_pct": -0.55,
+              "ret_20d_pct": 2.09,
+              "sma20": 104.85,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 4.971,
+              "chg_1d_pct": 1.55,
+              "ret_20d_pct": -1.88,
+              "sma20": 4.952,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 20.38,
+              "chg_1d_pct": -14.26,
+              "ret_20d_pct": -28.34,
+              "sma20": 23.85,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.03 · 미국 10년물 4.971% · VIX 20.38 (2026-12-17 기준)"
+        },
+        "sealed_at": "2026-12-18 09:43 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 24,
+      "id": "2026-12-18|6A=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-18",
+      "symbol": "6A=F",
+      "side": "buy",
+      "sealed_at": "2026-12-18 09:43 KST",
+      "anchored_at": "2026-12-18 09:43 KST",
+      "prev_hash": "08ee6d8b27cd9c646ff741b3f214713a0cd582a8c00b2f50c5d90f03fb6552c3",
+      "entry_hash": "eab538e6b4f0797068aaaefae213b01864e80d0da5921282e2eb11e54cedbd7a",
+      "core": {
+        "id": "2026-12-18|6A=F|buy",
+        "signal_date": "2026-12-18",
+        "symbol": "6A=F",
+        "name": "호주달러 (CME Australian Dollar)",
+        "side": "buy",
+        "score": 3.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.6442,
+        "levels": {
+          "support": 0.6476,
+          "resistance": 0.6549,
+          "stop": 0.64
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "기준선 회복·이탈"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "기준선 회복·이탈": 0.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "LEVEL_RECLAIM_UP"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "LEVEL_RECLAIM_UP (stop 0.64 종가 회복)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-17",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 106.03,
+              "chg_1d_pct": -0.55,
+              "ret_20d_pct": 2.09,
+              "sma20": 104.85,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 4.971,
+              "chg_1d_pct": 1.55,
+              "ret_20d_pct": -1.88,
+              "sma20": 4.952,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 20.38,
+              "chg_1d_pct": -14.26,
+              "ret_20d_pct": -28.34,
+              "sma20": 23.85,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.03 · 미국 10년물 4.971% · VIX 20.38 (2026-12-17 기준)"
+        },
+        "sealed_at": "2026-12-18 09:43 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 25,
+      "id": "2026-12-18|6C=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-18",
+      "symbol": "6C=F",
+      "side": "buy",
+      "sealed_at": "2026-12-18 09:43 KST",
+      "anchored_at": "2026-12-18 09:43 KST",
+      "prev_hash": "eab538e6b4f0797068aaaefae213b01864e80d0da5921282e2eb11e54cedbd7a",
+      "entry_hash": "4a0f0dfb7fd4ac80b6b37a0c066395918f73a634939a667bcf05581be9565bf8",
+      "core": {
+        "id": "2026-12-18|6C=F|buy",
+        "signal_date": "2026-12-18",
+        "symbol": "6C=F",
+        "name": "캐나다달러 (CME Canadian Dollar)",
+        "side": "buy",
+        "score": 3.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 0.6953,
+        "levels": {
+          "support": 0.6914,
+          "resistance": 0.7057,
+          "stop": 0.68966
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-17",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 106.03,
+              "chg_1d_pct": -0.55,
+              "ret_20d_pct": 2.09,
+              "sma20": 104.85,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 4.971,
+              "chg_1d_pct": 1.55,
+              "ret_20d_pct": -1.88,
+              "sma20": 4.952,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 20.38,
+              "chg_1d_pct": -14.26,
+              "ret_20d_pct": -28.34,
+              "sma20": 23.85,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.03 · 미국 10년물 4.971% · VIX 20.38 (2026-12-17 기준)"
+        },
+        "sealed_at": "2026-12-18 09:43 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 26,
+      "id": "2026-12-18|ES=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-18",
+      "symbol": "ES=F",
+      "side": "buy",
+      "sealed_at": "2026-12-18 09:43 KST",
+      "anchored_at": "2026-12-18 09:43 KST",
+      "prev_hash": "4a0f0dfb7fd4ac80b6b37a0c066395918f73a634939a667bcf05581be9565bf8",
+      "entry_hash": "dc81dbab13c1f2124a762817162d080b8acfb2dfbb25dfac9bcfcdb1e6564be6",
+      "core": {
+        "id": "2026-12-18|ES=F|buy",
+        "signal_date": "2026-12-18",
+        "symbol": "ES=F",
+        "name": "S&P500 (CME E-mini S&P 500 27.03)",
+        "side": "buy",
+        "score": 4.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 7236.5,
+        "levels": {
+          "support": 6898.0,
+          "resistance": 7438.3,
+          "stop": 6830.0
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스",
+          "주봉 다중확인·12주 스윕"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0,
+          "주봉 다중확인·12주 스윕": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI",
+          "WEEKLY_BULL_ALIGNED"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-17",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 106.03,
+              "chg_1d_pct": -0.55,
+              "ret_20d_pct": 2.09,
+              "sma20": 104.85,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 4.971,
+              "chg_1d_pct": 1.55,
+              "ret_20d_pct": -1.88,
+              "sma20": 4.952,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 20.38,
+              "chg_1d_pct": -14.26,
+              "ret_20d_pct": -28.34,
+              "sma20": 23.85,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.03 · 미국 10년물 4.971% · VIX 20.38 (2026-12-17 기준)"
+        },
+        "sealed_at": "2026-12-18 09:43 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 27,
+      "id": "2026-12-18|NGF27.NYM|sell",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-18",
+      "symbol": "NGF27.NYM",
+      "side": "sell",
+      "sealed_at": "2026-12-18 09:43 KST",
+      "anchored_at": "2026-12-18 09:43 KST",
+      "prev_hash": "dc81dbab13c1f2124a762817162d080b8acfb2dfbb25dfac9bcfcdb1e6564be6",
+      "entry_hash": "36cd32f42b0dbdc256cbf4da2988be265bf11d62deaa91ffe36bacc8c4228099",
+      "core": {
+        "id": "2026-12-18|NGF27.NYM|sell",
+        "signal_date": "2026-12-18",
+        "symbol": "NGF27.NYM",
+        "name": "천연가스 (NYMEX Natural Gas 27.01)",
+        "side": "sell",
+        "score": 6.5,
+        "threshold": 3.0,
+        "other_side_score": 1.5,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 3.635,
+        "levels": {
+          "support": 3.351,
+          "resistance": 4.1,
+          "stop": 3.254
+        },
+        "tags": [
+          "CCI 극단 탈출·0선",
+          "이동평균 돌파·이탈",
+          "주봉 다중확인·12주 스윕",
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "CCI 극단 탈출·0선": 1.0,
+          "이동평균 돌파·이탈": 3.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "CCI_ZERO_DOWN",
+          "MA60_BREAK",
+          "MA120_BREAK",
+          "MA_20_60_DEAD_CROSS",
+          "WEEKLY_BEAR_ALIGNED",
+          "LEVEL_BREAK_DOWN",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "CCI_ZERO_DOWN (+1.0 매도: 0선 하향 이탈)",
+          "MA60_BREAK (+1.0 매도: 60일 이평선 이탈)",
+          "MA120_BREAK (+1.0 매도: 120일 이평선 이탈)",
+          "MA_20_60_DEAD_CROSS (+1.0 매도: 20·60일 데드크로스)",
+          "WEEKLY_BEAR_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "LEVEL_BREAK_DOWN (vprofile_res 3.873 종가 이탈)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-17",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 106.03,
+              "chg_1d_pct": -0.55,
+              "ret_20d_pct": 2.09,
+              "sma20": 104.85,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 4.971,
+              "chg_1d_pct": 1.55,
+              "ret_20d_pct": -1.88,
+              "sma20": 4.952,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 20.38,
+              "chg_1d_pct": -14.26,
+              "ret_20d_pct": -28.34,
+              "sma20": 23.85,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.03 · 미국 10년물 4.971% · VIX 20.38 (2026-12-17 기준)"
+        },
+        "sealed_at": "2026-12-18 09:43 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 28,
+      "id": "2026-12-18|PA=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-18",
+      "symbol": "PA=F",
+      "side": "buy",
+      "sealed_at": "2026-12-18 09:43 KST",
+      "anchored_at": "2026-12-18 09:43 KST",
+      "prev_hash": "36cd32f42b0dbdc256cbf4da2988be265bf11d62deaa91ffe36bacc8c4228099",
+      "entry_hash": "7f29dccab0d381e728076a164ae267094ca8735bfa94e7857c048afa277ae4ae",
+      "core": {
+        "id": "2026-12-18|PA=F|buy",
+        "signal_date": "2026-12-18",
+        "symbol": "PA=F",
+        "name": "팔라듐 (NYMEX Palladium 27.03)",
+        "side": "buy",
+        "score": 6.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 919.0,
+        "levels": {
+          "support": 831.1,
+          "resistance": 966.0,
+          "stop": 817.83
+        },
+        "tags": [
+          "CCI 극단 탈출·0선",
+          "주봉 다중확인·12주 스윕",
+          "기준선 회복·이탈",
+          "COT 52주 극단"
+        ],
+        "tag_scores": {
+          "CCI 극단 탈출·0선": 2.0,
+          "주봉 다중확인·12주 스윕": 1.0,
+          "기준선 회복·이탈": 0.0,
+          "COT 52주 극단": 1.5
+        },
+        "codes": [
+          "CCI_EXIT_OVERSOLD",
+          "WEEKLY_BULL_ALIGNED",
+          "LEVEL_RECLAIM_UP",
+          "COT_EXTREME_LOW"
+        ],
+        "evidence": [
+          "CCI_EXIT_OVERSOLD (+2.0 핵심 매수: -100 상향 돌파)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)",
+          "LEVEL_RECLAIM_UP (매물대하단 887.0 종가 회복)",
+          "COT_EXTREME_LOW (+1.5 매수: 52주 수급 백분위 0.9% 바닥 극단치)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-17",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 106.03,
+              "chg_1d_pct": -0.55,
+              "ret_20d_pct": 2.09,
+              "sma20": 104.85,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 4.971,
+              "chg_1d_pct": 1.55,
+              "ret_20d_pct": -1.88,
+              "sma20": 4.952,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-17",
+              "close": 20.38,
+              "chg_1d_pct": -14.26,
+              "ret_20d_pct": -28.34,
+              "sma20": 23.85,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.03 · 미국 10년물 4.971% · VIX 20.38 (2026-12-17 기준)"
+        },
+        "sealed_at": "2026-12-18 09:43 KST",
+        "backfilled": false
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "seq": 1,
+      "date": "2026-12-17",
+      "entry_type": "daily_snapshot",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entry_hash": "891d3fcaee61523c98c277a6bfa9cc742d0cda0386e55432731b007791cc4565",
+      "core": {
+        "date": "2026-12-17",
+        "captured_at": "2026-12-17 10:14 KST",
+        "journal_file": "metaverse-gallery/journal_2027.json",
+        "journal_generated_at": "2026-12-17 09:46 KST",
+        "journal_canonical_sha256": "32a0285f75f6e8224cb20f48ab62de294749cedb27fd9c2da89b0e546163179a",
+        "journal_active_watching": 4,
+        "journal_active_ids": [
+          "PAH27",
+          "NGF27",
+          "6AH27",
+          "ZWH27"
+        ],
+        "journal_entries_count": 0,
+        "journal_stats": {
+          "closed": 0,
+          "win": 0,
+          "loss": 0,
+          "hold": 0,
+          "win_rate_pct": null,
+          "pnl_usd": 0,
+          "avg_return_pct": null,
+          "best": null,
+          "worst": null,
+          "by_symbol": []
+        },
+        "accuracy_file": "trading/signal_accuracy_report.json",
+        "accuracy_generated_at": "2026-12-17 09:46 KST",
+        "accuracy_canonical_sha256": "68404e0304ae506aa212434d385ac75b03214ee3c710d8bdd78460b11e3268b5",
+        "accuracy_overall": {
+          "1주": {
+            "n": 21,
+            "win": 0,
+            "loss": 0,
+            "flat": 0,
+            "pending": 21,
+            "decided": 0,
+            "hit_rate_pct": null,
+            "avg_return_pct": null
+          },
+          "1개월": {
+            "n": 21,
+            "win": 0,
+            "loss": 0,
+            "flat": 0,
+            "pending": 21,
+            "decided": 0,
+            "hit_rate_pct": null,
+            "avg_return_pct": null
+          }
+        },
+        "signal_chain_count": 21,
+        "signal_chain_head": "10902d34f23936fb79dcf522327b7d71e874ada86d781fcf3db0aba707130816",
+        "note": "그날 09:30 루틴 직후 27층 매매일지와 적중률 보고서의 지문(sha256)입니다. 원본 파일은 이후에도 갱신되지만 이 스냅샷 값은 바뀌지 않습니다."
+      }
+    },
+    {
+      "seq": 2,
+      "date": "2026-12-18",
+      "entry_type": "daily_snapshot",
+      "prev_hash": "891d3fcaee61523c98c277a6bfa9cc742d0cda0386e55432731b007791cc4565",
+      "entry_hash": "66c551208b33dc13d036830453a6679a796cac4cecb851f5ff9024370280aaaf",
+      "core": {
+        "date": "2026-12-18",
+        "captured_at": "2026-12-18 09:43 KST",
+        "journal_file": "metaverse-gallery/journal_2027.json",
+        "journal_generated_at": "2026-12-18 09:43 KST",
+        "journal_canonical_sha256": "9245a104beb8e744ae0441711c163939049f7b4862fd7d59b86dd2b4828cb4fa",
+        "journal_active_watching": 3,
+        "journal_active_ids": [
+          "PAH27",
+          "ZWH27",
+          "BTCG27"
+        ],
+        "journal_entries_count": 2,
+        "journal_stats": {
+          "closed": 2,
+          "win": 1,
+          "loss": 1,
+          "hold": 0,
+          "win_rate_pct": 50.0,
+          "pnl_usd": 969.0,
+          "avg_return_pct": 2.29,
+          "best": {
+            "no": 2,
+            "symbol": "NGF27",
+            "return_pct": 7.08
+          },
+          "worst": {
+            "no": 1,
+            "symbol": "6AH27",
+            "return_pct": -2.5
+          },
+          "by_symbol": [
+            {
+              "symbol": "NGF27",
+              "name": "천연가스",
+              "n": 1,
+              "win": 1,
+              "loss": 0,
+              "pnl_usd": 2610.0,
+              "win_rate_pct": 100.0
+            },
+            {
+              "symbol": "6AH27",
+              "name": "호주달러",
+              "n": 1,
+              "win": 0,
+              "loss": 1,
+              "pnl_usd": -1641.0,
+              "win_rate_pct": 0.0
+            }
+          ]
+        },
+        "accuracy_file": "trading/signal_accuracy_report.json",
+        "accuracy_generated_at": "2026-12-18 09:43 KST",
+        "accuracy_canonical_sha256": "7e657939b6dcca854b5bc3b82deafe4940dfc46f11d1f9df87e9b2189e724895",
+        "accuracy_overall": {
+          "1주": {
+            "n": 28,
+            "win": 0,
+            "loss": 2,
+            "flat": 0,
+            "pending": 26,
+            "decided": 2,
+            "hit_rate_pct": 0.0,
+            "avg_return_pct": -0.99
+          },
+          "1개월": {
+            "n": 28,
+            "win": 0,
+            "loss": 0,
+            "flat": 0,
+            "pending": 28,
+            "decided": 0,
+            "hit_rate_pct": null,
+            "avg_return_pct": null
+          }
+        },
+        "signal_chain_count": 28,
+        "signal_chain_head": "7f29dccab0d381e728076a164ae267094ca8735bfa94e7857c048afa277ae4ae",
+        "note": "그날 09:30 루틴 직후 27층 매매일지와 적중률 보고서의 지문(sha256)입니다. 원본 파일은 이후에도 갱신되지만 이 스냅샷 값은 바뀌지 않습니다."
+      }
+    }
+  ]
+}
