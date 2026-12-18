@@ -369,6 +369,64 @@ function labEntrySignal(slot) {
   return out;
 }
 
+/* ══════════════════════════════════════════════════════════════
+   ★ (?v=127) ★ 고순도 영구 표기 — 데이터가 변해도 한 번 뜬 고순도는 화면에 남는다
+   ──────────────────────────────────────────────────────────────
+   · 실시간(live)  : slot.verdict.high_purity && 현재 방향이 purity_sides 에 있음
+   · 박제(pinned)  : slot.high_purity_pinned — 원장(signal_ledger.json)에 영구 박제된
+                     최근 ★ 고순도 기록(1주 채점 창 진행 중). export_lab_research.py 가 싣는다.
+   · 표기          : 실시간이면 '★ 고순도' · 꺼졌으면 '★ 고순도(박제 · MM-DD 매수/매도)'
+   ══════════════════════════════════════════════════════════════ */
+function labHpShortDate(d) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+  return m ? (m[2] + '-' + m[3]) : String(d || '');
+}
+function labHpInfo(slot) {
+  var v = (slot && slot.verdict) || {};
+  var sides = v.purity_sides || [];
+  var side = v.side || '';
+  var live = !!(v.high_purity && side && sides.indexOf(side) >= 0);
+  var pin = !!(slot && slot.high_purity_pinned);
+  var pside = pin ? String(slot.high_purity_pinned_side || '') : '';
+  var pdate = pin ? String(slot.high_purity_pinned_date || '') : '';
+  var psideKr = pside === 'buy' ? '매수' : (pside === 'sell' ? '매도' : '');
+  var pinTxt = pin ? ('★ 고순도(박제 · ' + labHpShortDate(pdate) + (psideKr ? ' ' + psideKr : '') + ')') : '';
+  return {
+    live: live, pinned: pin, side: side, pinnedSide: pside, pinnedDate: pdate,
+    pinnedSideKr: psideKr,
+    marked: live || pin,
+    livePin: !!(live && pin && pside === side),
+    badge: live ? '★ 고순도' : pinTxt,
+    pinnedBadge: (!live && pin) ? pinTxt : '',
+    shortBadge: live ? '★고순도' : (pin ? '★고순도(박제)' : '')
+  };
+}
+/* ★ 고순도 승패율 — lab_research.json summary.high_purity_accuracy (서버가 원장에서 집계) */
+function labHpAccOf(d) {
+  var a = d && d.summary && d.summary.high_purity_accuracy;
+  return (a && typeof a === 'object' && !a.error) ? a : (a && a.total ? a : null);
+}
+function labHpAccOne(win, label) {
+  var b = (win && win[label]) || {};
+  var rate = b.hit_rate_pct != null ? b.hit_rate_pct + '%' : '—';
+  var prate = b.practical_hit_rate_pct != null ? b.practical_hit_rate_pct + '%' : '—';
+  return { raw: b, hitRate: rate, practicalRate: prate };
+}
+function labHpAccBrief(d) {
+  var a = labHpAccOf(d);
+  if (!a) return '—';
+  if (!a.total) return '기록 0건';
+  var w = (a['1주'] || {});
+  return (w.win || 0) + '승 ' + (w.loss || 0) + '패 · 대기 ' + (w.pending || 0);
+}
+function labHpAccText(d) {
+  var a = labHpAccOf(d);
+  if (!a) return '★ 고순도 승패 — (자료 없음)';
+  if (!a.total) return '★ 고순도 승패 · 기록 0건';
+  var w = labHpAccOne(a, '1주');
+  return '★ 고순도 승패 ' + (a.total || 0) + '건 · ' + (w.raw.win || 0) + '승 ' + (w.raw.loss || 0) + '패(' + w.hitRate + ' · 실전 ' + w.practicalRate + ') · 대기 ' + (w.raw.pending || 0);
+}
+
 /* 리포트 창 ‘🎯 진입 조건’ 카드 — 왜 진입인지 / 왜 아닌지 그대로 보여 준다 */
 function labEntryCardHtml(s) {
   var e = labEntrySignal(s);
@@ -383,6 +441,7 @@ function labEntryCardHtml(s) {
     '<div class="lab-entryrows">' +
       '<div class="r">' + mark(e.scoreOk) + ' 점수 <b>' + labMoney(e.score) + '</b> / 기준 ' + labMoney(e.thr) + '점</div>' +
       (e.purity ? '<div class="r">' + mark(true) + ' ★ 고순도 변곡(5.0점 이상 + 꼬리·과열 겹침)</div>' : '') +
+      ((!e.purity && labHpInfo(s).pinned) ? '<div class="r">★ ' + labEsc(labHpInfo(s).pinnedBadge) + ' — 오늘 판정은 고순도 조건이 꺼져 있어 표시만 유지합니다</div>' : '') +
       '<div class="r">' + mark(e.macroOpp === 0) + ' 거시(달러인덱스·금리·VIX) 거스르는 신호 ' + e.macroOpp + '개</div>' +
       '<div class="r">' + mark(e.flowOpp === 0) + ' 수급(COT·OI) 거스르는 신호 ' + e.flowOpp + '개</div>' +
       '<div class="r">' + mark(e.rrOk) + ' 손익비 <b>' + rrTxt + '</b> / 기준 ' + LAB_ENTRY.RR_MIN + '</div>' +
@@ -1027,13 +1086,15 @@ function labDrawBoard() {
   /* ── 요약 칩 ── */
   var s = (d && d.summary) || {};
   c.textAlign = 'left';
-  c.font = font(23);
+  var hpMarked = (s.high_purity_marked != null) ? s.high_purity_marked : (s.high_purity || 0);
   var chips = [
     ['🔴 천장 매도 ' + (s.sell || 0), '#ff8f8f'],
     ['🟢 바닥 매수 ' + (s.buy || 0), '#7df0b0'],
     ['⚪ 중립 ' + (s.watch || 0), '#c8d8e4'],
     ['⏸ 보류 ' + (s.hold || 0), '#ffd479'],
-    ['★ 고순도 ' + (s.high_purity || 0), '#ffe9b0'],
+    ['★ 고순도 ' + hpMarked, '#ffe9b0'],
+    /* (?v=127) ★ 고순도 전용 승패 — 종가 승패 + 실전 손절 반영 승률 + 대기 */
+    [labHpAccText(d), '#ffe9b0'],
     ['🎯 진입 ' + (function () {
       var n = 0;
       ((d && d.slots) || []).forEach(function (x) { if (x && x.status === 'active' && labEntrySignal(x).on) n++; });
@@ -1045,6 +1106,16 @@ function labDrawBoard() {
       return '데이터 🟢 ' + (q.ok || 0) + ' · 🟡 ' + (q.delay || 0) + ' · 🔴 ' + (q.hold || 0);
     })(), '#cfe6f0']
   ];
+  /* 칩이 길어지면(고순도 승패 추가) 한 줄에 다 들어가도록 글씨를 줄인다 */
+  var chipFs = 23;
+  function chipTotal(fs) {
+    c.font = font(fs);
+    var tot = 22 * (chips.length - 1);
+    chips.forEach(function (ch) { tot += c.measureText(ch[0]).width; });
+    return tot;
+  }
+  while (chipFs > 14 && chipTotal(chipFs) > W - 60) chipFs -= 1;
+  c.font = font(chipFs);
   var px = 32;
   chips.forEach(function (ch) {
     c.fillStyle = ch[1];
@@ -1118,8 +1189,13 @@ function labDrawBoard() {
     c.fillText(String(st.price_fmt || '—'), COL.price, y0);
     c.fillStyle = vcol;
     c.font = font(fPrice);
-    c.fillText((st.verdict && st.verdict.emoji ? st.verdict.emoji + ' ' : '') +
-      ((st.verdict && st.verdict.label) || '—'), COL.verdict, y0);
+    var _hpRow = labHpInfo(st);
+    var _vTxt = (st.verdict && st.verdict.emoji ? st.verdict.emoji + ' ' : '') +
+      ((st.verdict && st.verdict.label) || '—');
+    /* (?v=127) 데이터가 변해 고순도가 꺼져도 박제 표기를 그대로 남긴다 */
+    if (!_hpRow.live && _hpRow.pinned) _vTxt += ' · ' + _hpRow.pinnedBadge;
+    labFitFont(c, _vTxt, COL.h1 - COL.verdict - 14, '900', fPrice, 11);
+    c.fillText(_vTxt, COL.verdict, y0);
     [[COL.h1, '1주'], [COL.h2, '1개월'], [COL.h3, '3개월']].forEach(function (hh) {
       var t = (st.trends || {})[hh[1]];
       c.fillStyle = t ? (t.arrow === '↗' ? '#7df0b0' : (t.arrow === '↘' ? '#ff9d9d' : '#c8d8e4')) : '#61798a';
@@ -1334,8 +1410,11 @@ function labDrawStation(st) {
   c.globalAlpha = 0.16; c.fillRect(20, 254, W - 40, 62); c.globalAlpha = 1;
   c.strokeStyle = accent; c.lineWidth = 2; c.strokeRect(20, 254, W - 40, 62);
   c.fillStyle = accent;
+  var _hpSt = labHpInfo(slot);
   var vTxt = (v.emoji || '') + ' ' + (v.label || '—');
-  labFitFont(c, vTxt, W - 20 - 14 - 34, '900', 28, 17);
+  /* (?v=127) 데이터가 변해 고순도가 꺼져도 박제 표기(★ 고순도(박제 · 날짜))를 판넬에 남긴다 */
+  if (!_hpSt.live && _hpSt.pinned) vTxt += ' · ' + _hpSt.pinnedBadge;
+  labFitFont(c, vTxt, W - 20 - 14 - 34, '900', 28, 12);
   c.fillText(vTxt, 34, 288);
   /* 👑 회장님 지시 배지 — 전광판과 같은 색·모양(이름 줄 오른쪽) */
   if (ord) labOrderPill(c, ORD_CX, ORD_CY, ord, ORD_W, ORD_H);
@@ -2064,7 +2143,10 @@ function labVerdictCard(s) {
   var v = s.verdict || {};
   var tone = v.tone || 'flat';
   var sc = v.score || {};
-  var hp = v.high_purity ? '<span class="lab-hp">★ 고순도</span>' : '';
+  var hp = '';
+  var _hpi = labHpInfo(s);
+  if (_hpi.live) hp = '<span class="lab-hp">★ 고순도</span>';
+  else if (_hpi.pinned) hp = '<span class="lab-hp pinned">' + labEsc(_hpi.pinnedBadge) + '</span>';
   /* (?v=92) 진입 조건 충족 — 판정 배지 옆에 **빨간 「진입」** */
   var ent = labEntrySignal(s);
   var entChip = ent.on ? '<span class="lab-entry on">진입</span>' : '';
@@ -2094,6 +2176,83 @@ function labVerdictCard(s) {
       '<span class="sc thr">기준 <b>' + labMoney(sc.threshold) + '</b>점</span>' +
     '</div>' +
     (s.live ? '<p class="lv-live">참고 시세 <b>' + labEsc(s.live.fmt) + '</b> · ' + labEsc(s.live.time) + '</p>' : '') +
+  '</div>';
+}
+
+/* ★ (?v=127) ★ 고순도 영구 표기 카드 — 실시간이거나 원장에 박제된 기록이 있으면 언제나 보여 준다 */
+function labHighPurityCard(s) {
+  var hi = labHpInfo(s);
+  if (!hi.marked) return '';
+  var dec = isFinite(+s.decimals) ? +s.decimals : 2;
+  function px(v) { return (v == null || v === '') ? '—' : labPriceTxt(v, dec); }
+  var rows = '';
+  if (hi.live) {
+    rows += '<div class="lab-hpr-row live"><b>● 지금 ★ 고순도 변곡이 켜져 있습니다</b> — ' + labEsc((s.verdict && s.verdict.label) || '') + '</div>';
+  } else {
+    rows += '<div class="lab-hpr-row"><b>★ ' + labEsc(hi.pinnedBadge.substring(2)) + '</b> — 현재 데이터에서는 고순도 조건이 꺼졌지만 최초 포착 기록을 박제해 표시를 유지합니다.</div>';
+  }
+  if (hi.pinned) {
+    rows += '<div class="lab-hpr-grid">' +
+      '<div><span>박제일</span><b>' + labEsc((s.high_purity_pinned_date || '—') + (s.high_purity_pinned_side_label ? ' · ' + s.high_purity_pinned_side_label : '')) + '</b></div>' +
+      '<div><span>고순도 기준가</span><b>' + px(s.high_purity_pinned_base_price) + '</b></div>' +
+      '<div><span>손절선</span><b>' + px(s.high_purity_pinned_stop_loss) + '</b></div>' +
+      '<div><span>1차 목표</span><b>' + px(s.high_purity_pinned_target1) + '</b></div>' +
+    '</div>';
+    var wk = s.high_purity_pinned_week || {};
+    var mo = s.high_purity_pinned_month || {};
+    function outTxt(o) {
+      var m = { win: '승', loss: '패', flat: '보합', pending: '채점 대기' };
+      var ov = (o && o.outcome) || 'pending';
+      return (m[ov] || ov) + (o && o.return_pct != null ? ' (' + (o.return_pct > 0 ? '+' : '') + o.return_pct + '%)' : '');
+    }
+    rows += '<div class="lab-hpr-res">고순도 채점 결과 · 1주 <b>' + labEsc(outTxt(wk)) + '</b> · 1개월 <b>' + labEsc(outTxt(mo)) + '</b></div>';
+    var rs = s.high_purity_pinned_reasons || [];
+    if (rs.length) rows += '<ul class="lab-hpr-rs">' + rs.map(function (r) { return '<li>' + labEsc(r) + '</li>'; }).join('') + '</ul>';
+  } else {
+    var pr = ((s.reasons && s.reasons.items) || []).filter(function (it) { return it && it.kind === 'purity'; });
+    if (pr.length) rows += '<ul class="lab-hpr-rs">' + pr.map(function (it) { return '<li>' + labEsc(it.text || '') + '</li>'; }).join('') + '</ul>';
+  }
+  return '<div class="lab-card lab-hpr' + (hi.live ? ' live' : ' pinned') + '">' +
+    '<div class="lab-h"><span>★ 고순도 영구 표기</span><span class="lab-hpr-badge">' + labEsc(hi.badge) + '</span></div>' +
+    rows + '</div>';
+}
+
+/* ★ (?v=127) ★ 고순도 전용 승패율 카드 (전체 요약 창) */
+function labHighPurityAccuracyCard(d) {
+  var a = labHpAccOf(d);
+  if (!a) return '';
+  var recs = a.records || [];
+  var cols = ['1주', '1개월'].map(function (label) {
+    var o = labHpAccOne(a, label);
+    var b = o.raw;
+    return '<div class="lab-hpa-col">' +
+      '<div class="lab-hpa-h">' + label + '</div>' +
+      '<div class="lab-hpa-r"><span>종가 승패</span><b>' + (b.win || 0) + '승 ' + (b.loss || 0) + '패' + (b.flat ? ' · 보합 ' + b.flat : '') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>적중률</span><b>' + o.hitRate + '</b></div>' +
+      '<div class="lab-hpa-r"><span>실전 손절 반영</span><b>' + (b.practical_win || 0) + '승 ' + (b.practical_loss || 0) + '패' + (b.stop_hit ? ' (손절 ' + b.stop_hit + ')' : '') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>실전 승률</span><b>' + o.practicalRate + '</b></div>' +
+      '<div class="lab-hpa-r"><span>대기</span><b>' + (b.pending || 0) + '건' + (b.untracked_stop ? ' · 미봉인 ' + b.untracked_stop : '') + '</b></div>' +
+    '</div>';
+  }).join('');
+  var list = '';
+  if (recs.length) {
+    list = '<div class="lab-hpa-list">' + recs.map(function (r) {
+      var wk = r.week || {};
+      var m = { win: '승', loss: '패', flat: '보합', pending: '대기' };
+      var ov = wk.outcome || 'pending';
+      var out = (m[ov] || ov) + (wk.return_pct != null ? ' ' + (wk.return_pct > 0 ? '+' : '') + wk.return_pct + '%' : '');
+      return '<div class="lab-hpa-li">' +
+        '<b>' + labEsc(r.name || r.symbol || '') + '</b>' +
+        '<span>' + labEsc((r.signal_date || '') + ' · ' + (r.side_label || '') + (r.promoted ? ' · 승격' : '')) + '</span>' +
+        '<i>' + labEsc(out) + '</i>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+  return '<div class="lab-card lab-hpa">' +
+    '<div class="lab-h"><span>★ 고순도 승패율</span><span class="lab-hpa-total">박제 ' + (a.total || 0) + '건</span></div>' +
+    '<div class="lab-hpa-cols">' + cols + '</div>' +
+    (list || '<p class="lab-empty">아직 원장에 박제된 ★ 고순도 기록이 없습니다 — ★ 고순도가 뜨면 즉시 박제되어 여기에 쌓입니다.</p>') +
+    '<p class="lab-sub2">' + labEsc(a.note || '') + '</p>' +
   '</div>';
 }
 
@@ -2702,6 +2861,7 @@ function labReportHtml(s, d) {
   var risks = (s.risks || []);
   return labQualityBadgeHtml(s) +
     labVerdictCard(s) +
+    labHighPurityCard(s) +
     labCorrHtml(s) +
     labStagesHtml(s) +
     labCounterHtml(s) +
@@ -2757,10 +2917,14 @@ function labOverviewHtml(d) {
         (labMacroGuard(st) ? '<i class="ov-mg" title="' + labEsc(labMacroGuardTip(st)) + '">⏰</i>' : '') + '</b>' +
       '<span class="ov-p">' + labEsc(st.price_fmt) + '</span>' +
       '<span class="ov-o ' + (ord || 'none') + '">' + labOrderText(ord) + '</span>' +
-      '<span class="ov-v">' + (v.emoji || '') + ' ' + labEsc(v.label || '') + '</span>' +
+      '<span class="ov-v">' + (v.emoji || '') + ' ' + labEsc(v.label || '') + (function () {
+        var h = labHpInfo(st);
+        return (!h.live && h.pinned) ? ' <i class="ov-hp">' + labEsc(h.pinnedBadge) + '</i>' : '';
+      })() + '</span>' +
       '<span class="ov-t">' + tr + '</span></div>';
   }).join('');
   return labQualitySummaryHtml(d) +
+    labHighPurityAccuracyCard(d) +
     '<div class="lab-card lab-ov">' +
       '<div class="lab-ov-head"><b>📡 ' + labEsc(s.headline || '') + '</b>' +
       '<span>' + labEsc((meta.generated_label || '') + ' 기준 · 연구대 ' + (slots.length) + '/' + (d.slots_capacity || 18) + '석') + '</span></div>' +
@@ -2769,7 +2933,8 @@ function labOverviewHtml(d) {
         '<span class="st buy">바닥 매수 <b>' + (s.buy || 0) + '</b></span>' +
         '<span class="st flat">중립 <b>' + (s.watch || 0) + '</b></span>' +
         '<span class="st hold">보류 <b>' + (s.hold || 0) + '</b></span>' +
-        '<span class="st hp">★고순도 <b>' + (s.high_purity || 0) + '</b></span>' +
+        '<span class="st hp">★고순도 <b>' + (s.high_purity_marked != null ? s.high_purity_marked : (s.high_purity || 0)) + '</b></span>' +
+        '<span class="st hp">★고순도 승패 <b>' + labEsc(labHpAccBrief(d)) + '</b></span>' +
       '</div>' +
       '<div class="lab-ov-tip">종목을 누르면 판단 이유와 추세 분석이 열립니다 · 오른쪽 끝 👑 가 회장님 지시</div>' +
       rows +

@@ -4,15 +4,15 @@
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-18 11:02 KST",
-  "generated_label": "2026.12.18 11:02 KST",
+  "generated_at": "2026-12-18 13:23 KST",
+  "generated_label": "2026.12.18 13:23 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
   "inflection_at": "2026-12-18 11:02 KST",
-  "inflection_source": "live",
+  "inflection_source": "cache",
   "forecast_at": "2026-12-18 09:40:10 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2026-12-18 10:59 KST",
+  "positions_asof": "2026-12-18 12:59 KST",
   "positions_count": 5,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -33,6 +33,7 @@
   "correlation_rule": "positions.json 보유 · chairman_orders.json 지시 · 오늘 판정이 같은 자산군(통화·에너지·귀금속·곡물·축산·금리·암호화폐·지수)에서 같은 방향으로 겹칠 때만 🔗 경고",
   "future_inflection_source": "trading/future_inflection.py (fip-v1.0) — ATR 지그재그 주요 천장·바닥 라벨 · 워크포워드 조건부 분위수 + 동적 해저드 · 봉인 원장 trading/inflection_prediction_ledger.json",
   "future_inflection_note": "🔮 예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다. 3F 회장님 전용 연구실에서만 표시합니다.",
+  "high_purity_rule": "★ 고순도 영구 표시 — 한 번 뜬 ★ 고순도는 원장(trading/signal_ledger.json)에 영구 박제되어 시세가 변해 현재 조건이 꺼져도 3F 화면(전광판·벽 판넬·상세)에 「★ 고순도(박제 · 날짜)」로 남습니다. 고순도 승패는 high_purity_accuracy 에 따로 집계합니다.",
   "disclaimer": "정보 제공용 분석입니다. 매매 권유·수익 보장이 아니며, 확인된 값만 수치로 표시합니다."
  },
  "summary": {
@@ -42,6 +43,64 @@
   "watch": 6,
   "hold": 1,
   "high_purity": 0,
+  "high_purity_marked": 0,
+  "high_purity_pinned": 0,
+  "high_purity_accuracy": {
+   "note": "★ 고순도 전용 승패율 — 한 번 뜬 ★ 고순도는 데이터가 변해 꺼져도 원장에 영구 박제하고, 일반 변곡과 분리해 따로 집계합니다.",
+   "criteria": {
+    "record_rule": "엔진이 ★ 고순도를 켠 (신호일·종목·방향)은 최초 포착 시점에 원장에 영구 박제 — 이후 강등·삭제 없음",
+    "live_rule": "이미 일반 변곡으로 기록돼 있던 신호가 ★ 고순도로 포착되면 high_purity=True 로 즉시 승격",
+    "base_rule": "채점은 최초 ★ 고순도 포착 기준가(high_purity_base_price)와 그때 손절선(high_purity_stop_loss)으로 다시 계산한 hp_* 값을 사용",
+    "win_rule": "기존과 같은 1주(7일)·1개월(30일) 일봉 종가 방향",
+    "practical_rule": "hp_practical_* — 고순도 손절선 선터치 시 loss_stop_hit(패), 미터치 시 종가 방향"
+   },
+   "total": 0,
+   "1주": {
+    "n": 0,
+    "win": 0,
+    "loss": 0,
+    "flat": 0,
+    "pending": 0,
+    "decided": 0,
+    "hit_rate_pct": null,
+    "avg_return_pct": null,
+    "stop_tracked": 0,
+    "stop_hit": 0,
+    "stop_hit_that_closed_win": 0,
+    "practical_win": 0,
+    "practical_loss": 0,
+    "practical_flat": 0,
+    "practical_pending": 0,
+    "untracked_stop": 0,
+    "practical_decided": 0,
+    "practical_hit_rate_pct": null
+   },
+   "1개월": {
+    "n": 0,
+    "win": 0,
+    "loss": 0,
+    "flat": 0,
+    "pending": 0,
+    "decided": 0,
+    "hit_rate_pct": null,
+    "avg_return_pct": null,
+    "stop_tracked": 0,
+    "stop_hit": 0,
+    "stop_hit_that_closed_win": 0,
+    "practical_win": 0,
+    "practical_loss": 0,
+    "practical_flat": 0,
+    "practical_pending": 0,
+    "untracked_stop": 0,
+    "practical_decided": 0,
+    "practical_hit_rate_pct": null
+   },
+   "pending": {
+    "1주": 0,
+    "1개월": 0
+   },
+   "records": []
+  },
   "empty_slots": 5,
   "headline": "바닥 매수 6 (캐나다달러, 천연가스, 소맥, 호주달러, S&P500, 항생) · 중립 관망 6 · 판정 보류 1 (팔라듐)",
   "avg_hit": {
@@ -185,7 +244,7 @@
   "delay": 6,
   "hold": 1,
   "note": "1종목은 분석을 보류했습니다(월물 교체·자료 없음) — 까닭은 각 종목 배지에, 나머지 6종목은 정상입니다.",
-  "checked_at": "2026-12-18 11:02 KST"
+  "checked_at": "2026-12-18 13:23 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-18 09:43 KST",
@@ -361,12 +420,12 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2026-12-18 11:02 KST",
-  "cached": false,
+  "computed_at": "2026-12-18 13:22 KST",
+  "cached": true,
   "slots_filled": 13,
   "ledger": {
    "records": 88,
-   "sealed_now": 3,
+   "sealed_now": 0,
    "total": {
     "sealed": 88,
     "graded": 0,
@@ -623,7 +682,7 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 308016,
+    "total_oi": 307566,
     "active": "GCG27",
     "next": "GCJ27",
     "next_share_pct": 12.6
@@ -633,7 +692,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -649,7 +708,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -752,7 +811,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -1124,13 +1183,13 @@
     "kind": "watch",
     "side": "buy",
     "direction_label": "천장(매도 변곡)",
-    "base": "최근 변곡(20일선 회복) 2026-12-04 · D+9",
-    "elapsed": 9,
+    "base": "최근 변곡(20일선 회복) 2026-12-04 · D+10",
+    "elapsed": 10,
     "prob": {
-     "5": 0.1599,
-     "10": 0.295,
-     "20": 0.514,
-     "30": 0.6693
+     "5": 0.1578,
+     "10": 0.2938,
+     "20": 0.5141,
+     "30": 0.6702
     },
     "prob_base": {
      "5": 0.1734,
@@ -1139,9 +1198,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 3929.304826,
-     "0.5": 4115.76334,
-     "0.75": 4382.911503
+     "0.25": 3890.022761,
+     "0.5": 4069.365055,
+     "0.75": 4326.317464
     },
     "upside_atr": {
      "0.25": 1.87,
@@ -1161,13 +1220,13 @@
     "basis": {
      "symbol": "GC=F",
      "contract": "GCG27.CMX",
-     "offset": 0.0,
-     "ratio": 1.0,
-     "date": "2026-12-17",
-     "continuous_close": 3715.600098,
-     "contract_close": 3715.600098,
+     "offset": -0.199951,
+     "ratio": 0.999946,
+     "date": "2026-12-18",
+     "continuous_close": 3693.899902,
+     "contract_close": 3693.699951,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 GCG27.CMX = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 GCG27.CMX = 연속선 -0.199951 (-0.005%)"
     },
     "n": 953,
     "sym_n": 71,
@@ -1240,7 +1299,22 @@
     "vix_state": "보통",
     "reason": "방향 판정이 없어 진입하지 않습니다(VIX 20.38(보통) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 2,
@@ -1454,7 +1528,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -1472,7 +1546,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -1575,7 +1649,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -1809,9 +1883,9 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-10 · D+27",
     "elapsed": 27,
     "prob": {
-     "5": 0.264,
-     "10": 0.4563,
-     "20": 0.7068,
+     "5": 0.2646,
+     "10": 0.4566,
+     "20": 0.7069,
      "30": 0.8331
     },
     "prob_base": {
@@ -1821,9 +1895,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 1.123556,
-     "0.5": 1.139368,
-     "0.75": 1.150344
+     "0.25": 1.123306,
+     "0.5": 1.139118,
+     "0.75": 1.150094
     },
     "upside_atr": {
      "0.25": 1.78,
@@ -1845,11 +1919,11 @@
      "contract": "6SH27.CME",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-17",
-     "continuous_close": 1.166,
-     "contract_close": 1.166,
+     "date": "2026-12-18",
+     "continuous_close": 1.16665,
+     "contract_close": 1.16665,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 6SH27.CME = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 6SH27.CME = 연속선 +0.0 (0.0%)"
     },
     "n": 967,
     "sym_n": 77,
@@ -1922,7 +1996,22 @@
     "vix_state": "보통",
     "reason": "방향 판정이 없어 진입하지 않습니다(VIX 20.38(보통) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 3,
@@ -2147,7 +2236,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -2165,7 +2254,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -2311,7 +2400,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2692,7 +2781,7 @@
       "name": "호주달러",
       "side": "buy",
       "entry_price": 0.65731,
-      "return_pct": -1.9
+      "return_pct": -1.79
      }
     ],
     "orders": [
@@ -2717,7 +2806,7 @@
       "order": true,
       "signal": true,
       "entry_price": 0.65731,
-      "return_pct": -1.9
+      "return_pct": -1.79
      }
     ],
     "names": [
@@ -2736,10 +2825,10 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-06 · D+29",
     "elapsed": 29,
     "prob": {
-     "5": 0.232,
-     "10": 0.4129,
-     "20": 0.664,
-     "30": 0.8041
+     "5": 0.2314,
+     "10": 0.4125,
+     "20": 0.6638,
+     "30": 0.804
     },
     "prob_base": {
      "5": 0.1734,
@@ -2748,9 +2837,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 0.678494,
-     "0.5": 0.685735,
-     "0.75": 0.690331
+     "0.25": 0.678517,
+     "0.5": 0.68579,
+     "0.75": 0.690406
     },
     "upside_atr": {
      "0.25": 1.76,
@@ -2772,11 +2861,11 @@
      "contract": "6CH27.CME",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-17",
-     "continuous_close": 0.6953,
-     "contract_close": 0.6953,
+     "date": "2026-12-18",
+     "continuous_close": 0.69625,
+     "contract_close": 0.69625,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 6CH27.CME = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 6CH27.CME = 연속선 +0.0 (0.0%)"
     },
     "n": 966,
     "sym_n": 74,
@@ -2849,7 +2938,22 @@
     "vix_state": "보통",
     "reason": "일반 변곡(3.0점 이상) · VIX 20.38(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 4,
@@ -3074,7 +3178,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -3092,7 +3196,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3195,7 +3299,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3426,13 +3530,13 @@
     "kind": "watch",
     "side": "buy",
     "direction_label": "천장(매도 변곡)",
-    "base": "최근 변곡(20일선 회복) 2026-11-20 · D+18",
-    "elapsed": 18,
+    "base": "최근 변곡(20일선 회복) 2026-11-20 · D+19",
+    "elapsed": 19,
     "prob": {
-     "5": 0.1664,
-     "10": 0.3149,
-     "20": 0.5454,
-     "30": 0.7034
+     "5": 0.1661,
+     "10": 0.3147,
+     "20": 0.5451,
+     "30": 0.7033
     },
     "prob_base": {
      "5": 0.1734,
@@ -3441,9 +3545,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 107.217638,
-     "0.5": 108.141341,
-     "0.75": 109.45171
+     "0.25": 107.134908,
+     "0.5": 108.011006,
+     "0.75": 109.253842
     },
     "upside_atr": {
      "0.25": 1.86,
@@ -3465,11 +3569,11 @@
      "contract": "ZNH27.CBT",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-17",
-     "continuous_close": 106.109375,
-     "contract_close": 106.109375,
+     "date": "2026-12-18",
+     "continuous_close": 106.1875,
+     "contract_close": 106.1875,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 ZNH27.CBT = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 ZNH27.CBT = 연속선 +0.0 (0.0%)"
     },
     "n": 952,
     "sym_n": 79,
@@ -3542,7 +3646,22 @@
     "vix_state": "보통",
     "reason": "방향 판정이 없어 진입하지 않습니다(VIX 20.38(보통) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 5,
@@ -3799,7 +3918,7 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 868273,
+    "total_oi": 868036,
     "active": "NGF27",
     "next": "NGG27",
     "next_share_pct": 60.3
@@ -3812,7 +3931,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -3821,11 +3940,11 @@
     "side": "buy",
     "entry_date": "2026-12-04",
     "entry_price": 3.689,
-    "price": 3.626,
-    "return_pct": -1.71,
-    "pnl_usd": -630.0,
+    "price": 3.608,
+    "return_pct": -2.2,
+    "pnl_usd": -810.0,
     "alert": "12/04 상승 신호 5.5점",
-    "asof": "2026-12-18 10:59 KST",
+    "asof": "2026-12-18 12:59 KST",
     "unit": "USD/MMBtu",
     "target1": 3.95,
     "target2": 4.25,
@@ -3845,7 +3964,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3993,7 +4112,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4374,10 +4493,10 @@
     "base": null,
     "elapsed": 10,
     "prob": {
-     "5": 0.1553,
-     "10": 0.3016,
-     "20": 0.5381,
-     "30": 0.6921
+     "5": 0.1542,
+     "10": 0.3007,
+     "20": 0.5379,
+     "30": 0.6923
     },
     "prob_base": {
      "5": 0.1734,
@@ -4386,9 +4505,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 3.978244,
-     "0.5": 4.311505,
-     "0.75": 4.784582
+     "0.25": 3.961706,
+     "0.5": 4.296334,
+     "0.75": 4.771352
     },
     "upside_atr": {
      "0.25": 1.86,
@@ -4403,17 +4522,17 @@
      "p90": 47.5
     },
     "race": {
-     "t1_first": 0.16,
-     "stop_first": 0.833,
-     "n": 2681,
+     "t1_first": 0.141,
+     "stop_first": 0.854,
+     "n": 2669,
      "dist": {
-      "t1_atr": 1.71,
-      "stop_atr": -0.35
+      "t1_atr": 1.8,
+      "stop_atr": -0.44
      }
     },
     "race2": {
-     "t2_first": 0.107,
-     "stop_first": 0.893
+     "t2_first": 0.094,
+     "stop_first": 0.906
     },
     "levels": {
      "target1": 3.95,
@@ -4423,13 +4542,13 @@
     "basis": {
      "symbol": "NGF27.NYM",
      "contract": "NGF27.NYM",
-     "offset": -0.002,
-     "ratio": 0.999449,
-     "date": "2026-12-17",
-     "continuous_close": 3.631,
-     "contract_close": 3.629,
+     "offset": 0.0,
+     "ratio": 1.0,
+     "date": "2026-12-18",
+     "continuous_close": 3.604,
+     "contract_close": 3.604,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 NGF27.NYM = 연속선 -0.002 (-0.055%)"
+     "note": "2026-12-18 종가 기준 NGF27.NYM = 연속선 +0.0 (0.0%)"
     },
     "n": 953,
     "sym_n": 73,
@@ -4502,7 +4621,22 @@
     "vix_state": "보통",
     "reason": "일반 변곡(3.0점 이상) · VIX 20.38(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 6,
@@ -4737,8 +4871,8 @@
     "atr_pct": 2.24
    },
    "oi": {
-    "date": "2026-12-17",
-    "total_oi": 542503,
+    "date": "2026-12-18",
+    "total_oi": 542526,
     "active": "ZWH27",
     "next": "ZWK27",
     "next_share_pct": 27.7
@@ -4748,7 +4882,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -4757,11 +4891,11 @@
     "side": "buy",
     "entry_date": "2026-12-17",
     "entry_price": 546.2,
-    "price": 553.0,
-    "return_pct": 1.24,
-    "pnl_usd": 340.0,
+    "price": 551.25,
+    "return_pct": 0.92,
+    "pnl_usd": 252.5,
     "alert": "12/16~17 바닥 매수 3점",
-    "asof": "2026-12-18 10:59 KST",
+    "asof": "2026-12-18 12:59 KST",
     "unit": "¢/bu",
     "target1": 600.25,
     "target2": 729.5,
@@ -4778,10 +4912,10 @@
      "price_date": "2026-12-18",
      "macro_data_as_of": "2026-12-18",
      "forecast_at": "2026-12-18 09:40:10 KST",
-     "oi_date": "2026-12-17",
+     "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4927,7 +5061,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5291,12 +5425,12 @@
     "side": "buy",
     "direction_label": "천장(매도 변곡)",
     "base": null,
-    "elapsed": 0,
+    "elapsed": 1,
     "prob": {
-     "5": 0.157,
-     "10": 0.2877,
-     "20": 0.5168,
-     "30": 0.6824
+     "5": 0.161,
+     "10": 0.2937,
+     "20": 0.5201,
+     "30": 0.6819
     },
     "prob_base": {
      "5": 0.1734,
@@ -5305,34 +5439,34 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 576.047899,
-     "0.5": 597.608837,
-     "0.75": 628.215456
+     "0.25": 573.822718,
+     "0.5": 595.050299,
+     "0.75": 625.480589
     },
     "upside_atr": {
      "0.25": 1.86,
-     "0.5": 3.6,
+     "0.5": 3.59,
      "0.75": 6.07
     },
     "window": {
-     "p10": 3.9,
+     "p10": 4.6,
      "p25": 9.8,
      "p50": 23.0,
-     "p75": 39.9,
-     "p90": 53.6
+     "p75": 40.5,
+     "p90": 54.1
     },
     "race": {
-     "t1_first": 0.466,
-     "stop_first": 0.527,
-     "n": 8474,
+     "t1_first": 0.435,
+     "stop_first": 0.558,
+     "n": 8842,
      "dist": {
-      "t1_atr": 3.81,
-      "stop_atr": 2.47
+      "t1_atr": 4.01,
+      "stop_atr": 2.33
      }
     },
     "race2": {
-     "t2_first": 0.097,
-     "stop_first": 0.697
+     "t2_first": 0.089,
+     "stop_first": 0.718
     },
     "levels": {
      "target1": 600.25,
@@ -5344,11 +5478,11 @@
      "contract": "ZWH27.CBT",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-17",
-     "continuous_close": 551.25,
-     "contract_close": 551.25,
+     "date": "2026-12-18",
+     "continuous_close": 551.0,
+     "contract_close": 551.0,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 ZWH27.CBT = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 ZWH27.CBT = 연속선 +0.0 (0.0%)"
     },
     "n": 954,
     "sym_n": 83,
@@ -5421,7 +5555,22 @@
     "vix_state": "보통",
     "reason": "일반 변곡(3.0점 이상) · VIX 20.38(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 7,
@@ -5648,7 +5797,7 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 578786,
+    "total_oi": 575665,
     "active": "CLG27",
     "next": "CLH27",
     "next_share_pct": 38.6
@@ -5658,7 +5807,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -5674,7 +5823,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5777,7 +5926,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6088,13 +6237,13 @@
     "kind": "watch",
     "side": "sell",
     "direction_label": "바닥(매수 변곡)",
-    "base": "최근 변곡(20일선 이탈) 2026-11-02 · D+32",
-    "elapsed": 32,
+    "base": "최근 변곡(20일선 이탈) 2026-11-02 · D+33",
+    "elapsed": 33,
     "prob": {
-     "5": 0.2014,
-     "10": 0.3584,
-     "20": 0.5955,
-     "30": 0.7464
+     "5": 0.201,
+     "10": 0.3578,
+     "20": 0.5946,
+     "30": 0.746
     },
     "prob_base": {
      "5": 0.1734,
@@ -6103,14 +6252,14 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 62.739615,
-     "0.5": 70.302077,
-     "0.75": 75.081814
+     "0.25": 63.046725,
+     "0.5": 70.498309,
+     "0.75": 75.15555
     },
     "upside_atr": {
-     "0.25": 1.71,
+     "0.25": 1.72,
      "0.5": 3.17,
-     "0.75": 5.48
+     "0.75": 5.49
     },
     "window": {
      "p10": 5.2,
@@ -6127,11 +6276,11 @@
      "contract": "CLG27.NYM",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-17",
-     "continuous_close": 80.629997,
-     "contract_close": 80.629997,
+     "date": "2026-12-18",
+     "continuous_close": 80.68,
+     "contract_close": 80.68,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 CLG27.NYM = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 CLG27.NYM = 연속선 +0.0 (0.0%)"
     },
     "n": 966,
     "sym_n": 71,
@@ -6204,7 +6353,22 @@
     "vix_state": "보통",
     "reason": "방향 판정이 없어 진입하지 않습니다(VIX 20.38(보통) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 8,
@@ -6429,7 +6593,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -6438,11 +6602,11 @@
     "side": "buy",
     "entry_date": "2026-12-09",
     "entry_price": 0.65731,
-    "price": 0.64485,
-    "return_pct": -1.9,
-    "pnl_usd": -1246.0,
+    "price": 0.64555,
+    "return_pct": -1.79,
+    "pnl_usd": -1176.0,
     "alert": "12/09 ★ 고순도 상승 신호 4.5점",
-    "asof": "2026-12-18 10:59 KST",
+    "asof": "2026-12-18 12:59 KST",
     "unit": "USD/AUD",
     "target1": 0.665,
     "target2": 0.6715,
@@ -6464,7 +6628,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6610,7 +6774,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7019,9 +7183,9 @@
     "base": null,
     "elapsed": 7,
     "prob": {
-     "5": 0.1487,
-     "10": 0.2952,
-     "20": 0.5377,
+     "5": 0.1507,
+     "10": 0.2971,
+     "20": 0.5385,
      "30": 0.7037
     },
     "prob_base": {
@@ -7031,14 +7195,14 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 0.654642,
-     "0.5": 0.6637,
-     "0.75": 0.676581
+     "0.25": 0.655775,
+     "0.5": 0.664904,
+     "0.75": 0.677961
     },
     "upside_atr": {
      "0.25": 1.87,
-     "0.5": 3.6,
-     "0.75": 6.06
+     "0.5": 3.59,
+     "0.75": 6.05
     },
     "window": {
      "p10": 4.9,
@@ -7048,17 +7212,17 @@
      "p90": 66.0
     },
     "race": {
-     "t1_first": 0.0,
-     "stop_first": 1.0,
-     "n": 10419,
+     "t1_first": 0.001,
+     "stop_first": 0.999,
+     "n": 10438,
      "dist": {
-      "t1_atr": 3.85,
-      "stop_atr": -0.79
+      "t1_atr": 3.61,
+      "stop_atr": -0.59
      }
     },
     "race2": {
-     "t2_first": 0.0,
-     "stop_first": 1.0
+     "t2_first": 0.001,
+     "stop_first": 0.999
     },
     "levels": {
      "target1": 0.665,
@@ -7068,13 +7232,13 @@
     "basis": {
      "symbol": "6A=F",
      "contract": "6AH27.CME",
-     "offset": -5e-05,
-     "ratio": 0.999922,
-     "date": "2026-12-17",
-     "continuous_close": 0.64425,
-     "contract_close": 0.6442,
+     "offset": 0.0,
+     "ratio": 1.0,
+     "date": "2026-12-18",
+     "continuous_close": 0.64585,
+     "contract_close": 0.64585,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 6AH27.CME = 연속선 -5e-05 (-0.008%)"
+     "note": "2026-12-18 종가 기준 6AH27.CME = 연속선 +0.0 (0.0%)"
     },
     "n": 953,
     "sym_n": 70,
@@ -7147,7 +7311,22 @@
     "vix_state": "보통",
     "reason": "일반 변곡(3.0점 이상) · VIX 20.38(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 9,
@@ -7370,7 +7549,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -7379,11 +7558,11 @@
     "side": "buy",
     "entry_date": "2026-12-18",
     "entry_price": 45500.0,
-    "price": 45325.0,
-    "return_pct": -0.38,
-    "pnl_usd": -875.0,
+    "price": 44745.0,
+    "return_pct": -1.66,
+    "pnl_usd": -3775.0,
     "alert": "12/17 바닥 매수 6점",
-    "asof": "2026-12-18 10:59 KST",
+    "asof": "2026-12-18 12:59 KST",
     "unit": "USD/BTC",
     "target1": 62515.0,
     "target2": 87700.0,
@@ -7405,7 +7584,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7508,7 +7687,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7838,10 +8017,10 @@
     "base": null,
     "elapsed": 0,
     "prob": {
-     "5": 0.1329,
-     "10": 0.2451,
-     "20": 0.4497,
-     "30": 0.6157
+     "5": 0.1306,
+     "10": 0.2431,
+     "20": 0.4488,
+     "30": 0.6159
     },
     "prob_base": {
      "5": 0.1734,
@@ -7850,9 +8029,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 49497.13556,
-     "0.5": 53282.907797,
-     "0.75": 58928.357625
+     "0.25": 48892.525877,
+     "0.5": 52624.078669,
+     "0.75": 58188.674938
     },
     "upside_atr": {
      "0.25": 1.88,
@@ -7867,17 +8046,17 @@
      "p90": 66.1
     },
     "race": {
-     "t1_first": 0.21,
-     "stop_first": 0.783,
-     "n": 6308,
+     "t1_first": 0.171,
+     "stop_first": 0.821,
+     "n": 6329,
      "dist": {
-      "t1_atr": 7.76,
-      "stop_atr": 1.1
+      "t1_atr": 8.12,
+      "stop_atr": 0.86
      }
     },
     "race2": {
-     "t2_first": 0.105,
-     "stop_first": 0.819
+     "t2_first": 0.09,
+     "stop_first": 0.848
     },
     "levels": {
      "target1": 62515.0,
@@ -7966,7 +8145,22 @@
     "vix_state": "보통",
     "reason": "방향 판정이 없어 진입하지 않습니다(VIX 20.38(보통) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 10,
@@ -8177,7 +8371,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -8196,7 +8390,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8299,7 +8493,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8726,7 +8920,22 @@
     "vix_state": "보통",
     "reason": "방향 판정이 없어 진입하지 않습니다(VIX 20.38(보통) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 11,
@@ -8950,7 +9159,7 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 29580,
+    "total_oi": 29571,
     "active": "PAH27",
     "next": "PAM27",
     "next_share_pct": 4.7
@@ -8960,7 +9169,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "월물 교체 절단 (점수 보류)"
    },
    "position": {
@@ -8969,11 +9178,11 @@
     "side": "buy",
     "entry_date": "2026-12-15",
     "entry_price": 889.0,
-    "price": 922.5,
-    "return_pct": 3.77,
-    "pnl_usd": 3350.0,
+    "price": 912.0,
+    "return_pct": 2.59,
+    "pnl_usd": 2300.0,
     "alert": "12/01 상승 신호 5.5점",
-    "asof": "2026-12-18 10:59 KST",
+    "asof": "2026-12-18 12:59 KST",
     "unit": "USD/oz",
     "target1": 973.0,
     "target2": 1019.0,
@@ -8995,7 +9204,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9098,7 +9307,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9427,12 +9636,12 @@
     "side": "buy",
     "direction_label": "천장(매도 변곡)",
     "base": null,
-    "elapsed": 2,
+    "elapsed": 3,
     "prob": {
-     "5": 0.184,
-     "10": 0.3278,
-     "20": 0.5606,
-     "30": 0.71
+     "5": 0.1806,
+     "10": 0.3251,
+     "20": 0.5579,
+     "30": 0.7085
     },
     "prob_base": {
      "5": 0.1734,
@@ -9441,12 +9650,12 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 968.220065,
-     "0.5": 1015.04564,
-     "0.75": 1081.293187
+     "0.25": 957.030889,
+     "0.5": 1001.310602,
+     "0.75": 1063.602403
     },
     "upside_atr": {
-     "0.25": 1.85,
+     "0.25": 1.84,
      "0.5": 3.61,
      "0.75": 6.1
     },
@@ -9458,17 +9667,17 @@
      "p90": 35.8
     },
     "race": {
-     "t1_first": 0.677,
-     "stop_first": 0.322,
-     "n": 4511,
+     "t1_first": 0.652,
+     "stop_first": 0.348,
+     "n": 4664,
      "dist": {
-      "t1_atr": 2.03,
-      "stop_atr": 3.91
+      "t1_atr": 2.48,
+      "stop_atr": 3.84
      }
     },
     "race2": {
-     "t2_first": 0.561,
-     "stop_first": 0.437
+     "t2_first": 0.527,
+     "stop_first": 0.471
     },
     "levels": {
      "target1": 973.0,
@@ -9480,11 +9689,11 @@
      "contract": "PAH27.NYM",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-17",
-     "continuous_close": 918.5,
-     "contract_close": 918.5,
+     "date": "2026-12-18",
+     "continuous_close": 911.0,
+     "contract_close": 911.0,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 PAH27.NYM = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 PAH27.NYM = 연속선 +0.0 (0.0%)"
     },
     "n": 954,
     "sym_n": 77,
@@ -9557,7 +9766,22 @@
     "vix_state": "보통",
     "reason": "월물 교체로 판정을 보류했습니다(VIX 20.38(보통) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 12,
@@ -9783,7 +10007,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -9799,7 +10023,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9945,7 +10169,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10341,13 +10565,13 @@
     "kind": "watch",
     "side": "sell",
     "direction_label": "바닥(매수 변곡)",
-    "base": "최근 변곡(20일선 이탈) 2026-10-14 · D+45",
-    "elapsed": 45,
+    "base": "최근 변곡(20일선 이탈) 2026-10-14 · D+46",
+    "elapsed": 46,
     "prob": {
-     "5": 0.206,
-     "10": 0.423,
-     "20": 0.7161,
-     "30": 0.8566
+     "5": 0.2045,
+     "10": 0.4208,
+     "20": 0.7144,
+     "30": 0.8562
     },
     "prob_base": {
      "5": 0.1734,
@@ -10356,13 +10580,13 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 6304.810785,
-     "0.5": 6622.473872,
-     "0.75": 6927.236936
+     "0.25": 6361.833548,
+     "0.5": 6661.387387,
+     "0.75": 6945.812244
     },
     "upside_atr": {
      "0.25": 1.89,
-     "0.5": 3.78,
+     "0.5": 3.77,
      "0.75": 5.75
     },
     "window": {
@@ -10378,13 +10602,13 @@
     "basis": {
      "symbol": "ES=F",
      "contract": "ESH27.CME",
-     "offset": -0.5,
-     "ratio": 0.999931,
-     "date": "2026-12-17",
-     "continuous_close": 7254.75,
-     "contract_close": 7254.25,
+     "offset": -0.25,
+     "ratio": 0.999965,
+     "date": "2026-12-18",
+     "continuous_close": 7231.75,
+     "contract_close": 7231.5,
      "source": "active_contract",
-     "note": "2026-12-17 종가 기준 ESH27.CME = 연속선 -0.5 (-0.007%)"
+     "note": "2026-12-18 종가 기준 ESH27.CME = 연속선 -0.25 (-0.003%)"
     },
     "n": 955,
     "sym_n": 72,
@@ -10457,7 +10681,22 @@
     "vix_state": "보통",
     "reason": "일반 변곡(3.0점 이상) · VIX 20.38(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 13,
@@ -10676,7 +10915,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -10692,7 +10931,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 11:02 KST"
+    "checked_at": "2026-12-18 13:23 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10832,7 +11071,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 11:02 KST",
+    "checked_at": "2026-12-18 13:23 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11225,13 +11464,13 @@
     "kind": "watch",
     "side": "sell",
     "direction_label": "바닥(매수 변곡)",
-    "base": "최근 변곡(20일선 이탈) 2026-11-13 · D+24",
-    "elapsed": 24,
+    "base": "최근 변곡(20일선 이탈) 2026-11-13 · D+25",
+    "elapsed": 25,
     "prob": {
-     "5": 0.2353,
-     "10": 0.4111,
-     "20": 0.6577,
-     "30": 0.7953
+     "5": 0.2377,
+     "10": 0.4115,
+     "20": 0.6561,
+     "30": 0.7939
     },
     "prob_base": {
      "5": 0.1734,
@@ -11240,14 +11479,14 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 20235.611599,
-     "0.5": 21024.301063,
-     "0.75": 21522.979155
+     "0.25": 20181.226079,
+     "0.5": 20959.203028,
+     "0.75": 21447.619049
     },
     "upside_atr": {
      "0.25": 1.74,
-     "0.5": 3.15,
-     "0.75": 5.38
+     "0.5": 3.14,
+     "0.75": 5.37
     },
     "window": {
      "p10": 4.1,
@@ -11264,11 +11503,11 @@
      "contract": "^HSI",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-16",
-     "continuous_close": 21956.810547,
-     "contract_close": 21956.810547,
+     "date": "2026-12-18",
+     "continuous_close": 22054.650391,
+     "contract_close": 22054.650391,
      "source": "active_contract",
-     "note": "2026-12-16 종가 기준 ^HSI = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-18 종가 기준 ^HSI = 연속선 +0.0 (0.0%)"
     },
     "n": 949,
     "sym_n": 76,
@@ -11341,7 +11580,22 @@
     "vix_state": "보통",
     "reason": "일반 변곡(3.0점 이상) · VIX 20.38(보통) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
-   }
+   },
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 14,
@@ -11392,7 +11646,22 @@
    "entry": null,
    "lock": null,
    "signal_aging": null,
-   "correlation_warning": null
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 15,
@@ -11443,7 +11712,22 @@
    "entry": null,
    "lock": null,
    "signal_aging": null,
-   "correlation_warning": null
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 16,
@@ -11494,7 +11778,22 @@
    "entry": null,
    "lock": null,
    "signal_aging": null,
-   "correlation_warning": null
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 17,
@@ -11545,7 +11844,22 @@
    "entry": null,
    "lock": null,
    "signal_aging": null,
-   "correlation_warning": null
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   },
   {
    "slot": 18,
@@ -11596,7 +11910,22 @@
    "entry": null,
    "lock": null,
    "signal_aging": null,
-   "correlation_warning": null
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
   }
  ]
 }
