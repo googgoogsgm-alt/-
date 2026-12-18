@@ -4,11 +4,11 @@
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-18 23:02 KST",
-  "generated_label": "2026.12.18 23:02 KST",
+  "generated_at": "2026-12-18 23:45 KST",
+  "generated_label": "2026.12.18 23:45 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
   "inflection_at": "2026-12-18 23:01 KST",
-  "inflection_source": "live",
+  "inflection_source": "cache",
   "forecast_at": "2026-12-18 09:40:10 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
@@ -34,6 +34,7 @@
   "future_inflection_source": "trading/future_inflection.py (fip-v1.0) — ATR 지그재그 주요 천장·바닥 라벨 · 워크포워드 조건부 분위수 + 동적 해저드 · 봉인 원장 trading/inflection_prediction_ledger.json",
   "future_inflection_note": "🔮 예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다. 3F 회장님 전용 연구실에서만 표시합니다.",
   "high_purity_rule": "★ 고순도 영구 표시 — 한 번 뜬 ★ 고순도는 원장(trading/signal_ledger.json)에 영구 박제되어 시세가 변해 현재 조건이 꺼져도 3F 화면(전광판·벽 판넬·상세)에 「★ 고순도(박제 · 날짜)」로 남습니다. 고순도 승패는 high_purity_accuracy 에 따로 집계합니다.",
+  "accuracy_rule": "🛡(?v=130) 성적표 1차 대표 기준 = practical(실전 손절 기준) — 1R=|기준가−손절선|, 손절 선터치 -1.0R 패, 1차 목표 선터치 +목표R 승, 미터치 시 창 종료 종가 R. 기대값(R)·수익계수(PF)·실전 손익비를 summary.accuracy 에 싣고, 7일·30일 종가 방향 승률은 secondary_close_reference(보조 참고)로 내립니다.",
   "disclaimer": "정보 제공용 분석입니다. 매매 권유·수익 보장이 아니며, 확인된 값만 수치로 표시합니다."
  },
  "summary": {
@@ -46,13 +47,15 @@
   "high_purity_marked": 0,
   "high_purity_pinned": 0,
   "high_purity_accuracy": {
-   "note": "★ 고순도 전용 승패율 — 한 번 뜬 ★ 고순도는 데이터가 변해 꺼져도 원장에 영구 박제하고, 일반 변곡과 분리해 따로 집계합니다.",
+   "primary_metric": "practical",
+   "note": "★ 고순도 전용 승패율 — 한 번 뜬 ★ 고순도는 데이터가 변해 꺼져도 원장에 영구 박제하고, 일반 변곡과 분리해 따로 집계합니다. 1차 대표 기준은 practical(실전 손절 기준 기대값 R·PF)이고 win·loss·pending·hit_rate_pct 는 종가 방향 보조 참고입니다.",
    "criteria": {
     "record_rule": "엔진이 ★ 고순도를 켠 (신호일·종목·방향)은 최초 포착 시점에 원장에 영구 박제 — 이후 강등·삭제 없음",
     "live_rule": "이미 일반 변곡으로 기록돼 있던 신호가 ★ 고순도로 포착되면 high_purity=True 로 즉시 승격",
     "base_rule": "채점은 최초 ★ 고순도 포착 기준가(high_purity_base_price)와 그때 손절선(high_purity_stop_loss)으로 다시 계산한 hp_* 값을 사용",
-    "win_rule": "기존과 같은 1주(7일)·1개월(30일) 일봉 종가 방향",
-    "practical_rule": "hp_practical_* — 고순도 손절선 선터치 시 loss_stop_hit(패), 미터치 시 종가 방향"
+    "win_rule": "기존과 같은 1주(7일)·1개월(30일) 일봉 종가 방향(보조 참고)",
+    "practical_rule": "hp_practical_* — 고순도 손절선 선터치 시 loss_stop_hit(패), 미터치 시 종가 방향",
+    "primary_rule": "practical — 고순도 기준가·손절선으로 1R을 두고 손절 선터치 -1.0R 패, 1차 목표 선터치 +목표R 승, 미터치 시 창 종료 종가 R"
    },
    "total": 0,
    "1주": {
@@ -73,7 +76,26 @@
     "practical_pending": 0,
     "untracked_stop": 0,
     "practical_decided": 0,
-    "practical_hit_rate_pct": null
+    "practical_hit_rate_pct": null,
+    "practical": {
+     "n": 0,
+     "wins": 0,
+     "losses": 0,
+     "breakeven": 0,
+     "pending": 0,
+     "untracked_stop": 0,
+     "practical_decided": 0,
+     "practical_win_rate": null,
+     "expectancy_r": null,
+     "profit_factor": null,
+     "profit_factor_display": "—",
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "realized_rr": null,
+     "total_r": null,
+     "gross_win_r": null,
+     "gross_loss_r": null
+    }
    },
    "1개월": {
     "n": 0,
@@ -93,13 +115,674 @@
     "practical_pending": 0,
     "untracked_stop": 0,
     "practical_decided": 0,
-    "practical_hit_rate_pct": null
+    "practical_hit_rate_pct": null,
+    "practical": {
+     "n": 0,
+     "wins": 0,
+     "losses": 0,
+     "breakeven": 0,
+     "pending": 0,
+     "untracked_stop": 0,
+     "practical_decided": 0,
+     "practical_win_rate": null,
+     "expectancy_r": null,
+     "profit_factor": null,
+     "profit_factor_display": "—",
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "realized_rr": null,
+     "total_r": null,
+     "gross_win_r": null,
+     "gross_loss_r": null
+    }
    },
    "pending": {
     "1주": 0,
     "1개월": 0
    },
    "records": []
+  },
+  "primary_metric": "practical",
+  "primary_metric_label": "실전 손절 반영 기대값(R)·수익계수(PF)",
+  "accuracy": {
+   "primary_metric": "practical",
+   "primary_metric_label": "실전 손절 반영 기대값(R)·수익계수(PF)",
+   "primary_metric_short": "실전 손절 기준",
+   "note": "1차 대표 기준 = practical(실전 손절 기준). 신호 기준가에서 손절선(stop_loss)까지를 1R로 두고, 창(7일·30일) 안 일봉이 손절선을 먼저 터치하면 -1.0R 패, 1차 목표(target1)를 먼저 터치하면 +목표R 승, 둘 다 닿지 않으면 창 종료 종가 기준 R(양수 승·음수 패·0 보합)로 채점해 기대값(R)·수익계수(PF)·실전 손익비를 냅니다. 종가 방향 승률은 보조 참고입니다.",
+   "criteria": {
+    "r_unit": "1R = |신호 기준가 − 손절선(stop_loss)|",
+    "stop_rule": "창 안 일봉이 손절선을 먼저 터치 → -1.0R 패",
+    "target_rule": "창 안 일봉이 1차 목표(target1)를 먼저 터치 → +목표R 승 (목표R = |목표가−기준가| / 1R)",
+    "close_rule": "둘 다 닿지 않으면 창 종료 종가 기준 R (양수 승 · 음수 패 · 0 보합)",
+    "same_bar_rule": "같은 일봉에서 손절선·목표가 모두 닿으면 보수적으로 손절 우선(-1.0R)",
+    "fill_rule": "손절·목표 체결은 손절선·목표가 가격으로 가정(갭 슬리피지 미반영)",
+    "untracked_rule": "stop_loss 미봉인 구버전 기록은 untracked_stop — R 집계에서 제외",
+    "expectancy_rule": "expectancy_r = 완료된 거래 R의 평균(보합 0R 포함)",
+    "profit_factor_rule": "profit_factor = 총이익R / |총손실R| · 손실 0이면 null, 표기용 profit_factor_display 는 ∞",
+    "realized_rr_rule": "realized_rr = avg_win_r / |avg_loss_r|",
+    "win_rate_rule": "practical_win_rate = wins / (wins+losses+breakeven) × 100"
+   },
+   "1주": {
+    "n": 28,
+    "wins": 0,
+    "losses": 0,
+    "breakeven": 0,
+    "pending": 20,
+    "untracked_stop": 8,
+    "practical_decided": 0,
+    "practical_win_rate": null,
+    "expectancy_r": null,
+    "profit_factor": null,
+    "profit_factor_display": "—",
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "realized_rr": null,
+    "total_r": null,
+    "gross_win_r": null,
+    "gross_loss_r": null
+   },
+   "1개월": {
+    "n": 28,
+    "wins": 0,
+    "losses": 0,
+    "breakeven": 0,
+    "pending": 20,
+    "untracked_stop": 8,
+    "practical_decided": 0,
+    "practical_win_rate": null,
+    "expectancy_r": null,
+    "profit_factor": null,
+    "profit_factor_display": "—",
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "realized_rr": null,
+    "total_r": null,
+    "gross_win_r": null,
+    "gross_loss_r": null
+   },
+   "secondary_close_reference": {
+    "note": "보조 참고 지표 — 기존 7일(close_7d)·30일(close_30d) 종가 방향 승률입니다. 1차 대표 기준은 practical(실전 손절 반영 기대값 R·수익계수 PF)이며 이 값은 참고용입니다.",
+    "close_7d": {
+     "n": 28,
+     "win": 0,
+     "loss": 2,
+     "flat": 0,
+     "pending": 26,
+     "decided": 2,
+     "hit_rate_pct": 0.0,
+     "avg_return_pct": -0.99
+    },
+    "close_30d": {
+     "n": 28,
+     "win": 0,
+     "loss": 0,
+     "flat": 0,
+     "pending": 28,
+     "decided": 0,
+     "hit_rate_pct": null,
+     "avg_return_pct": null
+    },
+    "by_grade": [
+     {
+      "grade": "일반 변곡",
+      "n": 28,
+      "1주": {
+       "n": 28,
+       "win": 0,
+       "loss": 2,
+       "flat": 0,
+       "pending": 26,
+       "decided": 2,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -0.99
+      },
+      "1개월": {
+       "n": 28,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 28,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     }
+    ],
+    "by_side": [
+     {
+      "side": "매수",
+      "n": 25,
+      "1주": {
+       "n": 25,
+       "win": 0,
+       "loss": 2,
+       "flat": 0,
+       "pending": 23,
+       "decided": 2,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -0.99
+      },
+      "1개월": {
+       "n": 25,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 25,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "side": "매도",
+      "n": 3,
+      "1주": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     }
+    ],
+    "by_symbol": [
+     {
+      "symbol": "6A=F",
+      "n": 4,
+      "1주": {
+       "n": 4,
+       "win": 0,
+       "loss": 1,
+       "flat": 0,
+       "pending": 3,
+       "decided": 1,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -1.0
+      },
+      "1개월": {
+       "n": 4,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 4,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "GC=F",
+      "n": 1,
+      "1주": {
+       "n": 1,
+       "win": 0,
+       "loss": 1,
+       "flat": 0,
+       "pending": 0,
+       "decided": 1,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -0.98
+      },
+      "1개월": {
+       "n": 1,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 1,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "6C=F",
+      "n": 5,
+      "1주": {
+       "n": 5,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 5,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 5,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 5,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "BTC=F",
+      "n": 3,
+      "1주": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "CL=F",
+      "n": 1,
+      "1주": {
+       "n": 1,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 1,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 1,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 1,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "ES=F",
+      "n": 2,
+      "1주": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "HE=F",
+      "n": 1,
+      "1주": {
+       "n": 1,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 1,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 1,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 1,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "NGF27.NYM",
+      "n": 4,
+      "1주": {
+       "n": 4,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 4,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 4,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 4,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "PA=F",
+      "n": 3,
+      "1주": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "ZW=F",
+      "n": 2,
+      "1주": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "symbol": "^HSI",
+      "n": 2,
+      "1주": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     }
+    ],
+    "by_tag": [
+     {
+      "tag": "COT 52주 극단",
+      "n": 14,
+      "1주": {
+       "n": 14,
+       "win": 0,
+       "loss": 2,
+       "flat": 0,
+       "pending": 12,
+       "decided": 2,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -0.99
+      },
+      "1개월": {
+       "n": 14,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 14,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "CCI 극단 탈출·0선",
+      "n": 6,
+      "1주": {
+       "n": 6,
+       "win": 0,
+       "loss": 1,
+       "flat": 0,
+       "pending": 5,
+       "decided": 1,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -0.98
+      },
+      "1개월": {
+       "n": 6,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 6,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "MACD·CCI 다이버전스",
+      "n": 13,
+      "1주": {
+       "n": 13,
+       "win": 0,
+       "loss": 1,
+       "flat": 0,
+       "pending": 12,
+       "decided": 1,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -1.0
+      },
+      "1개월": {
+       "n": 13,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 13,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "주봉 다중확인·12주 스윕",
+      "n": 15,
+      "1주": {
+       "n": 15,
+       "win": 0,
+       "loss": 1,
+       "flat": 0,
+       "pending": 14,
+       "decided": 1,
+       "hit_rate_pct": 0.0,
+       "avg_return_pct": -0.98
+      },
+      "1개월": {
+       "n": 15,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 15,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "20·60일 스윕(꼬리)",
+      "n": 6,
+      "1주": {
+       "n": 6,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 6,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 6,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 6,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "RSI 다이버전스",
+      "n": 10,
+      "1주": {
+       "n": 10,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 10,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 10,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 10,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "거래량 급증",
+      "n": 2,
+      "1주": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 2,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 2,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "기준선 회복·이탈",
+      "n": 10,
+      "1주": {
+       "n": 10,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 10,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 10,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 10,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     },
+     {
+      "tag": "이동평균 돌파·이탈",
+      "n": 3,
+      "1주": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      },
+      "1개월": {
+       "n": 3,
+       "win": 0,
+       "loss": 0,
+       "flat": 0,
+       "pending": 3,
+       "decided": 0,
+       "hit_rate_pct": null,
+       "avg_return_pct": null
+      }
+     }
+    ]
+   }
   },
   "empty_slots": 5,
   "headline": "바닥 매수 5 (캐나다달러, 소맥, 호주달러, S&P500, 항생) · 중립 관망 8",
@@ -240,7 +923,7 @@
   "delay": 6,
   "hold": 0,
   "note": "6종목이 일부 지연입니다 — 가격·거시 기준일을 확인하세요(나머지 7종목 정상).",
-  "checked_at": "2026-12-18 23:02 KST"
+  "checked_at": "2026-12-18 23:45 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-18 09:43 KST",
@@ -416,14 +1099,14 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2026-12-18 23:01 KST",
-  "cached": false,
+  "computed_at": "2026-12-18 23:44 KST",
+  "cached": true,
   "slots_filled": 13,
   "ledger": {
-   "records": 88,
-   "sealed_now": 0,
+   "records": 89,
+   "sealed_now": 1,
    "total": {
-    "sealed": 88,
+    "sealed": 89,
     "graded": 0,
     "hit": 0,
     "hit_rate": null,
@@ -671,7 +1354,7 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 307566,
+    "total_oi": 311449,
     "active": "GCG27",
     "next": "GCJ27",
     "next_share_pct": 12.6
@@ -679,7 +1362,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -695,7 +1378,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -796,7 +1479,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -1082,6 +1765,15 @@
       "return_pct": -0.98,
       "max_favorable_pct": 0.66,
       "max_adverse_pct": -3.02,
+      "stop_loss": null,
+      "target1": null,
+      "practical_outcome": "untracked_stop",
+      "practical_win": null,
+      "practical_r_outcome": "untracked_stop",
+      "practical_r": null,
+      "practical_target_r": null,
+      "practical_r_exit_kind": "untracked",
+      "practical_r_note": "손절선 미봉인(구버전 기록) — 실전 기대값(R) 집계에서 제외",
       "postmortem": {
        "summary": "왜 틀렸나 — 1주 뒤 매수 방향으로 -0.98% 역행했습니다. 거시가 2건 역풍이었습니다. 봉인 당시 근거(CCI 극단 탈출·0선 · 주봉 다중확인·12주 스윕 · COT 52주 극단)보다 달러·금리·VIX 흐름이 우세했습니다.",
        "lesson": "거시 역행을 무시하고 진입한 패배 — 달러·금리·VIX가 역행하면 진입을 보류하는 조건을 세울 근거입니다.",
@@ -1155,6 +1847,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": null,
+      "target1": null,
+      "practical_outcome": "untracked_stop",
+      "practical_win": null,
+      "practical_r_outcome": "untracked_stop",
+      "practical_r": null,
+      "practical_target_r": null,
+      "practical_r_exit_kind": "untracked",
+      "practical_r_note": "손절선 미봉인(구버전 기록) — 실전 기대값(R) 집계에서 제외",
       "postmortem": null
      }
     ],
@@ -1171,9 +1872,9 @@
     "base": "최근 변곡(20일선 회복) 2026-12-04 · D+10",
     "elapsed": 10,
     "prob": {
-     "5": 0.1542,
-     "10": 0.2903,
-     "20": 0.5121,
+     "5": 0.1539,
+     "10": 0.2901,
+     "20": 0.512,
      "30": 0.6693
     },
     "prob_base": {
@@ -1183,9 +1884,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 3860.305437,
-     "0.5": 4044.386879,
-     "0.75": 4308.129297
+     "0.25": 3857.458983,
+     "0.5": 4041.5893,
+     "0.75": 4305.401743
     },
     "upside_atr": {
      "0.25": 1.87,
@@ -1504,7 +2205,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -1522,7 +2223,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -1623,7 +2324,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -1857,9 +2558,9 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-10 · D+27",
     "elapsed": 27,
     "prob": {
-     "5": 0.2724,
-     "10": 0.4615,
-     "20": 0.7081,
+     "5": 0.2737,
+     "10": 0.4623,
+     "20": 0.7083,
      "30": 0.833
     },
     "prob_base": {
@@ -1869,9 +2570,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 1.118757,
-     "0.5": 1.134952,
-     "0.75": 1.146193
+     "0.25": 1.117974,
+     "0.5": 1.134254,
+     "0.75": 1.145554
     },
     "upside_atr": {
      "0.25": 1.78,
@@ -2201,7 +2902,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -2219,7 +2920,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -2363,7 +3064,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2681,6 +3382,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 0.68966,
+      "target1": 0.7057,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 1.84,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -2692,6 +3402,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 0.68966,
+      "target1": 0.7057,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 1.84,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -2788,9 +3507,9 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-06 · D+29",
     "elapsed": 29,
     "prob": {
-     "5": 0.2375,
-     "10": 0.4167,
-     "20": 0.6651,
+     "5": 0.2381,
+     "10": 0.4172,
+     "20": 0.6652,
      "30": 0.804
     },
     "prob_base": {
@@ -2800,9 +3519,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 0.677353,
-     "0.5": 0.684672,
-     "0.75": 0.689318
+     "0.25": 0.677253,
+     "0.5": 0.684572,
+     "0.75": 0.689218
     },
     "upside_atr": {
      "0.25": 1.76,
@@ -3128,7 +3847,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -3146,7 +3865,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3247,7 +3966,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3481,10 +4200,10 @@
     "base": "최근 변곡(20일선 회복) 2026-11-20 · D+19",
     "elapsed": 19,
     "prob": {
-     "5": 0.1664,
-     "10": 0.3149,
-     "20": 0.5452,
-     "30": 0.7032
+     "5": 0.1661,
+     "10": 0.3147,
+     "20": 0.5451,
+     "30": 0.7033
     },
     "prob_base": {
      "5": 0.1734,
@@ -3493,9 +4212,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 107.150533,
-     "0.5": 108.026631,
-     "0.75": 109.269467
+     "0.25": 107.134908,
+     "0.5": 108.011006,
+     "0.75": 109.253842
     },
     "upside_atr": {
      "0.25": 1.86,
@@ -3843,10 +4562,10 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 868036,
+    "total_oi": 860712,
     "active": "NGF27",
     "next": "NGG27",
-    "next_share_pct": 60.3
+    "next_share_pct": 62.4
    },
    "risks": [
     "롤오버 준비 · 만기 잔존 6거래일 — 롤오버 준비",
@@ -3854,7 +4573,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -3887,7 +4606,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3991,7 +4710,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4283,6 +5002,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": null,
+      "target1": 3.351,
+      "practical_outcome": "untracked_stop",
+      "practical_win": null,
+      "practical_r_outcome": "untracked_stop",
+      "practical_r": null,
+      "practical_target_r": null,
+      "practical_r_exit_kind": "untracked",
+      "practical_r_note": "손절선 미봉인(구버전 기록) — 실전 기대값(R) 집계에서 제외",
       "postmortem": null
      },
      {
@@ -4294,6 +5022,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": null,
+      "target1": 3.351,
+      "practical_outcome": "untracked_stop",
+      "practical_win": null,
+      "practical_r_outcome": "untracked_stop",
+      "practical_r": null,
+      "practical_target_r": null,
+      "practical_r_exit_kind": "untracked",
+      "practical_r_note": "손절선 미봉인(구버전 기록) — 실전 기대값(R) 집계에서 제외",
       "postmortem": null
      }
     ],
@@ -4329,10 +5066,10 @@
     "base": null,
     "elapsed": 10,
     "prob": {
-     "5": 0.1494,
-     "10": 0.2955,
-     "20": 0.5344,
-     "30": 0.6902
+     "5": 0.1525,
+     "10": 0.2986,
+     "20": 0.5359,
+     "30": 0.6906
     },
     "prob_base": {
      "5": 0.1734,
@@ -4341,9 +5078,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 3.903404,
-     "0.5": 4.247105,
-     "0.75": 4.735002
+     "0.25": 3.951404,
+     "0.5": 4.295105,
+     "0.75": 4.783002
     },
     "upside_atr": {
      "0.25": 1.86,
@@ -4358,17 +5095,17 @@
      "p90": 47.5
     },
     "race": {
-     "t1_first": 0.099,
-     "stop_first": 0.897,
+     "t1_first": 0.129,
+     "stop_first": 0.866,
      "n": 2678,
      "dist": {
-      "t1_atr": 2.1,
-      "stop_atr": -0.77
+      "t1_atr": 1.85,
+      "stop_atr": -0.53
      }
     },
     "race2": {
-     "t2_first": 0.064,
-     "stop_first": 0.936
+     "t2_first": 0.088,
+     "stop_first": 0.912
     },
     "levels": {
      "target1": 3.95,
@@ -4692,15 +5429,15 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 542526,
+    "total_oi": 544403,
     "active": "ZWH27",
     "next": "ZWK27",
-    "next_share_pct": 27.7
+    "next_share_pct": 27.9
    },
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -4733,7 +5470,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4877,7 +5614,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5197,6 +5934,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 522.4,
+      "target1": 596.5,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 1.57,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -5208,6 +5954,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 522.4,
+      "target1": 596.5,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 1.57,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -5243,9 +5998,9 @@
     "base": null,
     "elapsed": 1,
     "prob": {
-     "5": 0.1607,
-     "10": 0.2934,
-     "20": 0.5199,
+     "5": 0.1586,
+     "10": 0.2917,
+     "20": 0.5191,
      "30": 0.6817
     },
     "prob_base": {
@@ -5255,9 +6010,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 573.705575,
-     "0.5": 595.056728,
-     "0.75": 625.664161
+     "0.25": 571.455575,
+     "0.5": 592.806728,
+     "0.75": 623.414161
     },
     "upside_atr": {
      "0.25": 1.86,
@@ -5272,17 +6027,17 @@
      "p90": 54.1
     },
     "race": {
-     "t1_first": 0.433,
-     "stop_first": 0.56,
+     "t1_first": 0.403,
+     "stop_first": 0.595,
      "n": 8842,
      "dist": {
-      "t1_atr": 4.01,
-      "stop_atr": 2.3
+      "t1_atr": 4.19,
+      "stop_atr": 2.12
      }
     },
     "race2": {
-     "t2_first": 0.089,
-     "stop_first": 0.72
+     "t2_first": 0.084,
+     "stop_first": 0.754
     },
     "levels": {
      "target1": 600.25,
@@ -5606,15 +6361,15 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 575665,
+    "total_oi": 561239,
     "active": "CLG27",
     "next": "CLH27",
-    "next_share_pct": 38.6
+    "next_share_pct": 38.5
    },
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -5630,7 +6385,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5731,7 +6486,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6018,6 +6773,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 76.5,
+      "target1": 88.09,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 4.2,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -6029,6 +6793,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 76.5,
+      "target1": 88.09,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 4.2,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -6045,9 +6818,9 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-02 · D+33",
     "elapsed": 33,
     "prob": {
-     "5": 0.2004,
-     "10": 0.3572,
-     "20": 0.5941,
+     "5": 0.2,
+     "10": 0.3569,
+     "20": 0.594,
      "30": 0.7457
     },
     "prob_base": {
@@ -6057,9 +6830,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 62.986342,
-     "0.5": 70.514155,
-     "0.75": 75.219038
+     "0.25": 63.106337,
+     "0.5": 70.63415,
+     "0.75": 75.339033
     },
     "upside_atr": {
      "0.25": 1.72,
@@ -6389,7 +7162,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -6424,7 +7197,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6568,7 +7341,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6886,6 +7659,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 0.64,
+      "target1": 0.6549,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 2.55,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -6897,6 +7679,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 0.64,
+      "target1": 0.6549,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 2.55,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -6977,9 +7768,9 @@
     "base": null,
     "elapsed": 7,
     "prob": {
-     "5": 0.1501,
-     "10": 0.2966,
-     "20": 0.5385,
+     "5": 0.1504,
+     "10": 0.2969,
+     "20": 0.5386,
      "30": 0.7039
     },
     "prob_base": {
@@ -6989,9 +7780,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 0.655635,
-     "0.5": 0.664912,
-     "0.75": 0.678179
+     "0.25": 0.655785,
+     "0.5": 0.665062,
+     "0.75": 0.678329
     },
     "upside_atr": {
      "0.25": 1.87,
@@ -7010,8 +7801,8 @@
      "stop_first": 0.999,
      "n": 9705,
      "dist": {
-      "t1_atr": 3.61,
-      "stop_atr": -0.64
+      "t1_atr": 3.58,
+      "stop_atr": -0.61
      }
     },
     "race2": {
@@ -7327,7 +8118,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -7362,7 +8153,7 @@
      "oi_date": "2026-12-15",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7463,7 +8254,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7753,6 +8544,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 44398.0,
+      "target1": 68300.0,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 16.61,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -7764,6 +8564,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 44398.0,
+      "target1": 68300.0,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 16.61,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -7793,10 +8602,10 @@
     "base": null,
     "elapsed": 0,
     "prob": {
-     "5": 0.1262,
-     "10": 0.2379,
-     "20": 0.4434,
-     "30": 0.6117
+     "5": 0.1279,
+     "10": 0.2396,
+     "20": 0.4447,
+     "30": 0.6123
     },
     "prob_base": {
      "5": 0.1734,
@@ -7805,9 +8614,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 48061.68302,
-     "0.5": 51833.94958,
-     "0.75": 57514.539224
+     "0.25": 48476.68302,
+     "0.5": 52248.94958,
+     "0.75": 57929.539224
     },
     "upside_atr": {
      "0.25": 1.88,
@@ -7817,22 +8626,22 @@
     "window": {
      "p10": 4.2,
      "p25": 9.7,
-     "p50": 21.4,
-     "p75": 39.1,
-     "p90": 66.5
+     "p50": 21.3,
+     "p75": 38.0,
+     "p90": 66.1
     },
     "race": {
-     "t1_first": 0.087,
-     "stop_first": 0.91,
+     "t1_first": 0.127,
+     "stop_first": 0.869,
      "n": 6205,
      "dist": {
-      "t1_atr": 8.39,
-      "stop_atr": 0.44
+      "t1_atr": 8.21,
+      "stop_atr": 0.63
      }
     },
     "race2": {
-     "t2_first": 0.045,
-     "stop_first": 0.922
+     "t2_first": 0.07,
+     "stop_first": 0.885
     },
     "levels": {
      "target1": 62515.0,
@@ -8143,7 +8952,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -8162,7 +8971,7 @@
      "oi_date": "2026-12-10",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8263,7 +9072,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8550,6 +9359,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 54.92,
+      "target1": null,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": null,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -8561,6 +9379,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 54.92,
+      "target1": null,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": null,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -8569,18 +9396,18 @@
    "signal_aging": null,
    "correlation_warning": null,
    "future_inflection": {
-    "asof": "2026-12-17",
-    "partial": false,
+    "asof": "2026-12-18",
+    "partial": true,
     "kind": "watch",
     "side": "buy",
     "direction_label": "천장(매도 변곡)",
-    "base": "최근 변곡(20일선 회복) 2026-12-01 · D+12",
-    "elapsed": 12,
+    "base": "최근 변곡(20일선 회복) 2026-12-01 · D+13",
+    "elapsed": 13,
     "prob": {
-     "5": 0.1999,
-     "10": 0.3678,
-     "20": 0.6163,
-     "30": 0.7593
+     "5": 0.1994,
+     "10": 0.367,
+     "20": 0.6149,
+     "30": 0.7587
     },
     "prob_base": {
      "5": 0.1734,
@@ -8589,9 +9416,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 60.814349,
-     "0.5": 63.56579,
-     "0.75": 67.791217
+     "0.25": 60.680181,
+     "0.5": 63.30709,
+     "0.75": 67.341272
     },
     "upside_atr": {
      "0.25": 1.81,
@@ -8624,7 +9451,7 @@
     "ledger": {
      "hit": 0,
      "graded": 0,
-     "sealed": 5,
+     "sealed": 6,
      "hit_rate": null,
      "win": {
       "10": 0,
@@ -8643,7 +9470,7 @@
      },
      "mae_days": null
     },
-    "seal_id": "2026-12-17|HEG27|buy|v1",
+    "seal_id": "2026-12-18|HEG27|buy|v1",
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
@@ -8918,15 +9745,15 @@
    },
    "oi": {
     "date": "2026-12-18",
-    "total_oi": 29571,
+    "total_oi": 28918,
     "active": "PAH27",
     "next": "PAM27",
-    "next_share_pct": 4.7
+    "next_share_pct": 4.8
    },
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -8959,7 +9786,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9060,7 +9887,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9351,6 +10178,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 817.83,
+      "target1": 966.0,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 0.46,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -9362,6 +10198,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 817.83,
+      "target1": 966.0,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 0.46,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -9391,9 +10236,9 @@
     "base": null,
     "elapsed": 3,
     "prob": {
-     "5": 0.18,
-     "10": 0.3243,
-     "20": 0.5569,
+     "5": 0.1782,
+     "10": 0.3228,
+     "20": 0.5563,
      "30": 0.7075
     },
     "prob_base": {
@@ -9403,9 +10248,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 957.77946,
-     "0.5": 1003.260245,
-     "0.75": 1067.241689
+     "0.25": 954.77946,
+     "0.5": 1000.260245,
+     "0.75": 1064.241689
     },
     "upside_atr": {
      "0.25": 1.84,
@@ -9420,17 +10265,17 @@
      "p90": 35.8
     },
     "race": {
-     "t1_first": 0.65,
-     "stop_first": 0.35,
+     "t1_first": 0.638,
+     "stop_first": 0.362,
      "n": 4664,
      "dist": {
-      "t1_atr": 2.43,
-      "stop_atr": 3.72
+      "t1_atr": 2.55,
+      "stop_atr": 3.6
      }
     },
     "race2": {
-     "t2_first": 0.529,
-     "stop_first": 0.47
+     "t2_first": 0.519,
+     "stop_first": 0.48
     },
     "levels": {
      "target1": 973.0,
@@ -9751,7 +10596,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -9767,7 +10612,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9911,7 +10756,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10231,6 +11076,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 6830.0,
+      "target1": 7438.3,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 0.5,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -10242,6 +11096,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 6830.0,
+      "target1": 7438.3,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 0.5,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],
@@ -10310,10 +11173,10 @@
     "base": "최근 변곡(20일선 이탈) 2026-10-14 · D+46",
     "elapsed": 46,
     "prob": {
-     "5": 0.2024,
-     "10": 0.4191,
-     "20": 0.7139,
-     "30": 0.8562
+     "5": 0.2009,
+     "10": 0.4177,
+     "20": 0.7134,
+     "30": 0.856
     },
     "prob_base": {
      "5": 0.1734,
@@ -10322,9 +11185,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 6369.324619,
-     "0.5": 6669.656315,
-     "0.75": 6954.819744
+     "0.25": 6368.592476,
+     "0.5": 6671.328458,
+     "0.75": 6958.774744
     },
     "upside_atr": {
      "0.25": 1.89,
@@ -10657,7 +11520,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -10673,7 +11536,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-18 23:01 KST"
+    "checked_at": "2026-12-18 23:45 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10813,7 +11676,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-18 23:01 KST",
+    "checked_at": "2026-12-18 23:45 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11130,6 +11993,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 21711.0,
+      "target1": 22805.4,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 3.45,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      },
      {
@@ -11141,6 +12013,15 @@
       "return_pct": null,
       "max_favorable_pct": null,
       "max_adverse_pct": null,
+      "stop_loss": 21711.0,
+      "target1": 22805.4,
+      "practical_outcome": "pending",
+      "practical_win": null,
+      "practical_r_outcome": "pending",
+      "practical_r": null,
+      "practical_target_r": 3.45,
+      "practical_r_exit_kind": "pending",
+      "practical_r_note": "아직 창이 끝나지 않음 — 실전 손절·목표·마감 R은 창 종료 후 판정",
       "postmortem": null
      }
     ],

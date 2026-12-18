@@ -417,15 +417,110 @@ function labHpAccBrief(d) {
   if (!a) return '—';
   if (!a.total) return '기록 0건';
   var w = (a['1주'] || {});
-  return (w.win || 0) + '승 ' + (w.loss || 0) + '패 · 대기 ' + (w.pending || 0);
+  var pr = w.practical || {};
+  var dec = labAccDecided(pr);
+  if (!dec) return '채점 대기(실전 손절 기준)';
+  return labSignedR(pr.expectancy_r) + ' · PF ' + labPfTxt(pr) + ' · ' + (pr.wins || 0) + '승 ' + (pr.losses || 0) + '패';
 }
 function labHpAccText(d) {
   var a = labHpAccOf(d);
   if (!a) return '★ 고순도 승패 — (자료 없음)';
   if (!a.total) return '★ 고순도 승패 · 기록 0건';
-  var w = labHpAccOne(a, '1주');
-  return '★ 고순도 승패 ' + (a.total || 0) + '건 · ' + (w.raw.win || 0) + '승 ' + (w.raw.loss || 0) + '패(' + w.hitRate + ' · 실전 ' + w.practicalRate + ') · 대기 ' + (w.raw.pending || 0);
+  var w = (a['1주'] || {});
+  var pr = w.practical || {};
+  var dec = labAccDecided(pr);
+  if (!dec) return '★ 고순도 ' + (a.total || 0) + '건 · 채점 대기(실전 손절 기준)';
+  return '★ 고순도 ' + (a.total || 0) + '건 · 기대값 ' + labSignedR(pr.expectancy_r) + ' · PF ' + labPfTxt(pr) +
+    ' · ' + (pr.wins || 0) + '승 ' + (pr.losses || 0) + '패';
 }
+
+/* ══════════════════════════════════════════════════════════════
+   🛡 (?v=130) 성적표 1차 대표 기준 — 실전 손절 기준 기대값(R)·수익계수(PF)·승패
+   ──────────────────────────────────────────────────────────────
+   · 데이터: lab_research.json summary.accuracy (서버 signal_grader 가 원장에서 집계)
+   · 1차: expectancy_r(기대값 R) · profit_factor(PF) · practical_win_rate · wins/losses/breakeven/pending
+   · 보조 참고: secondary_close_reference.close_7d/close_30d (기존 7일·30일 종가 방향 승률)
+   ══════════════════════════════════════════════════════════════ */
+function labAccOf(d) {
+  var a = d && d.summary && d.summary.accuracy;
+  return (a && typeof a === 'object' && !a.error) ? a : (a && (a['1주'] || a['1개월']) ? a : null);
+}
+function labAccWin(acc, label) { return (acc && acc[label]) || {}; }
+function labAccClose(acc, key) {
+  var s = (acc && acc.secondary_close_reference) || {};
+  return s[key] || {};
+}
+function labAccDecided(b) {
+  if (!b) return 0;
+  if (b.practical_decided != null) return +b.practical_decided || 0;
+  return (+b.wins || 0) + (+b.losses || 0) + (+b.breakeven || 0);
+}
+function labSignedR(v) {
+  if (v == null) return '—';
+  var n = +v;
+  if (!isFinite(n)) return '—';
+  return (n > 0 ? '+' : (n < 0 ? '−' : '')) + Math.abs(n).toFixed(2) + 'R';
+}
+function labPfTxt(b) {
+  if (!b) return '—';
+  if (b.profit_factor != null && isFinite(+b.profit_factor)) return (+b.profit_factor).toFixed(2);
+  if (b.profit_factor_display && b.profit_factor_display !== '—') return b.profit_factor_display;
+  return '—';
+}
+function labAccText(d) {
+  var a = labAccOf(d);
+  if (!a) return '🛡 실전 성적 — 자료 없음';
+  var b = labAccWin(a, '1주');
+  if (!labAccDecided(b)) return '🛡 실전 성적 — 채점 대기(실전 손절 기준)';
+  return '🛡 실전 기대값 ' + labSignedR(b.expectancy_r) + ' · PF ' + labPfTxt(b) +
+    ' · ' + (b.wins || 0) + '승 ' + (b.losses || 0) + '패';
+}
+function labAccBrief(d) {
+  var a = labAccOf(d);
+  if (!a) return '—';
+  var b = labAccWin(a, '1주');
+  if (!labAccDecided(b)) return '채점 대기(실전 손절 기준)';
+  return labSignedR(b.expectancy_r) + ' · PF ' + labPfTxt(b) + ' · ' + (b.wins || 0) + '승 ' + (b.losses || 0) + '패';
+}
+function labAccCloseTxt(b) {
+  if (!b || b.hit_rate_pct == null) return '—';
+  return b.hit_rate_pct + '% (' + (b.win || 0) + '승 ' + (b.loss || 0) + '패)';
+}
+
+/* 🛡 (?v=130) 성적표 카드 — 전체 요약 맨 위. 실전 손절 기준 기대값(R)·PF가 맨 앞 1차 지표. */
+function labAccuracyCard(d) {
+  var a = labAccOf(d);
+  if (!a) {
+    return '<div class="lab-card lab-hpa lab-acc">' +
+      '<div class="lab-h"><span>🛡️ 성적표 — 실전 손절 기준 <i class="lab-acc-tag">1차 대표</i></span><span class="lab-hpa-total">기대값(R) · PF · 승패</span></div>' +
+      '<p class="lab-empty">성적표 자료를 준비 중입니다.</p>' +
+    '</div>';
+  }
+  var cols = ['1주', '1개월'].map(function (label) {
+    var b = labAccWin(a, label);
+    var dec = labAccDecided(b);
+    return '<div class="lab-hpa-col">' +
+      '<div class="lab-hpa-h">' + label + ' <small class="lab-acc-mini">' + (dec ? '실전 손절 기준' : '채점 대기(실전 손절 기준)') + '</small></div>' +
+      '<div class="lab-hpa-r big"><span>기대값(R)</span><b>' + labEsc(dec ? labSignedR(b.expectancy_r) : '—') + '</b></div>' +
+      '<div class="lab-hpa-r big"><span>수익계수(PF)</span><b>' + labEsc(dec ? labPfTxt(b) : '—') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>실전 승률</span><b>' + labEsc(b.practical_win_rate != null ? b.practical_win_rate + '%' : '—') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>승 / 패' + (b.breakeven ? ' / 보합' : '') + '</span><b>' + (b.wins || 0) + '승 ' + (b.losses || 0) + '패' + (b.breakeven ? ' · 보합 ' + b.breakeven : '') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>실전 손익비</span><b>' + labEsc(b.realized_rr != null ? b.realized_rr : '—') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>대기</span><b>' + (b.pending || 0) + '건' + (b.untracked_stop ? ' · 미봉인 ' + b.untracked_stop : '') + '</b></div>' +
+    '</div>';
+  }).join('');
+  var noDec = !labAccDecided(labAccWin(a, '1주')) && !labAccDecided(labAccWin(a, '1개월'));
+  var waitN = (labAccWin(a, '1주').pending != null ? labAccWin(a, '1주').pending : 0);
+  var c7 = labAccClose(a, 'close_7d'), c30 = labAccClose(a, 'close_30d');
+  return '<div class="lab-card lab-hpa lab-acc">' +
+    '<div class="lab-h"><span>🛡️ 성적표 — 실전 손절 기준 <i class="lab-acc-tag">1차 대표</i></span><span class="lab-hpa-total">기대값(R) · PF · 승패</span></div>' +
+    (noDec ? '<p class="lab-acc-wait">⏳ 채점 대기(실전 손절 기준) — 손절선을 봉인한 ' + waitN + '건의 7일·30일 창이 끝나면 기대값(R)·PF가 쌓입니다.</p>' : '') +
+    '<div class="lab-hpa-cols">' + cols + '</div>' +
+    '<div class="lab-acc-sub"><span>보조 참고 · 종가 방향 승률</span><b>7일 ' + labEsc(labAccCloseTxt(c7)) + ' · 30일 ' + labEsc(labAccCloseTxt(c30)) + '</b></div>' +
+    '<p class="lab-sub2">' + labEsc(a.note || '') + '</p>' +
+  '</div>';
+}
+
 
 /* 리포트 창 ‘🎯 진입 조건’ 카드 — 왜 진입인지 / 왜 아닌지 그대로 보여 준다 */
 function labEntryCardHtml(s) {
@@ -1093,7 +1188,9 @@ function labDrawBoard() {
     ['⚪ 중립 ' + (s.watch || 0), '#c8d8e4'],
     ['⏸ 보류 ' + (s.hold || 0), '#ffd479'],
     ['★ 고순도 ' + hpMarked, '#ffe9b0'],
-    /* (?v=127) ★ 고순도 전용 승패 — 종가 승패 + 실전 손절 반영 승률 + 대기 */
+    /* (?v=130) 1차 대표 성적표 — 실전 손절 기준 기대값(R)·PF·승패 */
+    [labAccText(d), '#9fe8ff'],
+    /* (?v=127) ★ 고순도 전용 승패 — 실전 손절 기준 기대값(R) 우선 */
     [labHpAccText(d), '#ffe9b0'],
     ['🎯 진입 ' + (function () {
       var n = 0;
@@ -2201,11 +2298,22 @@ function labHighPurityCard(s) {
     var wk = s.high_purity_pinned_week || {};
     var mo = s.high_purity_pinned_month || {};
     function outTxt(o) {
+      var po = o && o.practical_r_outcome;
+      if (po === 'win' || po === 'loss' || po === 'breakeven') {
+        var mm = { win: '승', loss: '패', breakeven: '보합' };
+        return mm[po] + ' ' + labSignedR(o.practical_r);
+      }
+      if (po === 'pending') return '채점 대기(실전 손절 기준)';
       var m = { win: '승', loss: '패', flat: '보합', pending: '채점 대기' };
       var ov = (o && o.outcome) || 'pending';
       return (m[ov] || ov) + (o && o.return_pct != null ? ' (' + (o.return_pct > 0 ? '+' : '') + o.return_pct + '%)' : '');
     }
-    rows += '<div class="lab-hpr-res">고순도 채점 결과 · 1주 <b>' + labEsc(outTxt(wk)) + '</b> · 1개월 <b>' + labEsc(outTxt(mo)) + '</b></div>';
+    rows += '<div class="lab-hpr-res">실전 손절 기준 채점 · 1주 <b>' + labEsc(outTxt(wk)) + '</b> · 1개월 <b>' + labEsc(outTxt(mo)) + '</b></div>' +
+      '<div class="lab-hpr-res sec">보조 참고 · 종가 방향 1주 <b>' +
+        labEsc(({ win: '승', loss: '패', flat: '보합', pending: '대기' }[wk.outcome] || wk.outcome || '대기')) +
+        (wk.return_pct != null ? ' ' + (wk.return_pct > 0 ? '+' : '') + wk.return_pct + '%' : '') + '</b> · 1개월 <b>' +
+        labEsc(({ win: '승', loss: '패', flat: '보합', pending: '대기' }[mo.outcome] || mo.outcome || '대기')) +
+        (mo.return_pct != null ? ' ' + (mo.return_pct > 0 ? '+' : '') + mo.return_pct + '%' : '') + '</b></div>';
     var rs = s.high_purity_pinned_reasons || [];
     if (rs.length) rows += '<ul class="lab-hpr-rs">' + rs.map(function (r) { return '<li>' + labEsc(r) + '</li>'; }).join('') + '</ul>';
   } else {
@@ -2217,7 +2325,7 @@ function labHighPurityCard(s) {
     rows + '</div>';
 }
 
-/* ★ (?v=127) ★ 고순도 전용 승패율 카드 (전체 요약 창) */
+/* ★ (?v=127→130) ★ 고순도 전용 성적 카드 — 1차는 실전 손절 기준 기대값(R)·PF, 종가 방향 승률은 보조 참고 */
 function labHighPurityAccuracyCard(d) {
   var a = labHpAccOf(d);
   if (!a) return '';
@@ -2225,22 +2333,34 @@ function labHighPurityAccuracyCard(d) {
   var cols = ['1주', '1개월'].map(function (label) {
     var o = labHpAccOne(a, label);
     var b = o.raw;
+    var pr = b.practical || {};
+    var dec = labAccDecided(pr);
     return '<div class="lab-hpa-col">' +
-      '<div class="lab-hpa-h">' + label + '</div>' +
-      '<div class="lab-hpa-r"><span>종가 승패</span><b>' + (b.win || 0) + '승 ' + (b.loss || 0) + '패' + (b.flat ? ' · 보합 ' + b.flat : '') + '</b></div>' +
-      '<div class="lab-hpa-r"><span>적중률</span><b>' + o.hitRate + '</b></div>' +
-      '<div class="lab-hpa-r"><span>실전 손절 반영</span><b>' + (b.practical_win || 0) + '승 ' + (b.practical_loss || 0) + '패' + (b.stop_hit ? ' (손절 ' + b.stop_hit + ')' : '') + '</b></div>' +
-      '<div class="lab-hpa-r"><span>실전 승률</span><b>' + o.practicalRate + '</b></div>' +
-      '<div class="lab-hpa-r"><span>대기</span><b>' + (b.pending || 0) + '건' + (b.untracked_stop ? ' · 미봉인 ' + b.untracked_stop : '') + '</b></div>' +
+      '<div class="lab-hpa-h">' + label + ' <small class="lab-acc-mini">' + (dec ? '실전 손절 기준' : '채점 대기(실전 손절 기준)') + '</small></div>' +
+      '<div class="lab-hpa-r big"><span>기대값(R)</span><b>' + labEsc(dec ? labSignedR(pr.expectancy_r) : '—') + '</b></div>' +
+      '<div class="lab-hpa-r big"><span>수익계수(PF)</span><b>' + labEsc(dec ? labPfTxt(pr) : '—') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>실전 승률</span><b>' + labEsc(pr.practical_win_rate != null ? pr.practical_win_rate + '%' : '—') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>승 / 패' + (pr.breakeven ? ' / 보합' : '') + '</span><b>' + (pr.wins || 0) + '승 ' + (pr.losses || 0) + '패' + (pr.breakeven ? ' · 보합 ' + pr.breakeven : '') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>실전 손익비</span><b>' + labEsc(pr.realized_rr != null ? pr.realized_rr : '—') + '</b></div>' +
+      '<div class="lab-hpa-r"><span>대기</span><b>' + (pr.pending || 0) + '건' + (pr.untracked_stop ? ' · 미봉인 ' + pr.untracked_stop : '') + '</b></div>' +
+      '<div class="lab-acc-sub mini"><span>보조 참고 · 종가 방향</span><b>' + labEsc(o.hitRate) + ' (' + (b.win || 0) + '승 ' + (b.loss || 0) + '패)</b></div>' +
     '</div>';
   }).join('');
   var list = '';
   if (recs.length) {
     list = '<div class="lab-hpa-list">' + recs.map(function (r) {
       var wk = r.week || {};
-      var m = { win: '승', loss: '패', flat: '보합', pending: '대기' };
-      var ov = wk.outcome || 'pending';
-      var out = (m[ov] || ov) + (wk.return_pct != null ? ' ' + (wk.return_pct > 0 ? '+' : '') + wk.return_pct + '%' : '');
+      var m = { win: '승', loss: '패', flat: '보합', pending: '대기', breakeven: '보합', untracked_stop: '미봉인' };
+      var prOut = wk.practical_r_outcome;
+      var out;
+      if (prOut === 'win' || prOut === 'loss' || prOut === 'breakeven') {
+        out = m[prOut] + ' ' + labSignedR(wk.practical_r);
+      } else if (prOut === 'pending') {
+        out = '채점 대기(실전 손절 기준)';
+      } else {
+        var ov = wk.outcome || 'pending';
+        out = (m[ov] || ov) + (wk.return_pct != null ? ' ' + (wk.return_pct > 0 ? '+' : '') + wk.return_pct + '%' : '');
+      }
       return '<div class="lab-hpa-li">' +
         '<b>' + labEsc(r.name || r.symbol || '') + '</b>' +
         '<span>' + labEsc((r.signal_date || '') + ' · ' + (r.side_label || '') + (r.promoted ? ' · 승격' : '')) + '</span>' +
@@ -2249,7 +2369,7 @@ function labHighPurityAccuracyCard(d) {
     }).join('') + '</div>';
   }
   return '<div class="lab-card lab-hpa">' +
-    '<div class="lab-h"><span>★ 고순도 승패율</span><span class="lab-hpa-total">박제 ' + (a.total || 0) + '건</span></div>' +
+    '<div class="lab-h"><span>★ 고순도 성적 — 실전 손절 기준</span><span class="lab-hpa-total">박제 ' + (a.total || 0) + '건</span></div>' +
     '<div class="lab-hpa-cols">' + cols + '</div>' +
     (list || '<p class="lab-empty">아직 원장에 박제된 ★ 고순도 기록이 없습니다 — ★ 고순도가 뜨면 즉시 박제되어 여기에 쌓입니다.</p>') +
     '<p class="lab-sub2">' + labEsc(a.note || '') + '</p>' +
@@ -2481,15 +2601,29 @@ function labLockHtml(s) {
   }).join('');
   var wins = (L.windows || []).map(function (w) {
     var out = w.outcome || 'pending';
+    var prOut = w.practical_r_outcome;
+    var prMap = { win: '승', loss: '패', breakeven: '보합' };
+    var headLabel;
+    if (prOut === 'win' || prOut === 'loss' || prOut === 'breakeven') {
+      headLabel = prMap[prOut] + ' ' + labSignedR(w.practical_r);
+    } else if (prOut === 'pending') {
+      headLabel = '채점 대기(실전 손절 기준)';
+    } else {
+      headLabel = w.outcome_label || '채점 대기';
+    }
     var head = '<div class="wh"><span>' + labEsc(w.window || '') + ' 채점</span><span>' +
-      labEsc(w.outcome_label || '채점 대기') +
+      labEsc(headLabel) +
       (w.return_pct == null ? '' : ' ' + (w.return_pct > 0 ? '+' : '') + w.return_pct + '%') + '</span></div>';
+    var secLine = '<p class="lab-lk-sec">보조 참고 · 종가 방향 ' +
+      labEsc(w.outcome_label || '채점 대기') +
+      (w.return_pct == null ? '' : ' ' + (w.return_pct > 0 ? '+' : '') + w.return_pct + '%') +
+      (prOut === 'untracked_stop' ? ' · 손절선 미봉인(실전 R 집계 제외)' : '') + '</p>';
     var body;
     if (w.postmortem) {
-      body = '<p>' + labEsc(w.postmortem.summary || '') + '</p>' +
+      body = secLine + '<p>' + labEsc(w.postmortem.summary || '') + '</p>' +
         (w.postmortem.lesson ? '<em>' + labEsc(w.postmortem.lesson) + '</em>' : '');
     } else {
-      body = '<p class="dim">' + (w.target_date ? labEsc(w.target_date) + ' 확인 예정 — 채점 전입니다.'
+      body = secLine + '<p class="dim">' + (w.target_date ? labEsc(w.target_date) + ' 확인 예정 — 채점 전입니다.'
         : '채점 전입니다.') + '</p>';
     }
     return '<div class="lab-lk-win ' + out + '">' + head + body + '</div>';
@@ -2924,6 +3058,7 @@ function labOverviewHtml(d) {
       '<span class="ov-t">' + tr + '</span></div>';
   }).join('');
   return labQualitySummaryHtml(d) +
+    labAccuracyCard(d) +
     labHighPurityAccuracyCard(d) +
     '<div class="lab-card lab-ov">' +
       '<div class="lab-ov-head"><b>📡 ' + labEsc(s.headline || '') + '</b>' +
@@ -2934,6 +3069,7 @@ function labOverviewHtml(d) {
         '<span class="st flat">중립 <b>' + (s.watch || 0) + '</b></span>' +
         '<span class="st hold">보류 <b>' + (s.hold || 0) + '</b></span>' +
         '<span class="st hp">★고순도 <b>' + (s.high_purity_marked != null ? s.high_purity_marked : (s.high_purity || 0)) + '</b></span>' +
+        '<span class="st hp">🛡 실전 기대값 <b>' + labEsc(labAccBrief(d)) + '</b></span>' +
         '<span class="st hp">★고순도 승패 <b>' + labEsc(labHpAccBrief(d)) + '</b></span>' +
       '</div>' +
       '<div class="lab-ov-tip">종목을 누르면 판단 이유와 추세 분석이 열립니다 · 오른쪽 끝 👑 가 회장님 지시</div>' +

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🛡️ (?v=130) 성적표 1차 대표 기준 전환 — 3층 변곡 연구실 채점·성적표의 1차 지표를 기존 「7일·30일 종가 방향 승률」에서 「실전 손절 기준(practical) + 기대값(R)·수익계수(PF)·실전 손익비」로 승격. 1R=|기준가−손절선|, 손절 선터치 −1.0R 패, 1차 목표 선터치 +목표R 승, 미터치 시 창 종료 R. 종가 방향 승률은 secondary_close_reference 보조 참고로만 작게 표시. 매매 규칙(v2.1 점수·진입 필터·3.0점 기준·★고순도 조건)과 1층·27층 화면/데이터는 그대로. · audit_chain 용어 「공증」→「SHA-256 시점 기록」 -->
 <!-- 🌊 (?v=129) 「매매중 전체 현황실」 전광판·바닥 물결(아른거림) 제거 — ① 3면 전광판·총합계 배너 화면 mesh 를 뒤판(backMesh)보다 0.10m 앞으로 띄우고 polygonOffset(-2) 적용(left 패널은 뒤판과 0.000m 완전 겹침, front/right 는 0.01m 간격이라 캐릭터가 움직일 때 depth 충돌로 물결쳤다) ② 전광판·간판·1층 수익율 게시판 캔버스 텍스처에 밉맵·삼선형 필터·anisotropy 명시, 간판 뒤판 간격 확보 ③ 방·복도 바닥을 무광 매트 타일 텍스처(roughness 0.88·metalness 0.04)로 바꾸고 y 0.025·장식 0.035+polygonOffset·포인트 조명 0.22 로 낮춰 원형 빛 반사 제거 -->
 <!-- 📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방 — 중앙홀 남쪽 벽(z=13) 수익율 게시판 바로 오른쪽 문(x=10.3 · 폭 3.6m) + 1.5m 연결 복도 + 16×17m 다크네이비·골드 방, 정면(동)·오른쪽(남)·왼쪽(북) 3면 대형 전광판(최대 24종목 자동 분할, 패널 터치 → 전체 평가손익 목록), 정면 상단 총합계 배너 · 1층 벽면 게시판 6종목까지 자동 축소 표시(현재 5종목 전부 · 6건 넘으면 옆 전용방 안내) · 종료 종목은 ✅ 수익 종료 / 🛑 손절 종료 배지 + 확정 수익률·확정 손익 고정 표시(현재가는 최신 시세 계속 갱신, 합계는 매매중 활성만 + 종료 N건 별도) · 양면 메모판은 동쪽 벽면으로 이동해 문 앞 동선 확보 · 해변 데크 남동 코트는 방 동쪽·남쪽으로 남김 -->
 <!-- ⭐ (?v=127) ★ 고순도 영구 표기·전용 승패율 — 한 번 뜬 ★ 고순도는 데이터가 변해 꺼져도 원장(signal_ledger.json)에 영구 박제해 3층 전광판·벽 판넬·상세 창에 「★ 고순도(박제 · 날짜)」로 유지, 4시간 연구소 갱신(export_lab_research.py)에서도 즉시 박제, 3층 전체 요약에 「★ 고순도 승패율」(종가 승패 + 실전 손절 반영 승패 + 대기) 표시 -->
@@ -1494,6 +1495,22 @@
   .lab-hpa-li b{color:#ffe9b0;font-weight:900;white-space:nowrap}
   .lab-hpa-li span{color:#9fbccb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lab-hpa-li i{font-style:normal;font-weight:900;color:#f4e9c8;white-space:nowrap}
+  /* (?v=130) 성적표 1차 대표 — 실전 손절 기준 기대값(R)·수익계수(PF) */
+  .lab-acc{border-color:rgba(127,243,234,.5);background:linear-gradient(160deg,rgba(10,52,60,.42),rgba(10,24,34,.55))}
+  .lab-acc .lab-h{color:#bff6f0}
+  .lab-acc .lab-hpa-total{color:#8fe2da}
+  .lab-acc-tag{font-style:normal;font-size:8.5px;font-weight:900;color:#05202a;background:#7ff3ea;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+  .lab-acc .lab-hpa-col{border-color:rgba(127,243,234,.22)}
+  .lab-hpa-h .lab-acc-mini{font-size:8.5px;font-weight:800;color:#8fd9d2;margin-left:3px}
+  .lab-hpa-r.big{font-size:10px;color:#9fdcd6;border-top:1px dashed rgba(127,243,234,.16);padding-top:3px;margin-top:2px}
+  .lab-hpa-r.big b{font-size:13px;color:#eafffb}
+  .lab-acc-wait{margin:6px 0 2px;font-size:10.5px;font-weight:900;color:#ffe9b0;background:rgba(216,179,68,.12);border:1px solid rgba(216,179,68,.32);border-radius:9px;padding:6px 8px;line-height:1.45}
+  .lab-acc-sub{margin-top:7px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:9px;font-weight:800;color:#7fa6b3}
+  .lab-acc-sub b{font-size:10px;font-weight:900;color:#a9c6d8;font-variant-numeric:tabular-nums}
+  .lab-acc-sub.mini{margin-top:5px;font-size:8.5px}
+  .lab-acc-sub.mini b{font-size:9.5px}
+  .lab-hpr-res.sec{color:#8fa9b6;font-size:9.5px;margin-top:2px}
+  .lab-lk-sec{margin:2px 0 4px;font-size:9.5px;font-weight:800;color:#7fa6b3}
   .ov-hp{font-style:normal;font-weight:900;color:#ffe9b0}
   /* (?v=92) 빨간 「진입」 — 시스템 진입 조건을 모두 갖춘 종목 */
   .lab-entry{display:inline-block;margin-left:6px;font-size:11px;font-weight:900;letter-spacing:1px;
