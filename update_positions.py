@@ -18,8 +18,16 @@
   한 번 기록한 최대치는 줄이지 않고, 같은 값을 `trading/position_guardrails.json` 의 `mfe_mae` 섹션에도 남긴다.
   포지션이 청산되면 27F 매매일지(`trading/journal_sync.py`)가 이 값을 함께 가져간다.
 - 🛡️ 본절 보호 — `target1_hit`(천연가스 NGF27 등) 인 종목은 `breakeven_protect` 상태로 표시하고
-  “손절선을 진입가(본절)로 올리세요” 경보를 **1회만**(`breakeven_notice_sent`) 또는 상태가 바뀰 때(target1→target2)
+  “손절선을 진입가(본절)로 올리세요” 경보를 **1회만**(`breakeven_notice_sent`) 또는 상태가 바뀌 때(target1→target2)
   `pending` 으로 남긴다. 이미 지난 종목이 1시간마다 같은 알림을 다시 띄우지 않는다.
+
+🛡️ 본절 손절선 자동 상향 (2026-12-15 · 회장님 지시 "손절선 조절은 자동으로 올라가게해")
+- 포지션이 **1차 목표(`target1`)를 한 번이라도 지나면** 손절선을 진입가(본절)로 자동 이동해 `positions.json` 에 저장한다.
+  · 매수: `stop_loss` 가 진입가보다 **낮으면** 진입가로 올린다.  · 매도: `stop_loss` 가 진입가보다 **높으면** 진입가로 내린다.
+  · 이미 본절보다 유리하게 잡혀 있으면 **건드리지 않고**, 한 번 올라간 손절선은 현재가가 1차 목표 아래로
+    내려와도 **되돌리지 않는다**(`breakeven_applied` 스티키). 판정 근거는 현재가뿐 아니라 진입 후 최고 유리
+    가격(`mfe_price`)까지 본다 — 목표를 지난 뒤 눌린 종목도 보호된다.
+  · 손절선을 실제로 옮겼을 때만 `breakeven_stop_moved` 경보를 1건 남겨("3.380 → 3.689(본절)") 사용자가 확인할 수 있게 한다.
 
 사용:
   python3 metaverse-gallery/update_positions.py            # 시세·목표 감시 갱신 + 경보 기록
@@ -79,6 +87,14 @@ MAE_FIELDS = ("mae_usd", "mae_pct", "mae_at")
 BREAKEVEN_KIND = "breakeven_protect"
 PROTECT_STATUSES = ("target1_hit", "target2_hit")
 
+# ── (2026-12-15) 🛡️ 본절 손절선 자동 상향 ─────────────────────────────
+#   회장님 지시 "손절선 조절은 자동으로 올라가게해" — 1차 목표를 한 번이라도 지나면
+#   손절선을 진입가(본절)로 자동 이동한다. 매도 포지션은 반대 방향(진입가보다 높으면 내린다).
+#   · breakeven_applied=True 는 "한 번 적용됨" 표시 — 가격이 목표 아래로 내려와도 손절선을 되돌리지 않는다.
+#   · stop_loss_auto="breakeven" 은 사람이 직접 정한 손절선이 아니라 자동 상향된 값이라는 표시다.
+BREAKEVEN_STOP_KIND = "breakeven_stop_moved"
+BREAKEVEN_APPLIED_NOTE = "1차 목표 도달 — 손절선을 진입가(본절)로 자동 상향"
+
 # ── (?v=92) 3F 변곡 연구실 「👑 회장님 지시」 매수/매도 → 1F 수익율 판넬 자동 연동 ──────
 #   3F 버튼은 Supabase gallery_panels 에 `labord<종목>` 줄을 남긴다:
 #     제목 = L1|<심볼>|<buy|sell|none>|<진입가>|<진입일 YYYY-MM-DD>|<월물>
@@ -99,8 +115,28 @@ LAB_RESEARCH_PATHS = [
 MULTIPLIER = {
     "PA": 100, "NG": 10000, "6A": 100000, "6C": 100000, "6S": 125000,
     "GC": 100, "CL": 1000, "ZW": 50, "HE": 400, "BTC": 5, "ZN": 1000,
+    # (?v=116) 2026-12-16 3층 S&P500 등록 — CME E-mini ES 1포인트 $50.
+    #  항생(^HSI)은 HKD 50/포인트라 달러 환산 없이 넣지 않는다(1계약 손익 미표시).
+    "ES": 50,
 }
 SIDE_LABEL = {"buy": "🟢 매수", "sell": "🔴 매도"}
+
+
+def is_closed(pos: dict) -> bool:
+    """(?v=128) 수익·손절로 종료된 종목 — status == 'closed' 또는 closed == True.
+
+    종료 종목은 price·asof 만 최신 시세로 갱신하고, 종료 시점에 저장된 확정
+    return_pct·pnl_usd·close_type 은 덮어쓰지 않고 그대로 보존한다.
+    손절/본절 알람을 새로 울리지 않고 미실현 totals 합산에서도 제외한다.
+    """
+    if not isinstance(pos, dict):
+        return False
+    if str(pos.get("status") or "").strip().lower() in ("closed", "close", "종료"):
+        return True
+    v = pos.get("closed")
+    if v is True or v == 1:
+        return True
+    return str(v).strip().lower() in ("true", "1", "yes")
 
 
 def lab_root(sym) -> str:
@@ -260,6 +296,10 @@ def sync_lab_orders(data: dict, orders: list, slots: dict, now_date: str) -> dic
         if not root:
             continue
         p = find(root)
+        if p is not None and is_closed(p):
+            # (?v=128) 종료 종목은 3F 지시로도 바꾸거나 빼지 않는다
+            notes["kept"].append(f"{p.get('id') or root} 종료 종목 — 유지")
+            continue
         if o["val"] == "none":
             if p is None:
                 continue
@@ -487,17 +527,156 @@ def update_mfe_mae(pos: dict, price, now_label: str) -> dict | None:
     return {k: pos.get(k) for k in ("mfe_usd", "mfe_pct", "mae_usd", "mae_pct")}
 
 
+def target1_reached(pos: dict, guard: dict) -> bool:
+    """1차 목표를 '한 번이라도' 지났는지 — 현재가가 아니라 진입 후 최고 유리 가격(MFE)까지 본다.
+
+    · 지금 이 순간 target1(또는 target2)을 지나 있으면 True
+    · 이미 본절 보호가 적용됐거나(breakeven_applied) 예전 본절 경보가 나갔으면(target1_hit 기록) True
+    · 현재가가 목표 아래로 내려왔어도 mfe_price(진입 후 가장 유리했던 가격)가 목표를 넘었으면 True
+    """
+    detail = guard.get("detail") or {}
+    hits = detail.get("hit") or {}
+    if hits.get("target1") or hits.get("target2"):
+        return True
+    if pos.get("breakeven_applied"):
+        return True
+    if str(pos.get("breakeven_notice_state") or "") in PROTECT_STATUSES:
+        return True
+    t1, best = pos.get("target1"), pos.get("mfe_price")
+    if t1 is None or best is None:
+        return False
+    side = "sell" if str(pos.get("side", "buy")).lower() == "sell" else "buy"
+    try:
+        return float(best) >= float(t1) if side == "buy" else float(best) <= float(t1)
+    except (TypeError, ValueError):
+        return False
+
+
+def apply_breakeven_stop(pos: dict, guard: dict, now_label: str) -> dict | None:
+    """1차 목표 도달 포지션의 손절선을 진입가(본절)로 자동 이동해 저장한다.
+
+    · 매수: `stop_loss` 가 진입가보다 낮을 때만 진입가로 올린다(이미 위면 그대로).
+    · 매도: `stop_loss` 가 진입가보다 높을 때만 진입가로 내린다(이미 아래면 그대로).
+    · 한 번 적용하면 `breakeven_applied=True` 로 남겨, 가격이 다시 목표 아래로 내려와도 손절선을 되돌리지 않는다.
+    반환값: 이번에 처리한 내용(바뀐 값 포함). 대상이 아니면 None.
+    """
+    if not target1_reached(pos, guard):
+        return None
+    try:
+        entry = float(pos.get("entry_price"))
+    except (TypeError, ValueError):
+        return None
+    if entry <= 0:
+        return None
+    side = "sell" if str(pos.get("side", "buy")).lower() == "sell" else "buy"
+    decimals = int(pos["decimals"]) if pos.get("decimals") is not None else price_decimals(entry)
+    entry = round(entry, decimals)
+    prev_raw = pos.get("stop_loss")
+    try:
+        prev_stop = round(float(prev_raw), decimals) if prev_raw is not None else None
+    except (TypeError, ValueError):
+        prev_stop = None
+
+    if prev_stop is None:
+        new_stop = entry                       # 손절선이 없던 포지션 — 본절 손절선을 새로 세운다
+    elif side == "buy" and prev_stop < entry:
+        new_stop = entry
+    elif side == "sell" and prev_stop > entry:
+        new_stop = entry
+    else:
+        new_stop = prev_stop                  # 이미 본절보다 유리 — 건드리지 않는다
+
+    changed = new_stop != prev_stop
+    first_apply = not pos.get("breakeven_applied")
+    if changed:
+        pos["stop_loss"] = new_stop
+        pos["stop_loss_auto"] = "breakeven"
+        pos["stop_loss_auto_at"] = now_label
+        pos["breakeven_stop_from"] = prev_stop
+        if prev_stop is not None:
+            pos["stop_loss_prev"] = prev_stop
+    if first_apply:
+        pos["breakeven_applied"] = True
+        pos["breakeven_applied_at"] = now_label
+        if not pos.get("target1_reached_at"):
+            pos["target1_reached_at"] = pos.get("mfe_at") or now_label
+        if pos.get("mfe_price") is not None:
+            pos["target1_reached_price"] = pos.get("mfe_price")
+    # 손절선이 이미 본절이거나 유리하게 잡혔어도 보호 상태는 유지한다.
+    pos["breakeven_protect"] = True
+    pos["breakeven_stop"] = entry
+    pos["breakeven_note"] = BREAKEVEN_APPLIED_NOTE
+    return {
+        "side": side,
+        "entry_price": entry,
+        "stop_from": prev_stop,
+        "stop_to": pos.get("stop_loss"),
+        "changed": changed,
+        "first_apply": first_apply,
+    }
+
+
 def apply_breakeven(pos: dict, guard: dict) -> bool:
-    """목표 도달 포지션이면 손절선을 진입가(본절)로 올리는 보호 상태로 표시한다."""
-    protected = guard.get("status") in PROTECT_STATUSES
+    """본절 보호 상태 표시 — 목표 도달 시 켜지고, 한 번 켜지면(`breakeven_applied`) 유지된다.
+
+    손절선을 실제로 옮기는 일은 `apply_breakeven_stop` 이 한다(여기서는 상태 표시만).
+    """
+    protected = (guard.get("status") in PROTECT_STATUSES) or bool(pos.get("breakeven_applied"))
     pos["breakeven_protect"] = bool(protected)
     if protected:
         pos["breakeven_stop"] = pos.get("entry_price")
-        pos["breakeven_note"] = "목표 도달 — 손절선이 진입가(본절)로 올라간 보호 상태"
+        pos["breakeven_note"] = (BREAKEVEN_APPLIED_NOTE if pos.get("breakeven_applied")
+                                else "목표 도달 — 손절선이 진입가(본절)로 올라간 보호 상태")
     else:
         pos.pop("breakeven_stop", None)
         pos.pop("breakeven_note", None)
     return protected
+
+
+def build_breakeven_stop_alert(pos: dict, change: dict, price, now_label: str, now_date: str) -> dict | None:
+    """손절선을 본절로 실제로 옮겼을 때의 안내 경보 1건 — 옮기지 않았으면 None."""
+    if not change or not change.get("changed"):
+        return None
+    decimals = int(pos["decimals"]) if pos.get("decimals") is not None else price_decimals(pos.get("entry_price", 0) or 0)
+    pid = pos.get("id") or pos.get("contract")
+    name = pos.get("name") or pid
+    side = change.get("side", "buy")
+    verb = "올렸습니다" if side == "buy" else "내렸습니다"
+    ep = change.get("entry_price")
+    ret, pnl = pos.get("return_pct"), pos.get("pnl_usd")
+    message = (
+        f"🛡️ {name}({pid}) 1차 목표 도달 — 손절선을 {fmt_level(change.get('stop_from'), decimals)} → "
+        f"{fmt_level(change.get('stop_to'), decimals)}(진입가 본절)로 자동 {verb}."
+        f" 이제 본절 아래로 되돌려도 손실 없이 나옵니다. 현재 {fmt_level(price, decimals)}"
+        + (f" (수익률 {ret:+.2f}% · {pnl:+,.0f}$)" if ret is not None and pnl is not None else "")
+    )
+    return {
+        "id": f"{pid}-{BREAKEVEN_STOP_KIND}-{now_date}",
+        "at": now_label,
+        "date": now_date,
+        "position_id": pid,
+        "contract": pos.get("contract"),
+        "name": name,
+        "side": side,
+        "kind": BREAKEVEN_STOP_KIND,
+        "action": "move_stop_to_breakeven",
+        "from_status": pos.get("guard_status"),
+        "to_status": "breakeven",
+        "level_name": "target1",
+        "level": float(pos["target1"]) if pos.get("target1") is not None else None,
+        "stop_from": change.get("stop_from"),
+        "stop_to": change.get("stop_to"),
+        "suggested_stop": float(ep) if ep is not None else None,
+        "price": price,
+        "entry_price": ep,
+        "return_pct": ret,
+        "pnl_usd": pnl,
+        "mfe_usd": pos.get("mfe_usd"),
+        "mae_usd": pos.get("mae_usd"),
+        "distance_pct": pos.get("distance_pct"),
+        "message": message,
+        "ack": False,
+    }
 
 
 def build_breakeven_alert(pos: dict, guard: dict, price: float, now_label: str, now_date: str) -> dict | None:
@@ -512,9 +691,14 @@ def build_breakeven_alert(pos: dict, guard: dict, price: float, now_label: str, 
     level_name = STATUS_LEVEL[status]
     level_val = level_value(pos, level_name)
     ret, pnl = pos.get("return_pct"), pos.get("pnl_usd")
+    stop_now, stop_from = pos.get("stop_loss"), pos.get("breakeven_stop_from")
+    stop_txt = ""
+    if stop_from is not None and stop_now is not None:
+        stop_txt = (f" (손절선 {fmt_level(stop_from, decimals)} → "
+                    f"{fmt_level(stop_now, decimals)} 자동 상향)")
     message = (
         f"🛡️ {name}({pid}) {LEVEL_LABEL[level_name]} {fmt_level(level_val, decimals)} 도달"
-        f" — 손절선이 진입가 {fmt_level(ep, decimals)}(본절)로 올라간 보호 구간입니다."
+        f" — 손절선이 진입가 {fmt_level(ep, decimals)}(본절)로 올라간 보호 구간입니다.{stop_txt}"
         f" 현재 {fmt_level(price, decimals)}"
         + (f" (수익률 {ret:+.2f}% · {pnl:+,.0f}$)" if ret is not None and pnl is not None else "")
     )
@@ -668,13 +852,22 @@ def save_guardrails_mfe(positions: list, now_label: str) -> None:
             "breakeven_protect": bool(pos.get("breakeven_protect")),
             "breakeven_stop": pos.get("breakeven_stop"),
             "breakeven_notice_sent": bool(pos.get("breakeven_notice_sent")),
+            # (2026-12-15) 본절 손절선 자동 상향 기록 — 실제 적용된 손절선과 옮기기 전 값
+            "stop_loss": pos.get("stop_loss"),
+            "stop_loss_auto": pos.get("stop_loss_auto"),
+            "stop_loss_auto_at": pos.get("stop_loss_auto_at"),
+            "stop_loss_prev": pos.get("stop_loss_prev"),
+            "breakeven_applied": bool(pos.get("breakeven_applied")),
+            "breakeven_applied_at": pos.get("breakeven_applied_at"),
+            "target1_reached_at": pos.get("target1_reached_at"),
             "updated_at": now_label,
         }
     data["mfe_mae"] = {
         "updated_at": now_label,
         "note": ("(?v=97) update_positions.py 가 1시간마다 현재가로 갱신한 MFE(최대 유리 변동폭)·"
                  "MAE(최대 불리 변동폭) 기록입니다. 진입가 기준 부호 있는 값(유리 +, 불리 -)이며, "
-                 "위 `guards`(목표·손절선 초기값)와는 별개입니다."),
+                 "위 `guards`(목표·손절선 초기값)와는 별개입니다. 2026-12-15 부터는 1차 목표 도달 시 "
+                 "자동 상향된 본절 손절선(stop_loss·breakeven_applied)도 함께 남깁니다."),
         "positions": rows,
     }
     tmp = GUARDRAILS_PATH + ".tmp"
@@ -744,6 +937,7 @@ def main():
     breakeven_count = 0
 
     for pos in data.get("positions", []):
+        closed_pos = is_closed(pos)          # (?v=128) 수익·손절 종료 종목
         contract = pos.get("contract") or pos.get("id")
         candidates = []
         if contract in CONTRACT_YAHOO:
@@ -773,9 +967,16 @@ def main():
             pos["price"] = live_price
             pos["asof"] = now_label
             pos["price_symbol"] = used_sym
-            diff = (live_price - ep) if pos.get("side", "buy") == "buy" else (ep - live_price)
-            pos["return_pct"] = round((diff / ep) * 100, 2)
-            pos["pnl_usd"] = round(diff * float(pos.get("multiplier", 1)), 2)
+            if not closed_pos:
+                diff = (live_price - ep) if pos.get("side", "buy") == "buy" else (ep - live_price)
+                pos["return_pct"] = round((diff / ep) * 100, 2)
+                pos["pnl_usd"] = round(diff * float(pos.get("multiplier", 1)), 2)
+
+        # (?v=128) 종료 종목 — 현재가·asof 만 최신 시세로 갱신하고, 종료 시점에 저장된
+        #   확정 return_pct·pnl_usd·close_type 은 고정 보존한다. 손절·본절 경보와 MFE/MAE,
+        #   본절 손절선 자동 이동도 하지 않고, 미실현 합계(totals)에서도 뺀다.
+        if closed_pos:
+            continue
 
         # --- 목표가·손절선 (선택 필드 — 없으면 생략, 있으면 유지) ---
         filled = seed_guards(pos, guardrails, args.reseed_guards)
@@ -784,13 +985,22 @@ def main():
 
         prev_status = pos.get("guard_status")
         guard = compute_guard(pos, pos.get("price"))
+
+        # (?v=97) 📊 MFE / MAE — 현재가 기준으로 유리했던·불리했던 최대 변동폭을 누적한다
+        update_mfe_mae(pos, pos.get("price"), now_label)
+
+        # (2026-12-15) 🛡️ 1차 목표 도달 → 손절선을 진입가(본절)로 자동 상향(매수)/하향(매도)
+        #   · 이미 본절보다 유리하게 잡힌 손절선은 건드리지 않고, 한 번 올린 손절선은 되돌리지 않는다.
+        bev_change = apply_breakeven_stop(pos, guard, now_label)
+        if bev_change and bev_change.get("changed"):
+            # 손절선이 바뀌었으니 상태·남은 거리·상세를 새 손절선으로 다시 판정한다
+            guard = compute_guard(pos, pos.get("price"))
+
         pos["guard_status"] = guard["status"]
         pos["distance_pct"] = guard["distance_pct"]
         pos["guard_detail"] = guard["detail"]
         pos["guard_asof"] = now_label
 
-        # (?v=97) 📊 MFE / MAE — 현재가 기준으로 유리했던·불리했던 최대 변동폭을 누적한다
-        update_mfe_mae(pos, pos.get("price"), now_label)
         # (?v=97) 🛡️ 본절 보호 — 목표 도달 종목은 손절선을 진입가로 올리는 상태로 표시
         protected = apply_breakeven(pos, guard)
         if protected:
@@ -806,7 +1016,8 @@ def main():
                 new_alerts.append(alert)
                 existing_alert_keys.add((alert["id"], alert["to_status"]))
 
-        # (?v=97) 🛡️ 본절 보호 안내 — 1회성, 또는 상태가 바뀰 때(target1→target2)만 pending
+        # (?v=97) 🛡️ 본절 보호 안내 — 1회성, 또는 상태가 바뀔 때(target1→target2)만 pending
+        bev_notice_added = False
         if protected and pos.get("price") is not None:
             sent_state = pos.get("breakeven_notice_state")
             if (not pos.get("breakeven_notice_sent")) or sent_state != guard["status"]:
@@ -816,9 +1027,20 @@ def main():
                     if key not in existing_alert_keys:
                         new_alerts.append(bev)
                         existing_alert_keys.add(key)
+                        bev_notice_added = True
                     pos["breakeven_notice_sent"] = True
                     pos["breakeven_notice_state"] = guard["status"]
                     pos["breakeven_notified_at"] = now_label
+
+        # (2026-12-15) 🛡️ 손절선을 실제로 본절로 옮겼을 때만 1건 — 위 본절 안내가 이미 나갔으면
+        #   같은 내용을 겹쳐 띄우지 않는다(한 실행에 한 종목 한 통).
+        if bev_change and bev_change.get("changed") and not bev_notice_added:
+            bev_stop = build_breakeven_stop_alert(pos, bev_change, pos.get("price"), now_label, now_date)
+            if bev_stop:
+                key = (bev_stop["id"], bev_stop["to_status"])
+                if key not in existing_alert_keys:
+                    new_alerts.append(bev_stop)
+                    existing_alert_keys.add(key)
 
         pnl = float(pos.get("pnl_usd", 0.0))
         total_pnl += pnl
@@ -830,11 +1052,16 @@ def main():
     data["asof"] = now_label
     data["generated_at"] = now_label
     data["source"] = f"Yahoo Finance 1h auto ({now_label})"
+    all_positions = data.get("positions", [])
+    closed_items = [p for p in all_positions if is_closed(p)]
+    active_count = len(all_positions) - len(closed_items)
     data["totals"] = {
-        "count": len(data.get("positions", [])),
-        "pnl_usd": round(total_pnl, 2),
+        "count": active_count,                     # (?v=128) 매매중(활성) 종목 수 — 종료는 별도
+        "pnl_usd": round(total_pnl, 2),            # 활성 종목 미실현 평가손익 합계(종료 제외)
         "win": wins,
         "lose": losses,
+        "closed_count": len(closed_items),
+        "total_count": len(all_positions),
         "guard": guard_counts,
         "breakeven_protect": breakeven_count,
     }
@@ -878,11 +1105,33 @@ def main():
                 for p in data.get("positions", []) if p.get("breakeven_protect")]
         print(f"   BREAKEVEN protect={breakeven_count} " + ", ".join(held)
               + " (손절선이 진입가(본절)로 올라간 보호 구간)")
+    # (2026-12-15) 이번 실행에서 손절선을 본절로 자동 이동한 종목
+    moved = [p for p in data.get("positions", []) if p.get("stop_loss_auto") == "breakeven"]
+    if moved:
+        bits = [f"{p.get('id')} {fmt_level(p.get('breakeven_stop_from'), price_decimals(p.get('entry_price', 0) or 0))}"
+                f"→{fmt_level(p.get('stop_loss'), price_decimals(p.get('entry_price', 0) or 0))}" for p in moved]
+        print("   BREAKEVEN STOP auto=" + ", ".join(bits))
     mfe_bits = [f"{p.get('id')} MFE {p.get('mfe_pct'):+.2f}% / MAE {p.get('mae_pct'):+.2f}%"
                 for p in data.get("positions", [])
                 if p.get("mfe_pct") is not None and p.get("mae_pct") is not None]
     if mfe_bits:
         print("   MFE/MAE " + " · ".join(mfe_bits))
+
+    # 💼 (?v=122) 경리과 장부도 같은 시세로 맞춘다 — accounting.json(공개) · accounting_books.json(내부)
+    #   · 곁다리 집계라서 실패해도 positions.json 갱신은 그대로 성공으로 남긴다(경고 한 줄만).
+    #   · 수기 장부(books·budget·tax·audit)는 update_accounting.py 가 기존 파일에서 보존한다.
+    try:
+        import subprocess
+        import sys as _sys
+        acct_py = os.path.join(ROOT, "trading", "update_accounting.py")
+        if os.path.exists(acct_py):
+            r = subprocess.run([_sys.executable, acct_py], capture_output=True, text=True, timeout=180)
+            out = [ln for ln in (r.stdout or "").strip().splitlines() if ln.strip()]
+            print("   accounting: " + (out[-1] if out else ("rc=%d" % r.returncode)))
+        else:
+            print("   accounting: skip (trading/update_accounting.py 없음)")
+    except Exception as e:            # noqa: BLE001 — 장부 집계 실패가 시세 갱신을 막지 않게
+        print("   accounting: skip (%s)" % str(e)[:100])
 
 
 if __name__ == "__main__":

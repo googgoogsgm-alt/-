@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방 — 중앙홀 남쪽 벽(z=13) 수익율 게시판 바로 오른쪽 문(x=10.3 · 폭 3.6m) + 1.5m 연결 복도 + 16×17m 다크네이비·골드 방, 정면(동)·오른쪽(남)·왼쪽(북) 3면 대형 전광판(최대 24종목 자동 분할, 패널 터치 → 전체 평가손익 목록), 정면 상단 총합계 배너 · 1층 벽면 게시판 6종목까지 자동 축소 표시(현재 5종목 전부 · 6건 넘으면 옆 전용방 안내) · 종료 종목은 ✅ 수익 종료 / 🛑 손절 종료 배지 + 확정 수익률·확정 손익 고정 표시(현재가는 최신 시세 계속 갱신, 합계는 매매중 활성만 + 종료 N건 별도) · 양면 메모판은 동쪽 벽면으로 이동해 문 앞 동선 확보 · 해변 데크 남동 코트는 방 동쪽·남쪽으로 남김 -->
 <!-- ⭐ (?v=127) ★ 고순도 영구 표기·전용 승패율 — 한 번 뜬 ★ 고순도는 데이터가 변해 꺼져도 원장(signal_ledger.json)에 영구 박제해 3층 전광판·벽 판넬·상세 창에 「★ 고순도(박제 · 날짜)」로 유지, 4시간 연구소 갱신(export_lab_research.py)에서도 즉시 박제, 3층 전체 요약에 「★ 고순도 승패율」(종가 승패 + 실전 손절 반영 승패 + 대기) 표시 -->
 <!-- 📜 (?v=126) 27층 「2027 매매일지 기록관」 자동 연동 — 연구소가 한 시간마다 새로 쓰는 journal_2027.json(청산 기록·원인 분석·대책·복기·실현손익)을 방에 들어올 때·2분마다 fetch 해서 벽 판넬 16개·요약 전광판·매매일지 목록·상세에 그대로 그린다 · 손으로 적은 일지(Supabase j27e*·PIN 편집)는 그대로 두고 같은 종목·같은 진입일이면 한 칸으로 합침(자동이 내용, 손 기록이 사진·쇼츠) · 6AH27 호주달러 1패(-2.50% · -$1,641)의 원인 3건·대책 3건·복기 메모를 폰에서도 잘리지 않게 표시 -->
 <!-- 💎 (?v=125) 보물찾기 개인당 하루 10회 제한 — 20곳 랜덤 배치는 그대로, 10회를 채우면 더 줍지 못하고 DKD도 적립되지 않는다(새로고침 우회 불가 · mg_treasure_daily_v2) · 한국 시간 자정에 0/10 초기화 · HUD `오늘 4/10`·모달 배지·희망이 안내 정합 · 폰에서 보물 줍기 알약이 오른쪽 💎 단추와 겹치지 않게 정돈 -->
@@ -3085,6 +3086,7 @@
   .pnl-list .nm{flex:1 1 auto;min-width:0;font-size:13px;font-weight:900;color:var(--ink)}
   .pnl-list .nm small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
   .pnl-list .nm small span{white-space:nowrap}   /* (?v=90) '진입' 같은 말이 줄 중간에서 끊기지 않게 — 구분점에서만 줄바꿈 */
+  .pnl-list .nm small span{display:inline-block;line-height:1.5}   /* (?v=128) 구분점 span 들이 줄바꿈되어 모달 오른쪽 배지·수익률이 폰 화면 밖으로 밀리지 않게 */
   .pnl-list .nm small span.ct{color:var(--ink-2);font-weight:900}   /* (?v=90) 월물 — 종목명 밑에 또렷하게 */
   .pnl-list .side{flex:0 0 auto;font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;background:#eef3fb;color:#1f4d8f}
   .pnl-list .side.sell{background:#fdeeec;color:#a33125}
@@ -3093,6 +3095,14 @@
   .pnl-list .bot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
   .pnl-list .cell{font-size:10px;font-weight:700;color:var(--muted);line-height:1.3}
   .pnl-list .cell b{display:block;font-size:12.5px;font-weight:900;color:var(--ink-2);margin-top:1px;font-variant-numeric:tabular-nums}
+  /* (?v=128) 종료 종목 — ✅ 수익 종료 / 🛑 손절 종료 */
+  .pnl-list .side.closed{font-size:10px;padding:3px 8px;border-radius:8px;white-space:nowrap}
+  .pnl-list .side.closed.profit{background:#e3f5e8;color:#15693d}
+  .pnl-list .side.closed.stop{background:#fdecea;color:#a32a1f}
+  .pnl-list li.is-closed{background:#fafcff;border-style:dashed}
+  .pnl-list li.is-closed.profit{border-color:#b9dcc4}
+  .pnl-list li.is-closed.stop{border-color:#e9c3bd}
+  .pnl-list .rt.closed.profit{color:#1f7a4a} .pnl-list .rt.closed.stop{color:#b03a2e}
   .pnl-list li.empty{text-align:center;padding:14px 10px;font-size:11px;font-weight:700;color:var(--muted)}
   @media (max-width:430px){
     #eventsModal .sheet,#hallOfFameModal .sheet,#predictModal .sheet,#dkdShopModal .sheet,#capsuleModal .sheet{padding:15px 13px 14px}
@@ -5205,6 +5215,24 @@
     x0: -3, x1: 11, z0: 36, z1: 50, h: 5.8,
     door: { at: 43.0, w: 4.0, h: 3.6 }
   };
+  /* ═══════════════════════════════════════════════════════════════════
+     📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방
+     ─────────────────────────────────────────────────────────────────
+     · 입구: 중앙홀 남쪽 벽(z=13) 수익율 게시판 바로 오른쪽 문 — x=10.3 · 폭 3.6m · 높이 3.6m
+     · 연결 복도: z 13.25~14.75 · x 8.5~17.9 (1.5m 폭) — 기존 건물 남벽과 영화관 북벽 사이
+     · 방: x 17.9~33.9(16m) × z 13.25~30.25(17m) · 높이 6.2m
+       북벽은 농축산물 전시실 남쪽 벽(z=13 · 안쪽 면 13.25)을 그대로 쓰고 서·남·동 벽을 새로 세운다.
+       해변 데크 남동 코트 서북쪽(x 24.4~33.9, z 13.25~30.25)을 방 자리로 쓰며,
+       코트는 방 동쪽(33.9~46)·남쪽(24.4~33.9 · 30.25~42)으로 남긴다(src/tower.js).
+     ═══════════════════════════════════════════════════════════════════ */
+  var PNL_ROOM = {
+    x0: 17.9, x1: 33.9, z0: 13.25, z1: 30.25, h: 6.2,
+    hallDoor: { at: 10.3, w: 3.6, h: 3.6 },
+    corridor: { x0: 8.5, x1: 17.9, z0: 13.25, z1: 14.75, h: 4.0 },
+    door: { at: 14.0, w: 1.5, h: 3.4 },
+    panelW: 11.5, panelH: 4.28, panelY: 3.02,
+    bannerW: 11.5, bannerH: 0.62, bannerY: 5.52
+  };
   /* 🕹️ 1층 남쪽 복합문화공간 「오락실」 — 긴 통로 서쪽 벽(x=-8) 너머 독립 방
      · x -23~-8(15m) × z 15~39(24m) · 높이 5.6m · 문은 통로 서쪽 벽 z=25~29(4m)
      · 문을 들어서면 곧바로 아케이드 통로 — 북쪽 5대(z=24.2)와 남쪽 5대(z=29.8)가
@@ -5387,14 +5415,27 @@
   function inEastWing(x, z) { return rectHas(x, z, EAST_WING); }
   function inShelter(x, z) { return rectHas(x, z, SHELTER); }
   function inCafe(x, z) { return rectHas(x, z, CAFE); }
+  function inPnlRoom(x, z) { return rectHas(x, z, PNL_ROOM); }
+  function inPnlCorridor(x, z) { return rectHas(x, z, PNL_ROOM.corridor); }
   function inCulture(x, z) {
     return inCinema(x, z) || inKaraokeRoom(x, z) || inCorridor(x, z) || inArcade(x, z)
       || inArtGallery(x, z) || inLiveLounge(x, z)
-      || inEastWing(x, z) || inShelter(x, z) || inCafe(x, z);
+      || inEastWing(x, z) || inShelter(x, z) || inCafe(x, z)
+      || inPnlRoom(x, z) || inPnlCorridor(x, z);
   }
   /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50 · 오락실 39 · 미술관 54 ·
      라운지 70 · 동쪽 새 구역의 복도 56 · 쉼터 50 · 카페 68) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
+    /* 📈 (?v=128) 1F 「매매중 전체 현황실」 — 방 안(또는 방의 북쪽 복도 쪽)에서는 방 남쪽 벽 안쪽까지만 걷는다.
+       방 남쪽 해변 데크 남동 코트(x 24.4~33.9 · z 30.25~42)는 z > 30.85 이라 아래 데크 규칙(80)을 그대로 쓴다. */
+    if (state.floor === 1 && x > PNL_ROOM.x0 - 0.65 && x < PNL_ROOM.x1 + 0.4 && z < PNL_ROOM.z1 + 0.6) {
+      return PNL_ROOM.z1 - 0.6;
+    }
+    /* 📈 (?v=128) 매매중 전체 현황실 연결 복도(x 8.5~17.9 · z 13.25~14.75) — 중앙홀 문(x 8.5~12.1)에서 걸어 들어간다.
+       실제 경계는 홀 남벽·영화관 북벽·방 벽 콜라이더가 막으므로, 홀 문 앞에서 z 상한에 걸리지 않게 열어 둔다. */
+    if (state.floor === 1 && x > PNL_ROOM.corridor.x0 - 0.05 && x < PNL_ROOM.corridor.x1 + 0.05 && z < PNL_ROOM.corridor.z1 + 0.4) {
+      return PNL_ROOM.corridor.z1 + 0.4;
+    }
     /* 🌾 1층 해변 농장 — 데크 남쪽 난간 틈(부두)과 섬 안쪽은 남쪽 끝(133.2)까지 걷는다.
        (?v=71) 농장이 없는 자리에서는 지금까지처럼 데크 상한(79.4)을 그대로 쓴다. */
     if (typeof farmWalkMaxZ === 'function') {
@@ -7810,7 +7851,8 @@
     var walls = [
       // 중앙홀 (8.6m) — 서·북·동 3면에 문 6개, 남쪽 벽에는 무료 영화관 출입문 1개
       { axis: 'x', at: -11, from: -13, to: 13, h: HALL.h, doors: [-6.5, 6.5] },
-      { axis: 'x', at: 13, from: -13, to: 13, h: HALL.h, doors: [{ at: CINEMA.hallDoor.x, w: CINEMA.hallDoor.w, h: CINEMA.hallDoor.h }] },
+      { axis: 'x', at: 13, from: -13, to: 13, h: HALL.h, doors: [{ at: CINEMA.hallDoor.x, w: CINEMA.hallDoor.w, h: CINEMA.hallDoor.h },
+        { at: PNL_ROOM.hallDoor.at, w: PNL_ROOM.hallDoor.w, h: PNL_ROOM.hallDoor.h }] },   // (?v=128) 📈 매매중 전체 현황실 입구
       { axis: 'z', at: -13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
       { axis: 'z', at: 13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
       // 통화 (서쪽 · 비트코인 부스 자리만큼 10m 더 길다) · 금속 (서쪽)
@@ -7908,9 +7950,10 @@
 
   function buildKiosk() {
     var g = new THREE.Group();
-    // 남동쪽 모서리, 홀 가운데를 바라보게 세운다 (무료 영화관 출입문은 남쪽 벽 서쪽 x=-5.5 로 옮겨 이 자리를 비워 둔다)
-    g.position.set(10.9, 0, 10.9);
-    g.rotation.y = -2.3;
+    /* (?v=128) 매매중 전체 현황실 문(x 8.5~12.1)이 남쪽 벽에 생겨, 양면 메모판을 남동쪽 모서리에서
+       동쪽 벽면(수익율 게시판 맞은편 벽)으로 옮겨 문 앞 동선을 완전히 비운다. 판 앞면이 서쪽(홀)을 본다. */
+    g.position.set(12.5, 0, 10.8);
+    g.rotation.y = -Math.PI / 2;
     state.scene.add(g);
 
     var sh = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.15),
@@ -7964,7 +8007,7 @@
     state.kioskBack = backScreen;
     state.pickable.push(screen, backScreen, frame);
     // 받침대가 얇아진 만큼 충돌 반경도 줄여 판 앞 0.5m까지 접근할 수 있게 한다
-    state.colliders.push({ type: 'circle', x: 10.9, z: 10.9, r: 0.5 });
+    state.colliders.push({ type: 'circle', x: 12.5, z: 10.8, r: 0.5 });
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -20589,7 +20632,7 @@
     else if (hit.kind === 'portal') portalAct(hit.side);
     else if (hit.kind === 'news-tv') openNewsTV(hit.tv || 'hall');
     else if (hit.kind === 'guestbook') openGuestbook();
-    else if (hit.kind === 'fame') evtOpen('hallOfFameModal');
+    else if (hit.kind === 'fame' || hit.kind === 'pnlroom') evtOpen('hallOfFameModal');
     else if (hit.kind === 'predict') evtOpen('predictModal');
     else if (hit.kind === 'capsule') evtOpen('capsuleModal');
     else if (hit.kind === 'karaoke') openKaraoke();
@@ -20900,6 +20943,13 @@
         var ctxt = state.seated ? '🎬 스크린을 눌러 영화 보기' : '🎬 무료 영화관 · 눌러서 영화 고르기';
         if ($('near-text').textContent !== ctxt) $('near-text').textContent = ctxt;
         el.classList.add('show');
+        return;
+      }
+      // 📈 (?v=128) 매매중 전체 현황실 · 연결 복도 — 안내 알약 없이 패널을 직접 누른다
+      if (inPnlRoom(p.x, p.z) || inPnlCorridor(p.x, p.z)) {
+        state.nearKaraoke = false; state.nearCinema = false; state.nearArcade = null;
+        state.nearArt = null; state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
+        el.classList.remove('show');
         return;
       }
       // 긴 통로 — 안내 알약 없이 지나간다
@@ -28150,7 +28200,7 @@
       if (inCafe(a.x, a.z)) return 'cafe';
       if (inShelter(a.x, a.z)) return 'shelter';
       if (inArcade(a.x, a.z) || inCorridor(a.x, a.z) || inArtGallery(a.x, a.z)
-          || inEastWing(a.x, a.z)) return 'culture';
+          || inEastWing(a.x, a.z) || inPnlRoom(a.x, a.z) || inPnlCorridor(a.x, a.z)) return 'culture';
       return 'gallery';
     },
     /* 방문자의 room(모르면 null) */
@@ -30312,7 +30362,7 @@
     }
     if (/메모판|방명록|메모|연락처/.test(low)) {
       return {
-        reply: lead + '방문자 메모판은 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 양면 판입니다.\n' +
+        reply: lead + '방문자 메모판은 1층 중앙홀 남동쪽 동쪽 벽면에 세운 앞·뒤 양면 판입니다.\n' +
           '· 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 실시간으로 함께 보입니다\n' +
           '· 화면의 📌 메모판 단추로도 열 수 있습니다' + tail,
         moves: null
@@ -31163,7 +31213,7 @@
         treasure: askTre
           ? '3D 보물찾기 — 1층 로비(중앙홀)와 6개 국제상품 전시실(통화·금속·지수·금리·에너지·농축산물)의 안전한 후보 자리 87곳 중에서 매 방문·새로고침마다 무작위로 20곳을 뽑아 반짝이는 황금 다면체 보석을 배치합니다. 2.9m 안으로 다가가 보석을 탭하거나 안내 알약(💎 보물 줍기) 또는 E 키로 주우면 10~50 DKD가 랜덤으로 즉시 적립됩니다. 개인당 하루 ' + TREASURE_LIMIT + '회 제한으로, ' + TREASURE_LIMIT + '회를 모두 주우면 그날은 더 주울 수 없고 DKD도 적립되지 않으며(새로고침해도 우회 불가), 한국 시간 자정에 ' + TREASURE_LIMIT + '회가 다시 열립니다. 💎 보물찾기 창에서 오늘 주운 횟수(10회 중 몇 회)·오늘 얻은 DKD와 구역별(로비·6개 종목방) 남은 보물 개수를 볼 수 있고, 보물 위치는 새로고침할 때마다 랜덤하게 바뀝니다.'
           : '3D 보물찾기 — 1층 로비·6개 종목방 20곳 랜덤 배치, 다가가서 주우면 10~50 DKD, 개인당 하루 ' + TREASURE_LIMIT + '회(한국 시간 자정 초기화), 위치는 새로고침마다 랜덤 변경',
-        memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 원형 받침대에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
+        memo: '양면 방문자 메모판 — 1층 중앙홀 남동쪽 동쪽 벽면에 세운 앞·뒤 두 면의 실시간 공유 메모판. 판을 누르면 이름·연락처·메모를 남길 수 있고, 남긴 글은 방문자 모두의 판에 함께 보입니다.',
         cinema: askCin
           ? '1층 남쪽 「🎬 문화공간」 — 중앙홀 남쪽 벽(z=13) 문(x=-5.5, 폭 5m)으로 들어가면 남쪽으로 43m 뚫린 긴 통로(폭 5m · 천장 6m · 레드/골드 카펫 런웨이)가 있고, 왼쪽(동쪽)에 독립된 방이 둘 있습니다. 첫 번째 방이 「🎬 무료 영화관」 — x -3~17 × z 15~35(20×20m · 천장 7m), 문은 통로 쪽 z=25(폭 4m)이며 동쪽 벽(x=16.5)에 폭 10.8m 대형 시네마 스크린(16:9 · 무대·붉은 커튼)과 빨간 극장 의자 32석(4열 × 8석, 앉으면 동쪽 스크린 정면을 바라봄)이 있습니다. 두 번째 방은 「🎤 노래방」입니다. 의자에 앉거나 스크린 가까이에서 스크린을 누르면(또는 E 키) 상영 창이 열리고, 지금은 ' + CINEMA_FILMS.length + '편(한국 고전 명작 ' + CINEMA_FILMS.filter(function (f) { return f.cats.indexOf('korean') >= 0; }).length + '편 + 해외 퍼블릭 도메인·크리에이티브 커먼즈·공식 무료 공개작)을 장르별로 고를 수 있습니다. 한글 자막(cc_load_policy=1·cc_lang_pref=ko) 우선, 자동 재생 없음, ⛶ 전체화면은 폰 가로·세로 모두 꽉 차게 재생됩니다. 유튜브 주소를 직접 넣어 재생할 수도 있습니다.'
           : '1층 남쪽 「🎬 문화공간」 긴 통로 왼쪽 첫 번째 방이 「🎬 무료 영화관」 — 10.8m 스크린 · 극장 의자 32석 · 무료 공개 영화 ' + CINEMA_FILMS.length + '편, 두 번째 방이 「🎤 노래방」 (3D 기기·무대)',
@@ -35438,7 +35488,39 @@
     if (fallback != null && isFinite(+fallback) && +fallback > 0) return { price: +fallback, asof: '' };
     return null;
   }
+  /* ── (?v=128) 종료(수익 종료 · 손절 종료) 종목 판별 ───────────────────
+     · positions.json 에 status:"closed" 또는 closed:true 로 표시된 종목.
+     · 표시: ✅ 수익 종료(pnl_usd >= 0 · close_type profit) / 🛑 손절 종료(pnl_usd < 0 · close_type stop).
+     · 종료 시점에 저장된 확정 return_pct·pnl_usd 는 덮어쓰지 않고 그대로 두며,
+       현재가(price)·asof 는 계속 최신 시세로 갱신한다.
+     · 매매중(활성) 평가손익 합계에서는 제외하고 '종료 N건 별도'로 적는다. */
+  function pnlIsClosed(p) {
+    if (!p) return false;
+    var st = String(p.status == null ? '' : p.status).trim().toLowerCase();
+    if (st === 'closed' || st === 'close' || st === '종료') return true;
+    if (p.closed === true || p.closed === 1) return true;
+    var cs = String(p.closed == null ? '' : p.closed).trim().toLowerCase();
+    return cs === 'true' || cs === '1' || cs === 'yes';
+  }
+  function pnlCloseKind(p) {
+    var ct = String((p && (p.close_type || p.close_kind || p.exit_type || p.close_reason)) || '').trim().toLowerCase();
+    if (ct === 'profit' || ct === 'take_profit' || ct === 'takeprofit' || ct === 'target' ||
+        ct === 'win' || ct === 'gain' || ct === '익절' || ct === '수익' || ct === '수익종료') return 'profit';
+    if (ct === 'stop' || ct === 'stop_loss' || ct === 'stoploss' || ct === 'loss' ||
+        ct === 'lose' || ct === '손절' || ct === '손절종료') return 'stop';
+    var v = (p && p.pnl_usd != null && p.pnl_usd !== '') ? +p.pnl_usd : NaN;
+    if (isFinite(v)) return v >= 0 ? 'profit' : 'stop';
+    v = (p && p.return_pct != null && p.return_pct !== '') ? +p.return_pct : NaN;
+    if (isFinite(v)) return v >= 0 ? 'profit' : 'stop';
+    return 'profit';
+  }
+  function pnlCloseLabel(p) { return pnlCloseKind(p) === 'stop' ? '🛑 손절 종료' : '✅ 수익 종료'; }
+  function pnlContractShort(p) {
+    var lab = pnlContractLabel(p);
+    return lab.replace(/\s*\([^()]*\)\s*$/, '').trim() || lab;
+  }
   function pnlRecalc(it) {
+    if (pnlIsClosed(it)) return it;         // (?v=128) 종료 종목은 확정 수익률·확정 손익을 고정 보존
     var ep = +it.entry_price, px = +it.price;
     if (!isFinite(ep) || !ep || !isFinite(px) || !px) return it;
     var diff = (String(it.side) === 'sell') ? (ep - px) : (px - ep);
@@ -35471,10 +35553,11 @@
       root = pnlRoot(p.ticker || p.contract || p.id || p.name);
       if (root) seen[root] = 1;
       o = root ? PNL.labOrders[root] : null;
-      if (o && o.val === 'none') continue;                 // 3F 해제 — 1F에서 내린다
+      var closedP = pnlIsClosed(p);                        // (?v=128) 종료 종목은 3F 해제로도 내리지 않는다
+      if (o && o.val === 'none' && !closedP) continue;     // 3F 해제 — 1F에서 내린다
       it = {};
       for (k in p) it[k] = p[k];
-      if (o && (o.val === 'buy' || o.val === 'sell')) {
+      if (o && (o.val === 'buy' || o.val === 'sell') && !closedP) {
         it.lab = 1;
         if (o.val !== String(it.side || 'buy')) {
           /* 방향을 뒤집은 새 진입 — 3F이 누른 순간의 진입가·진입일로 새 줄(목표·손절선은 새로) */
@@ -35526,6 +35609,7 @@
   }
   function pnlRepaint() {
     if (PNL.cv) { pnlPaint(PNL.cv); if (PNL.tex) PNL.tex.needsUpdate = true; }
+    if (typeof pnlRoomPaintAll === 'function') { try { pnlRoomPaintAll(); } catch (e) {} }   // (?v=128) 전용 방 3면 전광판·배너
     if ($('hallOfFameModal') && !$('hallOfFameModal').classList.contains('hidden')) evRenderPnl();
   }
   /* 3F 버튼이 부르는 함수 — 누른 즉시 1F 게시판을 다시 계산·다시 그린다 (?v=92) */
@@ -35589,12 +35673,19 @@
     return s || '—';
   }
   function pnlTotals(list) {
-    var live = (list || []).filter(function (p) { return isFinite(+p.pnl_usd); });
+    var arr = list || [];
+    var live = arr.filter(function (p) { return !pnlIsClosed(p) && isFinite(+p.pnl_usd); });
+    var closedList = arr.filter(pnlIsClosed);
+    var cp = 0, cs = 0;
+    for (var i = 0; i < closedList.length; i++) {
+      if (pnlCloseKind(closedList[i]) === 'stop') cs++; else cp++;
+    }
     return {
       count: live.length,
       pnl_usd: Math.round(live.reduce(function (a, p) { return a + (+p.pnl_usd); }, 0) * 100) / 100,
       win: live.filter(function (p) { return +p.pnl_usd > 0; }).length,
-      lose: live.filter(function (p) { return +p.pnl_usd < 0; }).length
+      lose: live.filter(function (p) { return +p.pnl_usd < 0; }).length,
+      closed: closedList.length, closed_profit: cp, closed_stop: cs   // (?v=128) 종료는 매매중 합계에서 제외
     };
   }
 
@@ -35654,18 +35745,20 @@
   }
 
   /* 대형 판 캔버스(1600×840) — 종목·방향·진입일·진입가 → 현재가·수익률·수익 금액을 초대형으로.
-     (2026-12-05 ?v=65) 아래로 커진 판 높이를 그대로 써서, 멀리 입구에 서 있어도 숫자가 꽂히게 다시 그렸다:
-       ① 상단 제목 + ● LIVE 자동집계 뱃지(빨간 점 발광)  ② 고대비 초대형 숫자  ③ 맨 아래 금색 강조 바에 총 합계 */
+     (?v=128) 최대 6종목까지 한 판에 — 5~6건은 행 높이를 줄인 축소 레이아웃으로 자동 전환한다(현재 5종목 전부 표시).
+     6건을 넘으면 앞 6건만 그리고, 아래 합계 줄에 '외 N건 · 옆 전용방(전체 현황실)에서 전체 보기'로 안내한다.
+     종료 종목(status closed · closed true)은 ✅ 수익 종료 / 🛑 손절 종료 배지 + 종료 시점 확정 수익률·확정 손익을
+     그대로 두고, 현재가만 최신 시세로 그린다. 매매중(활성) 평가손익 합계에서는 제외하고 '종료 N건 별도'로 적는다. */
   function pnlPaint(cv) {
     var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
     var FONT = fontOf();
     var GOLD = '#f5b942';
-    function fitFont(text, size, weight, maxW) {
-      var s = size;
-      while (s > 16) {
+    function fitFont(text, size, weight, maxW, minSize) {
+      var s = size, lo = minSize || 12;
+      while (s > lo) {
         ctx.font = weight + ' ' + s + 'px ' + FONT;
         if (ctx.measureText(text).width <= maxW) break;
-        s -= 2;
+        s -= 1;
       }
       ctx.font = weight + ' ' + s + 'px ' + FONT;
       return s;
@@ -35708,8 +35801,10 @@
     ctx.fillText('자동집계', bx + 164, by + 51);
 
     /* ── 부제 ── */
-    ctx.fillStyle = '#9fb4d0'; ctx.font = '800 30px ' + FONT;
-    ctx.fillText('독도국제무역 매매 정보 연구소 · 1계약 기준 · 진입일·진입가는 실제 기록 그대로 · 청산 전 평가값(실현 수익 아님)', 58, 160);
+    ctx.fillStyle = '#9fb4d0';
+    var subT = '독도국제무역 매매 정보 연구소 · 1계약 기준 · 진입일·진입가는 실제 기록 그대로 · 종료 종목은 확정 수익률·손익 고정, 현재가는 최신 시세';
+    fitFont(subT, 30, '800', 1484, 16);
+    ctx.fillText(subT, 58, 160);
 
     /* ── 구분선 ── */
     var lg = ctx.createLinearGradient(48, 0, W - 48, 0);
@@ -35727,78 +35822,162 @@
     ctx.fillText('평가수익률', 1232, 228);
     ctx.fillText('평가손익(1계약)', 1546, 228);
 
-    /* ── 상품 행 — 초대형 숫자 ──
-       (?v=82) 매매 건수가 늘어도 판 안에 다 들어오게 — 2건은 예전 크기 그대로(224px),
-       3건·4건은 행 높이를 나눠 글자 크기를 같은 비율로 줄인다(3건 145px · 4건 107px).
-       4건을 넘기면 판에는 앞 4건을 그리고 나머지는 합계 줄에 '외 N건'으로 적는다. */
-    var rows = (PNL.positions || []).slice(0, 4);
-    var restN = Math.max(0, (PNL.positions || []).length - rows.length);
+    /* ── 종료 배지 헬퍼 ── */
+    function badgeW(p, fpx) {
+      ctx.font = '900 ' + fpx + 'px ' + FONT;
+      return ctx.measureText(pnlCloseLabel(p)).width + Math.round(fpx * 0.80);
+    }
+    function drawBadge(p, x, baselineY, fpx) {
+      var kind = pnlCloseKind(p), label = pnlCloseLabel(p);
+      var tone = kind === 'stop' ? '#ff8a80' : '#5ff0a8';
+      var bg = kind === 'stop' ? 'rgba(255,86,72,.22)' : 'rgba(63,240,154,.20)';
+      ctx.font = '900 ' + fpx + 'px ' + FONT;
+      var tw = ctx.measureText(label).width;
+      var padX = Math.round(fpx * 0.40), h = Math.round(fpx * 1.46);
+      var y0 = baselineY - Math.round(h * 0.78);
+      roundRect(ctx, x, y0, tw + padX * 2, h, Math.round(h / 2));
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.strokeStyle = tone; ctx.lineWidth = Math.max(1.5, fpx * 0.07); ctx.stroke();
+      ctx.fillStyle = tone; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x + padX, y0 + h / 2 + 1);
+      ctx.textBaseline = 'alphabetic';
+      return tw + padX * 2;
+    }
+
+    /* ── 상품 행 — 최대 6건 ──
+       2~4건은 예전 초대형 크기 그대로(행 높이 비례 축소), 5~6건은 두 줄 축소 레이아웃(compact). */
+    var list = PNL.positions || [];
+    var rows = list.slice(0, 6);
+    var restN = Math.max(0, list.length - rows.length);
     var nRow = Math.max(1, rows.length);
-    var ROW_TOP = 240, ROW_FLOOR = 700, ROW_GAP = 12;
+    var compact = nRow >= 5;
+    var ROW_TOP = 240, ROW_FLOOR = 700, ROW_GAP = compact ? 8 : 12;
     var rowH = (ROW_FLOOR - ROW_TOP - ROW_GAP * (nRow - 1)) / nRow;
     var rk = Math.min(1, rowH / 224);
-    function rsz(px) { return Math.round(px * rk); }
+    function rsz(px) { return Math.max(12, Math.round(px * rk)); }
     function roff(px) { return Math.round(px * rk); }
+
     for (var i = 0; i < rows.length; i++) {
-      var p = rows[i], top = ROW_TOP + i * (rowH + ROW_GAP), up = (+p.return_pct || 0) >= 0;
+      var p = rows[i], top = ROW_TOP + i * (rowH + ROW_GAP);
+      var closed = pnlIsClosed(p), ckind = closed ? pnlCloseKind(p) : '';
+      var up = closed ? (ckind !== 'stop') : ((+p.return_pct || 0) >= 0);
       var tone = up ? '#3ff09a' : '#ff7b72';
       ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.045)' : 'rgba(255,255,255,.08)';
       ctx.fillRect(48, top, W - 96, rowH);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(48, top, W - 96, rowH);
       ctx.fillStyle = tone; ctx.fillRect(48, top, 13, rowH);
-      ctx.strokeStyle = 'rgba(245,185,66,.22)'; ctx.lineWidth = 1.5;
-      ctx.strokeRect(48, top, W - 96, rowH);            // (?v=90) 행 테두리도 행 높이에 맞춘다(예전 224 고정은 3·4건에서 삐져나왔다)
+      ctx.strokeStyle = closed ? 'rgba(245,185,66,.62)' : 'rgba(245,185,66,.22)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(48, top, W - 96, rowH);
 
-      /* 종목 · 방향 */
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      fitFont(String(p.name || p.id || ''), rsz(58), '900', 340);
-      ctx.fillText(String(p.name || p.id || ''), 72, top + roff(66));
-      /* (?v=90) 종목명 바로 밑 — 방향 · **월물(한국어)** · 코드.  예) 매수 · 27년 3월물 (PAH27)
-         오른쪽 '진입일·진입가' 열(x=452)을 넘지 않게 폭을 재어 글자 크기를 줄이고(16px 까지),
-         월물은 금색으로 도드라지게 그린다. */
-      var pSide = pnlSide(p), pLab = pnlContractLabel(p);
-      var pSubSize = fitFont(pSide + ' · ' + pLab, rsz(33), '900', 452 - 74 - 16);
-      ctx.font = '900 ' + pSubSize + 'px ' + FONT;
-      var pSubX = 74, pSubY = top + roff(118);
-      ctx.fillStyle = String((p.side || 'buy')) === 'sell' ? '#ffb0a6' : '#8fd3ff';
-      ctx.fillText(pSide, pSubX, pSubY); pSubX += ctx.measureText(pSide).width;
-      ctx.fillStyle = 'rgba(186,204,230,.7)';
-      ctx.fillText(' · ', pSubX, pSubY); pSubX += ctx.measureText(' · ').width;
-      ctx.fillStyle = '#ffe1a3';
-      ctx.fillText(pLab, pSubX, pSubY);
+      if (!compact) {
+        /* 종목명 + 종료 배지(있으면) */
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffffff';
+        var nm = String(p.name || p.id || '');
+        fitFont(nm, rsz(58), '900', 340, 20);
+        ctx.fillText(nm, 72, top + roff(66));
+        if (closed) {
+          var nw = ctx.measureText(nm).width;
+          var bf = rsz(30);
+          if (72 + nw + 10 + badgeW(p, bf) > 448) bf = Math.max(11, Math.round(bf * 0.8));
+          drawBadge(p, 72 + nw + 10, top + roff(62), bf);
+        }
 
-      /* 진입일 · 진입가 */
-      ctx.fillStyle = '#cfd8e8'; ctx.font = '800 ' + rsz(30) + 'px ' + FONT;
-      ctx.fillText(pnlDateShort(p.entry_date), 452, top + roff(60));
-      ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + rsz(52) + 'px ' + FONT;
-      ctx.fillText(pnlPx(p.entry_price), 452, top + roff(130));
+        /* 방향 · 월물 */
+        var pSide = pnlSide(p), pLab = pnlContractLabel(p);
+        var pSubSize = fitFont(pSide + ' · ' + pLab, rsz(33), '900', 452 - 74 - 16, 13);
+        ctx.font = '900 ' + pSubSize + 'px ' + FONT;
+        var pSubX = 74, pSubY = top + roff(118);
+        ctx.fillStyle = String((p.side || 'buy')) === 'sell' ? '#ffb0a6' : '#8fd3ff';
+        ctx.fillText(pSide, pSubX, pSubY); pSubX += ctx.measureText(pSide).width;
+        ctx.fillStyle = 'rgba(186,204,230,.7)';
+        ctx.fillText(' · ', pSubX, pSubY); pSubX += ctx.measureText(' · ').width;
+        ctx.fillStyle = '#ffe1a3';
+        ctx.fillText(pLab, pSubX, pSubY);
 
-      /* 현재가 */
-      ctx.fillStyle = '#8ea4c2'; ctx.font = '700 ' + rsz(23) + 'px ' + FONT;
-      ctx.fillText(String(p.asof || '').replace(/^\d{4}-/, ''), 726, top + roff(58));
-      ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + rsz(52) + 'px ' + FONT;
-      ctx.fillText(pnlPx(p.price), 726, top + roff(130));
+        /* 진입일 · 진입가 */
+        ctx.fillStyle = '#cfd8e8'; ctx.font = '800 ' + rsz(30) + 'px ' + FONT;
+        ctx.fillText(pnlDateShort(p.entry_date), 452, top + roff(60));
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + rsz(52) + 'px ' + FONT;
+        ctx.fillText(pnlPx(p.entry_price), 452, top + roff(130));
 
-      /* 수익률 */
-      ctx.textAlign = 'right';
-      ctx.fillStyle = tone;
-      ctx.save();
-      ctx.shadowColor = tone; ctx.shadowBlur = 24;
-      ctx.font = '900 ' + rsz(78) + 'px ' + FONT;
-      ctx.fillText(pnlPct(p.return_pct), 1232, top + roff(142));
-      ctx.restore();
+        /* 현재가 — 종료 종목도 최신 시세 */
+        ctx.fillStyle = '#8ea4c2'; ctx.font = '700 ' + rsz(23) + 'px ' + FONT;
+        ctx.fillText(String(p.asof || '').replace(/^\d{4}-/, ''), 726, top + roff(58));
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + rsz(52) + 'px ' + FONT;
+        ctx.fillText(pnlPx(p.price), 726, top + roff(130));
 
-      /* 수익금액(1계약) */
-      ctx.save();
-      ctx.shadowColor = tone; ctx.shadowBlur = 18;
-      ctx.font = '900 ' + rsz(64) + 'px ' + FONT;
-      ctx.fillText(pnlUsd(p.pnl_usd), 1546, top + roff(140));
-      ctx.restore();
+        /* 수익률 — 종료 종목은 확정 수익률(고정) */
+        ctx.textAlign = 'right';
+        ctx.fillStyle = tone;
+        ctx.save();
+        ctx.shadowColor = tone; ctx.shadowBlur = 24;
+        ctx.font = '900 ' + rsz(78) + 'px ' + FONT;
+        ctx.fillText(pnlPct(p.return_pct), 1232, top + roff(142));
+        ctx.restore();
+
+        /* 손익(1계약) — 종료 종목은 확정 손익(고정) */
+        ctx.save();
+        ctx.shadowColor = tone; ctx.shadowBlur = 18;
+        ctx.font = '900 ' + rsz(64) + 'px ' + FONT;
+        ctx.fillText(pnlUsd(p.pnl_usd), 1546, top + roff(140));
+        ctx.restore();
+      } else {
+        /* 5~6건 축소 레이아웃 — 두 줄(이름+배지 / 방향·월물) + 숫자 열 */
+        var nfC = Math.min(44, Math.max(22, Math.round(rowH * 0.46)));
+        var sfC = Math.max(13, Math.round(rowH * 0.24));
+        var numC = Math.min(40, Math.max(22, Math.round(rowH * 0.44)));
+        var retC = Math.min(54, Math.max(24, Math.round(rowH * 0.60)));
+        var pnlC = Math.min(48, Math.max(22, Math.round(rowH * 0.54)));
+        var yName = top + Math.round(rowH * 0.47), ySub = top + Math.round(rowH * 0.85);
+        var yNum = top + Math.round(rowH * 0.66);
+
+        var nmC = String(p.name || p.id || '');
+        ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff';
+        fitFont(nmC, nfC, '900', 230, 18);
+        ctx.fillText(nmC, 72, yName);
+        var xAfter = 72 + ctx.measureText(nmC).width;
+        if (closed) {
+          var bfC = Math.max(13, Math.round(sfC * 1.05));
+          if (xAfter + 8 + badgeW(p, bfC) > 448) bfC = Math.max(11, Math.round(bfC * 0.82));
+          drawBadge(p, xAfter + 8, yName, bfC);
+        }
+        /* 방향 · 월물 */
+        var sideC = pnlSide(p), labC = pnlContractShort(p);
+        var subSide = sideC + ' · ';
+        fitFont(subSide + labC, sfC, '800', 372, 11);
+        var sc = ctx.measureText(subSide).width;
+        ctx.fillStyle = String(p.side || 'buy') === 'sell' ? '#ffb0a6' : '#8fd3ff';
+        ctx.fillText(subSide, 74, ySub);
+        ctx.fillStyle = '#ffe1a3';
+        ctx.fillText(labC, 74 + sc, ySub);
+
+        /* 진입일 · 진입가 */
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#cfd8e8'; ctx.font = '800 ' + Math.max(12, Math.round(sfC * 0.9)) + 'px ' + FONT;
+        ctx.fillText(pnlDateShort(p.entry_date), 452, top + Math.round(rowH * 0.36));
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + numC + 'px ' + FONT;
+        ctx.fillText(pnlPx(p.entry_price), 452, top + Math.round(rowH * 0.80));
+
+        /* 현재가 — 최신 시세 */
+        ctx.fillStyle = '#8ea4c2'; ctx.font = '700 ' + Math.max(12, Math.round(sfC * 0.84)) + 'px ' + FONT;
+        ctx.fillText(String(p.asof || '').replace(/^\d{4}-/, ''), 726, top + Math.round(rowH * 0.36));
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + numC + 'px ' + FONT;
+        ctx.fillText(pnlPx(p.price), 726, top + Math.round(rowH * 0.80));
+
+        /* 수익률 · 1계약 손익 */
+        ctx.textAlign = 'right'; ctx.fillStyle = tone;
+        ctx.save(); ctx.shadowColor = tone; ctx.shadowBlur = 16;
+        ctx.font = '900 ' + retC + 'px ' + FONT;
+        ctx.fillText(pnlPct(p.return_pct), 1232, yNum + Math.round(retC * 0.3));
+        ctx.font = '900 ' + pnlC + 'px ' + FONT;
+        ctx.fillText(pnlUsd(p.pnl_usd), 1546, yNum + Math.round(pnlC * 0.3));
+        ctx.restore();
+      }
     }
 
-    /* ── 맨 아래 — 진한 금색 강조 바에 총 합계 ── */
-    var t = PNL.totals || pnlTotals(PNL.positions);
+    /* ── 맨 아래 — 진한 금색 강조 바에 총 합계 (매매중 활성 종목만) ── */
+    var t = PNL.totals || pnlTotals(list);
     var sum = +t.pnl_usd || 0;
     var bg = ctx.createLinearGradient(48, 0, W - 48, 0);
     bg.addColorStop(0, '#ffe79b'); bg.addColorStop(.42, '#f7c04a'); bg.addColorStop(1, '#c78c1c');
@@ -35813,9 +35992,12 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#15243c'; ctx.font = '900 40px ' + FONT;
     ctx.fillText('매매중 ' + (t.count || 0) + '건 평가손익 합계', 84, 754);
-    ctx.fillStyle = 'rgba(21,36,60,.72)'; ctx.font = '800 24px ' + FONT;
-    ctx.fillText('기준 ' + String(PNL.asof || '—') + ' · 1계약 자동 계산 · 청산 전 평가값' +
-      (restN ? ' · 외 ' + restN + '건은 목록에서' : ''), 84, 788);
+    var subLine = '기준 ' + String(PNL.asof || '—') + ' · 1계약 자동 계산 · 청산 전 평가값';
+    if (t.closed) subLine += ' · 종료 ' + t.closed + '건 별도';
+    if (restN) subLine += ' · 외 ' + restN + '건 · 옆 전용방(전체 현황실)에서 전체 보기';
+    ctx.fillStyle = 'rgba(21,36,60,.78)';
+    fitFont(subLine, 24, '800', 1090, 12);
+    ctx.fillText(subLine, 84, 788);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = sum >= 0 ? '#0b2a1c' : '#5e120a';
@@ -35833,17 +36015,28 @@
     if (ul) {
       var list = PNL.positions || [];
       ul.innerHTML = list.length ? list.map(function (p) {
-        var up = (+p.return_pct || 0) >= 0, tone = up ? 'up' : 'down';
-        return '<li><div class="top">' +
+        var closedItem = pnlIsClosed(p);
+        var ckind = closedItem ? pnlCloseKind(p) : '';
+        var up = closedItem ? (ckind !== 'stop') : ((+p.return_pct || 0) >= 0);
+        var tone = up ? 'up' : 'down';
+        var badge;
+        if (closedItem) {
+          badge = '<span class="side closed ' + (ckind === 'stop' ? 'stop' : 'profit') + '">' + pnlCloseLabel(p) + '</span>';
+        } else {
+          badge = '<span class="side' + (String(p.side) === 'sell' ? ' sell' : '') + '">' + pnlSide(p) + '</span>';
+        }
+        var rt = '<span class="rt ' + tone + (closedItem ? ' closed ' + (ckind === 'stop' ? 'stop' : 'profit') : '') + '">' +
+          pnlPct(p.return_pct) + '</span>';
+        var thirdLabel = closedItem ? '확정 손익(1계약)' : '1계약 평가손익';
+        return '<li' + (closedItem ? ' class="is-closed ' + (ckind === 'stop' ? 'stop' : 'profit') + '"' : '') + '><div class="top">' +
           '<span class="nm">' + dkdEsc(p.name || p.id) +
           '<small><span class="ct">' + dkdEsc(pnlContractLabel(p)) + '</span><span> · ' + dkdEsc(pnlDateShort(p.entry_date)) + ' 진입</span>' +
           (p.alert ? '<span> · ' + dkdEsc(p.alert) + '</span>' : '') + '</small></span>' +
-          '<span class="side' + (String(p.side) === 'sell' ? ' sell' : '') + '">' + pnlSide(p) + '</span>' +
-          '<span class="rt ' + tone + '">' + pnlPct(p.return_pct) + '</span></div>' +
+          badge + rt + '</div>' +
           '<div class="bot">' +
           '<div class="cell">진입가<b>' + pnlPx(p.entry_price) + '</b></div>' +
           '<div class="cell">현재가<b>' + pnlPx(p.price) + '</b></div>' +
-          '<div class="cell">1계약 평가손익<b class="' + tone + '">' + pnlUsd(p.pnl_usd) + '</b></div>' +
+          '<div class="cell">' + thirdLabel + '<b class="' + tone + '">' + pnlUsd(p.pnl_usd) + '</b></div>' +
           '</div></li>';
       }).join('') : '<li class="empty">매매중인 상품이 없습니다</li>';
     }
@@ -35852,14 +36045,16 @@
       var t = PNL.totals || pnlTotals(PNL.positions);
       var b = tot.querySelector('b');
       if (b) {
-        b.textContent = pnlUsd(t.pnl_usd) + ' · ' + (t.count || 0) + '건';
+        b.textContent = pnlUsd(t.pnl_usd) + ' · ' + (t.count || 0) + '건' +
+          (t.closed ? ' · 종료 ' + t.closed + '건 별도' : '');
         b.className = (+t.pnl_usd || 0) >= 0 ? 'up' : 'down';
       }
     }
     var note = $('pnl-note');
     if (note) {
       note.innerHTML = '기준 시세 <b>' + evtEsc(PNL.asof || '—') + '</b> · ' + evtEsc(PNL.basis || '') +
-        ' · 진입 기록은 실제 진입일·가격 그대로이고, 가격·평가수익률만 매일 자동으로 갱신됩니다. · 청산 전 평가값이며 실현 손익이 아닙니다.';
+        ' · 진입 기록은 실제 진입일·가격 그대로이고, 가격·평가수익률만 매일 자동으로 갱신됩니다. · 청산 전 평가값이며 실현 손익이 아닙니다.' +
+        ' · <b>✅ 수익 종료 / 🛑 손절 종료</b> 종목은 종료 시점의 확정 수익률·확정 손익을 그대로 두고 현재가만 최신 시세로 갱신하며 매매중 합계에서 제외합니다.';
     }
   }
 
@@ -36628,6 +36823,603 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
+     📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방 · 3면 전광판
+     ──────────────────────────────────────────────────────────────
+     · 입구: 중앙홀 남쪽 벽(z=13) 수익율 게시판 바로 오른쪽 문 — x=10.3 · 폭 3.6m · 높이 3.6m
+       (양면 메모판은 동쪽 벽면 x=12.5, z=10.8 로 옮겨 문 앞 동선을 비운다)
+     · 연결 복도: z 13.25~14.75 · x 8.5~17.9 (1.5m 폭) — 기존 건물 남벽과 영화관 북벽 사이
+     · 방: x 17.9~33.9 (16m) × z 13.25~30.25 (17m) · 높이 6.2m
+       북벽은 농축산물 전시실 남쪽 벽(z=13)을 그대로 쓰고 서·남·동 벽을 새로 세운다.
+       해변 데크 남동 코트의 서북쪽(x 24.4~33.9, z 13.25~30.25)을 방 자리로 쓰고
+       코트는 방 동쪽(33.9~46)과 남쪽(24.4~33.9, 30.25~42)으로 남긴다(src/tower.js).
+     · 정면(동)·오른쪽(남)·왼쪽(북) 3면 대형 전광판 — 최대 24종목(패널당 8) 자동 분할.
+       종목이 적으면 남는 패널은 목표가·손절선 / 안내 요약을 띄운다.
+     · 패널을 누르면 기존 전체 평가손익 목록 창(#hallOfFameModal)이 열린다.
+     · 종료 종목(status 'closed' · closed true) — ✅ 수익 종료 / 🛑 손절 종료 배지,
+       종료 시점 확정 수익률·확정 손익은 고정 표시, 현재가는 계속 최신 시세.
+       매매중(활성) 평가손익 합계에서는 빼고 '종료 N건 별도'로 적는다.
+     ══════════════════════════════════════════════════════════════ */
+  var PNL_ROOM3D = { panels: [], bannerCv: null, bannerTex: null, bannerMesh: null, built: false };
+
+  function pnlRoomTex(cv) {
+    var tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
+    return tex;
+  }
+
+  /* 문 위 간판 · 복도 안내 표지 텍스처 (1024×262) */
+  function makePnlRoomSignTexture(title, sub) {
+    var W = 1024, H = 262;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#081426'); g.addColorStop(.5, '#152744'); g.addColorStop(1, '#07101f');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var rg = c.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.62);
+    rg.addColorStop(0, 'rgba(245,185,66,.30)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    c.save(); c.shadowColor = '#f5b942'; c.shadowBlur = 22;
+    c.strokeStyle = '#f5b942'; c.lineWidth = 7;
+    roundRect(c, 10, 10, W - 20, H - 20, 24); c.stroke(); c.restore();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#fff6dc';
+    var ts = 92; c.font = '900 ' + ts + 'px ' + fontOf();
+    while (ts > 30 && c.measureText(title).width > W - 90) { ts -= 4; c.font = '900 ' + ts + 'px ' + fontOf(); }
+    c.fillText(title, W / 2, 104);
+    c.fillStyle = '#f5c65e';
+    var ss = 40; c.font = '800 ' + ss + 'px ' + fontOf();
+    while (ss > 16 && c.measureText(sub).width > W - 100) { ss -= 2; c.font = '800 ' + ss + 'px ' + fontOf(); }
+    c.fillText(sub, W / 2, 198);
+    c.textBaseline = 'alphabetic';
+    return pnlRoomTex(cv);
+  }
+
+  /* 전광판 공통 바탕·헤더 — 각 패널 캔버스(1600×640) 위쪽 */
+  function pnlRoomPanelBase(c, W, H, title, sub, rightLabel) {
+    var FONT = fontOf();
+    var g = c.createLinearGradient(0, 0, W * 0.35, H);
+    g.addColorStop(0, '#050e1c'); g.addColorStop(.55, '#0c1e38'); g.addColorStop(1, '#050b16');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var rg = c.createRadialGradient(W * 0.18, 0, 30, W * 0.18, 0, W * 0.7);
+    rg.addColorStop(0, 'rgba(245,185,66,.22)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#f5b942'; c.fillRect(0, 0, W, 12);
+    c.strokeStyle = 'rgba(245,185,66,.5)'; c.lineWidth = 3;
+    c.strokeRect(14, 20, W - 28, H - 40);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.save(); c.shadowColor = 'rgba(255,196,80,.55)'; c.shadowBlur = 18;
+    c.fillStyle = '#ffe6a6'; c.font = '900 44px ' + FONT;
+    c.fillText(title, 46, 70);
+    c.restore();
+    /* 오른쪽: ● LIVE + PART/종목 수 */
+    var rx = W - 44;
+    c.textAlign = 'right'; c.fillStyle = '#ffb4a8'; c.font = '800 24px ' + FONT;
+    c.fillText('● LIVE', rx, 62);
+    if (rightLabel) {
+      c.fillStyle = '#9fd8f5'; c.font = '800 24px ' + FONT;
+      c.fillText(rightLabel, rx - 108, 62);
+    }
+    c.textAlign = 'left'; c.fillStyle = '#9fb4d0';
+    var fs = 21; c.font = '700 ' + fs + 'px ' + FONT;
+    while (fs > 13 && c.measureText(sub).width > W - 92) { fs--; c.font = '700 ' + fs + 'px ' + FONT; }
+    c.fillText(sub, 46, 102);
+    var lg = c.createLinearGradient(46, 0, W - 46, 0);
+    lg.addColorStop(0, 'rgba(245,185,66,.85)'); lg.addColorStop(.5, 'rgba(245,185,66,.35)'); lg.addColorStop(1, 'rgba(245,185,66,.1)');
+    c.strokeStyle = lg; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(46, 118); c.lineTo(W - 46, 118); c.stroke();
+  }
+
+  function pnlRoomFooter(c, W, H, extra) {
+    var FONT = fontOf();
+    var t = PNL.totals || pnlTotals(PNL.positions || []);
+    var txt = '기준 ' + String(PNL.asof || '—') + ' · 매매중 ' + (t.count || 0) + '건 평가손익 합계 ' + pnlUsd(t.pnl_usd) +
+              (t.closed ? ' · 종료 ' + t.closed + '건 별도' : '');
+    if (extra) txt += ' · ' + extra;
+    c.textAlign = 'left'; c.fillStyle = '#9fb4d0';
+    var fs = 20; c.font = '700 ' + fs + 'px ' + FONT;
+    while (fs > 12 && c.measureText(txt).width > W - 92) { fs--; c.font = '700 ' + fs + 'px ' + FONT; }
+    c.fillText(txt, 46, H - 34);
+  }
+
+  /* 패널 알약 배지 — ✅ 수익 종료 / 🛑 손절 종료 */
+  function pnlRoomBadge(c, p, x, baselineY, fpx) {
+    var FONT = fontOf();
+    var kind = pnlCloseKind(p), label = pnlCloseLabel(p);
+    var tone = kind === 'stop' ? '#ff8a80' : '#5ff0a8';
+    var bg = kind === 'stop' ? 'rgba(255,86,72,.22)' : 'rgba(63,240,154,.20)';
+    c.font = '900 ' + fpx + 'px ' + FONT;
+    var tw = c.measureText(label).width;
+    var padX = Math.round(fpx * 0.42), h = Math.round(fpx * 1.5);
+    var y0 = baselineY - Math.round(h * 0.78);
+    roundRect(c, x, y0, tw + padX * 2, h, Math.round(h / 2));
+    c.fillStyle = bg; c.fill();
+    c.strokeStyle = tone; c.lineWidth = Math.max(1.5, fpx * 0.07); c.stroke();
+    c.fillStyle = tone; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText(label, x + padX, y0 + h / 2 + 1);
+    c.textBaseline = 'alphabetic';
+    return tw + padX * 2;
+  }
+  function pnlRoomBadgeW(c, p, fpx) {
+    c.font = '900 ' + fpx + 'px ' + fontOf();
+    return c.measureText(pnlCloseLabel(p)).width + Math.round(fpx * 0.84);
+  }
+
+  /* ── 정면·좌·우 전광판: 종목 목록(최대 8행) ── */
+  function pnlRoomPaintList(cv, rows, opt) {
+    var W = cv.width, H = cv.height, c = cv.getContext('2d'), FONT = fontOf();
+    opt = opt || {};
+    var list = rows || [];
+    var partTxt = (opt.parts && opt.parts > 1) ? ('PART ' + opt.part + ' / ' + opt.parts + ' · ' + list.length + '종목') : (list.length + '종목');
+    pnlRoomPanelBase(c, W, H, '📈 매매중 전체 현황',
+      '종목명 · 방향 · 월물 · 진입일·진입가 → 현재가(최신 시세) · 수익률 · 1계약 손익 · 종료 종목은 확정 수익률·손익 고정', partTxt);
+
+    c.fillStyle = '#8ea4c2'; c.font = '800 19px ' + FONT; c.textAlign = 'left';
+    c.fillText('종목 · 방향/월물', 58, 146);
+    c.fillText('진입일 · 진입가', 462, 146);
+    c.fillText('현재가', 720, 146);
+    c.textAlign = 'right';
+    c.fillText('수익률', 1310, 146);
+    c.fillText('1계약 손익', 1556, 146);
+
+    if (!list.length) {
+      c.textAlign = 'center'; c.fillStyle = 'rgba(200,216,240,.7)'; c.font = '800 32px ' + FONT;
+      c.fillText('매매중인 상품이 없습니다', W / 2, H / 2 + 20);
+      pnlRoomFooter(c, W, H, '패널을 터치하면 전체 목록이 열립니다');
+      return;
+    }
+    var n = list.length;
+    var TOP = 160, FLOOR = 556, GAP = n >= 7 ? 4 : 6;
+    var rowH = (FLOOR - TOP - GAP * (n - 1)) / n;
+    var nf = Math.min(44, Math.max(18, Math.round(rowH * 0.50)));
+    var sf = Math.min(22, Math.max(13, Math.round(rowH * 0.30)));
+    var num = Math.min(42, Math.max(18, Math.round(rowH * 0.50)));
+    var retF = Math.min(46, Math.max(19, Math.round(rowH * 0.56)));
+    var pnlF = Math.min(42, Math.max(18, Math.round(rowH * 0.52)));
+    var twoLine = rowH >= 56;
+    for (var i = 0; i < n; i++) {
+      var p = list[i], top = TOP + i * (rowH + GAP);
+      var closed = pnlIsClosed(p), ckind = closed ? pnlCloseKind(p) : '';
+      var up = closed ? (ckind !== 'stop') : ((+p.return_pct || 0) >= 0);
+      var tone = up ? '#3ff09a' : '#ff7b72';
+      c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.09)';
+      c.fillRect(32, top, W - 64, rowH);
+      c.fillStyle = tone; c.fillRect(32, top, 9, rowH);
+      c.strokeStyle = closed ? 'rgba(245,185,66,.62)' : 'rgba(245,185,66,.22)'; c.lineWidth = 1.5;
+      c.strokeRect(32, top, W - 64, rowH);
+
+      var yName, ySub;
+      if (twoLine) { yName = top + Math.round(rowH * 0.42); ySub = top + Math.round(rowH * 0.79); }
+      else { yName = top + Math.round(rowH * 0.64); ySub = yName; }
+
+      /* 종목명 + (종료 배지) */
+      var nm = String(p.name || p.id || '');
+      c.textAlign = 'left'; c.fillStyle = '#ffffff';
+      var nfs = nf;
+      c.font = '900 ' + nfs + 'px ' + FONT;
+      var maxNameW = closed ? 210 : 300;
+      while (nfs > 15 && c.measureText(nm).width > maxNameW) { nfs--; c.font = '900 ' + nfs + 'px ' + FONT; }
+      c.fillText(nm, 52, yName);
+      var xAfter = 52 + c.measureText(nm).width;
+      if (closed) {
+        var bf = Math.max(13, Math.round(rowH * 0.33));
+        if (xAfter + 8 + pnlRoomBadgeW(c, p, bf) > 452) bf = Math.max(11, Math.round(bf * 0.82));
+        var bw = pnlRoomBadge(c, p, xAfter + 8, yName, bf);
+        xAfter = xAfter + 8 + bw;
+      }
+      /* 방향 · 월물 */
+      var sideTxt = pnlSide(p);
+      var sideCol = String(p.side || 'buy') === 'sell' ? '#ffb0a6' : '#8fd3ff';
+      if (twoLine) {
+        var labTxt = pnlContractLabel(p);
+        var sx = 54;
+        c.font = '800 ' + sf + 'px ' + FONT;
+        c.fillStyle = sideCol; c.fillText(sideTxt, sx, ySub); sx += c.measureText(sideTxt).width;
+        c.fillStyle = 'rgba(160,178,206,.72)'; c.fillText(' · ', sx, ySub); sx += c.measureText(' · ').width;
+        c.fillStyle = '#ffe1a3'; c.fillText(labTxt, sx, ySub);
+      } else {
+        var labS = pnlContractShort(p), restTxt = sideTxt + ' · ' + labS;
+        var xS = xAfter + 10, fs2 = sf;
+        c.font = '800 ' + fs2 + 'px ' + FONT;
+        while (fs2 > 10 && xS + c.measureText(restTxt).width > 452) { fs2--; c.font = '800 ' + fs2 + 'px ' + FONT; }
+        var sx2 = xS;
+        c.fillStyle = sideCol; c.fillText(sideTxt, sx2, yName); sx2 += c.measureText(sideTxt).width;
+        c.fillStyle = 'rgba(160,178,206,.72)'; c.fillText(' · ', sx2, yName); sx2 += c.measureText(' · ').width;
+        c.fillStyle = '#ffe1a3'; c.fillText(labS, sx2, yName);
+      }
+
+      /* 진입일 · 진입가 */
+      c.textAlign = 'left';
+      if (twoLine) {
+        c.fillStyle = '#cfd8e8'; c.font = '800 ' + Math.max(12, Math.round(sf * 0.9)) + 'px ' + FONT;
+        c.fillText(pnlDateShort(p.entry_date), 462, yName);
+        c.fillStyle = '#ffffff'; c.font = '900 ' + num + 'px ' + FONT;
+        c.fillText(pnlPx(p.entry_price), 462, ySub);
+      } else {
+        c.fillStyle = '#cfd8e8'; c.font = '800 ' + Math.max(11, Math.round(sf * 0.86)) + 'px ' + FONT;
+        c.fillText(pnlDateShort(p.entry_date), 462, yName);
+        var dw = c.measureText(pnlDateShort(p.entry_date)).width;
+        c.fillStyle = '#ffffff'; c.font = '900 ' + num + 'px ' + FONT;
+        c.fillText(pnlPx(p.entry_price), 462 + dw + 8, yName);
+      }
+
+      /* 현재가 — 종료 종목도 최신 시세 */
+      if (twoLine) {
+        c.fillStyle = '#8ea4c2'; c.font = '700 ' + Math.max(11, Math.round(sf * 0.84)) + 'px ' + FONT;
+        c.fillText(String(p.asof || '').replace(/^\d{4}-/, ''), 720, yName);
+        c.fillStyle = '#ffffff'; c.font = '900 ' + num + 'px ' + FONT;
+        c.fillText(pnlPx(p.price), 720, ySub);
+      } else {
+        c.fillStyle = '#ffffff'; c.font = '900 ' + num + 'px ' + FONT;
+        c.fillText(pnlPx(p.price), 720, yName);
+      }
+
+      /* 수익률 · 1계약 손익 — 종료 종목은 확정 값(고정) */
+      var yNum = twoLine ? (top + Math.round(rowH * 0.66)) : (top + Math.round(rowH * 0.66));
+      c.textAlign = 'right'; c.fillStyle = tone;
+      c.save(); c.shadowColor = tone; c.shadowBlur = 14;
+      c.font = '900 ' + retF + 'px ' + FONT;
+      c.fillText(pnlPct(p.return_pct), 1310, yNum);
+      c.font = '900 ' + pnlF + 'px ' + FONT;
+      c.fillText(pnlUsd(p.pnl_usd), 1556, yNum);
+      c.restore();
+    }
+    pnlRoomFooter(c, W, H, '패널을 터치하면 전체 목록이 열립니다');
+  }
+
+  /* ── 여유 패널: 목표가 · 손절선 한눈에 ── */
+  function pnlRoomPaintTargets(cv, rows) {
+    var W = cv.width, H = cv.height, c = cv.getContext('2d'), FONT = fontOf();
+    var list = rows || [];
+    pnlRoomPanelBase(c, W, H, '🎯 목표가 · 손절선 한눈에',
+      '연구소 실제 진입 기록의 1차·2차 목표와 손절선 · 현재가 기준 가장 가까운 선까지 남은 거리', list.length + '종목');
+    c.fillStyle = '#8ea4c2'; c.font = '800 19px ' + FONT; c.textAlign = 'left';
+    c.fillText('종목 · 방향/월물', 58, 146);
+    c.fillText('진입가', 456, 146);
+    c.fillText('1차 목표', 620, 146);
+    c.fillText('2차 목표', 850, 146);
+    c.fillText('손절선', 1080, 146);
+    c.fillText('현재가', 1300, 146);
+    c.textAlign = 'right'; c.fillText('남은 거리', 1556, 146);
+    if (!list.length) {
+      c.textAlign = 'center'; c.fillStyle = 'rgba(200,216,240,.7)'; c.font = '800 32px ' + FONT;
+      c.fillText('매매중인 상품이 없습니다', W / 2, H / 2 + 20);
+      pnlRoomFooter(c, W, H, '패널을 터치하면 전체 목록이 열립니다');
+      return;
+    }
+    var n = list.length;
+    var TOP = 160, FLOOR = 556, GAP = n >= 7 ? 4 : 6;
+    var rowH = (FLOOR - TOP - GAP * (n - 1)) / n;
+    var nf = Math.min(40, Math.max(17, Math.round(rowH * 0.44)));
+    var sf = Math.min(20, Math.max(12, Math.round(rowH * 0.28)));
+    var num = Math.min(34, Math.max(16, Math.round(rowH * 0.40)));
+    var twoLine = rowH >= 56;
+    for (var i = 0; i < n; i++) {
+      var p = list[i], top = TOP + i * (rowH + GAP);
+      var closed = pnlIsClosed(p);
+      var up = closed ? (pnlCloseKind(p) !== 'stop') : ((+p.return_pct || 0) >= 0);
+      var tone = up ? '#3ff09a' : '#ff7b72';
+      c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.09)';
+      c.fillRect(32, top, W - 64, rowH);
+      c.fillStyle = tone; c.fillRect(32, top, 9, rowH);
+      c.strokeStyle = closed ? 'rgba(245,185,66,.62)' : 'rgba(245,185,66,.22)'; c.lineWidth = 1.5;
+      c.strokeRect(32, top, W - 64, rowH);
+      var y1 = top + Math.round(rowH * (twoLine ? 0.42 : 0.64));
+      var y2 = top + Math.round(rowH * 0.79);
+      var yMid = top + Math.round(rowH * 0.64);
+      var nm = String(p.name || p.id || '');
+      c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.font = '900 ' + nf + 'px ' + FONT;
+      c.fillText(nm, 52, y1);
+      var xAfter = 52 + c.measureText(nm).width;
+      if (closed) {
+        var bf = Math.max(12, Math.round(rowH * 0.28));
+        xAfter += 8 + pnlRoomBadge(c, p, xAfter + 8, y1, bf);
+      }
+      if (twoLine) {
+        c.fillStyle = '#ffe1a3'; c.font = '800 ' + sf + 'px ' + FONT;
+        c.fillText(pnlSide(p) + ' · ' + pnlContractShort(p), 54, y2);
+      } else {
+        var lab2 = pnlSide(p) + '·' + pnlContractShort(p), xS3 = xAfter + 8, fs3 = sf;
+        c.font = '800 ' + fs3 + 'px ' + FONT;
+        while (fs3 > 10 && xS3 + c.measureText(lab2).width > 448) { fs3--; c.font = '800 ' + fs3 + 'px ' + FONT; }
+        c.fillStyle = '#ffe1a3'; c.fillText(lab2, xS3, y1);
+      }
+      var yV = yMid + Math.round(num * 0.30);
+      c.fillStyle = '#ffffff'; c.font = '900 ' + num + 'px ' + FONT;
+      c.fillText(pnlPx(p.entry_price), 456, yV);
+      c.fillStyle = '#ffe6a6';
+      c.fillText(p.target1 != null ? pnlPx(p.target1) : '—', 620, yV);
+      c.fillText(p.target2 != null ? pnlPx(p.target2) : '—', 850, yV);
+      c.fillStyle = '#ff9c94';
+      c.fillText(p.stop_loss != null ? pnlPx(p.stop_loss) : '—', 1080, yV);
+      c.fillStyle = '#ffffff';
+      c.fillText(pnlPx(p.price), 1300, yV);
+      var dist = (p.distance_pct != null && isFinite(+p.distance_pct)) ? +p.distance_pct : null;
+      c.textAlign = 'right';
+      c.fillStyle = dist == null ? '#8ea4c2' : (dist >= 0 ? '#8fd3ff' : '#ffb4a8');
+      c.font = '900 ' + num + 'px ' + FONT;
+      c.fillText(dist == null ? '—' : ((dist > 0 ? '+' : (dist < 0 ? '−' : '')) + Math.abs(dist).toFixed(2) + '%'), 1556, yV);
+    }
+    pnlRoomFooter(c, W, H, '목표·손절선은 연구소 기준선 · 패널을 터치하면 전체 목록');
+  }
+
+  /* ── 여유 패널: 방 안내 · 요약 ── */
+  function pnlRoomPaintGuide(cv, list) {
+    var W = cv.width, H = cv.height, c = cv.getContext('2d'), FONT = fontOf();
+    list = list || [];
+    var t = PNL.totals || pnlTotals(list);
+    pnlRoomPanelBase(c, W, H, '🏛️ 매매중 전체 현황실',
+      '전체 종목을 한눈에 — 매매중(활성)과 종료(수익·손절)를 구분해 표시합니다', list.length + '종목');
+    var tiles = [
+      { k: '매매중 (활성)', v: (t.count || 0) + '종목', s: '평가손익 합계 ' + pnlUsd(t.pnl_usd), tone: (+t.pnl_usd || 0) >= 0 ? '#5ff0a8' : '#ff8a80' },
+      { k: '종료', v: (t.closed || 0) + '종목', s: '✅ 수익 ' + (t.closed_profit || 0) + ' · 🛑 손절 ' + (t.closed_stop || 0), tone: '#ffe6a6' },
+      { k: '업데이트', v: String(PNL.asof || '—').split(' ').slice(0, 2).join(' '), s: '현재가는 계속 최신 시세로 갱신', tone: '#9fd8f5' }
+    ];
+    for (var i = 0; i < tiles.length; i++) {
+      var x = 46 + i * 506, y = 148, w = 480, h = 150;
+      roundRect(c, x, y, w, h, 16); c.fillStyle = 'rgba(14,32,56,.92)'; c.fill();
+      c.strokeStyle = 'rgba(245,185,66,.55)'; c.lineWidth = 2.5; roundRect(c, x, y, w, h, 16); c.stroke();
+      c.textAlign = 'center'; c.fillStyle = '#8ea4c2'; c.font = '800 23px ' + FONT;
+      c.fillText(tiles[i].k, x + w / 2, y + 42);
+      c.fillStyle = tiles[i].tone || '#ffffff'; c.font = '900 44px ' + FONT;
+      c.fillText(tiles[i].v, x + w / 2, y + 96);
+      c.fillStyle = '#cfd8e8'; c.font = '700 20px ' + FONT;
+      c.fillText(tiles[i].s, x + w / 2, y + 130);
+    }
+    var lines = [
+      ['✅ 수익 종료', '#5ff0a8', '종료 시점 확정 수익률·확정 손익을 그대로 고정 표시 · 현재가는 최신 시세'],
+      ['🛑 손절 종료', '#ff8a80', '손절로 종료된 종목 — 확정 수익률·확정 손익 고정 표시 · 현재가는 최신 시세'],
+      ['합계 기준', '#ffe6a6', '매매중(활성) 종목의 미실현 평가손익만 합산 · 종료 종목은 별도 표시'],
+      ['분할 표시', '#9fd8f5', '종목이 8개를 넘으면 최대 24종목까지 옆 전광판에 나뉘어 표시'],
+      ['터치', '#f5b942', '어느 패널이든 누르면 전체 평가손익 목록 창이 열립니다']
+    ];
+    var ly = 350;
+    for (var j = 0; j < lines.length; j++) {
+      c.textAlign = 'left'; c.font = '900 24px ' + FONT; c.fillStyle = lines[j][1];
+      c.fillText(lines[j][0], 60, ly + j * 48);
+      c.font = '700 24px ' + FONT; c.fillStyle = '#cfd8e8';
+      c.fillText(lines[j][2], 260, ly + j * 48);
+    }
+    pnlRoomFooter(c, W, H, '패널을 터치하면 전체 목록이 열립니다');
+  }
+
+  /* ── 정면 패널 위 총합계 요약 배너 (매매중 N종목 · 평가손익 합계 · 종료 M건 별도 · 기준 시각) ── */
+  function pnlRoomPaintBanner(cv) {
+    var W = cv.width, H = cv.height, c = cv.getContext('2d'), FONT = fontOf();
+    var list = PNL.positions || [];
+    var t = PNL.totals || pnlTotals(list);
+    var sum = +t.pnl_usd || 0;
+    var bg = c.createLinearGradient(0, 0, W, 0);
+    bg.addColorStop(0, '#ffe79b'); bg.addColorStop(.42, '#f7c04a'); bg.addColorStop(1, '#c78c1c');
+    roundRect(c, 2, 2, W - 4, H - 4, 16); c.fillStyle = bg; c.fill();
+    c.strokeStyle = 'rgba(255,246,214,.9)'; c.lineWidth = 2; roundRect(c, 2, 2, W - 4, H - 4, 16); c.stroke();
+    var timeTxt = '기준 ' + String(PNL.asof || '—');
+    var baseTxt = '📈 매매중 전체 현황  ·  매매중 ' + (t.count || 0) + '종목  ·  평가손익 합계 ' + pnlUsd(sum) +
+                  (t.closed ? '  ·  종료 ' + t.closed + '건 별도' : '');
+    var fs = 44; c.font = '900 ' + fs + 'px ' + FONT;
+    while (fs > 20 && c.measureText(baseTxt).width > W - 470) { fs -= 2; c.font = '900 ' + fs + 'px ' + FONT; }
+    c.textAlign = 'left'; c.fillStyle = sum >= 0 ? '#0b2a1c' : '#5e120a'; c.textBaseline = 'middle';
+    c.fillText(baseTxt, 30, H / 2 + 2);
+    c.textAlign = 'right'; c.fillStyle = 'rgba(21,36,60,.82)'; c.font = '800 30px ' + FONT;
+    c.fillText(timeTxt, W - 28, H / 2 + 2);
+    c.textBaseline = 'alphabetic';
+  }
+
+  /* 종목 수에 따른 3면 패널 배분 — 최대 24종목(패널당 8) */
+  function pnlRoomPlan(list) {
+    var arr = list || [], n = arr.length;
+    var panelsUsed = n <= 8 ? 1 : (n <= 16 ? 2 : 3);
+    var per = Math.min(8, Math.ceil(n / panelsUsed));
+    var chunks = [];
+    for (var i = 0; i < panelsUsed; i++) chunks.push(arr.slice(i * per, Math.min(n, (i + 1) * per)));
+    /* 3면: [0] 정면(동) · [1] 오른쪽(남) · [2] 왼쪽(북) */
+    var spec = [];
+    spec[0] = { type: 'list', rows: chunks[0] || [], part: 1, parts: panelsUsed };
+    if (panelsUsed >= 2) spec[1] = { type: 'list', rows: chunks[1] || [], part: 2, parts: panelsUsed };
+    else spec[1] = { type: 'targets', rows: arr };
+    if (panelsUsed >= 3) spec[2] = { type: 'list', rows: chunks[2] || [], part: 3, parts: panelsUsed };
+    else if (panelsUsed === 2) spec[2] = { type: 'targets', rows: arr };
+    else spec[2] = { type: 'guide', rows: arr };
+    return spec;
+  }
+
+  function pnlRoomPaintAll() {
+    var R = PNL_ROOM3D;
+    if (!R.built) return;
+    var list = PNL.positions || [];
+    var plan = pnlRoomPlan(list);
+    var metaPanels = [];
+    for (var i = 0; i < R.panels.length; i++) {
+      var pn = R.panels[i], sp = plan[i];
+      if (!pn || !sp) continue;
+      if (sp.type === 'list') pnlRoomPaintList(pn.cv, sp.rows, { part: sp.part, parts: sp.parts });
+      else if (sp.type === 'targets') pnlRoomPaintTargets(pn.cv, sp.rows);
+      else pnlRoomPaintGuide(pn.cv, sp.rows);
+      if (pn.tex) pn.tex.needsUpdate = true;
+      metaPanels.push({
+        side: pn.side, type: sp.type, part: sp.part || 0, parts: sp.parts || 0,
+        count: (sp.rows || []).length,
+        names: (sp.rows || []).map(function (p) { return String(p.name || p.id || ''); }),
+        closed: (sp.rows || []).filter(pnlIsClosed).map(function (p) {
+          return { name: String(p.name || p.id || ''), kind: pnlCloseKind(p), label: pnlCloseLabel(p) };
+        })
+      });
+    }
+    if (R.bannerCv) { pnlRoomPaintBanner(R.bannerCv); if (R.bannerTex) R.bannerTex.needsUpdate = true; }
+    var t = PNL.totals || pnlTotals(list);
+    state.pnlRoom = {
+      built: true, total: list.length, totals: t, asof: PNL.asof || '',
+      spec: { x0: PNL_ROOM.x0, x1: PNL_ROOM.x1, z0: PNL_ROOM.z0, z1: PNL_ROOM.z1, h: PNL_ROOM.h,
+              hallDoor: PNL_ROOM.hallDoor, corridor: PNL_ROOM.corridor },
+      panels: metaPanels,
+      canvases: R.panels.map(function (p) { return [p.cv.width, p.cv.height]; })
+    };
+  }
+
+  function buildPnlRoom() {
+    if (PNL_ROOM3D.built) return;
+    var scene = state.scene, R = PNL_ROOM, C = R.corridor;
+    var navy = new THREE.MeshStandardMaterial({ color: 0x101e36, roughness: 0.86, metalness: 0.1 });
+    var navyDeep = new THREE.MeshStandardMaterial({ color: 0x070d18, roughness: 0.92, metalness: 0.08 });
+    navy.color.convertSRGBToLinear(); navyDeep.color.convertSRGBToLinear();   // 진짜 다크 네이비로 보이게(sRGB→linear)
+    var goldDeep = new THREE.MeshStandardMaterial({ color: 0x8a6c1c, roughness: 0.42, metalness: 0.6 });
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.75 });
+    var lampMat = new THREE.MeshBasicMaterial({ color: 0xffe6b8, toneMapped: false });
+    var neonGold = new THREE.MeshBasicMaterial({ color: 0xe7cd77 });
+
+    /* ── ① 중앙홀 남쪽 벽(z=13) 출입문 장식 — 간판·금빛 테두리 (기둥·돌출물 없이 벽면에 붙인다) ── */
+    var D = R.hallDoor;
+    [D.at - D.w / 2 - 0.05, D.at + D.w / 2 + 0.05].forEach(function (px) {
+      var post = new THREE.Mesh(new THREE.BoxGeometry(0.10, D.h, 0.05), goldMat);
+      post.position.set(px, D.h / 2, 12.735); scene.add(post);
+    });
+    var lint = new THREE.Mesh(new THREE.BoxGeometry(D.w + 0.2, 0.07, 0.05), neonGold);
+    lint.position.set(D.at, D.h + 0.04, 12.735); scene.add(lint);
+    var sPlate = new THREE.Mesh(new THREE.BoxGeometry(D.w + 0.16, 1.04, 0.06), navyDeep);
+    sPlate.position.set(D.at, 4.54, 12.70); scene.add(sPlate);
+    var sMesh = new THREE.Mesh(new THREE.PlaneGeometry(D.w, 0.90),
+      new THREE.MeshBasicMaterial({ map: makePnlRoomSignTexture('📈 매매중 전체 현황실', 'FULL PNL ROOM · 전체 종목 평가손익'), toneMapped: false }));
+    sMesh.position.set(D.at, 4.54, 12.655); sMesh.rotation.y = Math.PI; scene.add(sMesh);
+    var thr = new THREE.Mesh(new THREE.BoxGeometry(D.w - 0.1, 0.02, WALL_T + 0.5),
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55 }));
+    thr.position.set(D.at, 0.016, 13); scene.add(thr);
+
+    /* ── ② 연결 복도 — z 13.25~14.75 · x 8.5~17.9 (1.5m 폭) ── */
+    buildWallRun({ axis: 'z', at: C.x0, from: C.z0, to: C.z1, h: C.h, mat: navy, baseMat: goldDeep });
+    var cFloorMat = new THREE.MeshStandardMaterial({ color: 0x14233d, roughness: 0.5, metalness: 0.2 });
+    cFloorMat.color.convertSRGBToLinear();
+    var cFloor = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0, C.z1 - C.z0), cFloorMat);
+    cFloor.rotation.x = -Math.PI / 2;
+    cFloor.position.set((C.x0 + C.x1) / 2, 0.01, (C.z0 + C.z1) / 2);
+    scene.add(cFloor);
+    [C.z0 + 0.2, C.z1 - 0.2].forEach(function (zz) {
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0 - 0.3, 0.012, 0.05),
+        new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.72 }));
+      strip.position.set((C.x0 + C.x1) / 2, 0.02, zz); scene.add(strip);
+    });
+    var cCeil = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0, C.z1 - C.z0), navyDeep);
+    cCeil.rotation.x = Math.PI / 2;
+    cCeil.position.set((C.x0 + C.x1) / 2, C.h, (C.z0 + C.z1) / 2);
+    scene.add(cCeil);
+    var cLine = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0 - 0.8, 0.05, 0.18), lampMat);
+    cLine.position.set((C.x0 + C.x1) / 2, C.h - 0.08, (C.z0 + C.z1) / 2);
+    scene.add(cLine);
+    var cNorth = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0, C.h), navy);
+    cNorth.position.set((C.x0 + C.x1) / 2, C.h / 2, C.z0 + 0.025); scene.add(cNorth);
+    var southLen = 17.25 - C.x0;
+    var cSouth = new THREE.Mesh(new THREE.PlaneGeometry(southLen, C.h), navy);
+    cSouth.position.set(C.x0 + southLen / 2, C.h / 2, C.z1 - 0.025);
+    cSouth.rotation.y = Math.PI; scene.add(cSouth);
+    /* 영화관 동벽 모서리 틈(x 17.25~17.65) 막이 */
+    var cFill = new THREE.Mesh(new THREE.BoxGeometry(0.46, C.h, 0.46), navy);
+    cFill.position.set(17.45, C.h / 2, 14.9); scene.add(cFill);
+    state.colliders.push({ type: 'box', x: 17.45, z: 14.9, hw: 0.23, hd: 0.23 });
+    [10.4, 15.2].forEach(function (lx) {
+      var pl = new THREE.PointLight(0xffd9a8, 0.5, 12, 2);
+      pl.position.set(lx, C.h - 0.7, (C.z0 + C.z1) / 2); scene.add(pl);
+    });
+    var cSign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.54),
+      new THREE.MeshBasicMaterial({ map: makePnlRoomSignTexture('📈 매매중 전체 현황실 →', 'FULL PNL ROOM'), toneMapped: false }));
+    cSign.position.set(13.6, 2.5, C.z1 - 0.035); cSign.rotation.y = Math.PI; scene.add(cSign);
+
+    /* ── ③ 전용 방 — x 17.9~33.9 · z 13.25~30.25 · 높이 6.2m ── */
+    buildWallRun({ axis: 'z', at: R.x0, from: R.z0, to: R.z1, h: R.h, mat: navy, baseMat: goldDeep,
+      doors: [{ at: 14.0, w: 1.5, h: R.door.h }] });
+    buildWallRun({ axis: 'x', at: R.z1, from: R.x0, to: R.x1, h: R.h, mat: navy, baseMat: goldDeep });
+    buildWallRun({ axis: 'z', at: R.x1, from: R.z0, to: R.z1, h: R.h, mat: navy, baseMat: goldDeep });
+    /* 북벽 — 기존 농축산물 전시실 남쪽 벽(z=13 · 안쪽 면 13.25) 앞 네이비 마감 판 */
+    var nWall = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.h), navy);
+    nWall.position.set((R.x0 + R.x1) / 2, R.h / 2, R.z0 + 0.02); scene.add(nWall);
+
+    /* 바닥 — 다크 네이비 · 금빛 원형 문장 · 입구 안내 띠 */
+    var pFloorMat = new THREE.MeshStandardMaterial({ color: 0x12233e, roughness: 0.42, metalness: 0.25 });
+    pFloorMat.color.convertSRGBToLinear();
+    var fMesh = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.z1 - R.z0 - 0.25), pFloorMat);
+    fMesh.rotation.x = -Math.PI / 2;
+    fMesh.position.set((R.x0 + R.x1) / 2, 0.012, (R.z0 + R.z1) / 2 - 0.125);
+    scene.add(fMesh);
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.38, side: THREE.DoubleSide, toneMapped: false });
+    var ring1 = new THREE.Mesh(new THREE.RingGeometry(1.65, 1.72, 64), ringMat);
+    ring1.rotation.x = -Math.PI / 2; ring1.position.set(25.9, 0.024, 21.6); scene.add(ring1);
+    var ring2 = new THREE.Mesh(new THREE.RingGeometry(2.15, 2.20, 64),
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.22, side: THREE.DoubleSide, toneMapped: false }));
+    ring2.rotation.x = -Math.PI / 2; ring2.position.set(25.9, 0.024, 21.6); scene.add(ring2);
+    var run = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 0.12),
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.5, toneMapped: false }));
+    run.rotation.x = -Math.PI / 2; run.position.set(21.95, 0.024, 14.0); scene.add(run);
+
+    /* 천장 · 라인 조명 · 포인트 조명 */
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.z1 - R.z0 - 0.25), navyDeep);
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set((R.x0 + R.x1) / 2, R.h, (R.z0 + R.z1) / 2 - 0.125);
+    scene.add(ceil);
+    [17.2, 21.6, 26.0].forEach(function (zz) {
+      var st = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.05, 0.2), lampMat);
+      st.position.set(25.9, R.h - 0.07, zz); scene.add(st);
+    });
+    [20.9, 25.9, 30.9].forEach(function (xx) {
+      var st = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 12.6), lampMat);
+      st.position.set(xx, R.h - 0.07, 21.6); scene.add(st);
+    });
+    [[21.4, 18.2], [30.2, 18.2], [21.4, 25.2], [30.2, 25.2]].forEach(function (pt) {
+      var pl = new THREE.PointLight(0xffd9a8, 0.5, 18, 2);
+      pl.position.set(pt[0], R.h - 1.1, pt[1]); scene.add(pl);
+    });
+
+    /* ── ④ 3면 대형 전광판 + 정면 상단 총합계 배너 ── */
+    var PW = R.panelW, PH = R.panelH, PY = R.panelY;
+    var defs = [
+      { side: 'front', w: PW, h: PH,
+        pos: [R.x1 - 0.25 - 0.05, PY, 21.6], rotY: -Math.PI / 2,
+        back: [R.x1 - 0.25 - 0.01, PY, 21.6], backGeo: [0.06, PH + 0.24, PW + 0.24] },
+      { side: 'right', w: PW, h: PH,
+        pos: [25.9, PY, R.z1 - 0.25 - 0.05], rotY: Math.PI,
+        back: [25.9, PY, R.z1 - 0.25 - 0.01], backGeo: [PW + 0.24, PH + 0.24, 0.06] },
+      { side: 'left', w: PW, h: PH,
+        pos: [25.9, PY, R.z0 + 0.065], rotY: 0,
+        back: [25.9, PY, R.z0 + 0.035], backGeo: [PW + 0.24, PH + 0.24, 0.06] }
+    ];
+    for (var di = 0; di < defs.length; di++) {
+      var df = defs[di];
+      var backMesh = new THREE.Mesh(new THREE.BoxGeometry(df.backGeo[0], df.backGeo[1], df.backGeo[2]),
+        new THREE.MeshStandardMaterial({ color: 0x121c2e, roughness: 0.5, metalness: 0.4 }));
+      backMesh.position.set(df.back[0], df.back[1], df.back[2]);
+      scene.add(backMesh);
+      var cv = document.createElement('canvas'); cv.width = 1600; cv.height = 640;
+      var tex = pnlRoomTex(cv);
+      var mesh = new THREE.Mesh(new THREE.PlaneGeometry(df.w, df.h),
+        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+      mesh.position.set(df.pos[0], df.pos[1], df.pos[2]);
+      mesh.rotation.y = df.rotY;
+      mesh.userData.hit = { kind: 'pnlroom' };
+      scene.add(mesh);
+      state.pickable.push(mesh);
+      PNL_ROOM3D.panels.push({ side: df.side, cv: cv, tex: tex, mesh: mesh });
+    }
+    var bCv = document.createElement('canvas'); bCv.width = 1800; bCv.height = 100;
+    var bTex = pnlRoomTex(bCv);
+    var bMesh = new THREE.Mesh(new THREE.PlaneGeometry(R.bannerW, R.bannerH),
+      new THREE.MeshBasicMaterial({ map: bTex, toneMapped: false }));
+    bMesh.position.set(R.x1 - 0.25 - 0.05, R.bannerY, 21.6);
+    bMesh.rotation.y = -Math.PI / 2;
+    bMesh.userData.hit = { kind: 'pnlroom' };
+    scene.add(bMesh);
+    state.pickable.push(bMesh);
+    PNL_ROOM3D.bannerCv = bCv; PNL_ROOM3D.bannerTex = bTex; PNL_ROOM3D.bannerMesh = bMesh;
+
+    /* 복도 → 방 서벽 출입구 문틀 금빛 띠 */
+    [13.31, 14.69].forEach(function (zz) {
+      var post = new THREE.Mesh(new THREE.BoxGeometry(0.05, R.door.h, 0.08), goldMat);
+      post.position.set(R.x0 - 0.25 - 0.03, R.door.h / 2, zz); scene.add(post);
+    });
+    var lint2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 1.5), neonGold);
+    lint2.position.set(R.x0 - 0.25 - 0.03, R.door.h + 0.04, 14.0); scene.add(lint2);
+
+    PNL_ROOM3D.built = true;
+    pnlRoomPaintAll();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
      🏗️ 200층 동도·서도 트윈 스카이 타워 (src/tower.js)
      빌드할 때 이 자리에 src/tower.js 내용이 들어간다 — 같은 스코프를 쓴다.
      ══════════════════════════════════════════════════════════════ */
@@ -37308,6 +38100,7 @@
     buildWorld();
     buildKiosk();
     buildEventArea();     // 📈 매매중인 상품 수익율 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
+    buildPnlRoom();       // 📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방 + 3면 전광판
     buildTwinSkyTower();  // 🏗️ 200층 동도·서도 트윈 스카이 타워 — 외관·120F 브릿지·200F 집무실·🛗 엘리베이터
     buildDokdoFishing();  // 🎣 (?v=75) 해변 데크·농장 부두 낚시터 10곳 — 좌대·낚싯대·부표·이름표
     wayfindBuild();       // ⊖ (?v=80) 해변 농장·낚시터 방향 지시 푯말 4곳(홀·통로·동쪽 복도·데크)
@@ -38230,11 +39023,18 @@
           pnl: function () {
             return { asof: PNL.asof, generated_at: PNL.generated_at, basis: PNL.basis,
                      positions: PNL.positions, totals: PNL.totals,
-                     pos: EVT_POS.fame, mesh: !!EVT3D.fame };
+                     pos: EVT_POS.fame, mesh: !!EVT3D.fame, room: state.pnlRoom || null };
           },
           pnlRender: evRenderPnl,
           pnlLoad: pnlLoad,
           pnlData: function () { return PNL.cv ? PNL.cv.toDataURL('image/png') : ''; },   // (?v=82) 판 텍스처 — 검증용
+          pnlRoom: function () { return state.pnlRoom || null; },
+          pnlRoomData: function (i) {
+            var R = PNL_ROOM3D;
+            if (i === 'banner') return R.bannerCv ? R.bannerCv.toDataURL('image/png') : '';
+            var pn = R.panels[i == null ? 0 : i];
+            return pn && pn.cv ? pn.cv.toDataURL('image/png') : '';
+          },
           prices: function () { dkdLoad(); return { asof: PRICES.asof, items: PRICES.items }; },
           shop: function () {
             shopLoad(); dkdLoad();
