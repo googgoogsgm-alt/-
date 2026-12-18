@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🌊 (?v=129) 「매매중 전체 현황실」 전광판·바닥 물결(아른거림) 제거 — ① 3면 전광판·총합계 배너 화면 mesh 를 뒤판(backMesh)보다 0.10m 앞으로 띄우고 polygonOffset(-2) 적용(left 패널은 뒤판과 0.000m 완전 겹침, front/right 는 0.01m 간격이라 캐릭터가 움직일 때 depth 충돌로 물결쳤다) ② 전광판·간판·1층 수익율 게시판 캔버스 텍스처에 밉맵·삼선형 필터·anisotropy 명시, 간판 뒤판 간격 확보 ③ 방·복도 바닥을 무광 매트 타일 텍스처(roughness 0.88·metalness 0.04)로 바꾸고 y 0.025·장식 0.035+polygonOffset·포인트 조명 0.22 로 낮춰 원형 빛 반사 제거 -->
 <!-- 📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방 — 중앙홀 남쪽 벽(z=13) 수익율 게시판 바로 오른쪽 문(x=10.3 · 폭 3.6m) + 1.5m 연결 복도 + 16×17m 다크네이비·골드 방, 정면(동)·오른쪽(남)·왼쪽(북) 3면 대형 전광판(최대 24종목 자동 분할, 패널 터치 → 전체 평가손익 목록), 정면 상단 총합계 배너 · 1층 벽면 게시판 6종목까지 자동 축소 표시(현재 5종목 전부 · 6건 넘으면 옆 전용방 안내) · 종료 종목은 ✅ 수익 종료 / 🛑 손절 종료 배지 + 확정 수익률·확정 손익 고정 표시(현재가는 최신 시세 계속 갱신, 합계는 매매중 활성만 + 종료 N건 별도) · 양면 메모판은 동쪽 벽면으로 이동해 문 앞 동선 확보 · 해변 데크 남동 코트는 방 동쪽·남쪽으로 남김 -->
 <!-- ⭐ (?v=127) ★ 고순도 영구 표기·전용 승패율 — 한 번 뜬 ★ 고순도는 데이터가 변해 꺼져도 원장(signal_ledger.json)에 영구 박제해 3층 전광판·벽 판넬·상세 창에 「★ 고순도(박제 · 날짜)」로 유지, 4시간 연구소 갱신(export_lab_research.py)에서도 즉시 박제, 3층 전체 요약에 「★ 고순도 승패율」(종가 승패 + 실전 손절 반영 승패 + 대기) 표시 -->
 <!-- 📜 (?v=126) 27층 「2027 매매일지 기록관」 자동 연동 — 연구소가 한 시간마다 새로 쓰는 journal_2027.json(청산 기록·원인 분석·대책·복기·실현손익)을 방에 들어올 때·2분마다 fetch 해서 벽 판넬 16개·요약 전광판·매매일지 목록·상세에 그대로 그린다 · 손으로 적은 일지(Supabase j27e*·PIN 편집)는 그대로 두고 같은 종목·같은 진입일이면 한 칸으로 합침(자동이 내용, 손 기록이 사진·쇼츠) · 6AH27 호주달러 1패(-2.50% · -$1,641)의 원인 3건·대책 3건·복기 메모를 폰에서도 잘리지 않게 표시 -->
@@ -36711,8 +36712,9 @@
     var fTex = new THREE.CanvasTexture(fCv);
     fTex.encoding = THREE.sRGBEncoding; fTex.anisotropy = maxAniso;
     var fScreen = new THREE.Mesh(new THREE.PlaneGeometry(F.w, F.h),
-      new THREE.MeshBasicMaterial({ map: fTex, toneMapped: false }));
-    fScreen.position.z = 0.02;
+      new THREE.MeshBasicMaterial({ map: fTex, toneMapped: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));   // (?v=129) 뒤판과 간격 확보 + polygonOffset
+    fScreen.position.z = 0.045;
     fScreen.userData.hit = { kind: 'fame' };
     fame.add(fScreen);
     PNL.cv = fCv; PNL.tex = fTex;           // positions.json 을 읽으면 이 판을 다시 그린다
@@ -36844,8 +36846,39 @@
   function pnlRoomTex(cv) {
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
+    /* (?v=129) 전광판 글씨·줄눈이 캐릭터·카메라 이동 시 아른거리지 않게 밉맵·삼선형 필터를 명시 */
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
+    tex.needsUpdate = true;
     return tex;
+  }
+
+  /* (?v=129) 무광 매트 타일 바닥 텍스처 — 다크 네이비 4×4 타일 + 미세한 줄눈
+     단색 금속 재질이 포인트 조명을 받아 바닥에 만들던 거대한 원형 빛 반사(스페큘러 물결) 제거용 */
+  function pnlRoomFloorTex(rx, ry) {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    var c = cv.getContext('2d');
+    c.fillStyle = '#0e1b30'; c.fillRect(0, 0, 256, 256);
+    for (var ty = 0; ty < 4; ty++) for (var tx = 0; tx < 4; tx++) {
+      c.fillStyle = ((tx + ty) & 1) ? '#10203a' : '#0d192d';
+      c.fillRect(tx * 64, ty * 64, 64, 64);
+    }
+    c.strokeStyle = 'rgba(84,116,168,.16)'; c.lineWidth = 2;
+    for (var k = 0; k <= 4; k++) {
+      c.beginPath(); c.moveTo(k * 64, 0); c.lineTo(k * 64, 256); c.stroke();
+      c.beginPath(); c.moveTo(0, k * 64); c.lineTo(256, k * 64); c.stroke();
+    }
+    var t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    return t;
   }
 
   /* 문 위 간판 · 복도 안내 표지 텍스처 (1024×262) */
@@ -37279,23 +37312,23 @@
     sPlate.position.set(D.at, 4.54, 12.70); scene.add(sPlate);
     var sMesh = new THREE.Mesh(new THREE.PlaneGeometry(D.w, 0.90),
       new THREE.MeshBasicMaterial({ map: makePnlRoomSignTexture('📈 매매중 전체 현황실', 'FULL PNL ROOM · 전체 종목 평가손익'), toneMapped: false }));
-    sMesh.position.set(D.at, 4.54, 12.655); sMesh.rotation.y = Math.PI; scene.add(sMesh);
+    sMesh.position.set(D.at, 4.54, 12.63); sMesh.rotation.y = Math.PI; scene.add(sMesh);   // (?v=129) 뒤판과 4cm 이상 분리
     var thr = new THREE.Mesh(new THREE.BoxGeometry(D.w - 0.1, 0.02, WALL_T + 0.5),
       new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55 }));
     thr.position.set(D.at, 0.016, 13); scene.add(thr);
 
     /* ── ② 연결 복도 — z 13.25~14.75 · x 8.5~17.9 (1.5m 폭) ── */
     buildWallRun({ axis: 'z', at: C.x0, from: C.z0, to: C.z1, h: C.h, mat: navy, baseMat: goldDeep });
-    var cFloorMat = new THREE.MeshStandardMaterial({ color: 0x14233d, roughness: 0.5, metalness: 0.2 });
-    cFloorMat.color.convertSRGBToLinear();
+    /* (?v=129) 복도 바닥 — 무광 매트 타일(roughness 0.88 · metalness 0.04), y 0.018 */
+    var cFloorMat = new THREE.MeshStandardMaterial({ map: pnlRoomFloorTex((C.x1 - C.x0) / 2, (C.z1 - C.z0) / 2), roughness: 0.88, metalness: 0.04 });
     var cFloor = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0, C.z1 - C.z0), cFloorMat);
     cFloor.rotation.x = -Math.PI / 2;
-    cFloor.position.set((C.x0 + C.x1) / 2, 0.01, (C.z0 + C.z1) / 2);
+    cFloor.position.set((C.x0 + C.x1) / 2, 0.018, (C.z0 + C.z1) / 2);
     scene.add(cFloor);
     [C.z0 + 0.2, C.z1 - 0.2].forEach(function (zz) {
       var strip = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0 - 0.3, 0.012, 0.05),
         new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.72 }));
-      strip.position.set((C.x0 + C.x1) / 2, 0.02, zz); scene.add(strip);
+      strip.position.set((C.x0 + C.x1) / 2, 0.026, zz); scene.add(strip);
     });
     var cCeil = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0, C.z1 - C.z0), navyDeep);
     cCeil.rotation.x = Math.PI / 2;
@@ -37320,7 +37353,7 @@
     });
     var cSign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.54),
       new THREE.MeshBasicMaterial({ map: makePnlRoomSignTexture('📈 매매중 전체 현황실 →', 'FULL PNL ROOM'), toneMapped: false }));
-    cSign.position.set(13.6, 2.5, C.z1 - 0.035); cSign.rotation.y = Math.PI; scene.add(cSign);
+    cSign.position.set(13.6, 2.5, C.z1 - 0.08); cSign.rotation.y = Math.PI; scene.add(cSign);   // (?v=129) 벽면과 5cm 이상 분리
 
     /* ── ③ 전용 방 — x 17.9~33.9 · z 13.25~30.25 · 높이 6.2m ── */
     buildWallRun({ axis: 'z', at: R.x0, from: R.z0, to: R.z1, h: R.h, mat: navy, baseMat: goldDeep,
@@ -37331,22 +37364,22 @@
     var nWall = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.h), navy);
     nWall.position.set((R.x0 + R.x1) / 2, R.h / 2, R.z0 + 0.02); scene.add(nWall);
 
-    /* 바닥 — 다크 네이비 · 금빛 원형 문장 · 입구 안내 띠 */
-    var pFloorMat = new THREE.MeshStandardMaterial({ color: 0x12233e, roughness: 0.42, metalness: 0.25 });
-    pFloorMat.color.convertSRGBToLinear();
+    /* 바닥 (?v=129) — 다크 네이비 무광 매트 타일(roughness 0.88 · metalness 0.04) · 금빛 원형 문장 · 입구 안내 띠
+       y 를 0.025 로 띄우고 장식은 y 0.035 + polygonOffset 으로 분리해 Z-fighting 을 막는다 */
+    var pFloorMat = new THREE.MeshStandardMaterial({ map: pnlRoomFloorTex((R.x1 - R.x0 - 0.5) / 2, (R.z1 - R.z0 - 0.25) / 2), roughness: 0.88, metalness: 0.04 });
     var fMesh = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.z1 - R.z0 - 0.25), pFloorMat);
     fMesh.rotation.x = -Math.PI / 2;
-    fMesh.position.set((R.x0 + R.x1) / 2, 0.012, (R.z0 + R.z1) / 2 - 0.125);
+    fMesh.position.set((R.x0 + R.x1) / 2, 0.025, (R.z0 + R.z1) / 2 - 0.125);
     scene.add(fMesh);
-    var ringMat = new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.38, side: THREE.DoubleSide, toneMapped: false });
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.38, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     var ring1 = new THREE.Mesh(new THREE.RingGeometry(1.65, 1.72, 64), ringMat);
-    ring1.rotation.x = -Math.PI / 2; ring1.position.set(25.9, 0.024, 21.6); scene.add(ring1);
+    ring1.rotation.x = -Math.PI / 2; ring1.position.set(25.9, 0.035, 21.6); scene.add(ring1);
     var ring2 = new THREE.Mesh(new THREE.RingGeometry(2.15, 2.20, 64),
-      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.22, side: THREE.DoubleSide, toneMapped: false }));
-    ring2.rotation.x = -Math.PI / 2; ring2.position.set(25.9, 0.024, 21.6); scene.add(ring2);
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.22, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    ring2.rotation.x = -Math.PI / 2; ring2.position.set(25.9, 0.035, 21.6); scene.add(ring2);
     var run = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 0.12),
-      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.5, toneMapped: false }));
-    run.rotation.x = -Math.PI / 2; run.position.set(21.95, 0.024, 14.0); scene.add(run);
+      new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.5, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    run.rotation.x = -Math.PI / 2; run.position.set(21.95, 0.035, 14.0); scene.add(run);
 
     /* 천장 · 라인 조명 · 포인트 조명 */
     var ceil = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.z1 - R.z0 - 0.25), navyDeep);
@@ -37362,22 +37395,26 @@
       st.position.set(xx, R.h - 0.07, 21.6); scene.add(st);
     });
     [[21.4, 18.2], [30.2, 18.2], [21.4, 25.2], [30.2, 25.2]].forEach(function (pt) {
-      var pl = new THREE.PointLight(0xffd9a8, 0.5, 18, 2);
+      /* (?v=129) 바닥 원형 빛 덩어리(스페큘러) 완화 — 0.5 → 0.22, 거리 22 */
+      var pl = new THREE.PointLight(0xffd9a8, 0.22, 22, 2);
       pl.position.set(pt[0], R.h - 1.1, pt[1]); scene.add(pl);
     });
 
     /* ── ④ 3면 대형 전광판 + 정면 상단 총합계 배너 ── */
     var PW = R.panelW, PH = R.panelH, PY = R.panelY;
+    /* (?v=129) 전광판 Z-fighting 제거 — backMesh(두께 0.06) 앞면보다 화면 mesh 를 0.10m 앞으로 띄운다.
+       (이전 left 패널은 backMesh 앞면과 0.000m 완전 겹침, front/right 는 0.01m 간격이라
+        캐릭터·카메라가 움직이면 모바일 depth buffer 에서 물결처럼 아른거렸다) */
     var defs = [
       { side: 'front', w: PW, h: PH,
-        pos: [R.x1 - 0.25 - 0.05, PY, 21.6], rotY: -Math.PI / 2,
-        back: [R.x1 - 0.25 - 0.01, PY, 21.6], backGeo: [0.06, PH + 0.24, PW + 0.24] },
+        pos: [R.x1 - 0.25 - 0.15, PY, 21.6], rotY: -Math.PI / 2,
+        back: [R.x1 - 0.25 - 0.02, PY, 21.6], backGeo: [0.06, PH + 0.24, PW + 0.24] },
       { side: 'right', w: PW, h: PH,
-        pos: [25.9, PY, R.z1 - 0.25 - 0.05], rotY: Math.PI,
-        back: [25.9, PY, R.z1 - 0.25 - 0.01], backGeo: [PW + 0.24, PH + 0.24, 0.06] },
+        pos: [25.9, PY, R.z1 - 0.25 - 0.15], rotY: Math.PI,
+        back: [25.9, PY, R.z1 - 0.25 - 0.02], backGeo: [PW + 0.24, PH + 0.24, 0.06] },
       { side: 'left', w: PW, h: PH,
-        pos: [25.9, PY, R.z0 + 0.065], rotY: 0,
-        back: [25.9, PY, R.z0 + 0.035], backGeo: [PW + 0.24, PH + 0.24, 0.06] }
+        pos: [25.9, PY, R.z0 + 0.15], rotY: 0,
+        back: [25.9, PY, R.z0 + 0.02], backGeo: [PW + 0.24, PH + 0.24, 0.06] }
     ];
     for (var di = 0; di < defs.length; di++) {
       var df = defs[di];
@@ -37388,7 +37425,8 @@
       var cv = document.createElement('canvas'); cv.width = 1600; cv.height = 640;
       var tex = pnlRoomTex(cv);
       var mesh = new THREE.Mesh(new THREE.PlaneGeometry(df.w, df.h),
-        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       mesh.position.set(df.pos[0], df.pos[1], df.pos[2]);
       mesh.rotation.y = df.rotY;
       mesh.userData.hit = { kind: 'pnlroom' };
@@ -37399,8 +37437,9 @@
     var bCv = document.createElement('canvas'); bCv.width = 1800; bCv.height = 100;
     var bTex = pnlRoomTex(bCv);
     var bMesh = new THREE.Mesh(new THREE.PlaneGeometry(R.bannerW, R.bannerH),
-      new THREE.MeshBasicMaterial({ map: bTex, toneMapped: false }));
-    bMesh.position.set(R.x1 - 0.25 - 0.05, R.bannerY, 21.6);
+      new THREE.MeshBasicMaterial({ map: bTex, toneMapped: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    bMesh.position.set(R.x1 - 0.25 - 0.15, R.bannerY, 21.6);
     bMesh.rotation.y = -Math.PI / 2;
     bMesh.userData.hit = { kind: 'pnlroom' };
     scene.add(bMesh);
