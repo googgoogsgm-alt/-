@@ -4,15 +4,15 @@
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-20 03:05 KST",
-  "generated_label": "2026.12.20 03:05 KST",
+  "generated_at": "2026-12-20 07:05 KST",
+  "generated_label": "2026.12.20 07:05 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
-  "inflection_at": "2026-12-20 03:04 KST",
+  "inflection_at": "2026-12-20 07:05 KST",
   "inflection_source": "live",
   "forecast_at": "2026-12-19 09:39:56 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2026-12-20 02:59 KST",
+  "positions_asof": "2026-12-20 06:59 KST",
   "positions_count": 6,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -924,7 +924,7 @@
   "delay": 13,
   "hold": 0,
   "note": "13종목이 일부 지연입니다 — 가격·거시 기준일을 확인하세요(나머지 0종목 정상).",
-  "checked_at": "2026-12-20 03:05 KST"
+  "checked_at": "2026-12-20 07:05 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-19 09:42 KST",
@@ -1100,7 +1100,7 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2026-12-20 03:04 KST",
+  "computed_at": "2026-12-20 07:05 KST",
   "cached": false,
   "slots_filled": 13,
   "ledger": {
@@ -1215,13 +1215,6 @@
       "label": "이동평균 이격",
       "text": "20일 -0.3% · 60일 -6.7% · 200일 -14.7%",
       "tone": "buy"
-     },
-     {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 106910 (전주 -719) · 52주 백분위 31.2%",
-      "tone": "flat"
      },
      {
       "kind": "flow",
@@ -1374,7 +1367,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -1440,8 +1433,8 @@
    "counter": {
     "side": "",
     "side_label": "관망",
-    "counter_argument": "COT 52주 수급 — 2026-12-16 · 순매수 106910 (전주 -719) · 52주 백분위 31.2%",
-    "counter_count": 10,
+    "counter_argument": "일별 OI 추이 — 총 OI 311146 (1.0%) · 가격 하락 + OI 증가 (신규 매도 압력 · 하락 강화)",
+    "counter_count": 9,
     "risks": [],
     "invalidation": {
      "conditions": [
@@ -1475,7 +1468,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2076,13 +2069,6 @@
       "tone": "buy"
      },
      {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -20840 (전주 2868) · 52주 백분위 58.2%",
-      "tone": "flat"
-     },
-     {
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
@@ -2212,7 +2198,7 @@
      "oi_date": "2026-12-17",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -2278,8 +2264,8 @@
    "counter": {
     "side": "",
     "side_label": "관망",
-    "counter_argument": "COT 52주 수급 — 2026-12-16 · 순매수 -20840 (전주 2868) · 52주 백분위 58.2%",
-    "counter_count": 8,
+    "counter_argument": "거시 · 달러인덱스 — 106.29 (0.23%) · 20일선 위(상승)",
+    "counter_count": 7,
     "risks": [],
     "invalidation": {
      "conditions": [
@@ -2313,7 +2299,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2773,13 +2759,6 @@
       "tone": "buy"
      },
      {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -126089 (전주 -4041) · 52주 백분위 24.6%",
-      "tone": "flat"
-     },
-     {
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
@@ -2909,7 +2888,7 @@
      "oi_date": "2026-12-17",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3034,12 +3013,6 @@
        "label": "위험 회피",
        "value": 30,
        "text": "VIX 가 30 위로 급등하면(지금 17.39) 위험 회피 구간으로 보아 진입을 보류합니다."
-      },
-      {
-       "kind": "flow",
-       "label": "수급 소멸",
-       "value": 50,
-       "text": "COT 52주 백분위가 지금 24.6% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
      "text": "종가가 무효선 0.68979 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -3053,7 +3026,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3699,13 +3672,6 @@
       "tone": "buy"
      },
      {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -673617 (전주 25279) · 52주 백분위 75.3%",
-      "tone": "flat"
-     },
-     {
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
@@ -3849,7 +3815,7 @@
      "oi_date": "2026-12-17",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3915,8 +3881,8 @@
    "counter": {
     "side": "",
     "side_label": "관망",
-    "counter_argument": "COT 52주 수급 — 2026-12-16 · 순매수 -673617 (전주 25279) · 52주 백분위 75.3%",
-    "counter_count": 8,
+    "counter_argument": "거시 · 달러인덱스 — 106.29 (0.23%) · 20일선 위(상승)",
+    "counter_count": 7,
     "risks": [],
     "invalidation": {
      "conditions": [
@@ -3950,7 +3916,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4345,10 +4311,10 @@
     "tone": "flat",
     "grade": "중립",
     "score": {
-     "buy": 1.5,
+     "buy": 0,
      "sell": 0,
      "threshold": 3,
-     "allowed": 1.5
+     "allowed": 0
     },
     "high_purity": false,
     "purity_sides": [],
@@ -4356,17 +4322,8 @@
     "hold": false
    },
    "reasons": {
-    "summary": "중립 관망 — 매수 1.5점·매도 0점으로 기준 3점에 미달합니다. 52주 수급 백분위 7.3% 바닥 극단치.",
+    "summary": "중립 관망 — 매수 0점·매도 0점으로 기준 3점에 미달합니다. 점수를 만든 신호가 없습니다.",
     "items": [
-     {
-      "kind": "signal",
-      "code": "COT_EXTREME_LOW",
-      "label": "COT 52주 바닥 극단",
-      "text": "52주 수급 백분위 7.3% 바닥 극단치",
-      "score": 1.5,
-      "side": "buy",
-      "tone": "buy"
-     },
      {
       "kind": "indicator",
       "code": "MACD",
@@ -4393,13 +4350,6 @@
       "code": "MA",
       "label": "이동평균 이격",
       "text": "20일 -2.5% · 60일 -2.6% · 200일 -14.8%",
-      "tone": "buy"
-     },
-     {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -238685 (전주 6257) · 52주 백분위 7.3%",
       "tone": "buy"
      },
      {
@@ -4536,7 +4486,7 @@
     "return_pct": -3.2,
     "pnl_usd": -1180.0,
     "alert": "12/04 상승 신호 5.5점",
-    "asof": "2026-12-20 02:59 KST",
+    "asof": "2026-12-20 06:59 KST",
     "unit": "USD/MMBtu",
     "target1": 3.95,
     "target2": 4.25,
@@ -4558,7 +4508,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4624,8 +4574,8 @@
    "counter": {
     "side": "",
     "side_label": "관망",
-    "counter_argument": "COT 52주 바닥 극단 — 52주 수급 백분위 7.3% 바닥 극단치",
-    "counter_count": 9,
+    "counter_argument": "거시 · 달러인덱스 — 106.29 (0.23%) · 20일선 위(상승)",
+    "counter_count": 7,
     "risks": [
      "롤오버 준비 · 만기 잔존 6거래일 — 롤오버 준비"
     ],
@@ -4661,7 +4611,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5250,13 +5200,6 @@
      },
      {
       "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -81465 (전주 -5947) · 52주 백분위 25%",
-      "tone": "flat"
-     },
-     {
-      "kind": "flow",
       "code": "OI",
       "label": "일별 OI 추이",
       "text": "총 OI 544401 (0.3%) · 가격 하락 + OI 증가 (신규 매도 압력 · 하락 강화)",
@@ -5394,7 +5337,7 @@
     "return_pct": 0.79,
     "pnl_usd": 215.0,
     "alert": "12/16~17 바닥 매수 3점",
-    "asof": "2026-12-20 02:59 KST",
+    "asof": "2026-12-20 06:59 KST",
     "unit": "¢/bu",
     "target1": 600.25,
     "target2": 729.5,
@@ -5416,7 +5359,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5541,12 +5484,6 @@
        "label": "위험 회피",
        "value": 30,
        "text": "VIX 가 30 위로 급등하면(지금 17.39) 위험 회피 구간으로 보아 진입을 보류합니다."
-      },
-      {
-       "kind": "flow",
-       "label": "수급 소멸",
-       "value": 50,
-       "text": "COT 52주 백분위가 지금 25% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
      "text": "종가가 무효선 522.58 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -5560,7 +5497,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6131,18 +6068,18 @@
     "tone": "buy",
     "grade": "일반 변곡",
     "score": {
-     "buy": 4.5,
+     "buy": 3,
      "sell": 0,
      "threshold": 3,
-     "allowed": 4.5
+     "allowed": 3
     },
     "high_purity": false,
     "purity_sides": [],
-    "confidence": "보통",
+    "confidence": "낮음",
     "hold": false
    },
    "reasons": {
-    "summary": "바닥 매수 4.5점(기준 3점) — -100 상향 돌파 · 52주 수급 백분위 5.9% 바닥 극단치.",
+    "summary": "바닥 매수 3점(기준 3점) — -100 상향 돌파.",
     "items": [
      {
       "kind": "signal",
@@ -6150,15 +6087,6 @@
       "label": "CCI 침체권 탈출",
       "text": "-100 상향 돌파",
       "score": 2,
-      "side": "buy",
-      "tone": "buy"
-     },
-     {
-      "kind": "signal",
-      "code": "COT_EXTREME_LOW",
-      "label": "COT 52주 바닥 극단",
-      "text": "52주 수급 백분위 5.9% 바닥 극단치",
-      "score": 1.5,
       "side": "buy",
       "tone": "buy"
      },
@@ -6188,13 +6116,6 @@
       "code": "MA",
       "label": "이동평균 이격",
       "text": "20일 -0.7% · 60일 -9.2% · 200일 -9.4%",
-      "tone": "buy"
-     },
-     {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -645 (전주 7030) · 52주 백분위 5.9%",
       "tone": "buy"
      },
      {
@@ -6334,7 +6255,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6392,13 +6313,13 @@
      "title": "③ 실제 진입 신호",
      "on": true,
      "status": "진입",
-     "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 1.44",
+     "summary": "진입 조건 충족 — 점수 3점 · 거시·수급 지지 · 손익비 1.44",
      "checks": [
       {
        "label": "점수",
        "ok": true,
        "required": true,
-       "detail": "4.5 / 기준 3점"
+       "detail": "3 / 기준 3점"
       },
       {
        "label": "고순도",
@@ -6431,8 +6352,8 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "MACD 12,130,9 — 히스토그램 -0.71 · 시그널 아래(약세)\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
-    "counter_count": 1,
+    "counter_argument": "점수 여유 없음 — 3점 — 기준 3점 턱걸이입니다. 한 지표만 뒤집혀도 판정이 중립으로 돌아갑니다.",
+    "counter_count": 2,
     "risks": [],
     "invalidation": {
      "conditions": [
@@ -6459,12 +6380,6 @@
        "label": "위험 회피",
        "value": 30,
        "text": "VIX 가 30 위로 급등하면(지금 17.39) 위험 회피 구간으로 보아 진입을 보류합니다."
-      },
-      {
-       "kind": "flow",
-       "label": "수급 소멸",
-       "value": 50,
-       "text": "COT 52주 백분위가 지금 5.9% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
      "text": "종가가 무효선 76.50 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -6478,7 +6393,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6690,7 +6605,7 @@
     "side": "buy",
     "on": true,
     "purity": false,
-    "score": 4.5,
+    "score": 3,
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
@@ -6701,7 +6616,7 @@
       "label": "점수",
       "ok": true,
       "required": true,
-      "detail": "4.5 / 기준 3점"
+      "detail": "3 / 기준 3점"
      },
      {
       "label": "고순도",
@@ -6728,7 +6643,7 @@
       "detail": "1.44 / 기준 1.2"
      }
     ],
-    "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 1.44",
+    "summary": "진입 조건 충족 — 점수 3점 · 거시·수급 지지 · 손익비 1.44",
     "note": ""
    },
    "lock": {
@@ -7124,13 +7039,6 @@
       "tone": "buy"
      },
      {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -88451 (전주 -9489) · 52주 백분위 35.6%",
-      "tone": "flat"
-     },
-     {
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
@@ -7255,7 +7163,7 @@
     "return_pct": -1.65,
     "pnl_usd": -1086.0,
     "alert": "12/09 ★ 고순도 상승 신호 4.5점",
-    "asof": "2026-12-20 02:59 KST",
+    "asof": "2026-12-20 06:59 KST",
     "unit": "USD/AUD",
     "target1": 0.665,
     "target2": 0.6715,
@@ -7277,7 +7185,7 @@
      "oi_date": "2026-12-17",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7402,12 +7310,6 @@
        "label": "위험 회피",
        "value": 30,
        "text": "VIX 가 30 위로 급등하면(지금 17.39) 위험 회피 구간으로 보아 진입을 보류합니다."
-      },
-      {
-       "kind": "flow",
-       "label": "수급 소멸",
-       "value": 50,
-       "text": "COT 52주 백분위가 지금 35.6% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
      "text": "종가가 무효선 0.64000 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -7421,7 +7323,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8007,10 +7909,10 @@
    "contract": "BTCF27",
    "next_contract": "BTCG27",
    "kiwoom_code": "BTCF27",
-   "price": 46840,
-   "price_fmt": "46,840",
+   "price": 47315,
+   "price_fmt": "47,315",
    "prev_close": 45680,
-   "change_pct": 2.54,
+   "change_pct": 3.58,
    "price_date": "2026-12-19",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -8029,18 +7931,18 @@
     "tone": "buy",
     "grade": "일반 변곡",
     "score": {
-     "buy": 5.5,
+     "buy": 4,
      "sell": 0,
      "threshold": 3,
-     "allowed": 5.5
+     "allowed": 4
     },
     "high_purity": false,
     "purity_sides": [],
-    "confidence": "보통",
+    "confidence": "낮음",
     "hold": false
    },
    "reasons": {
-    "summary": "바닥 매수 5.5점(기준 3점) — CCI·MACD 동반 상승 · 52주 수급 백분위 0.0% 바닥 극단치 · 과매도 30 탈출.",
+    "summary": "바닥 매수 4점(기준 3점) — CCI·MACD 동반 상승 · 과매도 30 탈출 · RSI14 저점 상승 반전.",
     "items": [
      {
       "kind": "signal",
@@ -8048,15 +7950,6 @@
       "label": "MACD·CCI 상승 다이버전스",
       "text": "CCI·MACD 동반 상승",
       "score": 2,
-      "side": "buy",
-      "tone": "buy"
-     },
-     {
-      "kind": "signal",
-      "code": "COT_EXTREME_LOW",
-      "label": "COT 52주 바닥 극단",
-      "text": "52주 수급 백분위 0.0% 바닥 극단치",
-      "score": 1.5,
       "side": "buy",
       "tone": "buy"
      },
@@ -8082,36 +7975,29 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 -1617 · 시그널 아래(약세)",
+      "text": "히스토그램 -1564 · 시그널 아래(약세)",
       "tone": "sell"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-156.4 · 침체(-100↓) (전일 -166.4)",
+      "text": "-155.5 · 침체(-100↓) (전일 -166.4)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "31.2 · 중립 (전일 27.5)",
+      "text": "32.6 · 중립 (전일 27.5)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -9.5% · 60일 -32.5% · 200일 -33.7%",
+      "text": "20일 -8.6% · 60일 -31.8% · 200일 -33.0%",
       "tone": "buy"
-     },
-     {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -1075 (전주 -1311) · 52주 백분위 0%",
-      "tone": "flat"
      },
      {
       "kind": "macro",
@@ -8138,7 +8024,7 @@
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(10503)의 50% 미만 (529) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(10503)의 50% 미만 (591) — 롤오버 저거래량 아티팩트",
       "tone": "warn"
      }
     ]
@@ -8157,7 +8043,7 @@
      "p10_fmt": "40,288",
      "p90_fmt": "49,108",
      "up_pct": 41.9,
-     "chg_pct": -2.6,
+     "chg_pct": -3.6,
      "down_pct": 58.1,
      "flat_pct": 0.0,
      "hit_pct": 48.8,
@@ -8179,7 +8065,7 @@
      "p10_fmt": "31,016",
      "p90_fmt": "50,661",
      "up_pct": 45.6,
-     "chg_pct": -3.4,
+     "chg_pct": -4.4,
      "down_pct": 54.4,
      "flat_pct": 0.0,
      "hit_pct": 48.2,
@@ -8201,7 +8087,7 @@
      "p10_fmt": "32,512",
      "p90_fmt": "61,309",
      "up_pct": 51.2,
-     "chg_pct": -3.3,
+     "chg_pct": -4.3,
      "down_pct": 48.8,
      "flat_pct": 0.0,
      "hit_pct": 56.7,
@@ -8220,7 +8106,7 @@
     "low_60": 44035,
     "high_60": 87700,
     "atr14": 2081,
-    "atr_pct": 4.44
+    "atr_pct": 4.4
    },
    "oi": {
     "date": "2026-12-17",
@@ -8241,11 +8127,11 @@
     "side": "buy",
     "entry_date": "2026-12-18",
     "entry_price": 45500.0,
-    "price": 46840.0,
-    "return_pct": 2.95,
-    "pnl_usd": 6700.0,
+    "price": 47350.0,
+    "return_pct": 4.07,
+    "pnl_usd": 9250.0,
     "alert": "12/17 바닥 매수 6점",
-    "asof": "2026-12-20 02:59 KST",
+    "asof": "2026-12-20 06:59 KST",
     "unit": "USD/BTC",
     "target1": 62515.0,
     "target2": 87700.0,
@@ -8267,7 +8153,7 @@
      "oi_date": "2026-12-17",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8325,13 +8211,13 @@
      "title": "③ 실제 진입 신호",
      "on": true,
      "status": "진입",
-     "summary": "진입 조건 충족 — 점수 5.5점 · 거시·수급 지지 · 손익비 3.95",
+     "summary": "진입 조건 충족 — 점수 4점 · 거시·수급 지지 · 손익비 3.41",
      "checks": [
       {
        "label": "점수",
        "ok": true,
        "required": true,
-       "detail": "5.5 / 기준 3점"
+       "detail": "4 / 기준 3점"
       },
       {
        "label": "고순도",
@@ -8355,7 +8241,7 @@
        "label": "손익비",
        "ok": true,
        "required": true,
-       "detail": "3.95 / 기준 1.2"
+       "detail": "3.41 / 기준 1.2"
       }
      ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
@@ -8364,7 +8250,7 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "MACD 12,130,9 — 히스토그램 -1617 · 시그널 아래(약세)\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
+    "counter_argument": "MACD 12,130,9 — 히스토그램 -1564 · 시그널 아래(약세)\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
     "counter_count": 1,
     "risks": [],
     "invalidation": {
@@ -8392,12 +8278,6 @@
        "label": "위험 회피",
        "value": 30,
        "text": "VIX 가 30 위로 급등하면(지금 17.39) 위험 회피 구간으로 보아 진입을 보류합니다."
-      },
-      {
-       "kind": "flow",
-       "label": "수급 소멸",
-       "value": 50,
-       "text": "COT 52주 백분위가 지금 0% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
      "text": "종가가 무효선 42,994 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -8411,7 +8291,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8432,7 +8312,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "46840",
+      "detail": "47315",
       "hard": true,
       "data": true,
       "info": false
@@ -8584,7 +8464,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "44035 < 46840",
+      "detail": "44035 < 47315",
       "hard": false,
       "data": false,
       "info": true
@@ -8592,7 +8472,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "46840 < 62040",
+      "detail": "47315 < 62040",
       "hard": false,
       "data": false,
       "info": true
@@ -8623,18 +8503,18 @@
     "side": "buy",
     "on": true,
     "purity": false,
-    "score": 5.5,
+    "score": 4,
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": 3.95,
+    "rr": 3.41,
     "rr_min": 1.2,
     "checks": [
      {
       "label": "점수",
       "ok": true,
       "required": true,
-      "detail": "5.5 / 기준 3점"
+      "detail": "4 / 기준 3점"
      },
      {
       "label": "고순도",
@@ -8658,10 +8538,10 @@
       "label": "손익비",
       "ok": true,
       "required": true,
-      "detail": "3.95 / 기준 1.2"
+      "detail": "3.41 / 기준 1.2"
      }
     ],
-    "summary": "진입 조건 충족 — 점수 5.5점 · 거시·수급 지지 · 손익비 3.95",
+    "summary": "진입 조건 충족 — 점수 4점 · 거시·수급 지지 · 손익비 3.41",
     "note": ""
    },
    "lock": {
@@ -8805,10 +8685,10 @@
     "base": null,
     "elapsed": 1,
     "prob": {
-     "5": 0.1594,
-     "10": 0.2887,
-     "20": 0.5109,
-     "30": 0.6668
+     "5": 0.1622,
+     "10": 0.2912,
+     "20": 0.5124,
+     "30": 0.6673
     },
     "prob_base": {
      "5": 0.1734,
@@ -8817,9 +8697,9 @@
      "30": 0.7021
     },
     "upside": {
-     "0.25": 50690.542995,
-     "0.5": 54291.321038,
-     "0.75": 59411.502534
+     "0.25": 51165.542995,
+     "0.5": 54766.321038,
+     "0.75": 59886.502534
     },
     "upside_atr": {
      "0.25": 1.85,
@@ -8834,17 +8714,17 @@
      "p90": 66.1
     },
     "race": {
-     "t1_first": 0.302,
-     "stop_first": 0.677,
+     "t1_first": 0.322,
+     "stop_first": 0.652,
      "n": 6761,
      "dist": {
-      "t1_atr": 7.53,
-      "stop_atr": 1.89
+      "t1_atr": 7.3,
+      "stop_atr": 2.12
      }
     },
     "race2": {
-     "t2_first": 0.132,
-     "stop_first": 0.715
+     "t2_first": 0.136,
+     "stop_first": 0.694
     },
     "levels": {
      "target1": 62515.0,
@@ -8857,8 +8737,8 @@
      "offset": 0.0,
      "ratio": 1.0,
      "date": "2026-12-19",
-     "continuous_close": 47270.0,
-     "contract_close": 47270.0,
+     "continuous_close": 47315.0,
+     "contract_close": 47315.0,
      "source": "active_contract",
      "note": "2026-12-19 종가 기준 BTC=F = 연속선 +0.0 (0.0%)"
     },
@@ -8986,18 +8866,18 @@
     "tone": "buy",
     "grade": "일반 변곡",
     "score": {
-     "buy": 4.5,
+     "buy": 3,
      "sell": 0,
      "threshold": 3,
-     "allowed": 4.5
+     "allowed": 3
     },
     "high_purity": false,
     "purity_sides": [],
-    "confidence": "보통",
+    "confidence": "낮음",
     "hold": false
    },
    "reasons": {
-    "summary": "바닥 매수 4.5점(기준 3점) — -100 상향 돌파 · 52주 수급 백분위 12.0% 바닥 극단치.",
+    "summary": "바닥 매수 3점(기준 3점) — -100 상향 돌파.",
     "items": [
      {
       "kind": "signal",
@@ -9005,15 +8885,6 @@
       "label": "CCI 침체권 탈출",
       "text": "-100 상향 돌파",
       "score": 2,
-      "side": "buy",
-      "tone": "buy"
-     },
-     {
-      "kind": "signal",
-      "code": "COT_EXTREME_LOW",
-      "label": "COT 52주 바닥 극단",
-      "text": "52주 수급 백분위 12.0% 바닥 극단치",
-      "score": 1.5,
       "side": "buy",
       "tone": "buy"
      },
@@ -9043,13 +8914,6 @@
       "code": "MA",
       "label": "이동평균 이격",
       "text": "20일 -0.1% · 60일 -7.9% · 200일 -22.8%",
-      "tone": "buy"
-     },
-     {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -66888 (전주 10798) · 52주 백분위 12%",
       "tone": "buy"
      },
      {
@@ -9182,7 +9046,7 @@
      "oi_date": "2026-12-17",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9246,7 +9110,7 @@
        "label": "점수",
        "ok": true,
        "required": true,
-       "detail": "4.5 / 기준 3점"
+       "detail": "3 / 기준 3점"
       },
       {
        "label": "고순도",
@@ -9279,8 +9143,8 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "손익비 미달 — 0.04 — 기준 1.2 에 못 미칩니다. 목표까지 거리가 손절 거리보다 짧습니다.",
-    "counter_count": 1,
+    "counter_argument": "점수 여유 없음 — 3점 — 기준 3점 턱걸이입니다. 한 지표만 뒤집혀도 판정이 중립으로 돌아갑니다.",
+    "counter_count": 2,
     "risks": [],
     "invalidation": {
      "conditions": [
@@ -9307,12 +9171,6 @@
        "label": "위험 회피",
        "value": 30,
        "text": "VIX 가 30 위로 급등하면(지금 17.39) 위험 회피 구간으로 보아 진입을 보류합니다."
-      },
-      {
-       "kind": "flow",
-       "label": "수급 소멸",
-       "value": 50,
-       "text": "COT 52주 백분위가 지금 12% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
      "text": "종가가 무효선 54.925 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -9326,7 +9184,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9538,7 +9396,7 @@
     "side": "buy",
     "on": false,
     "purity": false,
-    "score": 4.5,
+    "score": 3,
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
@@ -9549,7 +9407,7 @@
       "label": "점수",
       "ok": true,
       "required": true,
-      "detail": "4.5 / 기준 3점"
+      "detail": "3 / 기준 3점"
      },
      {
       "label": "고순도",
@@ -9876,10 +9734,10 @@
     "tone": "flat",
     "grade": "중립",
     "score": {
-     "buy": 1.5,
+     "buy": 0,
      "sell": 0,
      "threshold": 3,
-     "allowed": 1.5
+     "allowed": 0
     },
     "high_purity": false,
     "purity_sides": [],
@@ -9887,17 +9745,8 @@
     "hold": false
    },
    "reasons": {
-    "summary": "중립 관망 — 매수 1.5점·매도 0점으로 기준 3점에 미달합니다. 52주 수급 백분위 0.0% 바닥 극단치.",
+    "summary": "중립 관망 — 매수 0점·매도 0점으로 기준 3점에 미달합니다. 점수를 만든 신호가 없습니다.",
     "items": [
-     {
-      "kind": "signal",
-      "code": "COT_EXTREME_LOW",
-      "label": "COT 52주 바닥 극단",
-      "text": "52주 수급 백분위 0.0% 바닥 극단치",
-      "score": 1.5,
-      "side": "buy",
-      "tone": "buy"
-     },
      {
       "kind": "indicator",
       "code": "MACD",
@@ -9925,13 +9774,6 @@
       "label": "이동평균 이격",
       "text": "20일 0.9% · 60일 -10.4% · 200일 -28.5%",
       "tone": "sell"
-     },
-     {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -13202 (전주 -210) · 52주 백분위 0%",
-      "tone": "flat"
      },
      {
       "kind": "flow",
@@ -10079,7 +9921,7 @@
     "return_pct": 3.3,
     "pnl_usd": 2930.0,
     "alert": "12/01 상승 신호 5.5점",
-    "asof": "2026-12-20 02:59 KST",
+    "asof": "2026-12-20 06:59 KST",
     "unit": "USD/oz",
     "target1": 973.0,
     "target2": 1019.0,
@@ -10101,7 +9943,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10167,8 +10009,8 @@
    "counter": {
     "side": "",
     "side_label": "관망",
-    "counter_argument": "COT 52주 바닥 극단 — 52주 수급 백분위 0.0% 바닥 극단치",
-    "counter_count": 11,
+    "counter_argument": "일별 OI 추이 — 총 OI 28734 (-2.9%) · 가격 하락 + OI 감소 (기존 롱 청산 · 투매 마무리 주시)",
+    "counter_count": 9,
     "risks": [],
     "invalidation": {
      "conditions": [
@@ -10202,7 +10044,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10792,13 +10634,6 @@
       "tone": "sell"
      },
      {
-      "kind": "flow",
-      "code": "COT",
-      "label": "COT 52주 수급",
-      "text": "2026-12-16 · 순매수 -46234 (전주 -8649) · 52주 백분위 75.2%",
-      "tone": "flat"
-     },
-     {
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
@@ -10929,7 +10764,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -11054,12 +10889,6 @@
        "label": "위험 회피",
        "value": 30,
        "text": "VIX 가 30 위로 급등하면(지금 17.39) 위험 회피 구간으로 보아 진입을 보류합니다."
-      },
-      {
-       "kind": "flow",
-       "label": "수급 소멸",
-       "value": 50,
-       "text": "COT 52주 백분위가 지금 75.2% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
      "text": "종가가 무효선 6,830.00 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -11073,7 +10902,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11848,7 +11677,7 @@
     "return_pct": 0.08,
     "pnl_usd": 106.18,
     "alert": "12/18 바닥 매수 4.5점",
-    "asof": "2026-12-20 02:59 KST",
+    "asof": "2026-12-20 06:59 KST",
     "unit": "pt",
     "target1": 22805.4,
     "target2": 25072.25,
@@ -11870,7 +11699,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 03:04 KST"
+    "checked_at": "2026-12-20 07:05 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -12010,7 +11839,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 03:04 KST",
+    "checked_at": "2026-12-20 07:05 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
