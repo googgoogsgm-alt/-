@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- ➡️ (?v=131) 1층 「📈 매매중 전체 현황실」 연결 복도 표지판(cSign) 화살표 방향 수정 — 남쪽 벽(z=C.z1−0.08 · rotation.y=π)은 북쪽(−Z)을 바라보므로 텍스처 오른쪽(→)이 −X(중앙홀 바깥쪽)를 가리킨다. '📈 매매중 전체 현황실 →'를 '← 📈 매매중 전체 현황실'로 바꿔 화살표가 전용 방 안쪽(+X)을 가리키게 함. 요청 범위 외 무변경 -->
 <!-- 🛡️ (?v=130) 성적표 1차 대표 기준 전환 — 3층 변곡 연구실 채점·성적표의 1차 지표를 기존 「7일·30일 종가 방향 승률」에서 「실전 손절 기준(practical) + 기대값(R)·수익계수(PF)·실전 손익비」로 승격. 1R=|기준가−손절선|, 손절 선터치 −1.0R 패, 1차 목표 선터치 +목표R 승, 미터치 시 창 종료 R. 종가 방향 승률은 secondary_close_reference 보조 참고로만 작게 표시. 매매 규칙(v2.1 점수·진입 필터·3.0점 기준·★고순도 조건)과 1층·27층 화면/데이터는 그대로. · audit_chain 용어 「공증」→「SHA-256 시점 기록」 -->
 <!-- 🌊 (?v=129) 「매매중 전체 현황실」 전광판·바닥 물결(아른거림) 제거 — ① 3면 전광판·총합계 배너 화면 mesh 를 뒤판(backMesh)보다 0.10m 앞으로 띄우고 polygonOffset(-2) 적용(left 패널은 뒤판과 0.000m 완전 겹침, front/right 는 0.01m 간격이라 캐릭터가 움직일 때 depth 충돌로 물결쳤다) ② 전광판·간판·1층 수익율 게시판 캔버스 텍스처에 밉맵·삼선형 필터·anisotropy 명시, 간판 뒤판 간격 확보 ③ 방·복도 바닥을 무광 매트 타일 텍스처(roughness 0.88·metalness 0.04)로 바꾸고 y 0.025·장식 0.035+polygonOffset·포인트 조명 0.22 로 낮춰 원형 빛 반사 제거 -->
 <!-- 📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방 — 중앙홀 남쪽 벽(z=13) 수익율 게시판 바로 오른쪽 문(x=10.3 · 폭 3.6m) + 1.5m 연결 복도 + 16×17m 다크네이비·골드 방, 정면(동)·오른쪽(남)·왼쪽(북) 3면 대형 전광판(최대 24종목 자동 분할, 패널 터치 → 전체 평가손익 목록), 정면 상단 총합계 배너 · 1층 벽면 게시판 6종목까지 자동 축소 표시(현재 5종목 전부 · 6건 넘으면 옆 전용방 안내) · 종료 종목은 ✅ 수익 종료 / 🛑 손절 종료 배지 + 확정 수익률·확정 손익 고정 표시(현재가는 최신 시세 계속 갱신, 합계는 매매중 활성만 + 종료 N건 별도) · 양면 메모판은 동쪽 벽면으로 이동해 문 앞 동선 확보 · 해변 데크 남동 코트는 방 동쪽·남쪽으로 남김 -->
@@ -37369,7 +37370,7 @@
       pl.position.set(lx, C.h - 0.7, (C.z0 + C.z1) / 2); scene.add(pl);
     });
     var cSign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.54),
-      new THREE.MeshBasicMaterial({ map: makePnlRoomSignTexture('📈 매매중 전체 현황실 →', 'FULL PNL ROOM'), toneMapped: false }));
+      new THREE.MeshBasicMaterial({ map: makePnlRoomSignTexture('← 📈 매매중 전체 현황실', 'FULL PNL ROOM'), toneMapped: false }));
     cSign.position.set(13.6, 2.5, C.z1 - 0.08); cSign.rotation.y = Math.PI; scene.add(cSign);   // (?v=129) 벽면과 5cm 이상 분리
 
     /* ── ③ 전용 방 — x 17.9~33.9 · z 13.25~30.25 · 높이 6.2m ── */
