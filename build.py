@@ -188,5 +188,15 @@ def main():
         print("  treasures.json 없음 · 보물찾기 후보 좌표는 페이지 내장 TR_SPOTS 사용")
 
 
+    # ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — index.html 이 media/dokdo_trade_promo.mp4 를
+    #   상대 경로로 재생한다(페이지에 내장하지 않고 동봉 파일로 배포).
+    promo = os.path.join(HERE, "media", "dokdo_trade_promo.mp4")
+    if os.path.exists(promo):
+        print(f"  ✨ 중앙홀 홍보 홀로그램 media/dokdo_trade_promo.mp4 동봉 · {os.path.getsize(promo) / 1024:.0f}KB "
+              f"(index.html 이 같은 폴더의 media/ 에서 재생)")
+    else:
+        print("  ⚠️ media/dokdo_trade_promo.mp4 없음 — 중앙홀 홍보 홀로그램이 '준비 중' 포스터로만 보입니다")
+
+
 if __name__ == "__main__":
     main()
