@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- ✨ (?v=134) 중앙홀 홀로그램 — 「위에 간판은 없애고 화면을 바닥에 부쳐봐」 반영: ① 상단 라벨(holoLabelTexture · 앞·뒤 2장) 완전 제거 ② 홀로그램 판(3.6×2.025m) 중심 y 3.75m → 1.09m 로 내려 아랫변이 바닥 스캔 링(y=0.035) 바로 위 0.05~0.10m 에 밀착(부유 진폭 0.055 → 0.025m · 최하점 항상 ≥ 0.05m) ③ 타원 비네트 중심 y 1.25m·높이 2.40m, 후광 중심 y 1.29m·높이 2.30m 로 조정해 바닥 아래(y<0)를 파고들지 않음 ④ 3중 에너지 링(2번 링 +0.06m)·빛 입자 900개(y 0.055~2.25m)·투사 빛기둥(y 0.035~2.115m · 반지름 1.92/2.08)을 바닥에서 홀로그램 위쪽(y≈2.2m)까지 솟아오르게 배치. 셰이더·터치 시 #holoModal 크게 보기(소리 켜짐)·영상 media/dokdo_trade_promo.mp4 유지. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=133) 중앙홀 「진짜 홀로그램」 업그레이드 — ?v=132 의 사각 금빛 테두리 프레임·모서리 꺾쇠·발광 띠 4개를 전부 제거하고, 앞·뒤 VideoTexture 판을 커스텀 THREE.ShaderMaterial 로 바꿔 ① 어두운 배경 픽셀 투명화(luma smoothstep 0.04→0.22) ② 타원형 가장자리 페이드 마스크로 사각 경계 완전 소멸 ③ transparent·AdditiveBlending·depthWrite false ④ 은은한 주사선 + 프레넬 느낌 타원 테두리 광채. 3D 레이어: THREE.Points 빛 입자 900개(금·청록 · 천천히 상승·회전) · 기울어진 3중 에너지 링(금·청록) 회전 · 바닥(y=0.03) 충돌·동선 방해 없는 동심원 스캔 링과 스캔 펄스 · 공중으로 오르는 아주 옅은 투사 빛 원뿔 빔 · 밝은 중앙홀에서도 빛이 또렷하도록 사각 경계 없는 타원 비네트. 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」와 터치 시 #holoModal(소리 켜고 크게 보기) 유지. 홍보 영상도 완전 칠흑 배경의 순수 홀로그램(media/dokdo_trade_promo.mp4 · 8초 · 960×540)으로 교체. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — 중앙홀 한가운데(x 0, z 1.0) 공중 y 3.75m(판 16:9 3.6×2.025m · 아랫변 2.74m)에 독도국제무역 홍보 영상(media/dokdo_trade_promo.mp4 · 8초 · 960×540 · 무음 반복)을 THREE.VideoTexture 앞·뒤 두 판으로 띄운다. 기둥·받침대·충돌 판정 없음(동선·시야 방해 0), 반투명 0.90 · 미세 스캔라인 · 금빛·청록 테두리 프레임 · 위아래 회전 빛 링 · 은은한 부유(Math.sin) · 옅은 투사 빛 원뿔, 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」. 판을 터치/클릭하면 소리를 켜고 크게 보는 창(#holoModal · 닫기 ✕)이 열린다. 요청 범위 외 무변경 -->
 <!-- ➡️ (?v=131) 1층 「📈 매매중 전체 현황실」 연결 복도 표지판(cSign) 화살표 방향 수정 — 남쪽 벽(z=C.z1−0.08 · rotation.y=π)은 북쪽(−Z)을 바라보므로 텍스처 오른쪽(→)이 −X(중앙홀 바깥쪽)를 가리킨다. '📈 매매중 전체 현황실 →'를 '← 📈 매매중 전체 현황실'로 바꿔 화살표가 전용 방 안쪽(+X)을 가리키게 함. 요청 범위 외 무변경 -->
@@ -4128,7 +4129,7 @@
     <div class="holo-head">
       <span class="holo-chip">✨ 중앙홀 홀로그램</span>
       <h2 id="hm-title">독도국제무역 · DOKDO TRADE</h2>
-      <p class="holo-sub">중앙홀 공중에 뜬 홍보 홀로그램입니다 · 소리와 함께 크게 재생합니다</p>
+      <p class="holo-sub">중앙홀 바닥에 붙어 빛나는 홍보 홀로그램입니다 · 소리와 함께 크게 재생합니다</p>
     </div>
     <div class="holo-stage">
       <video id="holo-player" controls loop playsinline preload="metadata" src="media/dokdo_trade_promo.mp4"></video>
@@ -38187,7 +38188,8 @@
      ✨ (?v=133) 중앙홀 「진짜 홀로그램」 — 독도국제무역 브랜드 영상
      ──────────────────────────────────────────────────────────────
      · ?v=132 의 「네모난 모니터」 느낌 — 사각 금빛 테두리 프레임·모서리 꺾쇠·발광 띠 4개 — 를 전부 제거.
-     · 중앙홀 한가운데(x 0, z 1.0) 공중 y 3.75m — 판 16:9(3.6 × 2.025m), 아랫변 2.74m.
+     · (?v=134) 상단 라벨 제거 · 중앙홀 한가운데(x 0, z 1.0) 바닥 밀착 — 판 16:9(3.6 × 2.025m) 중심 y 1.09m,
+       아랫변 0.05~0.10m(바닥 스캔 링 y=0.035 바로 위), 부유 진폭 ±0.025m, 최하점 항상 ≥ 0.05m.
        기둥·받침대·충돌 판정 없음(동선·시야 방해 0).
      · 앞·뒤 VideoTexture 판 → 커스텀 THREE.ShaderMaterial
        : 어두운 배경 픽셀 투명화(luma = dot(rgb, vec3(0.299, 0.587, 0.114)) → smoothstep(0.04, 0.22, luma)) ·
@@ -38198,12 +38200,14 @@
        기울어진 3중 에너지 링(금·청록) 회전 ·
        바닥(y=0.03) 충돌·동선 방해 없는 동심원 스캔 링 + 퍼져 나가는 스캔 펄스 ·
        공중으로 올라가는 아주 옅은 투사 빛 원뿔 빔
-     · 밝은 중앙홀에서도 가산 합성 빛이 또렷하도록 홀로그램 뒤에 사각 경계 없는 은은한 타원 비네트.
-     · 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」 · 판을 터치/클릭 → 소리를 켜고 크게 보는 창(#holoModal)
+     · 밝은 중앙홀에서도 가산 합성 빛이 또렷하도록 홀로그램 뒤에 사각 경계 없는 은은한 타원 비네트
+       (?v=134: 중심 y 1.25m·높이 2.40m 로 낮춰 바닥 아래로 파고들지 않는다).
+     · 판을 터치/클릭 → 소리를 켜고 크게 보는 창(#holoModal). 상단 라벨은 ?v=134 에서 제거.
      ══════════════════════════════════════════════════════════════════ */
   var HOLO = {
     SRC: 'media/dokdo_trade_promo.mp4',
-    x: 0, y: 3.75, z: 1.0, w: 3.6, h: 2.025,
+    x: 0, y: 1.09, z: 1.0, w: 3.6, h: 2.025,   // ✨ (?v=134) 공중 3.75m → 바닥 밀착 1.09m (아랫변 0.05~0.10m)
+    bob: 0.025,                                  // ✨ (?v=134) 부유 진폭 ±2.5cm — 최하점 항상 y ≥ 0.05m
     group: null, video: null, tex: null, mats: [], rings: [],
     particles: null, partSeeds: null, partGeo: null, partN: 0,
     floorGroup: null, floorMesh: null, floorPulse: null, beam: null,
@@ -38252,40 +38256,6 @@
     '  gl_FragColor = vec4(outc, alpha);',
     '}'
   ].join('\n');
-
-  /* 상단 라벨 — ✨ 독도국제무역 · DOKDO TRADE */
-  function holoLabelTexture() {
-    var W = 1024, H = 176;
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, W, H);
-    /* 밝은 중앙홀 천장 위에서도 또렷하게 — 짙은 네이비 홀로그램 띠 + 금·청록 테두리 */
-    var bg = ctx.createLinearGradient(0, 8, 0, H - 8);
-    bg.addColorStop(0, 'rgba(9,22,42,.86)'); bg.addColorStop(1, 'rgba(5,13,26,.78)');
-    ctx.fillStyle = bg;
-    roundRect(ctx, 8, 10, W - 16, H - 20, 38); ctx.fill();
-    var bg2 = ctx.createLinearGradient(0, 0, W, 0);
-    bg2.addColorStop(0, '#e7c665'); bg2.addColorStop(0.5, '#7fe3ff'); bg2.addColorStop(1, '#e7c665');
-    ctx.strokeStyle = bg2; ctx.lineWidth = 3.5; ctx.shadowColor = 'rgba(111,227,255,.85)'; ctx.shadowBlur = 12;
-    roundRect(ctx, 10.5, 12.5, W - 21, H - 25, 36); ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var g = ctx.createLinearGradient(60, 0, W - 60, 0);
-    g.addColorStop(0, '#f7e6a8'); g.addColorStop(0.42, '#e7c665');
-    g.addColorStop(0.68, '#9feaff'); g.addColorStop(1, '#e7c665');
-    ctx.font = '900 64px ' + fontOf();
-    ctx.shadowColor = 'rgba(111,227,255,.9)'; ctx.shadowBlur = 18;
-    ctx.fillStyle = g;
-    ctx.fillText('✨ 독도국제무역 · DOKDO TRADE', W / 2, 70);
-    ctx.shadowBlur = 0;
-    ctx.font = '700 25px ' + fontOf();
-    ctx.fillStyle = 'rgba(186,236,255,.95)';
-    ctx.fillText('PREMIUM INFORMATION & GLOBAL TRADE  ·  터치하면 소리와 함께 크게 보기', W / 2, 132);
-    var tex = new THREE.CanvasTexture(cv);
-    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
-    tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
-    return tex;
-  }
 
   /* 은은한 타원 비네트 — 홀로그램 뒤에서 중앙홀 밝기를 국소적으로 눌러 빛을 또렷하게 (사각 경계 없음) */
   function holoVignetteTexture() {
@@ -38447,18 +38417,19 @@
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     HOLO.tex = tex;
 
-    /* ── 은은한 타원 비네트(판 뒤) — 밝은 중앙홀에서도 가산 합성 빛이 또렷하게 · 사각 경계 없음 ── */
-    var vignette = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 2.4, HOLO.h + 1.35),
+    /* ── 은은한 타원 비네트(판 뒤) — 밝은 중앙홀에서도 가산 합성 빛이 또렷하게 · 사각 경계 없음 ──
+       ✨ (?v=134) 바닥 밀착에 맞춰 중심 y 1.25m(로컬 +0.16)·높이 2.40m — 바닥 아래(y<0)를 파고들지 않는다 */
+    var vignette = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 2.4, 2.40),
       new THREE.MeshBasicMaterial({ map: holoVignetteTexture(), transparent: true, opacity: 1.0,
         depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-    vignette.position.z = 0; vignette.renderOrder = 8;
+    vignette.position.set(0, 0.16, 0); vignette.renderOrder = 8;
     g.add(vignette);
 
-    /* ── 후광(판 뒤) ── */
-    var glow = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 2.2, HOLO.h + 2.2),
+    /* ── 후광(판 뒤) ── ✨ (?v=134) 중심 y 1.29m(로컬 +0.20)·높이 2.30m — 바닥 위에 머문다 ── */
+    var glow = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 1.2, 2.30),
       new THREE.MeshBasicMaterial({ map: holoGlowTexture(), transparent: true, opacity: 0.10,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-    glow.position.z = -0.03; glow.renderOrder = 9;
+    glow.position.set(0, 0.20, -0.03); glow.renderOrder = 9;
     g.add(glow);
 
     /* ── 영상 판 앞·뒤 두 장 — 커스텀 셰이더로 빛만 남긴다(양쪽 어느 쪽에서 봐도 글자가 뒤집히지 않는다) ── */
@@ -38490,9 +38461,10 @@
     v.addEventListener('error', function () { HOLO.failed = true; });
     try { var pr0 = v.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); } catch (e0) {}
 
-    /* ── 기울어진 3중 에너지 링(금·청록) 회전 ── */
-    function addEnergyRing(radius, tube, color, opacity, tiltX, tiltZ, speed) {
+    /* ── 기울어진 3중 에너지 링(금·청록) 회전 ── ✨ (?v=134) 바닥(0.05m)에서 홀로그램 위쪽(y≈2.2m)을 감싼다 */
+    function addEnergyRing(radius, tube, color, opacity, tiltX, tiltZ, speed, yOff) {
       var holder = new THREE.Group();
+      holder.position.y = yOff || 0;
       var tilt = new THREE.Group();
       tilt.rotation.x = tiltX; tilt.rotation.z = tiltZ;
       holder.add(tilt);
@@ -38509,9 +38481,9 @@
       g.add(holder);
       HOLO.rings.push({ holder: holder, speed: speed });
     }
-    addEnergyRing(2.15, 0.013, 0xe7c665, 0.62, 0.46, 0.10, 0.42);
-    addEnergyRing(1.82, 0.010, 0x6fe3ff, 0.58, -0.58, 0.24, -0.62);
-    addEnergyRing(2.42, 0.009, 0xe7c665, 0.50, 0.16, -0.36, 0.30);
+    addEnergyRing(2.15, 0.013, 0xe7c665, 0.62, 0.46, 0.10, 0.42, 0);     // y 0.09~2.09m
+    addEnergyRing(1.82, 0.010, 0x6fe3ff, 0.58, -0.58, 0.24, -0.62, 0.06); // y 0.06~2.24m (바닥 아래로 안 내려가게 +0.06m)
+    addEnergyRing(2.42, 0.009, 0xe7c665, 0.50, 0.16, -0.36, 0.30, 0);    // y 0.14~2.04m
 
     /* ── 3D 빛 입자 900개 — 금빛·청록 혼합, 천천히 상승·회전 (THREE.Points · AdditiveBlending) ── */
     var PN = 900;
@@ -38521,11 +38493,11 @@
     for (var pi = 0; pi < PN; pi++) {
       var pa = Math.random() * Math.PI * 2;
       var pr = 1.35 + Math.pow(Math.random(), 0.72) * 1.30;      // 1.35 ~ 2.65m (홀로그램 둘레)
-      var py0 = Math.random() * 2.6;                             // 0 ~ 2.6 → -1.30 ~ +1.30
+      var py0 = Math.random() * 2.15;                            // ✨ (?v=134) 0 ~ 2.15 → -1.01 ~ +1.14 (바닥 0.055m ~ 위 2.2m)
       seeds[pi * 4] = pa; seeds[pi * 4 + 1] = pr; seeds[pi * 4 + 2] = py0;
       seeds[pi * 4 + 3] = 0.045 + Math.random() * 0.11;          // 상승 속도 m/s
       ppos[pi * 3] = Math.cos(pa) * pr;
-      ppos[pi * 3 + 1] = py0 - 1.30;
+      ppos[pi * 3 + 1] = py0 - 1.01;
       ppos[pi * 3 + 2] = Math.sin(pa) * pr * 0.62;
       var cc = Math.random() < 0.62 ? cGold : cCyan;
       var br = 0.32 + Math.random() * 0.38;
@@ -38562,7 +38534,7 @@
     floorGroup.add(pulse);
     HOLO.floorGroup = floorGroup; HOLO.floorMesh = floorMesh; HOLO.floorPulse = pulse;
 
-    /* ── 공중으로 올라가는 아주 옅은 투사 빛 원뿔 빔 — 바닥 0.03m 에서 홀로그램 아랫변 아래(약 2.58m)로 넓어진다 · 충돌 없음 ── */
+    /* ── ✨ (?v=134) 바닥 스캔 링(y=0.035)에서 바로 피어오르는 얕은 투사 빛기둥 — 홀로그램을 감싸고 꼭대기(2.115m)까지 · 충돌 없음 ── */
     var ccv = document.createElement('canvas'); ccv.width = 8; ccv.height = 128;
     var cctx = ccv.getContext('2d');
     var cg = cctx.createLinearGradient(0, 0, 0, 128);
@@ -38572,34 +38544,22 @@
     cg.addColorStop(1, 'rgba(80,170,240,0)');
     cctx.fillStyle = cg; cctx.fillRect(0, 0, 8, 128);
     var ctex = new THREE.CanvasTexture(ccv);
-    var beamH = 2.55;
-    var beam = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 0.55, beamH, 48, 1, true),
+    var beamH = 2.08;
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 2.08, beamH, 48, 1, true),
       new THREE.MeshBasicMaterial({ map: ctex, transparent: true, opacity: 0.14, depthWrite: false,
         side: THREE.DoubleSide, toneMapped: false }));
-    beam.position.set(HOLO.x, 0.03 + beamH / 2, HOLO.z);
+    beam.position.set(HOLO.x, 0.035 + beamH / 2, HOLO.z);
     beam.renderOrder = 6;
     state.scene.add(beam);
     HOLO.beam = beam;
-
-    /* ── 상단 라벨(앞·뒤 두 장) ── */
-    var labelTex = holoLabelTexture();
-    function addLabel(rotY) {
-      var lm = new THREE.Mesh(new THREE.PlaneGeometry(3.24, 0.557),
-        new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, opacity: 0.96, depthWrite: false,
-          side: THREE.FrontSide, toneMapped: false }));
-      lm.rotation.y = rotY;
-      lm.position.set(0, HOLO.h / 2 + 0.30 + 0.50, rotY === 0 ? 0.02 : -0.02);
-      lm.renderOrder = 15;
-      g.add(lm);
-    }
-    addLabel(0); addLabel(Math.PI);
+    /* ✨ (?v=134) 상단 라벨(「✨ 독도국제무역 · DOKDO TRADE」 앞·뒤 2장)은 제거 — 위에 간판 없음 */
   }
 
   function updateHallHologram(dt) {
     if (!HOLO.group) return;
     var t = state.elapsed || 0;
-    /* 공중 부유 — 위아래로 5.5cm, 아주 천천히 */
-    HOLO.group.position.y = HOLO.y + Math.sin(t * 0.85) * 0.055;
+    /* ✨ (?v=134) 바닥 밀착 부유 — 위아래로 2.5cm 만, 최하점이 바닥(0.05m)을 파고들지 않게 */
+    HOLO.group.position.y = HOLO.y + Math.sin(t * 0.85) * HOLO.bob;
     /* 기울어진 3중 에너지 링 회전 */
     for (var i = 0; i < HOLO.rings.length; i++) {
       HOLO.rings[i].holder.rotation.y += dt * HOLO.rings[i].speed;
@@ -38618,7 +38578,7 @@
         var a0 = seeds[k * 4], rr = seeds[k * 4 + 1], y0 = seeds[k * 4 + 2], sp = seeds[k * 4 + 3];
         var ang = a0 + t * (0.06 + sp * 0.55);
         arr[k * 3] = Math.cos(ang) * rr;
-        arr[k * 3 + 1] = ((y0 + t * sp) % 2.6) - 1.30;
+        arr[k * 3 + 1] = ((y0 + t * sp) % 2.15) - 1.01;   // ✨ (?v=134) 바닥 0.055m ~ 위 2.2m
         arr[k * 3 + 2] = Math.sin(ang) * rr * 0.62;
       }
       pgeo.attributes.position.needsUpdate = true;
