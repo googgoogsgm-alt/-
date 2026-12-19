@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🪶 (?v=135) 화성 분점 「자유 우주 비행」 — 회장님 요청 "드넓은 우주 반짝이는 별 저멀리 보이는 화성기지 위로 두둥실 떠다니는 모험" 구현 ① HUD `#spb-fly`(🪶 우주 비행 ↔ 🛬 착륙하기) — 이륙 시 로버 탑승이면 하차(spbRide(false))·돔 스크린이면 닫기(spbDomeOff) + 초기 상승 임펄스(vy) ② 비행 중 왼쪽 아래 `#spb-fly-ctl`(⬆️ 상승 · ⬇️ 하강 · pointerdown/up/cancel 롱프레스) · 키보드 Space/E 상승 · Shift/Q 하강 · 조이스틱/WASD 시선 방향 유영 + 관성 + 호흡 부유(Math.sin) · 고도 0~110m ③ 고도 5→55m 보간(0→1): 안개 density 0.0090→0.0007 · 배경·화성 스카이 셰이더 주황 황혼→깊은 우주 #040711 · 별빛 다층(은은한 별 1500 + 밝은 별 150 + 개별 반짝임 별 260 · SPB.stars.mars · 고도 연동 opacity) ④ 3인칭 비행 자세(몸 앞으로 기울임·팔다리 뻗은 우주 유영) + 별가루 트레일(Points 48개) · HUD `#spb-note` "고도 XXm · 🪶 우주 비행 중" ⑤ 고도 ≥ 4.5m 에서는 돔 벽·지상 장애물 충돌 건너뜀(돔 천장 위 자유 비행) · 4.5m 미만은 기존 돔·복도·장애물 충돌 유지 ⑥ 착륙하기 버튼 또는 지면(0.1m) 도달 시 부드럽게 착륙 · 하산 시 화성 대기·안개·별빛 원상 복원. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=134) 중앙홀 홀로그램 — 「위에 간판은 없애고 화면을 바닥에 부쳐봐」 반영: ① 상단 라벨(holoLabelTexture · 앞·뒤 2장) 완전 제거 ② 홀로그램 판(3.6×2.025m) 중심 y 3.75m → 1.09m 로 내려 아랫변이 바닥 스캔 링(y=0.035) 바로 위 0.05~0.10m 에 밀착(부유 진폭 0.055 → 0.025m · 최하점 항상 ≥ 0.05m) ③ 타원 비네트 중심 y 1.25m·높이 2.40m, 후광 중심 y 1.29m·높이 2.30m 로 조정해 바닥 아래(y<0)를 파고들지 않음 ④ 3중 에너지 링(2번 링 +0.06m)·빛 입자 900개(y 0.055~2.25m)·투사 빛기둥(y 0.035~2.115m · 반지름 1.92/2.08)을 바닥에서 홀로그램 위쪽(y≈2.2m)까지 솟아오르게 배치. 셰이더·터치 시 #holoModal 크게 보기(소리 켜짐)·영상 media/dokdo_trade_promo.mp4 유지. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=133) 중앙홀 「진짜 홀로그램」 업그레이드 — ?v=132 의 사각 금빛 테두리 프레임·모서리 꺾쇠·발광 띠 4개를 전부 제거하고, 앞·뒤 VideoTexture 판을 커스텀 THREE.ShaderMaterial 로 바꿔 ① 어두운 배경 픽셀 투명화(luma smoothstep 0.04→0.22) ② 타원형 가장자리 페이드 마스크로 사각 경계 완전 소멸 ③ transparent·AdditiveBlending·depthWrite false ④ 은은한 주사선 + 프레넬 느낌 타원 테두리 광채. 3D 레이어: THREE.Points 빛 입자 900개(금·청록 · 천천히 상승·회전) · 기울어진 3중 에너지 링(금·청록) 회전 · 바닥(y=0.03) 충돌·동선 방해 없는 동심원 스캔 링과 스캔 펄스 · 공중으로 오르는 아주 옅은 투사 빛 원뿔 빔 · 밝은 중앙홀에서도 빛이 또렷하도록 사각 경계 없는 타원 비네트. 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」와 터치 시 #holoModal(소리 켜고 크게 보기) 유지. 홍보 영상도 완전 칠흑 배경의 순수 홀로그램(media/dokdo_trade_promo.mp4 · 8초 · 960×540)으로 교체. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — 중앙홀 한가운데(x 0, z 1.0) 공중 y 3.75m(판 16:9 3.6×2.025m · 아랫변 2.74m)에 독도국제무역 홍보 영상(media/dokdo_trade_promo.mp4 · 8초 · 960×540 · 무음 반복)을 THREE.VideoTexture 앞·뒤 두 판으로 띄운다. 기둥·받침대·충돌 판정 없음(동선·시야 방해 0), 반투명 0.90 · 미세 스캔라인 · 금빛·청록 테두리 프레임 · 위아래 회전 빛 링 · 은은한 부유(Math.sin) · 옅은 투사 빛 원뿔, 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」. 판을 터치/클릭하면 소리를 켜고 크게 보는 창(#holoModal · 닫기 ✕)이 열린다. 요청 범위 외 무변경 -->
@@ -3403,6 +3404,25 @@
     background:rgba(18,30,52,.86);border-color:rgba(159,232,255,.34)}
   #spaceHud #spb-dome.on{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;
     border-color:rgba(220,245,255,.62);box-shadow:0 0 0 2px rgba(159,232,255,.28), var(--shadow)}
+  /* 🪶 (?v=135) 자유 우주 비행 단추 — 돔 스크린과 같은 폭(132px)으로 단추 더미 가운데 */
+  #spaceHud #spb-fly{min-width:132px;font-size:11.5px;color:#fff2dc;
+    background:linear-gradient(160deg,rgba(118,84,196,.92),rgba(58,40,122,.94));
+    border-color:rgba(214,190,255,.5)}
+  #spaceHud #spb-fly.on{background:linear-gradient(160deg,#ffe6a8,#e0b659);color:#241c00;
+    border-color:rgba(255,240,200,.72);box-shadow:0 0 0 2px rgba(255,226,170,.35), var(--shadow)}
+  /* 🪶 (?v=135) 비행 중 왼쪽 아래(조이스틱 위) 상승·하강 터치 단추 — 누르고 있으면 상승/하강 */
+  #spb-fly-ctl{position:fixed;left:calc(14px + env(safe-area-inset-left));
+    bottom:calc(112px + env(safe-area-inset-bottom));z-index:15;display:none;
+    flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+  #spb-fly-ctl.show{display:flex}
+  #spb-fly-ctl button{pointer-events:auto;border:1px solid rgba(190,226,255,.5);cursor:pointer;
+    font-family:inherit;font-weight:900;font-size:13px;color:#eaf6ff;min-width:96px;padding:11px 14px;
+    border-radius:15px;background:rgba(14,26,46,.86);backdrop-filter:blur(10px);
+    box-shadow:0 8px 22px rgba(4,10,20,.45);touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent}
+  #spb-fly-ctl button.on{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;
+    box-shadow:0 0 0 2px rgba(159,232,255,.5)}
+  #spb-fly-ctl button:active{transform:scale(.96)}
 
   /* ══ 🌌 (?v=115) 돔 스크린 조작 바 · 🎬 유튜브 돔 시어터 ══════════════════ */
   #spb-dome-bar{position:fixed;left:calc(12px + env(safe-area-inset-left));
@@ -3431,7 +3451,8 @@
   body.dome-open #fabs,body.dome-open #chat,body.dome-open #hint,body.dome-open #first-visit,
   body.dome-open #lcBar,body.dome-open #meeting-voice,body.dome-open #vista-bar,
   body.dome-open #shBar,body.dome-open #cfBar,body.dome-open #heal-chip,
-  body.dome-open #mrsPop,body.dome-open #spb-chip,body.dome-open #mrsHud
+  body.dome-open #mrsPop,body.dome-open #spb-chip,body.dome-open #mrsHud,
+  body.dome-open #spb-fly-ctl
   {display:none!important;visibility:hidden!important}
   #spbDome .dt-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;
     justify-content:center;
@@ -3721,7 +3742,8 @@
   body.in-space #top, body.in-space #near, body.in-space #fabs, body.in-space #chat,
   body.in-space #hint, body.in-space #zoom-pill, body.in-space #first-visit,
   body.in-space #lcBar, body.in-space #meeting-voice, body.in-space #vista-bar,
-  body.in-space #shBar, body.in-space #cfBar, body.in-space #heal-chip{display:none!important}
+  body.in-space #shBar, body.in-space #cfBar, body.in-space #heal-chip,
+  body.in-space #tw-lift-btn{display:none!important}   /* 🪶 (?v=135) 분점에서는 본점 🛗 단추 숨김 — 비행 상승·하강 단추와 겹치지 않게 */
   body.in-space #vignette{background:radial-gradient(ellipse at 50% 46%,rgba(255,255,255,0) 40%,rgba(2,6,16,.26) 82%,rgba(2,6,16,.46) 100%)}
   /* 분점에서는 조이스틱만 남기고 나머지 화면을 비운다 — 스틱은 왼쪽 아래 그대로 */
   body.in-space #stick{opacity:.9}
@@ -29166,6 +29188,13 @@
       }
       if (tagName === 'INPUT' || tagName === 'TEXTAREA') return;
       if (document.body.classList.contains('modal-open')) return;
+      /* 🪶 (?v=135) 우주 비행 중에는 Space·E 상승, Shift·Q 하강 — 본점 E 상호작용보다 먼저 키 상태를 담는다 */
+      if (typeof SPB !== 'undefined' && SPB.mode && SPB.fly &&
+          (k === 'e' || k === 'q' || k === ' ' || k === 'shift')) {
+        state.keys[k] = true;
+        if (k === ' ') e.preventDefault();
+        return;
+      }
       if (k === 'e' || k === 'enter') {
         if (state.floor === 1 && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position) &&
             Math.hypot(state.avatar.position.x - 54, state.avatar.position.z + 21) < 4.5) {
@@ -39903,6 +39932,34 @@
                      third: !!SPB.third,
                      x: +SPB.pos.x.toFixed(2), z: +SPB.pos.z.toFixed(2),
                      y: +SPB.pos.y.toFixed(2), hy: +(SPB.pos.y + SPB.ground).toFixed(2),
+                     /* 🪶 (?v=135) 자유 우주 비행 검증용 */
+                     fly: !!SPB.fly, flyLanding: !!SPB.flyLanding,
+                     flyAltK: +((SPB.flyAltK || 0).toFixed(3)),
+                     flyVx: +((SPB.flyVx || 0).toFixed(2)), flyVz: +((SPB.flyVz || 0).toFixed(2)),
+                     vy: +SPB.vy.toFixed(2),
+                     flyLabel: $('spb-fly') ? $('spb-fly').textContent : '',
+                     flyCtl: SPB.dom.flyCtl ? SPB.dom.flyCtl.classList.contains('show') : null,
+                     flyUpHeld: !!SPB.flyUpHeld, flyDnHeld: !!SPB.flyDnHeld,
+                     note: SPB.dom.note ? SPB.dom.note.textContent : '',
+                     fog: (SPB.mode && SPB.scenes[SPB.mode] && SPB.scenes[SPB.mode].fog)
+                       ? +SPB.scenes[SPB.mode].fog.density.toFixed(5) : null,
+                     fogColor: (SPB.mode && SPB.scenes[SPB.mode] && SPB.scenes[SPB.mode].fog)
+                       ? '#' + SPB.scenes[SPB.mode].fog.color.getHexString() : '',
+                     bg: (SPB.mode && SPB.scenes[SPB.mode] && SPB.scenes[SPB.mode].background && SPB.scenes[SPB.mode].background.isColor)
+                       ? '#' + SPB.scenes[SPB.mode].background.getHexString() : '',
+                     sky: SPB.marsSkyMat ? {
+                       zen: '#' + SPB.marsSkyMat.uniforms.uZenith.value.getHexString(),
+                       mid: '#' + SPB.marsSkyMat.uniforms.uMid.value.getHexString(),
+                       hor: '#' + SPB.marsSkyMat.uniforms.uHorizon.value.getHexString() } : null,
+                     stars: (SPB.mode && SPB.stars[SPB.mode] ? SPB.stars[SPB.mode] : []).map(function (p) {
+                       return +p.material.opacity.toFixed(3); }),
+                     starCount: (SPB.mode && SPB.stars[SPB.mode]) ? SPB.stars[SPB.mode].length : 0,
+                     trail: SPB.flyTrail ? { visible: !!SPB.flyTrail.pts.visible,
+                       count: SPB.flyTrail.N } : null,
+                     figRigX: (fig && fig.parts && fig.parts.rig) ? +fig.parts.rig.rotation.x.toFixed(3) : null,
+                     figArmLZ: (fig && fig.parts && fig.parts.armL) ? +fig.parts.armL.rotation.z.toFixed(3) : null,
+                     figArmRZ: (fig && fig.parts && fig.parts.armR) ? +fig.parts.armR.rotation.z.toFixed(3) : null,
+                     figLegLX: (fig && fig.parts && fig.parts.legL) ? +fig.parts.legL.rotation.x.toFixed(3) : null,
                      ground: +SPB.ground.toFixed(2), yaw: +state.yaw.toFixed(3),
                      moon: !!SPB.scenes.moon, mars: !!SPB.scenes.mars,
                      visible: state.scene ? state.scene.visible : null,
@@ -40013,6 +40070,12 @@
           gateGo: function () { spbGoToGate(); },
           tap: function (x, y) { return spbSpaceTap(x, y); },
           jump: function () { spbJump(); },
+          /* 🪶 (?v=135) 자유 우주 비행 — 검증용 */
+          fly: function (on) { return on === false ? spbFlyRequestLand() : spbFlyStart(); },
+          flyLand: function () { return spbFlyRequestLand(); },
+          flyReset: function () { return spbFlyReset(true); },
+          flyUp: function (on) { SPB.flyUpHeld = !!on; return SPB.flyUpHeld; },
+          flyDown: function (on) { SPB.flyDnHeld = !!on; return SPB.flyDnHeld; },
           /* (?v=101) 시점 전환 · 궤도차 탑승/하차 · 고정 dt 걷기(검증용) */
           ride: function (on) { return spbRide(on); },
           view: function (on) { return spbSetView(on); },

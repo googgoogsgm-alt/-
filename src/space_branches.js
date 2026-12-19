@@ -34,6 +34,10 @@ var SPB = {
   scenes: {}, cams: {}, built: {},
   sky: {}, stars: {},           /* (?v=120) 하늘 반구·별 — 유튜브 돔 모드에서 잠시 걷는다 */
   pos: new THREE.Vector3(0, 0, 0), vy: 0, ground: 0, bob: 0, walkPh: 0,
+  /* 🪶 (?v=135) 자유 우주 비행 — 이륙·무중력 유영·고도 연동 별빛·별가루 트레일 */
+  fly: false, flyLanding: false, flyVx: 0, flyVz: 0, flyAltK: 0, flyFxOn: false,
+  flyUpHeld: false, flyDnHeld: false, flyStartAt: 0,
+  flyCol: null, flyTrail: null, starTwinkle: {},
   /* (?v=101) 시점 · 궤도차 — 분점에서도 1인칭 ↔ 3인칭, 로버 탑승/하차 */
   third: false,            // false = 1인칭(기본) · true = 3인칭(내 아바타가 보인다)
   ride: null,              // null | { kind, h, v } — 탑승 중이면 내 몸이 로버가 된다
@@ -527,6 +531,8 @@ function spbStars(scene, kind) {
       blending: THREE.AdditiveBlending, fog: false
     }));
     pts.frustumCulled = false;
+    pts.userData.baseOpacity = bright ? 0.95 : 0.82;
+    pts.userData.baseSize = size;
     scene.add(pts);
     made.push(pts);
   }
@@ -534,6 +540,49 @@ function spbStars(scene, kind) {
   layer(150, 3.6, true, 13);
   if (kind && SPB.stars) SPB.stars[kind] = made;
   return made;
+}
+
+/* 🪶 (?v=135) 개별 반짝임 별 — 화성 우주 비행용 3번째 별 겹(260개).
+   궤도 별과 같은 반지름(760)에 띄우고, 고도가 오를 때만 색이 밝아지며 하나하나 반짝인다. */
+function spbStarTwinkle(scene, kind) {
+  var n = 260, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), base = new Float32Array(n * 3);
+  var phase = new Float32Array(n), speed = new Float32Array(n);
+  var rnd = spbRng(77), i;
+  for (i = 0; i < n; i++) {
+    var u = rnd() * 2 - 1, a = rnd() * 6.2832;
+    var r = Math.sqrt(Math.max(0, 1 - u * u)), R = 760;
+    pos[i * 3] = Math.cos(a) * r * R;
+    pos[i * 3 + 1] = u * R * 0.95 + 40;
+    pos[i * 3 + 2] = Math.sin(a) * r * R;
+    var c = rnd();
+    var cr = c < 0.5 ? 0.85 : (c < 0.8 ? 1.0 : 0.95);
+    var cg = c < 0.5 ? 0.92 : (c < 0.8 ? 0.92 : 0.78);
+    var cb = c < 0.5 ? 1.0 : (c < 0.8 ? 0.78 : 0.85);
+    base[i * 3] = cr; base[i * 3 + 1] = cg; base[i * 3 + 2] = cb;
+    var b = 0.55 + rnd() * 0.45;
+    col[i * 3] = cr * b; col[i * 3 + 1] = cg * b; col[i * 3 + 2] = cb * b;
+    phase[i] = rnd() * 6.2832;
+    speed[i] = 1.6 + rnd() * 3.4;
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  var pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 2.9, map: spbDotTex(), vertexColors: true, transparent: true, opacity: 0,
+    depthWrite: false, sizeAttenuation: false, blending: THREE.AdditiveBlending, fog: false
+  }));
+  pts.frustumCulled = false;
+  pts.userData.baseOpacity = 1.0;
+  pts.userData.baseSize = 2.9;
+  pts.userData.twinkle = true;
+  scene.add(pts);
+  if (SPB.stars) {
+    if (!SPB.stars[kind]) SPB.stars[kind] = [];
+    SPB.stars[kind].push(pts);
+  }
+  if (!SPB.starTwinkle) SPB.starTwinkle = {};
+  SPB.starTwinkle[kind] = { pts: pts, base: base, phase: phase, speed: speed, n: n };
+  return pts;
 }
 
 /* 🔴 화성 하늘 — 주황 먼지 대기 + 태양 */
@@ -910,6 +959,8 @@ function spbEnsureDom() {
     '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환"><span id="spb-view-label">3인칭</span></button>' +
     /* (?v=115) 🌌 돔 스크린 — 유리 돔 안쪽에 우주 브리핑·유튜브 돔 스크린을 펼친다 */
     '<button type="button" id="spb-dome" title="돔 스크린 — 우주 브리핑 · 유튜브">🌌 돔 스크린</button>' +
+    /* 🪶 (?v=135) 자유 우주 비행 — 이륙 ↔ 착륙 */
+    '<button type="button" id="spb-fly" title="🪶 자유 우주 비행 — 이륙" aria-pressed="false">🪶 우주 비행</button>' +
     '<button type="button" id="spb-jump">🚀 점프</button>' +
     '<button type="button" id="spb-other">🔴 화성 분점</button>' +
     '<button type="button" id="spb-ride">🚗 궤도차 타기</button>' +
@@ -923,6 +974,10 @@ function spbEnsureDom() {
   d.ride = hud.querySelector('#spb-ride');
   d.viewLabel = hud.querySelector('#spb-view-label');
   d.dome = hud.querySelector('#spb-dome');
+  d.flyBtn = hud.querySelector('#spb-fly');
+  if (d.flyBtn) d.flyBtn.addEventListener('click', function () {
+    if (SPB.fly) spbFlyRequestLand(); else spbFlyStart();
+  });
   hud.querySelector('#spb-jump').addEventListener('click', function () { spbJump(); });
   if (d.dome) d.dome.addEventListener('click', function () { spbDomeToggle(); });
   hud.querySelector('#spb-home').addEventListener('click', function () { spbLeave(); });
@@ -936,6 +991,19 @@ function spbEnsureDom() {
   });
   d.ride.addEventListener('click', function () { spbRide(!SPB.ride); });
   d.other.addEventListener('click', function () { spbEnter(SPB.mode === 'moon' ? 'mars' : 'moon'); });
+
+  /* 🪶 (?v=135) 비행 중 상승·하강 터치 단추 — 왼쪽 아래(조이스틱 위)에 뜬다 */
+  var fctl = document.createElement('div');
+  fctl.id = 'spb-fly-ctl';
+  fctl.innerHTML =
+    '<button type="button" id="spb-fly-up" title="상승 (Space · E)">⬆️ 상승</button>' +
+    '<button type="button" id="spb-fly-dn" title="하강 (Shift · Q)">⬇️ 하강</button>';
+  document.body.appendChild(fctl);
+  d.flyCtl = fctl;
+  d.flyUp = fctl.querySelector('#spb-fly-up');
+  d.flyDn = fctl.querySelector('#spb-fly-dn');
+  spbFlyHoldBind(d.flyUp, 'up');
+  spbFlyHoldBind(d.flyDn, 'dn');
 
   var fx = document.createElement('div');
   fx.id = 'warpFx';
@@ -1999,6 +2067,11 @@ function spbBuildMars() {
   SPB.marsSkyMat = sky.material;          /* (?v=107) 폭풍 때 하늘색을 함께 바꾼다 */
   SPB.sky.mars = sky;                     /* (?v=120) 유튜브 돔 모드에서 잠시 걷는다 */
 
+  /* 🪶 (?v=135) 별빛 — 지상에서는 먼지 대기에 가려 안 보이고, 비행 고도(5~55m)에서 또렷이 빛난다 */
+  spbStars(scene, 'mars');
+  spbStarTwinkle(scene, 'mars');
+  (SPB.stars.mars || []).forEach(function (p) { p.material.opacity = 0; });
+
   /* 두 위성 — 포보스(큰) · 데이모스(작은) */
   var moonMat = new THREE.MeshStandardMaterial({ color: 0xcbb5a4, roughness: 0.98, metalness: 0.0, fog: false });
   var phobos = new THREE.Mesh(new THREE.SphereGeometry(11, 20, 14), moonMat);
@@ -2025,6 +2098,7 @@ function spbBuildMars() {
   far.rotation.x = -Math.PI / 2;
   far.position.y = -7.0;          /* (?v=101) 지형 최저점(-3.2)보다 아래 — 바닥 판이 지형을 가리지 않게 */
   scene.add(far);
+  SPB.marsFar = far;              /* 🪶 (?v=135) 고도 비행 시 먼 붉은 사구 색으로 — spbFlyApplySky 가 조절 */
 
   /* 🏔️ 협곡 절벽 — 먼 지평선의 붉은 암벽 */
   var rockMat = new THREE.MeshStandardMaterial({ color: 0x8c4326, roughness: 0.96, metalness: 0.02,
@@ -2360,6 +2434,8 @@ function spbLeave() { spbEnter(null); }
 
 /* 워프 도착 — 분점 씬(또는 본점)으로 실제 전환 */
 function spbArrive(to) {
+  /* 🪶 (?v=135) 비행 중에 분점을 옮기거나 떠나면 비행 상태·하늘을 먼저 되돌린다 */
+  if (SPB.fly || SPB.flyLanding || SPB.flyFxOn) { try { spbFlyReset(true); } catch (efr) {} }
   /* (?v=115) 분점을 떠나거나 옮기면 돔 스크린·유튜브는 정리한다 */
   if (SPB.dome.on) { try { spbDomeOff(); } catch (ed0) {} }
   if (!to) {                                  /* 🏠 본점 복귀 */
@@ -2413,6 +2489,7 @@ function spbArrive(to) {
 
 function spbJump() {
   if (!SPB.mode || SPB.phase !== 'in' || SPB.ride) return;
+  if (SPB.fly) return;                       /* 🪶 (?v=135) 비행 중 Space 는 상승 키 */
   if (SPB.vy > 0.05) return;
   SPB.vy = (SPB.mode === 'moon') ? 3.25 : 4.3;
 }
@@ -2706,6 +2783,7 @@ function spbRide(on) {
   var kind = SPB.mode;
   if (!kind || SPB.phase !== 'in') return false;
   if (on === undefined) on = !SPB.ride;
+  if (on && SPB.fly) return false;           /* 🪶 (?v=135) 비행 중에는 먼저 착륙해야 궤도차에 탄다 */
   if (!on) {
     if (!SPB.ride) return false;
     var rv0 = SPB.ride.rv;
@@ -2731,6 +2809,352 @@ function spbRide(on) {
   if (d > 7.0) { spbCallRover(kind, near); return false; }
   spbMount(kind, near);
   return true;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   🪶 (?v=135) 자유 우주 비행 — "드넓은 우주 반짝이는 별 저멀리 보이는 화성기지
+   위로 두둥실 떠다니는 모험"
+   ──────────────────────────────────────────────────────────────────────────
+   · HUD `🪶 우주 비행`(#spb-fly) → 이륙 (로버 탑승이면 하차 · 돔 스크린이면 닫기)
+     · 초기 상승 임펄스 vy 5.4 · 버튼은 `🛬 착륙하기` 로 바뀐다
+   · 비행 중 왼쪽 아래 `⬆️ 상승` · `⬇️ 하강`(누르고 있으면 계속)
+     · 키보드 Space·E 상승 / Shift·Q 하강
+   · 조이스틱·WASD → 시선 방향(수평 + 시선 피치 일부)으로 관성 유영(낮은 감쇠)
+     · 정지 시 Math.sin 호흡 부유 · 고도 0 ~ 110m
+   · 고도 5~55m → 0~1 : FogExp2 0.0090→0.0007 · 배경·스카이셰이더 → #040711
+     · 별빛(SPB.stars.mars 3겹) opacity 상승 + 개별 반짝임 · 하산 시 원상 복원
+   · 3인칭 비행: 몸 앞으로 기울인 우주 유영 자세 + 별가루 트레일(Points 48)
+   · 고도 4.5m 이상: 돔 벽·지상 장애물 충돌 건너뜀(돔 위 자유 비행)
+     · 4.5m 미만: 기존 spbMoveTo(돔·복도·장애물) 그대로 — 돔 안으로 파고들지 않음
+   · `🛬 착륙하기` → 자동 하강 후 착륙 · 하강 중 pos.y ≤ 0.1 → 즉시 착륙
+   ══════════════════════════════════════════════════════════════════════════ */
+var SPB_FLY = { maxAlt: 110, altLo: 5, altHi: 55, lowCollide: 4.5,
+                liftV: 5.4, climbV: 6.2, sinkV: 5.0, landV: -6.5, maxH: 7.6, maxHMoon: 6.6 };
+
+function spbNoteDefault(kind) {
+  return kind === 'moon' ? '화면을 끌어 둘러보세요' : '화면을 끌어 둘러보세요 · 돔 안 전광판';
+}
+
+/* HUD 단추·상승/하강 바 표시 동기화 */
+function spbFlyHudSync() {
+  var b = SPB.dom.flyBtn;
+  if (b) {
+    var txt = SPB.fly ? '🛬 착륙하기' : '🪶 우주 비행';
+    if (b.textContent !== txt) b.textContent = txt;
+    b.classList.toggle('on', !!SPB.fly);
+    b.setAttribute('aria-pressed', SPB.fly ? 'true' : 'false');
+    b.title = SPB.fly ? '🛬 착륙하기 — 누르면 부드럽게 내려앉습니다' : '🪶 자유 우주 비행 — 이륙';
+  }
+  if (SPB.dom.flyCtl) SPB.dom.flyCtl.classList.toggle('show', !!SPB.fly);
+}
+
+/* 상승/하강 터치 단추 — 누르고 있으면 계속 (pointerdown → pointerup/cancel/leave/lost) */
+function spbFlyHoldBind(btn, dir) {
+  if (!btn) return;
+  var set = function (on) {
+    if (dir === 'up') SPB.flyUpHeld = !!on; else SPB.flyDnHeld = !!on;
+    btn.classList.toggle('on', !!on);
+  };
+  btn.addEventListener('pointerdown', function (e) {
+    if (e.preventDefault) e.preventDefault();
+    if (btn.setPointerCapture && e.pointerId != null) { try { btn.setPointerCapture(e.pointerId); } catch (x) {} }
+    set(true);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach(function (ev) {
+    btn.addEventListener(ev, function () { set(false); });
+  });
+  btn.addEventListener('contextmenu', function (e) { if (e.preventDefault) e.preventDefault(); });
+}
+
+function spbFlyNote(kind, force) {
+  var el = SPB.dom.note;
+  if (!el) return;
+  if (!SPB.fly) {
+    var d = spbNoteDefault(kind);
+    if (el.textContent !== d) el.textContent = d;
+    return;
+  }
+  var alt = Math.max(0, Math.round(SPB.pos.y));
+  var txt = '고도 ' + alt + 'm · 🪶 우주 비행 중';
+  if (force || el.textContent !== txt) el.textContent = txt;
+}
+
+function spbFlyColInit() {
+  if (SPB.flyCol) return SPB.flyCol;
+  SPB.flyCol = {
+    fogA: new THREE.Color(0xd98a58), fogB: new THREE.Color(0x8a3a1e),
+    zenA: new THREE.Color(0x33150a), zenB: new THREE.Color(0x1b0904),
+    midA: new THREE.Color(0xa8542a), midB: new THREE.Color(0x6a2916),
+    horA: new THREE.Color(0xf0b076), horB: new THREE.Color(0xa9653c),
+    bgMars: new THREE.Color(0xd98a58),
+    deepFog: new THREE.Color(0x050a14), deepBg: new THREE.Color(0x040711),
+    deepZen: new THREE.Color(0x02040a), deepMid: new THREE.Color(0x040711),
+    deepHor: new THREE.Color(0x0a1424),
+    farA: new THREE.Color(0x9c4a2e), farB: new THREE.Color(0x3a1408),
+    tmp: new THREE.Color()
+  };
+  return SPB.flyCol;
+}
+
+/* 고도 연동 하늘 — 화성 대기(안개·배경·스카이셰이더) → 깊은 우주 #040711 · 별빛 밝기 */
+function spbFlyApplySky(kind, altK, t) {
+  var sc = SPB.scenes[kind];
+  if (!sc) return;
+  var C = spbFlyColInit();
+  if (kind === 'mars') {
+    var w = (typeof MRS !== 'undefined' && MRS.wind) ? MRS.wind : 0;
+    if (sc.fog) {
+      sc.fog.density = (0.0090 + 0.0280 * w) * (1 - altK) + 0.0007 * altK;
+      C.tmp.copy(C.fogA).lerp(C.fogB, w);
+      sc.fog.color.copy(C.tmp).lerp(C.deepFog, altK);
+    }
+    if (sc.background && sc.background.isColor) sc.background.copy(C.bgMars).lerp(C.deepBg, altK);
+    if (SPB.marsFar && SPB.marsFar.material && SPB.marsFar.material.color) {
+      SPB.marsFar.material.color.copy(C.farA).lerp(C.farB, altK);   /* 고상공에서 먼 평원을 붉은 사구 빛으로 */
+    }
+    if (SPB.marsSkyMat && SPB.marsSkyMat.uniforms) {
+      var u = SPB.marsSkyMat.uniforms;
+      C.tmp.copy(C.zenA).lerp(C.zenB, w); u.uZenith.value.copy(C.tmp).lerp(C.deepZen, altK);
+      C.tmp.copy(C.midA).lerp(C.midB, w); u.uMid.value.copy(C.tmp).lerp(C.deepMid, altK);
+      C.tmp.copy(C.horA).lerp(C.horB, w); u.uHorizon.value.copy(C.tmp).lerp(C.deepHor, altK);
+    }
+  } else if (kind === 'moon' && sc.fog) {
+    sc.fog.density = 0.0018 * (1 - altK) + 0.0004 * altK;
+  }
+  var list = (SPB.stars && SPB.stars[kind]) ? SPB.stars[kind] : [];
+  for (var i = 0; i < list.length; i++) {
+    var pts = list[i], m = pts.material;
+    if (!m) continue;
+    var ud = pts.userData || {};
+    var baseO = ud.baseOpacity != null ? ud.baseOpacity : 0.85;
+    var baseS = ud.baseSize != null ? ud.baseSize : 2.2;
+    var tw = 0.90 + 0.10 * Math.sin(t * (1.05 + i * 0.55) + i * 1.9);
+    var vis = (kind === 'mars') ? (0.02 + 0.98 * altK) : (1.05 + 0.12 * altK);
+    m.opacity = Math.min(1, baseO * vis * tw);
+    m.size = baseS * (0.95 + 0.40 * altK) * (0.96 + 0.06 * tw);   /* 고도가 오를수록 별이 더 또렷이 */
+  }
+}
+
+/* 착륙·이탈·이동 — 하늘·별빛·안개를 원래 대기로 되돌린다 */
+function spbFlySkyRestore(kind) {
+  var sc = SPB.scenes[kind];
+  if (!sc) return;
+  if (kind === 'mars') {
+    try { if (typeof mrsApplyWind === 'function') mrsApplyWind(); } catch (e) {}
+    if (sc.background && sc.background.isColor) sc.background.setHex(0xd98a58);
+    if (SPB.marsFar && SPB.marsFar.material && SPB.marsFar.material.color) SPB.marsFar.material.color.setHex(0x9c4a2e);
+    var list = (SPB.stars && SPB.stars.mars) ? SPB.stars.mars : [];
+    for (var i = 0; i < list.length; i++) {
+      var ud = list[i].userData || {};
+      list[i].material.opacity = 0;
+      list[i].material.size = ud.baseSize != null ? ud.baseSize : 2.2;
+    }
+  } else if (kind === 'moon') {
+    if (sc.fog) sc.fog.density = 0.0018;
+    var l2 = (SPB.stars && SPB.stars.moon) ? SPB.stars.moon : [];
+    for (var j = 0; j < l2.length; j++) {
+      var ud2 = l2[j].userData || {};
+      l2[j].material.opacity = ud2.baseOpacity != null ? ud2.baseOpacity : 0.85;
+      l2[j].material.size = ud2.baseSize != null ? ud2.baseSize : 2.2;
+    }
+  }
+}
+
+/* 이륙 — 로버 하차 · 돔 스크린 닫기 · 초기 상승 임펄스 */
+function spbFlyStart() {
+  var kind = SPB.mode;
+  if (!kind || SPB.phase !== 'in' || SPB.fly) return false;
+  if (SPB.ride) { try { spbRide(false); } catch (e0) {} }
+  if (SPB.dome.on) { try { spbDomeClose(); } catch (e1) {} }
+  if (SPB.caller) SPB.caller = null;
+  spbShowPrompt(false);
+  SPB.hint = null;
+  SPB.fly = true; SPB.flyLanding = false;
+  SPB.flyVx = 0; SPB.flyVz = 0;
+  SPB.vy = SPB_FLY.liftV;                  /* 초기 상승 임펄스 */
+  SPB.flyStartAt = state.elapsed || 0;
+  SPB.face = state.yaw;
+  SPB.bob = 0;
+  spbFlyHudSync();
+  spbFlyNote(kind, true);
+  toast('🪶 자유 우주 비행 — ⬆️ 상승 · ⬇️ 하강 · 조이스틱으로 유영', 3200);
+  return true;
+}
+
+/* 🛬 착륙하기 — 낮으면 즉시, 높으면 부드럽게 자동 하강 */
+function spbFlyRequestLand() {
+  if (!SPB.fly) return false;
+  if (SPB.pos.y <= 1.2) { spbFlyLand(false); return true; }
+  SPB.flyLanding = true;
+  SPB.flyUpHeld = false; SPB.flyDnHeld = false;
+  if (SPB.dom.flyUp) SPB.dom.flyUp.classList.remove('on');
+  if (SPB.dom.flyDn) SPB.dom.flyDn.classList.remove('on');
+  toast('🛬 착륙 중…', 1600);
+  return true;
+}
+
+/* 착륙 완료 — 비행 상태를 내리고 하늘·자세·HUD 를 되돌린다 */
+function spbFlyLand(quiet) {
+  var kind = SPB.mode;
+  var was = SPB.fly || SPB.flyLanding;
+  SPB.fly = false; SPB.flyLanding = false;
+  SPB.flyVx = 0; SPB.flyVz = 0; SPB.vy = 0;
+  SPB.flyUpHeld = false; SPB.flyDnHeld = false;
+  SPB.pos.y = 0; SPB.bob = 0;
+  SPB.flyAltK = 0; SPB.flyFxOn = false;
+  if (kind) {
+    SPB.ground = spbGroundAt(kind, SPB.pos.x, SPB.pos.z);
+    try { spbFigureStand(SPB.fig[kind]); } catch (e) {}
+    try { spbFlySkyRestore(kind); } catch (e2) {}
+    spbFlyNote(kind, true);
+  }
+  if (SPB.flyTrail) SPB.flyTrail.pts.visible = false;
+  if (SPB.dom.flyUp) SPB.dom.flyUp.classList.remove('on');
+  if (SPB.dom.flyDn) SPB.dom.flyDn.classList.remove('on');
+  spbFlyHudSync();
+  if (was && !quiet) toast(kind === 'moon' ? '🛬 달 월면에 착륙했습니다' : '🛬 화성 기지에 착륙했습니다', 2200);
+  return true;
+}
+
+/* 분점 이동·이탈 시 비행 상태 정리 */
+function spbFlyReset(silent) {
+  var kind = SPB.mode;
+  var was = SPB.fly || SPB.flyLanding;
+  SPB.fly = false; SPB.flyLanding = false;
+  SPB.flyVx = 0; SPB.flyVz = 0; SPB.vy = 0;
+  SPB.flyUpHeld = false; SPB.flyDnHeld = false;
+  if (SPB.flyTrail) SPB.flyTrail.pts.visible = false;
+  if (kind && SPB.flyFxOn) { try { spbFlySkyRestore(kind); } catch (e0) {} }
+  SPB.flyFxOn = false; SPB.flyAltK = 0;
+  if (SPB.dom.flyBtn) { SPB.dom.flyBtn.classList.remove('on'); SPB.dom.flyBtn.textContent = '🪶 우주 비행'; }
+  if (SPB.dom.flyCtl) SPB.dom.flyCtl.classList.remove('show');
+  if (SPB.dom.flyUp) SPB.dom.flyUp.classList.remove('on');
+  if (SPB.dom.flyDn) SPB.dom.flyDn.classList.remove('on');
+  if (kind) { try { spbFigureStand(SPB.fig[kind]); } catch (e1) {} spbFlyNote(kind, true); }
+  return was;
+}
+
+/* 3인칭 비행 자세 — 몸을 앞으로 살짝 기울이고 팔다리를 뻗은 우주 유영 */
+function spbFlyPose(fig, dt) {
+  var p = fig && fig.parts;
+  if (!p || !p.rig) return;
+  var t = state.elapsed || 0;
+  var s1 = Math.sin(t * 1.15), s2 = Math.sin(t * 0.8 + 0.6), s3 = Math.sin(t * 1.7 + 1.2);
+  p.rig.rotation.x = 0.26 + s1 * 0.03;             /* 앞으로 살짝 기울임 */
+  p.rig.rotation.z = s2 * 0.055;
+  p.rig.rotation.y = Math.sin(t * 0.5) * 0.05;
+  p.rig.position.y = Math.sin(t * 1.45) * 0.05;
+  if (p.armL) { p.armL.rotation.x = -0.42 + s2 * 0.10; p.armL.rotation.z = -(1.02 + s1 * 0.10); }
+  if (p.armR) { p.armR.rotation.x = -0.42 + s3 * 0.10; p.armR.rotation.z = (1.02 + s1 * 0.10); }
+  if (p.legL) { p.legL.rotation.x = 0.30 + s1 * 0.10; p.legL.rotation.z = -0.16; }
+  if (p.legR) { p.legR.rotation.x = 0.36 - s1 * 0.10; p.legR.rotation.z = 0.16; }
+  if (p.head) { p.head.rotation.x = -0.24 + s2 * 0.03; p.head.rotation.y = Math.sin(t * 0.42) * 0.14; p.head.rotation.z = s1 * 0.03; }
+  if (fig.kind === 'rabbit') {
+    if (p.earL) { p.earL.rotation.x = -0.42 + Math.sin(t * 1.9) * 0.12; p.earL.rotation.z = p.earL.userData.baseZ; }
+    if (p.earR) { p.earR.rotation.x = -0.42 + Math.sin(t * 1.9 + 0.8) * 0.12; p.earR.rotation.z = p.earR.userData.baseZ; }
+  } else {
+    if (p.antennaL) p.antennaL.rotation.z = p.antennaL.userData.baseZ + Math.sin(t * 2.1) * 0.12;
+    if (p.antennaR) p.antennaR.rotation.z = p.antennaR.userData.baseZ - Math.sin(t * 2.1 + 0.4) * 0.12;
+    if (p.lampMat) p.lampMat.emissiveIntensity = 0.96 + Math.sin(t * 2.3) * 0.24;
+  }
+  if (typeof updateBlink === 'function') updateBlink(p, dt);
+}
+
+/* ✨ 별가루 트레일 — 아바타 주변·뒤로 가볍게 흩날리는 발광 입자(3인칭 비행 전용) */
+function spbFlyTrailBuild(kind) {
+  var N = 48;
+  var pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  var base = new Float32Array(N * 3), vel = new Float32Array(N * 3);
+  var life = new Float32Array(N), maxLife = new Float32Array(N);
+  for (var i = 0; i < N; i++) {
+    life[i] = -1; maxLife[i] = 1;
+    var warm = (i % 3 !== 0);
+    base[i * 3] = warm ? 1.0 : 0.72;
+    base[i * 3 + 1] = warm ? 0.86 : 0.9;
+    base[i * 3 + 2] = warm ? 0.55 : 1.0;
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  var pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.17, map: spbDotTex(), vertexColors: true, transparent: true, opacity: 0.95,
+    depthWrite: false, sizeAttenuation: true, blending: THREE.AdditiveBlending, fog: false
+  }));
+  pts.frustumCulled = false;
+  pts.visible = false;
+  var scene = SPB.scenes[kind];
+  if (scene) scene.add(pts);
+  return { kind: kind, pts: pts, geo: geo, pos: pos, col: col, base: base, vel: vel,
+           life: life, maxLife: maxLife, N: N };
+}
+
+function spbFlyTrailTick(kind, dt, t) {
+  var show = SPB.fly && SPB.third;
+  if (!show) {
+    if (SPB.flyTrail && SPB.flyTrail.pts.visible) SPB.flyTrail.pts.visible = false;
+    return;
+  }
+  var T = SPB.flyTrail;
+  if (!T || T.kind !== kind) T = SPB.flyTrail = spbFlyTrailBuild(kind);
+  T.pts.visible = true;
+  var ax = SPB.pos.x, ay = SPB.ground + SPB.pos.y, az = SPB.pos.z;
+  var fx = Math.sin(SPB.face), fz = Math.cos(SPB.face);
+  for (var i = 0; i < T.N; i++) {
+    T.life[i] -= dt;
+    if (T.life[i] <= 0) {
+      /* 아바타 몸통 주변·뒤쪽에서 태어난다 */
+      var back = 0.25 + Math.random() * 1.15;
+      var side = (Math.random() - 0.5) * 1.15;
+      var up = 0.35 + Math.random() * 1.15;
+      T.pos[i * 3] = ax - fx * back - fz * side;
+      T.pos[i * 3 + 1] = ay + up;
+      T.pos[i * 3 + 2] = az - fz * back + fx * side;
+      T.vel[i * 3] = (Math.random() - 0.5) * 0.35 - SPB.flyVx * 0.08;
+      T.vel[i * 3 + 1] = 0.12 + Math.random() * 0.32;
+      T.vel[i * 3 + 2] = (Math.random() - 0.5) * 0.35 - SPB.flyVz * 0.08;
+      T.life[i] = T.maxLife[i] = 0.8 + Math.random() * 0.9;
+    } else {
+      T.pos[i * 3] += T.vel[i * 3] * dt;
+      T.pos[i * 3 + 1] += T.vel[i * 3 + 1] * dt;
+      T.pos[i * 3 + 2] += T.vel[i * 3 + 2] * dt;
+    }
+    var k = T.life[i] > 0 ? Math.max(0, T.life[i] / T.maxLife[i]) : 0;
+    var tw = 0.55 + 0.45 * Math.sin(t * 5.0 + i * 1.7);
+    T.col[i * 3] = T.base[i * 3] * k * tw;
+    T.col[i * 3 + 1] = T.base[i * 3 + 1] * k * tw;
+    T.col[i * 3 + 2] = T.base[i * 3 + 2] * k * tw;
+  }
+  T.geo.attributes.position.needsUpdate = true;
+  T.geo.attributes.color.needsUpdate = true;
+}
+
+/* 매 프레임 — 고도 연동 하늘·별빛·개별 반짝임·HUD 고도·별가루 */
+function spbFlyTick(dt, t) {
+  var kind = SPB.mode;
+  if (!kind) return;
+  if (!SPB.fly) {
+    if (SPB.flyFxOn) { try { spbFlySkyRestore(kind); } catch (e0) {} SPB.flyFxOn = false; SPB.flyAltK = 0; }
+    if (SPB.flyTrail && SPB.flyTrail.pts.visible) SPB.flyTrail.pts.visible = false;
+    return;
+  }
+  var raw = spbClamp((SPB.pos.y - SPB_FLY.altLo) / (SPB_FLY.altHi - SPB_FLY.altLo), 0, 1);
+  var altK = raw * raw * (3 - 2 * raw);
+  SPB.flyAltK = altK;
+  spbFlyApplySky(kind, altK, t);
+  SPB.flyFxOn = true;
+  var TW = SPB.starTwinkle && SPB.starTwinkle[kind];
+  if (TW && TW.pts && TW.pts.geometry && TW.pts.geometry.attributes.color && altK > 0.001) {
+    var ca = TW.pts.geometry.attributes.color;
+    for (var i = 0; i < TW.n; i++) {
+      var kk = 0.55 + 0.45 * Math.sin(t * TW.speed[i] + TW.phase[i]);
+      ca.array[i * 3] = TW.base[i * 3] * kk;
+      ca.array[i * 3 + 1] = TW.base[i * 3 + 1] * kk;
+      ca.array[i * 3 + 2] = TW.base[i * 3 + 2] * kk;
+    }
+    ca.needsUpdate = true;
+  }
+  spbFlyNote(kind);
+  spbFlyTrailTick(kind, dt, t);
 }
 
 /* 검증용 — 조이스틱 입력을 고정 dt 로 n 걸음 돌린다(테스트 접속의 프레임 저하와 무관) */
@@ -2765,8 +3189,8 @@ function spbWorldFrame(dt, noRender) {
   if (k.a || k.arrowleft) ix -= 1;
   if (k.d || k.arrowright) ix += 1;
   if (state.stick) { ix += state.stick.x; iz += state.stick.y; }
-  /* 점프 키 — Space */
-  if (k[' ']) spbJump();
+  /* 점프 키 — Space (🪶 (?v=135) 비행 중에는 상승 키) */
+  if (k[' '] && !SPB.fly) spbJump();
 
   var len = Math.hypot(ix, iz);
   if (len > 1) { ix /= len; iz /= len; }
@@ -2811,6 +3235,58 @@ function spbWorldFrame(dt, noRender) {
     SPB.walkPh += dt * 5;
     SPB.face = RD.h;
     moving = Math.abs(RD.v) > 0.05;
+  } else if (SPB.fly) {
+    /* 🪶 (?v=135) 무중력 유영 — 관성 · 시선 방향(수평 + 피치 일부) · 호흡 부유 */
+    var upIn = (k[' '] || k.e || SPB.flyUpHeld) ? 1 : 0;
+    var dnIn = (k.shift || k.q || SPB.flyDnHeld) ? 1 : 0;
+    var vIn = upIn - dnIn;
+    if (vIn !== 0) SPB.flyLanding = false;          /* 상승/하강 조작 → 자동 착륙 취소 */
+    var flyMax = (kind === 'moon') ? SPB_FLY.maxHMoon : SPB_FLY.maxH;
+    var tvx = (sinY * iz - cosY * ix) * flyMax;
+    var tvz = (cosY * iz + sinY * ix) * flyMax;
+    var hasIn = len > 0.05;
+    var react = hasIn ? 1.35 : 0.42;                 /* 놓아도 관성이 남아 미끄러진다 */
+    SPB.flyVx += (tvx - SPB.flyVx) * Math.min(1, dt * react);
+    SPB.flyVz += (tvz - SPB.flyVz) * Math.min(1, dt * react);
+    var glideY = hasIn ? (-Math.sin(state.pitch) * 1.8) : 0;
+    var vyT = SPB.flyLanding ? SPB_FLY.landV : (vIn > 0 ? SPB_FLY.climbV : (vIn < 0 ? -SPB_FLY.sinkV : glideY));
+    var vreact = SPB.flyLanding ? 1.6 : (vIn !== 0 ? 2.4 : 0.9);
+    SPB.vy += (vyT - SPB.vy) * Math.min(1, dt * vreact);
+
+    var nxF = px0 + SPB.flyVx * dt, nzF = pz0 + SPB.flyVz * dt;
+    var gF = spbGeo(kind);
+    if (SPB.pos.y >= SPB_FLY.lowCollide) {
+      /* 상공 — 돔 벽·지상 장애물 건너뛰고 세계 반경(lim)만 지킨다 (돔 위 자유 비행) */
+      var dF = Math.hypot(nxF, nzF);
+      if (dF > gF.lim) { nxF = nxF / dF * gF.lim; nzF = nzF / dF * gF.lim; }
+    } else {
+      /* 지면 근처 — 기존 충돌(돔·복도·장애물) 유지: 기지 돔 안으로 파고들지 않는다 */
+      var solF = spbMoveTo(kind, px0, pz0, nxF, nzF);
+      nxF = solF[0]; nzF = solF[1];
+    }
+    px = nxF; pz = nzF;
+    SPB.pos.x = px; SPB.pos.z = pz;
+    speedReal = dt > 0.0001 ? Math.hypot(px - px0, pz - pz0) / dt : 0;
+    var hsp = Math.hypot(SPB.flyVx, SPB.flyVz);
+    var wantFace = hsp > 0.5 ? Math.atan2(SPB.flyVx, SPB.flyVz) : state.yaw;
+    var fDif = ((wantFace - SPB.face + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    SPB.face += fDif * Math.min(1, dt * (hsp > 0.5 ? 6 : 2.2));
+
+    var gFh = spbGroundAt(kind, px, pz);
+    SPB.ground += (gFh - SPB.ground) * Math.min(1, dt * 6);
+    var yF = SPB.pos.y + SPB.vy * dt;
+    if (yF >= SPB_FLY.maxAlt) { yF = SPB_FLY.maxAlt; if (SPB.vy > 0) SPB.vy = 0; }
+    if (yF <= 0) { yF = 0; if (SPB.vy < 0) SPB.vy = 0; }
+    SPB.pos.y = yF;
+    /* 지면(0.1m)까지 내려오면 부드럽게 착륙 */
+    if (SPB.pos.y <= 0.1 && SPB.vy <= 0.05) {
+      spbFlyLand(false);
+    } else {
+      var bobF = Math.sin((state.elapsed || 0) * 1.35) * 0.055 + Math.sin((state.elapsed || 0) * 0.7 + 1.1) * 0.02;
+      SPB.bob += (bobF - SPB.bob) * Math.min(1, dt * 3.5);
+      SPB.walkPh += dt * (hasIn ? 2.6 : 0.9);
+      moving = hasIn || hsp > 0.4;
+    }
   } else {
     vx = (sinY * iz - cosY * ix) * speed;
     vz = (cosY * iz + sinY * ix) * speed;
@@ -2875,6 +3351,7 @@ function spbWorldFrame(dt, noRender) {
       fig.group.rotation.y = isFinite(nxt) ? nxt : wantRot;
       /* (?v=105) 타고 있을 때는 **착석 자세**(의자 앉은 애니메이션과 같은 다리·팔), 걸을 때는 걷기 */
       if (SPB.ride) spbDrivePose(fig, dt);
+      else if (SPB.fly) spbFlyPose(fig, dt);       /* 🪶 (?v=135) 3인칭 우주 유영 자세 */
       else animateFigure(fig, fig.parts, dt, fWalk, fSpeed, state.elapsed);
     }
   }
@@ -2897,15 +3374,16 @@ function spbWorldFrame(dt, noRender) {
     cam.position.set(ex, eye, ez);
     cam.lookAt(ex + Math.sin(state.yaw) * cp * 10, eye - sp2 * 10, ez + Math.cos(state.yaw) * cp * 10);
   } else {
-    var d3 = SPB.ride ? 7.4 : 5.0;
-    var chh = SPB.ride ? 3.0 : 2.0;
+    var d3 = SPB.ride ? 7.4 : (SPB.fly ? 5.6 : 5.0);
+    var chh = SPB.ride ? 3.0 : (SPB.fly ? 2.3 : 2.0);
     var cx = px - Math.sin(state.yaw) * cp * d3;
     var cz = pz - Math.cos(state.yaw) * cp * d3;
     var cy = gy + chh + sp2 * d3 * 0.7;
     var gd = spbGeo(kind);
     var ar = Math.hypot(px, pz), cr = Math.hypot(cx, cz);
     /* 돔 안에 있으면 카메라도 돔 안에 머문다(벽 밖으로 빠져나가 벽 너머를 보지 않게) */
-    if (ar < gd.wallR - 0.5 && cr > gd.wallR - 0.45 && !(cz > 0 && Math.abs(cx) < gd.door)) {
+    if (!(SPB.fly && SPB.pos.y >= SPB_FLY.lowCollide) &&
+        ar < gd.wallR - 0.5 && cr > gd.wallR - 0.45 && !(cz > 0 && Math.abs(cx) < gd.door)) {
       var kk = (gd.wallR - 0.45) / cr;
       cx *= kk; cz *= kk;
     }
@@ -2999,6 +3477,9 @@ function spbWorldFrame(dt, noRender) {
   /* (?v=107) 화성 — 자원 시추 연출 · 모래폭풍(변동성) · 변곡점 방어막 */
   try { mrsTick(dt, t); } catch (e) {}
 
+  /* 🪶 (?v=135) 자유 우주 비행 — 고도 연동 대기·별빛·별가루 트레일·HUD 고도 */
+  try { spbFlyTick(dt, t); } catch (ef) {}
+
   /* 🌐 (?v=119→121) 3D 돔 벽면 유튜브 스크린 — WebGL 카메라와 같은 행렬로 CSS3D 두 장 */
   try { spbYt3dTick(); } catch (e3) {}
   /* (?v=121) 캔버스 투명 상태가 남아 있으면 되돌린다(모드가 꺼졌는데 alpha 0 이면 돔이 비어 보인다) */
@@ -3029,6 +3510,13 @@ function spbRefreshBoards() {
 }
 
 function spbRingHint(kind) {
+  /* 🪶 (?v=135) 비행 중에는 포털·콘솔·시추 알약을 띄우지 않는다 */
+  if (SPB.fly) {
+    if (SPB.hint) SPB.hint = null;
+    spbShowPrompt(false);
+    if (SPB.dom.ride) SPB.dom.ride.classList.remove('near');
+    return;
+  }
   /* 🚗 가까운 궤도차 — 따로 알약을 띄우지 않고 HUD 의 '타기' 단추를 밝힌다
      (알약과 단추 더미가 겹쳐 보이던 것을 없앤다) */
   var rvn = SPB.ride ? null : spbRoverOf(kind);
@@ -4845,6 +5333,8 @@ function spbDomeBoards(on) {
 function spbDomeOn(quiet) {
   var k = SPB.mode;
   if (!k) return false;
+  /* 🪶 (?v=135) 비행 중 돔 스크린을 열면 먼저 착륙 */
+  if (SPB.fly) { try { spbFlyLand(true); } catch (efl) {} }
   var D = SPB.dome;
   if (!spbDomeScreenBuild(k)) return false;
   D.on = true;
@@ -4909,6 +5399,7 @@ function spbDomeOff() {
   return true;
 }
 function spbDomeToggle() { return SPB.dome.on ? spbDomeOff() : spbDomeOn(false); }
+function spbDomeClose() { return spbDomeOff(); }   /* 🪶 (?v=135) 이륙 시 돔 스크린 닫기 */
 
 /* 360° 전 방향이 정말 화면으로 덮였는지 — 카메라에서 방위 30°·고도 5° 간격으로
    광선을 쏴 360° 반구에 모두 닿는지 센다(검증용) */
