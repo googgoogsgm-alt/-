@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🪶 (?v=136) 화성 분점 「자유 우주 비행」 수정 — 회장님 폰 실사용 제보 3건: ① 「우주비행 누르고 상승 눌렀는데 안 올라가」 원인=토끼(회장님) 아바타 파츠에 없는 eyeL/eyeR/glintL/glintR 를 spbFlyPose 의 updateBlink 가 읽어 매 프레임 TypeError → spbWorldFrame 이 카메라·고도표시·렌더 직전에 중단돼 화면이 이륙 직전 프레임(지상 자세 · 고도 0m)에 frozen. 수정: 토끼(로봇 제외)는 updateBlink 건너뜀 + spbFlyPose try/catch. 이륙 즉시 지면에서 0.35m 붕 뜨고 0.32초 상승 부스트(vy≥5.4) · 착륙 자동판정 0.5초 유예 · ⬆️ 상승 climbV 6.6·반응 3.0 · pointer/touch 홀드 해제 보강(window pointerup/cancel·mouseup·touchend·blur·visibilitychange) ② 비행 중(body.spb-flying) 오른쪽 HUD 에서 비행에 필요 없는 5단추(🌌 돔 스크린·🚀 점프·🌙/🔴 분점 이동·🚗 궤도차 타기·🏠 독도 본점) 숨김 → 🔊 소리·1인칭/3인칭·🛬 착륙하기만 표시, 착륙 시 원상 복구 ③ HUD 단추 위→아래 피라미드 정렬: DOM 순서 소리→1인칭/3인칭→점프→달/화성 분점→돔 스크린→우주 비행→궤도차 타기→독도 본점 · min-width 66→84→102→118→134→150→166→182px 단조 증가 · 비행 중에는 66→84→150. 요청 범위 외 무변경 -->
 <!-- 🪶 (?v=135) 화성 분점 「자유 우주 비행」 — 회장님 요청 "드넓은 우주 반짝이는 별 저멀리 보이는 화성기지 위로 두둥실 떠다니는 모험" 구현 ① HUD `#spb-fly`(🪶 우주 비행 ↔ 🛬 착륙하기) — 이륙 시 로버 탑승이면 하차(spbRide(false))·돔 스크린이면 닫기(spbDomeOff) + 초기 상승 임펄스(vy) ② 비행 중 왼쪽 아래 `#spb-fly-ctl`(⬆️ 상승 · ⬇️ 하강 · pointerdown/up/cancel 롱프레스) · 키보드 Space/E 상승 · Shift/Q 하강 · 조이스틱/WASD 시선 방향 유영 + 관성 + 호흡 부유(Math.sin) · 고도 0~110m ③ 고도 5→55m 보간(0→1): 안개 density 0.0090→0.0007 · 배경·화성 스카이 셰이더 주황 황혼→깊은 우주 #040711 · 별빛 다층(은은한 별 1500 + 밝은 별 150 + 개별 반짝임 별 260 · SPB.stars.mars · 고도 연동 opacity) ④ 3인칭 비행 자세(몸 앞으로 기울임·팔다리 뻗은 우주 유영) + 별가루 트레일(Points 48개) · HUD `#spb-note` "고도 XXm · 🪶 우주 비행 중" ⑤ 고도 ≥ 4.5m 에서는 돔 벽·지상 장애물 충돌 건너뜀(돔 천장 위 자유 비행) · 4.5m 미만은 기존 돔·복도·장애물 충돌 유지 ⑥ 착륙하기 버튼 또는 지면(0.1m) 도달 시 부드럽게 착륙 · 하산 시 화성 대기·안개·별빛 원상 복원. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=134) 중앙홀 홀로그램 — 「위에 간판은 없애고 화면을 바닥에 부쳐봐」 반영: ① 상단 라벨(holoLabelTexture · 앞·뒤 2장) 완전 제거 ② 홀로그램 판(3.6×2.025m) 중심 y 3.75m → 1.09m 로 내려 아랫변이 바닥 스캔 링(y=0.035) 바로 위 0.05~0.10m 에 밀착(부유 진폭 0.055 → 0.025m · 최하점 항상 ≥ 0.05m) ③ 타원 비네트 중심 y 1.25m·높이 2.40m, 후광 중심 y 1.29m·높이 2.30m 로 조정해 바닥 아래(y<0)를 파고들지 않음 ④ 3중 에너지 링(2번 링 +0.06m)·빛 입자 900개(y 0.055~2.25m)·투사 빛기둥(y 0.035~2.115m · 반지름 1.92/2.08)을 바닥에서 홀로그램 위쪽(y≈2.2m)까지 솟아오르게 배치. 셰이더·터치 시 #holoModal 크게 보기(소리 켜짐)·영상 media/dokdo_trade_promo.mp4 유지. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=133) 중앙홀 「진짜 홀로그램」 업그레이드 — ?v=132 의 사각 금빛 테두리 프레임·모서리 꺾쇠·발광 띠 4개를 전부 제거하고, 앞·뒤 VideoTexture 판을 커스텀 THREE.ShaderMaterial 로 바꿔 ① 어두운 배경 픽셀 투명화(luma smoothstep 0.04→0.22) ② 타원형 가장자리 페이드 마스크로 사각 경계 완전 소멸 ③ transparent·AdditiveBlending·depthWrite false ④ 은은한 주사선 + 프레넬 느낌 타원 테두리 광채. 3D 레이어: THREE.Points 빛 입자 900개(금·청록 · 천천히 상승·회전) · 기울어진 3중 에너지 링(금·청록) 회전 · 바닥(y=0.03) 충돌·동선 방해 없는 동심원 스캔 링과 스캔 펄스 · 공중으로 오르는 아주 옅은 투사 빛 원뿔 빔 · 밝은 중앙홀에서도 빛이 또렷하도록 사각 경계 없는 타원 비네트. 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」와 터치 시 #holoModal(소리 켜고 크게 보기) 유지. 홍보 영상도 완전 칠흑 배경의 순수 홀로그램(media/dokdo_trade_promo.mp4 · 8초 · 960×540)으로 교체. 요청 범위 외 무변경 -->
@@ -3382,34 +3383,46 @@
   #spaceHud .sp-btns{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   #spaceHud button{border:1px solid rgba(159,232,255,.22);cursor:pointer;font-family:inherit;font-weight:800;
     color:#eaf6ff;background:rgba(12,22,36,.82);backdrop-filter:blur(10px);border-radius:13px;
-    padding:8px 12px;font-size:11.5px;box-shadow:var(--shadow);transition:transform .12s ease}
+    padding:8px 12px;font-size:11.5px;box-shadow:var(--shadow);transition:transform .12s ease;
+    white-space:nowrap}
   #spaceHud button:active{transform:scale(.96)}
   #spaceHud #spb-jump{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;font-size:12.5px}
-  #spaceHud #spb-view{font-size:11px;padding:6px 10px;color:#d8ecf8;background:rgba(16,28,44,.8);min-width:92px}
+  /* 🪶 (?v=136) 「버튼 위치는 항상 큰게 제일 밑에 오게해」 — 위→아래로 갈수록 폭이 단조 증가하는 피라미드.
+     DOM 순서: 소리 → 1인칭/3인칭 → 점프 → 달/화성 분점 → 돔 스크린 → 우주 비행 → 궤도차 타기 → 독도 본점
+     폭: 66 → 84 → 102 → 118 → 134 → 150 → 166 → 182px (비행 중에는 소리 66 → 1인칭/3인칭 84 → 착륙하기 150) */
+  #spaceHud #spb-view{font-size:11px;padding:6px 10px;color:#d8ecf8;background:rgba(16,28,44,.8);min-width:84px}
   /* (?v=103) 분점 소리 단추 — 피라미드 맨 위의 아주 작은 알약. 켜짐/꺼짐이 색으로 바로 보인다 */
-  #spaceHud #spb-sound{font-size:11px;padding:5px 9px;min-width:0;color:#d8ecf8;
+  #spaceHud #spb-sound{font-size:11px;padding:5px 9px;min-width:66px;color:#d8ecf8;
     background:rgba(16,28,44,.8);line-height:1.1;letter-spacing:-.1px}
   #spaceHud #spb-sound.off{color:#ffd2c4;border-color:rgba(255,176,150,.45)}
-  #spaceHud #spb-jump{min-width:104px}
-  #spaceHud #spb-other{min-width:120px}
-  #spaceHud #spb-ride{min-width:136px;background:linear-gradient(160deg,#ffe0b8,#f0a25c);color:#241002;
+  #spaceHud #spb-jump{min-width:102px}
+  #spaceHud #spb-other{min-width:118px}
+  #spaceHud #spb-ride{min-width:166px;background:linear-gradient(160deg,#ffe0b8,#f0a25c);color:#241002;
     border-color:rgba(255,230,190,.45);font-size:12px}
   /* 가까이에 궤도차가 있으면 '타기' 단추가 밝아진다 */
   #spaceHud #spb-ride.near{box-shadow:0 0 0 2px rgba(255,226,170,.75), 0 8px 22px rgba(240,162,92,.45)}
-  #spaceHud #spb-home{min-width:152px;background:rgba(201,162,39,.92);color:#241c00;
+  #spaceHud #spb-home{min-width:182px;background:rgba(201,162,39,.92);color:#241c00;
     border-color:rgba(255,240,200,.45);font-size:12.5px}
   #spaceHud .sp-note{font-size:10px;color:#9fb6c8;max-width:190px;text-align:right;line-height:1.35;opacity:.82}
   /* (?v=115) 🌌 돔 스크린 단추 — 피라미드 가운데, 눌러 켜져 있으면 밝게 */
-  #spaceHud #spb-dome{min-width:132px;font-size:11.5px;color:#d9ecff;
+  #spaceHud #spb-dome{min-width:134px;font-size:11.5px;color:#d9ecff;
     background:rgba(18,30,52,.86);border-color:rgba(159,232,255,.34)}
   #spaceHud #spb-dome.on{background:linear-gradient(160deg,#b8ecff,#6cc6ea);color:#04121c;
     border-color:rgba(220,245,255,.62);box-shadow:0 0 0 2px rgba(159,232,255,.28), var(--shadow)}
-  /* 🪶 (?v=135) 자유 우주 비행 단추 — 돔 스크린과 같은 폭(132px)으로 단추 더미 가운데 */
-  #spaceHud #spb-fly{min-width:132px;font-size:11.5px;color:#fff2dc;
+  /* 🪶 (?v=135→136) 자유 우주 비행 단추 — 돔 스크린(134)보다 넓고 궤도차(166)보다 좁은 150px */
+  #spaceHud #spb-fly{min-width:150px;font-size:11.5px;color:#fff2dc;
     background:linear-gradient(160deg,rgba(118,84,196,.92),rgba(58,40,122,.94));
     border-color:rgba(214,190,255,.5)}
   #spaceHud #spb-fly.on{background:linear-gradient(160deg,#ffe6a8,#e0b659);color:#241c00;
     border-color:rgba(255,240,200,.72);box-shadow:0 0 0 2px rgba(255,226,170,.35), var(--shadow)}
+  /* 🪶 (?v=136) 비행 중(body.spb-flying)에는 비행에 필요 없는 단추 5개를 숨긴다 —
+     🌌 돔 스크린 · 🚀 점프 · 🌙/🔴 분점 이동 · 🚗 궤도차 타기 · 🏠 독도 본점.
+     오른쪽에는 🔊 소리 → 1인칭/3인칭 → 🛬 착륙하기(제일 큼, 맨 아래) 세 개만 남아 시야가 트인다. 착륙하면 바로 원상 복구. */
+  body.spb-flying #spaceHud #spb-dome,
+  body.spb-flying #spaceHud #spb-jump,
+  body.spb-flying #spaceHud #spb-other,
+  body.spb-flying #spaceHud #spb-ride,
+  body.spb-flying #spaceHud #spb-home{display:none!important}
   /* 🪶 (?v=135) 비행 중 왼쪽 아래(조이스틱 위) 상승·하강 터치 단추 — 누르고 있으면 상승/하강 */
   #spb-fly-ctl{position:fixed;left:calc(14px + env(safe-area-inset-left));
     bottom:calc(112px + env(safe-area-inset-bottom));z-index:15;display:none;

@@ -954,15 +954,18 @@ function spbEnsureDom() {
   hud.innerHTML =
     '<div class="sp-note" id="spb-note">화면을 끌어 둘러보세요 · 🚗 궤도차</div>' +
     '<div class="sp-btns">' +
-    /* (?v=101) 위에서 아래로 갈수록 넓힌다 — 작은 단추 위, 큰 단추 제일 밑 */
+    /* 🪶 (?v=136) 위에서 아래로 갈수록 넓힌다 — 작은 단추 위, 큰 단추 제일 밑(피라미드).
+       DOM 순서 = 화면 순서: 소리 → 1인칭/3인칭 → 점프 → 달/화성 분점 → 돔 스크린 → 우주 비행 → 궤도차 타기 → 독도 본점.
+       비행 중에는 CSS(body.spb-flying)로 점프·분점·돔 스크린·궤도차·독도 본점을 숨겨
+       소리 → 1인칭/3인칭 → 🛬 착륙하기 세 개만 남는다(착륙하면 원상 복구). */
     '<button type="button" id="spb-sound" title="우주 음향 켜기/끄기" aria-pressed="true">🔊 소리</button>' +
     '<button type="button" id="spb-view" title="1인칭 ↔ 3인칭 전환"><span id="spb-view-label">3인칭</span></button>' +
+    '<button type="button" id="spb-jump">🚀 점프</button>' +
+    '<button type="button" id="spb-other">🔴 화성 분점</button>' +
     /* (?v=115) 🌌 돔 스크린 — 유리 돔 안쪽에 우주 브리핑·유튜브 돔 스크린을 펼친다 */
     '<button type="button" id="spb-dome" title="돔 스크린 — 우주 브리핑 · 유튜브">🌌 돔 스크린</button>' +
     /* 🪶 (?v=135) 자유 우주 비행 — 이륙 ↔ 착륙 */
     '<button type="button" id="spb-fly" title="🪶 자유 우주 비행 — 이륙" aria-pressed="false">🪶 우주 비행</button>' +
-    '<button type="button" id="spb-jump">🚀 점프</button>' +
-    '<button type="button" id="spb-other">🔴 화성 분점</button>' +
     '<button type="button" id="spb-ride">🚗 궤도차 타기</button>' +
     '<button type="button" id="spb-home">🏠 독도 본점</button>' +
     '</div>';
@@ -2447,7 +2450,7 @@ function spbArrive(to) {
     if (typeof mrsMarsOff === 'function') { try { mrsMarsOff(); } catch (em0) {} }
     for (var fk in SPB.fig) { try { SPB.fig[fk].group.visible = false; } catch (e0) {} }
     if (SPB.dom.ride) SPB.dom.ride.textContent = '🚗 궤도차 타기';
-    document.body.classList.remove('in-space', 'space-moon', 'space-mars');
+    document.body.classList.remove('in-space', 'space-moon', 'space-mars', 'spb-flying');
     if (state.scene) state.scene.visible = true;
     if (SPB.saved) { state.yaw = SPB.saved.yaw; state.pitch = SPB.saved.pitch; }
     if (SPB.dom.hud) SPB.dom.hud.classList.remove('show');
@@ -2829,7 +2832,9 @@ function spbRide(on) {
    · `🛬 착륙하기` → 자동 하강 후 착륙 · 하강 중 pos.y ≤ 0.1 → 즉시 착륙
    ══════════════════════════════════════════════════════════════════════════ */
 var SPB_FLY = { maxAlt: 110, altLo: 5, altHi: 55, lowCollide: 4.5,
-                liftV: 5.4, climbV: 6.2, sinkV: 5.0, landV: -6.5, maxH: 7.6, maxHMoon: 6.6 };
+                liftV: 5.4, climbV: 6.6, sinkV: 5.0, landV: -6.5, maxH: 7.6, maxHMoon: 6.6,
+                /* 🪶 (?v=136) 이륙 직후 붕 뜨는 시간(초) · 지면 자동착륙 유예(초) · 이륙 순간 최소 고도(m) */
+                boostT: 0.32, landGrace: 0.5, pop: 0.35 };
 
 function spbNoteDefault(kind) {
   return kind === 'moon' ? '화면을 끌어 둘러보세요' : '화면을 끌어 둘러보세요 · 돔 안 전광판';
@@ -2846,24 +2851,78 @@ function spbFlyHudSync() {
     b.title = SPB.fly ? '🛬 착륙하기 — 누르면 부드럽게 내려앉습니다' : '🪶 자유 우주 비행 — 이륙';
   }
   if (SPB.dom.flyCtl) SPB.dom.flyCtl.classList.toggle('show', !!SPB.fly);
+  /* 🪶 (?v=136) 비행 중에는 오른쪽 HUD 에서 비행에 필요 없는 단추 5개(돔 스크린·점프·분점 이동·궤도차·독도 본점)를
+     숨긴다 — 🔊 소리 · 1인칭/3인칭 · 🛬 착륙하기 3개만 남아 시야가 트인다(CSS body.spb-flying). 착륙하면 원상 복구. */
+  if (document.body) document.body.classList.toggle('spb-flying', !!SPB.fly);
 }
 
-/* 상승/하강 터치 단추 — 누르고 있으면 계속 (pointerdown → pointerup/cancel/leave/lost) */
+/* 🪶 (?v=136) 상승·하강 누름 상태를 한 번에 푼다 — 착륙·이탈·이륙 때 .on 고착 방지 */
+function spbFlyReleaseHolds() {
+  SPB.flyUpHeld = false; SPB.flyDnHeld = false;
+  if (SPB.dom.flyUp) SPB.dom.flyUp.classList.remove('on');
+  if (SPB.dom.flyDn) SPB.dom.flyDn.classList.remove('on');
+}
+
+/* 상승/하강 터치 단추 — 누르고 있으면 계속.
+   🪶 (?v=136) 모바일 인앱 브라우저·안드로이드 크롬에서 .on 이 고착되거나 pointerdown 후 해제가 안 되던 것 보강:
+     · pointer 이벤트(있으면) + touch/mouse 폴백을 함께 걸고, 상태는 set() 한 곳에서만 바꾼다(중복 호출 무해)
+     · pointerup/pointercancel/lostpointercapture 는 물론 window 전역 pointerup·mouseup·touchend, window blur,
+       document visibilitychange(hidden) 에서도 해제
+     · 캡처 중에는 pointerleave 무시(손가락이 살짝 움직였다고 끊기지 않게) */
 function spbFlyHoldBind(btn, dir) {
   if (!btn) return;
+  var held = false;
   var set = function (on) {
-    if (dir === 'up') SPB.flyUpHeld = !!on; else SPB.flyDnHeld = !!on;
-    btn.classList.toggle('on', !!on);
+    on = !!on;
+    if (held === on) return;
+    held = on;
+    if (dir === 'up') SPB.flyUpHeld = on; else SPB.flyDnHeld = on;
+    btn.classList.toggle('on', on);
   };
-  btn.addEventListener('pointerdown', function (e) {
-    if (e.preventDefault) e.preventDefault();
-    if (btn.setPointerCapture && e.pointerId != null) { try { btn.setPointerCapture(e.pointerId); } catch (x) {} }
+  var pid = null;
+  var start = function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (e && e.pointerId != null) {
+      if (pid !== null && pid !== e.pointerId) return;      /* 다른 손가락은 무시 */
+      pid = e.pointerId;
+      if (btn.setPointerCapture) { try { btn.setPointerCapture(e.pointerId); } catch (x) {} }
+    }
     set(true);
-  });
-  ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach(function (ev) {
-    btn.addEventListener(ev, function () { set(false); });
-  });
+  };
+  var end = function (e) {
+    if (e && e.pointerId != null && pid !== null && e.pointerId !== pid) return;
+    pid = null;
+    set(false);
+  };
+  var forceEnd = function () { pid = null; set(false); };
+
+  if (typeof window.PointerEvent !== 'undefined') {
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+    btn.addEventListener('lostpointercapture', end);
+    btn.addEventListener('pointerleave', function (e) {
+      if (e && e.pointerId != null && btn.hasPointerCapture && btn.hasPointerCapture(e.pointerId)) return;
+      end(e);
+    });
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
+  } else {
+    btn.addEventListener('touchstart', start, { passive: false });
+    btn.addEventListener('touchend', end);
+    btn.addEventListener('touchcancel', end);
+    btn.addEventListener('mousedown', start);
+    btn.addEventListener('mouseup', end);
+    btn.addEventListener('mouseleave', end);
+  }
+  /* 어느 브라우저에서든 — 터치 종료·창 포커스 이탈·화면 숨김 때 확실히 해제 */
+  btn.addEventListener('touchend', end, { passive: true });
+  btn.addEventListener('touchcancel', end, { passive: true });
+  window.addEventListener('mouseup', end, true);
+  window.addEventListener('blur', forceEnd);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) forceEnd(); });
   btn.addEventListener('contextmenu', function (e) { if (e.preventDefault) e.preventDefault(); });
+  btn.addEventListener('dragstart', function (e) { if (e.preventDefault) e.preventDefault(); });
 }
 
 function spbFlyNote(kind, force) {
@@ -2971,10 +3030,13 @@ function spbFlyStart() {
   SPB.hint = null;
   SPB.fly = true; SPB.flyLanding = false;
   SPB.flyVx = 0; SPB.flyVz = 0;
-  SPB.vy = SPB_FLY.liftV;                  /* 초기 상승 임펄스 */
+  /* 🪶 (?v=136) 누르는 순간 지면에서 붕 뜨도록 — 최소 고도 + 상승 임펄스(+ boostT 동안 상승 유지) */
+  SPB.pos.y = Math.max(SPB.pos.y, SPB_FLY.pop);
+  SPB.vy = SPB_FLY.liftV;
   SPB.flyStartAt = state.elapsed || 0;
   SPB.face = state.yaw;
   SPB.bob = 0;
+  spbFlyReleaseHolds();                    /* 지난 비행의 .on · held 고착 초기화 */
   spbFlyHudSync();
   spbFlyNote(kind, true);
   toast('🪶 자유 우주 비행 — ⬆️ 상승 · ⬇️ 하강 · 조이스틱으로 유영', 3200);
@@ -2986,9 +3048,7 @@ function spbFlyRequestLand() {
   if (!SPB.fly) return false;
   if (SPB.pos.y <= 1.2) { spbFlyLand(false); return true; }
   SPB.flyLanding = true;
-  SPB.flyUpHeld = false; SPB.flyDnHeld = false;
-  if (SPB.dom.flyUp) SPB.dom.flyUp.classList.remove('on');
-  if (SPB.dom.flyDn) SPB.dom.flyDn.classList.remove('on');
+  spbFlyReleaseHolds();
   toast('🛬 착륙 중…', 1600);
   return true;
 }
@@ -2999,9 +3059,9 @@ function spbFlyLand(quiet) {
   var was = SPB.fly || SPB.flyLanding;
   SPB.fly = false; SPB.flyLanding = false;
   SPB.flyVx = 0; SPB.flyVz = 0; SPB.vy = 0;
-  SPB.flyUpHeld = false; SPB.flyDnHeld = false;
   SPB.pos.y = 0; SPB.bob = 0;
   SPB.flyAltK = 0; SPB.flyFxOn = false;
+  spbFlyReleaseHolds();
   if (kind) {
     SPB.ground = spbGroundAt(kind, SPB.pos.x, SPB.pos.z);
     try { spbFigureStand(SPB.fig[kind]); } catch (e) {}
@@ -3009,8 +3069,6 @@ function spbFlyLand(quiet) {
     spbFlyNote(kind, true);
   }
   if (SPB.flyTrail) SPB.flyTrail.pts.visible = false;
-  if (SPB.dom.flyUp) SPB.dom.flyUp.classList.remove('on');
-  if (SPB.dom.flyDn) SPB.dom.flyDn.classList.remove('on');
   spbFlyHudSync();
   if (was && !quiet) toast(kind === 'moon' ? '🛬 달 월면에 착륙했습니다' : '🛬 화성 기지에 착륙했습니다', 2200);
   return true;
@@ -3022,15 +3080,12 @@ function spbFlyReset(silent) {
   var was = SPB.fly || SPB.flyLanding;
   SPB.fly = false; SPB.flyLanding = false;
   SPB.flyVx = 0; SPB.flyVz = 0; SPB.vy = 0;
-  SPB.flyUpHeld = false; SPB.flyDnHeld = false;
   if (SPB.flyTrail) SPB.flyTrail.pts.visible = false;
   if (kind && SPB.flyFxOn) { try { spbFlySkyRestore(kind); } catch (e0) {} }
   SPB.flyFxOn = false; SPB.flyAltK = 0;
-  if (SPB.dom.flyBtn) { SPB.dom.flyBtn.classList.remove('on'); SPB.dom.flyBtn.textContent = '🪶 우주 비행'; }
-  if (SPB.dom.flyCtl) SPB.dom.flyCtl.classList.remove('show');
-  if (SPB.dom.flyUp) SPB.dom.flyUp.classList.remove('on');
-  if (SPB.dom.flyDn) SPB.dom.flyDn.classList.remove('on');
   if (kind) { try { spbFigureStand(SPB.fig[kind]); } catch (e1) {} spbFlyNote(kind, true); }
+  spbFlyReleaseHolds();
+  spbFlyHudSync();                        /* 라벨·상승하강 바·body.spb-flying 모두 지상 상태로 되돌린다 */
   return was;
 }
 
@@ -3050,14 +3105,22 @@ function spbFlyPose(fig, dt) {
   if (p.legR) { p.legR.rotation.x = 0.36 - s1 * 0.10; p.legR.rotation.z = 0.16; }
   if (p.head) { p.head.rotation.x = -0.24 + s2 * 0.03; p.head.rotation.y = Math.sin(t * 0.42) * 0.14; p.head.rotation.z = s1 * 0.03; }
   if (fig.kind === 'rabbit') {
-    if (p.earL) { p.earL.rotation.x = -0.42 + Math.sin(t * 1.9) * 0.12; p.earL.rotation.z = p.earL.userData.baseZ; }
-    if (p.earR) { p.earR.rotation.x = -0.42 + Math.sin(t * 1.9 + 0.8) * 0.12; p.earR.rotation.z = p.earR.userData.baseZ; }
+    if (p.earL) { p.earL.rotation.x = -0.42 + Math.sin(t * 1.9) * 0.12; p.earL.rotation.z = (p.earL.userData && p.earL.userData.baseZ) || 0; }
+    if (p.earR) { p.earR.rotation.x = -0.42 + Math.sin(t * 1.9 + 0.8) * 0.12; p.earR.rotation.z = (p.earR.userData && p.earR.userData.baseZ) || 0; }
   } else {
     if (p.antennaL) p.antennaL.rotation.z = p.antennaL.userData.baseZ + Math.sin(t * 2.1) * 0.12;
     if (p.antennaR) p.antennaR.rotation.z = p.antennaR.userData.baseZ - Math.sin(t * 2.1 + 0.4) * 0.12;
     if (p.lampMat) p.lampMat.emissiveIntensity = 0.96 + Math.sin(t * 2.3) * 0.24;
   }
-  if (typeof updateBlink === 'function') updateBlink(p, dt);
+  /* 🪶 (?v=136) 회장님 제보 "우주비행 누르고 상승 눌렀는데 안 올라가" — 원인:
+     토끼(회장님) 파츠에는 눈(eyeL/eyeR/glintL/glintR)이 없는데 로봇용 updateBlink 를 그대로 불러
+     매 프레임 TypeError('Cannot read properties of undefined (reading 'scale')')가 났다.
+     그 예외가 spbWorldFrame 의 카메라·고도표시·렌더 직전에 터져 화면이 이륙 직전 프레임에 멈춰
+     지상 자세 · '고도 0m' 그대로 보였다(실제 pos.y 는 오르고 있었다).
+     → 눈 파츠가 있는 로봇만 깜빡임을 돌리고, 혹시 모를 예외도 여기서 막는다. */
+  if (fig.kind !== 'rabbit' && typeof updateBlink === 'function' && p.eyeL && p.eyeR && p.glintL && p.glintR) {
+    try { updateBlink(p, dt); } catch (eBlink) {}
+  }
 }
 
 /* ✨ 별가루 트레일 — 아바타 주변·뒤로 가볍게 흩날리는 발광 입자(3인칭 비행 전용) */
@@ -3250,7 +3313,11 @@ function spbWorldFrame(dt, noRender) {
     SPB.flyVz += (tvz - SPB.flyVz) * Math.min(1, dt * react);
     var glideY = hasIn ? (-Math.sin(state.pitch) * 1.8) : 0;
     var vyT = SPB.flyLanding ? SPB_FLY.landV : (vIn > 0 ? SPB_FLY.climbV : (vIn < 0 ? -SPB_FLY.sinkV : glideY));
-    var vreact = SPB.flyLanding ? 1.6 : (vIn !== 0 ? 2.4 : 0.9);
+    /* 🪶 (?v=136) 이륙 직후 boostT 동안은 누르지 않아도 상승세를 유지 — 지면에서 확실하게 붕 뜬다.
+       착륙 중이거나 하강을 누른 때는 적용하지 않는다. */
+    var sinceStart = (state.elapsed || 0) - (SPB.flyStartAt || 0);
+    if (!SPB.flyLanding && vIn >= 0 && sinceStart < SPB_FLY.boostT && vyT < SPB_FLY.liftV) vyT = SPB_FLY.liftV;
+    var vreact = SPB.flyLanding ? 1.6 : (vIn !== 0 ? 3.0 : (sinceStart < SPB_FLY.boostT ? 2.6 : 1.1));
     SPB.vy += (vyT - SPB.vy) * Math.min(1, dt * vreact);
 
     var nxF = px0 + SPB.flyVx * dt, nzF = pz0 + SPB.flyVz * dt;
@@ -3278,8 +3345,8 @@ function spbWorldFrame(dt, noRender) {
     if (yF >= SPB_FLY.maxAlt) { yF = SPB_FLY.maxAlt; if (SPB.vy > 0) SPB.vy = 0; }
     if (yF <= 0) { yF = 0; if (SPB.vy < 0) SPB.vy = 0; }
     SPB.pos.y = yF;
-    /* 지면(0.1m)까지 내려오면 부드럽게 착륙 */
-    if (SPB.pos.y <= 0.1 && SPB.vy <= 0.05) {
+    /* 지면(0.1m)까지 내려오면 부드럽게 착륙 — 이륙 직후 landGrace 동안은 붕 뜨는 중이라 건너뛴다 */
+    if (SPB.pos.y <= 0.1 && SPB.vy <= 0.05 && sinceStart > SPB_FLY.landGrace) {
       spbFlyLand(false);
     } else {
       var bobF = Math.sin((state.elapsed || 0) * 1.35) * 0.055 + Math.sin((state.elapsed || 0) * 0.7 + 1.1) * 0.02;
@@ -3351,7 +3418,7 @@ function spbWorldFrame(dt, noRender) {
       fig.group.rotation.y = isFinite(nxt) ? nxt : wantRot;
       /* (?v=105) 타고 있을 때는 **착석 자세**(의자 앉은 애니메이션과 같은 다리·팔), 걸을 때는 걷기 */
       if (SPB.ride) spbDrivePose(fig, dt);
-      else if (SPB.fly) spbFlyPose(fig, dt);       /* 🪶 (?v=135) 3인칭 우주 유영 자세 */
+      else if (SPB.fly) { try { spbFlyPose(fig, dt); } catch (ePose) {} }   /* 🪶 (?v=135→136) 3인칭 우주 유영 자세 — 예외가 나도 렌더가 멈추지 않게 */
       else animateFigure(fig, fig.parts, dt, fWalk, fSpeed, state.elapsed);
     }
   }
