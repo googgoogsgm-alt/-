@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🧹🎨 (?v=139) 3F·미래관 불필요 버튼 3종 삭제 + 전 층 판넬 공통 선명도 개선 — 회장님 지시(사진 2장) "[#36875] 위에 3층 변곡 연구실 버튼 삭제 / 밑에 보유종목예상 손익 버튼 삭제 / 신규상품대기 슬롯 버튼도 내가 확인할 필요가 없으면 삭제" + "[#36888] 화면질을 좀더 잘 보이도록 해" + "[#36905] 전 층 모든 판넬에 공통 선명도 개선 일괄 적용" ① 3층(연구실·미래관) 위쪽 `#tw-floor` 「🔬 3F 변곡 연구실」 층 배지 숨김(towerApplyFloor · 다른 층 배지는 그대로) ② 미래관 하단 흰 알약(#near) 안내 제거 — 💎 보유 종목 예상 손익 · 🎯 적중 기록판 · 🔮 기둥 미래 브리핑 알약을 띄우지 않음(3D 판 직접 터치·E 키 모달은 그대로) ③ 3층 연구실 빈 「신규 상품 대기 슬롯」(status empty) 알약·E 안내 제거(3D 판넬 직접 터치는 그대로) ④ 3층 하단 알약이 왼쪽 조이스틱·오른쪽 🔮 반대 변곡·🔮 미래관 단추와 겹치지 않게 `body.touch.floor-3 #near` 위치·폭 조정 · #fhBar 버튼 white-space:nowrap ⑤ 선명도: renderer.setPixelRatio 상한 1.5→2 · 모든 재질 map/emissiveMap/알파Map/ShaderMaterial uniform 텍스처에 anisotropy min(8,maxAniso) 일괄 적용(boostSceneAnisotropy — boot 직후·지연 적용·8초마다 재스캔 · 1층·2층·3층·미래관·27F·120F·200F·달·화성 전 층) · makeNameTag 글씨 비등방성 · labCanvasTex POT 는 밉맵+삼선형+비등방성(최대 8) ⑥ 캔버스 해상도는 핵심만: 3층 대형 전광판 1024×512→2048×1024(2배·POT·8MB), 미래관 전광판·기록판·기둥 라벨은 안전 범위 유지 ⑦ 회장님 추가 지시 "[#36943] 현재가로 해 / 내가 진입 허락한것은 진입가로 해" — 미래관 💎 전광판·상세 모달의 계산 기준 분리: 💼 실보유(PAH27·ZWH27·BTCG27·HSH27) = 진입가 기준 총 예상 손익(현재가 대비 증감 병기) · 📈 추세 추적(NGF27·6AH27 등 status closed·stop_hit·closed 종료 종목) = 현재가 기준 앞으로의 예상 증감 · 전광판 상단에 "실보유 = 진입가 기준 · 추세 추적 = 현재가 기준" 명시 · 합계도 그룹별 따로 합산 · 기둥 라벨도 실보유/추세 구분. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=138) 3F 유리 돔 미래관 3배 확대 + 판넬 대형화 — 회장님 지시 "미래관 크기를 3배정도 키우고 판넬들도 크기를 키워" ① 돔 R 6.3→18.5m(선형 2.94배·면적 8.6배·25배 부피) — 서쪽 날개 타워(x -45.5~-18.5 · z -39~-5)와 겹치지 않게 중심을 남쪽 CX -30.0 · CZ 14.5 로 이동(z 북끝 -4.0 > 날개 -5.06), 통로 6.7m 가 돔 북동 원호로 들어오므로 돔 내부 배치를 중심→입구 각(FH.ALPHA ≈ -41.9°) 축으로 회전 ② 금장 아치 4→8개(22.5°·입구 정면 기둥 없음 유지) · 경위선 링 4개 · 별 1800점 · 밤하늘 1024×512 · 바닥 원반 1024 ③ 💎 전광판 3.3×2.06→8.8×5.5m(2.67배·캔버스 2048×1024·1.6배 선명) · 🎯 적중 기록판 1.75×1.31→4.8×3.6m(2.74배·1024²) · 3D 기둥 폭 0.34→1.0m·높이 최대 8.0m·배치 반지름 12.6/14.6m·라벨 2.7×1.35m(512×256·30종목 자동 축소) ④ 충돌: 돔 둘레 5° 간격(72개 중 입구 ±6.6° 비움) · 통로 벽은 각자 원호까지 · 전광판·기록판 받침 콜라이더 · 3층 월드 z 상한 확장(돔 남쪽 z≈33) ⑤ 검증용 __gallery.fh.state().geo 추가. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=137) 3층 유리 돔 미래관 증축 + 연구실 30석 확장 — ① 3F 서쪽 벽 가운데(z 0.9~3.4) 「시간 터널」 문 → 유리 통로 → 유리 돔(R 6.3m·별빛 하늘·금장 아치) 「유리 돔 미래관」 신설(3F 그룹에 붙어 3층에서만 보인다) ② HUD `#btn-fh`(🔮 미래관 ↔ 🔬 연구실, 3층+PIN 인증에서만 표시 · 피라미드: 1인칭→반대 변곡→미래관) · 1.35초 시간 터널 워프(#fhWarp) — 문을 걸어 지나거나 버튼·포털로 진입 ③ 미래관 내용: lab_research.json 활성 슬롯(하드코딩 0·최대 30종목 동적)을 읽는 3D 상승/하락 기둥(선택 기간 등락률로 높이·색 보간, 라벨=종목명·예상 등락률·상승/하락 확률·P50) · positions.json 보유 종목 동적 예상 손익 전광판 · 🎯 미래 예측 적중 기록판(inflection_prediction_ledger.json 원장 그대로 → lab_research.json prediction_ledger · Walk-Forward 평균·실전 성적표) · 타임슬라이더 1주/1개월(기본)/3개월(#fhBar) · 기둥/전광판 터치 미래 브리핑 모달(#fhModal) ④ 3층 PIN 잠금 전 경로 연동(HUD 버튼 숨김·fhEnter/fhExit/fhWarp/fhOpenSlot/fhOpenBoard/fhSetHorizon·포털 통과 가드) ⑤ 3층 연구실 18석 → 30석(서쪽 바깥 7·동쪽 바깥 9·안쪽 좌우 6+6·북쪽 코너 2, 안쪽줄 자유 판넬·개별 콜라이더) + trading/export_lab_research.py SLOTS_CAPACITY=30·prediction_ledger 블록. 요청 범위 외 무변경 -->
 <!-- 🪶 (?v=136) 화성 분점 「자유 우주 비행」 수정 — 회장님 폰 실사용 제보 3건: ① 「우주비행 누르고 상승 눌렀는데 안 올라가」 원인=토끼(회장님) 아바타 파츠에 없는 eyeL/eyeR/glintL/glintR 를 spbFlyPose 의 updateBlink 가 읽어 매 프레임 TypeError → spbWorldFrame 이 카메라·고도표시·렌더 직전에 중단돼 화면이 이륙 직전 프레임(지상 자세 · 고도 0m)에 frozen. 수정: 토끼(로봇 제외)는 updateBlink 건너뜀 + spbFlyPose try/catch. 이륙 즉시 지면에서 0.35m 붕 뜨고 0.32초 상승 부스트(vy≥5.4) · 착륙 자동판정 0.5초 유예 · ⬆️ 상승 climbV 6.6·반응 3.0 · pointer/touch 홀드 해제 보강(window pointerup/cancel·mouseup·touchend·blur·visibilitychange) ② 비행 중(body.spb-flying) 오른쪽 HUD 에서 비행에 필요 없는 5단추(🌌 돔 스크린·🚀 점프·🌙/🔴 분점 이동·🚗 궤도차 타기·🏠 독도 본점) 숨김 → 🔊 소리·1인칭/3인칭·🛬 착륙하기만 표시, 착륙 시 원상 복구 ③ HUD 단추 위→아래 피라미드 정렬: DOM 순서 소리→1인칭/3인칭→점프→달/화성 분점→돔 스크린→우주 비행→궤도차 타기→독도 본점 · min-width 66→84→102→118→134→150→166→182px 단조 증가 · 비행 중에는 66→84→150. 요청 범위 외 무변경 -->
@@ -3839,10 +3840,15 @@
   #fhBar .fh-bar-t{font-size:13px;line-height:1;padding:0 2px;color:#bfe6ff}
   #fhBar button{border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:11.5px;line-height:1;
     color:#cfe6f6;background:rgba(255,255,255,.07);border-radius:999px;padding:8px 10px;min-width:46px;
+    white-space:nowrap;          /* (?v=139) 「1개월·3개월」이 두 줄로 접히지 않게 */
     -webkit-tap-highlight-color:transparent}
   #fhBar button.on{background:linear-gradient(140deg,#39d6c0,#1f8fa8);color:#04202a;box-shadow:0 0 12px rgba(90,230,220,.45)}
   #fhBar button:active{transform:scale(.95)}
   @media (max-width:360px){ #fhBar button{min-width:40px;padding:7px 8px;font-size:11px} }
+  /* (?v=139) 3F 연구실 — 하단 안내 알약(#near)이 왼쪽 조이스틱(끝 96px)과 오른쪽 단추(시작 100vw-142px)
+     사이 빈 자리에만 들어가게 위치·폭을 맞춘다(조이스틱·🔮 반대 변곡·🔮 미래관 단추와 겹침 없음). */
+  body.touch.floor-3 #near{left:calc(50% - 23px);max-width:calc(100vw - 250px);font-size:10.5px;padding:5px 10px}
+  body.touch.floor-3 #near #near-text{text-overflow:ellipsis}
 
   /* 🌀 시간 터널 — 1.35초 광속 워프 오버레이 */
   #fhWarp{position:fixed;inset:0;z-index:38;pointer-events:none;opacity:0;overflow:hidden;
@@ -3933,6 +3939,18 @@
   .fh-tr b{font-weight:900;color:#eaf6ff;font-size:11.5px}
   .fh-tr .on{font-weight:900;text-decoration:underline;text-underline-offset:2px}
   .fh-tr.fh-tf{font-weight:900;border-bottom:0;font-size:11.5px}
+  /* (?v=139) 미래관 예상 손익 표 — 💼 실보유(진입가 기준) / 📈 추세 추적(현재가 기준) 구분 */
+  .fh-tr i{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#8fb0cc;margin-top:1px;line-height:1.25;white-space:normal}
+  .fh-tr .fh-tag.held{color:#ffd98a}
+  .fh-tr .fh-tag.trk{color:#9fe8ff}
+  .fh-tr.fh-grp{display:block;text-align:left;font-weight:900;font-size:10px;letter-spacing:-.1px;padding:6px 2px 2px;border-bottom:0}
+  .fh-tr.fh-grp.held{color:#ffd98a}
+  .fh-tr.fh-grp.trk{color:#9fe8ff}
+  .fh-tr.fh-main{padding-bottom:1px;border-bottom:0}
+  .fh-tr.fh-sub{padding:1px 2px 6px;border-bottom:1px solid rgba(120,160,220,.14);font-size:8.5px;font-weight:700;color:#8fb0cc}
+  .fh-tr.fh-sub span:first-child{font-weight:800;color:#9fc0d8}
+  .fh-tr.fh-tf b{font-size:10.5px}
+  .fh-tr.fh-tf span{font-size:10.5px}
   .fh-chips span{font-size:10.5px;font-weight:900;border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.06);
     border:1px solid rgba(160,190,240,.3);color:#dce8f8}
   .fh-chips span b{font-size:12px;font-weight:900}
@@ -7904,7 +7922,9 @@
     var canvas = $('scene');
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true,
       powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    /* (?v=139) 폰 고해상도 화면 선명도 — 기존 상한 1.5 → 2 (dpr 2.75 폰에서도 글씨가 또렷하게,
+       메모리 폭주는 막도록 2 에서 자릅니다). */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, true);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -7925,6 +7945,53 @@
     state.vel = new THREE.Vector3();
     state.camPos = camera.position.clone();
     state.camLook = new THREE.Vector3(0, 1.4, 0);
+  }
+
+  /* ══ (?v=139) 🎨 전 층 판넬 공통 선명도 — 비등방성 필터(maxAniso) 일괄 적용 ══════════════
+     회장님 지시("화면질을 좀더 잘 보이도록 해" · "전 층 모든 판넬에 공통 선명도 개선 일괄 적용").
+     · 모든 CanvasTexture · 이미지 · VideoTexture · ShaderMaterial uniform 텍스처에
+       anisotropy = min(8, renderer.capabilities.getMaxAnisotropy()) 를 한 번에 적용한다.
+     · 1층(수익율·매매중 전체 현황실·쇼츠·뉴스 TV·미술관), 2층(회의실·경리과),
+       3층 변곡 연구실·유리 돔 미래관, 27F·120F·200F·달·화성 분점을 scene.traverse 로 모두 훑는다.
+     · 텍스처가 나중에 붙거나(지연 로딩·영상 교체) 새로 만들어져도 잡히도록 boot 뒤와
+       애니메이션 루프에서 주기적으로 다시 돈다. 이미 maxAniso 인 텍스처는 건드리지 않는다. */
+  function boostTextureAniso(tex) {
+    if (!tex || !tex.isTexture) return false;
+    var a = Math.max(1, Math.min(8, maxAniso || 1));
+    if (tex.anisotropy !== a) {
+      tex.anisotropy = a;
+      tex.needsUpdate = true;      // 이미 올라간 텍스처도 새 필터로 다시 올린다
+      return true;
+    }
+    return false;
+  }
+  function boostSceneAnisotropy(root) {
+    var sc = root || (state && state.scene);
+    if (!sc || !sc.traverse) return 0;
+    var n = 0;
+    sc.traverse(function (o) {
+      if (!o || !o.material) return;
+      var list = Array.isArray(o.material) ? o.material : [o.material];
+      for (var i = 0; i < list.length; i++) {
+        var mt = list[i]; if (!mt) continue;
+        if (mt.map && boostTextureAniso(mt.map)) n++;
+        if (mt.emissiveMap && boostTextureAniso(mt.emissiveMap)) n++;
+        if (mt.alphaMap && boostTextureAniso(mt.alphaMap)) n++;
+        if (mt.uniforms) {
+          for (var k in mt.uniforms) {
+            var u = mt.uniforms[k];
+            if (u && u.value && u.value.isTexture && boostTextureAniso(u.value)) n++;
+          }
+        }
+      }
+    });
+    if (state && state.canvasTex) {
+      for (var j = 0; j < state.canvasTex.length; j++) {
+        if (boostTextureAniso(state.canvasTex[j])) n++;
+      }
+    }
+    if (n) state._anisoBumped = (state._anisoBumped || 0) + n;
+    return n;
   }
 
   function initLights() {
@@ -18936,6 +19003,7 @@
     ctx.fillText(label, 128, 33);
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));   // (?v=139) 이름표 글씨 선명도
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
     sp.scale.set(1.05, 0.265, 1);
     sp.position.y = FIG_TAG_Y;
@@ -18960,6 +19028,7 @@
     if (sprite.material.map) sprite.material.map.dispose();
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));   // (?v=139) 이름표 글씨 선명도
     sprite.material.map = tex;
     sprite.material.needsUpdate = true;
     sprite.userData.label = label;   // 지금 이름표에 그려진 글자(검증·디버그용)
@@ -21252,23 +21321,19 @@
       state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
       state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
       state.nearFishing = null; state.nearYt120 = false;
-      /* 🔮 (?v=137) 유리 돔 미래관 — 기둥 미래 브리핑 · 손익 전광판 · 적중 기록판 · 시간 터널 문 안내 */
+      /* 🔮 (?v=137 → ?v=139) 유리 돔 미래관 — 하단 흰 알약은 띄우지 않는다(회장님 지시: "밑에 보유종목예상 손익 버튼 삭제").
+         기둥 · 손익 전광판 · 적중 기록판은 3D 판을 직접 터치하거나 E 키로 연다(기존 터치 기능 그대로 유지). */
       if (typeof fhNearest === 'function') {
         var fnear = fhNearest(p.x, p.z);
         if (fnear && fnear.kind === 'fh') {
-          state.nearFh = fnear.slot;
-          var fsl = labSlotData(fnear.slot);
-          var ftxt = '🔮 ' + ((fsl && fsl.name) || '종목') + ' · 눌러서 미래 브리핑';
-          if ($('near-text').textContent !== ftxt) $('near-text').textContent = ftxt;
-          el.classList.add('show');
+          state.nearFh = fnear.slot;          // E 키 → 미래 브리핑 (알약만 숨김)
+          if (el.classList.contains('show')) el.classList.remove('show');
           return;
         }
         if (fnear && (fnear.kind === 'fh-board' || fnear.kind === 'fh-ledger')) {
           var lb = (fnear.kind === 'fh-ledger');
-          if (lb) state.nearFhLedger = true; else state.nearFhBoard = true;
-          var btxtF = lb ? '🎯 미래 예측 적중 기록판 · 눌러서 상세 기록' : '💎 보유 종목 예상 손익 · 눌러서 크게 보기';
-          if ($('near-text').textContent !== btxtF) $('near-text').textContent = btxtF;
-          el.classList.add('show');
+          if (lb) state.nearFhLedger = true; else state.nearFhBoard = true;   // E 키·직접 터치 → 상세 창
+          if (el.classList.contains('show')) el.classList.remove('show');
           return;
         }
       }
@@ -21281,8 +21346,14 @@
       }
       var labIdx = labNearest(p.x, p.z);
       if (labIdx != null) {
-        state.nearLab = labIdx;
         var lslot = labSlotData(labIdx);
+        /* (?v=139) 빈 「신규 상품 대기 슬롯」은 신규 종목이 자동 연동되므로 확인할 필요가 없다
+           → 하단 흰 알약·E 안내를 띄우지 않는다(회장님 지시). 3D 판넬 직접 터치는 그대로 둔다. */
+        if (!lslot || lslot.status !== 'active') {
+          if (el.classList.contains('show')) el.classList.remove('show');
+          return;
+        }
+        state.nearLab = labIdx;
         var ltxt2 = '🔬 ' + ((lslot && lslot.name) || ('연구대 ' + (labIdx + 1))) + ' · 눌러서 연구 리포트';
         if ($('near-text').textContent !== ltxt2) $('near-text').textContent = ltxt2;
         el.classList.add('show');
@@ -29989,7 +30060,7 @@
   function onResize() {
     if (!state.renderer) return;
     var w = window.innerWidth, h = window.innerHeight;
-    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));   // (?v=139) 1.5 → 2
     state.renderer.setSize(w, h, true);
     applyViewport(w / h);
     positionVistaBar();  // 화면 폭·글자 크기가 바뀌면 창밖 전환 바를 다시 잰다
@@ -30029,6 +30100,12 @@
     requestAnimationFrame(animate);
     var dt = Math.min(state.clock.getDelta(), 0.1);
     state.elapsed += dt;
+
+    /* (?v=139) 전 층 판넬 비등방성 필터 — 지연 로딩·영상 교체로 새로 붙는 텍스처까지 8초마다 한 번 훑는다 */
+    if (state.elapsed >= (state._anisoNext || 0)) {
+      state._anisoNext = state.elapsed + 8;
+      try { boostSceneAnisotropy(); } catch (eAn) {}
+    }
 
     /* 🎧 (?v=102) 우주 앰비언트 — 분점이면 본점 파도·창밖 소리를 밀어내고 달·화성 소리를 켠다
        (분점 모드에서는 아래 spbFrame 이 화면을 맡고 곧바로 return 하므로 여기서 먼저 돌린다) */
@@ -39856,10 +39933,11 @@ function towerApplyFloor(f) {
   else if (typeof h108OnLeave === 'function') { try { h108OnLeave(); } catch (e) {} }
   var badge = $('tw-floor');
   if (badge) {
-    if (on) {
-      /* (?v=77) 3F 는 「🔬 3F 변곡 연구실」로 짧게 — 긴 이름이 오른쪽 위 🔐 관리 단추를 가리던 문제 */
-      badge.textContent = (f === 3) ? '🔬 3F 변곡 연구실'
-        : (f === 27 ? '📜 27F 매매일지 기록관'
+    /* (?v=139) 3층(변곡 연구실 · 유리 돔 미래관)에서는 위쪽 「🔬 3F 변곡 연구실」 층 배지를 띄우지 않는다
+       (회장님 지시: 위에 3층 변곡 연구실 버튼 삭제 → 상단 타임슬라이더·전광판이 가리지 않게).
+       다른 층(27F·108F·120F·200F)의 층 배지는 그대로 둔다. 엘리베이터는 왼쪽 🛗 단추로 연다. */
+    if (on && f !== 3) {
+      badge.textContent = (f === 27 ? '📜 27F 매매일지 기록관'
         : (f === 108 ? '🕊️ 108F 독도 마음 수련원'
         : towerFace(f) + ' · ' + towerName(f).replace(/^\d+F\s*/, '')));
       badge.classList.add('show');
@@ -44515,11 +44593,24 @@ function labOrderPill(c, cx, cy, ord, w, h) {
 
 /* 캔버스 텍스처 — 연구실 화면은 1400×602·420×500 처럼 NPOT(2의 거듭제곱 아님)이라
    폰 GPU 에서 밉맵을 만들지 못하면 **멀리서 검게** 보인다(2026-12-08 실서버에서 확인).
-   밉맵 없이 선형 필터로만 올린다 — 가까이서도 멀리서도 반드시 보이게. */
+   (?v=139) 2의 거듭제곱 캔버스(전광판·연구대·기록판·기둥 라벨)는 밉맵 + 삼선형 필터 +
+   비등방성 필터(maxAniso, 최대 8)로 비스듬히·멀리 볼 때도 글씨가 또렷하고,
+   NPOT 캔버스는 밉맵 없이 선형 필터로 올린다. */
 function labCanvasTex(cv) {
   var t = new THREE.CanvasTexture(cv);
   t.encoding = THREE.sRGBEncoding;
-  t.anisotropy = maxAniso;
+  t.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
+  var w = cv && cv.width ? cv.width : 0, h = cv && cv.height ? cv.height : 0;
+  var pot = w > 0 && h > 0 && (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
+  if (pot) {
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+  } else {
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
+  }
   return t;
 }
 
@@ -44832,7 +44923,8 @@ function labBuildBoard(g, R, Y, M) {
   g.add(twBox(0.07, BH + 0.6, 0.22, bx + BW / 2 + 0.24, by, fz, M.gold));
 
   var cv = document.createElement('canvas');
-  cv.width = 1024; cv.height = 512;
+  /* (?v=139) 3층 대형 전광판(8.0×4.0m) 해상도 1024×512 → 2048×1024 (2배 선명 · POT · 약 8MB) */
+  cv.width = 2048; cv.height = 1024;
   var tex = labCanvasTex(cv);
   var mesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
     new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
@@ -46870,7 +46962,28 @@ function fhShortDate(s) {
   return m ? (m[2] + '/' + m[3]) : String(s || '—');
 }
 
-/* ── 보유 포지션 예상 손익 행(선택 기간) ─────────────────────────────── */
+/* ── (?v=139) 실보유 vs 추세 추적 — 회장님 지시 "[#36943] 현재가로 해 / 내가 진입 허락한것은 진입가로 해"
+   · 실보유(진입 허락받아 지금 들고 있는 종목 — PAH27·ZWH27·BTCG27·HSH27 등):
+       진입가 기준 **총 예상 손익** = (P50 − 진입가) × 승수. 현재가 대비 앞으로의 증감(fwd50)도 따로 보여 준다.
+   · 추세 추적(종료·손절 등 더 이상 실보유가 아닌 종목 — status closed·stop_hit·closed 등, 예: NGF27·6AH27):
+       옛 진입가를 쓰지 않고 **현재가 기준** 앞으로의 예상 증감 = (P50 − 현재가) × 승수.
+   · 어느 쪽이든 '현재가 대비 앞으로의 증감'(fwd50·chg)을 함께 계산해 보조 표기한다. */
+function fhPosIsHeld(p) {
+  if (!p) return false;
+  var st = String(p.status == null ? '' : p.status).trim().toLowerCase();
+  if (st === 'closed' || st === 'close' || st === 'exit' || st === 'exited' || st === 'ended' || st === '종료' || st === '청산') return false;
+  var tr = function (v) { return v === true || v === 1 || /^(true|1|yes|y)$/i.test(String(v == null ? '' : v).trim()); };
+  if (tr(p.closed)) return false;
+  if (tr(p.stop_hit)) return false;
+  var gs = String(p.guard_status == null ? '' : p.guard_status).trim().toLowerCase();
+  if (gs === 'stop_hit' || gs === 'target1_hit' || gs === 'target2_hit' || gs === 'closed' || gs === 'ended') return false;
+  if (p.closed_at || p.exit_price != null || p.close_price != null || p.close_type || p.close_reason) return false;
+  var rs = String(p.result == null ? '' : p.result).trim().toLowerCase();
+  if (rs && rs !== 'open' && rs !== 'holding' && rs !== 'active' && rs !== 'normal') return false;
+  return true;
+}
+
+/* ── 보유·추세 추적 포지션 예상 손익 행(선택 기간) ───────────────────── */
 function fhPnlRows(horizon) {
   var h = horizon || FH.horizon;
   var pos = (typeof labPositions === 'function' ? labPositions() : []) || [];
@@ -46883,10 +46996,14 @@ function fhPnlRows(horizon) {
     var t = s ? fhTrend(s, h) : null;
     var mult = +p.multiplier; if (!isFinite(mult) || !mult) mult = 1;
     var entry = +p.entry_price, cur = +p.price, side = String(p.side) === 'sell' ? 'sell' : 'buy';
+    var held = fhPosIsHeld(p);
     var r = {
-      pos: p, slot: s, trend: t, side: side,
-      curPnl: isFinite(+p.pnl_usd) ? +p.pnl_usd : null,
-      curPct: isFinite(+p.return_pct) ? +p.return_pct : null,
+      pos: p, slot: s, trend: t, side: side, held: held,
+      curPrice: isFinite(cur) ? cur : null,
+      entryPrice: isFinite(entry) ? entry : null,
+      /* 실보유만 '현재 평가손익'(진입가 대비)을 보여 준다. 추세 추적은 옛 진입 손익을 쓰지 않는다. */
+      curPnl: (held && isFinite(+p.pnl_usd)) ? +p.pnl_usd : null,
+      curPct: (held && isFinite(+p.return_pct)) ? +p.return_pct : null,
       dec: (s && s.decimals != null) ? +s.decimals : (p.decimals != null ? +p.decimals : 2),
       ok: false
     };
@@ -46894,9 +47011,18 @@ function fhPnlRows(horizon) {
         isFinite(entry) && isFinite(cur) && cur && s.price) {
       var k50 = +t.p50 / +s.price, k10 = +t.p10 / +s.price, k90 = +t.p90 / +s.price;
       var p50 = cur * k50, p10 = cur * k10, p90 = cur * k90;
-      var pnl = function (px) { return side === 'sell' ? (entry - px) * mult : (px - entry) * mult; };
+      /* 진입가 기준 총 예상 손익(실보유) */
+      var basisPnl = function (px) { return side === 'sell' ? (entry - px) * mult : (px - entry) * mult; };
+      /* 현재가 기준 앞으로의 예상 증감(실보유·추세 추적 공통) */
+      var fwdPnl = function (px) { return side === 'sell' ? (cur - px) * mult : (px - cur) * mult; };
       r.p50 = p50; r.p10 = p10; r.p90 = p90;
-      r.pnl50 = pnl(p50); r.pnl10 = pnl(p10); r.pnl90 = pnl(p90);
+      r.fwd50 = fwdPnl(p50); r.fwd10 = fwdPnl(p10); r.fwd90 = fwdPnl(p90);
+      r.fwdPct = (k50 - 1) * 100;
+      r.fwdPct10 = (k10 - 1) * 100; r.fwdPct90 = (k90 - 1) * 100;
+      /* pnl50/10/90 = 전광판 '예상 손익' 열의 기준값 — 실보유는 진입가 기준, 추세 추적은 현재가 기준 */
+      r.pnl50 = held ? basisPnl(p50) : r.fwd50;
+      r.pnl10 = held ? basisPnl(p10) : r.fwd10;
+      r.pnl90 = held ? basisPnl(p90) : r.fwd90;
       r.chg = (k50 - 1) * 100;
       r.up = +t.up_pct; r.down = +t.down_pct;
       r.ok = true;
@@ -47389,18 +47515,25 @@ function fhDrawPillarLabel(p) {
   labRoundRect(c, 1.5, 1.5, W - 3, H - 3, 16); c.fillStyle = bg; c.fill();
   c.strokeStyle = accent; c.globalAlpha = 0.85; c.lineWidth = 2.4;
   labRoundRect(c, 1.5, 1.5, W - 3, H - 3, 16); c.stroke(); c.globalAlpha = 1;
-  var held = false;
-  try { held = !!labPositionOf(s); } catch (e) {}
+  /* (?v=139) 실보유(진입가 기준) ↔ 종료·추세 추적(현재가 기준) 구분 */
+  var pos0 = null;
+  try { pos0 = labPositionOf(s); } catch (e) {}
+  var held = !!(pos0 && fhPosIsHeld(pos0));
+  var tracked = !!(pos0 && !held);
   var FAM = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.textAlign = 'left'; c.textBaseline = 'middle';
   c.fillStyle = '#eaf6ff';
   var nm = String(s.name || s.symbol || '').slice(0, 8);
-  labFitFont(c, nm, held ? 186 : 220, '900', 27, 15);
+  labFitFont(c, nm, (held || tracked) ? 186 : 220, '900', 27, 15);
   c.fillText(nm, 12, 26);
   if (held) {
     c.fillStyle = '#ffd98a';
     c.font = '900 13px ' + FAM;
     c.textAlign = 'right'; c.fillText('💼 보유', W - 10, 26); c.textAlign = 'left';
+  } else if (tracked) {
+    c.fillStyle = '#9fe8ff';
+    c.font = '900 13px ' + FAM;
+    c.textAlign = 'right'; c.fillText('📈 추세', W - 10, 26); c.textAlign = 'left';
   }
   /* 예상 등락률 — 크게 */
   c.fillStyle = accent;
@@ -47480,7 +47613,7 @@ function fhDrawBoard() {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, CW, CH);
   c.fillStyle = '#050b1c'; c.fillRect(0, 0, CW, CH);
-  var W = 1024, H = 640, SC = 1.6;      /* 1.6배: 1638×1024 장치 픽셀(기존 1024×640보다 1.6배 선명) */
+  var W = 1024, H = 640, SC = 1.6;      /* (?v=138) 논리좌표 1024×640 → 1.6배(1638×1024) POT 캔버스 */
   c.save();
   c.setTransform(SC, 0, 0, SC, 0, 0);
   c.translate((CW / SC - W) / 2, (CH / SC - H) / 2);
@@ -47494,88 +47627,164 @@ function fhDrawBoard() {
   var FAM = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var rows = fhPnlRows(FH.horizon);
   var meta = (LAB.data && LAB.data.meta) || {};
+  var heldRows = [], trkRows = [];
+  for (var ri = 0; ri < rows.length; ri++) { if (rows[ri].held) heldRows.push(rows[ri]); else trkRows.push(rows[ri]); }
+  /* 제목 · 기준 안내 (?v=139): 실보유 = 진입가 기준 / 추세 추적 = 현재가 기준을 전광판 위에 한눈에 */
   c.textAlign = 'left'; c.textBaseline = 'middle';
-  c.fillStyle = '#ffe9b0'; c.font = '900 34px ' + FAM;
-  c.fillText('💎 보유 ' + rows.length + '종목 · ' + FH.horizon + ' 뒤 예상 손익', 26, 42);
+  c.fillStyle = '#ffe9b0'; c.font = '900 29px ' + FAM;
+  c.fillText('💎 실보유 ' + heldRows.length + ' · 추세 추적 ' + trkRows.length + ' · ' + FH.horizon + ' 예상 손익', 26, 34);
   c.textAlign = 'right';
-  c.fillStyle = '#a9c6d8'; c.font = '700 17px ' + FAM;
-  c.fillText('positions.json ' + (LAB.positionsAsof || meta.positions_asof || '') + ' · 추세 ' + (meta.generated_label || ''), W - 26, 30);
-  c.fillStyle = '#7fa6ba'; c.font = '700 15px ' + FAM;
-  c.fillText('현재가에 lab_research.json ' + FH.horizon + ' 분포(P50/P10/P90)를 적용 · 참고용(투자 권유 아님)', W - 26, 56);
+  c.fillStyle = '#a9c6d8'; c.font = '700 14.5px ' + FAM;
+  c.fillText('positions.json ' + (LAB.positionsAsof || meta.positions_asof || '') + ' · 추세 ' + (meta.generated_label || ''), W - 26, 34);
+  c.textAlign = 'left';
+  c.fillStyle = '#ffd98a'; c.font = '800 16.5px ' + FAM;
+  c.fillText('💼 실보유 = 진입가 기준 총 예상 손익', 26, 66);
+  var wRule = c.measureText('💼 실보유 = 진입가 기준 총 예상 손익').width;
+  c.fillStyle = '#9fe8ff';
+  c.fillText('  ·  📈 추세 추적 = 현재가 기준 앞으로의 예상 증감', 26 + wRule, 66);
   /* 열 머리 */
-  var C = { name: 26, cur: 208, price: 350, exp: 512, rng: 668, prob: 1000 };
-  c.textAlign = 'left'; c.fillStyle = 'rgba(160,200,230,.75)'; c.font = '800 17px ' + FAM;
-  c.fillText('종목', C.name, 90);
-  c.fillText('현재 손익', C.cur, 90);
-  c.fillText(FH.horizon + ' 예상가(P50)', C.price, 90);
-  c.fillText('예상 손익', C.exp, 90);
-  c.fillText('예상 범위(P10~P90)', C.rng, 90);
-  c.textAlign = 'right'; c.fillText('상승/하락 확률', C.prob, 90);
+  var C = { name: 26, cur: 206, price: 352, exp: 512, rng: 672, prob: 1000 };
+  c.textAlign = 'left'; c.fillStyle = 'rgba(160,200,230,.75)'; c.font = '800 16.5px ' + FAM;
+  c.fillText('종목', C.name, 94);
+  c.fillText('현재 손익/가', C.cur, 94);
+  c.fillText(FH.horizon + ' 예상가(P50)', C.price, 94);
+  c.fillText('예상 손익', C.exp, 94);
+  c.fillText('예상 범위(P10~P90)', C.rng, 94);
+  c.textAlign = 'right'; c.fillText('상승/하락 확률', C.prob, 94);
   c.strokeStyle = 'rgba(216,179,68,.32)'; c.lineWidth = 1.5;
-  c.beginPath(); c.moveTo(22, 106); c.lineTo(W - 22, 106); c.stroke();
+  c.beginPath(); c.moveTo(22, 110); c.lineTo(W - 22, 110); c.stroke();
+
+  /* 그룹 — 💼 실보유(진입가 기준) → 📈 추세 추적(현재가 기준) */
+  var groups = [];
+  if (heldRows.length) groups.push({ key: 'held', label: '💼 실보유 — 진입가 기준 총 예상 손익', col: '#ffd98a', rows: heldRows });
+  if (trkRows.length) groups.push({ key: 'trend', label: '📈 추세 추적 — 현재가 기준 앞으로의 예상 증감', col: '#9fe8ff', rows: trkRows });
+  var top = 122, bottom = 520;
   var n = Math.max(1, rows.length);
-  var top = 118, bottom = 520;
-  var rowH = Math.min(58, Math.floor((bottom - top) / n));
-  var sc = Math.max(0.72, Math.min(1, rowH / 54));
-  var totCur = 0, tot50 = 0, tot10 = 0, tot90 = 0, okN = 0;
-  for (var i = 0; i < rows.length; i++) {
-    var r = rows[i], p = r.pos, s = r.slot;
-    var y = top + i * rowH + rowH / 2;
-    if (i % 2 === 0) { c.fillStyle = 'rgba(120,190,255,.055)'; c.fillRect(18, y - rowH / 2 + 2, W - 36, rowH - 4); }
-    var up = r.ok ? r.pnl50 >= 0 : (r.curPnl != null && r.curPnl >= 0);
-    var nameCol = r.side === 'sell' ? '#ffb09a' : '#9ff7c8';
+  var grpH = groups.length * 22;
+  var rowH = Math.min(54, Math.floor((bottom - top - grpH) / n));
+  if (rowH < 18) rowH = 18;
+  var sc = Math.max(0.68, Math.min(1, rowH / 50));
+  var sum = { cur: 0, heldTot: 0, heldFwd: 0, held10: 0, held90: 0, trkTot: 0, trk10: 0, trk90: 0, okHeld: 0, okTrk: 0 };
+  var yRow = top;
+  var rowNo = 0;
+  for (var gi = 0; gi < groups.length; gi++) {
+    var grp = groups[gi];
+    /* 그룹 머리 */
     c.textAlign = 'left';
-    c.fillStyle = '#eaf4ff'; c.font = '900 ' + Math.round(25 * sc) + 'px ' + FAM;
-    c.fillText(String(p.name || p.id || '—'), C.name, y - 8 * sc);
-    c.fillStyle = nameCol; c.font = '800 ' + Math.round(15 * sc) + 'px ' + FAM;
-    c.fillText((r.side === 'sell' ? '매도' : '매수') + ' · ' + String(p.contract || p.id || '') + (r.ok ? '' : ' · 추세 없음'), C.name, y + 13 * sc);
-    /* 현재 */
-    if (r.curPct != null) {
-      c.fillStyle = r.curPct >= 0 ? '#8ff7c4' : '#ffb19a';
-      c.font = '900 ' + Math.round(21 * sc) + 'px ' + FAM;
-      c.fillText((r.curPct > 0 ? '+' : (r.curPct < 0 ? '−' : '')) + Math.abs(r.curPct).toFixed(2) + '%', C.cur, y - 8 * sc);
-      c.fillStyle = '#a9c6d8'; c.font = '800 ' + Math.round(16 * sc) + 'px ' + FAM;
-      c.fillText(labUsd(r.curPnl), C.cur, y + 13 * sc);
-    } else { c.fillStyle = '#7f9cb0'; c.fillText('—', C.cur, y); }
-    if (r.ok) {
-      c.fillStyle = '#eaf4ff'; c.font = '900 ' + Math.round(21 * sc) + 'px ' + FAM;
-      c.fillText(fhFmtPrice(r.p50, r.dec), C.price, y - 6 * sc);
-      c.fillStyle = up ? '#8ff7c4' : '#ffb19a';
-      c.font = '900 ' + Math.round(26 * sc) + 'px ' + FAM;
-      c.fillText(labUsd(r.pnl50), C.exp, y - 6 * sc);
-      c.fillStyle = '#9fc0d8'; c.font = '700 ' + Math.round(14.5 * sc) + 'px ' + FAM;
-      c.fillText(labUsd(r.pnl10) + ' ~ ' + labUsd(r.pnl90), C.rng, y + 14 * sc);
-      c.textAlign = 'right';
-      c.fillStyle = (r.up >= 50) ? '#8ff7c4' : '#ffb79f';
-      c.font = '900 ' + Math.round(20 * sc) + 'px ' + FAM;
-      c.fillText('▲' + Math.round(r.up) + '% ▼' + Math.round(r.down) + '%', C.prob, y);
+    c.fillStyle = grp.col; c.font = '900 16.5px ' + FAM;
+    c.fillText(grp.label, C.name, yRow + 11);
+    c.strokeStyle = 'rgba(140,180,255,.18)'; c.lineWidth = 1;
+    var lwTxt = c.measureText(grp.label).width;
+    c.beginPath(); c.moveTo(C.name + lwTxt + 12, yRow + 11); c.lineTo(W - 26, yRow + 11); c.stroke();
+    yRow += 22;
+    for (var i = 0; i < grp.rows.length; i++) {
+      var r = grp.rows[i], p = r.pos;
+      var y = yRow + rowH / 2;
+      if (rowNo % 2 === 0) { c.fillStyle = 'rgba(120,190,255,.055)'; c.fillRect(18, y - rowH / 2 + 1, W - 36, rowH - 2); }
+      rowNo++;
+      var up = r.ok ? r.pnl50 >= 0 : (r.curPnl != null && r.curPnl >= 0);
+      var nameCol = r.side === 'sell' ? '#ffb09a' : '#9ff7c8';
+      /* 종목명 · 매수/매도 · 월물 · 기준 태그 */
       c.textAlign = 'left';
-      tot50 += r.pnl50; tot10 += r.pnl10; tot90 += r.pnl90; okN++;
-    } else {
-      c.fillStyle = '#7f9cb0'; c.font = '800 ' + Math.round(18 * sc) + 'px ' + FAM;
-      c.fillText('—', C.price, y);
-      c.textAlign = 'right'; c.fillText('—', C.prob, y); c.textAlign = 'left';
+      c.fillStyle = '#eaf4ff'; c.font = '900 ' + Math.round(24 * sc) + 'px ' + FAM;
+      c.fillText(String(p.name || p.id || '—'), C.name, y - 9 * sc);
+      c.fillStyle = nameCol; c.font = '800 ' + Math.round(14 * sc) + 'px ' + FAM;
+      var sub1 = (r.side === 'sell' ? '매도' : '매수') + ' · ' + String(p.contract || p.id || '') + (r.ok ? '' : ' · 추세 없음');
+      c.fillText(sub1, C.name, y + 12 * sc);
+      var wSub = c.measureText(sub1).width;
+      if (wSub + 78 * sc < 176) {
+        c.fillStyle = grp.col;
+        c.fillText(r.held ? ' · 💼 실보유' : ' · 📈 추세 추적', C.name + wSub, y + 12 * sc);
+      }
+      /* 현재 손익/가 */
+      if (r.held) {
+        if (r.curPct != null) {
+          c.fillStyle = r.curPct >= 0 ? '#8ff7c4' : '#ffb19a';
+          c.font = '900 ' + Math.round(21 * sc) + 'px ' + FAM;
+          c.fillText((r.curPct > 0 ? '+' : (r.curPct < 0 ? '−' : '')) + Math.abs(r.curPct).toFixed(2) + '%', C.cur, y - 8 * sc);
+          c.fillStyle = '#a9c6d8'; c.font = '800 ' + Math.round(15 * sc) + 'px ' + FAM;
+          c.fillText(labUsd(r.curPnl), C.cur, y + 13 * sc);
+        } else { c.fillStyle = '#7f9cb0'; c.font = '900 ' + Math.round(20 * sc) + 'px ' + FAM; c.fillText('—', C.cur, y - 6 * sc); }
+      } else {
+        /* 추세 추적 — 옛 진입 손익 대신 현재가를 기준으로 보여 준다 */
+        c.fillStyle = '#eaf4ff'; c.font = '900 ' + Math.round(21 * sc) + 'px ' + FAM;
+        c.fillText(r.curPrice != null ? fhFmtPrice(r.curPrice, r.dec) : '—', C.cur, y - 8 * sc);
+        c.fillStyle = '#9fc0d8'; c.font = '700 ' + Math.round(13.5 * sc) + 'px ' + FAM;
+        c.fillText('현재가(기준)', C.cur, y + 13 * sc);
+      }
+      if (r.ok) {
+        /* 예상가 P50 */
+        c.fillStyle = '#eaf4ff'; c.font = '900 ' + Math.round(21 * sc) + 'px ' + FAM;
+        c.fillText(fhFmtPrice(r.p50, r.dec), C.price, y - 6 * sc);
+        /* 예상 손익 — 실보유: 진입가 기준 총 예상 손익 + 보조 '현재가 대비' / 추세 추적: 현재가 기준 */
+        c.fillStyle = up ? '#8ff7c4' : '#ffb19a';
+        c.font = '900 ' + Math.round(26 * sc) + 'px ' + FAM;
+        c.fillText(labUsd(r.pnl50), C.exp, y - 9 * sc);
+        c.fillStyle = '#9fc0d8'; c.font = '800 ' + Math.round(13 * sc) + 'px ' + FAM;
+        if (r.held) {
+          var pre = '현재가 대비 ';
+          c.fillText(pre, C.exp, y + 12 * sc);
+          var wPre = c.measureText(pre).width;
+          c.fillStyle = r.fwd50 >= 0 ? '#8ff7c4' : '#ffb19a';
+          c.fillText(labUsd(r.fwd50), C.exp + wPre, y + 12 * sc);
+        } else {
+          c.fillText('현재가 기준', C.exp, y + 12 * sc);
+        }
+        /* 예상 범위 (같은 기준: 실보유는 진입가 / 추세 추적은 현재가) */
+        c.fillStyle = '#9fc0d8'; c.font = '700 ' + Math.round(14 * sc) + 'px ' + FAM;
+        c.fillText(labUsd(r.pnl10) + ' ~ ' + labUsd(r.pnl90), C.rng, y + 13 * sc);
+        /* 확률 */
+        c.textAlign = 'right';
+        c.fillStyle = (r.up >= 50) ? '#8ff7c4' : '#ffb79f';
+        c.font = '900 ' + Math.round(20 * sc) + 'px ' + FAM;
+        c.fillText('▲' + Math.round(r.up) + '% ▼' + Math.round(r.down) + '%', C.prob, y);
+        c.textAlign = 'left';
+        if (r.held) {
+          sum.heldTot += r.pnl50; sum.held10 += r.pnl10; sum.held90 += r.pnl90; sum.heldFwd += r.fwd50; sum.okHeld++;
+          if (r.curPnl != null) sum.cur += r.curPnl;
+        } else {
+          sum.trkTot += r.pnl50; sum.trk10 += r.pnl10; sum.trk90 += r.pnl90; sum.okTrk++;
+        }
+      } else {
+        c.fillStyle = '#7f9cb0'; c.font = '800 ' + Math.round(18 * sc) + 'px ' + FAM;
+        c.fillText('—', C.price, y);
+        c.textAlign = 'right'; c.fillText('—', C.prob, y); c.textAlign = 'left';
+      }
+      yRow += rowH;
     }
-    if (r.curPnl != null) totCur += r.curPnl;
   }
   if (!rows.length) {
     c.fillStyle = '#8fb6c8'; c.font = '800 22px ' + FAM;
-    c.fillText('positions.json 보유 종목이 없습니다 — 보유가 생기면 자동으로 표시됩니다.', 32, top + 60);
+    c.fillText('positions.json 종목이 없습니다 — 보유·추세 추적 종목이 생기면 자동으로 표시됩니다.', 32, top + 60);
   }
-  /* 합계 줄 */
-  c.strokeStyle = 'rgba(216,179,68,.32)'; c.beginPath(); c.moveTo(22, 528); c.lineTo(W - 22, 528); c.stroke();
-  c.fillStyle = '#ffe9b0'; c.font = '900 23px ' + FAM;
-  var tY = 560;
-  c.fillText('합계', C.name, tY);
-  c.fillStyle = totCur >= 0 ? '#8ff7c4' : '#ffb19a';
-  c.font = '900 23px ' + FAM;
-  c.fillText('현재 ' + labUsd(totCur), C.name + 66, tY);
-  c.fillStyle = '#eaf4ff';
-  c.fillText('→ ' + FH.horizon + ' 예상 ' + (okN ? labUsd(tot50) : '—'), C.name + 236, tY);
-  c.fillStyle = '#9fc0d8'; c.font = '800 18px ' + FAM;
-  c.fillText(okN ? ('범위 ' + labUsd(tot10) + ' ~ ' + labUsd(tot90) + ' · 예측 ' + okN + '/' + rows.length + '종목') : '', C.name + 500, tY + 1);
-  c.fillStyle = '#7f9fa8'; c.font = '700 14px ' + FAM;
-  c.fillText('확률·예상가는 정보 제공용 참고값입니다 (투자 권유 아님 · 원금 손실 가능) · 1계약 기준', 26, 612);
+  /* 합계 줄 — 실보유(진입가 기준)와 추세 추적(현재가 기준)을 섞지 않고 따로 적는다 */
+  c.strokeStyle = 'rgba(216,179,68,.32)'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(22, 527); c.lineTo(W - 22, 527); c.stroke();
+  c.textAlign = 'left';
+  c.fillStyle = '#ffd98a'; c.font = '900 20px ' + FAM;
+  c.fillText('💼 실보유 합계', C.name, 550);
+  if (sum.okHeld) {
+    c.fillStyle = sum.cur >= 0 ? '#8ff7c4' : '#ffb19a';
+    c.fillText('현재 ' + labUsd(sum.cur), 172, 550);
+    c.fillStyle = sum.heldTot >= 0 ? '#8ff7c4' : '#ffb19a';
+    c.fillText('→ ' + FH.horizon + ' 예상 ' + labUsd(sum.heldTot), 374, 550);
+    c.fillStyle = '#9fc0d8'; c.font = '800 16px ' + FAM;
+    c.fillText('현재가 대비 ' + labUsd(sum.heldFwd), 648, 550);
+  } else {
+    c.fillStyle = '#7f9cb0'; c.font = '800 17px ' + FAM; c.fillText('해당 없음', 172, 550);
+  }
+  c.fillStyle = '#9fe8ff'; c.font = '900 20px ' + FAM;
+  c.fillText('📈 추세 추적 합계', C.name, 580);
+  if (sum.okTrk) {
+    c.fillStyle = sum.trkTot >= 0 ? '#8ff7c4' : '#ffb19a';
+    c.fillText('현재가 기준 ' + FH.horizon + ' 예상 ' + labUsd(sum.trkTot), 204, 580);
+    c.fillStyle = '#9fc0d8'; c.font = '800 16px ' + FAM;
+    c.fillText('범위 ' + labUsd(sum.trk10) + ' ~ ' + labUsd(sum.trk90), 530, 580);
+  } else {
+    c.fillStyle = '#7f9cb0'; c.font = '800 17px ' + FAM; c.fillText('해당 없음', 204, 580);
+  }
+  c.fillStyle = '#7f9fa8'; c.font = '700 13.5px ' + FAM;
+  c.fillText('💼 실보유 = 진입가 기준 · 📈 추세 추적 = 현재가 기준 · 확률·예상가는 정보 제공용 참고값 (투자 권유 아님 · 원금 손실 가능) · 1계약 기준', 26, 616);
   c.restore();
   try { c.getImageData(0, 0, 1, 1); } catch (e) {}
   FH.board.tex.needsUpdate = true;
@@ -48005,20 +48214,27 @@ function fhRenderSlotModal(idx) {
   if (title) title.textContent = (s.name || s.symbol || '') + ' 미래 브리핑';
   if (sub) sub.textContent = 'lab_research.json ' + (meta.generated_label || '') + ' · ' + FH.horizon + ' 기준 (누른 기간은 타임슬라이더와 함께 바뀝니다)';
   var pos = null; try { pos = labPositionOf(s); } catch (e) {}
+  var posHeld = pos ? fhPosIsHeld(pos) : false;   /* (?v=139) 실보유 vs 추세 추적 */
   var t = fhTrend(s, FH.horizon), chg = fhChgOf(s, FH.horizon);
   var up = chg != null && chg >= 0;
   var FAM = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var h = '';
   h += '<div class="lab-card fh-card fh-top">' +
     '<div class="fh-row"><b>' + labEsc(s.name || '') + '</b><span class="fh-sym">' + labEsc((s.contract || '') + ' · ' + (s.symbol || '')) + '</span>' +
-    (pos ? '<span class="fh-held">💼 보유 중</span>' : '<span class="fh-watch">관찰 종목</span>') + '</div>' +
+    (pos ? (posHeld ? '<span class="fh-held">💼 보유 중</span>' : '<span class="fh-watch">📈 추세 추적</span>') : '<span class="fh-watch">관찰 종목</span>') + '</div>' +
     '<p class="fh-px">지금 <b>' + labEsc(s.price_fmt || '—') + '</b> ' + labEsc(s.unit || '') +
       (s.verdict ? ' · 판정 ' + labEsc((s.verdict.emoji || '') + ' ' + (s.verdict.label || '')) : '') + '</p>';
   if (pos) {
-    var prt = +pos.return_pct, pp = +pos.pnl_usd;
-    h += '<p class="fh-heldline">진입 ' + labEsc(labPriceTxt(pos.entry_price, s.decimals)) + ' → 현재 ' + labEsc(labPriceTxt(pos.price, s.decimals)) +
-      ' · 수익률 <b class="' + (prt >= 0 ? 'up' : 'down') + '">' + (prt >= 0 ? '+' : '−') + Math.abs(prt).toFixed(2) + '%</b>' +
-      ' · 1계약 <b>' + labUsd(pp) + '</b></p>';
+    if (posHeld) {
+      var prt = +pos.return_pct, pp = +pos.pnl_usd;
+      h += '<p class="fh-heldline">진입 ' + labEsc(labPriceTxt(pos.entry_price, s.decimals)) + ' → 현재 ' + labEsc(labPriceTxt(pos.price, s.decimals)) +
+        ' · 수익률 <b class="' + (prt >= 0 ? 'up' : 'down') + '">' + (prt >= 0 ? '+' : '−') + Math.abs(prt).toFixed(2) + '%</b>' +
+        ' · 1계약 <b>' + labUsd(pp) + '</b></p>';
+    } else {
+      /* 종료된 종목 — 옛 진입 손익을 보여 주지 않고 현재가 기준 추세 추적임을 알린다 */
+      h += '<p class="fh-heldline">진입 기록 ' + labEsc(labPriceTxt(pos.entry_price, s.decimals)) + ' → 현재 ' + labEsc(labPriceTxt(pos.price, s.decimals)) +
+        ' <span class="fh-dim">· 종료(실보유 아님) — 앞으로의 예상 증감은 현재가 기준으로 계산합니다</span></p>';
+    }
   }
   h += '</div>';
   /* 선택 기간 큰 카드 */
@@ -48066,16 +48282,23 @@ function fhRenderSlotModal(idx) {
       '<p class="fh-note">' + labEsc(fi.note || '확률은 참고용 · 진입/청산 신호 아님') + '</p>' +
     '</div>';
   }
-  /* 보유 시 선택 기간 예상 손익 */
+  /* (?v=139) 보유·추세 추적 시 선택 기간 예상 손익 — 실보유는 진입가 기준, 추세 추적은 현재가 기준 */
   if (pos) {
     var rows = fhPnlRows(FH.horizon);
     for (var i = 0; i < rows.length; i++) {
       if (rows[i].pos === pos || (rows[i].pos && pos && rows[i].pos.id === pos.id)) {
         var r = rows[i];
         if (r.ok) {
-          h += '<div class="lab-card fh-card fh-mypnl"><div class="fh-row"><b>💼 내 보유 · ' + FH.horizon + ' 예상 손익</b><span class="fh-sym">1계약 기준</span></div>' +
-            '<p class="fh-heldline">현재 ' + labUsd(r.curPnl) + ' → <b class="' + (r.pnl50 >= 0 ? 'up' : 'down') + '">' + labUsd(r.pnl50) + '</b>' +
-            ' <span class="fh-dim">(' + fhFmtPrice(r.p50, r.dec) + ' 기준 · 범위 ' + labUsd(r.pnl10) + ' ~ ' + labUsd(r.pnl90) + ')</span></p></div>';
+          if (r.held) {
+            h += '<div class="lab-card fh-card fh-mypnl"><div class="fh-row"><b>💼 내 보유 · ' + FH.horizon + ' 예상 손익</b><span class="fh-sym">진입가 기준 · 1계약</span></div>' +
+              '<p class="fh-heldline">현재 ' + labUsd(r.curPnl) + ' → <b class="' + (r.pnl50 >= 0 ? 'up' : 'down') + '">' + labUsd(r.pnl50) + '</b>' +
+              ' <span class="fh-dim">(' + fhFmtPrice(r.p50, r.dec) + ' 기준 · 범위 ' + labUsd(r.pnl10) + ' ~ ' + labUsd(r.pnl90) + ')</span></p>' +
+              '<p class="fh-heldline"><span class="fh-dim">현재가 대비 앞으로의 증감 </span><b class="' + (r.fwd50 >= 0 ? 'up' : 'down') + '">' + labUsd(r.fwd50) + '</b> <span class="fh-dim">(' + fhFmtPct(r.fwdPct) + ' · 현재가 ' + fhFmtPrice(r.curPrice, r.dec) + ' 기준)</span></p></div>';
+          } else {
+            h += '<div class="lab-card fh-card fh-mypnl"><div class="fh-row"><b>📈 추세 추적 · ' + FH.horizon + ' 예상 증감</b><span class="fh-sym">현재가 기준 · 1계약</span></div>' +
+              '<p class="fh-heldline">현재가 ' + fhFmtPrice(r.curPrice, r.dec) + ' → <b class="' + (r.pnl50 >= 0 ? 'up' : 'down') + '">' + labUsd(r.pnl50) + '</b>' +
+              ' <span class="fh-dim">(' + fhFmtPct(r.fwdPct) + ' · ' + fhFmtPrice(r.p50, r.dec) + ' 기준 · 범위 ' + labUsd(r.pnl10) + ' ~ ' + labUsd(r.pnl90) + ')</span></p></div>';
+          }
         }
         break;
       }
@@ -48100,33 +48323,59 @@ function fhOpenSlot(idx) {
 function fhRenderBoardModal() {
   var title = $('fh-title'), sub = $('fh-sub'), body = $('fh-body');
   if (!body) return;
-  if (title) title.textContent = '💎 보유 종목 예상 손익 · 🎯 미래 예측 적중 기록';
-  if (sub) sub.textContent = '3F 유리 돔 미래관 전광판 상세 · positions.json + lab_research.json';
+  if (title) title.textContent = '💎 실보유·추세 추적 예상 손익 · 🎯 미래 예측 적중 기록';
+  if (sub) sub.textContent = '3F 유리 돔 미래관 전광판 상세 · 💼 실보유 = 진입가 기준 · 📈 추세 추적 = 현재가 기준';
   var rows = fhPnlRows(FH.horizon);
   var meta = (LAB.data && LAB.data.meta) || {};
   var sum = (LAB.data && LAB.data.summary) || {};
   var pl = (LAB.data && LAB.data.prediction_ledger) || null;
   var h = '';
-  /* ── 보유 종목 표 (3기간 한눈에) ── */
-  h += '<div class="lab-card fh-card"><div class="fh-row"><b>💎 보유 ' + rows.length + '종목 예상 손익</b><span class="fh-sym">현재 → 1주 / 1개월 / 3개월 (1계약)</span></div>';
+  /* ── (?v=139) 실보유·추세 추적 표 (3기간 한눈에) — 기준을 섞지 않고 따로 합산한다 ── */
+  var heldRows = rows.filter(function (r) { return r.held; });
+  var trkRows = rows.filter(function (r) { return !r.held; });
+  h += '<div class="lab-card fh-card"><div class="fh-row"><b>💎 실보유 ' + heldRows.length + ' · 추세 추적 ' + trkRows.length + ' 예상 손익</b><span class="fh-sym">1주 / 1개월 / 3개월 · 1계약</span></div>';
+  h += '<p class="fh-note" style="margin:2px 0 4px">💼 <b>실보유</b> = 진입가 기준 총 예상 손익(아래 줄: 현재가 대비 증감) · 📈 <b>추세 추적</b> = 현재가 기준 앞으로의 예상 증감(아래 줄: 예상 등락률)</p>';
   h += '<div class="fh-tbl"><div class="fh-tr fh-th"><span>종목</span><span>현재</span><span>1주</span><span>1개월</span><span>3개월</span></div>';
-  var tot = { cur: 0, '1주': 0, '1개월': 0, '3개월': 0 }, ok = { '1주': 0, '1개월': 0, '3개월': 0 };
-  rows.forEach(function (r) {
-    var cells = '';
+  var totH = { cur: 0, '1주': 0, '1개월': 0, '3개월': 0 }, okH = { '1주': 0, '1개월': 0, '3개월': 0 };
+  var totT = { '1주': 0, '1개월': 0, '3개월': 0 }, okT = { '1주': 0, '1개월': 0, '3개월': 0 };
+  var fhBoardRow = function (r) {
+    var cellsMain = '', cellsSub = '';
     ['1주', '1개월', '3개월'].forEach(function (hh) {
-      var rr = (hh === FH.horizon) ? r : fhPnlRows(hh).filter(function (x) { return x.pos && r.pos && x.pos.id === r.pos.id; })[0] || {};
+      var rr = (hh === FH.horizon) ? r : (fhPnlRows(hh).filter(function (x) { return x.pos && r.pos && x.pos.id === r.pos.id; })[0] || {});
       if (rr && rr.ok) {
-        tot[hh] += rr.pnl50; ok[hh]++;
-        cells += '<span class="' + (rr.pnl50 >= 0 ? 'up' : 'down') + (hh === FH.horizon ? ' on' : '') + '">' + labUsd(rr.pnl50) + '</span>';
-      } else cells += '<span>—</span>';
+        if (r.held) { totH[hh] += rr.pnl50; okH[hh]++; } else { totT[hh] += rr.pnl50; okT[hh]++; }
+        cellsMain += '<span class="' + (rr.pnl50 >= 0 ? 'up' : 'down') + (hh === FH.horizon ? ' on' : '') + '">' + labUsd(rr.pnl50) + '</span>';
+        if (r.held) cellsSub += '<span class="' + (rr.fwd50 >= 0 ? 'up' : 'down') + '">' + labUsd(rr.fwd50) + '</span>';
+        else cellsSub += '<span class="' + (rr.fwdPct >= 0 ? 'up' : 'down') + '">' + fhFmtPct(rr.fwdPct) + '</span>';
+      } else { cellsMain += '<span>—</span>'; cellsSub += '<span>—</span>'; }
     });
-    if (r.curPnl != null) tot.cur += r.curPnl;
-    h += '<div class="fh-tr"><span><b>' + labEsc(r.pos.name || r.pos.id) + '</b><em>' + (r.side === 'sell' ? '매도' : '매수') + '</em></span>' +
-      '<span class="' + (r.curPnl >= 0 ? 'up' : 'down') + '">' + labUsd(r.curPnl) + '</span>' + cells + '</div>';
-  });
-  h += '<div class="fh-tr fh-tf"><span><b>합계</b></span><span class="' + (tot.cur >= 0 ? 'up' : 'down') + '">' + labUsd(tot.cur) + '</span>' +
-    ['1주', '1개월', '3개월'].map(function (hh) { return '<span class="' + (tot[hh] >= 0 ? 'up' : 'down') + (hh === FH.horizon ? ' on' : '') + '">' + (ok[hh] ? labUsd(tot[hh]) : '—') + '</span>'; }).join('') + '</div>';
-  h += '</div><p class="fh-note">현재가에 lab_research.json 추세 분포(P50)를 적용한 참고값입니다 · 투자 권유 아님(원금 손실 가능).</p></div>';
+    var curMain, curSub;
+    if (r.held) {
+      if (r.curPnl != null) { totH.cur += r.curPnl; curMain = '<span class="' + (r.curPnl >= 0 ? 'up' : 'down') + '">' + labUsd(r.curPnl) + '</span>'; }
+      else curMain = '<span>—</span>';
+      curSub = '<span>' + (r.curPrice != null ? fhFmtPrice(r.curPrice, r.dec) : '—') + '</span>';
+    } else {
+      curMain = '<span>' + (r.curPrice != null ? fhFmtPrice(r.curPrice, r.dec) : '—') + '</span>';
+      curSub = '<span>현재가</span>';
+    }
+    var tag = r.held ? '💼 실보유 · 진입가 기준' : '📈 추세 추적 · 현재가 기준';
+    var subLabel = r.held ? '↳ 현재가 대비' : '↳ 예상 등락률';
+    return '<div class="fh-tr fh-main fh-has-sub"><span><b>' + labEsc(r.pos.name || r.pos.id) + '</b><em>' + (r.side === 'sell' ? '매도' : '매수') + ' · ' + labEsc(String(r.pos.contract || '')) + '</em><i class="fh-tag ' + (r.held ? 'held' : 'trk') + '">' + tag + '</i></span>' + curMain + cellsMain + '</div>' +
+      '<div class="fh-tr fh-sub"><span>' + subLabel + '</span>' + curSub + cellsSub + '</div>';
+  };
+  if (heldRows.length) {
+    h += '<div class="fh-tr fh-grp held">💼 실보유 — 진입가 기준 총 예상 손익</div>';
+    heldRows.forEach(function (r) { h += fhBoardRow(r); });
+  }
+  if (trkRows.length) {
+    h += '<div class="fh-tr fh-grp trk">📈 추세 추적 — 현재가 기준 앞으로의 예상 증감</div>';
+    trkRows.forEach(function (r) { h += fhBoardRow(r); });
+  }
+  if (heldRows.length) h += '<div class="fh-tr fh-tf"><span><b>💼 실보유 합계</b></span><span class="' + (totH.cur >= 0 ? 'up' : 'down') + '">' + labUsd(totH.cur) + '</span>' +
+    ['1주', '1개월', '3개월'].map(function (hh) { return '<span class="' + (totH[hh] >= 0 ? 'up' : 'down') + (hh === FH.horizon ? ' on' : '') + '">' + (okH[hh] ? labUsd(totH[hh]) : '—') + '</span>'; }).join('') + '</div>';
+  if (trkRows.length) h += '<div class="fh-tr fh-tf"><span><b>📈 추세 합계</b></span><span>—</span>' +
+    ['1주', '1개월', '3개월'].map(function (hh) { return '<span class="' + (totT[hh] >= 0 ? 'up' : 'down') + (hh === FH.horizon ? ' on' : '') + '">' + (okT[hh] ? labUsd(totT[hh]) : '—') + '</span>'; }).join('') + '</div>';
+  h += '</div><p class="fh-note">💼 실보유 합계 = 진입가 기준 총 예상 손익 · 📈 추세 추적 합계 = 현재가 기준 앞으로의 예상 증감 · 현재가에 lab_research.json 추세 분포(P50/P10/P90)를 적용한 참고값입니다 · 투자 권유 아님(원금 손실 가능).</p></div>';
 
   /* ── 미래 예측 적중 기록판 ── */
   h += '<div class="lab-card fh-card fh-ledger"><div class="fh-row"><b>🎯 미래 예측 적중 기록판</b><span class="fh-sym">' +
@@ -59864,6 +60113,12 @@ window.addEventListener('resize', function () {
       if (DESK_CHAT.who === 'heemang') { renderDeskWho(); renderDeskChips(); }
     });
 
+    /* (?v=139) 전 층 판넬 공통 선명도 — 첫 패스 + 지연 로딩(이미지·영상·판넬 데이터) 텍스처용 몇 차례 재적용 */
+    try { boostSceneAnisotropy(); } catch (eAn0) {}
+    [600, 1800, 4000].forEach(function (ms) {
+      setTimeout(function () { try { boostSceneAnisotropy(); } catch (eAn) {} }, ms);
+    });
+
     loadData().then(function (data) {
       if (!data || !data.tickers || !data.tickers.length) {
         $('boot-msg').textContent = '판넬 데이터를 읽지 못했습니다. exhibits.json 파일을 확인해 주세요.';
@@ -59903,6 +60158,11 @@ window.addEventListener('resize', function () {
       window.__gallery = {
         state: state,
         data: data,
+        /* (?v=139) 전 층 판넬 공통 선명도(비등방성 필터) — 검증용 */
+        aniso: {
+          boost: function () { return boostSceneAnisotropy(); },
+          max: function () { return maxAniso; }
+        },
         holo: HOLO,            // ✨ (?v=132) 중앙홀 공중 홍보 홀로그램(검증용)
         holoOpen: holoOpenModal,
         holoClose: holoCloseModal,
@@ -61071,10 +61331,20 @@ window.addEventListener('resize', function () {
             });
           },
           board: function () {
-            return { title: '보유 ' + fhPnlRows(FH.horizon).length + '종목 · ' + FH.horizon + ' 예상 손익',
+            var br = fhPnlRows(FH.horizon);
+            var hc = 0, tc = 0;
+            br.forEach(function (r) { if (r.held) hc++; else tc++; });
+            return { title: '💎 실보유 ' + hc + ' · 추세 추적 ' + tc + ' · ' + FH.horizon + ' 예상 손익',
+                     basisNote: '실보유 = 진입가 기준 · 추세 추적 = 현재가 기준',
+                     canvas: FH.board.cv ? [FH.board.cv.width, FH.board.cv.height] : null,
                      dataUrl: FH.board.cv ? FH.board.cv.toDataURL('image/png') : '',
-                     rows: fhPnlRows(FH.horizon).map(function (r) {
-                       return { id: r.pos.id, name: r.pos.name, ok: r.ok, curPnl: r.curPnl, pnl50: r.pnl50 != null ? +r.pnl50.toFixed(0) : null,
+                     rows: br.map(function (r) {
+                       return { id: r.pos.id, name: r.pos.name, held: r.held, ok: r.ok,
+                                curPrice: r.curPrice, entryPrice: r.entryPrice,
+                                curPnl: r.curPnl, pnl50: r.pnl50 != null ? +r.pnl50.toFixed(0) : null,
+                                fwd50: r.fwd50 != null ? +r.fwd50.toFixed(0) : null,
+                                fwdPct: r.fwdPct != null ? +r.fwdPct.toFixed(2) : null,
+                                basisPnl50: (r.held && r.pnl50 != null) ? +r.pnl50.toFixed(0) : null,
                                 pnl10: r.pnl10 != null ? +r.pnl10.toFixed(0) : null, pnl90: r.pnl90 != null ? +r.pnl90.toFixed(0) : null,
                                 up: r.up, down: r.down };
                      }) };

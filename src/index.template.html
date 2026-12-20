@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🧹🎨 (?v=139) 3F·미래관 불필요 버튼 3종 삭제 + 전 층 판넬 공통 선명도 개선 — 회장님 지시(사진 2장) "[#36875] 위에 3층 변곡 연구실 버튼 삭제 / 밑에 보유종목예상 손익 버튼 삭제 / 신규상품대기 슬롯 버튼도 내가 확인할 필요가 없으면 삭제" + "[#36888] 화면질을 좀더 잘 보이도록 해" + "[#36905] 전 층 모든 판넬에 공통 선명도 개선 일괄 적용" ① 3층(연구실·미래관) 위쪽 `#tw-floor` 「🔬 3F 변곡 연구실」 층 배지 숨김(towerApplyFloor · 다른 층 배지는 그대로) ② 미래관 하단 흰 알약(#near) 안내 제거 — 💎 보유 종목 예상 손익 · 🎯 적중 기록판 · 🔮 기둥 미래 브리핑 알약을 띄우지 않음(3D 판 직접 터치·E 키 모달은 그대로) ③ 3층 연구실 빈 「신규 상품 대기 슬롯」(status empty) 알약·E 안내 제거(3D 판넬 직접 터치는 그대로) ④ 3층 하단 알약이 왼쪽 조이스틱·오른쪽 🔮 반대 변곡·🔮 미래관 단추와 겹치지 않게 `body.touch.floor-3 #near` 위치·폭 조정 · #fhBar 버튼 white-space:nowrap ⑤ 선명도: renderer.setPixelRatio 상한 1.5→2 · 모든 재질 map/emissiveMap/알파Map/ShaderMaterial uniform 텍스처에 anisotropy min(8,maxAniso) 일괄 적용(boostSceneAnisotropy — boot 직후·지연 적용·8초마다 재스캔 · 1층·2층·3층·미래관·27F·120F·200F·달·화성 전 층) · makeNameTag 글씨 비등방성 · labCanvasTex POT 는 밉맵+삼선형+비등방성(최대 8) ⑥ 캔버스 해상도는 핵심만: 3층 대형 전광판 1024×512→2048×1024(2배·POT·8MB), 미래관 전광판·기록판·기둥 라벨은 안전 범위 유지 ⑦ 회장님 추가 지시 "[#36943] 현재가로 해 / 내가 진입 허락한것은 진입가로 해" — 미래관 💎 전광판·상세 모달의 계산 기준 분리: 💼 실보유(PAH27·ZWH27·BTCG27·HSH27) = 진입가 기준 총 예상 손익(현재가 대비 증감 병기) · 📈 추세 추적(NGF27·6AH27 등 status closed·stop_hit·closed 종료 종목) = 현재가 기준 앞으로의 예상 증감 · 전광판 상단에 "실보유 = 진입가 기준 · 추세 추적 = 현재가 기준" 명시 · 합계도 그룹별 따로 합산 · 기둥 라벨도 실보유/추세 구분. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=138) 3F 유리 돔 미래관 3배 확대 + 판넬 대형화 — 회장님 지시 "미래관 크기를 3배정도 키우고 판넬들도 크기를 키워" ① 돔 R 6.3→18.5m(선형 2.94배·면적 8.6배·25배 부피) — 서쪽 날개 타워(x -45.5~-18.5 · z -39~-5)와 겹치지 않게 중심을 남쪽 CX -30.0 · CZ 14.5 로 이동(z 북끝 -4.0 > 날개 -5.06), 통로 6.7m 가 돔 북동 원호로 들어오므로 돔 내부 배치를 중심→입구 각(FH.ALPHA ≈ -41.9°) 축으로 회전 ② 금장 아치 4→8개(22.5°·입구 정면 기둥 없음 유지) · 경위선 링 4개 · 별 1800점 · 밤하늘 1024×512 · 바닥 원반 1024 ③ 💎 전광판 3.3×2.06→8.8×5.5m(2.67배·캔버스 2048×1024·1.6배 선명) · 🎯 적중 기록판 1.75×1.31→4.8×3.6m(2.74배·1024²) · 3D 기둥 폭 0.34→1.0m·높이 최대 8.0m·배치 반지름 12.6/14.6m·라벨 2.7×1.35m(512×256·30종목 자동 축소) ④ 충돌: 돔 둘레 5° 간격(72개 중 입구 ±6.6° 비움) · 통로 벽은 각자 원호까지 · 전광판·기록판 받침 콜라이더 · 3층 월드 z 상한 확장(돔 남쪽 z≈33) ⑤ 검증용 __gallery.fh.state().geo 추가. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=137) 3층 유리 돔 미래관 증축 + 연구실 30석 확장 — ① 3F 서쪽 벽 가운데(z 0.9~3.4) 「시간 터널」 문 → 유리 통로 → 유리 돔(R 6.3m·별빛 하늘·금장 아치) 「유리 돔 미래관」 신설(3F 그룹에 붙어 3층에서만 보인다) ② HUD `#btn-fh`(🔮 미래관 ↔ 🔬 연구실, 3층+PIN 인증에서만 표시 · 피라미드: 1인칭→반대 변곡→미래관) · 1.35초 시간 터널 워프(#fhWarp) — 문을 걸어 지나거나 버튼·포털로 진입 ③ 미래관 내용: lab_research.json 활성 슬롯(하드코딩 0·최대 30종목 동적)을 읽는 3D 상승/하락 기둥(선택 기간 등락률로 높이·색 보간, 라벨=종목명·예상 등락률·상승/하락 확률·P50) · positions.json 보유 종목 동적 예상 손익 전광판 · 🎯 미래 예측 적중 기록판(inflection_prediction_ledger.json 원장 그대로 → lab_research.json prediction_ledger · Walk-Forward 평균·실전 성적표) · 타임슬라이더 1주/1개월(기본)/3개월(#fhBar) · 기둥/전광판 터치 미래 브리핑 모달(#fhModal) ④ 3층 PIN 잠금 전 경로 연동(HUD 버튼 숨김·fhEnter/fhExit/fhWarp/fhOpenSlot/fhOpenBoard/fhSetHorizon·포털 통과 가드) ⑤ 3층 연구실 18석 → 30석(서쪽 바깥 7·동쪽 바깥 9·안쪽 좌우 6+6·북쪽 코너 2, 안쪽줄 자유 판넬·개별 콜라이더) + trading/export_lab_research.py SLOTS_CAPACITY=30·prediction_ledger 블록. 요청 범위 외 무변경 -->
 <!-- 🪶 (?v=136) 화성 분점 「자유 우주 비행」 수정 — 회장님 폰 실사용 제보 3건: ① 「우주비행 누르고 상승 눌렀는데 안 올라가」 원인=토끼(회장님) 아바타 파츠에 없는 eyeL/eyeR/glintL/glintR 를 spbFlyPose 의 updateBlink 가 읽어 매 프레임 TypeError → spbWorldFrame 이 카메라·고도표시·렌더 직전에 중단돼 화면이 이륙 직전 프레임(지상 자세 · 고도 0m)에 frozen. 수정: 토끼(로봇 제외)는 updateBlink 건너뜀 + spbFlyPose try/catch. 이륙 즉시 지면에서 0.35m 붕 뜨고 0.32초 상승 부스트(vy≥5.4) · 착륙 자동판정 0.5초 유예 · ⬆️ 상승 climbV 6.6·반응 3.0 · pointer/touch 홀드 해제 보강(window pointerup/cancel·mouseup·touchend·blur·visibilitychange) ② 비행 중(body.spb-flying) 오른쪽 HUD 에서 비행에 필요 없는 5단추(🌌 돔 스크린·🚀 점프·🌙/🔴 분점 이동·🚗 궤도차 타기·🏠 독도 본점) 숨김 → 🔊 소리·1인칭/3인칭·🛬 착륙하기만 표시, 착륙 시 원상 복구 ③ HUD 단추 위→아래 피라미드 정렬: DOM 순서 소리→1인칭/3인칭→점프→달/화성 분점→돔 스크린→우주 비행→궤도차 타기→독도 본점 · min-width 66→84→102→118→134→150→166→182px 단조 증가 · 비행 중에는 66→84→150. 요청 범위 외 무변경 -->
@@ -3839,10 +3840,15 @@
   #fhBar .fh-bar-t{font-size:13px;line-height:1;padding:0 2px;color:#bfe6ff}
   #fhBar button{border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:11.5px;line-height:1;
     color:#cfe6f6;background:rgba(255,255,255,.07);border-radius:999px;padding:8px 10px;min-width:46px;
+    white-space:nowrap;          /* (?v=139) 「1개월·3개월」이 두 줄로 접히지 않게 */
     -webkit-tap-highlight-color:transparent}
   #fhBar button.on{background:linear-gradient(140deg,#39d6c0,#1f8fa8);color:#04202a;box-shadow:0 0 12px rgba(90,230,220,.45)}
   #fhBar button:active{transform:scale(.95)}
   @media (max-width:360px){ #fhBar button{min-width:40px;padding:7px 8px;font-size:11px} }
+  /* (?v=139) 3F 연구실 — 하단 안내 알약(#near)이 왼쪽 조이스틱(끝 96px)과 오른쪽 단추(시작 100vw-142px)
+     사이 빈 자리에만 들어가게 위치·폭을 맞춘다(조이스틱·🔮 반대 변곡·🔮 미래관 단추와 겹침 없음). */
+  body.touch.floor-3 #near{left:calc(50% - 23px);max-width:calc(100vw - 250px);font-size:10.5px;padding:5px 10px}
+  body.touch.floor-3 #near #near-text{text-overflow:ellipsis}
 
   /* 🌀 시간 터널 — 1.35초 광속 워프 오버레이 */
   #fhWarp{position:fixed;inset:0;z-index:38;pointer-events:none;opacity:0;overflow:hidden;
@@ -3933,6 +3939,18 @@
   .fh-tr b{font-weight:900;color:#eaf6ff;font-size:11.5px}
   .fh-tr .on{font-weight:900;text-decoration:underline;text-underline-offset:2px}
   .fh-tr.fh-tf{font-weight:900;border-bottom:0;font-size:11.5px}
+  /* (?v=139) 미래관 예상 손익 표 — 💼 실보유(진입가 기준) / 📈 추세 추적(현재가 기준) 구분 */
+  .fh-tr i{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#8fb0cc;margin-top:1px;line-height:1.25;white-space:normal}
+  .fh-tr .fh-tag.held{color:#ffd98a}
+  .fh-tr .fh-tag.trk{color:#9fe8ff}
+  .fh-tr.fh-grp{display:block;text-align:left;font-weight:900;font-size:10px;letter-spacing:-.1px;padding:6px 2px 2px;border-bottom:0}
+  .fh-tr.fh-grp.held{color:#ffd98a}
+  .fh-tr.fh-grp.trk{color:#9fe8ff}
+  .fh-tr.fh-main{padding-bottom:1px;border-bottom:0}
+  .fh-tr.fh-sub{padding:1px 2px 6px;border-bottom:1px solid rgba(120,160,220,.14);font-size:8.5px;font-weight:700;color:#8fb0cc}
+  .fh-tr.fh-sub span:first-child{font-weight:800;color:#9fc0d8}
+  .fh-tr.fh-tf b{font-size:10.5px}
+  .fh-tr.fh-tf span{font-size:10.5px}
   .fh-chips span{font-size:10.5px;font-weight:900;border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.06);
     border:1px solid rgba(160,190,240,.3);color:#dce8f8}
   .fh-chips span b{font-size:12px;font-weight:900}
@@ -7666,7 +7684,9 @@
     var canvas = $('scene');
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true,
       powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    /* (?v=139) 폰 고해상도 화면 선명도 — 기존 상한 1.5 → 2 (dpr 2.75 폰에서도 글씨가 또렷하게,
+       메모리 폭주는 막도록 2 에서 자릅니다). */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, true);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -7687,6 +7707,53 @@
     state.vel = new THREE.Vector3();
     state.camPos = camera.position.clone();
     state.camLook = new THREE.Vector3(0, 1.4, 0);
+  }
+
+  /* ══ (?v=139) 🎨 전 층 판넬 공통 선명도 — 비등방성 필터(maxAniso) 일괄 적용 ══════════════
+     회장님 지시("화면질을 좀더 잘 보이도록 해" · "전 층 모든 판넬에 공통 선명도 개선 일괄 적용").
+     · 모든 CanvasTexture · 이미지 · VideoTexture · ShaderMaterial uniform 텍스처에
+       anisotropy = min(8, renderer.capabilities.getMaxAnisotropy()) 를 한 번에 적용한다.
+     · 1층(수익율·매매중 전체 현황실·쇼츠·뉴스 TV·미술관), 2층(회의실·경리과),
+       3층 변곡 연구실·유리 돔 미래관, 27F·120F·200F·달·화성 분점을 scene.traverse 로 모두 훑는다.
+     · 텍스처가 나중에 붙거나(지연 로딩·영상 교체) 새로 만들어져도 잡히도록 boot 뒤와
+       애니메이션 루프에서 주기적으로 다시 돈다. 이미 maxAniso 인 텍스처는 건드리지 않는다. */
+  function boostTextureAniso(tex) {
+    if (!tex || !tex.isTexture) return false;
+    var a = Math.max(1, Math.min(8, maxAniso || 1));
+    if (tex.anisotropy !== a) {
+      tex.anisotropy = a;
+      tex.needsUpdate = true;      // 이미 올라간 텍스처도 새 필터로 다시 올린다
+      return true;
+    }
+    return false;
+  }
+  function boostSceneAnisotropy(root) {
+    var sc = root || (state && state.scene);
+    if (!sc || !sc.traverse) return 0;
+    var n = 0;
+    sc.traverse(function (o) {
+      if (!o || !o.material) return;
+      var list = Array.isArray(o.material) ? o.material : [o.material];
+      for (var i = 0; i < list.length; i++) {
+        var mt = list[i]; if (!mt) continue;
+        if (mt.map && boostTextureAniso(mt.map)) n++;
+        if (mt.emissiveMap && boostTextureAniso(mt.emissiveMap)) n++;
+        if (mt.alphaMap && boostTextureAniso(mt.alphaMap)) n++;
+        if (mt.uniforms) {
+          for (var k in mt.uniforms) {
+            var u = mt.uniforms[k];
+            if (u && u.value && u.value.isTexture && boostTextureAniso(u.value)) n++;
+          }
+        }
+      }
+    });
+    if (state && state.canvasTex) {
+      for (var j = 0; j < state.canvasTex.length; j++) {
+        if (boostTextureAniso(state.canvasTex[j])) n++;
+      }
+    }
+    if (n) state._anisoBumped = (state._anisoBumped || 0) + n;
+    return n;
   }
 
   function initLights() {
@@ -18698,6 +18765,7 @@
     ctx.fillText(label, 128, 33);
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));   // (?v=139) 이름표 글씨 선명도
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
     sp.scale.set(1.05, 0.265, 1);
     sp.position.y = FIG_TAG_Y;
@@ -18722,6 +18790,7 @@
     if (sprite.material.map) sprite.material.map.dispose();
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));   // (?v=139) 이름표 글씨 선명도
     sprite.material.map = tex;
     sprite.material.needsUpdate = true;
     sprite.userData.label = label;   // 지금 이름표에 그려진 글자(검증·디버그용)
@@ -21014,23 +21083,19 @@
       state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
       state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
       state.nearFishing = null; state.nearYt120 = false;
-      /* 🔮 (?v=137) 유리 돔 미래관 — 기둥 미래 브리핑 · 손익 전광판 · 적중 기록판 · 시간 터널 문 안내 */
+      /* 🔮 (?v=137 → ?v=139) 유리 돔 미래관 — 하단 흰 알약은 띄우지 않는다(회장님 지시: "밑에 보유종목예상 손익 버튼 삭제").
+         기둥 · 손익 전광판 · 적중 기록판은 3D 판을 직접 터치하거나 E 키로 연다(기존 터치 기능 그대로 유지). */
       if (typeof fhNearest === 'function') {
         var fnear = fhNearest(p.x, p.z);
         if (fnear && fnear.kind === 'fh') {
-          state.nearFh = fnear.slot;
-          var fsl = labSlotData(fnear.slot);
-          var ftxt = '🔮 ' + ((fsl && fsl.name) || '종목') + ' · 눌러서 미래 브리핑';
-          if ($('near-text').textContent !== ftxt) $('near-text').textContent = ftxt;
-          el.classList.add('show');
+          state.nearFh = fnear.slot;          // E 키 → 미래 브리핑 (알약만 숨김)
+          if (el.classList.contains('show')) el.classList.remove('show');
           return;
         }
         if (fnear && (fnear.kind === 'fh-board' || fnear.kind === 'fh-ledger')) {
           var lb = (fnear.kind === 'fh-ledger');
-          if (lb) state.nearFhLedger = true; else state.nearFhBoard = true;
-          var btxtF = lb ? '🎯 미래 예측 적중 기록판 · 눌러서 상세 기록' : '💎 보유 종목 예상 손익 · 눌러서 크게 보기';
-          if ($('near-text').textContent !== btxtF) $('near-text').textContent = btxtF;
-          el.classList.add('show');
+          if (lb) state.nearFhLedger = true; else state.nearFhBoard = true;   // E 키·직접 터치 → 상세 창
+          if (el.classList.contains('show')) el.classList.remove('show');
           return;
         }
       }
@@ -21043,8 +21108,14 @@
       }
       var labIdx = labNearest(p.x, p.z);
       if (labIdx != null) {
-        state.nearLab = labIdx;
         var lslot = labSlotData(labIdx);
+        /* (?v=139) 빈 「신규 상품 대기 슬롯」은 신규 종목이 자동 연동되므로 확인할 필요가 없다
+           → 하단 흰 알약·E 안내를 띄우지 않는다(회장님 지시). 3D 판넬 직접 터치는 그대로 둔다. */
+        if (!lslot || lslot.status !== 'active') {
+          if (el.classList.contains('show')) el.classList.remove('show');
+          return;
+        }
+        state.nearLab = labIdx;
         var ltxt2 = '🔬 ' + ((lslot && lslot.name) || ('연구대 ' + (labIdx + 1))) + ' · 눌러서 연구 리포트';
         if ($('near-text').textContent !== ltxt2) $('near-text').textContent = ltxt2;
         el.classList.add('show');
@@ -29751,7 +29822,7 @@
   function onResize() {
     if (!state.renderer) return;
     var w = window.innerWidth, h = window.innerHeight;
-    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));   // (?v=139) 1.5 → 2
     state.renderer.setSize(w, h, true);
     applyViewport(w / h);
     positionVistaBar();  // 화면 폭·글자 크기가 바뀌면 창밖 전환 바를 다시 잰다
@@ -29791,6 +29862,12 @@
     requestAnimationFrame(animate);
     var dt = Math.min(state.clock.getDelta(), 0.1);
     state.elapsed += dt;
+
+    /* (?v=139) 전 층 판넬 비등방성 필터 — 지연 로딩·영상 교체로 새로 붙는 텍스처까지 8초마다 한 번 훑는다 */
+    if (state.elapsed >= (state._anisoNext || 0)) {
+      state._anisoNext = state.elapsed + 8;
+      try { boostSceneAnisotropy(); } catch (eAn) {}
+    }
 
     /* 🎧 (?v=102) 우주 앰비언트 — 분점이면 본점 파도·창밖 소리를 밀어내고 달·화성 소리를 켠다
        (분점 모드에서는 아래 spbFrame 이 화면을 맡고 곧바로 return 하므로 여기서 먼저 돌린다) */
@@ -38940,6 +39017,12 @@
       if (DESK_CHAT.who === 'heemang') { renderDeskWho(); renderDeskChips(); }
     });
 
+    /* (?v=139) 전 층 판넬 공통 선명도 — 첫 패스 + 지연 로딩(이미지·영상·판넬 데이터) 텍스처용 몇 차례 재적용 */
+    try { boostSceneAnisotropy(); } catch (eAn0) {}
+    [600, 1800, 4000].forEach(function (ms) {
+      setTimeout(function () { try { boostSceneAnisotropy(); } catch (eAn) {} }, ms);
+    });
+
     loadData().then(function (data) {
       if (!data || !data.tickers || !data.tickers.length) {
         $('boot-msg').textContent = '판넬 데이터를 읽지 못했습니다. exhibits.json 파일을 확인해 주세요.';
@@ -38979,6 +39062,11 @@
       window.__gallery = {
         state: state,
         data: data,
+        /* (?v=139) 전 층 판넬 공통 선명도(비등방성 필터) — 검증용 */
+        aniso: {
+          boost: function () { return boostSceneAnisotropy(); },
+          max: function () { return maxAniso; }
+        },
         holo: HOLO,            // ✨ (?v=132) 중앙홀 공중 홍보 홀로그램(검증용)
         holoOpen: holoOpenModal,
         holoClose: holoCloseModal,
@@ -40147,10 +40235,20 @@
             });
           },
           board: function () {
-            return { title: '보유 ' + fhPnlRows(FH.horizon).length + '종목 · ' + FH.horizon + ' 예상 손익',
+            var br = fhPnlRows(FH.horizon);
+            var hc = 0, tc = 0;
+            br.forEach(function (r) { if (r.held) hc++; else tc++; });
+            return { title: '💎 실보유 ' + hc + ' · 추세 추적 ' + tc + ' · ' + FH.horizon + ' 예상 손익',
+                     basisNote: '실보유 = 진입가 기준 · 추세 추적 = 현재가 기준',
+                     canvas: FH.board.cv ? [FH.board.cv.width, FH.board.cv.height] : null,
                      dataUrl: FH.board.cv ? FH.board.cv.toDataURL('image/png') : '',
-                     rows: fhPnlRows(FH.horizon).map(function (r) {
-                       return { id: r.pos.id, name: r.pos.name, ok: r.ok, curPnl: r.curPnl, pnl50: r.pnl50 != null ? +r.pnl50.toFixed(0) : null,
+                     rows: br.map(function (r) {
+                       return { id: r.pos.id, name: r.pos.name, held: r.held, ok: r.ok,
+                                curPrice: r.curPrice, entryPrice: r.entryPrice,
+                                curPnl: r.curPnl, pnl50: r.pnl50 != null ? +r.pnl50.toFixed(0) : null,
+                                fwd50: r.fwd50 != null ? +r.fwd50.toFixed(0) : null,
+                                fwdPct: r.fwdPct != null ? +r.fwdPct.toFixed(2) : null,
+                                basisPnl50: (r.held && r.pnl50 != null) ? +r.pnl50.toFixed(0) : null,
                                 pnl10: r.pnl10 != null ? +r.pnl10.toFixed(0) : null, pnl90: r.pnl90 != null ? +r.pnl90.toFixed(0) : null,
                                 up: r.up, down: r.down };
                      }) };

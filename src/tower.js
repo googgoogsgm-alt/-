@@ -1858,10 +1858,11 @@ function towerApplyFloor(f) {
   else if (typeof h108OnLeave === 'function') { try { h108OnLeave(); } catch (e) {} }
   var badge = $('tw-floor');
   if (badge) {
-    if (on) {
-      /* (?v=77) 3F 는 「🔬 3F 변곡 연구실」로 짧게 — 긴 이름이 오른쪽 위 🔐 관리 단추를 가리던 문제 */
-      badge.textContent = (f === 3) ? '🔬 3F 변곡 연구실'
-        : (f === 27 ? '📜 27F 매매일지 기록관'
+    /* (?v=139) 3층(변곡 연구실 · 유리 돔 미래관)에서는 위쪽 「🔬 3F 변곡 연구실」 층 배지를 띄우지 않는다
+       (회장님 지시: 위에 3층 변곡 연구실 버튼 삭제 → 상단 타임슬라이더·전광판이 가리지 않게).
+       다른 층(27F·108F·120F·200F)의 층 배지는 그대로 둔다. 엘리베이터는 왼쪽 🛗 단추로 연다. */
+    if (on && f !== 3) {
+      badge.textContent = (f === 27 ? '📜 27F 매매일지 기록관'
         : (f === 108 ? '🕊️ 108F 독도 마음 수련원'
         : towerFace(f) + ' · ' + towerName(f).replace(/^\d+F\s*/, '')));
       badge.classList.add('show');
