@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🔮 (?v=138) 3F 유리 돔 미래관 3배 확대 + 판넬 대형화 — 회장님 지시 "미래관 크기를 3배정도 키우고 판넬들도 크기를 키워" ① 돔 R 6.3→18.5m(선형 2.94배·면적 8.6배·25배 부피) — 서쪽 날개 타워(x -45.5~-18.5 · z -39~-5)와 겹치지 않게 중심을 남쪽 CX -30.0 · CZ 14.5 로 이동(z 북끝 -4.0 > 날개 -5.06), 통로 6.7m 가 돔 북동 원호로 들어오므로 돔 내부 배치를 중심→입구 각(FH.ALPHA ≈ -41.9°) 축으로 회전 ② 금장 아치 4→8개(22.5°·입구 정면 기둥 없음 유지) · 경위선 링 4개 · 별 1800점 · 밤하늘 1024×512 · 바닥 원반 1024 ③ 💎 전광판 3.3×2.06→8.8×5.5m(2.67배·캔버스 2048×1024·1.6배 선명) · 🎯 적중 기록판 1.75×1.31→4.8×3.6m(2.74배·1024²) · 3D 기둥 폭 0.34→1.0m·높이 최대 8.0m·배치 반지름 12.6/14.6m·라벨 2.7×1.35m(512×256·30종목 자동 축소) ④ 충돌: 돔 둘레 5° 간격(72개 중 입구 ±6.6° 비움) · 통로 벽은 각자 원호까지 · 전광판·기록판 받침 콜라이더 · 3층 월드 z 상한 확장(돔 남쪽 z≈33) ⑤ 검증용 __gallery.fh.state().geo 추가. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=137) 3층 유리 돔 미래관 증축 + 연구실 30석 확장 — ① 3F 서쪽 벽 가운데(z 0.9~3.4) 「시간 터널」 문 → 유리 통로 → 유리 돔(R 6.3m·별빛 하늘·금장 아치) 「유리 돔 미래관」 신설(3F 그룹에 붙어 3층에서만 보인다) ② HUD `#btn-fh`(🔮 미래관 ↔ 🔬 연구실, 3층+PIN 인증에서만 표시 · 피라미드: 1인칭→반대 변곡→미래관) · 1.35초 시간 터널 워프(#fhWarp) — 문을 걸어 지나거나 버튼·포털로 진입 ③ 미래관 내용: lab_research.json 활성 슬롯(하드코딩 0·최대 30종목 동적)을 읽는 3D 상승/하락 기둥(선택 기간 등락률로 높이·색 보간, 라벨=종목명·예상 등락률·상승/하락 확률·P50) · positions.json 보유 종목 동적 예상 손익 전광판 · 🎯 미래 예측 적중 기록판(inflection_prediction_ledger.json 원장 그대로 → lab_research.json prediction_ledger · Walk-Forward 평균·실전 성적표) · 타임슬라이더 1주/1개월(기본)/3개월(#fhBar) · 기둥/전광판 터치 미래 브리핑 모달(#fhModal) ④ 3층 PIN 잠금 전 경로 연동(HUD 버튼 숨김·fhEnter/fhExit/fhWarp/fhOpenSlot/fhOpenBoard/fhSetHorizon·포털 통과 가드) ⑤ 3층 연구실 18석 → 30석(서쪽 바깥 7·동쪽 바깥 9·안쪽 좌우 6+6·북쪽 코너 2, 안쪽줄 자유 판넬·개별 콜라이더) + trading/export_lab_research.py SLOTS_CAPACITY=30·prediction_ledger 블록. 요청 범위 외 무변경 -->
 <!-- 🪶 (?v=136) 화성 분점 「자유 우주 비행」 수정 — 회장님 폰 실사용 제보 3건: ① 「우주비행 누르고 상승 눌렀는데 안 올라가」 원인=토끼(회장님) 아바타 파츠에 없는 eyeL/eyeR/glintL/glintR 를 spbFlyPose 의 updateBlink 가 읽어 매 프레임 TypeError → spbWorldFrame 이 카메라·고도표시·렌더 직전에 중단돼 화면이 이륙 직전 프레임(지상 자세 · 고도 0m)에 frozen. 수정: 토끼(로봇 제외)는 updateBlink 건너뜀 + spbFlyPose try/catch. 이륙 즉시 지면에서 0.35m 붕 뜨고 0.32초 상승 부스트(vy≥5.4) · 착륙 자동판정 0.5초 유예 · ⬆️ 상승 climbV 6.6·반응 3.0 · pointer/touch 홀드 해제 보강(window pointerup/cancel·mouseup·touchend·blur·visibilitychange) ② 비행 중(body.spb-flying) 오른쪽 HUD 에서 비행에 필요 없는 5단추(🌌 돔 스크린·🚀 점프·🌙/🔴 분점 이동·🚗 궤도차 타기·🏠 독도 본점) 숨김 → 🔊 소리·1인칭/3인칭·🛬 착륙하기만 표시, 착륙 시 원상 복구 ③ HUD 단추 위→아래 피라미드 정렬: DOM 순서 소리→1인칭/3인칭→점프→달/화성 분점→돔 스크린→우주 비행→궤도차 타기→독도 본점 · min-width 66→84→102→118→134→150→166→182px 단조 증가 · 비행 중에는 66→84→150. 요청 범위 외 무변경 -->
 <!-- 🪶 (?v=135) 화성 분점 「자유 우주 비행」 — 회장님 요청 "드넓은 우주 반짝이는 별 저멀리 보이는 화성기지 위로 두둥실 떠다니는 모험" 구현 ① HUD `#spb-fly`(🪶 우주 비행 ↔ 🛬 착륙하기) — 이륙 시 로버 탑승이면 하차(spbRide(false))·돔 스크린이면 닫기(spbDomeOff) + 초기 상승 임펄스(vy) ② 비행 중 왼쪽 아래 `#spb-fly-ctl`(⬆️ 상승 · ⬇️ 하강 · pointerdown/up/cancel 롱프레스) · 키보드 Space/E 상승 · Shift/Q 하강 · 조이스틱/WASD 시선 방향 유영 + 관성 + 호흡 부유(Math.sin) · 고도 0~110m ③ 고도 5→55m 보간(0→1): 안개 density 0.0090→0.0007 · 배경·화성 스카이 셰이더 주황 황혼→깊은 우주 #040711 · 별빛 다층(은은한 별 1500 + 밝은 별 150 + 개별 반짝임 별 260 · SPB.stars.mars · 고도 연동 opacity) ④ 3인칭 비행 자세(몸 앞으로 기울임·팔다리 뻗은 우주 유영) + 별가루 트레일(Points 48개) · HUD `#spb-note` "고도 XXm · 🪶 우주 비행 중" ⑤ 고도 ≥ 4.5m 에서는 돔 벽·지상 장애물 충돌 건너뜀(돔 천장 위 자유 비행) · 4.5m 미만은 기존 돔·복도·장애물 충돌 유지 ⑥ 착륙하기 버튼 또는 지면(0.1m) 도달 시 부드럽게 착륙 · 하산 시 화성 대기·안개·별빛 원상 복원. 요청 범위 외 무변경 -->
@@ -5661,6 +5662,11 @@
   /* 세계 경계 — 남쪽은 문화공간(통로 z=56 · 영화관 35 · 노래방 50 · 오락실 39 · 미술관 54 ·
      라운지 70 · 동쪽 새 구역의 복도 56 · 쉼터 50 · 카페 68) 안에서만 열어 둔다 */
   function worldZMax(x, z) {
+    /* 🔮 (?v=138) 3F 유리 돔 미래관 — 중심 z 14.5 · R 18.5m 로 넓어진 돔 남쪽 끝(z≈33)까지 걷는다.
+       3층은 연구실·통로·돔 둘레 콜라이더가 경계를 막으므로 3층에서만 z 상한을 열어 준다. */
+    if (state.floor === 3) {
+      return (x < TW.LAB.x0 + 0.4) ? 36 : WORLD.z1 - 0.6;
+    }
     /* 📈 (?v=128) 1F 「매매중 전체 현황실」 — 방 안(또는 방의 북쪽 복도 쪽)에서는 방 남쪽 벽 안쪽까지만 걷는다.
        방 남쪽 해변 데크 남동 코트(x 24.4~33.9 · z 30.25~42)는 z > 30.85 이라 아래 데크 규칙(80)을 그대로 쓴다. */
     if (state.floor === 1 && x > PNL_ROOM.x0 - 0.65 && x < PNL_ROOM.x1 + 0.4 && z < PNL_ROOM.z1 + 0.6) {
@@ -40088,6 +40094,16 @@
               pillars: FH.pillars.length,
               activeSlots: fhActiveList().length,
               layout: FH.layout,
+              geo: {
+                cx: FH.CX, cz: FH.CZ, r: FH.R, alpha: +FH.ALPHA.toFixed(4), yBase: +(FH.Y || 0).toFixed(2),
+                entryX: +FH.ENTRY_X.toFixed(2), enterX: +FH.ENTER_X.toFixed(2), enterZ: +FH.ENTER_Z.toFixed(2),
+                enterYaw: +FH.ENTER_YAW.toFixed(3), neckNx: +FH.NECK_NX.toFixed(2), neckSx: +FH.NECK_SX.toFixed(2),
+                board: { w: FH.board.w, h: FH.board.h, x: +FH.board.x.toFixed(2), y: +FH.board.y.toFixed(2), z: +FH.board.z.toFixed(2), ry: +FH.board.ry.toFixed(3), canvas: FH.board.cv ? FH.board.cv.width : 0 },
+                ledger: { w: FH.ledgerBoard.w, h: FH.ledgerBoard.h, x: +FH.ledgerBoard.x.toFixed(2), y: +FH.ledgerBoard.y.toFixed(2), z: +FH.ledgerBoard.z.toFixed(2), ry: +FH.ledgerBoard.ry.toFixed(3), canvas: FH.ledgerBoard.cv ? FH.ledgerBoard.cv.width : 0 },
+                label: FH.pillars.length ? { lw: +FH.pillars[0].lw.toFixed(2), lh: +FH.pillars[0].lh.toFixed(2), spacing: +(FH.layout.spacing || 0).toFixed(2), r: FH.layout.r } : null,
+                pillarGeo: FH.pillarGeo ? +FH.pillarGeo.parameters.width.toFixed(2) : 0,
+                maxPillarH: FH.pillars.reduce(function (m, p) { return Math.max(m, p.tgtH || 0); }, 0)
+              },
               btn: b ? { shown: getComputedStyle(b).display !== 'none', inline: b.style.display,
                          text: b.textContent.replace(/\s+/g, ' ').trim(),
                          w: +b.getBoundingClientRect().width.toFixed(1),
@@ -40127,7 +40143,7 @@
               return { labIdx: p.labIdx, name: p.slot.name || '', symbol: p.slot.symbol || '',
                        chg: p.chg, tgtH: +p.tgtH.toFixed(2), curH: +p.curH.toFixed(2),
                        color: '#' + p.tgtCol.getHexString(), px: +p.px.toFixed(2), pz: +p.pz.toFixed(2),
-                       label: p.labelText || '' };
+                       lw: +p.lw.toFixed(2), lh: +p.lh.toFixed(2), label: p.labelText || '' };
             });
           },
           board: function () {

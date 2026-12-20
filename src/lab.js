@@ -942,12 +942,12 @@ function labBuildExterior() {
     g.add(strip);
   });
 
-  /* 🔮 (?v=137) 3F 유리 돔 미래관 — 서쪽 허공의 유리 돔 외관(밖에서 보면 반투명 유리 돔 + 금장 기단) */
+  /* 🔮 (?v=137→138) 3F 유리 돔 미래관 — 허공의 유리 돔 외관(금장 기단 + 통로 기단). R 18.5m 로 확대 */
   (function () {
     /* (외부 Glass 반투명 껍데기도 넣지 않는다 — 위 주석 참고) */
-    g.add(twCyl(FH.CX, FH.CZ, FH.R + 0.16, Y - 0.52, 0.52, 36, M.steel2));
-    g.add(twCyl(FH.CX, FH.CZ, FH.R + 0.22, Y - 0.15, 0.15, 36, M.gold));
-    var neckX0 = FH.CX + Math.sqrt(FH.R * FH.R - 1.25 * 1.25) - 0.55;
+    g.add(twCyl(FH.CX, FH.CZ, FH.R + 0.16, Y - 0.52, 0.52, 72, M.steel2));
+    g.add(twCyl(FH.CX, FH.CZ, FH.R + 0.22, Y - 0.15, 0.15, 72, M.gold));
+    var neckX0 = FH.NECK_FLOOR_X0;
     g.add(twBox(-9.5 - neckX0 + 0.2, 0.36, FH_DOOR.w + 0.34, (-9.5 + neckX0) / 2, Y - 0.18, FH_DOOR.zc, M.steel2));
   })();
 
@@ -3032,13 +3032,18 @@ function labFiHudSync() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   🔮 (?v=137) 3F 유리 돔 미래관 — 시간 터널을 지나 「한 달 앞 시장」 체험
+   🔮 (?v=137 → ?v=138 3배 확대) 3F 유리 돔 미래관 — 시간 터널을 지나 「한 달 앞 시장」 체험
    ──────────────────────────────────────────────────────────────────────────
    회장님 지시(2026-12-20): "한달을 앞선 미래로 갈수 있을까?" → 3층 연구실 옆에
-   시간 터널을 지나 입장하는 **유리 돔 미래관**을 증축.
-   · 위치  서쪽(x -25.8~-13.2 · z -4.1~8.5) 허공 — 3층 연구실 서쪽 벽 가운데
-           (z 0.9~3.4 · 폭 2.5m) 「시간 터널」 문 → 3.7m 유리 통로 → 유리 돔(R 6.3m).
-           서쪽 날개 타워(z -39~-5)와 0.9m 이상 떨어져 겹치는 면이 없다.
+   시간 터널을 지나 입장하는 **유리 돔 미래관**을 증축(?v=137).
+   회장님 추가 지시(?v=138): "미래관 크기를 3배정도 키우고 판넬들도 크기를 키워".
+   · 위치  ?v=138 — 유리 돔 R 6.3m → **R 18.5m(선형 2.94배 · 바닥 면적 8.6배 · 부피 25배)**.
+           서쪽 날개 타워(x -45.5~-18.5 · z -39~-5)와 겹치지 않도록 중심을 남쪽으로 옮겨
+           CX -30.0 · CZ 14.5 (돔 북쪽 끝 z -4.0 > 날개 남면 z -5.06, 1.0m 여유).
+           x -48.5~-11.5 · z -4.0~33.0 허공. 3층 연구실 서쪽 벽 가운데(z 0.9~3.4 · 폭 2.5m)
+           「시간 터널」 문 → 유리 통로(약 6.7m) → 유리 돔. 통로가 돔 북동쪽 원호(z 0.9~3.4 :
+           x -17.46~-15.20)로 들어오므로, 돔 안 기둥 아치·전광판·적중 기록판은 중심→입구 방향
+           (FH.ALPHA ≈ -41.9°)을 축으로 돌려 배치한다(들어가면 정면에 전광판·양옆에 기둥).
    · 동선  문을 걸어 통과하거나 HUD 「🔮 미래관」 버튼 → 1.35초 시간 터널(광속 워프)
            → 유리 돔 입장. 돌아오기 「🔬 연구실」 버튼(같은 버튼이 토글) 또는 통로로.
    · 내용  · 13종목(→ 최대 30종목 동적) 3D 상승/하락 기둥 — lab_research.json 활성 슬롯을
@@ -3049,6 +3054,11 @@ function labFiHudSync() {
            · 🎯 미래 예측 적중 기록판 — lab_research.json prediction_ledger
              (inflection_prediction_ledger.json 원장 그대로) + Walk-Forward 평균 적중률.
            · 하단 타임슬라이더 1주 / 1개월(기본) / 3개월.
+   · ?v=138 크기  전광판 3.3×2.06m → **8.8×5.5m(2.67배 · 캔버스 2048×1024 · 1.6배 선명)** · 적중 기록판
+           1.75×1.31m → **4.8×3.6m(2.74배 · 캔버스 1024²)** · 기둥 폭 0.34→1.0m · 높이 최대
+           3.25→8.0m · 눈높이 라벨 최대 0.95×0.475→2.7×1.35m(캔버스 512×256) · 기둥 배치
+           반지름 4.15/5.0→12.6/14.6m(30종목도 간격 1.6m≥라벨 1.4m 로 겹침 없음) · 금장 아치
+           4→8개(22.5° 간격, 입구 정면 기둥 없음 유지) · 경위선 링 4개 · 별 520→1800점.
    · 🔒 잠금 3층 회장님 PIN(labLocked) — HUD 버튼은 3층+PIN 인증에서만 보이고,
            fhEnter·fhExit·fhWarp·fhOpenSlot·fhOpenBoard·fhSetHorizon·포털 통과 모두
            PIN 인증 없이는 실행되지 않는다(먼저 PIN 창을 띄운다).
@@ -3056,17 +3066,40 @@ function labFiHudSync() {
 var FH_DOOR = { z0: 0.9, z1: 3.4, zc: 2.15, w: 2.5 };
 var FH = {
   built: false, domReady: false, inside: false, horizon: '1개월',
-  CX: -19.5, CZ: 2.2, R: 6.3, Y: 0,
-  ENTER_X: -15.0, LAB_RETURN_X: -5.6,
-  ENTER_TRIGGER_X: -10.45, EXIT_TRIGGER_X: -13.55, TRIG_Z0: 1.05, TRIG_Z1: 3.25,
+  /* (?v=138) 미래관 3배 확대 — 중심은 서쪽 날개 타워(z ≤ -5.06) 남쪽으로 비켜 남았다 */
+  CX: -30.0, CZ: 14.5, R: 18.5, Y: 0,
+  ENTER_X: -18.9, ENTER_Z: 4.56, ENTER_YAW: -0.84, LAB_RETURN_X: -5.6,
+  ENTER_TRIGGER_X: -10.45, EXIT_TRIGGER_X: -15.77, TRIG_Z0: 1.05, TRIG_Z1: 3.25,
   group: null, pillarsGroup: null, pillars: [], pillarCols: [],
   sig: '', dataAt: 0, loading: false, reloadPromise: null,
-  board: { cv: null, ctx: null, tex: null, mesh: null, w: 3.3, h: 2.06, x: 0, y: 0, z: 0 },
-  ledgerBoard: { cv: null, ctx: null, tex: null, mesh: null, w: 1.75, h: 1.31, x: 0, y: 0, z: 0, ry: 0 },
+  /* (?v=138) 판넬 2.7배 — 전광판 8.8×5.5m · 적중 기록판 4.8×3.6m */
+  board: { cv: null, ctx: null, tex: null, mesh: null, w: 8.8, h: 5.5, x: 0, y: 0, z: 0, ry: 0, du: -12.0 },
+  ledgerBoard: { cv: null, ctx: null, tex: null, mesh: null, w: 4.8, h: 3.6, x: 0, y: 0, z: 0, ry: 0, ang: 149, lr: 14.8 },
   warp: null, modalMode: '', modalSlot: -1,
-  portalLab: null, portalDome: null, layout: { r: 4.15, lw: 0.9, lh: 0.45 },
-  pillarGeo: null, labelGeo: null, domBar: null, domWarp: null, domModal: null
+  portalLab: null, portalDome: null, layout: { r: 12.6, lw: 2.7, lh: 1.35 },
+  pillarGeo: null, labelGeo: null, domBar: null, domWarp: null, domModal: null,
+  ledgerCols: [], boardCols: []
 };
+
+/* (?v=138) 미래관 기하 파생값 — 돔 중심→입구 방향(FH.ALPHA)을 축으로 돔 안 배치를 돌린다.
+   로컬 좌표(du: 중심→입구 방향 +, dv: 그 왼쪽 +) → 세계좌표
+     x = CX + du·CA − dv·SA ,  z = CZ + du·SA + dv·CA */
+(function fhInitGeo() {
+  var R = FH.R, CX = FH.CX, CZ = FH.CZ, zc = FH_DOOR.zc;
+  var dx = Math.sqrt(R * R - (zc - CZ) * (zc - CZ));
+  FH.ENTRY_X = CX + dx;                                  // 복도 중심선이 돔 원과 만나는 x (≈ -16.22)
+  FH.ALPHA = Math.atan2(zc - CZ, dx);                    // 중심 → 입구 방향 (≈ -0.7305 rad)
+  FH.CA = Math.cos(FH.ALPHA); FH.SA = Math.sin(FH.ALPHA);
+  FH.NECK_NX = CX + Math.sqrt(R * R - (FH_DOOR.z0 - 0.03 - CZ) * (FH_DOOR.z0 - 0.03 - CZ));   // 북쪽 유리벽이 원과 만나는 x
+  FH.NECK_SX = CX + Math.sqrt(R * R - (FH_DOOR.z1 + 0.03 - CZ) * (FH_DOOR.z1 + 0.03 - CZ));   // 남쪽 유리벽이 원과 만나는 x
+  FH.NECK_FLOOR_X0 = Math.min(FH.NECK_NX, FH.NECK_SX) - 0.65;   // 통로 바닥·기단 끝(돔 바닥 밑으로 겹쳐 빈틈 없음)
+  FH.ENTER_X = CX + (R - 3.6) * FH.CA;                   // 워프 도착점 — 입구 원호에서 3.6m 안쪽
+  FH.ENTER_Z = CZ + (R - 3.6) * FH.SA;
+  FH.ENTER_YAW = Math.atan2(-FH.CA, -FH.SA);             // 중심 반대(돔 안쪽)를 본다
+  FH.EXIT_TRIGGER_X = FH.ENTRY_X + 0.45;                 // 돔 안 → 통로로 걸어 나가면 퇴장
+  FH.ENTER_MIN_X = FH.ENTRY_X - 0.9;
+})();
+function fhLP(du, dv) { return { x: FH.CX + du * FH.CA - dv * FH.SA, z: FH.CZ + du * FH.SA + dv * FH.CA }; }
 
 /* ── 잠금: 3층 미래관도 회장님 PIN 전용 ──────────────────────────────── */
 function fhLocked() { return (typeof labLocked === 'function') ? labLocked() : true; }
@@ -3228,26 +3261,28 @@ function fhEnsureDom() {
    🏗️ 유리 돔 미래관 건축(?v=137) — 3F 안쪽 그룹(LAB.group)에 붙는다
    ══════════════════════════════════════════════════════════════ */
 function fhFloorTexture() {
-  var S = 512, cv = document.createElement('canvas');
+  /* (?v=138) 돔 R 18.5m — 바닥 원반 해상도 512→1024, 링·방사선도 넓이에 맞춤 */
+  var S = 1024, cv = document.createElement('canvas');
   cv.width = S; cv.height = S;
   var c = cv.getContext('2d');
-  var g = c.createRadialGradient(S / 2, S / 2, 10, S / 2, S / 2, S / 2);
+  var g = c.createRadialGradient(S / 2, S / 2, 20, S / 2, S / 2, S / 2);
   g.addColorStop(0, '#12244a'); g.addColorStop(0.55, '#0a1630'); g.addColorStop(1, '#060c1c');
   c.fillStyle = g; c.fillRect(0, 0, S, S);
   /* 동심원 + 방사선 — 유리 돔 바닥의 천체 원반 */
-  for (var r = 40; r < 250; r += 42) {
+  for (var r = 80; r < 500; r += 72) {
     c.beginPath(); c.arc(S / 2, S / 2, r, 0, Math.PI * 2);
-    c.strokeStyle = r === 166 || r === 208 ? 'rgba(111,242,234,.42)' : 'rgba(150,190,255,.16)';
-    c.lineWidth = r === 208 ? 3 : 1.5; c.stroke();
+    c.strokeStyle = r === 332 || r === 404 ? 'rgba(111,242,234,.42)' : 'rgba(150,190,255,.16)';
+    c.lineWidth = r === 404 ? 4 : 2; c.stroke();
   }
-  for (var k = 0; k < 24; k++) {
-    var a = k * Math.PI * 2 / 24;
-    c.beginPath(); c.moveTo(S / 2 + Math.cos(a) * 66, S / 2 + Math.sin(a) * 66);
-    c.lineTo(S / 2 + Math.cos(a) * 250, S / 2 + Math.sin(a) * 250);
-    c.strokeStyle = 'rgba(140,180,255,.10)'; c.lineWidth = 1.2; c.stroke();
+  for (var k = 0; k < 36; k++) {
+    var a = k * Math.PI * 2 / 36;
+    c.beginPath(); c.moveTo(S / 2 + Math.cos(a) * 130, S / 2 + Math.sin(a) * 130);
+    c.lineTo(S / 2 + Math.cos(a) * 500, S / 2 + Math.sin(a) * 500);
+    c.strokeStyle = 'rgba(140,180,255,.10)'; c.lineWidth = 1.6; c.stroke();
   }
   var t = new THREE.CanvasTexture(cv);
   t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  FH.floorTex = t;
   return t;
 }
 function fhStarDot() {
@@ -3286,26 +3321,33 @@ function labBuildFutureHall() {
   /* ── 바닥: 돔 원판 + 기단 + 연결 통로 ── */
   var floorTex = fhFloorTexture();
   var floorMat = new THREE.MeshBasicMaterial({ map: floorTex, toneMapped: false });
-  var fgeo = new THREE.CircleGeometry(R - 0.05, 56);
+  var fgeo = new THREE.CircleGeometry(R - 0.05, 96);
   fgeo.rotateX(-Math.PI / 2);
   var fmesh = new THREE.Mesh(fgeo, floorMat);
   fmesh.position.set(CX, Y + 0.016, CZ);
   g.add(fmesh);
-  g.add(twCyl(CX, CZ, R + 0.14, Y - 0.5, 0.5, 44, M.steel2));
-  g.add(twCyl(CX, CZ, R + 0.19, Y - 0.16, 0.14, 44, M.gold));
-  /* 통로 바닥 — 연구실 서쪽 문(x -9.5) → 돔 동쪽(x -13.2) */
-  var neckX0 = CX + Math.sqrt(R * R - 1.25 * 1.25) - 0.55;   // ≈ -13.45 (돔 안쪽까지 겹침)
-  var neckX1 = -9.5, neckLen = neckX1 - neckX0, neckCx = (neckX0 + neckX1) / 2;
-  g.add(twBox(neckLen, 0.34, FH_DOOR.w + 0.3, neckCx, Y - 0.17, FH_DOOR.zc, M.steel2));
-  g.add(twBox(neckLen, 0.02, 0.9, neckCx, Y + 0.014, FH_DOOR.zc, M.floorLine));
+  g.add(twCyl(CX, CZ, R + 0.14, Y - 0.5, 0.5, 72, M.steel2));
+  g.add(twCyl(CX, CZ, R + 0.19, Y - 0.16, 0.14, 72, M.gold));
+  /* (?v=138) 통로 — 연구실 서쪽 문(x -9.5) → 돔 북동 원호(x -17.46~-15.20).
+     바닥·기단은 돔 원판 밑으로 0.65m 겹쳐 빈틈 없게, 유리벽은 각자 돔 원과 만나는 곳에서 끝낸다. */
+  var neckX1 = -9.5;
+  var neckNx = FH.NECK_NX, neckSx = FH.NECK_SX;
+  var neckFx = FH.NECK_FLOOR_X0;
+  var neckLenF = neckX1 - neckFx, neckCxF = (neckFx + neckX1) / 2;
+  g.add(twBox(neckLenF, 0.34, FH_DOOR.w + 0.3, neckCxF, Y - 0.17, FH_DOOR.zc, M.steel2));
+  /* 바닥 청록 라인은 돔 원판(Y+0.016)과 겹치지 않게 경계 바로 앞까지 */
+  var lineX0 = FH.ENTRY_X - 0.12, lineLen = neckX1 - lineX0;
+  g.add(twBox(lineLen, 0.02, 0.9, (lineX0 + neckX1) / 2, Y + 0.014, FH_DOOR.zc, M.floorLine));
   /* 통로 유리 벽 + 금장 테두리 — MeshBasic(반사 없는 옅은 유리)로 두어 가까이서 하얗게 타지 않게 */
   var fhGlass = new THREE.MeshBasicMaterial({ color: 0x9fd0f5, transparent: true, opacity: 0.07, depthWrite: false, toneMapped: false, fog: false });
   FH.glassMat = fhGlass;
-  [FH_DOOR.z0 - 0.03, FH_DOOR.z1 + 0.03].forEach(function (zz) {
-    g.add(twBox(neckLen, 3.2, 0.05, neckCx, Y + 1.6, zz, fhGlass));
-    g.add(twBox(neckLen, 0.06, 0.07, neckCx, Y + 3.22, zz, M.goldDark));
+  [[FH_DOOR.z0 - 0.03, neckNx], [FH_DOOR.z1 + 0.03, neckSx]].forEach(function (q2) {
+    var zz = q2[0], xEnd = q2[1];
+    var wlen = neckX1 - xEnd, wcx = (xEnd + neckX1) / 2;
+    g.add(twBox(wlen, 3.2, 0.05, wcx, Y + 1.6, zz, fhGlass));
+    g.add(twBox(wlen, 0.06, 0.07, wcx, Y + 3.22, zz, M.goldDark));
     g.add(twBox(0.12, 3.2, 0.12, neckX1 - 0.06, Y + 1.6, zz, M.gold));
-    g.add(twBox(0.12, 3.2, 0.12, neckX0 + 0.06, Y + 1.6, zz, M.gold));
+    g.add(twBox(0.12, 3.2, 0.12, xEnd + 0.06, Y + 1.6, zz, M.gold));
   });
 
   /* ── 유리 돔 껍데기 + 프레임 아치 ── */
@@ -3317,23 +3359,23 @@ function labBuildFutureHall() {
   });
   /* 유리 껍데기(반투명 구면)는 넣지 않는다 — 이 렌더러에서 큰 반투명 구면이 화면 전체를 하얗게 덮어 시야를 가렸다.
      유리 돔 느낌은 금장 프레임 아치·링과 밤하늘·별빛이 그대로 낸다. */
-  /* 경위선 금장 프레임 — 세로 아치 4개(45° 간격) + 가로 링 3개 + 바닥 링 */
+  /* (?v=138) 경위선 금장 프레임 — 세로 아치 8개(22.5° 간격 · 입구 정면 기둥 없음) + 가로 링 4개 + 바닥 링 */
   var k4;
-  for (k4 = 0; k4 < 4; k4++) {
-    var arch = new THREE.Mesh(new THREE.TorusGeometry(R + 0.015, 0.055, 6, 48, Math.PI), M.gold);
+  for (k4 = 0; k4 < 8; k4++) {
+    var arch = new THREE.Mesh(new THREE.TorusGeometry(R + 0.015, 0.12, 6, 72, Math.PI), M.gold);
     arch.position.set(CX, Y, CZ);
-    arch.rotation.y = (k4 + 0.5) * Math.PI / 4;   /* 22.5° 간격 — 동쪽 입구(z 0.9~3.4) 한가운데에 기둥이 서지 않게 */
+    arch.rotation.y = (k4 + 0.5) * Math.PI / 8;   /* 11.25°, 33.75° … — 입구(북동 원호 -41.9°) 한가운데에 기둥이 서지 않게 */
     g.add(arch);
   }
-  [[30, 0.06], [58, 0.055], [80, 0.05]].forEach(function (q) {
+  [[24, 0.13], [46, 0.12], [66, 0.11], [82, 0.10]].forEach(function (q) {
     var ph = q[0] * Math.PI / 180;
     var rr = (R + 0.015) * Math.cos(ph), yy = Y + (R + 0.015) * Math.sin(ph);
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(rr, q[1], 6, 56), M.gold);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(rr, q[1], 6, 96), M.gold);
     ring.rotation.x = Math.PI / 2;
     ring.position.set(CX, yy, CZ);
     g.add(ring);
   });
-  var baseRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.10, 8, 64), M.goldDark);
+  var baseRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.22, 8, 96), M.goldDark);
   baseRing.rotation.x = Math.PI / 2;
   baseRing.position.set(CX, Y + 0.08, CZ);
   g.add(baseRing);
@@ -3341,7 +3383,7 @@ function labBuildFutureHall() {
   /* ── 별빛 하늘 뷰: 돔을 감싸는 깊은 밤하늘(반구) + 반짝이는 별 + 성운 ──
      (3층 바깥 풍경의 밝은 낮 하늘을 그대로 두면 별이 보이지 않아, 돔 전용 밤하늘 돔을 한 겹 둔다) */
   (function () {
-    var W = 512, H = 256, cv = document.createElement('canvas');
+    var W = 1024, H = 512, cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var c = cv.getContext('2d');
     var gr = c.createLinearGradient(0, 0, 0, H);
@@ -3354,24 +3396,25 @@ function labBuildFutureHall() {
     mg.addColorStop(1, 'rgba(120,200,255,0)');
     c.fillStyle = mg; c.fillRect(0, H * 0.10, W, H * 0.5);
     var i;
-    for (i = 0; i < 260; i++) {
+    for (i = 0; i < 760; i++) {
       var sx = Math.random() * W, sy = Math.random() * H * 0.78;
-      var sr = Math.random() * 1.1 + 0.3, sa = 0.35 + Math.random() * 0.6;
+      var sr = Math.random() * 1.7 + 0.4, sa = 0.35 + Math.random() * 0.6;
       c.fillStyle = (Math.random() < 0.25) ? 'rgba(190,220,255,' + sa + ')' : 'rgba(255,255,255,' + sa + ')';
       c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill();
     }
     var skyTex = new THREE.CanvasTexture(cv); skyTex.encoding = THREE.sRGBEncoding;
-    var sky = new THREE.Mesh(new THREE.SphereGeometry(46, 32, 20),
+    FH.skyTex = skyTex;
+    var sky = new THREE.Mesh(new THREE.SphereGeometry(64, 48, 30),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: true }));
     sky.position.set(CX, Y + 1.0, CZ);
     sky.renderOrder = -10;
     g.add(sky);
     FH.skyDome = sky;
-    var N = 520, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    var N = 1800, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
     for (var i2 = 0; i2 < N; i2++) {
       var th = Math.random() * Math.PI * 2;
-      var ph = 0.06 + Math.random() * 1.35;
-      var rad = 15 + Math.random() * 24;
+      var ph = 0.05 + Math.random() * 1.38;
+      var rad = 23 + Math.random() * 36;
       pos[i2 * 3] = CX + Math.cos(ph) * Math.cos(th) * rad;
       pos[i2 * 3 + 1] = Y + 1.2 + Math.sin(ph) * rad;
       pos[i2 * 3 + 2] = CZ + Math.cos(ph) * Math.sin(th) * rad;
@@ -3384,7 +3427,7 @@ function labBuildFutureHall() {
     pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
     var stars = new THREE.Points(pg, new THREE.PointsMaterial({
-      size: 0.30, vertexColors: true, map: fhStarDot(), transparent: true, opacity: 0.95,
+      size: 0.55, vertexColors: true, map: fhStarDot(), transparent: true, opacity: 0.95,
       blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false, toneMapped: false
     }));
     g.add(stars);
@@ -3408,48 +3451,66 @@ function labBuildFutureHall() {
     return m;
   }
   FH.portalLab = portalRing(-9.48, FH_DOOR.zc);
-  FH.portalDome = portalRing(CX + Math.sqrt(R * R - Math.pow(FH_DOOR.zc - CZ, 2)) - 0.12, FH_DOOR.zc);
+  /* (?v=138) 돔 입구 포털 링 — 복도 중심선이 돔 원호를 지나는 자리 */
+  FH.portalDome = portalRing(FH.ENTRY_X - 0.12, FH_DOOR.zc);
   /* 문 양옆 얇은 금장 문설주(통행을 막지 않는 얇은 틀) + 위 틀 */
   [FH_DOOR.z0 + 0.05, FH_DOOR.z1 - 0.05].forEach(function (zz) {
     g.add(twBox(0.14, 3.35, 0.12, -9.5, Y + 1.675, zz, M.gold));
   });
   g.add(twBox(0.14, 0.12, FH_DOOR.w, -9.5, Y + 3.38, FH_DOOR.zc, M.gold));
-  /* 돔 입구 아치 */
-  [FH_DOOR.z0 + 0.05, FH_DOOR.z1 - 0.05].forEach(function (zz) {
-    g.add(twBox(0.14, 3.0, 0.12, neckX0 + 0.08, Y + 1.5, zz, M.gold));
-  });
-  g.add(twBox(0.14, 0.12, FH_DOOR.w, neckX0 + 0.08, Y + 3.03, FH_DOOR.zc, M.gold));
+  /* (?v=138) 돔 입구 아치 — 유리벽이 돔 원호와 만나는 두 점에 금장 기둥, 윗틀은 두 점을 사선으로 */
+  (function () {
+    var ax = neckNx + 0.06, az = FH_DOOR.z0 + 0.05, bx2 = neckSx + 0.06, bz2 = FH_DOOR.z1 - 0.05;
+    g.add(twBox(0.18, 3.2, 0.18, ax, Y + 1.6, az, M.gold));
+    g.add(twBox(0.18, 3.2, 0.18, bx2, Y + 1.6, bz2, M.gold));
+    var mx = (ax + bx2) / 2, mz = (az + bz2) / 2, blen = Math.hypot(bx2 - ax, bz2 - az);
+    var top = new THREE.Group();
+    top.position.set(mx, Y + 3.24, mz);
+    top.rotation.y = Math.atan2(-(bz2 - az), (bx2 - ax));
+    top.add(twBox(blen + 0.2, 0.14, 0.18, 0, 0, 0, M.gold));
+    g.add(top);
+  })();
 
-  /* ── 💎 보유 종목 예상 손익 전광판 (서쪽 안벽, 동쪽을 본다) ── */
+  /* ── 💎 보유 종목 예상 손익 전광판 (?v=138 8.8×5.5m·2.67배) — 입구 반대편(돔 뒤쪽)에서 입구를 본다 ── */
   var BW = FH.board.w, BH = FH.board.h;
-  var bx = FH.board.x = CX - 4.1, by = FH.board.y = Y + 2.45, bz = FH.board.z = CZ;
-  FH.board.cv = document.createElement('canvas'); FH.board.cv.width = 1024; FH.board.cv.height = 1024;
+  var bpos = fhLP(FH.board.du, 0);
+  var bx = FH.board.x = bpos.x, bz = FH.board.z = bpos.z, by = FH.board.y = Y + 4.4;
+  FH.board.ry = Math.atan2(FH.CA, FH.SA);          // 판넬 앞면(+z)이 입구 방향(+u)을 본다
+  FH.board.cv = document.createElement('canvas'); FH.board.cv.width = 2048; FH.board.cv.height = 1024;
   FH.board.ctx = FH.board.cv.getContext('2d');
   FH.board.tex = labCanvasTex(FH.board.cv);
   var bmesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
     new THREE.MeshBasicMaterial({ map: FH.board.tex, toneMapped: false }));
   bmesh.position.set(bx, by, bz);
-  bmesh.rotation.y = Math.PI / 2;
+  bmesh.rotation.y = FH.board.ry;
   g.add(bmesh);
   FH.board.mesh = bmesh;
-  /* 받침판·금장 테두리 (z-fight 방지로 0.1m 이상 띄운다) */
-  g.add(twBox(0.10, BH + 0.34, BW + 0.34, bx - 0.12, by, bz, M.navyDeep));
-  g.add(twBox(0.10, 0.07, BW + 0.4, bx - 0.05, by + BH / 2 + 0.15, bz, M.gold));
-  g.add(twBox(0.10, 0.07, BW + 0.4, bx - 0.05, by - BH / 2 - 0.15, bz, M.gold));
-  g.add(twBox(0.10, BH + 0.36, 0.07, bx - 0.05, by, bz - BW / 2 - 0.15, M.gold));
-  g.add(twBox(0.10, BH + 0.36, 0.07, bx - 0.05, by, bz + BW / 2 + 0.15, M.gold));
+  /* 받침판·금장 테두리 — 판넬과 함께 회전하는 그룹(로컬 z 가 판넬 법선) */
+  var bgrp = new THREE.Group();
+  bgrp.position.set(bx, by, bz); bgrp.rotation.y = FH.board.ry;
+  bgrp.add(twBox(BW + 0.7, BH + 0.7, 0.12, 0, 0, -0.14, M.navyDeep));
+  bgrp.add(twBox(BW + 0.8, 0.14, 0.16, 0, BH / 2 + 0.32, -0.05, M.gold));
+  bgrp.add(twBox(BW + 0.8, 0.14, 0.16, 0, -BH / 2 - 0.32, -0.05, M.gold));
+  bgrp.add(twBox(0.14, BH + 0.74, 0.16, -BW / 2 - 0.32, 0, -0.05, M.gold));
+  bgrp.add(twBox(0.14, BH + 0.74, 0.16, BW / 2 + 0.32, 0, -0.05, M.gold));
+  /* 판넬 아래 받침 기둥 2개 */
+  var bLegH = by - BH / 2 - Y;
+  bgrp.add(twBox(0.30, bLegH, 0.30, -BW / 2 + 1.2, -BH / 2 - bLegH / 2, -0.22, M.steel2));
+  bgrp.add(twBox(0.30, bLegH, 0.30, BW / 2 - 1.2, -BH / 2 - bLegH / 2, -0.22, M.steel2));
+  g.add(bgrp);
 
-  /* ── 🎯 미래 예측 적중 기록판 (남서쪽 안벽, 돔 중심을 향한다) ── */
-  var LA = 149 * Math.PI / 180, LR = 5.5;
-  var lx = CX + LR * Math.cos(LA), lz = CZ + LR * Math.sin(LA);
-  var lw = FH.ledgerBoard.w, lh = FH.ledgerBoard.h, ly = Y + 2.05;
-  FH.ledgerBoard.cv = document.createElement('canvas'); FH.ledgerBoard.cv.width = 512; FH.ledgerBoard.cv.height = 512;
+  /* ── 🎯 미래 예측 적중 기록판 (?v=138 4.8×3.6m·2.74배) — 입구 축 왼쪽 뒤(로컬 149°), 돔 중심을 향한다 ── */
+  var LA = FH.ledgerBoard.ang * Math.PI / 180, LR = FH.ledgerBoard.lr;
+  var lrad = FH.ALPHA + LA;
+  var lx = CX + LR * Math.cos(lrad), lz = CZ + LR * Math.sin(lrad);
+  var lw = FH.ledgerBoard.w, lh = FH.ledgerBoard.h, ly = Y + 4.2;
+  FH.ledgerBoard.cv = document.createElement('canvas'); FH.ledgerBoard.cv.width = 1024; FH.ledgerBoard.cv.height = 1024;
   FH.ledgerBoard.ctx = FH.ledgerBoard.cv.getContext('2d');
   FH.ledgerBoard.tex = labCanvasTex(FH.ledgerBoard.cv);
   var lmesh = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh),
     new THREE.MeshBasicMaterial({ map: FH.ledgerBoard.tex, toneMapped: false, side: THREE.DoubleSide }));
   lmesh.position.set(lx, ly, lz);
-  lmesh.rotation.y = Math.atan2(-Math.cos(LA), -Math.sin(LA));
+  lmesh.rotation.y = Math.atan2(-Math.cos(lrad), -Math.sin(lrad));
   g.add(lmesh);
   FH.ledgerBoard.mesh = lmesh;
   FH.ledgerBoard.x = lx; FH.ledgerBoard.y = ly; FH.ledgerBoard.z = lz;
@@ -3457,35 +3518,51 @@ function labBuildFutureHall() {
   /* 받침판·금장 테두리(같은 회전) */
   var lgrp = new THREE.Group();
   lgrp.position.set(lx, ly, lz); lgrp.rotation.y = lmesh.rotation.y;
-  lgrp.add(twBox(lw + 0.26, lh + 0.26, 0.06, 0, 0, -0.07, M.navyDeep));
-  lgrp.add(twBox(lw + 0.3, 0.06, 0.08, 0, lh / 2 + 0.11, -0.03, M.gold));
-  lgrp.add(twBox(lw + 0.3, 0.06, 0.08, 0, -lh / 2 - 0.11, -0.03, M.gold));
-  lgrp.add(twBox(0.06, lh + 0.26, 0.08, -lw / 2 - 0.11, 0, -0.03, M.gold));
-  lgrp.add(twBox(0.06, lh + 0.26, 0.08, lw / 2 + 0.11, 0, -0.03, M.gold));
+  lgrp.add(twBox(lw + 0.5, lh + 0.5, 0.09, 0, 0, -0.1, M.navyDeep));
+  lgrp.add(twBox(lw + 0.58, 0.11, 0.13, 0, lh / 2 + 0.24, -0.04, M.gold));
+  lgrp.add(twBox(lw + 0.58, 0.11, 0.13, 0, -lh / 2 - 0.24, -0.04, M.gold));
+  lgrp.add(twBox(0.11, lh + 0.5, 0.13, -lw / 2 - 0.24, 0, -0.04, M.gold));
+  lgrp.add(twBox(0.11, lh + 0.5, 0.13, lw / 2 + 0.24, 0, -0.04, M.gold));
+  var lLegH = ly - lh / 2 - Y;
+  lgrp.add(twBox(0.22, lLegH, 0.22, -lw / 2 + 0.9, -lh / 2 - lLegH / 2, -0.16, M.steel2));
+  lgrp.add(twBox(0.22, lLegH, 0.22, lw / 2 - 0.9, -lh / 2 - lLegH / 2, -0.16, M.steel2));
   g.add(lgrp);
 
   /* ── 조명 — 아주 약한 점광 하나만 (HemisphereLight를 크게 넣으면 장면 전체·아바타가 하얗게 타 버림) ── */
-  var fhLight = new THREE.PointLight(0xbfe2ff, 0.22, 11, 2); fhLight.position.set(CX, Y + 4.6, CZ); g.add(fhLight);
+  var fhLight = new THREE.PointLight(0xbfe2ff, 0.30, 34, 2); fhLight.position.set(CX, Y + 9.0, CZ); g.add(fhLight);
 
-  /* ── 충돌: 돔 둘레(원형 근사) + 통로 벽 + 기둥 ──
-     동쪽 입구(각 0° ±20°)는 비워 통로와 이어진다. */
-  var a;
-  for (a = 20; a <= 340; a += 20) {
-    var aa = a * Math.PI / 180;
-    var wx = CX + (R + 0.2) * Math.cos(aa), wz = CZ + (R + 0.2) * Math.sin(aa);
-    state.colliders.push({ type: 'box', x: wx, z: wz, hw: 0.9, hd: 0.9, level: 3, fh: 1 });
+  /* ── 충돌(?v=138): 돔 둘레(원호 따라 5° 간격 박스) + 통로 벽 + 판넬 받침 + 기둥 ──
+     입구 방향(각 FH.ALPHA ≈ -41.9°) ±6.6° 는 비워 통로와 이어진다. */
+  var aDeg, alphaDeg = FH.ALPHA * 180 / Math.PI;
+  for (aDeg = 0; aDeg < 360; aDeg += 5) {
+    var adiff = Math.abs(((aDeg - alphaDeg + 540) % 360) - 180);
+    if (adiff < 6.6) continue;
+    var aa = aDeg * Math.PI / 180;
+    var wx = CX + (R + 0.3) * Math.cos(aa), wz = CZ + (R + 0.3) * Math.sin(aa);
+    state.colliders.push({ type: 'box', x: wx, z: wz, hw: 1.0, hd: 1.0, level: 3, fh: 1 });
   }
-  /* 통로 좌우 벽 */
-  state.colliders.push({ type: 'box', x: neckCx, z: FH_DOOR.z0 - 0.12, hw: neckLen / 2 + 0.1, hd: 0.14, level: 3, fh: 1 });
-  state.colliders.push({ type: 'box', x: neckCx, z: FH_DOOR.z1 + 0.12, hw: neckLen / 2 + 0.1, hd: 0.14, level: 3, fh: 1 });
-  /* 적중 기록판 앞(aabb 근사) */
-  var lc = { type: 'circle', x: lx, z: lz, r: 0.55, level: 3, fh: 1 };
-  state.colliders.push(lc);
-  FH.ledgerCol = lc;
+  /* 통로 좌우 벽 — 유리벽 끝(각자 돔 원호와 만나는 x)까지 */
+  state.colliders.push({ type: 'box', x: (neckX1 + neckNx) / 2, z: FH_DOOR.z0 - 0.12, hw: (neckX1 - neckNx) / 2 + 0.1, hd: 0.14, level: 3, fh: 1 });
+  state.colliders.push({ type: 'box', x: (neckX1 + neckSx) / 2, z: FH_DOOR.z1 + 0.12, hw: (neckX1 - neckSx) / 2 + 0.1, hd: 0.14, level: 3, fh: 1 });
+  /* 적중 기록판 앞(판 폭 방향으로 원 3개) */
+  FH.ledgerCols = [];
+  var ltan = { x: -Math.sin(lrad), z: Math.cos(lrad) };
+  [-1.5, 0, 1.5].forEach(function (off) {
+    var lc = { type: 'circle', x: lx + ltan.x * off, z: lz + ltan.z * off, r: 1.0, level: 3, fh: 1 };
+    state.colliders.push(lc); FH.ledgerCols.push(lc);
+  });
+  FH.ledgerCol = FH.ledgerCols[1];
+  /* 손익 전광판 앞(판 폭 방향으로 원 5개 — 판을 뚫고 걸어가지 않게) */
+  FH.boardCols = [];
+  var btan = { x: -FH.SA, z: FH.CA };
+  [-3.6, -1.8, 0, 1.8, 3.6].forEach(function (off) {
+    var bc = { type: 'circle', x: bx + btan.x * off, z: bz + btan.z * off, r: 1.15, level: 3, fh: 1 };
+    state.colliders.push(bc); FH.boardCols.push(bc);
+  });
   /* 기둥 그룹 */
   var pg2 = new THREE.Group(); pg2.name = 'future-pillars'; g.add(pg2);
   FH.pillarsGroup = pg2;
-  FH.pillarGeo = new THREE.BoxGeometry(0.34, 1, 0.34);
+  FH.pillarGeo = new THREE.BoxGeometry(1.0, 1, 1.0);
   FH.labelGeo = new THREE.PlaneGeometry(1, 1);
 
   FH.built = true;
@@ -3515,11 +3592,12 @@ function fhClearPillars() {
   FH.pillars = [];
 }
 function fhLayoutFor(n) {
+  /* (?v=138) 돔 R 18.5m — 기둥 아치 반지름 12.6m(≤14종목) / 14.6m(15~30종목, 간격 1.6m 이상) */
   var big = n > 14;
   return {
     big: big,
-    r: big ? 5.0 : 4.15,
-    a0: big ? 44 : 45, a1: big ? 134 : 135
+    r: big ? 14.6 : 12.6,
+    a0: big ? 46 : 45, a1: big ? 134 : 135
   };
 }
 function fhRebuildPillars(list) {
@@ -3527,15 +3605,15 @@ function fhRebuildPillars(list) {
   var n = list.length;
   if (!n || !FH.pillarsGroup) return;
   var L = fhLayoutFor(n);
-  var CX = FH.CX, CZ = FH.CZ, Y = FH.Y;
+  var CX = FH.CX, CZ = FH.CZ, Y = FH.Y, alpha = FH.ALPHA;
   var mid = L.a0;
   var southN = Math.ceil(n / 2), northN = n - southN;
   var southSpan = (southN > 1) ? L.a1 - L.a0 : 0;
   var northSpan = (northN > 1) ? L.a1 - L.a0 : 0;
   var arcLen = L.r * (L.a1 - L.a0) * Math.PI / 180;
   var spacing = arcLen / Math.max(1, Math.min(Math.max(1, southN - 1), Math.max(1, northN - 1)));
-  if (southN <= 2 && northN <= 2) spacing = 2.2;
-  var lw = Math.max(0.47, Math.min(0.95, spacing * 0.86));
+  /* (?v=138) 라벨 최대 2.7×1.35m(기존 0.95×0.475의 2.8배) — 30종목이면 간격에 맞춰 자동 축소(1.2m 이상 보장) */
+  var lw = Math.max(1.2, Math.min(2.7, spacing * 0.86));
   var lh = lw * 0.5;
   FH.layout = { r: L.r, lw: lw, lh: lh, spacing: spacing, big: L.big };
   var d90 = Math.PI / 180;
@@ -3548,43 +3626,45 @@ function fhRebuildPillars(list) {
     var aDeg = isSouth
       ? (cnt <= 1 ? 90 : L.a0 + k * (span / (cnt - 1)))
       : (cnt <= 1 ? 270 : (360 - L.a1) + k * (span / (cnt - 1)));
-    var rad = aDeg * d90;
+    /* (?v=138) 로컬 각도(입구 축 0°) → 세계 각도 = FH.ALPHA + 로컬 */
+    var rad = alpha + aDeg * d90;
     var px = CX + L.r * Math.cos(rad), pz = CZ + L.r * Math.sin(rad);
     var pgrp = new THREE.Group();
     pgrp.position.set(px, Y, pz);
     var mat = new THREE.MeshBasicMaterial({ color: 0x3fe08a, toneMapped: false, transparent: true, opacity: 0.92 });
     var col = new THREE.Mesh(FH.pillarGeo, mat);
-    col.scale.y = 0.6; col.position.y = 0.3;
+    col.scale.y = 1.2; col.position.y = 0.6;
     pgrp.add(col);
     FH.pillarsGroup.add(pgrp);
-    /* 라벨 — 기둥보다 0.34m 안쪽(돔 중심 쪽), 눈높이 1.42m */
-    var lr = L.r - 0.36;
+    /* (?v=138) 라벨 — 기둥보다 0.55m 안쪽(돔 중심 쪽), 눈높이(아랫면 1.35m)에 걸리게 */
+    var lr = L.r - 0.55;
     var lpx = CX + lr * Math.cos(rad), lpz = CZ + lr * Math.sin(rad);
-    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+    var cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
     var tex = labCanvasTex(cv);
     var lmat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, depthWrite: false });
     var lmesh = new THREE.Mesh(FH.labelGeo, lmat);
     lmesh.scale.set(lw, lh, 1);
-    lmesh.position.set(lpx, Y + 1.42, lpz);
+    lmesh.position.set(lpx, Y + 1.35 + lh / 2, lpz);
     lmesh.rotation.y = Math.atan2(-Math.cos(rad), -Math.sin(rad));
     FH.pillarsGroup.add(lmesh);
     /* 기둥 충돌 */
-    var cc = { type: 'circle', x: px, z: pz, r: 0.30, level: 3, fh: 1 };
+    var cc = { type: 'circle', x: px, z: pz, r: 0.80, level: 3, fh: 1 };
     state.colliders.push(cc); FH.pillarCols.push(cc);
     FH.pillars.push({
       labIdx: it.labIdx, slot: it.slot, angle: rad, px: px, pz: pz,
       col: col, mat: mat, label: lmesh, cv: cv, ctx: cv.getContext('2d'), tex: tex,
-      curH: 0.6, tgtH: 0.6, curCol: new THREE.Color(0x3fe08a), tgtCol: new THREE.Color(0x3fe08a),
+      curH: 1.2, tgtH: 1.2, curCol: new THREE.Color(0x3fe08a), tgtCol: new THREE.Color(0x3fe08a),
       chg: null, lw: lw, lh: lh
     });
   }
 }
 
-/* 기둥 라벨(256×128) — 이름 · 예상 등락률 · 상승/하락 확률 · P50 목표가 */
+/* 기둥 라벨(512×256 — 논리좌표 256×128을 2배 선명하게) — 이름 · 예상 등락률 · 상승/하락 확률 · P50 목표가 */
 function fhDrawPillarLabel(p) {
   var c = p.ctx, W = 256, H = 128;
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.clearRect(0, 0, W, H);
+  c.clearRect(0, 0, 512, 256);
+  c.setTransform(2, 0, 0, 2, 0, 0);
   var s = p.slot, t = fhTrend(s, FH.horizon);
   var chg = fhChgOf(s, FH.horizon);
   var up = chg != null && chg > 0.05, down = chg != null && chg < -0.05;
@@ -3648,7 +3728,7 @@ function fhApplyHorizon(animate) {
   }
   for (var j = 0; j < list.length; j++) {
     var p = list[j], chg = p.chg;
-    var h = (chg == null) ? 0.45 : (0.5 + 2.75 * Math.abs(chg) / maxAbs);
+    var h = (chg == null) ? 1.2 : (1.2 + 6.8 * Math.abs(chg) / maxAbs);   /* (?v=138) 최대 8.0m(기존 3.25m의 2.46배) */
     p.tgtH = h;
     var col = (chg != null && chg > 0.05) ? 0x2fe09a : ((chg != null && chg < -0.05) ? 0xff6a48 : 0x7fa6ba);
     p.tgtCol.setHex(col);
@@ -3677,7 +3757,7 @@ function fhAnimatePillars(dt) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   💎 보유 종목 예상 손익 전광판 (1024×1024 POT · 내용 1024×640)
+   💎 보유 종목 예상 손익 전광판 (?v=138 8.8×5.5m · 2048×1024 POT · 논리좌표 1024×640을 1.6배로)
    ══════════════════════════════════════════════════════════════ */
 function fhDrawBoard() {
   if (!FH.built || !FH.board.ctx) return;
@@ -3685,9 +3765,10 @@ function fhDrawBoard() {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, CW, CH);
   c.fillStyle = '#050b1c'; c.fillRect(0, 0, CW, CH);
-  var W = 1024, H = 640;
+  var W = 1024, H = 640, SC = 1.6;      /* 1.6배: 1638×1024 장치 픽셀(기존 1024×640보다 1.6배 선명) */
   c.save();
-  c.translate(0, (CH - H) / 2);
+  c.setTransform(SC, 0, 0, SC, 0, 0);
+  c.translate((CW / SC - W) / 2, (CH / SC - H) / 2);
   var bg = c.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, '#07122a'); bg.addColorStop(0.5, '#0c1c3e'); bg.addColorStop(1, '#080f24');
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
@@ -3786,7 +3867,7 @@ function fhDrawBoard() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   🎯 미래 예측 적중 기록판 (512×512 POT) — 원장 그대로
+   🎯 미래 예측 적중 기록판 (?v=138 4.8×3.6m · 1024×1024 POT · 내용 512×384 논리좌표 ×2) — 원장 그대로
    ══════════════════════════════════════════════════════════════ */
 /* (?v=137) 서버 안내문의 P10~P90 약어도 「종가 기준」으로 바꿔 읽는다(데이터는 그대로) */
 function fhNoteTxt(n) {
@@ -3805,9 +3886,10 @@ function fhDrawLedgerBoard() {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, CW, CH);
   c.fillStyle = '#07101f'; c.fillRect(0, 0, CW, CH);
-  var W = 512, H = 384;
+  var W = 512, H = 384, CHL = CH / 2;
   c.save();
-  c.translate(0, (CH - H) / 2);
+  c.setTransform(2, 0, 0, 2, 0, 0);
+  c.translate(0, (CHL - H) / 2);
   var bg = c.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, '#0e1230'); bg.addColorStop(0.5, '#141a42'); bg.addColorStop(1, '#0a1028');
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
@@ -3929,7 +4011,7 @@ function fhReload(force) {
   return FH.reloadPromise;
 }
 
-/* 전광판·라벨 다시 그리기(폰 GPU 캔버스 복구용) */
+/* 전광판·라벨 다시 그리기(폰 GPU 캔버스 복구용) — (?v=138) 돔 바닥·밤하늘·별 텍스처도 다시 올린다 */
 function fhRefreshTextures() {
   if (!FH.built) return;
   try { fhApplyHorizon(false); } catch (e1) {}
@@ -3937,6 +4019,11 @@ function fhRefreshTextures() {
   try { fhDrawLedgerBoard(); } catch (e3) {}
   if (FH.board && FH.board.tex) FH.board.tex.needsUpdate = true;
   if (FH.ledgerBoard && FH.ledgerBoard.tex) FH.ledgerBoard.tex.needsUpdate = true;
+  try { if (FH.floorTex) FH.floorTex.needsUpdate = true; } catch (e4) {}
+  try { if (FH.skyTex) FH.skyTex.needsUpdate = true; } catch (e5) {}
+  try { if (FH._dot) FH._dot.needsUpdate = true; } catch (e6) {}
+  try { if (FH.skyDome && FH.skyDome.material) FH.skyDome.material.needsUpdate = true; } catch (e7) {}
+  try { if (FH.stars && FH.stars.material) FH.stars.material.needsUpdate = true; } catch (e8) {}
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -4031,8 +4118,9 @@ function fhLand(dir) {
   if (!p) return false;
   if (dir === 'in') {
     FH.inside = true;
-    p.set(FH.ENTER_X, state.floorY, FH.CZ);
-    state.yaw = -Math.PI / 2; state.pitch = 0.05;
+    /* (?v=138) 입구 원호에서 3.6m 안쪽 · 중심 반대(돔 안쪽·전광판)를 본다 */
+    p.set(FH.ENTER_X, state.floorY, FH.ENTER_Z);
+    state.yaw = FH.ENTER_YAW; state.pitch = 0.05;
     toast('🔮 유리 돔 미래관 — ' + FH.horizon + ' 앞 시장', 2600);
   } else {
     FH.inside = false;
@@ -4109,12 +4197,12 @@ function fhNearest(x, z) {
   if (state.floor !== 3 || !FH.built || fhLocked()) return null;
   var cam = state.camera;
   if (!cam) return null;
-  var view = null, viewScore = 9.5, near = null, nd = 2.6;
+  var view = null, viewScore = 9.5, near = null, nd = 5.0;   /* (?v=138) 넓어진 돔 — 근접 2.6→5.0m */
   for (var i = 0; i < FH.pillars.length; i++) {
     var p = FH.pillars[i];
     var d = Math.hypot(x - p.px, z - p.pz);
     if (d < nd) { nd = d; near = p.labIdx; }
-    if (d > 6.5) continue;
+    if (d > 14) continue;                                      /* (?v=138) 기둥 6.5→14m */
     var s = labScreenPos(p.label.position.x, p.label.position.y, p.label.position.z);
     if (!s || !s.front) continue;
     if (Math.abs(s.x) > 1.25 || Math.abs(s.y) > 1.25) continue;
@@ -4130,10 +4218,10 @@ function fhNearest(x, z) {
   var camP = state.camera.position;
   var bs = labScreenPos(FH.board.x, FH.board.y, FH.board.z);
   var bdist = Math.hypot(camP.x - FH.board.x, camP.z - FH.board.z);
-  if (bs && bs.front && bs.vis && bdist < 14 && bs.r < 0.58) return { kind: 'fh-board' };
+  if (bs && bs.front && bs.vis && bdist < 42 && bs.r < 0.58) return { kind: 'fh-board' };
   var l2 = labScreenPos(FH.ledgerBoard.x, FH.ledgerBoard.y, FH.ledgerBoard.z);
   var ldist = Math.hypot(camP.x - FH.ledgerBoard.x, camP.z - FH.ledgerBoard.z);
-  if (l2 && l2.front && l2.vis && ldist < 14 && l2.r < 0.55) return { kind: 'fh-ledger' };
+  if (l2 && l2.front && l2.vis && ldist < 42 && l2.r < 0.55) return { kind: 'fh-ledger' };
   if (near != null) return { kind: 'fh', slot: near };
   return null;
 }
@@ -4421,7 +4509,7 @@ function fhTick(dt) {
   var p = state.avatar.position;
   var inDoorZ = (p.z > FH.TRIG_Z0 && p.z < FH.TRIG_Z1);
   if (!FH.inside) {
-    if (inDoorZ && p.x < FH.ENTER_TRIGGER_X && p.x > -13.6) fhWarp('in');
+    if (inDoorZ && p.x < FH.ENTER_TRIGGER_X && p.x > FH.ENTER_MIN_X) fhWarp('in');
   } else {
     if (inDoorZ && p.x > FH.EXIT_TRIGGER_X) fhWarp('out');
   }
