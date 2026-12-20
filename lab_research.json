@@ -4,15 +4,15 @@
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-20 23:05 KST",
-  "generated_label": "2026.12.20 23:05 KST",
+  "generated_at": "2026-12-21 01:13 KST",
+  "generated_label": "2026.12.21 01:13 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
-  "inflection_at": "2026-12-20 23:05 KST",
+  "inflection_at": "2026-12-21 01:13 KST",
   "inflection_source": "live",
   "forecast_at": "2026-12-20 12:07:25 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2026-12-20 22:59 KST",
+  "positions_asof": "2026-12-21 01:13 KST",
   "positions_count": 6,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -816,8 +816,8 @@
    "3개월": 52.0
   },
   "signal_aging": {
-   "fresh": 2,
-   "aging": 2,
+   "fresh": 0,
+   "aging": 4,
    "stale": 3,
    "note": "같은 방향 신호가 이어질수록 늦은 자리 — D+6 이상은 추격 주의로 표시합니다."
   },
@@ -947,7 +947,7 @@
   "delay": 13,
   "hold": 0,
   "note": "13종목이 일부 지연입니다 — 가격·거시 기준일을 확인하세요(나머지 0종목 정상).",
-  "checked_at": "2026-12-20 23:05 KST"
+  "checked_at": "2026-12-21 01:13 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-20 09:46 KST",
@@ -1123,8 +1123,8 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2026-12-20 23:05 KST",
-  "cached": false,
+  "computed_at": "2026-12-21 01:12 KST",
+  "cached": true,
   "slots_filled": 13,
   "ledger": {
    "records": 96,
@@ -1159,7 +1159,10 @@
    }
   },
   "error": "",
-  "note": "예상 반대 변곡 창은 확률이며 실제 진입·청산 신호가 아닙니다. 봉인된 예측은 다시 계산해도 바뀌지 않고, 채점은 라벨 확정 후 자동으로 쌓입니다."
+  "note": "예상 반대 변곡 창은 확률이며 실제 진입·청산 신호가 아닙니다. 봉인된 예측은 다시 계산해도 바뀌지 않고, 채점은 라벨 확정 후 자동으로 쌓입니다.",
+  "hazard_model": "M1_S",
+  "hazard_filled": 13,
+  "hazard_note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다."
  },
  "prediction_ledger": {
   "model": "fip-v1.0",
@@ -3425,7 +3428,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3526,7 +3529,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3918,6 +3921,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": "최근 변곡(20일선 회복) 2026-12-04 · D+10",
     "elapsed": 10,
+    "hazard_10d": {
+     "prob_pct": 15.2,
+     "pct_rank": 13.3,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": -0.2975,
+     "hold_days": 10,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1561,
      "10": 0.2921,
@@ -4258,7 +4274,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4359,7 +4375,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4592,6 +4608,19 @@
     "direction_label": "바닥(매수 변곡)",
     "base": "최근 변곡(20일선 이탈) 2026-11-10 · D+27",
     "elapsed": 27,
+    "hazard_10d": {
+     "prob_pct": 41.1,
+     "pct_rank": 92.2,
+     "level": "alert",
+     "label": "🟠 경계",
+     "s_norm": 1.0573,
+     "hold_days": 27,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "21~30일",
+     "bucket_index": 2,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.2693,
      "10": 0.4597,
@@ -4950,7 +4979,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5094,7 +5123,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5466,17 +5495,17 @@
     ]
    },
    "signal_aging": {
-    "days_elapsed": 9,
+    "days_elapsed": 10,
     "grade": "stale",
     "grade_label": "노후 · 추격 주의",
-    "badge": "D+9 노후 · 추격 주의",
+    "badge": "D+10 노후 · 추격 주의",
     "side": "buy",
     "side_label": "매수",
     "start_date": "2026-12-11",
-    "today": "2026-12-20",
+    "today": "2026-12-21",
     "recorded_days": 5,
     "source": "signal_ledger",
-    "note": "2026-12-11부터 매수 방향이 이어졌습니다 (원장 기록 5일 · 오늘로 9일째). 6일이 넘은 신호입니다 — 지금 따라 들어가면 늦은 자리일 수 있어 추격을 주의합니다."
+    "note": "2026-12-11부터 매수 방향이 이어졌습니다 (원장 기록 5일 · 오늘로 10일째). 6일이 넘은 신호입니다 — 지금 따라 들어가면 늦은 자리일 수 있어 추격을 주의합니다."
    },
    "correlation_warning": {
     "active": true,
@@ -5536,6 +5565,19 @@
     "direction_label": "바닥(매수 변곡)",
     "base": "최근 변곡(20일선 이탈) 2026-11-06 · D+29",
     "elapsed": 29,
+    "hazard_10d": {
+     "prob_pct": 35.3,
+     "pct_rank": 83.5,
+     "level": "caution",
+     "label": "🟡 주의",
+     "s_norm": 0.6489,
+     "hold_days": 29,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "21~30일",
+     "bucket_index": 2,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.2309,
      "10": 0.4122,
@@ -5883,7 +5925,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5984,7 +6026,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6217,6 +6259,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": "최근 변곡(20일선 회복) 2026-11-20 · D+19",
     "elapsed": 19,
+    "hazard_10d": {
+     "prob_pct": 23.4,
+     "pct_rank": 50.9,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": -0.2692,
+     "hold_days": 19,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "11~20일",
+     "bucket_index": 1,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1665,
      "10": 0.3151,
@@ -6592,7 +6647,7 @@
     "return_pct": -3.2,
     "pnl_usd": -1180.0,
     "alert": "12/04 상승 신호 5.5점",
-    "asof": "2026-12-20 22:59 KST",
+    "asof": "2026-12-21 01:13 KST",
     "unit": "USD/MMBtu",
     "target1": 3.95,
     "target2": 4.25,
@@ -6614,7 +6669,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6718,7 +6773,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7073,6 +7128,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": null,
     "elapsed": 10,
+    "hazard_10d": {
+     "prob_pct": 16.0,
+     "pct_rank": 16.4,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": -0.1937,
+     "hold_days": 10,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1518,
      "10": 0.298,
@@ -7446,7 +7514,7 @@
     "return_pct": 0.79,
     "pnl_usd": 215.0,
     "alert": "12/16~17 바닥 매수 3점",
-    "asof": "2026-12-20 22:59 KST",
+    "asof": "2026-12-21 01:13 KST",
     "unit": "¢/bu",
     "target1": 600.25,
     "target2": 729.5,
@@ -7468,7 +7536,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7612,7 +7680,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7980,17 +8048,17 @@
     ]
    },
    "signal_aging": {
-    "days_elapsed": 4,
+    "days_elapsed": 5,
     "grade": "aging",
     "grade_label": "경과",
-    "badge": "D+4 경과",
+    "badge": "D+5 경과",
     "side": "buy",
     "side_label": "매수",
     "start_date": "2026-12-16",
-    "today": "2026-12-20",
+    "today": "2026-12-21",
     "recorded_days": 3,
     "source": "signal_ledger",
-    "note": "2026-12-16부터 매수 방향이 이어졌습니다 (원장 기록 3일 · 오늘로 4일째). 신호가 나온 지 여러 날 지났으니 진입 가격과 손절 거리를 다시 확인하세요."
+    "note": "2026-12-16부터 매수 방향이 이어졌습니다 (원장 기록 3일 · 오늘로 5일째). 신호가 나온 지 여러 날 지났으니 진입 가격과 손절 거리를 다시 확인하세요."
    },
    "correlation_warning": null,
    "future_inflection": {
@@ -8001,6 +8069,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": null,
     "elapsed": 1,
+    "hazard_10d": {
+     "prob_pct": 19.8,
+     "pct_rank": 35.7,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": 0.2366,
+     "hold_days": 1,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1607,
      "10": 0.2936,
@@ -8379,7 +8460,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8480,7 +8561,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8820,6 +8901,19 @@
     "direction_label": "바닥(매수 변곡)",
     "base": "최근 변곡(20일선 이탈) 2026-11-02 · D+33",
     "elapsed": 33,
+    "hazard_10d": {
+     "prob_pct": 39.5,
+     "pct_rank": 90.2,
+     "level": "alert",
+     "label": "🟠 경계",
+     "s_norm": 0.7822,
+     "hold_days": 33,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "31~60일",
+     "bucket_index": 3,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.2005,
      "10": 0.3572,
@@ -9173,7 +9267,7 @@
     "return_pct": -1.65,
     "pnl_usd": -1086.0,
     "alert": "12/09 ★ 고순도 상승 신호 4.5점",
-    "asof": "2026-12-20 22:59 KST",
+    "asof": "2026-12-21 01:13 KST",
     "unit": "USD/AUD",
     "target1": 0.665,
     "target2": 0.6715,
@@ -9195,7 +9289,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9339,7 +9433,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9711,17 +9805,17 @@
     ]
    },
    "signal_aging": {
-    "days_elapsed": 2,
-    "grade": "fresh",
-    "grade_label": "신선",
-    "badge": "D+2 신선",
+    "days_elapsed": 3,
+    "grade": "aging",
+    "grade_label": "경과",
+    "badge": "D+3 경과",
     "side": "buy",
     "side_label": "매수",
     "start_date": "2026-12-18",
-    "today": "2026-12-20",
+    "today": "2026-12-21",
     "recorded_days": 1,
     "source": "signal_ledger",
-    "note": "2026-12-18부터 매수 방향이 이어졌습니다 (원장 기록 1일 · 오늘로 2일째)."
+    "note": "2026-12-18부터 매수 방향이 이어졌습니다 (원장 기록 1일 · 오늘로 3일째). 신호가 나온 지 여러 날 지났으니 진입 가격과 손절 거리를 다시 확인하세요."
    },
    "correlation_warning": {
     "active": true,
@@ -9765,6 +9859,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": null,
     "elapsed": 7,
+    "hazard_10d": {
+     "prob_pct": 12.1,
+     "pct_rank": 5.0,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": -0.741,
+     "hold_days": 7,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1521,
      "10": 0.2987,
@@ -9925,10 +10032,10 @@
    "contract": "BTCF27",
    "next_contract": "BTCG27",
    "kiwoom_code": "BTCF27",
-   "price": 47210,
-   "price_fmt": "47,210",
+   "price": 46325,
+   "price_fmt": "46,325",
    "prev_close": 45680,
-   "change_pct": 3.35,
+   "change_pct": 1.41,
    "price_date": "2026-12-20",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -9947,10 +10054,10 @@
     "tone": "buy",
     "grade": "일반 변곡",
     "score": {
-     "buy": 5.5,
+     "buy": 4.5,
      "sell": 0,
      "threshold": 3,
-     "allowed": 5.5
+     "allowed": 4.5
     },
     "high_purity": false,
     "purity_sides": [],
@@ -9958,7 +10065,7 @@
     "hold": false
    },
    "reasons": {
-    "summary": "바닥 매수 5.5점(기준 3점) — CCI·MACD 동반 상승 · 52주 수급 백분위 0.0% 바닥 극단치 · 과매도 30 탈출.",
+    "summary": "바닥 매수 4.5점(기준 3점) — CCI·MACD 동반 상승 · 52주 수급 백분위 0.0% 바닥 극단치 · RSI14 저점 상승 반전.",
     "items": [
      {
       "kind": "signal",
@@ -9980,15 +10087,6 @@
      },
      {
       "kind": "signal",
-      "code": "RSI_EXIT_OVERSOLD",
-      "label": "RSI 과매도 탈출",
-      "text": "과매도 30 탈출",
-      "score": 1,
-      "side": "buy",
-      "tone": "buy"
-     },
-     {
-      "kind": "signal",
       "code": "BULLISH_DIVERGENCE_RSI",
       "label": "RSI 상승 다이버전스",
       "text": "RSI14 저점 상승 반전",
@@ -10000,28 +10098,28 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 -1576 · 시그널 아래(약세)",
+      "text": "히스토그램 -1674 · 시그널 아래(약세)",
       "tone": "sell"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-155.7 · 침체(-100↓) (전일 -166.4)",
+      "text": "-157.4 · 침체(-100↓) (전일 -166.4)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "32.3 · 중립 (전일 27.5)",
-      "tone": "flat"
+      "text": "29.6 · 과매도 (전일 27.5)",
+      "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -8.8% · 60일 -32.0% · 200일 -33.2%",
+      "text": "20일 -10.4% · 60일 -33.2% · 200일 -34.4%",
       "tone": "buy"
      },
      {
@@ -10056,7 +10154,7 @@
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(10503)의 50% 미만 (820) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(10503)의 50% 미만 (903) — 롤오버 저거래량 아티팩트",
       "tone": "warn"
      }
     ]
@@ -10075,7 +10173,7 @@
      "p10_fmt": "40,820",
      "p90_fmt": "50,700",
      "up_pct": 45.9,
-     "chg_pct": -1.5,
+     "chg_pct": 0.4,
      "down_pct": 54.1,
      "flat_pct": 0.0,
      "hit_pct": 48.5,
@@ -10097,7 +10195,7 @@
      "p10_fmt": "34,268",
      "p90_fmt": "53,869",
      "up_pct": 53.8,
-     "chg_pct": -2.3,
+     "chg_pct": -0.4,
      "down_pct": 46.2,
      "flat_pct": 0.0,
      "hit_pct": 47.9,
@@ -10119,7 +10217,7 @@
      "p10_fmt": "33,609",
      "p90_fmt": "75,792",
      "up_pct": 42.4,
-     "chg_pct": -1.9,
+     "chg_pct": -0.0,
      "down_pct": 57.6,
      "flat_pct": 0.0,
      "hit_pct": 56.4,
@@ -10138,7 +10236,7 @@
     "low_60": 44035,
     "high_60": 87700,
     "atr14": 2081,
-    "atr_pct": 4.41
+    "atr_pct": 4.49
    },
    "oi": {
     "date": "2026-12-18",
@@ -10159,11 +10257,11 @@
     "side": "buy",
     "entry_date": "2026-12-18",
     "entry_price": 45500.0,
-    "price": 47210.0,
-    "return_pct": 3.76,
-    "pnl_usd": 8550.0,
+    "price": 46325.0,
+    "return_pct": 1.81,
+    "pnl_usd": 4125.0,
     "alert": "12/17 바닥 매수 6점",
-    "asof": "2026-12-20 22:59 KST",
+    "asof": "2026-12-21 01:13 KST",
     "unit": "USD/BTC",
     "target1": 62515.0,
     "target2": 87700.0,
@@ -10185,7 +10283,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10243,13 +10341,13 @@
      "title": "③ 실제 진입 신호",
      "on": true,
      "status": "진입",
-     "summary": "진입 조건 충족 — 점수 5.5점 · 거시·수급 지지 · 손익비 3.52",
+     "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 4.72",
      "checks": [
       {
        "label": "점수",
        "ok": true,
        "required": true,
-       "detail": "5.5 / 기준 3점"
+       "detail": "4.5 / 기준 3점"
       },
       {
        "label": "고순도",
@@ -10273,7 +10371,7 @@
        "label": "손익비",
        "ok": true,
        "required": true,
-       "detail": "3.52 / 기준 1.2"
+       "detail": "4.72 / 기준 1.2"
       }
      ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
@@ -10282,7 +10380,7 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "MACD 12,130,9 — 히스토그램 -1576 · 시그널 아래(약세)\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
+    "counter_argument": "MACD 12,130,9 — 히스토그램 -1674 · 시그널 아래(약세)\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
     "counter_count": 1,
     "risks": [],
     "invalidation": {
@@ -10329,7 +10427,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10350,7 +10448,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "47210",
+      "detail": "46325",
       "hard": true,
       "data": true,
       "info": false
@@ -10502,7 +10600,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "44035 < 47210",
+      "detail": "44035 < 46325",
       "hard": false,
       "data": false,
       "info": true
@@ -10510,7 +10608,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "47210 < 62040",
+      "detail": "46325 < 62040",
       "hard": false,
       "data": false,
       "info": true
@@ -10541,18 +10639,18 @@
     "side": "buy",
     "on": true,
     "purity": false,
-    "score": 5.5,
+    "score": 4.5,
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": 3.52,
+    "rr": 4.72,
     "rr_min": 1.2,
     "checks": [
      {
       "label": "점수",
       "ok": true,
       "required": true,
-      "detail": "5.5 / 기준 3점"
+      "detail": "4.5 / 기준 3점"
      },
      {
       "label": "고순도",
@@ -10576,10 +10674,10 @@
       "label": "손익비",
       "ok": true,
       "required": true,
-      "detail": "3.52 / 기준 1.2"
+      "detail": "4.72 / 기준 1.2"
      }
     ],
-    "summary": "진입 조건 충족 — 점수 5.5점 · 거시·수급 지지 · 손익비 3.52",
+    "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 4.72",
     "note": ""
    },
    "lock": {
@@ -10705,32 +10803,45 @@
     ]
    },
    "signal_aging": {
-    "days_elapsed": 9,
+    "days_elapsed": 10,
     "grade": "stale",
     "grade_label": "노후 · 추격 주의",
-    "badge": "D+9 노후 · 추격 주의",
+    "badge": "D+10 노후 · 추격 주의",
     "side": "buy",
     "side_label": "매수",
     "start_date": "2026-12-11",
-    "today": "2026-12-20",
+    "today": "2026-12-21",
     "recorded_days": 5,
     "source": "signal_ledger",
-    "note": "2026-12-11부터 매수 방향이 이어졌습니다 (원장 기록 5일 · 오늘로 9일째). 6일이 넘은 신호입니다 — 지금 따라 들어가면 늦은 자리일 수 있어 추격을 주의합니다."
+    "note": "2026-12-11부터 매수 방향이 이어졌습니다 (원장 기록 5일 · 오늘로 10일째). 6일이 넘은 신호입니다 — 지금 따라 들어가면 늦은 자리일 수 있어 추격을 주의합니다."
    },
    "correlation_warning": null,
    "future_inflection": {
     "asof": "2026-12-20",
-    "partial": true,
+    "partial": false,
     "kind": "position",
     "side": "buy",
     "direction_label": "천장(매도 변곡)",
     "base": null,
     "elapsed": 1,
+    "hazard_10d": {
+     "prob_pct": 20.1,
+     "pct_rank": 37.1,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": 0.2667,
+     "hold_days": 1,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
-     "5": 0.1617,
-     "10": 0.2909,
-     "20": 0.5127,
-     "30": 0.6683
+     "5": 0.1565,
+     "10": 0.2862,
+     "20": 0.5101,
+     "30": 0.6675
     },
     "prob_base": {
      "5": 0.1734,
@@ -10739,9 +10850,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 51039.729249,
-     "0.5": 54640.507293,
-     "0.75": 59760.688788
+     "0.25": 50154.729249,
+     "0.5": 53755.507293,
+     "0.75": 58875.688788
     },
     "upside_atr": {
      "0.25": 1.84,
@@ -10756,17 +10867,17 @@
      "p90": 66.1
     },
     "race": {
-     "t1_first": 0.319,
-     "stop_first": 0.659,
+     "t1_first": 0.277,
+     "stop_first": 0.707,
      "n": 6747,
      "dist": {
-      "t1_atr": 7.35,
-      "stop_atr": 2.07
+      "t1_atr": 7.78,
+      "stop_atr": 1.64
      }
     },
     "race2": {
-     "t2_first": 0.134,
-     "stop_first": 0.701
+     "t2_first": 0.125,
+     "stop_first": 0.744
     },
     "levels": {
      "target1": 62515.0,
@@ -11099,7 +11210,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -11243,7 +11354,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11605,17 +11716,17 @@
     ]
    },
    "signal_aging": {
-    "days_elapsed": 2,
-    "grade": "fresh",
-    "grade_label": "신선",
-    "badge": "D+2 신선",
+    "days_elapsed": 3,
+    "grade": "aging",
+    "grade_label": "경과",
+    "badge": "D+3 경과",
     "side": "buy",
     "side_label": "매수",
     "start_date": "2026-12-18",
-    "today": "2026-12-20",
+    "today": "2026-12-21",
     "recorded_days": 1,
     "source": "signal_ledger",
-    "note": "2026-12-18부터 매수 방향이 이어졌습니다 (원장 기록 1일 · 오늘로 2일째)."
+    "note": "2026-12-18부터 매수 방향이 이어졌습니다 (원장 기록 1일 · 오늘로 3일째). 신호가 나온 지 여러 날 지났으니 진입 가격과 손절 거리를 다시 확인하세요."
    },
    "correlation_warning": null,
    "future_inflection": {
@@ -11626,6 +11737,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": "최근 변곡(20일선 회복) 2026-12-01 · D+13",
     "elapsed": 13,
+    "hazard_10d": {
+     "prob_pct": 33.5,
+     "pct_rank": 79.8,
+     "level": "caution",
+     "label": "🟡 주의",
+     "s_norm": 0.5631,
+     "hold_days": 13,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "11~20일",
+     "bucket_index": 1,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.2034,
      "10": 0.3696,
@@ -11984,7 +12108,7 @@
     "return_pct": 3.3,
     "pnl_usd": 2930.0,
     "alert": "12/01 상승 신호 5.5점",
-    "asof": "2026-12-20 22:59 KST",
+    "asof": "2026-12-21 01:13 KST",
     "unit": "USD/oz",
     "target1": 973.0,
     "target2": 1019.0,
@@ -12006,7 +12130,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -12107,7 +12231,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -12455,6 +12579,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": null,
     "elapsed": 3,
+    "hazard_10d": {
+     "prob_pct": 23.3,
+     "pct_rank": 50.5,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": 0.5763,
+     "hold_days": 3,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1861,
      "10": 0.3316,
@@ -12831,7 +12968,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -12975,7 +13112,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -13337,17 +13474,17 @@
     ]
    },
    "signal_aging": {
-    "days_elapsed": 3,
+    "days_elapsed": 4,
     "grade": "aging",
     "grade_label": "경과",
-    "badge": "D+3 경과",
+    "badge": "D+4 경과",
     "side": "buy",
     "side_label": "매수",
     "start_date": "2026-12-17",
-    "today": "2026-12-20",
+    "today": "2026-12-21",
     "recorded_days": 2,
     "source": "signal_ledger",
-    "note": "2026-12-17부터 매수 방향이 이어졌습니다 (원장 기록 2일 · 오늘로 3일째). 신호가 나온 지 여러 날 지났으니 진입 가격과 손절 거리를 다시 확인하세요."
+    "note": "2026-12-17부터 매수 방향이 이어졌습니다 (원장 기록 2일 · 오늘로 4일째). 신호가 나온 지 여러 날 지났으니 진입 가격과 손절 거리를 다시 확인하세요."
    },
    "correlation_warning": {
     "active": true,
@@ -13401,6 +13538,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": "최근 변곡(20일선 회복) 2026-12-18 · D+0",
     "elapsed": 0,
+    "hazard_10d": {
+     "prob_pct": 17.7,
+     "pct_rank": 23.5,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": 0.0,
+     "hold_days": 0,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1393,
      "10": 0.2567,
@@ -13750,7 +13900,7 @@
     "return_pct": 0.08,
     "pnl_usd": 106.18,
     "alert": "12/18 바닥 매수 4.5점",
-    "asof": "2026-12-20 22:59 KST",
+    "asof": "2026-12-21 01:13 KST",
     "unit": "pt",
     "target1": 22805.4,
     "target2": 25072.25,
@@ -13772,7 +13922,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 23:05 KST"
+    "checked_at": "2026-12-21 01:13 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -13912,7 +14062,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 23:05 KST",
+    "checked_at": "2026-12-21 01:13 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -14280,17 +14430,17 @@
     ]
    },
    "signal_aging": {
-    "days_elapsed": 6,
+    "days_elapsed": 7,
     "grade": "stale",
     "grade_label": "노후 · 추격 주의",
-    "badge": "D+6 노후 · 추격 주의",
+    "badge": "D+7 노후 · 추격 주의",
     "side": "buy",
     "side_label": "매수",
     "start_date": "2026-12-14",
-    "today": "2026-12-20",
+    "today": "2026-12-21",
     "recorded_days": 3,
     "source": "signal_ledger",
-    "note": "2026-12-14부터 매수 방향이 이어졌습니다 (원장 기록 3일 · 오늘로 6일째). 6일이 넘은 신호입니다 — 지금 따라 들어가면 늦은 자리일 수 있어 추격을 주의합니다."
+    "note": "2026-12-14부터 매수 방향이 이어졌습니다 (원장 기록 3일 · 오늘로 7일째). 6일이 넘은 신호입니다 — 지금 따라 들어가면 늦은 자리일 수 있어 추격을 주의합니다."
    },
    "correlation_warning": {
     "active": true,
@@ -14334,6 +14484,19 @@
     "direction_label": "천장(매도 변곡)",
     "base": null,
     "elapsed": 0,
+    "hazard_10d": {
+     "prob_pct": 18.1,
+     "pct_rank": 28.0,
+     "level": "safe",
+     "label": "🟢 안정",
+     "s_norm": 0.0466,
+     "hold_days": 0,
+     "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
+     "bucket": "0~10일",
+     "bucket_index": 0,
+     "model": "M1_S",
+     "horizon_days": 10
+    },
     "prob": {
      "5": 0.1543,
      "10": 0.2875,

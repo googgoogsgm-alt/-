@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- ⚠️ (?v=140) 후보 2 위험도 지표(10일 내 반대 변곡 위험률, M1_S · S_norm) 표시 전용 적용 — 2026-12-21 회장님 "[표시용으로 바로 붙이기]" 승인. ① 백엔드: trading/hazard_indicator.py 신설(샌드박스 cand2_hazard_20y.py M1_S 정의 — 보유구간 0~10/11~20/21~30/31~60일 + S_norm=side*(P−KEY)/(ATR20*√(d+1)) — 를 최근 10년 2017~2026 B_all 상태행 51,271개로 재적합, 분위수 분포 캐시) · trading/future_inflection.py(fip-v1.0) 는 봉인·채점·해시 무변경, 각 항목에 참고 필드 hazard_10d 만 병기 · export_lab_research.py slot.future_inflection.hazard_10d · update_positions.py positions.json 항목 hazard_10d(try/except — 시세·본절·경보 로직 무영향) ② 등급(분위수 3단계): 🟢 안정=하위 75%(상위 25% 미만) · 🟡 주의=상위 25% 이상~10% 미만 · 🟠 경계=상위 10% 이상 ③ 3층 연구실·반대 변곡 창: 「🔮 예상 반대 변곡 창」 카드 안 D+10/20/30 확률 바로 아래 「⚠️ 10일 내 반대변곡 위험률」 % · 신호등 · 분위 · 안내문("참고용 지표이며 실제 진입·청산 신호가 아닙니다") ④ 실보유 경고 배지: 1층 매매중인 상품 평가손익 목록·3층 매매중 카드·미래관 모달 헤더·미래관 표·전광판 캔버스에서 실보유 종목(fhPosIsHeld)에 🟡 주의/🟠 경계 이상일 때만 작은 배지 표시(종료·추세 추적 제외) ⑤ 닉네임·입장 예시 문구(실명 노출) → 「예: 홍길동」(회장님 본명 노출 방지). v2.1 매매 규칙·성적표·원장·audit_chain 무변경 -->
 <!-- 🧹🎨 (?v=139) 3F·미래관 불필요 버튼 3종 삭제 + 전 층 판넬 공통 선명도 개선 — 회장님 지시(사진 2장) "[#36875] 위에 3층 변곡 연구실 버튼 삭제 / 밑에 보유종목예상 손익 버튼 삭제 / 신규상품대기 슬롯 버튼도 내가 확인할 필요가 없으면 삭제" + "[#36888] 화면질을 좀더 잘 보이도록 해" + "[#36905] 전 층 모든 판넬에 공통 선명도 개선 일괄 적용" ① 3층(연구실·미래관) 위쪽 `#tw-floor` 「🔬 3F 변곡 연구실」 층 배지 숨김(towerApplyFloor · 다른 층 배지는 그대로) ② 미래관 하단 흰 알약(#near) 안내 제거 — 💎 보유 종목 예상 손익 · 🎯 적중 기록판 · 🔮 기둥 미래 브리핑 알약을 띄우지 않음(3D 판 직접 터치·E 키 모달은 그대로) ③ 3층 연구실 빈 「신규 상품 대기 슬롯」(status empty) 알약·E 안내 제거(3D 판넬 직접 터치는 그대로) ④ 3층 하단 알약이 왼쪽 조이스틱·오른쪽 🔮 반대 변곡·🔮 미래관 단추와 겹치지 않게 `body.touch.floor-3 #near` 위치·폭 조정 · #fhBar 버튼 white-space:nowrap ⑤ 선명도: renderer.setPixelRatio 상한 1.5→2 · 모든 재질 map/emissiveMap/알파Map/ShaderMaterial uniform 텍스처에 anisotropy min(8,maxAniso) 일괄 적용(boostSceneAnisotropy — boot 직후·지연 적용·8초마다 재스캔 · 1층·2층·3층·미래관·27F·120F·200F·달·화성 전 층) · makeNameTag 글씨 비등방성 · labCanvasTex POT 는 밉맵+삼선형+비등방성(최대 8) ⑥ 캔버스 해상도는 핵심만: 3층 대형 전광판 1024×512→2048×1024(2배·POT·8MB), 미래관 전광판·기록판·기둥 라벨은 안전 범위 유지 ⑦ 회장님 추가 지시 "[#36943] 현재가로 해 / 내가 진입 허락한것은 진입가로 해" — 미래관 💎 전광판·상세 모달의 계산 기준 분리: 💼 실보유(PAH27·ZWH27·BTCG27·HSH27) = 진입가 기준 총 예상 손익(현재가 대비 증감 병기) · 📈 추세 추적(NGF27·6AH27 등 status closed·stop_hit·closed 종료 종목) = 현재가 기준 앞으로의 예상 증감 · 전광판 상단에 "실보유 = 진입가 기준 · 추세 추적 = 현재가 기준" 명시 · 합계도 그룹별 따로 합산 · 기둥 라벨도 실보유/추세 구분. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=138) 3F 유리 돔 미래관 3배 확대 + 판넬 대형화 — 회장님 지시 "미래관 크기를 3배정도 키우고 판넬들도 크기를 키워" ① 돔 R 6.3→18.5m(선형 2.94배·면적 8.6배·25배 부피) — 서쪽 날개 타워(x -45.5~-18.5 · z -39~-5)와 겹치지 않게 중심을 남쪽 CX -30.0 · CZ 14.5 로 이동(z 북끝 -4.0 > 날개 -5.06), 통로 6.7m 가 돔 북동 원호로 들어오므로 돔 내부 배치를 중심→입구 각(FH.ALPHA ≈ -41.9°) 축으로 회전 ② 금장 아치 4→8개(22.5°·입구 정면 기둥 없음 유지) · 경위선 링 4개 · 별 1800점 · 밤하늘 1024×512 · 바닥 원반 1024 ③ 💎 전광판 3.3×2.06→8.8×5.5m(2.67배·캔버스 2048×1024·1.6배 선명) · 🎯 적중 기록판 1.75×1.31→4.8×3.6m(2.74배·1024²) · 3D 기둥 폭 0.34→1.0m·높이 최대 8.0m·배치 반지름 12.6/14.6m·라벨 2.7×1.35m(512×256·30종목 자동 축소) ④ 충돌: 돔 둘레 5° 간격(72개 중 입구 ±6.6° 비움) · 통로 벽은 각자 원호까지 · 전광판·기록판 받침 콜라이더 · 3층 월드 z 상한 확장(돔 남쪽 z≈33) ⑤ 검증용 __gallery.fh.state().geo 추가. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=137) 3층 유리 돔 미래관 증축 + 연구실 30석 확장 — ① 3F 서쪽 벽 가운데(z 0.9~3.4) 「시간 터널」 문 → 유리 통로 → 유리 돔(R 6.3m·별빛 하늘·금장 아치) 「유리 돔 미래관」 신설(3F 그룹에 붙어 3층에서만 보인다) ② HUD `#btn-fh`(🔮 미래관 ↔ 🔬 연구실, 3층+PIN 인증에서만 표시 · 피라미드: 1인칭→반대 변곡→미래관) · 1.35초 시간 터널 워프(#fhWarp) — 문을 걸어 지나거나 버튼·포털로 진입 ③ 미래관 내용: lab_research.json 활성 슬롯(하드코딩 0·최대 30종목 동적)을 읽는 3D 상승/하락 기둥(선택 기간 등락률로 높이·색 보간, 라벨=종목명·예상 등락률·상승/하락 확률·P50) · positions.json 보유 종목 동적 예상 손익 전광판 · 🎯 미래 예측 적중 기록판(inflection_prediction_ledger.json 원장 그대로 → lab_research.json prediction_ledger · Walk-Forward 평균·실전 성적표) · 타임슬라이더 1주/1개월(기본)/3개월(#fhBar) · 기둥/전광판 터치 미래 브리핑 모달(#fhModal) ④ 3층 PIN 잠금 전 경로 연동(HUD 버튼 숨김·fhEnter/fhExit/fhWarp/fhOpenSlot/fhOpenBoard/fhSetHorizon·포털 통과 가드) ⑤ 3층 연구실 18석 → 30석(서쪽 바깥 7·동쪽 바깥 9·안쪽 좌우 6+6·북쪽 코너 2, 안쪽줄 자유 판넬·개별 콜라이더) + trading/export_lab_research.py SLOTS_CAPACITY=30·prediction_ledger 블록. 요청 범위 외 무변경 -->
@@ -1647,6 +1648,31 @@
     font-variant-numeric:tabular-nums;line-height:1.45}
   .lab-fi-warn{margin:9px 0 0;padding:6px 8px;font-size:10px;font-weight:900;color:#ffe9b0;
     background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.34);border-radius:9px;line-height:1.45}
+  /* ⚠️ (?v=140) 후보 2 위험도 지표 — 10일 내 반대변곡 위험률(참고용 · 표시 전용) */
+  .lab-hz{margin:9px 0 0;padding:8px 9px;border-radius:12px;background:rgba(0,0,0,.28);
+    border:1px solid rgba(150,130,255,.24)}
+  .lab-hz.caution{border-color:rgba(255,200,87,.55);background:rgba(255,200,87,.08)}
+  .lab-hz.alert{border-color:rgba(255,140,60,.68);background:rgba(255,120,40,.14)}
+  .lab-hz-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:10.5px;font-weight:900;color:#d9ccff}
+  .lab-hz.caution .lab-hz-top{color:#ffe3a6}
+  .lab-hz.alert .lab-hz-top{color:#ffc19a}
+  .lab-hz-lvl{font-size:11.5px;font-weight:900;white-space:nowrap}
+  .lab-hz-num{display:flex;align-items:baseline;gap:8px;margin-top:3px;flex-wrap:wrap}
+  .lab-hz-num b{font-size:22px;font-weight:900;color:#f2f9ff;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .lab-hz-num span{font-size:9.5px;font-weight:800;color:#9db9cc}
+  .lab-hz-track{display:block;height:5px;border-radius:3px;background:rgba(150,130,255,.16);overflow:hidden;margin-top:5px}
+  .lab-hz-track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5df0a6,#4fd7c8)}
+  .lab-hz.caution .lab-hz-track i{background:linear-gradient(90deg,#ffd866,#ffb14a)}
+  .lab-hz.alert .lab-hz-track i{background:linear-gradient(90deg,#ffb14a,#ff7a4a)}
+  .lab-hz-note{margin:5px 0 0;font-size:9.5px;font-weight:800;color:#ffe9b0;line-height:1.45}
+  .lab-hz-badge{display:inline-block;font-size:9.5px;font-weight:900;border-radius:999px;padding:1px 7px;
+    margin-left:4px;white-space:nowrap;border:1px solid rgba(255,200,87,.6);background:rgba(255,200,87,.16);color:#ffe9b0}
+  .lab-hz-badge.alert{border-color:rgba(255,140,60,.75);background:rgba(255,120,40,.2);color:#ffd0a8}
+  /* 1F 매매중인 상품 평가손익 목록의 위험 배지(밝은 카드 배경) */
+  .pnl-list .pnl-hz{flex:0 0 auto;font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;white-space:nowrap;
+    background:#fff3d6;color:#8a5a00;border:1px solid #e5c05a}
+  .pnl-list .pnl-hz.alert{background:#ffe3d2;color:#a3411a;border-color:#e8a078}
   #labModal .lab-fi .lab-sub2{margin-top:6px}
   /* 🔮 (?v=110) 3F HUD 「반대 변곡」 단추 — 보라·틸. 3층에서만 labFiHudSync() 가 display:flex 로 켜다. */
   #btn-fi{background:linear-gradient(140deg,#2b2050,#3f2f73);color:#efe9ff;
@@ -4210,7 +4236,7 @@
     </div>
     <form class="gate-form" id="gate-form">
       <div class="gate-row"><label for="gate-name">이름</label>
-        <input id="gate-name" maxlength="20" autocomplete="name" placeholder="예: 서규명"></div>
+        <input id="gate-name" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></div>
       <div class="gate-row"><label for="gate-code">입장 코드</label>
         <input id="gate-code" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="관리자가 정한 코드"></div>
       <button type="submit">입장하기</button>
@@ -5143,7 +5169,7 @@
     </div>
     <form class="nick-form" id="nick-form">
       <label for="nick-input">닉네임 (최대 12자)</label>
-      <input id="nick-input" maxlength="12" placeholder="예: 규명" autocomplete="nickname" enterkeyhint="done" aria-label="닉네임">
+      <input id="nick-input" maxlength="12" placeholder="예: 홍길동" autocomplete="nickname" enterkeyhint="done" aria-label="닉네임">
       <button type="submit" class="nick-start" id="nick-save">이 이름으로 시작</button>
     </form>
     <!-- (?v=108) 첫 화면이 가장 확실한 고지 지점 — 표준안 A(신고 전 문안) -->
@@ -35889,6 +35915,19 @@
     return 'profit';
   }
   function pnlCloseLabel(p) { return pnlCloseKind(p) === 'stop' ? '🛑 손절 종료' : '✅ 수익 종료'; }
+  /* ⚠️ (?v=140) 실보유 판별 — 미래관 fhPosIsHeld 와 같은 기준(종료·손절·목표 도달 등은 추세 추적).
+     위험도 경고 배지는 실보유 종목에만 붙인다(추세 추적 중인 종료 종목 제외). */
+  function pnlIsHeld(p) {
+    if (!p || pnlIsClosed(p)) return false;
+    var tr = function (v) { return v === true || v === 1 || /^(true|1|yes|y)$/i.test(String(v == null ? '' : v).trim()); };
+    if (tr(p.stop_hit)) return false;
+    var gs = String(p.guard_status == null ? '' : p.guard_status).trim().toLowerCase();
+    if (gs === 'stop_hit' || gs === 'target1_hit' || gs === 'target2_hit' || gs === 'closed' || gs === 'ended') return false;
+    if (p.closed_at || p.exit_price != null || p.close_price != null || p.close_type || p.close_reason) return false;
+    var rs = String(p.result == null ? '' : p.result).trim().toLowerCase();
+    if (rs && rs !== 'open' && rs !== 'holding' && rs !== 'active' && rs !== 'normal') return false;
+    return true;
+  }
   function pnlContractShort(p) {
     var lab = pnlContractLabel(p);
     return lab.replace(/\s*\([^()]*\)\s*$/, '').trim() || lab;
@@ -36402,11 +36441,20 @@
         var rt = '<span class="rt ' + tone + (closedItem ? ' closed ' + (ckind === 'stop' ? 'stop' : 'profit') : '') + '">' +
           pnlPct(p.return_pct) + '</span>';
         var thirdLabel = closedItem ? '확정 손익(1계약)' : '1계약 평가손익';
+        /* ⚠️ (?v=140) 실보유 + 10일 내 반대변곡 위험률 🟡 주의/🟠 경계 이상일 때만 작은 경고 배지 */
+        var hzBadge = '';
+        if (!closedItem && pnlIsHeld(p) && p.hazard_10d &&
+            (p.hazard_10d.level === 'caution' || p.hazard_10d.level === 'alert')) {
+          var hzd = p.hazard_10d;
+          hzBadge = '<span class="pnl-hz ' + dkdEsc(hzd.level) + '" title="⚠️ 10일 내 반대변곡 위험률 ' +
+            (hzd.prob_pct != null ? dkdEsc(hzd.prob_pct) + '%' : '—') + ' · 참고용 지표(신호 아님)">' +
+            dkdEsc(hzd.label || (hzd.level === 'alert' ? '🟠 경계' : '🟡 주의')) + '</span>';
+        }
         return '<li' + (closedItem ? ' class="is-closed ' + (ckind === 'stop' ? 'stop' : 'profit') + '"' : '') + '><div class="top">' +
           '<span class="nm">' + dkdEsc(p.name || p.id) +
           '<small><span class="ct">' + dkdEsc(pnlContractLabel(p)) + '</span><span> · ' + dkdEsc(pnlDateShort(p.entry_date)) + ' 진입</span>' +
           (p.alert ? '<span> · ' + dkdEsc(p.alert) + '</span>' : '') + '</small></span>' +
-          badge + rt + '</div>' +
+          hzBadge + badge + rt + '</div>' +
           '<div class="bot">' +
           '<div class="cell">진입가<b>' + pnlPx(p.entry_price) + '</b></div>' +
           '<div class="cell">현재가<b>' + pnlPx(p.price) + '</b></div>' +
@@ -36428,7 +36476,8 @@
     if (note) {
       note.innerHTML = '기준 시세 <b>' + evtEsc(PNL.asof || '—') + '</b> · ' + evtEsc(PNL.basis || '') +
         ' · 진입 기록은 실제 진입일·가격 그대로이고, 가격·평가수익률만 매일 자동으로 갱신됩니다. · 청산 전 평가값이며 실현 손익이 아닙니다.' +
-        ' · <b>✅ 수익 종료 / 🛑 손절 종료</b> 종목은 종료 시점의 확정 수익률·확정 손익을 그대로 두고 현재가만 최신 시세로 갱신하며 매매중 합계에서 제외합니다.';
+        ' · <b>✅ 수익 종료 / 🛑 손절 종료</b> 종목은 종료 시점의 확정 수익률·확정 손익을 그대로 두고 현재가만 최신 시세로 갱신하며 매매중 합계에서 제외합니다.' +
+        ' · <b>🟡 주의 / 🟠 경계</b> 배지는 실보유 종목의 <b>10일 내 반대변곡 위험률</b>(후보 2 지표)이 높을 때만 표시하는 참고용이며 실제 진입·청산 신호가 아닙니다.';
     }
   }
 

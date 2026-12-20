@@ -2011,8 +2011,12 @@ function labPosCard(s) {
     var a; try { a = Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); } catch (e) { a = String(Math.abs(v)); }
     return (v > 0 ? '+$' : (v < 0 ? '−$' : '$')) + a;
   }
+  var pnl_head_badge = '';
+  { var hz0 = p && p.hazard_10d; var held0 = true;
+    try { if (typeof fhPosIsHeld === 'function') held0 = fhPosIsHeld(p); } catch (e) {}
+    if (held0 && hz0 && (hz0.level === 'caution' || hz0.level === 'alert')) pnl_head_badge = labHzBadgeHtml(hz0); }
   return '<div class="lab-pos">' +
-    '<div class="ph">📈 매매중 · ' + (String(p.side) === 'sell' ? '매도' : '매수') +
+    '<div class="ph">📈 매매중 · ' + (String(p.side) === 'sell' ? '매도' : '매수') + ' ' + pnl_head_badge +
       ' <span>1층 수익률 판넬과 같은 원천</span></div>' +
     '<div class="pg">' +
       '<div class="pc">진입일<b>' + labEsc(p.entry_date || '—') + '</b></div>' +
@@ -2774,6 +2778,46 @@ function labFiBar(p) {
   var w = Math.max(0, Math.min(100, Math.round(n * 100)));
   return '<i class="lab-fi-fill" style="width:' + w + '%"></i>';
 }
+/* ⚠️ (?v=140) 후보 2 위험도 지표(10일 내 반대 변곡 위험률, hazard_10d · M1_S) — 참고용 표시.
+   · 값은 서버(trading/hazard_indicator.py · future_inflection.py)가 계산한 것만 그린다. 화면은 확률을 만들지 않는다.
+   · lab_research.json slot.future_inflection.hazard_10d / positions.json position.hazard_10d
+     { prob_pct, pct_rank, level(safe|caution|alert), label(🟢 안정|🟡 주의|🟠 경계), s_norm, hold_days, note }
+   · 등급: 🟢 안정 = 하위 75%(상위 25% 미만) · 🟡 주의 = 상위 25%~10% · 🟠 경계 = 상위 10% 이상
+   · 참고용 지표이며 실제 진입·청산 신호가 아니다. 매매 규칙(v2.1)·성적표·원장과 무관하다. */
+function labHzBadgeHtml(h) {
+  if (!h || (h.level !== 'caution' && h.level !== 'alert')) return '';
+  var lbl = h.label || (h.level === 'alert' ? '🟠 경계' : '🟡 주의');
+  var tip = '10일 내 반대변곡 위험률' + (h.prob_pct != null ? ' ' + h.prob_pct + '%' : '') +
+    (h.pct_rank != null ? ' · 분위 ' + h.pct_rank + '%' : '') + ' · 참고용 지표(신호 아님)';
+  return '<span class="lab-hz-badge ' + labEsc(h.level) + '" title="' + labEsc(tip) + '">' + labEsc(lbl) + '</span>';
+}
+/* 실보유 포지션(positions.json 항목)에만 — 🟡 주의 / 🟠 경계 이상일 때 작은 경고 배지. 추세 추적(종료·손절)은 제외. */
+function labHzPosBadgeHtml(p) {
+  if (!p || !p.hazard_10d) return '';
+  var h = p.hazard_10d;
+  if (h.level !== 'caution' && h.level !== 'alert') return '';
+  var held = true;
+  try { if (typeof fhPosIsHeld === 'function') held = fhPosIsHeld(p); } catch (e) {}
+  if (!held) return '';
+  return labHzBadgeHtml(h);
+}
+function labHzCardBlockHtml(f) {
+  var h = f && f.hazard_10d;
+  if (!h || h.prob_pct == null) return '';
+  var hp = +h.prob_pct, hr = +h.pct_rank;
+  var cls = (h.level === 'alert') ? 'alert' : (h.level === 'caution' ? 'caution' : 'safe');
+  var topPct = (isFinite(hr) ? Math.max(0, 100 - hr) : null);
+  return '<div class="lab-hz ' + cls + '" data-level="' + labEsc(h.level || 'safe') + '">' +
+      '<div class="lab-hz-top"><span>⚠️ 10일 내 반대변곡 위험률</span>' +
+        '<b class="lab-hz-lvl">' + labEsc(h.label || (cls === 'alert' ? '🟠 경계' : (cls === 'caution' ? '🟡 주의' : '🟢 안정'))) + '</b></div>' +
+      '<div class="lab-hz-num"><b>' + (isFinite(hp) ? hp.toFixed(1) + '%' : '—') + '</b>' +
+        '<span>학습 분포(2017~2026) 기준 ' + (topPct != null ? '상위 ' + topPct.toFixed(1) + '%' : '—') +
+        (isFinite(+h.s_norm) ? ' · S ' + ((+h.s_norm) >= 0 ? '+' : '') + (+h.s_norm).toFixed(2) : '') +
+        (h.hold_days != null ? ' · D+' + h.hold_days : '') + '</span></div>' +
+      '<span class="lab-hz-track"><i style="width:' + Math.max(0, Math.min(100, isFinite(hp) ? hp : 0)) + '%"></i></span>' +
+      '<p class="lab-hz-note">' + labEsc(h.note || '참고용 지표이며 실제 진입·청산 신호가 아닙니다.') + '</p>' +
+    '</div>';
+}
 function labFiCardHtml(s, opts) {
   var f = s && s.future_inflection;
   if (!f || !f.prob) return '';
@@ -2836,6 +2880,7 @@ function labFiCardHtml(s, opts) {
       '<p class="lab-fi-cap">반대 변곡 = <b>' + labEsc(f.direction_label || '—') + '</b> · ' +
         labEsc(baseTxt) + '</p>' +
       '<div class="lab-fi-prob">' + probCells + '</div>' +
+      labHzCardBlockHtml(f) +      /* ⚠️ (?v=140) 10일 내 반대변곡 위험률 — 바로 아래(참고용) */
       '<div class="lab-h2">' + upLabel + ' (종가 기준 75% / 50% / 25%)</div>' +
       '<div class="lab-fi-ups">' + upsCells + '</div>' +
       '<p class="lab-fi-dist">가격 칸은 기간 말 <b>종가 기준</b> 예상 범위입니다 — 장중에 그 가격을 터치할 확률이 아닙니다.</p>' +
@@ -3894,7 +3939,30 @@ function fhDrawBoard() {
       /* 종목명 · 매수/매도 · 월물 · 기준 태그 */
       c.textAlign = 'left';
       c.fillStyle = '#eaf4ff'; c.font = '900 ' + Math.round(24 * sc) + 'px ' + FAM;
-      c.fillText(String(p.name || p.id || '—'), C.name, y - 9 * sc);
+      var nmTxt0 = String(p.name || p.id || '—');
+      c.fillText(nmTxt0, C.name, y - 9 * sc);
+      /* ⚠️ (?v=140) 실보유 + 🟡 주의/🟠 경계 이상일 때만 이름 오른쪽에 작은 경고 배지 */
+      var hzb0 = (r.held && p && p.hazard_10d && (p.hazard_10d.level === 'caution' || p.hazard_10d.level === 'alert')) ? p.hazard_10d : null;
+      if (hzb0) {
+        var nmW0 = c.measureText(nmTxt0).width;
+        var bf0 = Math.max(11, Math.round(13.5 * sc));
+        var bLbl0 = String(hzb0.label || (hzb0.level === 'alert' ? '🟠 경계' : '🟡 주의'));
+        c.font = '900 ' + bf0 + 'px ' + FAM;
+        var btw0 = c.measureText(bLbl0).width + bf0 * 1.0;
+        var bx0 = C.name + nmW0 + 8, bh0 = Math.round(bf0 * 1.55);
+        if (bx0 + btw0 < C.cur - 4) {
+          var by0 = y - 9 * sc - bh0 * 0.72;
+          labRoundRect(c, bx0, by0, btw0, bh0, bh0 / 2);
+          c.fillStyle = hzb0.level === 'alert' ? 'rgba(255,140,60,.26)' : 'rgba(255,214,90,.20)';
+          c.fill();
+          c.strokeStyle = hzb0.level === 'alert' ? '#ff9c5a' : '#ffd866'; c.lineWidth = 1.6; c.stroke();
+          c.fillStyle = hzb0.level === 'alert' ? '#ffd2ab' : '#ffeaa8';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(bLbl0, bx0 + btw0 / 2, by0 + bh0 / 2 + 1);
+          c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+          c.fillStyle = '#eaf4ff'; c.font = '900 ' + Math.round(24 * sc) + 'px ' + FAM;
+        }
+      }
       c.fillStyle = nameCol; c.font = '800 ' + Math.round(14 * sc) + 'px ' + FAM;
       var sub1 = (r.side === 'sell' ? '매도' : '매수') + ' · ' + String(p.contract || p.id || '') + (r.ok ? '' : ' · 추세 없음');
       c.fillText(sub1, C.name, y + 12 * sc);
@@ -4428,7 +4496,9 @@ function fhRenderSlotModal(idx) {
   var h = '';
   h += '<div class="lab-card fh-card fh-top">' +
     '<div class="fh-row"><b>' + labEsc(s.name || '') + '</b><span class="fh-sym">' + labEsc((s.contract || '') + ' · ' + (s.symbol || '')) + '</span>' +
-    (pos ? (posHeld ? '<span class="fh-held">💼 보유 중</span>' : '<span class="fh-watch">📈 추세 추적</span>') : '<span class="fh-watch">관찰 종목</span>') + '</div>' +
+    (pos ? (posHeld ? '<span class="fh-held">💼 보유 중</span>' : '<span class="fh-watch">📈 추세 추적</span>') : '<span class="fh-watch">관찰 종목</span>') +
+    /* ⚠️ (?v=140) 실보유 + 🟡 주의/🟠 경계 이상일 때만 작은 경고 배지 */
+    (posHeld && pos ? labHzPosBadgeHtml(pos) : '') + '</div>' +
     '<p class="fh-px">지금 <b>' + labEsc(s.price_fmt || '—') + '</b> ' + labEsc(s.unit || '') +
       (s.verdict ? ' · 판정 ' + labEsc((s.verdict.emoji || '') + ' ' + (s.verdict.label || '')) : '') + '</p>';
   if (pos) {
@@ -4487,6 +4557,8 @@ function fhRenderSlotModal(idx) {
         '<div><em>D+30</em><b>' + Math.round((+pb['30'] || 0) * 100) + '%</b></div>' +
       '</div>' +
       '<p class="fh-note">' + labEsc(fi.note || '확률은 참고용 · 진입/청산 신호 아님') + '</p>' +
+      /* ⚠️ (?v=140) 후보 2 위험도 지표(10일 내 반대변곡 위험률) */
+      (fi.hazard_10d && fi.hazard_10d.prob_pct != null ? labHzCardBlockHtml(fi) : '') +
     '</div>';
   }
   /* (?v=139) 보유·추세 추적 시 선택 기간 예상 손익 — 실보유는 진입가 기준, 추세 추적은 현재가 기준 */
@@ -4567,7 +4639,7 @@ function fhRenderBoardModal() {
     }
     var tag = r.held ? '💼 실보유 · 진입가 기준' : '📈 추세 추적 · 현재가 기준';
     var subLabel = r.held ? '↳ 현재가 대비' : '↳ 예상 등락률';
-    return '<div class="fh-tr fh-main fh-has-sub"><span><b>' + labEsc(r.pos.name || r.pos.id) + '</b><em>' + (r.side === 'sell' ? '매도' : '매수') + ' · ' + labEsc(String(r.pos.contract || '')) + '</em><i class="fh-tag ' + (r.held ? 'held' : 'trk') + '">' + tag + '</i></span>' + curMain + cellsMain + '</div>' +
+    return '<div class="fh-tr fh-main fh-has-sub"><span><b>' + labEsc(r.pos.name || r.pos.id) + '</b><em>' + (r.side === 'sell' ? '매도' : '매수') + ' · ' + labEsc(String(r.pos.contract || '')) + '</em>' + (r.held ? labHzPosBadgeHtml(r.pos) : '') + '<i class="fh-tag ' + (r.held ? 'held' : 'trk') + '">' + tag + '</i></span>' + curMain + cellsMain + '</div>' +
       '<div class="fh-tr fh-sub"><span>' + subLabel + '</span>' + curSub + cellsSub + '</div>';
   };
   if (heldRows.length) {
