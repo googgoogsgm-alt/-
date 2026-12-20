@@ -1,18 +1,18 @@
 {
  "schema_version": "1.7",
- "slots_capacity": 18,
+ "slots_capacity": 30,
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-20 12:09 KST",
-  "generated_label": "2026.12.20 12:09 KST",
+  "generated_at": "2026-12-20 14:51 KST",
+  "generated_label": "2026.12.20 14:51 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
   "inflection_at": "2026-12-20 12:09 KST",
-  "inflection_source": "live",
+  "inflection_source": "cache",
   "forecast_at": "2026-12-20 12:07:25 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2026-12-20 11:58 KST",
+  "positions_asof": "2026-12-20 13:58 KST",
   "positions_count": 6,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -808,7 +808,7 @@
     ]
    }
   },
-  "empty_slots": 5,
+  "empty_slots": 17,
   "headline": "바닥 매수 8 (캐나다달러, 소맥, WTI, 호주달러, 비트코인, 돈육, S&P500, 항생) · 중립 관망 5",
   "avg_hit": {
    "1주": 49.7,
@@ -948,7 +948,7 @@
   "delay": 13,
   "hold": 0,
   "note": "13종목이 일부 지연입니다 — 가격·거시 기준일을 확인하세요(나머지 0종목 정상).",
-  "checked_at": "2026-12-20 12:09 KST"
+  "checked_at": "2026-12-20 14:51 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-20 09:46 KST",
@@ -1124,7 +1124,7 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2026-12-20 12:09 KST",
+  "computed_at": "2026-12-20 14:51 KST",
   "cached": false,
   "slots_filled": 13,
   "ledger": {
@@ -1161,6 +1161,2039 @@
   },
   "error": "",
   "note": "예상 반대 변곡 창은 확률이며 실제 진입·청산 신호가 아닙니다. 봉인된 예측은 다시 계산해도 바뀌지 않고, 채점은 라벨 확정 후 자동으로 쌓입니다."
+ },
+ "prediction_ledger": {
+  "model": "fip-v1.0",
+  "engine": "trading/future_inflection.py v1.0",
+  "updated_at": "2026-12-20 14:51 KST",
+  "stats": {
+   "sealed": 96,
+   "graded": 1,
+   "hit": 0,
+   "hit_rate": 0.0,
+   "win": {
+    "10": 1,
+    "20": 1,
+    "30": 1
+   },
+   "n": {
+    "10": 1,
+    "20": 1,
+    "30": 1
+   },
+   "brier": {
+    "5": 0.5147,
+    "10": 0.2736,
+    "20": 0.0724,
+    "30": 0.0204
+   },
+   "win_rate": {
+    "10": 100.0,
+    "20": 100.0,
+    "30": 100.0
+   },
+   "mae_days": 26.0
+  },
+  "by_instrument": {
+   "6AH27": {
+    "sealed": 10,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "PAH27": {
+    "sealed": 11,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "NGF27": {
+    "sealed": 10,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "GCG27": {
+    "sealed": 5,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "6SH27": {
+    "sealed": 5,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "6CH27": {
+    "sealed": 5,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "ZNH27": {
+    "sealed": 6,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "ZWH27": {
+    "sealed": 9,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "CLG27": {
+    "sealed": 5,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "BTCZ26": {
+    "sealed": 3,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "HEG27": {
+    "sealed": 6,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "ESH27": {
+    "sealed": 6,
+    "graded": 1,
+    "hit": 0,
+    "hit_rate": 0.0,
+    "win": {
+     "10": 1,
+     "20": 1,
+     "30": 1
+    },
+    "n": {
+     "10": 1,
+     "20": 1,
+     "30": 1
+    },
+    "brier": {
+     "5": 0.5147,
+     "10": 0.2736,
+     "20": 0.0724,
+     "30": 0.0204
+    },
+    "win_rate": {
+     "10": 100.0,
+     "20": 100.0,
+     "30": 100.0
+    },
+    "mae_days": 26.0
+   },
+   "^HSI": {
+    "sealed": 5,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "BTCF27": {
+    "sealed": 5,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "BTCG27": {
+    "sealed": 3,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   },
+   "HSH27": {
+    "sealed": 2,
+    "graded": 0,
+    "hit": 0,
+    "hit_rate": null,
+    "win": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "n": {
+     "10": 0,
+     "20": 0,
+     "30": 0
+    },
+    "brier": {
+     "5": null,
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "win_rate": {
+     "10": null,
+     "20": null,
+     "30": null
+    },
+    "mae_days": null
+   }
+  },
+  "counts": {
+   "total": 96,
+   "graded": 1,
+   "hit": 1,
+   "miss": 0,
+   "pending": 95,
+   "window_hit": 0
+  },
+  "recent": [
+   {
+    "id": "2026-12-15|ESH27|sell|v1",
+    "sealed_at": "2026-12-16 07:04 KST",
+    "seal_date": "2026-12-15",
+    "seal_close": 6967.75,
+    "name": "S&P500 (CME E-mini S&P 500 27.03)",
+    "symbol": "ES=F",
+    "instrument": "ESH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": false,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4769,
+     "20": 0.7309,
+     "30": 0.8572
+    },
+    "window_pred": {
+     "p10": 3.2,
+     "p50": 27.1,
+     "p90": 66.6
+    },
+    "price_pred": {
+     "p10": -3.75,
+     "p50": 3.62,
+     "p90": 9.32
+    },
+    "inflection": {
+     "peak_date": "2026-12-16",
+     "peak_px": 6862.25,
+     "confirm_date": "2026-12-18",
+     "T": 1,
+     "P_atr": 0.239,
+     "confirm_lag": 2
+    },
+    "error_days": -26,
+    "error_price_atr": -3.381,
+    "error_codes": [
+     "E01_조기"
+    ],
+    "graded_at": "2026-12-19 07:04 KST",
+    "current": 6967.75,
+    "elapsed": 43
+   },
+   {
+    "id": "2026-12-20|BTCG27|buy|v1",
+    "sealed_at": "2026-12-20 09:46 KST",
+    "seal_date": "2026-12-20",
+    "seal_close": 46945.0,
+    "name": "비트코인",
+    "symbol": "BTC=F",
+    "instrument": "BTCG27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2892,
+     "20": 0.5112,
+     "30": 0.6669
+    },
+    "window_pred": {
+     "p10": 4.2,
+     "p50": 21.2,
+     "p90": 66.1
+    },
+    "price_pred": {
+     "p10": 0.51,
+     "p50": 2.44,
+     "p90": 6.37
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 46945.0,
+    "elapsed": 1
+   },
+   {
+    "id": "2026-12-20|BTCF27|sell|v1",
+    "sealed_at": "2026-12-20 09:46 KST",
+    "seal_date": "2026-12-20",
+    "seal_close": 46945.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.4456,
+     "20": 0.7108,
+     "30": 0.8518
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 46945.0,
+    "elapsed": 51
+   },
+   {
+    "id": "2026-12-18|HSH27|buy|v1",
+    "sealed_at": "2026-12-19 15:03 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 22006.640625,
+    "name": "항생",
+    "symbol": "^HSI",
+    "instrument": "HSH27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.287,
+     "20": 0.5211,
+     "30": 0.69
+    },
+    "window_pred": {
+     "p10": 3.8,
+     "p50": 20.5,
+     "p90": 52.6
+    },
+    "price_pred": {
+     "p10": 0.11,
+     "p50": 2.17,
+     "p90": 6.77
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 22006.640625,
+    "elapsed": 0
+   },
+   {
+    "id": "2026-12-19|BTCG27|buy|v1",
+    "sealed_at": "2026-12-19 09:42 KST",
+    "seal_date": "2026-12-19",
+    "seal_close": 46080.0,
+    "name": "비트코인",
+    "symbol": "BTC=F",
+    "instrument": "BTCG27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2578,
+     "20": 0.4693,
+     "30": 0.634
+    },
+    "window_pred": {
+     "p10": 4.2,
+     "p50": 21.2,
+     "p90": 66.1
+    },
+    "price_pred": {
+     "p10": 0.51,
+     "p50": 2.44,
+     "p90": 6.37
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 46080.0,
+    "elapsed": 0
+   },
+   {
+    "id": "2026-12-19|BTCF27|sell|v1",
+    "sealed_at": "2026-12-19 09:42 KST",
+    "seal_date": "2026-12-19",
+    "seal_close": 45875.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.4532,
+     "20": 0.7142,
+     "30": 0.8525
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 45875.0,
+    "elapsed": 50
+   },
+   {
+    "id": "2026-12-18|ESH27|buy|v1",
+    "sealed_at": "2026-12-19 07:04 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 7372.25,
+    "name": "S&P500 (CME E-mini S&P 500 27.03)",
+    "symbol": "ES=F",
+    "instrument": "ESH27",
+    "kind": "watch",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2562,
+     "20": 0.4678,
+     "30": 0.6411
+    },
+    "window_pred": {
+     "p10": 5.0,
+     "p50": 23.5,
+     "p90": 65.0
+    },
+    "price_pred": {
+     "p10": 0.77,
+     "p50": 2.27,
+     "p90": 5.56
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 7372.25,
+    "elapsed": 0
+   },
+   {
+    "id": "2026-12-17|HSH27|buy|v1",
+    "sealed_at": "2026-12-19 07:04 KST",
+    "seal_date": "2026-12-17",
+    "seal_close": 21872.669922,
+    "name": "항생",
+    "symbol": "^HSI",
+    "instrument": "HSH27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2503,
+     "20": 0.4601,
+     "30": 0.6375
+    },
+    "window_pred": {
+     "p10": 3.8,
+     "p50": 19.4,
+     "p90": 52.4
+    },
+    "price_pred": {
+     "p10": 0.56,
+     "p50": 2.4,
+     "p90": 6.77
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 21872.669922,
+    "elapsed": 0
+   },
+   {
+    "id": "2026-12-18|HEG27|buy|v1",
+    "sealed_at": "2026-12-18 23:45 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 57.849998,
+    "name": "돈육 (CME Lean Hogs)",
+    "symbol": "HE=F",
+    "instrument": "HEG27",
+    "kind": "watch",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.367,
+     "20": 0.6149,
+     "30": 0.7587
+    },
+    "window_pred": {
+     "p10": 1.6,
+     "p50": 12.5,
+     "p90": 46.9
+    },
+    "price_pred": {
+     "p10": 0.46,
+     "p50": 3.29,
+     "p90": 7.54
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 57.849998,
+    "elapsed": 13
+   },
+   {
+    "id": "2026-12-18|^HSI|sell|v1",
+    "sealed_at": "2026-12-18 11:02 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 22138.369141,
+    "name": "항생 (홍콩 항셍지수 Hang Seng Index)",
+    "symbol": "^HSI",
+    "instrument": "^HSI",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.4111,
+     "20": 0.6577,
+     "30": 0.7953
+    },
+    "window_pred": {
+     "p10": 4.1,
+     "p50": 19.0,
+     "p90": 50.5
+    },
+    "price_pred": {
+     "p10": -0.01,
+     "p50": 3.15,
+     "p90": 5.56
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 22138.369141,
+    "elapsed": 24
+   },
+   {
+    "id": "2026-12-18|ZWH27|sell|v1|w",
+    "sealed_at": "2026-12-18 11:02 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 553.0,
+    "name": "소맥/밀 (CBOT Wheat)",
+    "symbol": "ZW=F",
+    "instrument": "ZWH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.3895,
+     "20": 0.6494,
+     "30": 0.8139
+    },
+    "window_pred": {
+     "p10": 5.2,
+     "p50": 19.1,
+     "p90": 58.9
+    },
+    "price_pred": {
+     "p10": -0.86,
+     "p50": 2.88,
+     "p90": 9.56
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 553.0,
+    "elapsed": 63
+   },
+   {
+    "id": "2026-12-18|ZWH27|buy|v1",
+    "sealed_at": "2026-12-18 11:02 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 553.0,
+    "name": "소맥",
+    "symbol": "ZW=F",
+    "instrument": "ZWH27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2877,
+     "20": 0.5168,
+     "30": 0.6824
+    },
+    "window_pred": {
+     "p10": 3.9,
+     "p50": 23.0,
+     "p90": 53.6
+    },
+    "price_pred": {
+     "p10": 0.37,
+     "p50": 2.16,
+     "p90": 5.35
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 553.0,
+    "elapsed": 0
+   },
+   {
+    "id": "2026-12-18|ZNH27|buy|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 106.15625,
+    "name": "미국 10년물 국채선물 (CBOT 10Y T-Note)",
+    "symbol": "ZN=F",
+    "instrument": "ZNH27",
+    "kind": "watch",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.314,
+     "20": 0.5452,
+     "30": 0.7037
+    },
+    "window_pred": {
+     "p10": 3.6,
+     "p50": 19.4,
+     "p90": 52.4
+    },
+    "price_pred": {
+     "p10": 0.07,
+     "p50": 1.94,
+     "p90": 6.22
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 106.15625,
+    "elapsed": 18
+   },
+   {
+    "id": "2026-12-18|PAH27|sell|v1|w",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 919.0,
+    "name": "팔라듐 (NYMEX Palladium 27.03)",
+    "symbol": "PA=F",
+    "instrument": "PAH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.3965,
+     "20": 0.7222,
+     "30": 0.8821
+    },
+    "window_pred": {
+     "p10": 2.4,
+     "p50": 12.8,
+     "p90": 43.1
+    },
+    "price_pred": {
+     "p10": -2.9,
+     "p50": 2.57,
+     "p90": 7.05
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 919.0,
+    "elapsed": 79
+   },
+   {
+    "id": "2026-12-18|PAH27|buy|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 919.0,
+    "name": "팔라듐",
+    "symbol": "PA=F",
+    "instrument": "PAH27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.3262,
+     "20": 0.558,
+     "30": 0.7078
+    },
+    "window_pred": {
+     "p10": 1.8,
+     "p50": 9.9,
+     "p90": 35.8
+    },
+    "price_pred": {
+     "p10": 0.44,
+     "p50": 2.84,
+     "p90": 6.45
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 919.0,
+    "elapsed": 2
+   },
+   {
+    "id": "2026-12-18|NGF27|buy|v1|w",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 3.632,
+    "name": "천연가스 (NYMEX Natural Gas 27.01)",
+    "symbol": "NGF27.NYM",
+    "instrument": "NGF27",
+    "kind": "watch",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.3073,
+     "20": 0.5459,
+     "30": 0.6988
+    },
+    "window_pred": {
+     "p10": 2.5,
+     "p50": 14.4,
+     "p90": 42.0
+    },
+    "price_pred": {
+     "p10": 1.13,
+     "p50": 2.59,
+     "p90": 6.63
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 3.632,
+    "elapsed": 10
+   },
+   {
+    "id": "2026-12-18|NGF27|buy|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 3.63,
+    "name": "천연가스",
+    "symbol": "NGF27.NYM",
+    "instrument": "NGF27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.3029,
+     "20": 0.5402,
+     "30": 0.6937
+    },
+    "window_pred": {
+     "p10": 2.6,
+     "p50": 15.3,
+     "p90": 47.5
+    },
+    "price_pred": {
+     "p10": 1.19,
+     "p50": 2.84,
+     "p90": 6.64
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 3.63,
+    "elapsed": 9
+   },
+   {
+    "id": "2026-12-18|GCG27|buy|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 3707.100098,
+    "name": "골드 (COMEX Gold)",
+    "symbol": "GC=F",
+    "instrument": "GCG27",
+    "kind": "watch",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2937,
+     "20": 0.5138,
+     "30": 0.6698
+    },
+    "window_pred": {
+     "p10": 4.1,
+     "p50": 20.7,
+     "p90": 53.9
+    },
+    "price_pred": {
+     "p10": 0.85,
+     "p50": 2.86,
+     "p90": 5.78
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 3707.100098,
+    "elapsed": 9
+   },
+   {
+    "id": "2026-12-18|ESH27|sell|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 7235.75,
+    "name": "S&P500 (CME E-mini S&P 500 27.03)",
+    "symbol": "ES=F",
+    "instrument": "ESH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.4224,
+     "20": 0.7159,
+     "30": 0.8566
+    },
+    "window_pred": {
+     "p10": 3.2,
+     "p50": 27.1,
+     "p90": 66.6
+    },
+    "price_pred": {
+     "p10": -3.75,
+     "p50": 3.62,
+     "p90": 9.32
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 7235.75,
+    "elapsed": 45
+   },
+   {
+    "id": "2026-12-18|CLG27|sell|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 80.529999,
+    "name": "WTI 크루드오일 (NYMEX Crude Oil 27.01)",
+    "symbol": "CL=F",
+    "instrument": "CLG27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.3589,
+     "20": 0.5957,
+     "30": 0.7464
+    },
+    "window_pred": {
+     "p10": 5.2,
+     "p50": 23.3,
+     "p90": 77.9
+    },
+    "price_pred": {
+     "p10": -0.93,
+     "p50": 2.7,
+     "p90": 6.75
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 80.529999,
+    "elapsed": 32
+   },
+   {
+    "id": "2026-12-18|BTCG27|buy|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 45375.0,
+    "name": "비트코인",
+    "symbol": "BTC=F",
+    "instrument": "BTCG27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2452,
+     "20": 0.4498,
+     "30": 0.6157
+    },
+    "window_pred": {
+     "p10": 4.2,
+     "p50": 21.4,
+     "p90": 66.1
+    },
+    "price_pred": {
+     "p10": 0.91,
+     "p50": 2.53,
+     "p90": 6.37
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 45375.0,
+    "elapsed": 0
+   },
+   {
+    "id": "2026-12-18|BTCF27|sell|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 45340.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.456,
+     "20": 0.7148,
+     "30": 0.8519
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 45340.0,
+    "elapsed": 49
+   },
+   {
+    "id": "2026-12-18|6SH27|sell|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 1.16505,
+    "name": "스위스프랑 (CME Swiss Franc)",
+    "symbol": "6S=F",
+    "instrument": "6SH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.4623,
+     "20": 0.7103,
+     "30": 0.8344
+    },
+    "window_pred": {
+     "p10": 3.1,
+     "p50": 23.3,
+     "p90": 69.3
+    },
+    "price_pred": {
+     "p10": -0.52,
+     "p50": 2.26,
+     "p90": 6.24
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 1.16505,
+    "elapsed": 26
+   },
+   {
+    "id": "2026-12-18|6CH27|sell|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 0.6952,
+    "name": "캐나다달러 (CME Canadian Dollar)",
+    "symbol": "6C=F",
+    "instrument": "6CH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.419,
+     "20": 0.6674,
+     "30": 0.8053
+    },
+    "window_pred": {
+     "p10": 2.6,
+     "p50": 18.7,
+     "p90": 47.2
+    },
+    "price_pred": {
+     "p10": 0.32,
+     "p50": 3.55,
+     "p90": 7.37
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 0.6952,
+    "elapsed": 28
+   },
+   {
+    "id": "2026-12-18|6AH27|sell|v1|w",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 0.64405,
+    "name": "호주달러 (CME Australian Dollar)",
+    "symbol": "6A=F",
+    "instrument": "6AH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.633,
+     "20": 0.8246,
+     "30": 0.8987
+    },
+    "window_pred": {
+     "p10": 3.2,
+     "p50": 20.0,
+     "p90": 53.9
+    },
+    "price_pred": {
+     "p10": -0.56,
+     "p50": 2.37,
+     "p90": 5.51
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 0.64405,
+    "elapsed": 31
+   },
+   {
+    "id": "2026-12-18|6AH27|buy|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 0.644,
+    "name": "호주달러",
+    "symbol": "6A=F",
+    "instrument": "6AH27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2928,
+     "20": 0.5373,
+     "30": 0.7047
+    },
+    "window_pred": {
+     "p10": 4.9,
+     "p50": 20.5,
+     "p90": 66.0
+    },
+    "price_pred": {
+     "p10": 0.92,
+     "p50": 3.27,
+     "p90": 6.63
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 0.644,
+    "elapsed": 6
+   },
+   {
+    "id": "2026-12-17|HEG27|buy|v1",
+    "sealed_at": "2026-12-18 07:03 KST",
+    "seal_date": "2026-12-17",
+    "seal_close": 57.724998,
+    "name": "돈육 (CME Lean Hogs)",
+    "symbol": "HE=F",
+    "instrument": "HEG27",
+    "kind": "watch",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.367,
+     "20": 0.616,
+     "30": 0.7593
+    },
+    "window_pred": {
+     "p10": 1.6,
+     "p50": 12.5,
+     "p90": 46.9
+    },
+    "price_pred": {
+     "p10": 0.46,
+     "p50": 3.29,
+     "p90": 7.54
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 57.724998,
+    "elapsed": 12
+   },
+   {
+    "id": "2026-12-17|^HSI|sell|v1",
+    "sealed_at": "2026-12-17 11:07 KST",
+    "seal_date": "2026-12-17",
+    "seal_close": 21816.949219,
+    "name": "항생 (홍콩 항셍지수 Hang Seng Index)",
+    "symbol": "^HSI",
+    "instrument": "^HSI",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.4233,
+     "20": 0.6616,
+     "30": 0.7949
+    },
+    "window_pred": {
+     "p10": 4.1,
+     "p50": 19.0,
+     "p90": 50.5
+    },
+    "price_pred": {
+     "p10": -0.01,
+     "p50": 3.15,
+     "p90": 5.56
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 21816.949219,
+    "elapsed": 23
+   },
+   {
+    "id": "2026-12-17|ZWH27|sell|v1|w",
+    "sealed_at": "2026-12-17 11:07 KST",
+    "seal_date": "2026-12-17",
+    "seal_close": 548.75,
+    "name": "소맥/밀 (CBOT Wheat)",
+    "symbol": "ZW=F",
+    "instrument": "ZWH27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.3932,
+     "20": 0.6513,
+     "30": 0.8146
+    },
+    "window_pred": {
+     "p10": 5.2,
+     "p50": 19.1,
+     "p90": 58.9
+    },
+    "price_pred": {
+     "p10": -0.86,
+     "p50": 2.88,
+     "p90": 9.56
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 548.75,
+    "elapsed": 63
+   },
+   {
+    "id": "2026-12-17|ZWH27|buy|v1",
+    "sealed_at": "2026-12-17 11:07 KST",
+    "seal_date": "2026-12-17",
+    "seal_close": 548.75,
+    "name": "소맥",
+    "symbol": "ZW=F",
+    "instrument": "ZWH27",
+    "kind": "position",
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "status": "pending",
+    "outcome": "pending",
+    "window_hit": null,
+    "windows": {
+     "10": {
+      "result": "pending",
+      "hit": null
+     },
+     "20": {
+      "result": "pending",
+      "hit": null
+     },
+     "30": {
+      "result": "pending",
+      "hit": null
+     }
+    },
+    "prob": {
+     "10": 0.2667,
+     "20": 0.4849,
+     "30": 0.6564
+    },
+    "window_pred": {
+     "p10": 4.6,
+     "p50": 23.4,
+     "p90": 54.1
+    },
+    "price_pred": {
+     "p10": 0.07,
+     "p50": 2.2,
+     "p90": 5.38
+    },
+    "inflection": null,
+    "error_days": null,
+    "error_price_atr": null,
+    "error_codes": [],
+    "graded_at": "",
+    "current": 548.75,
+    "elapsed": 0
+   }
+  ],
+  "note": "미래 변곡 예측(fip-v1.0) 봉인 원장 그대로 — 채점 완료 기록 우선, 이어서 최근 대기 기록. ✅ 적중 = 반전이 예측 창(D+10/20/30) 안에 확인됨 · ❌ 빗나감 = 창 안에 반전 없음 · ⏳ 대기 = 아직 채점 전. 참고용 확률이며 투자 권유가 아닙니다."
  },
  "slots": [
   {
@@ -1375,7 +3408,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -1393,7 +3426,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -1494,7 +3527,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -1887,33 +3920,33 @@
     "base": "최근 변곡(20일선 회복) 2026-12-04 · D+10",
     "elapsed": 10,
     "prob": {
-     "5": 0.1559,
-     "10": 0.2918,
-     "20": 0.5126,
-     "30": 0.6691
+     "5": 0.1561,
+     "10": 0.2921,
+     "20": 0.5132,
+     "30": 0.6699
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
      "0.25": 3880.220495,
      "0.5": 4065.230235,
-     "0.75": 4330.30267
+     "0.75": 4329.220742
     },
     "upside_atr": {
      "0.25": 1.87,
      "0.5": 3.58,
-     "0.75": 6.03
+     "0.75": 6.02
     },
     "window": {
      "p10": 4.1,
      "p25": 10.0,
-     "p50": 20.7,
-     "p75": 37.9,
-     "p90": 53.9
+     "p50": 20.6,
+     "p75": 38.1,
+     "p90": 54.1
     },
     "race": null,
     "race2": null,
@@ -1929,8 +3962,8 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 GCG27.CMX = 연속선 +0.0 (0.0%)"
     },
-    "n": 953,
-    "sym_n": 71,
+    "n": 951,
+    "sym_n": 70,
     "ledger": {
      "hit": 0,
      "graded": 0,
@@ -2208,7 +4241,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -2226,7 +4259,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -2327,7 +4360,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -2561,26 +4594,26 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-10 · D+27",
     "elapsed": 27,
     "prob": {
-     "5": 0.2697,
-     "10": 0.4598,
-     "20": 0.7077,
-     "30": 0.833
+     "5": 0.2693,
+     "10": 0.4597,
+     "20": 0.7082,
+     "30": 0.8339
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 1.119458,
-     "0.5": 1.135835,
-     "0.75": 1.147202
+     "0.25": 1.119554,
+     "0.5": 1.136124,
+     "0.75": 1.147299
     },
     "upside_atr": {
-     "0.25": 1.78,
-     "0.5": 2.96,
-     "0.75": 4.66
+     "0.25": 1.77,
+     "0.5": 2.93,
+     "0.75": 4.65
     },
     "window": {
      "p10": 3.1,
@@ -2603,7 +4636,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 6SH27.CME = 연속선 +0.0 (0.0%)"
     },
-    "n": 967,
+    "n": 968,
     "sym_n": 77,
     "ledger": {
      "hit": 0,
@@ -2905,7 +4938,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -2923,7 +4956,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3067,7 +5100,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3510,33 +5543,33 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-06 · D+29",
     "elapsed": 29,
     "prob": {
-     "5": 0.2428,
-     "10": 0.4207,
-     "20": 0.667,
-     "30": 0.8047
+     "5": 0.2309,
+     "10": 0.4122,
+     "20": 0.6642,
+     "30": 0.8049
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 0.677251,
-     "0.5": 0.684305,
-     "0.75": 0.688782
+     "0.25": 0.678653,
+     "0.5": 0.685873,
+     "0.75": 0.690451
     },
     "upside_atr": {
-     "0.25": 1.76,
-     "0.5": 3.15,
-     "0.75": 5.34
+     "0.25": 1.75,
+     "0.5": 3.12,
+     "0.75": 5.28
     },
     "window": {
      "p10": 2.6,
-     "p25": 7.5,
-     "p50": 18.7,
+     "p25": 8.0,
+     "p50": 19.6,
      "p75": 30.6,
-     "p90": 47.2
+     "p90": 47.4
     },
     "race": null,
     "race2": null,
@@ -3552,8 +5585,8 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 6CH27.CME = 연속선 +0.00185 (0.266%)"
     },
-    "n": 966,
-    "sym_n": 74,
+    "n": 967,
+    "sym_n": 73,
     "ledger": {
      "hit": 0,
      "graded": 0,
@@ -3850,7 +5883,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -3868,7 +5901,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3969,7 +6002,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4203,26 +6236,26 @@
     "base": "최근 변곡(20일선 회복) 2026-11-20 · D+19",
     "elapsed": 19,
     "prob": {
-     "5": 0.1686,
-     "10": 0.3166,
+     "5": 0.1665,
+     "10": 0.3151,
      "20": 0.5454,
-     "30": 0.7026
+     "30": 0.7035
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 107.25685,
-     "0.5": 108.115671,
-     "0.75": 109.333999
+     "0.25": 107.152609,
+     "0.5": 108.030627,
+     "0.75": 109.271081
     },
     "upside_atr": {
      "0.25": 1.86,
      "0.5": 3.58,
-     "0.75": 6.02
+     "0.75": 6.01
     },
     "window": {
      "p10": 3.6,
@@ -4245,7 +6278,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 ZNH27.CBT = 연속선 -0.125 (-0.118%)"
     },
-    "n": 952,
+    "n": 950,
     "sym_n": 79,
     "ledger": {
      "hit": 0,
@@ -4564,7 +6597,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -4577,7 +6610,7 @@
     "return_pct": -3.2,
     "pnl_usd": -1180.0,
     "alert": "12/04 상승 신호 5.5점",
-    "asof": "2026-12-20 11:58 KST",
+    "asof": "2026-12-20 13:58 KST",
     "unit": "USD/MMBtu",
     "target1": 3.95,
     "target2": 4.25,
@@ -4599,7 +6632,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4703,7 +6736,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5059,26 +7092,26 @@
     "base": null,
     "elapsed": 10,
     "prob": {
-     "5": 0.1517,
-     "10": 0.2978,
-     "20": 0.5357,
-     "30": 0.6907
+     "5": 0.1518,
+     "10": 0.298,
+     "20": 0.5361,
+     "30": 0.6916
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
      "0.25": 3.938404,
      "0.5": 4.282105,
-     "0.75": 4.770002
+     "0.75": 4.768027
     },
     "upside_atr": {
      "0.25": 1.86,
      "0.5": 3.6,
-     "0.75": 6.07
+     "0.75": 6.06
     },
     "window": {
      "p10": 2.6,
@@ -5088,8 +7121,8 @@
      "p90": 47.5
     },
     "race": {
-     "t1_first": 0.122,
-     "stop_first": 0.874,
+     "t1_first": 0.123,
+     "stop_first": 0.872,
      "n": 2669,
      "dist": {
       "t1_atr": 1.92,
@@ -5097,8 +7130,8 @@
      }
     },
     "race2": {
-     "t2_first": 0.083,
-     "stop_first": 0.917
+     "t2_first": 0.084,
+     "stop_first": 0.916
     },
     "levels": {
      "target1": 3.95,
@@ -5116,7 +7149,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 NGF27.NYM = 연속선 +0.0 (0.0%)"
     },
-    "n": 953,
+    "n": 951,
     "sym_n": 73,
     "ledger": {
      "hit": 0,
@@ -5418,7 +7451,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -5431,7 +7464,7 @@
     "return_pct": 0.79,
     "pnl_usd": 215.0,
     "alert": "12/16~17 바닥 매수 3점",
-    "asof": "2026-12-20 11:58 KST",
+    "asof": "2026-12-20 13:58 KST",
     "unit": "¢/bu",
     "target1": 600.25,
     "target2": 729.5,
@@ -5453,7 +7486,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5597,7 +7630,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5987,26 +8020,26 @@
     "base": null,
     "elapsed": 1,
     "prob": {
-     "5": 0.1605,
-     "10": 0.2932,
-     "20": 0.5198,
-     "30": 0.6817
+     "5": 0.1607,
+     "10": 0.2936,
+     "20": 0.5205,
+     "30": 0.6827
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
      "0.25": 573.455575,
      "0.5": 594.806728,
-     "0.75": 625.414161
+     "0.75": 625.167327
     },
     "upside_atr": {
      "0.25": 1.86,
      "0.5": 3.59,
-     "0.75": 6.07
+     "0.75": 6.05
     },
     "window": {
      "p10": 4.6,
@@ -6018,7 +8051,7 @@
     "race": {
      "t1_first": 0.43,
      "stop_first": 0.564,
-     "n": 8842,
+     "n": 8808,
      "dist": {
       "t1_atr": 4.03,
       "stop_atr": 2.28
@@ -6044,7 +8077,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 ZWH27.CBT = 연속선 +0.0 (0.0%)"
     },
-    "n": 954,
+    "n": 952,
     "sym_n": 83,
     "ledger": {
      "hit": 0,
@@ -6367,7 +8400,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -6385,7 +8418,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6529,7 +8562,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6949,26 +8982,26 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-02 · D+33",
     "elapsed": 33,
     "prob": {
-     "5": 0.1986,
-     "10": 0.3557,
-     "20": 0.5932,
-     "30": 0.7453
+     "5": 0.2005,
+     "10": 0.3572,
+     "20": 0.5941,
+     "30": 0.746
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 63.385361,
-     "0.5": 70.934717,
-     "0.75": 75.653064
+     "0.25": 62.933423,
+     "0.5": 70.399627,
+     "0.75": 75.106581
     },
     "upside_atr": {
      "0.25": 1.72,
      "0.5": 3.17,
-     "0.75": 5.49
+     "0.75": 5.47
     },
     "window": {
      "p10": 5.2,
@@ -6991,7 +9024,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 CLG27.NYM = 연속선 -0.559998 (-0.689%)"
     },
-    "n": 966,
+    "n": 967,
     "sym_n": 71,
     "ledger": {
      "hit": 0,
@@ -7293,7 +9326,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -7306,7 +9339,7 @@
     "return_pct": -1.65,
     "pnl_usd": -1086.0,
     "alert": "12/09 ★ 고순도 상승 신호 4.5점",
-    "asof": "2026-12-20 11:58 KST",
+    "asof": "2026-12-20 13:58 KST",
     "unit": "USD/AUD",
     "target1": 0.665,
     "target2": 0.6715,
@@ -7328,7 +9361,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7472,7 +9505,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7899,46 +9932,46 @@
     "base": null,
     "elapsed": 7,
     "prob": {
-     "5": 0.1513,
-     "10": 0.2962,
-     "20": 0.535,
-     "30": 0.7
+     "5": 0.1508,
+     "10": 0.2961,
+     "20": 0.536,
+     "30": 0.7016
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 0.656489,
-     "0.5": 0.665726,
-     "0.75": 0.678862
+     "0.25": 0.656189,
+     "0.5": 0.665466,
+     "0.75": 0.678679
     },
     "upside_atr": {
      "0.25": 1.88,
-     "0.5": 3.61,
-     "0.75": 6.07
+     "0.5": 3.6,
+     "0.75": 6.05
     },
     "window": {
-     "p10": 4.9,
-     "p25": 9.3,
+     "p10": 4.8,
+     "p25": 9.2,
      "p50": 20.5,
-     "p75": 42.7,
+     "p75": 41.8,
      "p90": 66.0
     },
     "race": {
-     "t1_first": 0.003,
-     "stop_first": 0.997,
-     "n": 10194,
+     "t1_first": 0.001,
+     "stop_first": 0.999,
+     "n": 10148,
      "dist": {
-      "t1_atr": 3.47,
-      "stop_atr": -0.48
+      "t1_atr": 3.51,
+      "stop_atr": -0.55
      }
     },
     "race2": {
-     "t2_first": 0.003,
-     "stop_first": 0.997
+     "t2_first": 0.001,
+     "stop_first": 0.999
     },
     "levels": {
      "target1": 0.665,
@@ -7956,8 +9989,8 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 6AH27.CME = 연속선 -0.0004 (-0.062%)"
     },
-    "n": 953,
-    "sym_n": 70,
+    "n": 951,
+    "sym_n": 69,
     "ledger": {
      "hit": 0,
      "graded": 0,
@@ -8278,7 +10311,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -8287,11 +10320,11 @@
     "side": "buy",
     "entry_date": "2026-12-18",
     "entry_price": 45500.0,
-    "price": 46690.0,
-    "return_pct": 2.62,
-    "pnl_usd": 5950.0,
+    "price": 46490.0,
+    "return_pct": 2.18,
+    "pnl_usd": 4950.0,
     "alert": "12/17 바닥 매수 6점",
-    "asof": "2026-12-20 11:58 KST",
+    "asof": "2026-12-20 13:58 KST",
     "unit": "USD/BTC",
     "target1": 62515.0,
     "target2": 87700.0,
@@ -8313,7 +10346,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8457,7 +10490,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8855,26 +10888,26 @@
     "base": null,
     "elapsed": 1,
     "prob": {
-     "5": 0.1583,
-     "10": 0.2877,
-     "20": 0.5104,
-     "30": 0.6666
+     "5": 0.1563,
+     "10": 0.2861,
+     "20": 0.51,
+     "30": 0.6675
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 50510.542995,
-     "0.5": 54111.321038,
-     "0.75": 59231.502534
+     "0.25": 50124.729249,
+     "0.5": 53725.507293,
+     "0.75": 58845.688788
     },
     "upside_atr": {
-     "0.25": 1.85,
-     "0.5": 3.58,
-     "0.75": 6.04
+     "0.25": 1.84,
+     "0.5": 3.57,
+     "0.75": 6.03
     },
     "window": {
      "p10": 4.2,
@@ -8884,17 +10917,17 @@
      "p90": 66.1
     },
     "race": {
-     "t1_first": 0.292,
-     "stop_first": 0.688,
-     "n": 6761,
+     "t1_first": 0.276,
+     "stop_first": 0.708,
+     "n": 6747,
      "dist": {
-      "t1_atr": 7.62,
-      "stop_atr": 1.8
+      "t1_atr": 7.79,
+      "stop_atr": 1.63
      }
     },
     "race2": {
-     "t2_first": 0.13,
-     "stop_first": 0.726
+     "t2_first": 0.124,
+     "stop_first": 0.746
     },
     "levels": {
      "target1": 62515.0,
@@ -8906,13 +10939,13 @@
      "contract": "BTC=F",
      "offset": 0.0,
      "ratio": 1.0,
-     "date": "2026-12-19",
-     "continuous_close": 47315.0,
-     "contract_close": 47315.0,
+     "date": "2026-12-20",
+     "continuous_close": 46445.0,
+     "contract_close": 46445.0,
      "source": "active_contract",
-     "note": "2026-12-19 종가 기준 BTC=F = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-20 종가 기준 BTC=F = 연속선 +0.0 (0.0%)"
     },
-    "n": 854,
+    "n": 852,
     "sym_n": 64,
     "ledger": {
      "hit": 0,
@@ -9209,7 +11242,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -9227,7 +11260,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9371,7 +11404,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9755,16 +11788,16 @@
     "base": "최근 변곡(20일선 회복) 2026-12-01 · D+13",
     "elapsed": 13,
     "prob": {
-     "5": 0.2036,
-     "10": 0.3698,
-     "20": 0.6152,
-     "30": 0.7579
+     "5": 0.2034,
+     "10": 0.3696,
+     "20": 0.6153,
+     "30": 0.7586
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
      "0.25": 61.27629,
@@ -9797,7 +11830,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 HEG27.CME = 연속선 +0.0 (0.0%)"
     },
-    "n": 952,
+    "n": 950,
     "sym_n": 64,
     "ledger": {
      "hit": 0,
@@ -10111,7 +12144,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -10124,7 +12157,7 @@
     "return_pct": 3.3,
     "pnl_usd": 2930.0,
     "alert": "12/01 상승 신호 5.5점",
-    "asof": "2026-12-20 11:58 KST",
+    "asof": "2026-12-20 13:58 KST",
     "unit": "USD/oz",
     "target1": 973.0,
     "target2": 1019.0,
@@ -10146,7 +12179,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10247,7 +12280,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10596,26 +12629,26 @@
     "base": null,
     "elapsed": 3,
     "prob": {
-     "5": 0.186,
-     "10": 0.3306,
-     "20": 0.5623,
-     "30": 0.7112
+     "5": 0.1993,
+     "10": 0.3522,
+     "20": 0.5907,
+     "30": 0.7342
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 963.53712,
-     "0.5": 1006.573528,
-     "0.75": 1067.460264
+     "0.25": 976.366771,
+     "0.5": 1021.646149,
+     "0.75": 1085.554756
     },
     "upside_atr": {
      "0.25": 1.85,
-     "0.5": 3.61,
-     "0.75": 6.1
+     "0.5": 3.6,
+     "0.75": 6.07
     },
     "window": {
      "p10": 1.8,
@@ -10625,17 +12658,17 @@
      "p90": 35.8
     },
     "race": {
-     "t1_first": 0.678,
-     "stop_first": 0.32,
-     "n": 4470,
+     "t1_first": 0.715,
+     "stop_first": 0.283,
+     "n": 2840,
      "dist": {
-      "t1_atr": 2.24,
-      "stop_atr": 4.22
+      "t1_atr": 1.72,
+      "stop_atr": 4.39
      }
     },
     "race2": {
-     "t2_first": 0.552,
-     "stop_first": 0.443
+     "t2_first": 0.591,
+     "stop_first": 0.404
     },
     "levels": {
      "target1": 973.0,
@@ -10653,7 +12686,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 PAH27.NYM = 연속선 +10.200012 (1.123%)"
     },
-    "n": 954,
+    "n": 952,
     "sym_n": 77,
     "ledger": {
      "hit": 0,
@@ -10956,7 +12989,7 @@
    "risks": [],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -10974,7 +13007,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -11118,7 +13151,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11540,38 +13573,38 @@
     "asof": "2026-12-18",
     "partial": false,
     "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "base": "최근 변곡(20일선 이탈) 2026-10-14 · D+46",
-    "elapsed": 46,
+    "side": "buy",
+    "direction_label": "천장(매도 변곡)",
+    "base": "최근 변곡(20일선 회복) 2026-12-18 · D+0",
+    "elapsed": 0,
     "prob": {
-     "5": 0.2085,
-     "10": 0.4242,
-     "20": 0.7156,
-     "30": 0.8564
+     "5": 0.1393,
+     "10": 0.2567,
+     "20": 0.4689,
+     "30": 0.6421
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
-     "0.25": 6343.065368,
-     "0.5": 6643.334844,
-     "0.75": 6928.439195
+     "0.25": 7671.002633,
+     "0.5": 7945.89215,
+     "0.75": 8357.422655
     },
     "upside_atr": {
-     "0.25": 1.89,
-     "0.5": 3.77,
-     "0.75": 5.75
+     "0.25": 1.86,
+     "0.5": 3.57,
+     "0.75": 6.13
     },
     "window": {
-     "p10": 3.2,
-     "p25": 12.3,
-     "p50": 27.1,
-     "p75": 52.0,
-     "p90": 66.6
+     "p10": 5.0,
+     "p25": 9.9,
+     "p50": 23.9,
+     "p75": 38.5,
+     "p90": 65.6
     },
     "race": null,
     "race2": null,
@@ -11588,7 +13621,7 @@
      "note": "2026-12-18 종가 기준 ESH27.CME = 연속선 +156.939941 (2.175%)"
     },
     "n": 955,
-    "sym_n": 72,
+    "sym_n": 54,
     "ledger": {
      "hit": 0,
      "graded": 1,
@@ -11611,7 +13644,7 @@
      },
      "mae_days": 26.0
     },
-    "seal_id": "2026-12-18|ESH27|sell|v1",
+    "seal_id": "2026-12-18|ESH27|buy|v1",
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
@@ -11880,7 +13913,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -11893,7 +13926,7 @@
     "return_pct": 0.08,
     "pnl_usd": 106.18,
     "alert": "12/18 바닥 매수 4.5점",
-    "asof": "2026-12-20 11:58 KST",
+    "asof": "2026-12-20 13:58 KST",
     "unit": "pt",
     "target1": 22805.4,
     "target2": 25072.25,
@@ -11915,7 +13948,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-20 12:09 KST"
+    "checked_at": "2026-12-20 14:51 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -12055,7 +14088,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-20 12:09 KST",
+    "checked_at": "2026-12-20 14:51 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -12478,26 +14511,26 @@
     "base": null,
     "elapsed": 0,
     "prob": {
-     "5": 0.154,
-     "10": 0.287,
-     "20": 0.5211,
-     "30": 0.69
+     "5": 0.1543,
+     "10": 0.2875,
+     "20": 0.5222,
+     "30": 0.6914
     },
     "prob_base": {
      "5": 0.1734,
-     "10": 0.3188,
-     "20": 0.5459,
-     "30": 0.7021
+     "10": 0.319,
+     "20": 0.5462,
+     "30": 0.7024
     },
     "upside": {
      "0.25": 22659.024883,
-     "0.5": 23262.567538,
-     "0.75": 24131.250319
+     "0.5": 23259.078852,
+     "0.75": 24120.784262
     },
     "upside_atr": {
      "0.25": 1.87,
-     "0.5": 3.6,
-     "0.75": 6.09
+     "0.5": 3.59,
+     "0.75": 6.06
     },
     "window": {
      "p10": 3.8,
@@ -12507,17 +14540,17 @@
      "p90": 52.6
     },
     "race": {
-     "t1_first": 0.256,
-     "stop_first": 0.744,
-     "n": 8172,
+     "t1_first": 0.251,
+     "stop_first": 0.748,
+     "n": 8142,
      "dist": {
       "t1_atr": 2.29,
       "stop_atr": 0.85
      }
     },
     "race2": {
-     "t2_first": 0.075,
-     "stop_first": 0.915
+     "t2_first": 0.073,
+     "stop_first": 0.917
     },
     "levels": {
      "target1": 22805.4,
@@ -12535,7 +14568,7 @@
      "source": "active_contract",
      "note": "2026-12-18 종가 기준 ^HSI = 연속선 +0.0 (0.0%)"
     },
-    "n": 940,
+    "n": 938,
     "sym_n": 82,
     "ledger": {
      "hit": 0,
@@ -12893,6 +14926,798 @@
    "symbol": "",
    "name": "신규 상품 대기 슬롯 18",
    "label": "신규 상품 대기 슬롯 18",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 19,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 19",
+   "label": "신규 상품 대기 슬롯 19",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 20,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 20",
+   "label": "신규 상품 대기 슬롯 20",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 21,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 21",
+   "label": "신규 상품 대기 슬롯 21",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 22,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 22",
+   "label": "신규 상품 대기 슬롯 22",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 23,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 23",
+   "label": "신규 상품 대기 슬롯 23",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 24,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 24",
+   "label": "신규 상품 대기 슬롯 24",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 25,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 25",
+   "label": "신규 상품 대기 슬롯 25",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 26,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 26",
+   "label": "신규 상품 대기 슬롯 26",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 27,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 27",
+   "label": "신규 상품 대기 슬롯 27",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 28,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 28",
+   "label": "신규 상품 대기 슬롯 28",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 29,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 29",
+   "label": "신규 상품 대기 슬롯 29",
+   "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
+   "verdict": {
+    "side": "empty",
+    "label": "대기",
+    "emoji": "➕",
+    "tone": "empty",
+    "score": {
+     "buy": null,
+     "sell": null,
+     "threshold": null
+    },
+    "high_purity": false,
+    "purity_sides": [],
+    "confidence": "—",
+    "hold": false,
+    "grade": ""
+   },
+   "reasons": {
+    "summary": "아직 배정된 상품이 없는 예비 연구대입니다. 상품이 추가되면 매일 자동 추적이 시작됩니다.",
+    "items": []
+   },
+   "trends": {},
+   "levels": {},
+   "oi": null,
+   "risks": [],
+   "source": {},
+   "macro_event_guard": null,
+   "chairman_order": null,
+   "contract_pnl": null,
+   "position_guide": null,
+   "data_quality": {
+    "level": "empty",
+    "badge": "➕",
+    "label": "대기",
+    "reasons": [],
+    "checked": {}
+   },
+   "stages": null,
+   "counter": null,
+   "consistency": null,
+   "entry": null,
+   "lock": null,
+   "signal_aging": null,
+   "correlation_warning": null,
+   "high_purity_pinned": false,
+   "high_purity_pinned_date": null,
+   "high_purity_pinned_side": null,
+   "high_purity_pinned_side_label": null,
+   "high_purity_pinned_base_price": null,
+   "high_purity_pinned_stop_loss": null,
+   "high_purity_pinned_target1": null,
+   "high_purity_pinned_reasons": [],
+   "high_purity_pinned_score": null,
+   "high_purity_pinned_first_seen_at": null,
+   "high_purity_pinned_promoted": false,
+   "high_purity_pinned_week": null,
+   "high_purity_pinned_month": null,
+   "high_purity_pinned_live": false,
+   "high_purity_live": false
+  },
+  {
+   "slot": 30,
+   "status": "empty",
+   "symbol": "",
+   "name": "신규 상품 대기 슬롯 30",
+   "label": "신규 상품 대기 슬롯 30",
    "hint": "watchlist.json 에 상품을 추가하면 이 연구대가 자동으로 채워집니다.",
    "verdict": {
     "side": "empty",
