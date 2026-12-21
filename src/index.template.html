@@ -4201,6 +4201,23 @@
   .pgm-note{margin:6px 0 0;font-size:10px;line-height:1.45;color:#8fa8c0}
   body.pg-fly #pgMusic{bottom:calc(112px + env(safe-area-inset-bottom));max-height:52vh}
   @media (max-width:430px){ #pg-tools button{font-size:10px;padding:7px 6px} }
+  /* ══ 📸 (?v=144) 활공 인증샷 카메라 — HUD 버튼 · 플래시 · 미리보기/저장 모달 ══ */
+  #pg-shot{pointer-events:auto;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,233,168,.92);background:rgba(8,20,34,.82);color:#ffe9a8;
+    font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(4,10,20,.4);margin-bottom:2px;touch-action:manipulation}
+  #pg-shot:active{transform:scale(.92)}
+  #pgFlash{position:fixed;inset:0;z-index:95;background:#fff;opacity:0;pointer-events:none}
+  #pgFlash.on{animation:pgflash .16s ease-out}
+  @keyframes pgflash{0%{opacity:0}25%{opacity:.9}100%{opacity:0}}
+  #pgPhoto .pgs-sheet{max-width:420px;width:calc(100vw - 24px);max-height:92vh;overflow-y:auto;padding:14px 12px 12px;border-radius:22px;background:linear-gradient(170deg,#0f2238,#0a1626);color:#eaf4ff;border:1.5px solid rgba(201,162,39,.78);text-align:center;box-shadow:0 20px 60px rgba(2,8,18,.6)}
+  #pgPhoto .pgs-badge{display:inline-block;font-size:11px;font-weight:900;color:#ffe29a;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:3px 10px;margin-bottom:5px}
+  #pgPhoto h2{margin:2px 0 8px;font-size:18px;font-weight:900;color:#ffe9b0}
+  #pgPhotoImg{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:#08121e;margin:0 auto 8px}
+  #pgPhoto .pgs-meta{font-size:11.5px;color:#bfe9ff;margin:0 0 10px}
+  #pgPhoto .pgs-btns{display:flex;flex-direction:column;gap:8px}
+  #pgPhotoSave{display:block;border-radius:14px;padding:12px;font-weight:900;font-size:14px;color:#241c00;background:linear-gradient(140deg,#ffe9a8,#e0b840);text-decoration:none;cursor:pointer}
+  #pgPhotoClose{border:0;border-radius:14px;padding:11px;font-weight:900;font-size:13px;color:#eaf4ff;background:rgba(255,255,255,.12);font-family:inherit;cursor:pointer}
+  #pgPhoto{z-index:150!important}
+  body.pg-photo #pgHud,body.pg-photo #toast,body.pg-photo #pgPan{display:none!important}
 </style>
 </head>
 <body>
@@ -5605,6 +5622,7 @@
 <button type="button" id="pg-cta" title="200F 활공장 — 눌러서 패러글라이딩 활강 시작">🪂 도약하기</button>
 <button type="button" id="pg-music-deck" title="🎧 이어폰 · 활공 중 들을 음악 올리기">🎧 음악</button>
 <div id="pgFade"></div>
+<div id="pgFlash"></div>
 <div id="pgPan"><span>🪂 200F 꼭대기 활공장 — 구름바다 · 울릉도 · 동해안 파노라마</span><button type="button" id="pg-skip">건너뛰기 →</button></div>
 <div id="pgHud" class="hidden" role="status" aria-live="polite">
   <div class="pg-top">
@@ -5626,6 +5644,7 @@
     <button type="button" id="pg-music-flight" title="🎧 이어폰 음악">🎧 음악</button>
   </div>
   <div id="pgRight">
+    <button type="button" id="pg-shot" aria-label="활공 인증샷 찍기" title="📸 활공 인증샷 — 나와 풍경을 사진으로">📸</button>
     <button type="button" class="pgHold" id="pg-dive">⬇️ 급강하</button>
     <button type="button" class="pgHold" id="pg-brake">🪂 브레이크/플레어</button>
   </div>
@@ -5665,6 +5684,19 @@
   </div>
   <div class="pgm-volrow"><span>🔈</span><input type="range" id="pgm-vol" min="0" max="100" value="80" aria-label="음악 볼륨"><span id="pgm-volval">80%</span></div>
   <p class="pgm-note">내 기기의 음악 파일은 이 화면에서만 재생됩니다(서버·저장소에 올리지 않고 브라우저를 닫으면 사라집니다). 재생을 직접 누를 때만 소리가 나며, 이륙→활강→착지 중에도 끊기지 않고 이어서 재생됩니다.</p>
+</div>
+<!-- 📸 (?v=144) 활공 인증샷 미리보기·저장 모달 -->
+<div id="pgPhoto" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pgs-title">
+  <div class="pgs-sheet">
+    <span class="pgs-badge">📸 활공 인증샷 미리보기</span>
+    <h2 id="pgs-title">하늘을 나는 나와 독도·동해 풍경</h2>
+    <img id="pgPhotoImg" alt="200F 패러글라이딩 활공 인증샷">
+    <p class="pgs-meta" id="pgPhotoMeta"></p>
+    <div class="pgs-btns">
+      <a id="pgPhotoSave" href="#" download="dokdo-200f-paragliding.png">📥 사진 저장</a>
+      <button type="button" id="pgPhotoClose">✈️ 계속 활공하기 (닫기)</button>
+    </div>
+  </div>
 </div>
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;margin:0">이 전시관은 자바스크립트가 필요합니다.</p></noscript>

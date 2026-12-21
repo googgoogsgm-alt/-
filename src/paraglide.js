@@ -1477,7 +1477,8 @@ function pgStart(opts) {
   PG.ringsPassed = 0; PG.landingDone = false; PG.cloudOut = false; PG.guideOn = false;
   PG.result = null; PG.dragAcc = 0; PG.turnSmooth = 0; PG.rollSmooth = 0; PG.lapTime = 0;
   PG.x = 0; PG.y = PG.START_Y; PG.z = 11.2; PG.yaw = 0; PG.speed = 0; PG.sink = 0;
-  PG.dive = false; PG.brake = false; PG.firstPerson = false;
+  PG.dive = false; PG.brake = false; PG.firstPerson = false; PG.photoOpen = false;
+  document.body.classList.remove('pg-photo');
   PG.lastNow = performance.now();
   PG.rings.forEach(function (r) { r.passed = false; r.flash = 0; if (r.mesh) { r.mesh.visible = true; r.torus.material.opacity = 0.94; r.glow.material.opacity = 0.2; } });
   pgBuildRoute();
@@ -1545,6 +1546,8 @@ function pgStart(opts) {
 function pgRestore() {
   var s = PG.saved;
   var cam = state.camera;
+  /* 혹시 열려 있던 인증샷 미리보기 모달·클래스 정리 */
+  try { PG.photoOpen = false; document.body.classList.remove('pg-photo'); var pm = document.getElementById('pgPhoto'); if (pm) pm.classList.add('hidden'); } catch (ePm) {}
   if (s) {
     try { state.renderer.setPixelRatio(s.pr); } catch (e) {}
     try { state.renderer.shadowMap.enabled = s.shadow; } catch (e) {}
@@ -1993,6 +1996,8 @@ function pgFrame(dt) {
   var wdt = pgClamp((now - (PG.lastNow || now)) / 1000, 0, 0.34);
   PG.lastNow = now;
   var useDt = wdt > 0.001 ? wdt : dt;
+  /* 📸 인증샷 미리보기 중 — 비행을 잠시 멈춘다(음악은 계속, 닫으면 이어서 활공) */
+  if (PG.photoOpen) { state.renderer.render(state.scene, state.camera); return true; }
   /* 이륙 파노라마 2초 → 비행 전환 */
   if (PG.phase === 'panorama') {
     PG.tPan += useDt; PG.tPhase += useDt;
@@ -2270,10 +2275,123 @@ function pgmState() {
     panelOpen: !!(document.getElementById('pgMusic') && !document.getElementById('pgMusic').classList.contains('hidden')) };
 }
 
+/* ══════════════════════════════════════════════════════════════
+   📸 (?v=144) 활공 인증샷 카메라
+   — 클릭 즉시 renderer.render(scene, camera) 한 번 → 같은 태스크에서
+     gl.domElement 를 2D 캔버스에 drawImage 하고 워터마크를 합성한다.
+     (preserveDrawingBuffer 를 켜지 않아도 되어 평소 성능 저하가 없다.)
+   — 1인칭 중이면 잠시 3인칭 추격 시점으로 찍어 아바타+풍경이 함께 담기게 한다.
+   ══════════════════════════════════════════════════════════════ */
+function pgPhotoInit() {
+  function $(id) { return document.getElementById(id); }
+  var sh = $('pg-shot'); if (sh) sh.addEventListener('click', function (e) { e.preventDefault(); pgTakePhoto(); });
+  var cl = $('pgPhotoClose'); if (cl) cl.addEventListener('click', function (e) { e.preventDefault(); pgPhotoClose(); });
+  var ov = $('pgPhoto'); if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) pgPhotoClose(); });
+}
+function pgShutterSound() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    var ac = PG.shutterCtx || (PG.shutterCtx = new AC());
+    if (ac.state === 'suspended') { try { ac.resume(); } catch (e0) {} }
+    var t = ac.currentTime;
+    /* 짧은 셔터 "찰칵" — 고음→저음 스위프 2단 */
+    [0, 0.045].forEach(function (off, k) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(k ? 260 : 1500, t + off);
+      o.frequency.exponentialRampToValueAtTime(k ? 140 : 320, t + off + 0.045);
+      g.gain.setValueAtTime(0.0001, t + off);
+      g.gain.exponentialRampToValueAtTime(k ? 0.05 : 0.09, t + off + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.055);
+      o.connect(g); g.connect(ac.destination); o.start(t + off); o.stop(t + off + 0.065);
+    });
+  } catch (e) {}
+}
+function pgPhotoFlash() {
+  var f = document.getElementById('pgFlash'); if (!f) return;
+  f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  setTimeout(function () { f.classList.remove('on'); }, 220);
+}
+function pgTakePhoto() {
+  if (!PG.active || PG.phase !== 'flight' || PG.photoOpen) {
+    if (PG.active && PG.phase === 'panorama') toast('📸 이륙 파노라마가 끝나면 찍을 수 있어요', 1800);
+    else toast('📸 활공 중에만 인증샷을 찍을 수 있습니다', 1800);
+    return { ok: false };
+  }
+  var wasFP = PG.firstPerson;
+  if (wasFP) { PG.firstPerson = false; pgUpdateCamera(0.016); }   // 1인칭 → 잠시 3인칭으로 아바타+풍경 담기
+  var gl = state.renderer.domElement;
+  var W = gl.width, H = gl.height;
+  try { state.renderer.render(state.scene, state.camera); } catch (e0) {}
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var cx = cv.getContext('2d');
+  cx.drawImage(gl, 0, 0, W, H);
+  PG.photoCount = (PG.photoCount || 0) + 1;
+  PG.photoLast = null;
+  /* 하단 반투명 워터마크 바 */
+  var barH = Math.max(46, Math.round(H * 0.070));
+  cx.fillStyle = 'rgba(6,16,28,0.55)'; cx.fillRect(0, H - barH, W, barH);
+  cx.fillStyle = 'rgba(224,184,64,0.92)'; cx.fillRect(0, H - barH, W, Math.max(2, Math.round(H * 0.0022)));
+  var dk = new Date(Date.now() + 9 * 3600 * 1000);
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var ymd = dk.getUTCFullYear() + '.' + p2(dk.getUTCMonth() + 1) + '.' + p2(dk.getUTCDate());
+  var stamp = ymd + ' ' + p2(dk.getUTCHours()) + p2(dk.getUTCMinutes()) + p2(dk.getUTCSeconds());
+  var alt = Math.round(Math.max(0, PG.y - 0.02));
+  var txt = '🪂 독도국제무역 200F 패러글라이딩 · 고도 ' + alt + 'm · ' + ymd;
+  var fs = Math.round(barH * 0.40);
+  var fontOf = function (s) { return '800 ' + s + 'px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif'; };
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.font = fontOf(fs);
+  var tw = cx.measureText(txt).width;
+  if (tw > W * 0.93) { fs = Math.max(12, Math.floor(fs * (W * 0.93) / tw)); cx.font = fontOf(fs); }
+  cx.fillStyle = '#ffffff';
+  cx.fillText(txt, W / 2, H - barH * 0.52);
+  var Th = PG.tFlight || 0;
+  var url = '';
+  try { url = cv.toDataURL('image/png'); } catch (e1) {}
+  if (wasFP) PG.firstPerson = true;   // 1인칭 모드 유지(닫으면 1인칭으로 이어서)
+  if (!url || url.length < 5000) { toast('📸 사진을 만들지 못했습니다 — 잠시 후 다시 시도해 주세요', 2200); return { ok: false }; }
+  var img = document.getElementById('pgPhotoImg');
+  var save = document.getElementById('pgPhotoSave');
+  var meta = document.getElementById('pgPhotoMeta');
+  var fname = 'dokdo-200f-paragliding-' + stamp.replace(/[ .:]/g, '') + '.png';
+  if (img) img.src = url;
+  if (save) { save.setAttribute('href', url); save.setAttribute('download', fname); }
+  if (meta) meta.textContent = '🪂 고도 ' + alt + 'm · 비행 ' + Th.toFixed(1) + '초 · 링 ' + PG.ringsPassed + '/' + PG.rings.length + ' · ' + (wasFP ? '3인칭 셀피 구도' : '3인칭 추격 구도') + ' · ' + W + '×' + H + 'px';
+  PG.photoOpen = true;
+  var modal = document.getElementById('pgPhoto');
+  if (modal) modal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.body.classList.add('pg-photo');   /* 미리보기 동안 HUD·토스트를 숨겨 사진과 모달만 깔끔하게 */
+  state.modalOpenedAt = performance.now();
+  pgPhotoFlash(); pgShutterSound();
+  PG.photoLast = { alt: alt, time: +Th.toFixed(1), text: txt, w: W, h: H, len: url.length, filename: fname, firstPerson: wasFP };
+  return { ok: true, len: url.length, w: W, h: H, text: txt, filename: fname, firstPerson: wasFP };
+}
+function pgPhotoClose() {
+  var modal = document.getElementById('pgPhoto');
+  if (modal) modal.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  document.body.classList.remove('pg-photo');
+  var img = document.getElementById('pgPhotoImg'); if (img) img.removeAttribute('src');
+  var save = document.getElementById('pgPhotoSave'); if (save) { save.setAttribute('href', '#'); }
+  PG.photoOpen = false;
+  PG.lastNow = performance.now();   // 멈춘 동안의 시간이 비행에 더해지지 않게
+  return true;
+}
+function pgPhotoState() {
+  var m = document.getElementById('pgPhoto');
+  return { open: !!(m && !m.classList.contains('hidden')), paused: !!PG.photoOpen, last: PG.photoLast || null,
+           hasImg: !!(document.getElementById('pgPhotoImg') && /^data:image\/png/.test(document.getElementById('pgPhotoImg').getAttribute('src') || '')),
+           download: (document.getElementById('pgPhotoSave') || {}).getAttribute ? document.getElementById('pgPhotoSave').getAttribute('download') : null,
+           hrefLen: ((document.getElementById('pgPhotoSave') || {}).getAttribute ? document.getElementById('pgPhotoSave').getAttribute('href') || '' : '').length };
+}
+
 /* 부팅 시 지형·활공장·착지 패드가 준비됐는지 확인용 */
 function pgInit() {
   pgBindUi();
   pgmInit();
+  pgPhotoInit();
   pgBuildRoute();
 }
 
@@ -2374,5 +2492,9 @@ var PG_API = {
   musicOpen: pgmOpenPanel,
   musicClose: pgmClosePanel,
   musicNext: function () { pgmNext(false); },
-  musicPrev: pgmPrev
+  musicPrev: pgmPrev,
+  /* 📸 (?v=144) 활공 인증샷 카메라 */
+  photo: function () { return pgTakePhoto(); },
+  photoClose: pgPhotoClose,
+  photoState: pgPhotoState
 };
