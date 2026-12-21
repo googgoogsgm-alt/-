@@ -1133,6 +1133,19 @@ function pgBuildHarness(parent) {
   helmet.position.set(0, 1.56, 0.02); g.add(helmet);
   var visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.08), new THREE.MeshBasicMaterial({ color: 0x0d1a2a }));
   visor.position.set(0, 1.57, 0.19); g.add(visor);
+  /* 🎧 (?v=144) 이어폰/헤드셋 — 머리 양쪽 이어컵 + 금장 링 + 머리 띠 (가벼운 4메시) */
+  var ear = new THREE.Group(); ear.name = 'pg-earphones';
+  var earMat = pgStdMat({ color: 0x18202c, roughness: 0.45, metalness: 0.5, emissive: 0x0a1a2a, emissiveIntensity: 0.45 });
+  var earGold = pgStdMat({ color: 0xe0b840, roughness: 0.35, metalness: 0.6, emissive: 0x4a3400, emissiveIntensity: 0.5 });
+  [-1, 1].forEach(function (s) {
+    var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.06, 12), earMat);
+    cup.rotation.z = Math.PI / 2; cup.position.set(s * 0.228, 1.56, 0.02); ear.add(cup);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.017, 8, 16), earGold);
+    ring.rotation.y = Math.PI / 2; ring.position.set(s * 0.26, 1.56, 0.02); ear.add(ring);
+  });
+  var band = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.018, 6, 14, Math.PI), earMat);
+  band.position.set(0, 1.56, 0.02); ear.add(band);
+  g.add(ear); g.userData.earphones = ear;
   var torsoGeo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.19, 0.38, 4, 10) : new THREE.CylinderGeometry(0.19, 0.22, 0.55, 10);
   var torso = new THREE.Mesh(torsoGeo, pgStdMat({ color: 0x1f6f8b, roughness: 0.75 }));
   torso.position.set(0, 1.12, 0); g.add(torso);
@@ -1313,6 +1326,12 @@ function pgNearLaunchPad(p) {
 
 function pgTickDeck(dt) {
   var t = state.elapsed;
+  /* 🎧 음악 플레이어 — 활공장(도약 패드 근처)·활공 중에만 패널 유지, 1초 두 번 UI 갱신 */
+  try {
+    var mp = document.getElementById('pgMusic');
+    if (mp && !mp.classList.contains('hidden') && !document.body.classList.contains('pg-fly') && !document.body.classList.contains('pg-ready')) mp.classList.add('hidden');
+    pgmTick();
+  } catch (ePgMusic) {}
   /* 깃발 펄럭임 — 정점 사인파 */
   if (PG.flag) {
     var pos = PG.flag.mesh.geometry.attributes.position;
@@ -1450,6 +1469,9 @@ function pgStart(opts) {
   if (state.floor !== 200) { toast('🪂 200층 활공장에서만 도약할 수 있습니다', 2400); return false; }
   if (state.towerCam) towerView(null);
   if (state.seated) try { standUp(); } catch (e) {}
+  /* 1층 데크의 바깥 시야(OUT_LAYER·far 3200)가 착지/종료 뒤 다시 켜지도록 데크 상태를 초기화.
+     (이전에 데크에 서 있었다가 타워로 올라온 경우 deckMode 가 true 로 남아 재적용이 건너뛰어지던 문제) */
+  try { if (typeof TW !== 'undefined' && TW) TW.deckMode = false; } catch (eDm) {}
   document.body.classList.remove('pg-ready');
   PG.active = true; PG.phase = 'panorama'; PG.tPan = 0; PG.t = 0; PG.tFlight = 0; PG.tPhase = 0;
   PG.ringsPassed = 0; PG.landingDone = false; PG.cloudOut = false; PG.guideOn = false;
@@ -2076,9 +2098,182 @@ function pgGoLaunchDeck() {
   var sp = PG.jumpSpawn;
   towerRide(200, { x: sp.x, z: sp.z, yaw: sp.yaw, pitch: sp.pitch }, '200F 패러글라이드 활공장');
 }
+/* ══════════════════════════════════════════════════════════════
+   🎧 (?v=144) 이어폰 음악 업로드 & 연속 재생 플레이어 (활공장·활공 HUD)
+   — URL.createObjectURL 로만 재생: 파일을 HTML/저장소에 저장하지 않는다.
+   — 사용자가 [▶ 재생]을 눌렀을 때만 소리가 나고, 이륙·활강·착지 중에도
+     Audio 엘리먼트가 독립적으로 계속 이어서 재생한다(ended → 자동 다음 곡).
+   ══════════════════════════════════════════════════════════════ */
+function pgmInit() {
+  if (PG.music) return;
+  var audio = null;
+  try { audio = new Audio(); audio.preload = 'auto'; } catch (e) { audio = null; }
+  PG.music = { tracks: [], idx: -1, audio: audio, playing: false, loopAll: true, volume: 0.8, urls: [] };
+  if (audio) {
+    audio.volume = 0.8;
+    audio.addEventListener('ended', function () { pgmNext(true); });
+    audio.addEventListener('play', function () { PG.music.playing = true; pgmSyncUi(); });
+    audio.addEventListener('pause', function () { PG.music.playing = !audio.paused && !audio.ended; pgmSyncUi(); });
+    audio.addEventListener('loadedmetadata', function () { pgmSyncUi(); });
+    audio.addEventListener('error', function () { if (PG.music.idx >= 0) { toast('🎧 재생할 수 없는 파일이라 다음 곡으로 넘어갑니다', 2200); pgmNext(true); } });
+  }
+  function $(id) { return document.getElementById(id); }
+  function pgmFmt(sec) { if (!isFinite(sec)) return ''; var m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+  window.__pgm = window.__pgm || {};   /* 내부 핸들러 공유(같은 스코프) */
+  PG.music._ui = { $: $, fmt: pgmFmt };
+  var file = $('pgm-file');
+  if (file) file.addEventListener('change', function () {
+    var fs = file.files ? Array.prototype.slice.call(file.files) : [];
+    var added = 0;
+    fs.forEach(function (f) {
+      if (!f) return;
+      if (!(f.type && f.type.indexOf('audio/') === 0) && !/\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/i.test(f.name || '')) return;
+      var url = null;
+      try { url = URL.createObjectURL(f); } catch (e) { return; }
+      PG.music.tracks.push({ name: (f.name || ('음악 ' + (PG.music.tracks.length + 1))).replace(/\.[^.]+$/, ''), file: f.name || '', url: url, size: f.size || 0 });
+      PG.music.urls.push(url); added++;
+    });
+    try { file.value = ''; } catch (e2) {}
+    if (added > 0) {
+      if (PG.music.idx < 0) { PG.music.idx = 0; pgmLoad(false); }
+      pgmRenderList(); pgmSyncUi();
+      toast('🎧 음악 ' + added + '곡을 등록했습니다 — ▶ 재생을 누르면 활공 중에도 이어집니다', 2600);
+    } else if (fs.length) {
+      toast('🎧 오디오 파일(mp3·wav·m4a 등)만 올릴 수 있습니다', 2400);
+    }
+  });
+  var add = $('pgm-add'); if (add && file) add.addEventListener('click', function (e) { e.preventDefault(); file.click(); });
+  var play = $('pgm-play'); if (play) play.addEventListener('click', function (e) { e.preventDefault(); pgmPlayPause(); });
+  var next = $('pgm-next'); if (next) next.addEventListener('click', function (e) { e.preventDefault(); pgmNext(false); });
+  var prev = $('pgm-prev'); if (prev) prev.addEventListener('click', function (e) { e.preventDefault(); pgmPrev(); });
+  var loop = $('pgm-loop'); if (loop) loop.addEventListener('click', function (e) { e.preventDefault(); pgmToggleLoop(); });
+  var vol = $('pgm-vol'); if (vol) vol.addEventListener('input', function () { pgmSetVolume(Number(vol.value) / 100); });
+  var close = $('pgm-close'); if (close) close.addEventListener('click', function (e) { e.preventDefault(); pgmClosePanel(); });
+  ['pg-music-deck', 'pg-music-flight'].forEach(function (id) {
+    var b = $(id);
+    if (b) b.addEventListener('click', function (e) { e.preventDefault(); pgmTogglePanel(); });
+  });
+  pgmRenderList(); pgmSyncUi();
+}
+function pgmLoad(autoplay) {
+  var M = PG.music; if (!M || !M.audio) return false;
+  var tr = M.tracks[M.idx];
+  if (!tr) { M.audio.removeAttribute('src'); return false; }
+  try { M.audio.src = tr.url; M.audio.volume = M.volume; M.audio.currentTime = 0; } catch (e) {}
+  M.playing = false;
+  if (autoplay) pgmPlay();
+  pgmRenderList(); pgmSyncUi();
+  return true;
+}
+function pgmPlay() {
+  var M = PG.music; if (!M) return;
+  if (!M.tracks.length) { toast('🎧 먼저 [📂 음악 추가]로 음악을 등록해 주세요', 2200); return; }
+  if (M.idx < 0) M.idx = 0;
+  if (!M.audio) { toast('🎧 이 브라우저에서는 음악 재생을 지원하지 않습니다', 2200); return; }
+  if (!M.audio.src) pgmLoad(false);
+  var pr = M.audio.play();
+  if (pr && pr.catch) pr.catch(function () { toast('🎧 재생이 막혔습니다 — ▶ 재생을 한 번 더 눌러 주세요', 2200); pgmSyncUi(); });
+}
+function pgmPlayPause() {
+  var M = PG.music; if (!M || !M.audio) return;
+  if (!M.tracks.length) { pgmPlay(); return; }
+  if (M.audio.paused) pgmPlay(); else M.audio.pause();
+}
+function pgmNext(auto) {
+  var M = PG.music; if (!M || !M.tracks.length) return;
+  var last = M.tracks.length - 1;
+  if (auto && !M.loopAll && M.idx >= last) { M.playing = false; pgmSyncUi(); return; }
+  M.idx = (M.idx + 1) % M.tracks.length;
+  pgmLoad(true);
+}
+function pgmPrev() {
+  var M = PG.music; if (!M || !M.tracks.length) return;
+  if (M.audio && M.audio.currentTime > 3) { try { M.audio.currentTime = 0; } catch (e) {} pgmSyncUi(); return; }
+  M.idx = (M.idx - 1 + M.tracks.length) % M.tracks.length;
+  pgmLoad(true);
+}
+function pgmToggleLoop() {
+  var M = PG.music; if (!M) return;
+  M.loopAll = !M.loopAll; pgmSyncUi();
+  toast(M.loopAll ? '🔁 전체반복 켜짐 — 마지막 곡 뒤 처음 곡으로 돌아갑니다' : '➡️ 전체반복 꺼짐 — 마지막 곡이 끝나면 멈춥니다', 2000);
+}
+function pgmSetVolume(v) {
+  var M = PG.music; if (!M) return;
+  M.volume = pgClamp(v, 0, 1); if (M.audio) M.audio.volume = M.volume;
+  pgmSyncUi();
+}
+function pgmRemoveTrack(i) {
+  var M = PG.music; if (!M || i < 0 || i >= M.tracks.length) return;
+  var wasCur = (i === M.idx), wasPlaying = M.audio && !M.audio.paused;
+  var tr = M.tracks.splice(i, 1)[0];
+  try { URL.revokeObjectURL(tr.url); } catch (e) {}
+  if (!M.tracks.length) { if (M.audio) { M.audio.pause(); M.audio.removeAttribute('src'); } M.idx = -1; }
+  else if (wasCur) { M.idx = Math.min(i, M.tracks.length - 1); pgmLoad(!!wasPlaying); }
+  else if (i < M.idx) M.idx--;
+  pgmRenderList(); pgmSyncUi();
+}
+function pgmRenderList() {
+  var M = PG.music; var list = document.getElementById('pgm-list'); if (!list || !M) return;
+  if (!M.tracks.length) { list.innerHTML = '<div class="pgm-empty">등록된 곡이 없습니다 · 여러 곡을 한 번에 골라도 됩니다</div>'; return; }
+  var html = '';
+  for (var i = 0; i < M.tracks.length; i++) {
+    html += '<div class="pgm-item' + (i === M.idx ? ' cur' : '') + '" data-i="' + i + '"><span>' + (i === M.idx && M.playing ? '▶' : (i + 1)) + '</span><span class="pgm-nm">' + pgEsc(M.tracks[i].name) + '</span><button type="button" class="pgm-del" data-del="' + i + '" aria-label="곡 삭제">✕</button></div>';
+  }
+  list.innerHTML = html;
+  Array.prototype.forEach.call(list.querySelectorAll('.pgm-del'), function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); pgmRemoveTrack(parseInt(b.getAttribute('data-del'), 10)); });
+  });
+  Array.prototype.forEach.call(list.querySelectorAll('.pgm-item'), function (it) {
+    it.addEventListener('click', function () { var i = parseInt(it.getAttribute('data-i'), 10); if (i === PG.music.idx) pgmPlayPause(); else { PG.music.idx = i; pgmLoad(true); } });
+  });
+}
+function pgEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function pgmSyncUi() {
+  var M = PG.music; if (!M) return;
+  var playing = !!(M.audio && !M.audio.paused && !M.audio.ended);
+  M.playing = playing;
+  var btn = document.getElementById('pgm-play'); if (btn) btn.textContent = playing ? '⏸ 일시정지' : '▶ 재생';
+  var lb = document.getElementById('pgm-loop'); if (lb) { lb.classList.toggle('on', !!M.loopAll); lb.textContent = M.loopAll ? '🔁 전체반복 켜짐' : '➡️ 전체반복 꺼짐'; }
+  var now = document.getElementById('pgm-now');
+  if (now) {
+    var tr = M.tracks[M.idx];
+    if (!tr) now.textContent = '🎵 등록된 곡이 없습니다 — [📂 음악 추가]로 내 폰의 음악을 고르세요';
+    else {
+      var cur = (M.audio && isFinite(M.audio.currentTime)) ? M.audio.currentTime : 0;
+      var dur = (M.audio && isFinite(M.audio.duration)) ? M.audio.duration : 0;
+      now.textContent = (playing ? '♪ 재생 중 · ' : '⏸ 선택된 곡 · ') + (M.idx + 1) + '/' + M.tracks.length + ' · ' + tr.name + (dur ? ' (' + M._ui.fmt(cur) + ' / ' + M._ui.fmt(dur) + ')' : '');
+    }
+  }
+  var v = document.getElementById('pgm-vol'); if (v && Math.abs(Number(v.value) / 100 - M.volume) > 0.01) v.value = String(Math.round(M.volume * 100));
+  var vv = document.getElementById('pgm-volval'); if (vv) vv.textContent = Math.round(M.volume * 100) + '%';
+  ['pg-music-deck', 'pg-music-flight'].forEach(function (id) { var b = document.getElementById(id); if (b) b.textContent = playing ? '🎧♪ 음악' : '🎧 음악'; });
+}
+function pgmTogglePanel() { var p = document.getElementById('pgMusic'); if (!p) return; p.classList.toggle('hidden'); if (!p.classList.contains('hidden')) { pgmRenderList(); pgmSyncUi(); } }
+function pgmOpenPanel() { var p = document.getElementById('pgMusic'); if (p) { p.classList.remove('hidden'); pgmRenderList(); pgmSyncUi(); } }
+function pgmClosePanel() { var p = document.getElementById('pgMusic'); if (p) p.classList.add('hidden'); }
+function pgmSetVolumeAny() {}
+/* 프레임마다 재생 시간 표시 갱신은 가볍게 1초에 한 번만 */
+function pgmTick() {
+  var M = PG.music; if (!M || !M.audio) return;
+  var p = document.getElementById('pgMusic'); if (!p || p.classList.contains('hidden')) return;
+  var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if (nowMs - (M._lastTick || 0) < 500) return;
+  M._lastTick = nowMs; pgmSyncUi();
+}
+function pgmState() {
+  var M = PG.music; if (!M) return { ready: false, count: 0 };
+  var a = M.audio;
+  return { ready: true, count: M.tracks.length, idx: M.idx, name: (M.tracks[M.idx] || {}).name || null, names: M.tracks.map(function (t) { return t.name; }),
+    playing: !!(a && !a.paused && !a.ended), paused: a ? a.paused : true, currentTime: a ? +(a.currentTime || 0).toFixed(2) : 0,
+    duration: a && isFinite(a.duration) ? +a.duration.toFixed(2) : null, loopAll: M.loopAll, volume: M.volume,
+    srcBlob: !!(a && a.src && a.src.indexOf('blob:') === 0), heap: M.tracks.map(function (t) { return { name: t.name, size: t.size, blob: t.url.indexOf('blob:') === 0 }; }),
+    panelOpen: !!(document.getElementById('pgMusic') && !document.getElementById('pgMusic').classList.contains('hidden')) };
+}
+
 /* 부팅 시 지형·활공장·착지 패드가 준비됐는지 확인용 */
 function pgInit() {
   pgBindUi();
+  pgmInit();
   pgBuildRoute();
 }
 
@@ -2173,5 +2368,11 @@ var PG_API = {
     } catch (e4) { out.dokdoErr = String(e4); }
     return out;
   },
-  reward: function () { return pgLoadDaily(); }
+  reward: function () { return pgLoadDaily(); },
+  /* 🎧 (?v=144) 이어폰 음악 플레이어 */
+  musicState: pgmState,
+  musicOpen: pgmOpenPanel,
+  musicClose: pgmClosePanel,
+  musicNext: function () { pgmNext(false); },
+  musicPrev: pgmPrev
 };

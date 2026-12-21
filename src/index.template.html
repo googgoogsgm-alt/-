@@ -4168,6 +4168,39 @@
   #pgResult .pgr-btns button{border:0;border-radius:14px;padding:12px 12px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
   #pgResult #pgR-again{background:linear-gradient(140deg,#ffe9a8,#e0b840);color:#241c00}
   #pgResult #pgR-close{background:rgba(255,255,255,.12);color:#eaf4ff}
+  /* ══ 🎧 (?v=144) 이어폰 음악 업로드·연속 재생 플레이어 (활공장·활공 전용) ══ */
+  #pg-music-deck{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(144px + env(safe-area-inset-bottom));z-index:33;
+    display:none;align-items:center;gap:6px;border:1.5px solid rgba(255,233,168,.9);cursor:pointer;font-family:inherit;font-weight:900;font-size:13px;color:#ffe9a8;
+    background:rgba(8,20,34,.86);border-radius:16px;padding:10px 14px;box-shadow:0 6px 20px rgba(9,15,28,.3)}
+  #pg-music-deck:active{transform:scale(.96)}
+  body.pg-ready #pg-music-deck{display:flex}
+  body.modal-open #pg-music-deck,body.pg-fly #pg-music-deck,body.tower-view #pg-music-deck{display:none!important}
+  #pgMusic{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:75;width:min(94vw,460px);max-height:66vh;overflow-y:auto;
+    background:linear-gradient(170deg,#0f2238,#0a1626);color:#eaf4ff;border:1.5px solid rgba(224,184,64,.75);border-radius:20px;box-shadow:0 18px 50px rgba(2,8,18,.6);
+    padding:12px 12px 10px;font-family:inherit}
+  #pgMusic.hidden{display:none}
+  .pgm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .pgm-head b{font-size:15px;font-weight:900;color:#ffe9a8}
+  #pgm-close{border:1px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-weight:900;font-size:12px;padding:5px 10px;cursor:pointer}
+  #pgm-now{font-size:12px;font-weight:800;color:#bfe9ff;background:rgba(127,227,255,.08);border:1px solid rgba(127,227,255,.22);border-radius:12px;padding:7px 10px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pgm-row{display:flex;gap:6px;margin-bottom:7px}
+  .pgm-btn{flex:1;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.08);color:#eaf4ff;font-family:inherit;font-weight:900;font-size:12px;padding:9px 8px;cursor:pointer}
+  .pgm-btn.on{background:linear-gradient(140deg,#ffe9a8,#e0b840);color:#241c00;border-color:#fff3cf}
+  #pgm-list{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto;margin-bottom:8px}
+  .pgm-item{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(255,255,255,.05);padding:7px 8px;font-size:12px;font-weight:800;color:#dbe9f7;cursor:pointer}
+  .pgm-item.cur{border-color:rgba(127,227,255,.7);background:rgba(127,227,255,.12);color:#fff}
+  .pgm-item .pgm-nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pgm-item .pgm-del{border:0;background:transparent;color:#ff9c7a;font-size:13px;font-weight:900;padding:2px 5px;cursor:pointer}
+  .pgm-empty{font-size:11.5px;color:#9fb4cc;text-align:center;padding:6px 0}
+  .pgm-ctrl{display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:8px}
+  .pgm-c{border:1px solid rgba(255,255,255,.3);border-radius:14px;background:rgba(255,255,255,.09);color:#eaf4ff;font-family:inherit;font-weight:900;font-size:15px;padding:10px 14px;min-width:54px;cursor:pointer}
+  .pgm-c.main{flex:1;background:linear-gradient(140deg,#ffe9a8,#e0b840);color:#241c00;border:0;font-size:14px}
+  .pgm-volrow{display:flex;align-items:center;gap:8px;font-size:14px}
+  .pgm-volrow input[type=range]{flex:1;accent-color:#e0b840}
+  #pgm-volval{font-size:11.5px;font-weight:800;color:#ffe9a8;min-width:36px;text-align:right}
+  .pgm-note{margin:6px 0 0;font-size:10px;line-height:1.45;color:#8fa8c0}
+  body.pg-fly #pgMusic{bottom:calc(112px + env(safe-area-inset-bottom));max-height:52vh}
+  @media (max-width:430px){ #pg-tools button{font-size:10px;padding:7px 6px} }
 </style>
 </head>
 <body>
@@ -5570,6 +5603,7 @@
 
 <!-- 🪂 (?v=144) 200층 꼭대기 활공장 · 패러글라이딩 활강 HUD -->
 <button type="button" id="pg-cta" title="200F 활공장 — 눌러서 패러글라이딩 활강 시작">🪂 도약하기</button>
+<button type="button" id="pg-music-deck" title="🎧 이어폰 · 활공 중 들을 음악 올리기">🎧 음악</button>
 <div id="pgFade"></div>
 <div id="pgPan"><span>🪂 200F 꼭대기 활공장 — 구름바다 · 울릉도 · 동해안 파노라마</span><button type="button" id="pg-skip">건너뛰기 →</button></div>
 <div id="pgHud" class="hidden" role="status" aria-live="polite">
@@ -5589,6 +5623,7 @@
   <div id="pg-tools">
     <button type="button" id="pg-view">👁 3인칭 → 1인칭</button>
     <button type="button" id="pg-sound">🔇 바람 소리</button>
+    <button type="button" id="pg-music-flight" title="🎧 이어폰 음악">🎧 음악</button>
   </div>
   <div id="pgRight">
     <button type="button" class="pgHold" id="pg-dive">⬇️ 급강하</button>
@@ -5612,6 +5647,24 @@
       <button type="button" id="pgR-close">🏖️ 1층 해변 데크에서 마무리</button>
     </div>
   </div>
+</div>
+<!-- 🎧 (?v=144) 이어폰 음악 업로드 & 연속 재생 플레이어 — 활공장·활공 HUD 전용 -->
+<div id="pgMusic" class="hidden" role="dialog" aria-label="이어폰 음악 플레이어">
+  <div class="pgm-head"><b>🎧 이어폰 · 활공 음악</b><button type="button" id="pgm-close" aria-label="닫기">✕ 닫기</button></div>
+  <div id="pgm-now">🎵 등록된 곡이 없습니다 — [📂 음악 추가]로 내 폰의 음악을 고르세요</div>
+  <input type="file" id="pgm-file" accept="audio/*" multiple style="display:none">
+  <div class="pgm-row">
+    <button type="button" id="pgm-add" class="pgm-btn">📂 음악 추가</button>
+    <button type="button" id="pgm-loop" class="pgm-btn on">🔁 전체반복 켜짐</button>
+  </div>
+  <div id="pgm-list"><div class="pgm-empty">등록된 곡이 없습니다 · 여러 곡을 한 번에 골라도 됩니다</div></div>
+  <div class="pgm-ctrl">
+    <button type="button" id="pgm-prev" class="pgm-c" aria-label="이전 곡">⏮ 이전</button>
+    <button type="button" id="pgm-play" class="pgm-c main">▶ 재생</button>
+    <button type="button" id="pgm-next" class="pgm-c" aria-label="다음 곡">다음 ⏭</button>
+  </div>
+  <div class="pgm-volrow"><span>🔈</span><input type="range" id="pgm-vol" min="0" max="100" value="80" aria-label="음악 볼륨"><span id="pgm-volval">80%</span></div>
+  <p class="pgm-note">내 기기의 음악 파일은 이 화면에서만 재생됩니다(서버·저장소에 올리지 않고 브라우저를 닫으면 사라집니다). 재생을 직접 누를 때만 소리가 나며, 이륙→활강→착지 중에도 끊기지 않고 이어서 재생됩니다.</p>
 </div>
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;margin:0">이 전시관은 자바스크립트가 필요합니다.</p></noscript>
