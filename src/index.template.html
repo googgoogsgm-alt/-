@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🪂 (?v=145) 패러글라이딩 내 캐릭터 탑승 — 회장님 피드백 "뛰어 내리면 내 캐릭터가 아니라 왠 나무인형이 페러글라이딩 하네. 각자의 캐릭터가 해야지" ① paraglide.js 가짜 파일럿 인형(헬멧·재킷·팔다리) 메시 제거 — 비행 시작 때 실제 내 캐릭터(state.avatar: 방문자 로봇·회장님 힙한 토끼 등 지금 장착한 캐릭터)를 승객 캐리어(pg-rider-carrier)로 옮겨 하네스에 앉힌 채 윙 아래에 매단다 · 글라이더 위치·방위(yaw)·선회 기울기(roll)·피치(pitch) 그대로 동기화 ② 하네스(등받이·좌판·어깨끈)와 서스펜션 라인(윙 10점 → 캐릭터 어깨·등, 어깨 → 하네스 옆)을 캐릭터 파츠 피벗(legL·armL)에서 잰 엉덩이·어깨 높이와 어깨 반폭에 맞춰 매 비행 시작 때 재구성 ③ 1인칭일 때만 아바타·하네스를 숨기고 3인칭 복귀·📸 인증샷(1인칭 중 촬영 포함) 때는 실제 캐릭터가 화면에 잘 보이게(3인칭 추격 카메라 lookAt 을 살짝 내림) ④ 🎧 3D 이어폰은 가짜 파일럿 머리가 아니라 현재 캐릭터 머리(첫 머리 메시 Box3 폭·높이)에 맞춰 씌우고 음악 재생 중에만 표시, 착지·종료 시 머리에서 깔끔히 제거 ⑤ 착지·「✕ 활공 종료」 후 아바타를 장면으로 되돌려 1층 해변 데크에 원래 스케일·포즈로 복원(날던 방향을 바라봄) · 200F 거치대 옆 하네스도 사람 인형 없이 금장 스탠드에 걸린 빈 하네스로 ⑥ 검증용 __gallery.paraglide.state().rider 추가 · 🔊 (?v=145 추가 지시) "바람소리를 꺼도 계속 들려" 수정: paraglide.js pgAudioStop 이 게인 cancelScheduledValues+setValueAtTime(0)·소스 정지·컨텍스트 close 를 각각 실행하고 pgAudioTick/pgFrame 이 !soundOn 일 때 게인 0 유지 · 2F·120F 창밖 파도(AMBIENCE)가 200F 활공장·활공 중 계속 울리던 버그 — setVistaFloor 200F 에서 AMBIENCE.stop() 누락 수정 + pgStart 에서 AMBIENCE·DECK_SURF 정지 · 검증용 __gallery.paraglide.audio() 추가. 요청 범위 외 무변경 -->
 <!-- ⚡ (?v=141) 세계 라이브 캠 돔 — "불러오기 바로바로": 유튜브·썸네일·HLS 호스트 사전 연결(DNS/TLS 웜업) -->
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin>
@@ -19999,9 +20000,12 @@
         DOKDO_LIVE.stop(false);
         if (state.vistaIsland) state.vistaIsland.visible = true;
       }
-      /* 🔬 3F 연구실·📜 27F 기록관은 실내다 — 2층 창밖 파도 소리를 이 층까지 끌고 오지 않는다 */
-      if (f === 3 || f === 27 || f === 108) AMBIENCE.stop();
-      else if (VISTA_STATE.sound) AMBIENCE.start(); else AMBIENCE.stop();
+      /* 🔬 3F 연구실·📜 27F 기록관은 실내다 — 2층 창밖 파도 소리를 이 층까지 끌고 오지 않는다
+         🪂 (?v=145) 120F → 200F 활공장: 옛 코드는 200F 에서도 VISTA_STATE.sound 가 켜져 있으면 AMBIENCE.start() 를 불렀는데
+         그 안의 floorOn()(2·120F) 이 false 라 그냥 돌아가 — 120F/2F 에서 켜 둔 창밖 파도(갈색 노이즈 저역)가
+         200F 활공장과 활공 내내 계속 들렸다(회장님 "바람소리를 꺼도 계속 들려"). 이제 2F·120F 에서만 켜고 나머지 층은 반드시 stop() */
+      if (VISTA_STATE.sound && (f === 2 || f === 120)) AMBIENCE.start();
+      else AMBIENCE.stop();
     } else {
       if (state.scene && state.floorFog1) state.scene.fog = state.floorFog1;
       cam.layers.disable(OUT_LAYER);

@@ -1,5 +1,26 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   🪂 (?v=144) 200층 꼭대기 활공장 + 패러글라이딩 활강
+   🪂 (?v=145) 200층 꼭대기 활공장 + 패러글라이딩 활강 — 내 캐릭터가 직접 탑승
+   ──────────────────────────────────────────────────────────────────────────
+   · (?v=145) 회장님 피드백 "뛰어 내리면 내 캐릭터가 아니라 왠 나무인형이 패러글라이딩 하네":
+     가짜 파일럿 인형(헬멧·재킷·팔다리) 메시를 없앴다. 비행 시작 때 실제 내 캐릭터
+     (state.avatar — 방문자 로봇 · 회장님 힙한 토끼 등 지금 장착한 그 캐릭터)를
+     리그의 승객 캐리어(pg-rider-carrier)로 옮겨 하네스에 앉아 윙 아래에 매달려 날고,
+     글라이더의 위치·방위(yaw)·선회 기울기(roll)·피치(pitch)를 그대로 따라간다.
+     하네스(좌석·등받이·어깨끈)와 서스펜션 라인은 캐릭터 파츠에서 잰 키·어깨폭
+     (legL/armL 피벗 높이)에 맞춰 매 비행 시작 때 다시 맞춘다.
+     · 1인칭일 때만 아바타·하네스를 숨기고(시야 확보), 3인칭 복귀·📸 인증샷(1인칭 중 촬영 포함)
+       때는 실제 캐릭터가 화면에 그대로 보인다. 착지·종료 뒤에는 아바타를 장면으로 되돌려
+       1층 해변 데크에 원래 스케일·포즈로 세운다.
+     · 🎧 3D 이어폰은 가짜 파일럿 머리가 아니라 실제 캐릭터 머리(첫 번째 머리 메시의 Box3 폭·높이)에
+       맞춰 씌우고, 음악 재생 중에만 보이며 착지·종료 시 머리에서 깔끔히 제거한다.
+   · 🔊 (?v=145 추가 지시 — 회장님 실기기 "바람소리를 꺼도 계속 들려"):
+     끄는 즉시 바람 게인을 cancelScheduledValues + setValueAtTime(0) 으로 0 고정하고 소스 정지·분리·
+     컨텍스트 close 를 각각 따로 실행(예전엔 한 try 라 앞 단계 예외 시 close() 를 건너뛸 수 있었다).
+     프레임 루프(pgAudioTick·pgFrame)도 !soundOn 이면 게인을 다시 올리지 않고 0 유지.
+     전시관의 2F·120F 창밖 파도(AMBIENCE)·1F 데크 잔파도(DECK_SURF)도 활공 중엔 끈다 —
+     setVistaFloor 가 200F에서 AMBIENCE.stop() 을 누락해 120F의 바다 소리가 활공 내내 바람처럼 들리던 버그 수정.
+   ──────────────────────────────────────────────────────────────────────────
+   · (?v=144) 200층 꼭대기 활공장 + 패러글라이딩 활강
    ──────────────────────────────────────────────────────────────────────────
    · 200F 크라운 남쪽 통유리 문(3m) 밖으로 이어지는 외곽 활공장(Launch Deck)
      이륙 발사대 · 금장 난간(남쪽 이륙 방향 개방) · 독도국제무역 깃발 · 바람자루
@@ -35,7 +56,11 @@ var PG = {
   USE_KEY: 'mg_pg_use_v1',
   DIVE_SINK: 6.8, DIVE_SPEED: 5.0, BRAKE_SINK: 0.80, BRAKE_SPEED: 7.6,
   TURN_RATE: 0.46, START_Y: 721.8,
-  far: {}, deckMeshes: {}, built: false
+  far: {}, deckMeshes: {}, built: false,
+  /* (?v=145) 내 캐릭터 탑승 — 승객 캐리어·하네스·이어폰·마운트 상태 */
+  carrier: null, harness: null, earphones: null, rider: null, riderMetrics: null,
+  /* (?v=145) 바람 소리 검증용 — 마지막 바람 gain 노드·컨텍스트 참조 */
+  lastWindGain: null, lastWindCtx: null
 };
 
 /* ── 작은 수학 · 노이즈 도우미 ────────────────────────────────── */
@@ -915,11 +940,14 @@ function pgBuildLaunchDeck200() {
     var foot = twBox(0.8, 0.1, 1.1, sx, 0.05, 0.5, L.brass); rack.add(foot);
   });
   rack.add(twBox(5.6, 0.12, 0.16, 0, 1.46, 0.5, L.champagne));
-  /* 거치대 옆 해네스 · 파일럿(간이) */
+  /* 거치대 옆 해네스 (?v=145 — 사람 인형 없이 금장 스탠드에 걸어 둔 빈 하네스) */
   var rig = new THREE.Group();
   rig.position.set(-6.0, Y, -0.4);
   g.add(rig);
-  pgBuildHarness(rig);
+  rig.add(twBox(0.9, 0.08, 0.9, 0, 0.04, -0.30, L.brass));
+  rig.add(twCyl(0, -0.30, 0.055, 0, 1.62, 10, L.champagne, 0.06));
+  rig.add(twBox(0.56, 0.07, 0.32, 0, 1.60, -0.16, L.champagne));
+  pgBuildHarness(rig, { hipY: 1.14, shY: 1.52, shX: 0.25, w: 0.5 });
   state.colliders.push({ type: 'circle', x: -7.2, z: -2.2, r: 1.5, level: 200 });
   state.colliders.push({ type: 'circle', x: -6.0, z: -0.4, r: 0.7, level: 200 });
 
@@ -1120,46 +1148,46 @@ function pgBuildWingMesh(kind) {
   return grp;
 }
 
-/* 파일럿 하네스 + 간이 인물 (거치대/비행 공용) */
-function pgBuildHarness(parent) {
-  var L = twLuxMats();
+/* ══════════════════════════════════════════════════════════════════════════
+   (?v=145) 패러글라이딩 하네스 — 사람 인형은 없다.
+   실제 내 캐릭터가 이 좌석(등받이 + 좌판 + 어깨끈)에 앉아 윙 아래에 매달린다.
+   opt.hipY · shY · shX 는 캐릭터의 엉덩이·어깨 피벗 높이·어깨 반폭(파츠에서 measaured).
+   ══════════════════════════════════════════════════════════════════════════ */
+function pgBuildHarness(parent, opt) {
+  opt = opt || {};
   var g = new THREE.Group();
+  g.name = 'pg-harness';
   parent.add(g);
-  /* 좌석 가방(하네스) */
-  var seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.46), pgStdMat({ color: 0x1c2f4a, roughness: 0.8 }));
-  seat.position.set(0, 0.95, 0); g.add(seat);
-  /* 인물 — 금색 헬멧 · 청록 재킷 */
-  var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10), pgStdMat({ color: 0xe8c357, roughness: 0.35, metalness: 0.35 }));
-  helmet.position.set(0, 1.56, 0.02); g.add(helmet);
-  var visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.08), new THREE.MeshBasicMaterial({ color: 0x0d1a2a }));
-  visor.position.set(0, 1.57, 0.19); g.add(visor);
-  /* 🎧 (?v=144) 이어폰/헤드셋 — 머리 양쪽 이어컵 + 금장 링 + 머리 띠 (가벼운 4메시) */
-  var ear = new THREE.Group(); ear.name = 'pg-earphones';
-  var earMat = pgStdMat({ color: 0x18202c, roughness: 0.45, metalness: 0.5, emissive: 0x0a1a2a, emissiveIntensity: 0.45 });
-  var earGold = pgStdMat({ color: 0xe0b840, roughness: 0.35, metalness: 0.6, emissive: 0x4a3400, emissiveIntensity: 0.5 });
+  var hipY = (opt.hipY != null) ? opt.hipY : 0.42;
+  var shY = (opt.shY != null) ? opt.shY : 0.85;
+  var shX = (opt.shX != null) ? opt.shX : 0.25;
+  var w = (opt.w != null) ? opt.w : Math.max(0.42, shX * 1.9);
+  var span = Math.max(0.22, shY - hipY);
+  var seatMat = pgStdMat({ color: 0x1c2f4a, roughness: 0.8 });
+  var strapMat = pgStdMat({ color: 0x14243a, roughness: 0.7, metalness: 0.15 });
+  var goldMat = pgStdMat({ color: 0xd9b248, roughness: 0.4, metalness: 0.5 });
+  /* 등받이(에어백) — 캐릭터 등 뒤 */
+  var back = new THREE.Mesh(new THREE.BoxGeometry(w, Math.max(0.34, span * 0.95), 0.14), seatMat);
+  back.position.set(0, hipY + span * 0.44, -0.27); g.add(back);
+  /* 좌판 — 엉덩이 아래 (다리 앞쪽으로는 안 나온다) */
+  var seat = new THREE.Mesh(new THREE.BoxGeometry(w * 1.06, 0.09, 0.40), seatMat);
+  seat.position.set(0, hipY - 0.055, -0.04); g.add(seat);
+  /* 금장 트림 — 등받이 윗선 */
+  var trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.035, 0.15), goldMat);
+  trim.position.set(0, hipY + span * 0.92, -0.27); g.add(trim);
+  /* 어깨끈 2줄 + 금장 고리 — 등받이 → 어깨 위 */
   [-1, 1].forEach(function (s) {
-    var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.06, 12), earMat);
-    cup.rotation.z = Math.PI / 2; cup.position.set(s * 0.228, 1.56, 0.02); ear.add(cup);
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.017, 8, 16), earGold);
-    ring.rotation.y = Math.PI / 2; ring.position.set(s * 0.26, 1.56, 0.02); ear.add(ring);
+    var st = new THREE.Mesh(new THREE.BoxGeometry(0.07, span + 0.22, 0.05), strapMat);
+    st.position.set(s * (shX + 0.035), (hipY + shY) * 0.5 + 0.10, -0.15); g.add(st);
+    var loop = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.02, 6, 12), goldMat);
+    loop.position.set(s * (shX + 0.035), shY + 0.10, -0.06); loop.rotation.x = Math.PI / 2; g.add(loop);
   });
-  var band = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.018, 6, 14, Math.PI), earMat);
-  band.position.set(0, 1.56, 0.02); ear.add(band);
-  g.add(ear); g.userData.earphones = ear;
-  var torsoGeo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.19, 0.38, 4, 10) : new THREE.CylinderGeometry(0.19, 0.22, 0.55, 10);
-  var torso = new THREE.Mesh(torsoGeo, pgStdMat({ color: 0x1f6f8b, roughness: 0.75 }));
-  torso.position.set(0, 1.12, 0); g.add(torso);
-  [-0.16, 0.16].forEach(function (sx) {
-    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.5, 8), pgStdMat({ color: 0x1b2533, roughness: 0.85 }));
-    leg.position.set(sx, 0.58, 0.14); leg.rotation.x = 0.35; g.add(leg);
-    var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.42, 8), pgStdMat({ color: 0x1f6f8b, roughness: 0.8 }));
-    arm.position.set(sx * 1.9, 1.34, 0.12); arm.rotation.z = sx * 5.2; arm.rotation.x = -0.5; g.add(arm);
-  });
-  g.userData.pilot = g;
+  g.userData.fit = { hipY: hipY, shY: shY, shX: shX, w: w };
   return g;
 }
 
-/* 조종석(비행 중 플레이어) — 윙 + 서스펜션 라인 + 파일럿 */
+/* 조종석(비행 중 플레이어) — 윙 + 승객 캐리어 + 하네스 + 서스펜션 라인
+   (?v=145) 승객 캐리어(pg-rider-carrier) 안에 실제 state.avatar 가 들어온다. */
 function pgBuildFlightRig() {
   if (PG.rig) return PG.rig;
   var rig = new THREE.Group();
@@ -1169,29 +1197,251 @@ function pgBuildFlightRig() {
   var wing = pgBuildWingMesh('flight');
   wing.position.set(0, 0.55, 0);
   rig.add(wing);
-  var harness = pgBuildHarness(rig);
-  harness.position.set(0, -2.05, 0);   // 매달린 파일럿: 윙 아래 2.6m
-  /* 서스펜션 라인 — 윙 앞뒤 모서리 → 하네스 (얇은 LineSegments 1개) */
-  var lpos = [];
-  var span = 8.6;
-  var pts = [[-3.9, 0.75, 0.55], [-2.0, 0.86, 1.0], [0, 0.95, 1.18], [2.0, 0.86, 1.0], [3.9, 0.75, 0.55],
-             [-3.6, 0.6, -0.55], [-1.8, 0.72, -0.7], [0, 0.8, -0.45], [1.8, 0.72, -0.7], [3.6, 0.6, -0.55]];
-  pts.forEach(function (p) {
-    lpos.push(p[0], p[1], p[2], 0, -1.45, 0.02);
-  });
+  /* 승객 캐리어 — 아바타의 발밑(y=0)이 리그 로컬 -1.72 → 월드 PG.y (발밑 고도) */
+  var carrier = new THREE.Group();
+  carrier.name = 'pg-rider-carrier';
+  carrier.position.set(0, -1.72, 0);
+  rig.add(carrier);
+  PG.carrier = carrier;
+  PG.harness = pgBuildHarness(carrier, {});
+  /* 서스펜션 라인 — 윙 앞뒤 모서리 → 아바타 어깨·등 (매 비행 시작 때 아바타 키에 맞춰 갱신) */
   var lgeo = new THREE.BufferGeometry();
-  lgeo.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3));
+  lgeo.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
   var lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0xf4eede, transparent: true, opacity: 0.72, toneMapped: false }));
+  lines.name = 'pg-risers';
+  lines.frustumCulled = false;
   rig.add(lines);
-  /* 블롭 그림자(가짜 원형 그림자) — 실시간 그림자 대신 */
+  rig.userData.lines = lines;
+  /* 블롭 그림자(가짜 원형 그림자) — 실시간 그림자 대신, 아바타 발밑 높이 */
   var blob = new THREE.Mesh(new THREE.CircleGeometry(1.1, 20),
     new THREE.MeshBasicMaterial({ color: 0x061018, transparent: true, opacity: 0.25, depthWrite: false, toneMapped: false }));
   blob.rotation.x = -Math.PI / 2;
-  blob.position.set(0, -3.0, 0);
+  blob.position.set(0, -1.70, 0);
   rig.add(blob);
   rig.userData.blob = blob;
   PG.rig = rig;
   return rig;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   (?v=145) 내 캐릭터 탑승 — 측정 · 탑승/하차 · 자세 · 이어폰 · 라인 맞춤
+   ══════════════════════════════════════════════════════════════════════════ */
+function pgDisposeGroup(g) {
+  if (!g) return;
+  try {
+    g.traverse(function (o) {
+      if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+      if (o.material) {
+        var ms = Object.prototype.toString.call(o.material) === '[object Array]' ? o.material : [o.material];
+        ms.forEach(function (m) { if (m && m.dispose) m.dispose(); });
+      }
+    });
+  } catch (e) {}
+}
+
+/* 지금 장착한 캐릭터(로봇·회장님 힙한 토끼 등)의 치수 — 파츠 피벗에서 직접 잰다 */
+function pgRiderMetrics() {
+  var parts = state.avatarParts || {};
+  var legL = parts.legL, armL = parts.armL;
+  var hipY = (legL && legL.position) ? legL.position.y : 0.42;
+  var shY = (armL && armL.position) ? armL.position.y : 0.85;
+  var shX = (armL && armL.position) ? Math.abs(armL.position.x) : 0.25;
+  /* 머리(첫 번째 머리 메시 = 스컬/얼굴) 박스 — 머리 그룹 로컬 좌표로 변환 */
+  var head = parts.head, skull = head && head.children && head.children[0];
+  var hb = null;
+  if (skull && skull.geometry) {
+    try {
+      if (!skull.geometry.boundingBox) skull.geometry.computeBoundingBox();
+      var bb = skull.geometry.boundingBox.clone();
+      skull.updateMatrix();
+      bb.applyMatrix4(skull.matrix);
+      hb = bb;
+    } catch (eHb) { hb = null; }
+  }
+  if (!hb) hb = new THREE.Box3(new THREE.Vector3(-0.25, 0.02, -0.22), new THREE.Vector3(0.25, 0.40, 0.22));
+  return {
+    hipY: hipY, shY: shY, shX: shX, head: head, headBox: hb, parts: parts,
+    kind: (parts.kind === 'rabbit' || (state.fig && state.fig.kind === 'rabbit')) ? 'rabbit' : 'robot',
+    capY: (legL && legL.position) ? Math.max(hipY * 2, shY + 0.4) : (shY + 0.55)
+  };
+}
+
+/* 비행 자세 — 하네스에 앉아 팔을 올려 라이저를 잡고 다리를 앞으로 살짝 굽힌다 */
+function pgPoseRider(M) {
+  M = M || PG.riderMetrics || pgRiderMetrics();
+  var p = M.parts;
+  if (!p) return;
+  if (p.rig) { p.rig.position.y = 0; p.rig.rotation.set(0, 0, 0); }
+  if (p.head) p.head.rotation.set(0.04, 0, 0);
+  if (p.legL) p.legL.rotation.x = -0.50;
+  if (p.legR) p.legR.rotation.x = -0.62;
+  if (p.armL) { p.armL.rotation.set(-2.55, 0, -0.20); }
+  if (p.armR) { p.armR.rotation.set(-2.55, 0, 0.20); }
+  if (M.kind === 'rabbit') {
+    if (p.armR) p.armR.rotation.x = -2.35;        /* 토끼는 마이크 든 손을 살짝 앞에 */
+    if (p.earL) { p.earL.rotation.x = -0.26; p.earL.rotation.z = p.earL.userData.baseZ || 0; }
+    if (p.earR) { p.earR.rotation.x = -0.26; p.earR.rotation.z = p.earR.userData.baseZ || 0; }
+  }
+}
+
+/* 하차 뒤 자세 원복 — 다음 animateFigure 가 다시 걷기·대기 자세를 그린다 */
+function pgResetRiderPose() {
+  var p = state.avatarParts;
+  if (!p) return;
+  var rabbit = !!(p.kind === 'rabbit' || (state.fig && state.fig.kind === 'rabbit'));
+  if (p.rig) { p.rig.position.y = 0; p.rig.rotation.set(0, 0, 0); }
+  if (p.head) p.head.rotation.set(0, 0, 0);
+  if (p.legL) p.legL.rotation.x = 0;
+  if (p.legR) p.legR.rotation.x = 0;
+  if (p.armL) { p.armL.rotation.x = 0; p.armL.rotation.z = rabbit ? -0.21 : -0.13; }
+  if (p.armR) { p.armR.rotation.x = rabbit ? -0.18 : 0; p.armR.rotation.z = rabbit ? 0.16 : 0.13; }
+  if (rabbit) {
+    if (p.earL) { p.earL.rotation.x = 0; p.earL.rotation.z = p.earL.userData.baseZ || 0; }
+    if (p.earR) { p.earR.rotation.x = 0; p.earR.rotation.z = p.earR.userData.baseZ || 0; }
+  }
+}
+
+/* 서스펜션 라인 — 윙 앞뒤 10개 지점 → 아바타 어깨(좌·우)·등, 그리고 어깨 → 하네스 옆 */
+function pgUpdateRigLines(M) {
+  var rig = PG.rig; if (!rig) return;
+  var lines = rig.userData.lines; if (!lines) return;
+  var cy = PG.carrier ? PG.carrier.position.y : -1.72;
+  var shY = cy + M.shY + 0.05, shX = M.shX + 0.035;
+  var hipY = cy + M.hipY + 0.12;
+  var anchors = [[-3.9, 0.75, 0.55], [-2.0, 0.86, 1.0], [0, 0.95, 1.18], [2.0, 0.86, 1.0], [3.9, 0.75, 0.55],
+                 [-3.6, 0.6, -0.55], [-1.8, 0.72, -0.7], [0, 0.8, -0.45], [1.8, 0.72, -0.7], [3.6, 0.6, -0.55]];
+  var pos = [];
+  anchors.forEach(function (a) {
+    var side = a[0] < -0.01 ? -1 : (a[0] > 0.01 ? 1 : 0);
+    var ex = side * shX, ey = shY + (side === 0 ? 0.06 : 0), ez = side === 0 ? -0.12 : 0.03;
+    pos.push(a[0], a[1], a[2], ex, ey, ez);
+  });
+  [-1, 1].forEach(function (s) {
+    pos.push(s * shX, shY, 0.03, s * (M.shX * 0.82), hipY, -0.20);
+  });
+  var g2 = lines.geometry;
+  g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g2.computeBoundingSphere();
+  lines.frustumCulled = false;
+}
+
+/* 🎧 이어폰(헤드셋) — 실제 캐릭터 머리 폭·높이에 맞춰 씌운다 (가짜 파일럿 머리 없음) */
+function pgMountEarphones(M) {
+  pgUnmountEarphones();
+  var head = M && M.head;
+  if (!head) return null;
+  var b = M.headBox;
+  var hw = Math.max(0.12, (b.max.x - b.min.x) / 2);
+  var hh = Math.max(0.11, (b.max.y - b.min.y) / 2);
+  var cy = (b.max.y + b.min.y) / 2, cz = (b.max.z + b.min.z) / 2;
+  var cupR = Math.min(hw * 0.34, hh * 0.62);
+  var cupH = cupR * 0.72;
+  var cupX = hw + cupR * 0.22;
+  var ear = new THREE.Group();
+  ear.name = 'pg-earphones';
+  var earMat = pgStdMat({ color: 0x18202c, roughness: 0.45, metalness: 0.5, emissive: 0x0a1a2a, emissiveIntensity: 0.45 });
+  var earGold = pgStdMat({ color: 0xe0b840, roughness: 0.35, metalness: 0.6, emissive: 0x4a3400, emissiveIntensity: 0.5 });
+  var cupGeo = new THREE.CylinderGeometry(1, 1, 1, 14);
+  var ringGeo = new THREE.TorusGeometry(1, 0.19, 8, 18);
+  var bandGeo = new THREE.TorusGeometry(1, 0.09, 6, 18, Math.PI);
+  [-1, 1].forEach(function (s) {
+    var cup = new THREE.Mesh(cupGeo, earMat);
+    cup.rotation.z = Math.PI / 2;
+    cup.scale.set(cupR, cupH, cupR);
+    cup.position.set(s * cupX, cy, cz);
+    ear.add(cup);
+    var ring = new THREE.Mesh(ringGeo, earGold);
+    ring.rotation.y = Math.PI / 2;
+    ring.scale.setScalar(cupR);
+    ring.position.set(s * (cupX + cupH * 0.42), cy, cz);
+    ear.add(ring);
+  });
+  var band = new THREE.Mesh(bandGeo, earMat);
+  band.scale.set(hw + cupR * 0.16, hh + cupR * 0.16, Math.min(hw, hh) + cupR * 0.1);
+  band.position.set(0, cy, cz);
+  ear.add(band);
+  ear.userData.fit = { hw: hw, hh: hh, cy: cy, cz: cz, cupR: cupR, cupX: cupX, headName: head.name || 'head' };
+  ear.visible = false;
+  head.add(ear);
+  PG.earphones = ear;
+  pgSyncEarphones();
+  return ear;
+}
+function pgUnmountEarphones() {
+  var e = PG.earphones;
+  if (e && e.parent) { try { e.parent.remove(e); } catch (err) {} }
+  if (e) pgDisposeGroup(e);
+  PG.earphones = null;
+}
+function pgSyncEarphones() {
+  var e = PG.earphones; if (!e) return;
+  var playing = !!(PG.active && PG.music && PG.music.playing);
+  var show = playing && !PG.firstPerson;   // 1인칭이면 머리째 숨으므로 이어폰도 숨김
+  if (show !== e.visible) e.visible = show;
+}
+
+/* 1인칭일 때만 아바타·하네스를 숨긴다 — 3인칭·📸 촬영 때는 실제 내 캐릭터가 보인다 */
+function pgSyncRiderVisibility() {
+  if (!PG.active) return;
+  var show = !PG.firstPerson;
+  if (PG.carrier) PG.carrier.visible = show;
+  if (state.avatar && state.avatar.parent === PG.carrier) state.avatar.visible = show;
+  pgSyncEarphones();
+}
+
+/* 비행 시작 — 실제 내 캐릭터를 승객 캐리어로 옮긴다 */
+function pgMountAvatar() {
+  var av = state.avatar, fig = state.fig;
+  var carrier = PG.carrier;
+  if (!av || !carrier) return false;
+  if (PG.rider && av.parent === carrier) return true;
+  var M = pgRiderMetrics();
+  PG.rider = {
+    parent: av.parent || state.scene,
+    pos: av.position.clone(),
+    rot: av.rotation.clone(),
+    scale: av.scale.clone(),
+    tagVis: (fig && fig.tag) ? fig.tag.visible : null,
+    bubVis: (fig && fig.bubble && fig.bubble.sprite) ? fig.bubble.sprite.visible : null,
+    shadowVis: (M.parts && M.parts.shadow) ? M.parts.shadow.visible : null
+  };
+  carrier.add(av);
+  av.position.set(0, 0, 0);
+  av.rotation.set(0, 0, 0);
+  av.scale.set(1, 1, 1);
+  av.visible = !PG.firstPerson;
+  if (fig && fig.tag) fig.tag.visible = false;
+  if (fig && fig.bubble && fig.bubble.sprite) fig.bubble.sprite.visible = false;
+  if (M.parts && M.parts.shadow) M.parts.shadow.visible = false;
+  PG.riderMetrics = M;
+  pgPoseRider(M);
+  /* 하네스 크기 맞춤 — 캐릭터 엉덩이·어깨 높이에 맞춰 새로 만든다 */
+  if (PG.harness) { try { carrier.remove(PG.harness); pgDisposeGroup(PG.harness); } catch (eH) {} }
+  PG.harness = pgBuildHarness(carrier, { hipY: M.hipY, shY: M.shY, shX: M.shX, w: Math.max(0.42, M.shX * 1.9) });
+  pgUpdateRigLines(M);
+  pgMountEarphones(M);
+  pgSyncRiderVisibility();
+  return true;
+}
+
+/* 비행 종료·착지 — 아바타를 장면으로 되돌리고 원래 스케일·자세로 복원 */
+function pgUnmountAvatar() {
+  var r = PG.rider, av = state.avatar;
+  pgUnmountEarphones();
+  if (!r || !av) { if (av) av.visible = true; PG.rider = null; return false; }
+  try { if (av.parent !== r.parent) r.parent.add(av); } catch (e) {}
+  av.position.copy(r.pos);
+  av.rotation.copy(r.rot);
+  av.scale.copy(r.scale);
+  av.visible = true;
+  var fig = state.fig;
+  if (fig && fig.tag && r.tagVis != null) fig.tag.visible = r.tagVis;
+  if (fig && fig.bubble && fig.bubble.sprite && r.bubVis != null) fig.bubble.sprite.visible = r.bubVis;
+  if (state.avatarParts && state.avatarParts.shadow && r.shadowVis != null) state.avatarParts.shadow.visible = r.shadowVis;
+  pgResetRiderPose();
+  PG.rider = null;
+  PG.riderMetrics = null;
+  return true;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1413,6 +1663,7 @@ function pgAudioStart() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     var ctx = new AC();
+    try { if (ctx.state === 'suspended' && ctx.resume) { var pr0 = ctx.resume(); if (pr0 && pr0.catch) pr0.catch(function () {}); } } catch (eRs) {}
     var len = ctx.sampleRate * 2;
     var buf = ctx.createBuffer(1, len, ctx.sampleRate);
     var d = buf.getChannelData(0);
@@ -1425,25 +1676,58 @@ function pgAudioStart() {
     src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
     src.start();
     PG.audio = { ctx: ctx, src: src, filt: filt, gain: gain };
+    PG.lastWindGain = gain; PG.lastWindCtx = ctx;   /* 검증용 참조(꺼진 뒤 gain.value 확인) */
   } catch (e) { PG.audio = null; }
 }
+/* (?v=145) 바람 게인 즉시 0 — 예약된 램프(setTargetAtTime 등)까지 모두 취소하고 0 으로 고정 */
+function pgAudioSilence(a) {
+  a = a || PG.audio;
+  if (!a || !a.gain) return;
+  try {
+    var p = a.gain.gain;
+    var now = (a.ctx && isFinite(a.ctx.currentTime)) ? a.ctx.currentTime : 0;
+    try { if (p.cancelScheduledValues) p.cancelScheduledValues(now); } catch (eC) {}
+    try { if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(now); } catch (eCh) {}
+    try { if (p.setValueAtTime) p.setValueAtTime(0, now); else p.value = 0; } catch (eS) {}
+    try { p.value = 0; } catch (eV) {}
+  } catch (e) {}
+}
 function pgAudioStop() {
-  if (!PG.audio) return;
-  try { PG.audio.src.stop(); PG.audio.ctx.close(); } catch (e) {}
+  var a = PG.audio;
+  if (!a) return;
+  /* (?v=145) 끄기 즉시 게인 0 → 소스 정지·분리 → 컨텍스트 닫기.
+     각 단계를 따로 try — 앞 단계가 예외를 내도 다음 단계가 반드시 진행(예전엔 한 try 라 close() 를 건너뛸 수 있었다) */
+  pgAudioSilence(a);
   PG.audio = null;
+  try { a.src.stop(); } catch (e1) {}
+  try { a.src.disconnect(); } catch (e2) {}
+  try { a.filt.disconnect(); } catch (e3) {}
+  try { a.gain.disconnect(); } catch (e4) {}
+  try { var pr = a.ctx.close(); if (pr && pr.catch) pr.catch(function () {}); } catch (e5) {}
 }
 function pgAudioTick() {
-  if (!PG.audio || !PG.soundOn) return;
+  /* (?v=145) 꺼짐 상태(!soundOn)면 프레임 루프가 돌아도 게인을 다시 올리지 않는다 — 0 유지 */
+  if (!PG.soundOn) { if (PG.audio) pgAudioSilence(); return; }
+  if (!PG.audio) return;
+  var ctx = PG.audio.ctx;
+  if (!ctx || ctx.state === 'closed') { PG.audio = null; return; }
+  if (ctx.state === 'suspended') { try { var pr2 = ctx.resume(); if (pr2 && pr2.catch) pr2.catch(function () {}); } catch (eR) {} return; }
   var sp = PG.speed || 12, dive = PG.dive ? 1 : 0;
   var g = pgClamp(0.06 + (sp - 7) * 0.022 + dive * 0.05, 0.03, 0.22) * (PG.phase === 'flight' ? 1 : 0.3);
   try {
-    PG.audio.gain.gain.setTargetAtTime(g, PG.audio.ctx.currentTime, 0.15);
-    PG.audio.filt.frequency.setTargetAtTime(320 + sp * 24 + dive * 300, PG.audio.ctx.currentTime, 0.15);
+    PG.audio.gain.gain.setTargetAtTime(g, ctx.currentTime, 0.15);
+    PG.audio.filt.frequency.setTargetAtTime(320 + sp * 24 + dive * 300, ctx.currentTime, 0.15);
   } catch (e) {}
+}
+/* (?v=145) 전시관 바다 파도(2F·120F 창밖 소리) · 1F 야외 해변 데크 잔파도 소리도
+   갈색 노이즈 저역이라 활공 중에는 바람 소리처럼 들린다 — 200F 활공장·활공 중에는 확실히 끈다 */
+function pgSilenceGalleryAmbience() {
+  try { if (typeof AMBIENCE !== 'undefined' && AMBIENCE && AMBIENCE.stop) AMBIENCE.stop(); } catch (e1) {}
+  try { if (typeof DECK_SURF !== 'undefined' && DECK_SURF && DECK_SURF.stop) DECK_SURF.stop(); } catch (e2) {}
 }
 function pgToggleSound() {
   PG.soundOn = !PG.soundOn;
-  if (PG.soundOn) pgAudioStart(); else pgAudioStop();
+  if (PG.soundOn) { pgAudioStart(); pgAudioTick(); } else { pgAudioStop(); }
   var b = document.getElementById('pg-sound');
   if (b) { b.classList.toggle('on', PG.soundOn); b.textContent = PG.soundOn ? '🔊 바람 소리 켜짐' : '🔇 바람 소리'; }
   return PG.soundOn;
@@ -1467,6 +1751,9 @@ function pgInputTurn() {
 function pgStart(opts) {
   if (PG.active) return false;
   if (state.floor !== 200) { toast('🪂 200층 활공장에서만 도약할 수 있습니다', 2400); return false; }
+  /* (?v=145) 활공 중에는 전시관 바다 파도·데크 잔파도(둘 다 갈색 노이즈 저역)를 끈다 —
+     "바람소리를 꺼도 계속 들려" 제보: 2F·120F 창밖 소리가 200F·활공까지 따라왔다 */
+  pgSilenceGalleryAmbience();
   if (state.towerCam) towerView(null);
   if (state.seated) try { standUp(); } catch (e) {}
   /* 1층 데크의 바깥 시야(OUT_LAYER·far 3200)가 착지/종료 뒤 다시 켜지도록 데크 상태를 초기화.
@@ -1527,13 +1814,13 @@ function pgStart(opts) {
   cam.layers.enable(0); cam.layers.enable(OUT_LAYER);
   cam.near = 1.3; cam.far = 6000; cam.fov = 68; cam.updateProjectionMatrix();
   state.scene.fog = new THREE.Fog(0xcfe1f0, 1900, 6200);
-  state.avatar.visible = false;
   state.firstPerson = false;
   if (typeof state.seated !== 'undefined') state.seated = null;
-  /* 목표 비행기 + 사운드 UI */
+  /* 목표 비행기 + 사운드 UI — (?v=145) 가짜 파일럿 대신 실제 내 캐릭터를 태운다 */
   var rig = pgBuildFlightRig();
   rig.visible = true;
-  rig.position.set(0, (PG.deckY || TW.Y200) + 2.25, PG.z);
+  rig.position.set(0, (PG.deckY || TW.Y200) + 1.72, PG.z);
+  pgMountAvatar();
   document.body.classList.add('pg-fly', 'pg-panorama');
   var hud = document.getElementById('pgHud'); if (hud) hud.classList.remove('hidden');
   var pan = document.getElementById('pgPan'); if (pan) pan.classList.add('show');
@@ -1559,11 +1846,13 @@ function pgRestore() {
   /* 숨긴 실내 복원 */
   PG.hidden.forEach(function (c) { c.visible = true; });
   PG.hidden = [];
+  /* (?v=145) 실제 내 캐릭터를 리그에서 꺼내 장면으로 되돌린다 (원래 스케일·포즈 복원) */
+  try { pgUnmountAvatar(); } catch (eUnm) {}
+  if (PG.rig) { PG.rig.visible = false; }
   if (state.vistaGroup) state.vistaGroup.children.forEach(function (ch) { if (ch && !ch.isLight && ch.userData && ch.userData.pgWasHidden) { /* noop */ } });
   if (state.vistaSea) state.vistaSea.visible = false;
   if (TW.clouds) TW.clouds.visible = false;
   if (PG.ringsGroup) PG.ringsGroup.visible = true;
-  if (PG.rig) PG.rig.visible = false;
   if (PG.splashGroup) PG.splashGroup.visible = false;
   if (PG.landingPad) PG.landingPad.beam.visible = false;
   PG.saved = null;
@@ -1587,6 +1876,7 @@ function pgExitToDeck(reason) {
   if (state.avatar) state.avatar.visible = true;
   teleport({ x: x, z: z, yaw: yaw, pitch: 0.06, floor: 1 });
   state.floorY = towerFloorY(1);
+  if (state.avatar) state.avatar.rotation.y = yaw;   /* (?v=145) 착지 후 날던 방향을 본다 */
   updateCamera(1);
   if (reason === 'abort') toast('🪂 활공을 종료하고 1층 해변 데크로 돌아왔습니다', 2600);
   return true;
@@ -1603,6 +1893,7 @@ function pgToggleFirst() {
   PG.firstPerson = !PG.firstPerson;
   var b = document.getElementById('pg-view');
   if (b) b.textContent = PG.firstPerson ? '👁 1인칭 → 3인칭' : '👁 3인칭 → 1인칭';
+  pgSyncRiderVisibility();   /* (?v=145) 1인칭일 때만 내 캐릭터를 숨긴다 */
   return PG.firstPerson;
 }
 
@@ -1668,6 +1959,7 @@ function pgLandNow() {
   if (state.avatar) state.avatar.visible = true;
   teleport({ x: x, z: z, yaw: yawL, pitch: 0.08, floor: 1 });
   state.floorY = towerFloorY(1);
+  if (state.avatar) state.avatar.rotation.y = yawL;   /* (?v=145) 착지 뒤 날던 방향을 본다 */
   updateCamera(1);
   pgShowResult(PG.result);
 }
@@ -1941,6 +2233,7 @@ function pgStep(dt) {
 
 /* ── 카메라: 3인칭 추격 / 1인칭 · 이륙 파노라마 ───────────── */
 function pgUpdateCamera(dt) {
+  pgSyncRiderVisibility();   /* (?v=145) 1인칭일 때만 아바타·하네스 숨김(3인칭·📸는 실제 캐릭터 표시) */
   var cam = state.camera;
   cam.rotation.z = 0;
   if (PG.phase === 'panorama') {
@@ -1948,14 +2241,14 @@ function pgUpdateCamera(dt) {
     var e = k * k * (3 - 2 * k);
     var Y = PG.deckY || TW.Y200;
     /* 시작: 동쪽 위에서 파일럿·활공장·울릉도 방향(서북서)을 담고 → 뒤(북쪽 위)로 돌아 남쪽 이륙선을 본다 */
-    var a0 = 1.15, a1 = 3.14;         // 파일럿(0,Y+2.2,8.6) 주위 각도: 1.15=남동쪽, π=북쪽
+    var a0 = 1.15, a1 = 3.14;         // 캐릭터(0,Y,9.4) 주위 각도: 1.15=남동쪽, π=북쪽
     var ang = pgLerp(a0, a1, e);
     var rad = pgLerp(20, 15, e);
     var cx = PG.padPos.x + Math.sin(ang) * rad;
     var cz = PG.padPos.z + Math.cos(ang) * rad * 0.9;
     var cy = Y + pgLerp(5.6, 4.4, e);
     cam.position.set(cx, cy, cz);
-    cam.lookAt(0, Y + 2.5 - (1 - e) * 0.4, pgLerp(8.6, 34, e));
+    cam.lookAt(0, Y + 1.85 - (1 - e) * 0.35, pgLerp(8.6, 34, e));
     cam.fov = pgLerp(64, 70, e);
     cam.updateProjectionMatrix();
     return;
@@ -1976,14 +2269,14 @@ function pgUpdateCamera(dt) {
     cam.rotation.z = PG.rollSmooth * 0.45;
     cam.fov = 74; cam.updateProjectionMatrix();
   } else {
-    /* 3인칭 추격 — 수평선과 동해안·울릉도·일본이 보이도록 약간만 내려다보는 각도(≈7°) */
+    /* 3인칭 추격 — 수평선과 동해안·울릉도·일본이 보이도록 약간만 내려다보는 각도 · (?v=145) 캐릭터가 화면 가운데에 잘 보이게 */
     var dist = 15.0, height = 4.6;
     var bx = px - fx * dist, bz = pz - fz * dist;
     /* 선회 반대쪽으로 살짝 밀려 따라가는 카메라(부드러움) */
     var rx = -Math.cos(PG.yaw), rz2 = Math.sin(PG.yaw);
     var side = pgClamp(PG.turnSmooth * 3.2, -2.2, 2.2);
     cam.position.set(bx + rx * side, py + height + 1.2 + Math.max(0, PG.sink - 10) * 0.10, bz + rz2 * side);
-    cam.lookAt(px + fx * 24, py + 3.4 - Math.min(3.0, Math.max(0, PG.sink - PG.sinkBase) * 0.18), pz + fz * 24);
+    cam.lookAt(px + fx * 24, py + 2.3 - Math.min(3.0, Math.max(0, PG.sink - PG.sinkBase) * 0.18), pz + fz * 24);
     cam.rotation.z += PG.rollSmooth * 0.42;      // 카메라 롤 ≤ 6.3° (멀미 방지 · 상한 15° 이내)
     cam.fov = 68; cam.updateProjectionMatrix();
   }
@@ -1996,6 +2289,8 @@ function pgFrame(dt) {
   var wdt = pgClamp((now - (PG.lastNow || now)) / 1000, 0, 0.34);
   PG.lastNow = now;
   var useDt = wdt > 0.001 ? wdt : dt;
+  /* (?v=145) 바람 소리 꺼짐(!soundOn)인데 살아 있는 소스가 남아 있으면 매 프레임 즉시 정리 */
+  if (!PG.soundOn && PG.audio) pgAudioStop();
   /* 📸 인증샷 미리보기 중 — 비행을 잠시 멈춘다(음악은 계속, 닫으면 이어서 활공) */
   if (PG.photoOpen) { state.renderer.render(state.scene, state.camera); return true; }
   /* 이륙 파노라마 2초 → 비행 전환 */
@@ -2004,9 +2299,10 @@ function pgFrame(dt) {
     var rig = PG.rig;
     if (rig) {
       rig.visible = true;
-      rig.position.set(0, (PG.deckY || TW.Y200) + 2.25 + Math.sin(PG.tPan * 2.2) * 0.10, 9.4);
+      rig.position.set(0, (PG.deckY || TW.Y200) + 1.72 + Math.sin(PG.tPan * 2.2) * 0.08, 9.4);
       rig.rotation.set(0.06, 0, Math.sin(PG.tPan * 1.3) * 0.04);
     }
+    pgSyncRiderVisibility();
     if (PG.tPan >= 2.0) {
       PG.phase = 'flight'; PG.tPhase = 0; PG.tFlight = 0; PG.t = 0;
       PG.x = 0; PG.y = PG.START_Y; PG.z = 9.6; PG.yaw = 0; PG.speed = 12; PG.sink = PG.sinkBase;
@@ -2398,6 +2694,51 @@ function pgInit() {
 /* ══════════════════════════════════════════════════════════════════════════
    ⑥ 검증·디버그 API (window.__gallery.paraglide 에서 노출)
    ══════════════════════════════════════════════════════════════════════════ */
+/* (?v=145) 검증용 — 내 캐릭터가 리그 승객 캐리어에 실제로 매달려 있는지 */
+function PG_API_riderInfo() {
+  var av = state.avatar, e = PG.earphones, M = PG.riderMetrics, fig = state.fig;
+  var harn = PG.harness;
+  return {
+    mounted: !!(av && PG.carrier && av.parent === PG.carrier),
+    avatarParent: av && av.parent ? (av.parent.name || av.parent.type) : null,
+    avatarVisible: av ? av.visible : null,
+    carrierVisible: PG.carrier ? PG.carrier.visible : null,
+    avatarWorld: (av && av.getWorldPosition) ? (function () { var v = new THREE.Vector3(); av.getWorldPosition(v); return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)]; })() : null,
+    avatarLocal: av ? [+av.position.x.toFixed(3), +av.position.y.toFixed(3), +av.position.z.toFixed(3)] : null,
+    avatarScale: av ? [+av.scale.x.toFixed(2), +av.scale.y.toFixed(2), +av.scale.z.toFixed(2)] : null,
+    avatarRotY: av ? +av.rotation.y.toFixed(3) : null,
+    avatarKind: state.avatarKind || (fig && fig.kind) || null,
+    figureHasTag: !!(fig && fig.tag), tagVisible: (fig && fig.tag) ? fig.tag.visible : null,
+    harness: !!harn, harnessParent: harn && harn.parent ? (harn.parent.name || harn.parent.type) : null,
+    harnessFit: harn ? (harn.userData.fit || null) : null,
+    metrics: M ? { hipY: +M.hipY.toFixed(3), shY: +M.shY.toFixed(3), shX: +M.shX.toFixed(3), kind: M.kind, headBox: [M.headBox.min.toArray().map(function (v) { return +v.toFixed(3); }), M.headBox.max.toArray().map(function (v) { return +v.toFixed(3); })] } : null,
+    earphones: e ? { visible: e.visible, parent: e.parent ? (e.parent.name || 'head') : null, inHead: !!(state.avatarParts && e.parent === state.avatarParts.head), fit: e.userData.fit || null, meshes: e.children.length } : null,
+    rigVisible: PG.rig ? PG.rig.visible : null,
+    lines: (PG.rig && PG.rig.userData.lines && PG.rig.userData.lines.geometry.attributes.position) ? PG.rig.userData.lines.geometry.attributes.position.count : 0,
+    musicPlaying: !!(PG.music && PG.music.playing)
+  };
+}
+
+/* (?v=145) 검증용 — 바람 소리(게인 노드)와 전시관 환경음 상태 */
+function PG_API_audioInfo() {
+  var a = PG.audio, lg = PG.lastWindGain, lc = PG.lastWindCtx;
+  var amb = null, surf = null;
+  try { if (typeof AMBIENCE !== 'undefined' && AMBIENCE && AMBIENCE.state) amb = AMBIENCE.state(); } catch (e1) {}
+  try { if (typeof DECK_SURF !== 'undefined' && DECK_SURF && DECK_SURF.state) surf = DECK_SURF.state(); } catch (e2) {}
+  return {
+    soundOn: !!PG.soundOn,
+    wind: {
+      alive: !!a,
+      gain: a ? +a.gain.gain.value.toFixed(4) : null,
+      ctxState: a && a.ctx ? a.ctx.state : null,
+      lastGain: lg ? +lg.gain.value.toFixed(4) : null,
+      lastCtxState: lc ? lc.state : null
+    },
+    ambience: amb ? { running: !!amb.running, gain: amb.gain, ctx: amb.ctx, floor: amb.floor, enabled: amb.enabled } : null,
+    surf: surf ? { running: !!surf.running, want: !!surf.want, gain: surf.gain, ctx: surf.ctx } : null
+  };
+}
+
 var PG_API = {
   state: function () {
     return {
@@ -2411,7 +2752,9 @@ var PG_API = {
       shadow: state.renderer ? state.renderer.shadowMap.enabled : null,
       camFar: state.camera.far, camNear: state.camera.near, camFov: state.camera.fov,
       fogFar: state.scene.fog ? state.scene.fog.far : null,
-      hiddenCount: PG.hidden.length, result: PG.result, landing: PG.landing || null
+      hiddenCount: PG.hidden.length, result: PG.result, landing: PG.landing || null,
+      /* (?v=145) 내 캐릭터 탑승 상태 — 검증용 */
+      rider: PG_API_riderInfo()
     };
   },
   goDeck: function () { towerRide(200, { x: PG.jumpSpawn.x, z: PG.jumpSpawn.z, yaw: PG.jumpSpawn.yaw, pitch: PG.jumpSpawn.pitch }, '200F 패러글라이딩 활공장'); },
@@ -2493,6 +2836,8 @@ var PG_API = {
   musicClose: pgmClosePanel,
   musicNext: function () { pgmNext(false); },
   musicPrev: pgmPrev,
+  /* 🔊 (?v=145) 바람 소리 — 검증용 게인 상태 */
+  audio: PG_API_audioInfo,
   /* 📸 (?v=144) 활공 인증샷 카메라 */
   photo: function () { return pgTakePhoto(); },
   photoClose: pgPhotoClose,
