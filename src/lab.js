@@ -3137,7 +3137,10 @@ var FH = {
   warp: null, modalMode: '', modalSlot: -1,
   portalLab: null, portalDome: null, layout: { r: 12.6, lw: 2.7, lh: 1.35 },
   pillarGeo: null, labelGeo: null, domBar: null, domWarp: null, domModal: null,
-  ledgerCols: [], boardCols: []
+  ledgerCols: [], boardCols: [],
+  /* 📰 (?v=143) 미래 시나리오 리포터 — 3D 전광판(7.2×3.6m)·리포터 데스크·앵커 홀로그램·음성 브리핑 */
+  reporter: { cv: null, ctx: null, tex: null, mesh: null, w: 6.8, h: 3.4, du: 2.2, dv: 5.9, x: 0, y: 0, z: 0, ry: 0, cols: [], ang: 0 },
+  repSlot: -1, voice: { speaking: false, utter: null, seq: 0, end: '', text: '', lang: 'ko-KR' }
 };
 
 /* (?v=138) 미래관 기하 파생값 — 돔 중심→입구 방향(FH.ALPHA)을 축으로 돔 안 배치를 돌린다.
@@ -3212,6 +3215,188 @@ function fhFmtPrice(v, dec) {
 function fhShortDate(s) {
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
   return m ? (m[2] + '/' + m[3]) : String(s || '—');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📰 (?v=143) 미래 시나리오 리포터 — 현재 통계 예측(lab_research.json)을
+   가상의 미래 날짜 뉴스로 읽어 주는 「가상 시나리오(통계 예측 · 확정 아님)」.
+   · 확정된 미래를 맞히는 기능이 아니다. slots[].trends[기간].p50·p10·p90(종가 기준)
+     과 future_inflection.hazard_10d 를 그대로 읽어 문장·전광판·음성 대본을 만든다.
+   · 데이터는 30석 확장 대응 — 활성 슬롯을 동적으로 읽는다(하드코딩 0).
+   · (?v=143 · 7개 AI 개선안 반영)
+       ① 조건부 화법 — "[가상 시나리오] ~흐름이 이어진다면 ... / ~라면 ..." (확정 뉴스 어투 금지)
+       ② 상승(P75) · 기본(P50) · 하락(P25) 3중 시나리오를 같은 크기 3열 카드로 나란히
+          (P25·P75 는 lab_research.json 에 없어 P10·P50·P90 종가 분위에서 선형 보간 — 화면에 명시)
+          밴드 커버리지 54% · 이탈 가능성 46% 병기(FH_REP_BAND_COV)
+       ③ 상단 고정 배너 — [가상 시나리오 · 실측 P50 적중 50.4% · 확정 미래 아님]
+       ④ 가격 숫자보다 먼저 10일 내 반대변곡 위험도(hazard_10d) 와 시나리오 무효화 조건(손절선/기준 이탈)
+       ※ 진입 신호 승률(58~63%)과 시나리오 확률은 섞지 않는다 — 여기의 확률은 모두 종가 분포 기준.
+   ══════════════════════════════════════════════════════════════ */
+var FH_REP_HIT50 = 50.4;                  /* 실측 P50(종가 방향) 적중률 % — 고정 배너값 */
+var FH_REP_BAND_COV = 54;                 /* P25~P75 종가 밴드 커버리지 % */
+var FH_REP_BAND_OUT = 100 - FH_REP_BAND_COV;
+function fhRepBanner() { return '[가상 시나리오 · 실측 P50 적중 ' + FH_REP_HIT50 + '% · 확정 미래 아님]'; }
+var FH_REP_META = {
+  '1주': { ago: '일주일 전', span: '일주일', add: '1주', months: 0, days: 7 },
+  '1개월': { ago: '한 달 전', span: '한 달', add: '1개월', months: 1, days: 0 },
+  '3개월': { ago: '석 달 전', span: '세 달', add: '3개월', months: 3, days: 0 }
+};
+function fhRepMeta(h) {
+  return FH_REP_META[h === '1주' || h === '3개월' ? h : '1개월'];
+}
+function fhRepUnitPre(s) {
+  var u = String((s && s.unit) || '').toUpperCase();
+  if (u.indexOf('USD') >= 0) return '$';
+  return '';
+}
+function fhRepUnitSuf(s) {
+  var u = String((s && s.unit) || '');
+  if (!u) return '';
+  if (u.toUpperCase().indexOf('USD') >= 0) return '';
+  if (/^pt/i.test(u)) return ' pt';
+  return ' ' + u;
+}
+/* 가격 표기 — 골드·에너지·지수·통화 단위에 맞춰 $ 접두/단위 접미를 붙인다 */
+function fhRepPx(v, s) {
+  if (v == null || !isFinite(+v)) return '—';
+  var d = (s && s.decimals != null) ? +s.decimals : 2;
+  return fhRepUnitPre(s) + labPriceTxt(+v, d) + fhRepUnitSuf(s);
+}
+/* 음성 대본용 가격 — $는 「달러」로 읽는다 */
+function fhRepSpeakPx(v, s) {
+  if (v == null || !isFinite(+v)) return '값 없음';
+  var d = (s && s.decimals != null) ? +s.decimals : 2;
+  var n = labPriceTxt(+v, d);
+  if (fhRepUnitPre(s) === '$') return n + '달러';
+  if (fhRepUnitSuf(s) === ' pt') return n + '포인트';
+  return n;
+}
+function fhRepSpeakPct(chg) {
+  if (chg == null || !isFinite(+chg)) return '변동 없음';
+  var n = +chg;
+  if (Math.abs(n) < 0.05) return '보합';
+  return Math.abs(n).toFixed(1) + '퍼센트 ' + (n > 0 ? '상승' : '하락');
+}
+function fhRepSpeakHz(lvl) {
+  return lvl === 'alert' ? '경계' : (lvl === 'caution' ? '주의' : (lvl === 'safe' ? '안정' : ''));
+}
+/* P25·P75 — lab_research.json 에는 P10·P50·P90 만 있어 선형 보간(종가 분위).
+   데이터에 p25/p75 가 직접 오면 그 값을 우선 사용한다. */
+function fhRepP25(t) {
+  if (!t) return null;
+  if (t.p25 != null && isFinite(+t.p25)) return +t.p25;
+  if (!isFinite(+t.p10) || !isFinite(+t.p50)) return null;
+  return +t.p10 + 0.375 * (+t.p50 - +t.p10);
+}
+function fhRepP75(t) {
+  if (!t) return null;
+  if (t.p75 != null && isFinite(+t.p75)) return +t.p75;
+  if (!isFinite(+t.p50) || !isFinite(+t.p90)) return null;
+  return +t.p50 + 0.625 * (+t.p90 - +t.p50);
+}
+/* 가상 브리핑 기준일 — lab_research.json 생성일(없으면 슬롯 종가일) */
+function fhRepBaseDate(slot) {
+  var meta = (LAB.data && LAB.data.meta) || {};
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(meta.generated_at || ''));
+  if (!m) m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((slot && slot.price_date) || ''));
+  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  var now = new Date();
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+}
+/* 가상 미래 날짜 — 1주=+7일 · 1개월=+1개월 · 3개월=+3개월 */
+function fhRepDate(h, slot) {
+  var b = fhRepBaseDate(slot), mm = fhRepMeta(h);
+  var d = new Date(b.getTime());
+  if (mm.months) d.setUTCMonth(d.getUTCMonth() + mm.months);
+  if (mm.days) d.setUTCDate(d.getUTCDate() + mm.days);
+  return d;
+}
+function fhRepDateTxt(d) {
+  return d.getUTCFullYear() + '년 ' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '월 ' + ('0' + d.getUTCDate()).slice(-2) + '일';
+}
+function fhRepDateDot(d) {
+  return d.getUTCFullYear() + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '.' + ('0' + d.getUTCDate()).slice(-2);
+}
+
+/* 한 종목의 리포터 브리핑 — 문장·시나리오 3중·위험도·무효화·음성 대본을 한 곳에서 만든다 */
+function fhRepBrief(labIdx, h) {
+  h = (h === '1주' || h === '1개월' || h === '3개월') ? h : (FH.horizon || '1개월');
+  var slots = (LAB.data && LAB.data.slots) || [];
+  var s = null, idx = labIdx;
+  if (idx != null && slots[idx] && slots[idx].status === 'active' && String(slots[idx].symbol == null ? '' : slots[idx].symbol).trim()) s = slots[idx];
+  if (!s) {
+    var list = fhActiveList();
+    if (!list.length) return null;
+    idx = list[0].labIdx; s = list[0].slot;
+  }
+  var t = fhTrend(s, h);
+  if (!t) return null;
+  var mm = fhRepMeta(h);
+  var d = fhRepDate(h, s), d0 = fhRepBaseDate(s);
+  var name = String(s.name || s.name_ko || s.symbol || '');
+  var code = String(s.contract || s.kiwoom_code || '');
+  var cur = +s.price;
+  var chg = fhChgOf(s, h);
+  var pct = fhFmtPct(chg);
+  var p25 = fhRepP25(t), p75 = fhRepP75(t);
+  var chg25 = (p25 != null && isFinite(cur) && cur) ? (p25 / cur - 1) * 100 : null;
+  var chg75 = (p75 != null && isFinite(cur) && cur) ? (p75 / cur - 1) * 100 : null;
+  var pct25 = fhFmtPct(chg25), pct75 = fhFmtPct(chg75);
+  var curTxt = fhRepPx(s.price, s), p50Txt = fhRepPx(t.p50, s), p10Txt = fhRepPx(t.p10, s), p90Txt = fhRepPx(t.p90, s);
+  var p25Txt = fhRepPx(p25, s), p75Txt = fhRepPx(p75, s);
+  var fi = s.future_inflection || {};
+  var hz = fi.hazard_10d || null;
+  var hazPct = (hz && hz.prob_pct != null && isFinite(+hz.prob_pct)) ? (+hz.prob_pct) : null;
+  var hazLbl = hz ? String(hz.label || '') : '';
+  var hazLvl = hz ? String(hz.level || '') : '';
+  var hazRank = (hz && hz.pct_rank != null && isFinite(+hz.pct_rank)) ? (+hz.pct_rank) : null;
+  /* 시나리오 무효화 조건 — counter.invalidation / levels.stop (종가 기준 손절선·무효화 가격선) */
+  var lv = s.levels || {};
+  var invObj = (s.counter && s.counter.invalidation) || {};
+  var invV = (invObj.price != null && isFinite(+invObj.price)) ? +invObj.price : ((lv.stop != null && isFinite(+lv.stop)) ? +lv.stop : null);
+  var invBelow = (invV != null && isFinite(cur) && cur) ? (invV < cur) : null;
+  var invTxt = invV != null ? (fhRepPx(invV, s) + (invBelow ? ' 아래로 이탈' : ' 위로 돌파')) : '—';
+  var invLine = invV != null ? ('종가가 ' + invTxt + '하면 이 시나리오는 폐기 (손절선·무효화 가격선)') : '무효화 가격선이 없습니다';
+  var bandLine = '종가가 P25~P75 밴드(' + p25Txt + ' ~ ' + p75Txt + ')를 벗어나도 폐기';
+  var bandNote = 'P25~P75 밴드 커버리지 ' + FH_REP_BAND_COV + '% · 이탈 가능성 ' + FH_REP_BAND_OUT + '%';
+  var up = Math.round(+t.up_pct || 0), down = Math.round(+t.down_pct || 0);
+  var nmCode = code ? (name + '(' + code + ')') : name;
+  var dateTxt = fhRepDateTxt(d);
+  /* ① 조건부 화법 — 확정 뉴스 어투 대신 「흐름이 이어진다면 / ~라면」 */
+  var body = '[가상 시나리오] ' + mm.ago + ' ' + curTxt + '였던 ' + nmCode + '의 흐름이 이어진다면, ' + mm.span + ' 뒤(' + dateTxt + ') ' +
+    '종가 기본 시나리오(P50)는 ' + p50Txt + '(' + pct + '), 상승 시나리오(P75)는 ' + p75Txt + ', 하락 시나리오(P25)는 ' + p25Txt + '입니다. ' +
+    '※ 확정 미래 아님';
+  var headline = '📰 [가상 미래 브리핑 · ' + dateTxt + '] ' + body;
+  var speak = dateTxt + ', ' + mm.add + ' 뒤 가상 미래 브리핑입니다. 가상 시나리오입니다. ' +
+    mm.ago + ' ' + fhRepSpeakPx(s.price, s) + '이던 ' + name + '의 흐름이 이어진다면, ' +
+    '종가 기본 시나리오 P50은 ' + fhRepSpeakPx(t.p50, s) + ', ' + fhRepSpeakPct(chg) + '. ' +
+    '상승 시나리오 P75는 ' + fhRepSpeakPx(p75, s) + ', 하락 시나리오 P25는 ' + fhRepSpeakPx(p25, s) + '입니다. ' +
+    '상승 확률 ' + up + '퍼센트, 하락 확률 ' + down + '퍼센트. ' +
+    (hazPct != null ? '10일 내 반대 변곡 위험도는 ' + hazPct.toFixed(1) + '퍼센트, ' + fhRepSpeakHz(hazLvl) + '입니다. ' : '') +
+    (invV != null ? ('무효화 조건은 종가가 ' + fhRepSpeakPx(invV, s) + (invBelow ? ' 아래로 이탈' : ' 위로 돌파') + '하는 것입니다. ') : '') +
+    'P25에서 P75 밴드 커버리지는 ' + FH_REP_BAND_COV + '퍼센트이며, 이 브리핑은 확정된 미래가 아닌 가상 시나리오입니다.';
+  return {
+    labIdx: idx, slot: s, horizon: h, trend: t, meta: mm,
+    name: name, code: code, nmCode: nmCode, unitPre: fhRepUnitPre(s), unitSuf: fhRepUnitSuf(s),
+    date: d, baseDate: d0, dateTxt: dateTxt, dateDot: fhRepDateDot(d), baseDot: fhRepDateDot(d0),
+    curTxt: curTxt, p50Txt: p50Txt, p10Txt: p10Txt, p90Txt: p90Txt,
+    p25: p25, p75: p75, p25Txt: p25Txt, p75Txt: p75Txt, pct25: pct25, pct75: pct75, chg25: chg25, chg75: chg75,
+    chg: chg, pct: pct, up: up, down: down,
+    hazPct: hazPct, hazLbl: hazLbl, hazLvl: hazLvl, hazRank: hazRank,
+    invV: invV, invTxt: invTxt, invBelow: invBelow, invLine: invLine, bandLine: bandLine, bandNote: bandNote,
+    banner: fhRepBanner(), hit: t.hit_pct != null ? +t.hit_pct : null,
+    body: body, headline: headline, speak: speak,
+    bodyBoard: '[가상 시나리오] ' + mm.ago + ' ' + curTxt + '였던 ' + nmCode + '의 흐름이 이어진다면, ' + mm.span + ' 뒤(' + dateTxt + ') 종가는 위 3개 시나리오(P75·P50·P25) 부근으로 움직인다고 조건부로 가정합니다. ※ 확정 미래 아님',
+    ticker: name + ' ' + fhRepPx(t.p50, s) + ' (' + pct + ')'
+  };
+}
+/* 현재 리포터가 읽는 종목 — FH.repSlot 이 비었거나 비활성이면 첫 활성 슬롯 */
+function fhRepCurrentLabIdx() {
+  var list = fhActiveList();
+  if (!list.length) return -1;
+  for (var i = 0; i < list.length; i++) if (list[i].labIdx === FH.repSlot) return FH.repSlot;
+  FH.repSlot = list[0].labIdx;
+  return FH.repSlot;
 }
 
 /* ── (?v=139) 실보유 vs 추세 추적 — 회장님 지시 "[#36943] 현재가로 해 / 내가 진입 허락한것은 진입가로 해"
@@ -3339,6 +3524,22 @@ function fhEnsureDom() {
       if (hb) { e.preventDefault(); e.stopPropagation(); fhSetHorizon(hb.getAttribute('data-fhh')); return; }
       var pb = e.target && e.target.closest ? e.target.closest('[data-fh-board]') : null;
       if (pb) { e.preventDefault(); e.stopPropagation(); fhOpenBoard(); return; }
+      /* 📰 (?v=143) 미래 시나리오 리포터 — 음성 버튼 · 종목 전환 · 다른 창에서 리포터 열기 */
+      var rv = e.target && e.target.closest ? e.target.closest('[data-fh-rep-voice]') : null;
+      if (rv) { e.preventDefault(); e.stopPropagation(); fhRepVoiceToggle(); return; }
+      var rsl = e.target && e.target.closest ? e.target.closest('[data-fh-rep-slot]') : null;
+      if (rsl) {
+        e.preventDefault(); e.stopPropagation();
+        var rsi = parseInt(rsl.getAttribute('data-fh-rep-slot'), 10);
+        if (!isNaN(rsi)) fhRepSelect(rsi);
+        return;
+      }
+      var rop = e.target && e.target.closest ? e.target.closest('[data-fh-rep-open]') : null;
+      if (rop) {
+        e.preventDefault(); e.stopPropagation();
+        fhOpenReporter(FH.modalMode === 'slot' && FH.modalSlot >= 0 ? FH.modalSlot : null);
+        return;
+      }
       var ps = e.target && e.target.closest ? e.target.closest('[data-fh-slot]') : null;
       if (ps) {
         e.preventDefault(); e.stopPropagation();
@@ -3620,6 +3821,72 @@ function labBuildFutureHall() {
   lgrp.add(twBox(0.22, lLegH, 0.22, -lw / 2 + 0.9, -lh / 2 - lLegH / 2, -0.16, M.steel2));
   lgrp.add(twBox(0.22, lLegH, 0.22, lw / 2 - 0.9, -lh / 2 - lLegH / 2, -0.16, M.steel2));
   g.add(lgrp);
+
+  /* ── 📰 (?v=143) 미래 시나리오 리포터 — 리포터 전광판(6.8×3.4m · 2048×1024) + 뉴스 데스크 + 앵커 홀로그램 ──
+     자리: 돔 중심에서 입구 쪽 du 2.2 · 왼쪽 dv 5.9(반지름 6.3m) — 기둥 반지름 12.6m 안쪽이고
+     💎 손익 전광판(뒤쪽)·🎯 적중 기록판(왼 뒤 149°)·입구→전광판 동선(dv 0)과 겹치지 않는다.
+     판넬은 입구 쪽을 바라보게 돌려(로컬 방향 R−du, −dv) 들어올 때 왼쪽에 보인다. */
+  var RP = FH.reporter;
+  var rpDirU = FH.R - RP.du, rpDirV = -RP.dv;
+  var rpDx = rpDirU * FH.CA - rpDirV * FH.SA, rpDz = rpDirU * FH.SA + rpDirV * FH.CA;
+  RP.ang = Math.atan2(rpDirV, rpDirU);
+  var rpp = fhLP(RP.du, RP.dv);
+  var rx = RP.x = rpp.x, rz = RP.z = rpp.z, ry0 = RP.y = Y + 3.25;
+  RP.ry = Math.atan2(rpDx, rpDz);
+  RP.cv = document.createElement('canvas'); RP.cv.width = 2048; RP.cv.height = 1024;
+  RP.ctx = RP.cv.getContext('2d');
+  RP.tex = labCanvasTex(RP.cv);
+  var rmesh = new THREE.Mesh(new THREE.PlaneGeometry(RP.w, RP.h),
+    new THREE.MeshBasicMaterial({ map: RP.tex, toneMapped: false }));
+  rmesh.position.set(rx, ry0, rz);
+  rmesh.rotation.y = RP.ry;
+  g.add(rmesh);
+  RP.mesh = rmesh;
+  var rgrp = new THREE.Group();
+  rgrp.position.set(rx, ry0, rz); rgrp.rotation.y = RP.ry;
+  rgrp.add(twBox(RP.w + 0.6, RP.h + 0.6, 0.12, 0, 0, -0.14, M.navyDeep));
+  rgrp.add(twBox(RP.w + 0.72, 0.14, 0.16, 0, RP.h / 2 + 0.28, -0.05, M.gold));
+  rgrp.add(twBox(RP.w + 0.72, 0.14, 0.16, 0, -RP.h / 2 - 0.28, -0.05, M.gold));
+  rgrp.add(twBox(0.14, RP.h + 0.66, 0.16, -RP.w / 2 - 0.28, 0, -0.05, M.gold));
+  rgrp.add(twBox(0.14, RP.h + 0.66, 0.16, RP.w / 2 + 0.28, 0, -0.05, M.gold));
+  var rLegH = ry0 - RP.h / 2 - Y;
+  [-RP.w / 2 + 1.0, RP.w / 2 - 1.0].forEach(function (lx2) {
+    rgrp.add(twBox(0.28, rLegH, 0.28, lx2, -RP.h / 2 - rLegH / 2, -0.2, M.steel2));
+  });
+  /* 뉴스 데스크 — 화면 윗변 아래로 내려 않은 낮은 책상(상판 1.05m). 화면 아랫변 1.55m 를 가리지 않는다 */
+  var flY = -3.25;                                     /* rgrp 로컬 바닥(0m) = RP.y 기준 −3.25m */
+  rgrp.add(twBox(3.2, 1.0, 0.85, 0, flY + 0.5, 1.5, M.navyDeep));
+  rgrp.add(twBox(3.34, 0.07, 0.98, 0, flY + 1.03, 1.5, M.gold));
+  rgrp.add(twBox(2.75, 0.10, 0.05, 0, flY + 0.72, 1.945, M.tealGlow));
+  rgrp.add(twBox(0.06, 0.62, 0.06, -1.45, flY + 0.36, 1.9, M.goldDark));
+  rgrp.add(twBox(0.06, 0.62, 0.06, 1.45, flY + 0.36, 1.9, M.goldDark));
+  /* 마이크 — 데스크 위 */
+  var micStem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.036, 0.32, 8), M.steel2);
+  micStem.position.set(0.85, flY + 1.06 + 0.16, 1.42); rgrp.add(micStem);
+  var micHead = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M.gold);
+  micHead.position.set(0.85, flY + 1.06 + 0.35, 1.42); rgrp.add(micHead);
+  /* 앵커 홀로그램 — 전광판 왼쪽 옆 발광 단상 위. 반투명을 크게 쓰지 않고 작게(키 1.5m) 둔다 */
+  var holoMat = new THREE.MeshBasicMaterial({ color: 0x7fe4ff, transparent: true, opacity: 0.62, toneMapped: false, depthWrite: false });
+  var holoTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.4, 0.92, 16), holoMat);
+  holoTorso.position.set(-4.55, flY + 0.12 + 0.46, 0.9); rgrp.add(holoTorso);
+  var holoHead = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), holoMat);
+  holoHead.position.set(-4.55, flY + 0.12 + 1.16, 0.9); rgrp.add(holoHead);
+  var pod = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.58, 0.12, 24), M.steel2);
+  pod.position.set(-4.55, flY + 0.06, 0.9); rgrp.add(pod);
+  var podRing = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.03, 6, 32), M.tealGlow);
+  podRing.rotation.x = Math.PI / 2; podRing.position.set(-4.55, flY + 0.13, 0.9); rgrp.add(podRing);
+  g.add(rgrp);
+  FH.repPodRing = podRing; FH.repAnchor = holoHead;
+  /* 충돌 — 판넬 앞 3점 · 데스크 · 홀로그램 단상 */
+  RP.cols = [];
+  var rpW = function (lx2, lz2) {
+    return { x: rx + Math.cos(RP.ry) * lx2 + Math.sin(RP.ry) * lz2, z: rz - Math.sin(RP.ry) * lx2 + Math.cos(RP.ry) * lz2 };
+  };
+  [[-2.4, -0.15, 0.95], [0, -0.15, 0.95], [2.4, -0.15, 0.95], [0, 1.5, 1.35], [-4.55, 0.9, 0.8]].forEach(function (q3) {
+    var cw = rpW(q3[0], q3[1]);
+    var cc2 = { type: 'circle', x: cw.x, z: cw.z, r: q3[2], level: 3, fh: 1 };
+    state.colliders.push(cc2); RP.cols.push(cc2);
+  });
 
   /* ── 조명 — 아주 약한 점광 하나만 (HemisphereLight를 크게 넣으면 장면 전체·아바타가 하얗게 타 버림) ── */
   var fhLight = new THREE.PointLight(0xbfe2ff, 0.30, 34, 2); fhLight.position.set(CX, Y + 9.0, CZ); g.add(fhLight);
@@ -4175,6 +4442,227 @@ function fhDrawLedgerBoard() {
   FH.ledgerBoard.tex.needsUpdate = true;
 }
 
+/* ══════════════════════════════════════════════════════════════
+   📰 (?v=143) 미래 시나리오 리포터 전광판 (6.8×3.4m · 2048×1024 POT · 논리 1024×512 ×2)
+   ══════════════════════════════════════════════════════════════ */
+function fhRepWrap(c, text, maxW) {
+  var out = [], cur = '';
+  var parts = String(text || '').split(/\s+/);
+  for (var i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    var t = cur ? (cur + ' ' + parts[i]) : parts[i];
+    if (cur && c.measureText(t).width > maxW) { out.push(cur); cur = parts[i]; }
+    else cur = t;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function fhRepTickerItem(slot, h) {
+  var t = fhTrend(slot, h);
+  if (!t) return String(slot.name || slot.symbol || '');
+  return String(slot.name || slot.symbol || '') + ' ' + fhRepPx(t.p50, slot) + ' (' + fhFmtPct(fhChgOf(slot, h)) + ')';
+}
+function fhDrawReporterBoard() {
+  if (!FH.built || !FH.reporter.ctx) return;
+  var cv = FH.reporter.cv, c = FH.reporter.ctx, CW = cv.width, CH = cv.height;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, CW, CH);
+  c.fillStyle = '#030814'; c.fillRect(0, 0, CW, CH);
+  var W = 1024, H = 512, SC = 2;
+  c.save();
+  c.setTransform(SC, 0, 0, SC, 0, 0);
+  var FAM = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  var bg = c.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#07122a'); bg.addColorStop(0.52, '#0c1c3e'); bg.addColorStop(1, '#070f22');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(120,200,255,.07)'; c.lineWidth = 1;
+  for (var gx = 0; gx < W; gx += 32) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, H); c.stroke(); }
+  for (var gy = 0; gy < H; gy += 32) { c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke(); }
+  c.strokeStyle = 'rgba(216,179,68,.62)'; c.lineWidth = 3; c.strokeRect(5, 5, W - 10, H - 10);
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+
+  var labIdx = fhRepCurrentLabIdx();
+  var b = (labIdx >= 0) ? fhRepBrief(labIdx, FH.horizon) : null;
+  var meta = (LAB.data && LAB.data.meta) || {};
+
+  /* 머리 — 제목 + ③ 상단 고정 배너 [가상 시나리오 · 실측 P50 적중 50.4% · 확정 미래 아님] */
+  c.fillStyle = '#ffe9b0'; c.font = '900 26px ' + FAM;
+  c.fillText('📰 미래 시나리오 리포터', 22, 27);
+  var banner = fhRepBanner();
+  c.font = '900 14px ' + FAM;
+  var lbW = c.measureText(banner).width + 26;
+  labRoundRect(c, W - 22 - lbW, 11, lbW, 32, 16);
+  c.fillStyle = 'rgba(255,190,70,.18)'; c.fill();
+  c.strokeStyle = '#ffd479'; c.lineWidth = 1.8; c.stroke();
+  c.fillStyle = '#ffe08a'; c.textAlign = 'center';
+  c.fillText(banner, W - 22 - lbW / 2, 28);
+  c.textAlign = 'left';
+  c.strokeStyle = 'rgba(216,179,68,.42)'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(16, 50); c.lineTo(W - 16, 50); c.stroke();
+
+  if (!b) {
+    c.fillStyle = '#9fc0d8'; c.font = '800 20px ' + FAM;
+    c.fillText('lab_research.json 데이터를 불러오는 중입니다…', 24, 150);
+    c.restore();
+    try { c.getImageData(0, 0, 1, 1); } catch (e0) {}
+    FH.reporter.tex.needsUpdate = true;
+    return;
+  }
+
+  /* 날짜 줄 — 📰 [가상 미래 브리핑 · YYYY년 MM월 DD일] */
+  c.fillStyle = '#f2f9ff'; c.font = '900 22px ' + FAM;
+  c.fillText('📰 [가상 미래 브리핑 · ' + b.dateTxt + ']', 22, 68);
+  c.textAlign = 'right';
+  c.fillStyle = '#9fc0d8'; c.font = '700 12.5px ' + FAM;
+  c.fillText(b.meta.span + ' 뒤 가상 미래 · 기준일 ' + b.baseDot + ' → +' + b.meta.add + ' · ' + (meta.generated_label || ''), W - 22, 68);
+  c.textAlign = 'left';
+
+  /* ── ④ 위험도 & 무효화 조건 — 가격 숫자보다 먼저, 전광판 전체 폭 스트립 ── */
+  var hzCol = b.hazLvl === 'alert' ? '#ff9c5a' : (b.hazLvl === 'caution' ? '#ffd866' : '#5df0a6');
+  var hzBg = b.hazLvl === 'alert' ? 'rgba(255,140,60,.13)' : (b.hazLvl === 'caution' ? 'rgba(255,214,90,.10)' : 'rgba(60,220,160,.09)');
+  labRoundRect(c, 22, 86, W - 44, 40, 9);
+  c.fillStyle = hzBg; c.fill();
+  c.strokeStyle = hzCol; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = hzCol; c.font = '900 15px ' + FAM;
+  var hzTxt = '⚠️ 10일 내 반대변곡 위험도 ' + (b.hazPct != null ? b.hazPct.toFixed(1) + '%' : '—') + (b.hazLbl ? ' ' + b.hazLbl : '');
+  c.fillText(hzTxt, 32, 100);
+  var hzW = c.measureText(hzTxt).width;
+  c.fillStyle = '#9fc0d8'; c.font = '700 11px ' + FAM;
+  c.fillText('최근 10년 분위 ' + (b.hazRank != null ? b.hazRank.toFixed(0) + '%' : '—') + ' · 모델 M1_S(10일) · 참고 지표(실제 진입·청산 신호 아님)', 32 + hzW + 12, 101);
+  c.fillStyle = '#ffd2ab'; c.font = '800 12px ' + FAM;
+  c.fillText('🛑 시나리오 무효화: ' + (b.invV != null ? ('종가가 ' + b.invTxt + '하면 폐기(손절선·무효화 가격선)') : '무효화 가격선 없음') + ' · P25~P75 밴드 이탈 시에도 폐기 (커버리지 ' + FH_REP_BAND_COV + '% · 이탈 ' + FH_REP_BAND_OUT + '%)', 32, 117);
+
+  /* ── 왼쪽 주기사면: 종목명 · 3중 시나리오 카드 · 조건부 문장 · 확률/분위 ── */
+  var LX = 22, LW2 = 604;
+  c.fillStyle = '#ffffff'; c.font = '900 30px ' + FAM;
+  c.fillText(b.name, LX, 148);
+  var nmW = c.measureText(b.name).width;
+  c.fillStyle = '#9fc0d8'; c.font = '800 14px ' + FAM;
+  c.fillText((b.code ? '(' + b.code + ')' : '') + ' · ' + b.horizon + ' · ' + (b.slot.unit || ''), LX + nmW + 9, 150);
+  c.textAlign = 'right'; c.fillStyle = '#8fb0cc'; c.font = '800 11.5px ' + FAM;
+  c.fillText('종가 기준 · ' + b.bandNote, LX + LW2, 150);
+  c.textAlign = 'left';
+
+  /* ② 상승(P75) · 기본(P50) · 하락(P25) — 같은 크기의 3열 카드 나란히 */
+  var cards = [
+    { t: '📈 상승 시나리오 · P75', px: b.p75Txt, pc: b.pct75, col: '#5df0a6', bg: 'rgba(40,200,140,.13)' },
+    { t: '🎯 기본 시나리오 · P50', px: b.p50Txt, pc: b.pct, col: '#7fe4ff', bg: 'rgba(70,170,255,.15)' },
+    { t: '📉 하락 시나리오 · P25', px: b.p25Txt, pc: b.pct25, col: '#ff9c7a', bg: 'rgba(255,120,90,.13)' }
+  ];
+  var scW = (LW2 - 12) / 3, scY = 164, scH = 70;
+  for (var ci = 0; ci < 3; ci++) {
+    var cd = cards[ci], cx0 = LX + ci * (scW + 6);
+    labRoundRect(c, cx0, scY, scW, scH, 9);
+    c.fillStyle = cd.bg; c.fill();
+    c.strokeStyle = cd.col; c.lineWidth = (ci === 1 ? 2.4 : 1.6); c.stroke();
+    c.fillStyle = ci === 1 ? '#eaf6ff' : cd.col; c.font = '900 11px ' + FAM;
+    c.fillText(cd.t, cx0 + 10, scY + 13);
+    c.fillStyle = '#8fb0cc'; c.font = '700 10px ' + FAM;
+    c.fillText('종가 기준' + (ci === 1 ? ' · 기본 시나리오' : ''), cx0 + 10, scY + 26);
+    c.fillStyle = cd.col; c.font = '900 20px ' + FAM;
+    c.fillText(cd.px, cx0 + 10, scY + 44);
+    c.fillStyle = cd.col; c.font = '900 13px ' + FAM;
+    c.fillText(cd.pc, cx0 + 10, scY + 61);
+  }
+
+  /* ① 조건부 화법 — 「흐름이 이어진다면 … 조건부로 가정합니다」 */
+  c.fillStyle = '#dceaf8'; c.font = '800 15px ' + FAM;
+  var sLines = fhRepWrap(c, b.bodyBoard, LW2);
+  var maxSL = 3, ySL = 250, lhSL = 22;
+  for (var li = 0; li < sLines.length && li < maxSL; li++) {
+    var stxt = sLines[li];
+    if (li === maxSL - 1 && sLines.length > maxSL) stxt = stxt.replace(/\s*\S*$/, '') + ' …';
+    c.fillText(stxt, LX, ySL + li * lhSL);
+  }
+
+  /* 확률·분위 4칸 (2행 대신 1행 4칸) */
+  var cells = [
+    ['상승 확률 (종가 기준)', b.up + '%', b.up >= 50 ? '#5df0a6' : '#eaf6ff'],
+    ['하락 확률 (종가 기준)', b.down + '%', b.down > 50 ? '#ff9c7a' : '#eaf6ff'],
+    ['종가 상단 P90', b.p90Txt, '#9ff7c8'],
+    ['종가 하단 P10', b.p10Txt, '#ffb79f']
+  ];
+  var cw2 = (LW2 - 18) / 4, ch2 = 34, cy0 = 320;
+  for (var cj = 0; cj < cells.length; cj++) {
+    var ccx = LX + cj * (cw2 + 6);
+    labRoundRect(c, ccx, cy0, cw2, ch2, 7);
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.fill();
+    c.strokeStyle = 'rgba(120,180,255,.18)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = '#8fadd0'; c.font = '800 9.5px ' + FAM;
+    c.fillText(cells[cj][0], ccx + 6, cy0 + 10);
+    c.fillStyle = cells[cj][2]; c.font = '900 13px ' + FAM;
+    c.fillText(cells[cj][1], ccx + 6, cy0 + 24);
+  }
+
+  /* ── 오른쪽: 종목별 기본 시나리오 목록(활성 슬롯 전부 · 30석이면 2열) ── */
+  var RX = 656, RW = 348;
+  var list = fhActiveList();
+  c.fillStyle = '#ffe9b0'; c.font = '900 14px ' + FAM;
+  c.fillText('📊 종목별 기본 시나리오 · ' + b.horizon + ' (종가 기준)', RX, 136);
+  c.strokeStyle = 'rgba(216,179,68,.28)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(RX, 146); c.lineTo(RX + RW, 146); c.stroke();
+  var twoCol = list.length > 14;
+  var colsN = twoCol ? 2 : 1, rowsN = Math.ceil(list.length / colsN);
+  var colW2 = (RW - (twoCol ? 8 : 0)) / colsN;
+  var topY = 153, botY = 356;
+  var rowH2 = Math.min(21, (botY - topY) / Math.max(1, rowsN));
+  var fsz2 = rowH2 >= 19 ? 13.5 : (rowH2 >= 15 ? 12 : 11);
+  for (var ii2 = 0; ii2 < list.length; ii2++) {
+    var ci2 = twoCol ? Math.floor(ii2 / rowsN) : 0, ri2 = twoCol ? (ii2 % rowsN) : ii2;
+    var ccx2 = RX + ci2 * (colW2 + 8), ccy2 = topY + ri2 * rowH2 + rowH2 / 2;
+    var s3 = list[ii2].slot, cg3 = fhChgOf(s3, FH.horizon);
+    var sel3 = (list[ii2].labIdx === b.labIdx);
+    if (sel3) { labRoundRect(c, ccx2 - 2, ccy2 - rowH2 / 2 + 1, colW2 + 2, rowH2 - 2, 5); c.fillStyle = 'rgba(90,200,255,.18)'; c.fill(); }
+    c.fillStyle = sel3 ? '#ffffff' : '#cfe3f5';
+    c.font = (sel3 ? '900 ' : '800 ') + fsz2 + 'px ' + FAM;
+    c.fillText(String(s3.name || s3.symbol || '').slice(0, 8), ccx2 + 4, ccy2);
+    c.textAlign = 'right';
+    c.fillStyle = cg3 == null ? '#7f9cb0' : (cg3 > 0.05 ? '#5df0a6' : (cg3 < -0.05 ? '#ff9c7a' : '#c8d8e4'));
+    c.fillText(cg3 == null ? '—' : fhFmtPct(cg3), ccx2 + colW2 - 4, ccy2);
+    c.textAlign = 'left';
+  }
+
+  /* ── 뉴스 티커: 전 종목 P50 기준가·등락률 (최대 3줄) ── */
+  var TY = 362, TH2 = 74;
+  c.fillStyle = 'rgba(4,10,26,.88)'; c.fillRect(14, TY, W - 28, TH2);
+  c.strokeStyle = 'rgba(216,179,68,.55)'; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(14, TY); c.lineTo(W - 14, TY); c.stroke();
+  c.beginPath(); c.moveTo(14, TY + TH2); c.lineTo(W - 14, TY + TH2); c.stroke();
+  var items = [];
+  for (var k = 0; k < list.length; k++) items.push(fhRepTickerItem(list[k].slot, FH.horizon));
+  c.font = '800 13px ' + FAM;
+  var tLines = [], curT = '';
+  for (var it2 = 0; it2 < items.length; it2++) {
+    var sep2 = curT ? '   ·   ' : '';
+    if (curT && c.measureText(curT + sep2 + items[it2]).width > W - 52) { tLines.push(curT); curT = items[it2]; }
+    else curT += sep2 + items[it2];
+  }
+  if (curT) tLines.push(curT);
+  var tShow = Math.min(tLines.length, 3);
+  for (var tl = 0; tl < tShow; tl++) {
+    var lineT = tLines[tl];
+    if (tl === tShow - 1 && tLines.length > tShow) {
+      lineT = lineT.replace(/\s*·[^·]*$/, '') + '  … (+' + (tLines.length - tShow) + '줄 · 전체 ' + list.length + '종목)';
+    }
+    c.fillStyle = tl === 0 ? '#cfe6f6' : '#a9c6d8';
+    c.fillText(lineT, 24, TY + 14 + tl * 23);
+  }
+  c.textAlign = 'right'; c.fillStyle = '#7fa8c8'; c.font = '800 11px ' + FAM;
+  c.textAlign = 'left';
+
+  /* ── 안내·고지 ── */
+  c.fillStyle = '#8fb0cc'; c.font = '700 12px ' + FAM;
+  var fLines = fhRepWrap(c, '※ 가상 시나리오(통계 예측 · 확정 아님) — lab_research.json 의 현재 종가 분포(기본 시나리오=P50 · 상승=P75 · 하락=P25 · 상단=P90 · 하단=P10)를 가상의 미래 날짜에 맞춰 조건부로 읽은 것이며 확정된 미래가 아닙니다. 투자 권유 아님(원금 손실 가능).', W - 48);
+  for (var fl = 0; fl < fLines.length && fl < 2; fl++) c.fillText(fLines[fl], 22, 446 + fl * 13);
+  c.fillStyle = '#7fa8c8'; c.font = '800 12px ' + FAM;
+  c.fillText('👉 이 판넬을 터치하면 종목별 리포터 브리핑 · 🔊 음성 브리핑은 누를 때만 재생 · 데이터 ' + (meta.generated_label || '') + ' · P25·P75는 P10·P50·P90 분위 보간', 22, 476);
+  c.fillStyle = '#667f98'; c.font = '700 11px ' + FAM;
+  c.fillText('P50 = 종가 기준 기본 시나리오 · 확률은 모두 종가 분포 기준(진입 신호 승률과 무관) · 10일 반대변곡 위험도 = 참고 지표(실제 진입·청산 신호 아님)', 22, 493);
+  c.restore();
+  try { c.getImageData(0, 0, 1, 1); } catch (e1) {}
+  FH.reporter.tex.needsUpdate = true;
+}
+
 /* 유리 돔 데이터 동기화 — 활성 슬롯 목록이 바뀌면 기둥을 다시 만든다 */
 function fhSyncData(force) {
   if (!FH.built) return;
@@ -4185,6 +4673,7 @@ function fhSyncData(force) {
   fhApplyHorizon(false);
   fhDrawBoard();
   fhDrawLedgerBoard();
+  fhDrawReporterBoard();
   fhBarSync();
 }
 
@@ -4216,8 +4705,10 @@ function fhRefreshTextures() {
   try { fhApplyHorizon(false); } catch (e1) {}
   try { fhDrawBoard(); } catch (e2) {}
   try { fhDrawLedgerBoard(); } catch (e3) {}
+  try { fhDrawReporterBoard(); } catch (e3b) {}
   if (FH.board && FH.board.tex) FH.board.tex.needsUpdate = true;
   if (FH.ledgerBoard && FH.ledgerBoard.tex) FH.ledgerBoard.tex.needsUpdate = true;
+  if (FH.reporter && FH.reporter.tex) FH.reporter.tex.needsUpdate = true;
   try { if (FH.floorTex) FH.floorTex.needsUpdate = true; } catch (e4) {}
   try { if (FH.skyTex) FH.skyTex.needsUpdate = true; } catch (e5) {}
   try { if (FH._dot) FH._dot.needsUpdate = true; } catch (e6) {}
@@ -4278,13 +4769,16 @@ function fhSetHorizon(h) {
   if (state.floor !== 3) { toast('🔮 3F 유리 돔 미래관에서 바꿀 수 있습니다', 2200); return false; }
   if (h !== '1주' && h !== '1개월' && h !== '3개월') h = '1개월';
   FH.horizon = h;
+  try { fhRepVoiceStop(); } catch (e0) {}
   fhApplyHorizon(true);
   fhDrawBoard();
+  fhDrawReporterBoard();
   fhBarSync();
   var m = $('fhModal');
   if (m && !m.classList.contains('hidden')) {
     if (FH.modalMode === 'slot') fhRenderSlotModal(FH.modalSlot);
     else if (FH.modalMode === 'board') fhRenderBoardModal();
+    else if (FH.modalMode === 'reporter') fhRenderReporterModal(FH.repSlot);
   }
   toast('⏳ ' + h + ' 앞 시장으로 전환 — 기둥·전광판 갱신', 2000);
   return true;
@@ -4331,7 +4825,7 @@ function fhLand(dir) {
   if (state.camPos) state.camPos.set(p.x, state.floorY + 2.2, p.z);
   try { updateCamera(1); } catch (e) {}
   fhHudSync(); fhBarSync();
-  try { fhApplyHorizon(false); fhDrawBoard(); fhDrawLedgerBoard(); } catch (e2) {}
+  try { fhApplyHorizon(false); fhDrawBoard(); fhDrawLedgerBoard(); fhDrawReporterBoard(); } catch (e2) {}
   return true;
 }
 function fhWarpFrame(dt) {
@@ -4409,18 +4903,26 @@ function fhNearest(x, z) {
     if (sc < viewScore) { viewScore = sc; view = p.labIdx; }
   }
   if (view != null) {
+    /* (?v=143) 📰 미래 시나리오 리포터 전광판을 정면으로 보고 있으면 그쪽이 우선 */
+    var rs0 = labScreenPos(FH.reporter.x, FH.reporter.y, FH.reporter.z);
+    if (rs0 && rs0.front && rs0.vis && rs0.r < 0.62 && rs0.r + 0.10 < viewScore) return { kind: 'fh-reporter' };
     /* 적중 기록판을 정면으로 보고 있으면 그쪽이 우선 */
     var ls = labScreenPos(FH.ledgerBoard.x, FH.ledgerBoard.y, FH.ledgerBoard.z);
     if (ls && ls.front && ls.vis && ls.r < 0.55 && ls.r + 0.12 < viewScore) return { kind: 'fh-ledger' };
     return { kind: 'fh', slot: view };
   }
   var camP = state.camera.position;
+  /* (?v=143) 📰 리포터 전광판 */
+  var rs1 = labScreenPos(FH.reporter.x, FH.reporter.y, FH.reporter.z);
+  var rdist1 = Math.hypot(camP.x - FH.reporter.x, camP.z - FH.reporter.z);
+  if (rs1 && rs1.front && rs1.vis && rdist1 < 38 && rs1.r < 0.62) return { kind: 'fh-reporter' };
   var bs = labScreenPos(FH.board.x, FH.board.y, FH.board.z);
   var bdist = Math.hypot(camP.x - FH.board.x, camP.z - FH.board.z);
   if (bs && bs.front && bs.vis && bdist < 42 && bs.r < 0.58) return { kind: 'fh-board' };
   var l2 = labScreenPos(FH.ledgerBoard.x, FH.ledgerBoard.y, FH.ledgerBoard.z);
   var ldist = Math.hypot(camP.x - FH.ledgerBoard.x, camP.z - FH.ledgerBoard.z);
   if (l2 && l2.front && l2.vis && ldist < 42 && l2.r < 0.55) return { kind: 'fh-ledger' };
+  if (Math.hypot(x - FH.reporter.x, z - FH.reporter.z) < 4.8) return { kind: 'fh-reporter' };
   if (near != null) return { kind: 'fh', slot: near };
   return null;
 }
@@ -4457,6 +4959,13 @@ function fhPick2D(clientX, clientY, rect) {
     var dl = cam.position.distanceTo(P);
     if (dl < bestD) { bestD = dl; best = { kind: 'fh-ledger', dist: dl }; }
   }
+  /* (?v=143) 📰 미래 시나리오 리포터 전광판 */
+  if (FH.reporter.mesh && labQuadProject(FH.reporter.mesh, FH.reporter.w / 2, FH.reporter.h / 2, rect, q) &&
+      labPointInQuad(clientX, clientY, q)) {
+    FH.reporter.mesh.getWorldPosition(P);
+    var dr = cam.position.distanceTo(P);
+    if (dr < bestD) { bestD = dr; best = { kind: 'fh-reporter', dist: dr }; }
+  }
   return best;
 }
 function fhTrySlot(idx, silent) {
@@ -4477,6 +4986,7 @@ function fhTrySlot(idx, silent) {
    🪟 미래 브리핑 모달 (기둥 상세) · 종합 기록 모달 (전광판/적중판)
    ══════════════════════════════════════════════════════════════ */
 function fhCloseModal() {
+  try { fhRepVoiceStop(); } catch (e0) {}
   var m = $('fhModal'); if (m) hideOverlay('fhModal');
   FH.modalMode = ''; FH.modalSlot = -1;
 }
@@ -4583,6 +5093,7 @@ function fhRenderSlotModal(idx) {
       }
     }
   }
+  h += '<div class="fh-actions"><button type="button" class="fh-act" data-fh-rep-open="1">📰 이 종목 미래 시나리오 리포터로 듣기</button></div>';
   h += '<div class="fh-actions"><button type="button" class="fh-act" data-fh-board="1">💎 보유 종목 예상 손익 · 🎯 적중 기록판 크게 보기</button></div>';
   h += '<p class="lab-src">' + labEsc(meta.disclaimer || '') + '</p>';
   body.innerHTML = h;
@@ -4713,6 +5224,7 @@ function fhRenderBoardModal() {
     h += '<p class="fh-note">' + labEsc(pl.note || '') + '</p>';
   }
   h += '</div>';
+  h += '<div class="fh-actions"><button type="button" class="fh-act" data-fh-rep-open="1">📰 미래 시나리오 리포터 브리핑 보기</button></div>';
   h += '<p class="lab-src">' + labEsc(meta.disclaimer || '') + '</p>';
   body.innerHTML = h;
   var b = $('fh-body'); if (b) b.scrollTop = 0;
@@ -4725,6 +5237,201 @@ function fhOpenBoard() {
   fhRenderBoardModal();
   showOverlay('fhModal');
   return true;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   📰 (?v=143) 미래 시나리오 리포터 창 · 🔊 음성 브리핑(Web Speech API ko-KR)
+   · 자동 재생 금지 — 사용자가 🔊 버튼을 누를 때만 읽고, 다시 누르면 정지한다.
+   ══════════════════════════════════════════════════════════════ */
+function fhRepVoiceSupported() {
+  return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined');
+}
+function fhRepKoreanVoice() {
+  try {
+    if (!window.speechSynthesis) return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < vs.length; i++) {
+      var l = String(vs[i].lang || '').toLowerCase();
+      if (l.indexOf('ko') === 0) return vs[i];
+    }
+  } catch (e) {}
+  return null;
+}
+function fhRepVoiceLabel() {
+  var b = document.getElementById('fh-rep-voice');
+  if (!b) return;
+  var on = !!(FH.voice && FH.voice.speaking);
+  b.textContent = on ? '⏹ 리포터 음성 브리핑 정지' : '🔊 리포터 음성 브리핑 듣기';
+  if (on) b.classList.add('on'); else b.classList.remove('on');
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function fhRepVoiceStop() {
+  var V = FH.voice || (FH.voice = { speaking: false, utter: null, seq: 0, end: '', text: '', lang: 'ko-KR' });
+  V.seq = (V.seq || 0) + 1;
+  var was = !!V.speaking;
+  V.speaking = false; V.utter = null;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  if (was) { try { fhRepVoiceLabel(); } catch (e2) {} }
+}
+function fhRepVoiceToggle() {
+  var V = FH.voice || (FH.voice = { speaking: false, utter: null, seq: 0, end: '', text: '', lang: 'ko-KR' });
+  if (V.speaking) { fhRepVoiceStop(); return false; }
+  var b = fhRepBrief(FH.repSlot, FH.horizon);
+  if (!b) { toast('리포터 대본을 만들 수 없습니다', 2200); return false; }
+  if (!fhRepVoiceSupported()) { toast('이 브라우저는 음성 읽기를 지원하지 않아요', 2600); return false; }
+  try {
+    window.speechSynthesis.cancel();
+    var seq = (V.seq || 0) + 1; V.seq = seq;
+    var u = new SpeechSynthesisUtterance(b.speak);
+    u.lang = 'ko-KR';
+    var v = fhRepKoreanVoice(); if (v) u.voice = v;
+    u.pitch = 1.02; u.rate = 1.0; u.volume = 1.0;
+    var done = function (why) {
+      if (V.seq !== seq) return;
+      V.speaking = false; V.utter = null; V.end = String(why || 'done');
+      var ws = String(V.end);
+      if (ws.indexOf('error') === 0 && ws.indexOf('cancel') < 0 && ws.indexOf('interrupt') < 0) {
+        try { toast('이 기기의 한국어 음성으로 읽지 못했어요 — 화면 글씨는 그대로 있습니다', 3000); } catch (e4) {}
+      }
+      try { fhRepVoiceLabel(); } catch (e) {}
+    };
+    u.onend = function () { done('end'); };
+    u.onerror = function (ev) { done('error' + (ev && ev.error ? ':' + ev.error : '')); };
+    V.speaking = true; V.utter = u; V.text = b.speak; V.lang = 'ko-KR'; V.end = ''; V.startedAt = Date.now();
+    window.speechSynthesis.speak(u);
+    fhRepVoiceLabel();
+    return true;
+  } catch (e) {
+    V.speaking = false; V.utter = null;
+    try { fhRepVoiceLabel(); } catch (e2) {}
+    toast('음성 브리핑을 시작하지 못했어요', 2400);
+    return false;
+  }
+}
+function fhRepSelect(idx) {
+  if (fhLocked()) { fhLockPrompt(); return false; }
+  var slots = (LAB.data && LAB.data.slots) || [];
+  if (!slots[idx] || slots[idx].status !== 'active') return false;
+  if (FH.repSlot !== idx) { try { fhRepVoiceStop(); } catch (e0) {} }
+  FH.repSlot = idx;
+  try { fhDrawReporterBoard(); } catch (e1) {}
+  var m = $('fhModal');
+  if (m && !m.classList.contains('hidden') && FH.modalMode === 'reporter') fhRenderReporterModal(idx);
+  return true;
+}
+function fhOpenReporter(idx) {
+  if (fhLocked()) { fhLockPrompt(); return false; }
+  if (state.floor !== 3) { toast('🔮 3F 유리 돔 미래관에서 열람할 수 있습니다', 2200); return false; }
+  var slots = (LAB.data && LAB.data.slots) || [];
+  if (!slots.length) { toast('미래 데이터를 불러오는 중입니다…', 2000); fhReload(false); return false; }
+  fhEnsureDom();
+  if (idx != null && slots[idx] && slots[idx].status === 'active') FH.repSlot = idx;
+  fhRenderReporterModal(FH.repSlot);
+  showOverlay('fhModal');
+  return true;
+}
+function fhRenderReporterModal(idx) {
+  var title = $('fh-title'), sub = $('fh-sub'), body = $('fh-body');
+  if (!body) return;
+  var list = fhActiveList();
+  if (!list.length) {
+    if (title) title.textContent = '📰 미래 시나리오 리포터';
+    if (sub) sub.textContent = '가상 시나리오(통계 예측 · 확정 아님)';
+    body.innerHTML = '<div class="fh-rep-banner">' + labEsc(fhRepBanner()) + '</div><div class="lab-card fh-card"><p class="fh-note">lab_research.json 데이터를 불러오는 중입니다…</p></div>';
+    FH.modalMode = 'reporter'; FH.modalSlot = -1;
+    return;
+  }
+  var labIdx = idx, b = null;
+  for (var i = 0; i < list.length; i++) if (list[i].labIdx === labIdx) { b = fhRepBrief(labIdx, FH.horizon); break; }
+  if (!b) { FH.repSlot = list[0].labIdx; b = fhRepBrief(list[0].labIdx, FH.horizon); }
+  labIdx = b.labIdx;
+  FH.repSlot = labIdx;
+  var meta = (LAB.data && LAB.data.meta) || {};
+  if (title) title.textContent = '📰 미래 시나리오 리포터';
+  if (sub) sub.textContent = '가상 시나리오(통계 예측 · 확정 아님) · lab_research.json ' + (meta.generated_label || '') + ' · ' + FH.horizon + ' 기준 (타임슬라이더와 함께 바뀝니다)';
+  var chgUp = b.chg != null && b.chg >= 0;
+  var accCls = (b.chg == null || Math.abs(b.chg) < 0.05) ? '' : (chgUp ? 'up' : 'down');
+  var speaking = !!(FH.voice && FH.voice.speaking);
+  var hzCls = b.hazLvl === 'alert' ? 'alert' : (b.hazLvl === 'caution' ? 'caution' : 'safe');
+  var h = '';
+  /* ⓐ 상단 고정 배너 — [가상 시나리오 · 실측 P50 적중 50.4% · 확정 미래 아님] */
+  h += '<div class="fh-rep-banner" id="fh-rep-banner">' + labEsc(b.banner) + '</div>';
+  /* ① 가상 미래 브리핑 날짜 */
+  h += '<div class="lab-card fh-card fh-rep-datecard">' +
+    '<div class="fh-row"><b>📰 가상 미래 브리핑</b><span class="fh-rep-label">가상 시나리오(통계 예측 · 확정 아님)</span></div>' +
+    '<p class="fh-rep-date">' + labEsc(b.dateTxt) + ' <em>(' + labEsc(b.meta.span) + ' 뒤 가상 미래)</em></p>' +
+    '<p class="fh-note">기준일 ' + labEsc(b.baseDot) + ' → +' + labEsc(b.meta.add) + ' · ' + labEsc(meta.generated_label || '') + ' 통계 예측(lab_research.json)을 가상의 미래 날짜에 맞춰 조건부로 읽은 것입니다 · 확정된 미래가 아닙니다.</p></div>';
+  /* ②④ 종목 · (가격보다 먼저) 위험도·무효화 조건 · 3중 시나리오 · 조건부 문장 · 음성 */
+  h += '<div class="lab-card fh-card fh-rep-main">' +
+    '<div class="fh-row"><b>' + labEsc(b.name) + '</b><span class="fh-sym">' + labEsc((b.code || '') + ' · ' + b.horizon + ' · ' + (b.slot.unit || '')) + '</span>' +
+      '<span class="fh-rep-pct ' + accCls + '">' + labEsc(b.pct) + '</span></div>' +
+    /* ④ 10일 내 반대변곡 위험도 + 시나리오 무효화 조건 — 가격 숫자보다 먼저 */
+    '<div class="fh-rep-risk ' + hzCls + '">' +
+      '<div class="rk-h"><b>⚠️ 10일 내 반대변곡 위험도</b><span class="rk-v">' + (b.hazPct != null ? (b.hazPct.toFixed(1) + '% ' + labEsc(b.hazLbl)) : '—') + '</span></div>' +
+      '<div class="rk-n">최근 10년 분위 ' + (b.hazRank != null ? b.hazRank.toFixed(0) + '%' : '—') + ' · 모델 M1_S(10일) · 참고 지표(실제 진입·청산 신호 아님)</div>' +
+      '<div class="rk-inv"><b>🛑 시나리오 무효화 조건</b><span>' + labEsc(b.invLine) + '</span><span>' + labEsc(b.bandLine) + '</span></div>' +
+    '</div>' +
+    /* ② 상승(P75) · 기본(P50) · 하락(P25) — 같은 크기 3열 카드 */
+    '<div class="fh-rep-scen">' +
+      '<div class="sc up"><em>📈 상승 시나리오</em><i>P75 · 종가 기준</i><b>' + labEsc(b.p75Txt) + '</b><span>' + labEsc(b.pct75) + '</span></div>' +
+      '<div class="sc base"><em>🎯 기본 시나리오</em><i>P50 · 종가 기준</i><b>' + labEsc(b.p50Txt) + '</b><span>' + labEsc(b.pct) + '</span></div>' +
+      '<div class="sc down"><em>📉 하락 시나리오</em><i>P25 · 종가 기준</i><b>' + labEsc(b.p25Txt) + '</b><span>' + labEsc(b.pct25) + '</span></div>' +
+    '</div>' +
+    '<p class="fh-note fh-rep-bandnote">' + labEsc(b.bandNote) + ' — 종가 기준 종가 분포 · P25·P75는 lab_research.json 의 P10·P50·P90 에서 선형 보간한 값입니다.</p>' +
+    /* ① 조건부 화법 */
+    '<p class="fh-rep-story">' + labEsc(b.body) + '</p>' +
+    '<p class="fh-note">상승 확률 ' + b.up + '% · 하락 확률 ' + b.down + '% (종가 기준) · 종가 상단 P90 ' + labEsc(b.p90Txt) + ' / 하단 P10 ' + labEsc(b.p10Txt) +
+      (b.hit != null ? (' · Walk-Forward 종가 방향 적중률 ' + b.hit + '%') : '') + ' · 진입 신호 승률과는 무관합니다.</p>' +
+    '<button type="button" class="fh-act fh-rep-voice' + (speaking ? ' on' : '') + '" id="fh-rep-voice" data-fh-rep-voice="1" aria-pressed="' + (speaking ? 'true' : 'false') + '">' +
+      (speaking ? '⏹ 리포터 음성 브리핑 정지' : '🔊 리포터 음성 브리핑 듣기') + '</button>' +
+    '<p class="fh-note">🔊 누를 때만 재생됩니다(자동 재생 없음) · 다시 누르면 정지 · 브라우저 한국어 음성(Web Speech API ko-KR)' + (fhRepVoiceSupported() ? '' : ' — 이 브라우저는 음성 읽기를 지원하지 않습니다') + '</p>' +
+  '</div>';
+  /* ③ 기간 전환 — 타임슬라이더와 같은 값(누르면 0ms로 날짜·문장이 바뀐다) */
+  h += '<div class="fh-h3">';
+  ['1주', '1개월', '3개월'].forEach(function (hh) {
+    var x = fhTrend(b.slot, hh), cg = fhChgOf(b.slot, hh);
+    var on = (hh === FH.horizon);
+    var cu = cg != null && cg >= 0;
+    var ac = cg == null ? '#7b93a3' : (cu ? '#5df0a6' : '#ff9c7a');
+    var dd = fhRepDate(hh, b.slot);
+    h += '<button type="button" class="fh-hcard' + (on ? ' on' : '') + '" data-fhh="' + hh + '" style="border-color:' + ac + (on ? ';background:rgba(80,120,220,.18)' : '') + '">' +
+      '<span class="fh-hc-t">' + hh + '</span>' +
+      '<b style="color:' + ac + '">' + (cg == null ? '—' : fhFmtPct(cg)) + '</b>' +
+      '<span class="fh-hc-p">' + (x ? (x.p50_fmt || '—') : '—') + '</span>' +
+      '<span class="fh-hc-d">' + fhRepDateTxt(dd) + '</span>' +
+    '</button>';
+  });
+  h += '</div>';
+  /* ④ 종목 전환 — 활성 슬롯 전부(30석까지) */
+  h += '<div class="lab-card fh-card fh-rep-tabcard"><div class="fh-row"><b>🔁 종목 전환</b><span class="fh-sym">' + list.length + '종목 · 누르면 그 종목 리포터 브리핑</span></div>' +
+    '<div class="fh-rep-tabs">';
+  list.forEach(function (it) {
+    var s = it.slot, cg = fhChgOf(s, FH.horizon);
+    var on = (it.labIdx === labIdx);
+    var cu = cg != null && cg >= 0;
+    var col = cg == null ? '#7b93a3' : (cu ? '#5df0a6' : '#ff9c7a');
+    h += '<button type="button" class="fh-rep-tab' + (on ? ' on' : '') + '" data-fh-rep-slot="' + it.labIdx + '">' +
+      '<b>' + labEsc(String(s.name || s.symbol || '')) + '</b>' +
+      '<span style="color:' + col + '">' + (cg == null ? '—' : fhFmtPct(cg)) + '</span></button>';
+  });
+  h += '</div></div>';
+  /* ⑤ 전 종목 가상 브리핑 한 줄씩 — 상승(P75) / 기본(P50) / 하락(P25) */
+  h += '<div class="lab-card fh-card fh-rep-listcard"><div class="fh-row"><b>🗂 전 종목 3중 시나리오 · ' + FH.horizon + '</b><span class="fh-sym">' + labEsc(b.dateTxt) + ' 기준 · P75 / P50 / P25</span></div><div class="fh-rep-list">';
+  list.forEach(function (it) {
+    var bb = fhRepBrief(it.labIdx, FH.horizon);
+    if (!bb) return;
+    var on = (it.labIdx === labIdx);
+    h += '<button type="button" class="fh-rep-li' + (on ? ' on' : '') + '" data-fh-rep-slot="' + it.labIdx + '">' +
+      '<span class="nm">' + labEsc(bb.name) + '</span>' +
+      '<span class="px">' + labEsc(bb.p75Txt) + ' / ' + labEsc(bb.p50Txt) + ' / ' + labEsc(bb.p25Txt) + '</span>' +
+      '<span class="pc ' + (bb.chg == null ? '' : (bb.chg >= 0 ? 'up' : 'down')) + '">' + labEsc(bb.pct) + '</span></button>';
+  });
+  h += '</div></div>';
+  h += '<p class="lab-src">' + labEsc(meta.disclaimer || '') + ' · 📰 미래 시나리오 리포터는 확정된 미래가 아닌 가상 시나리오(통계 예측)입니다.</p>';
+  body.innerHTML = h;
+  var bd = $('fh-body'); if (bd) bd.scrollTop = 0;
+  FH.modalMode = 'reporter'; FH.modalSlot = -1;
+  try { fhRepVoiceLabel(); } catch (e3) {}
 }
 
 /* ══════════════════════════════════════════════════════════════
