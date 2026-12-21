@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- ⚡ (?v=141) 세계 라이브 캠 돔 — "불러오기 바로바로": 유튜브·썸네일·HLS 호스트 사전 연결(DNS/TLS 웜업) -->
+<link rel="preconnect" href="https://www.youtube.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.dokdo.re.kr" crossorigin>
+<link rel="dns-prefetch" href="https://www.youtube.com">
+<link rel="dns-prefetch" href="https://www.youtube-nocookie.com">
+<link rel="dns-prefetch" href="https://i.ytimg.com">
+<link rel="dns-prefetch" href="https://redirector.googlevideo.com">
+<link rel="dns-prefetch" href="https://googlevideo.com">
+<link rel="dns-prefetch" href="https://wzmedia.dot.ca.gov">
+<link rel="dns-prefetch" href="https://dwamdstream102.akamaized.net">
+<link rel="dns-prefetch" href="https://rbmn-live.akamaized.net">
 <title>독도국제무역.com에 방문을 환영합니다 · 국제상품 3D 전시관</title>
+<!-- 🌎⚡🎧 (?v=141) 1층 「세계 라이브 캠 라운지」 → 타원 돔 + 360° 풀 돔 스크린 + 스마트폰 3D 입체음향 서라운드 + 불러오기 바로바로 — ① 건축: 사각 4면 방(x -16~5 · z 56~70) → 타원 돔(중심 -5.5, 63.4 · rx 10.0 × rz 6.35 × 높이 6.0m · 입구 아치 폭 4.4m · 꼭대기 3.75m), 외피 껍질 + 금빛 메리디안 리브 8·위도 링·시안 빛나는 림 + 개구부 아치 + 은은한 돔 그리드 + 타원 광택 바닥(천체 원반)+캠 색 글로우, 원형 돔 둘레 충돌(박스 44) ② 화면: 지평선 360° 영상 밴드(영상 화면비에 맞춰 미러 복제 4~12개 — 찌그러짐 최소) + 천정 하늘 캡(현지 시각 낮/황혼/밤/우주 별·구름) + 정면 HUD 리본(🔴 LIVE·현지 시각·도시명) — 캠을 바꾸면 0ms 로 도시 카드·하늘·HUD·바닥 글로우가 먼저 바뀌고 실제 HLS 첫 프레임이 오는 순간 VideoTexture 로 얹힘 · 캠별 포스터 캐시 · 유튜브 썸네일 프리페치 ③ 입체음향: Web Audio AudioListener(yaw·pitch·위치 매 프레임) + PannerNode HRTF 3D 사운드스케이프(도시별 파도·갈매기·기적·도시 교통·빗소리·바람·인파·종·새·신호음·우주 드론·거품 — 돔 8곳 배치) + 돔 천장 반사 ConvolverNode 임펄스 응답 + 영상 소리 HRTF 파너, 0.22초 크로스페이드, 돔 안에서만 페이드인·밖이면 페이드아웃+suspend, 🔊 단추 ④ 풀 돔 뷰 ⛶(돔 한가운데 1인칭 · 드래그·자이로 360° 둘러보기 · 캠 전환) ⑤ 불러오기 바로바로: preconnect/dns-prefetch(youtube·ytimg·googlevideo·jsdelivr·HLS 호스트), hls.js·Web Audio 버퍼(임펄스·노이즈)·썸네일 초기 워밍업, 라운지 근접 시 캠 호스트 DNS/TLS·기본 스트림 미리 받기, 모달 유튜브 iframe 1회 생성 후 loadVideoById 재사용(닫아도 유지) · HLS 같은 캠 재열기 즉시 ⑥ 요청 범위 외 데이터 파일·규칙 무변경 -->
 <!-- ⚠️ (?v=140) 후보 2 위험도 지표(10일 내 반대 변곡 위험률, M1_S · S_norm) 표시 전용 적용 — 2026-12-21 회장님 "[표시용으로 바로 붙이기]" 승인. ① 백엔드: trading/hazard_indicator.py 신설(샌드박스 cand2_hazard_20y.py M1_S 정의 — 보유구간 0~10/11~20/21~30/31~60일 + S_norm=side*(P−KEY)/(ATR20*√(d+1)) — 를 최근 10년 2017~2026 B_all 상태행 51,271개로 재적합, 분위수 분포 캐시) · trading/future_inflection.py(fip-v1.0) 는 봉인·채점·해시 무변경, 각 항목에 참고 필드 hazard_10d 만 병기 · export_lab_research.py slot.future_inflection.hazard_10d · update_positions.py positions.json 항목 hazard_10d(try/except — 시세·본절·경보 로직 무영향) ② 등급(분위수 3단계): 🟢 안정=하위 75%(상위 25% 미만) · 🟡 주의=상위 25% 이상~10% 미만 · 🟠 경계=상위 10% 이상 ③ 3층 연구실·반대 변곡 창: 「🔮 예상 반대 변곡 창」 카드 안 D+10/20/30 확률 바로 아래 「⚠️ 10일 내 반대변곡 위험률」 % · 신호등 · 분위 · 안내문("참고용 지표이며 실제 진입·청산 신호가 아닙니다") ④ 실보유 경고 배지: 1층 매매중인 상품 평가손익 목록·3층 매매중 카드·미래관 모달 헤더·미래관 표·전광판 캔버스에서 실보유 종목(fhPosIsHeld)에 🟡 주의/🟠 경계 이상일 때만 작은 배지 표시(종료·추세 추적 제외) ⑤ 닉네임·입장 예시 문구(실명 노출) → 「예: 홍길동」(회장님 본명 노출 방지). v2.1 매매 규칙·성적표·원장·audit_chain 무변경 -->
 <!-- 🧹🎨 (?v=139) 3F·미래관 불필요 버튼 3종 삭제 + 전 층 판넬 공통 선명도 개선 — 회장님 지시(사진 2장) "[#36875] 위에 3층 변곡 연구실 버튼 삭제 / 밑에 보유종목예상 손익 버튼 삭제 / 신규상품대기 슬롯 버튼도 내가 확인할 필요가 없으면 삭제" + "[#36888] 화면질을 좀더 잘 보이도록 해" + "[#36905] 전 층 모든 판넬에 공통 선명도 개선 일괄 적용" ① 3층(연구실·미래관) 위쪽 `#tw-floor` 「🔬 3F 변곡 연구실」 층 배지 숨김(towerApplyFloor · 다른 층 배지는 그대로) ② 미래관 하단 흰 알약(#near) 안내 제거 — 💎 보유 종목 예상 손익 · 🎯 적중 기록판 · 🔮 기둥 미래 브리핑 알약을 띄우지 않음(3D 판 직접 터치·E 키 모달은 그대로) ③ 3층 연구실 빈 「신규 상품 대기 슬롯」(status empty) 알약·E 안내 제거(3D 판넬 직접 터치는 그대로) ④ 3층 하단 알약이 왼쪽 조이스틱·오른쪽 🔮 반대 변곡·🔮 미래관 단추와 겹치지 않게 `body.touch.floor-3 #near` 위치·폭 조정 · #fhBar 버튼 white-space:nowrap ⑤ 선명도: renderer.setPixelRatio 상한 1.5→2 · 모든 재질 map/emissiveMap/알파Map/ShaderMaterial uniform 텍스처에 anisotropy min(8,maxAniso) 일괄 적용(boostSceneAnisotropy — boot 직후·지연 적용·8초마다 재스캔 · 1층·2층·3층·미래관·27F·120F·200F·달·화성 전 층) · makeNameTag 글씨 비등방성 · labCanvasTex POT 는 밉맵+삼선형+비등방성(최대 8) ⑥ 캔버스 해상도는 핵심만: 3층 대형 전광판 1024×512→2048×1024(2배·POT·8MB), 미래관 전광판·기록판·기둥 라벨은 안전 범위 유지 ⑦ 회장님 추가 지시 "[#36943] 현재가로 해 / 내가 진입 허락한것은 진입가로 해" — 미래관 💎 전광판·상세 모달의 계산 기준 분리: 💼 실보유(PAH27·ZWH27·BTCG27·HSH27) = 진입가 기준 총 예상 손익(현재가 대비 증감 병기) · 📈 추세 추적(NGF27·6AH27 등 status closed·stop_hit·closed 종료 종목) = 현재가 기준 앞으로의 예상 증감 · 전광판 상단에 "실보유 = 진입가 기준 · 추세 추적 = 현재가 기준" 명시 · 합계도 그룹별 따로 합산 · 기둥 라벨도 실보유/추세 구분. 요청 범위 외 무변경 -->
 <!-- 🔮 (?v=138) 3F 유리 돔 미래관 3배 확대 + 판넬 대형화 — 회장님 지시 "미래관 크기를 3배정도 키우고 판넬들도 크기를 키워" ① 돔 R 6.3→18.5m(선형 2.94배·면적 8.6배·25배 부피) — 서쪽 날개 타워(x -45.5~-18.5 · z -39~-5)와 겹치지 않게 중심을 남쪽 CX -30.0 · CZ 14.5 로 이동(z 북끝 -4.0 > 날개 -5.06), 통로 6.7m 가 돔 북동 원호로 들어오므로 돔 내부 배치를 중심→입구 각(FH.ALPHA ≈ -41.9°) 축으로 회전 ② 금장 아치 4→8개(22.5°·입구 정면 기둥 없음 유지) · 경위선 링 4개 · 별 1800점 · 밤하늘 1024×512 · 바닥 원반 1024 ③ 💎 전광판 3.3×2.06→8.8×5.5m(2.67배·캔버스 2048×1024·1.6배 선명) · 🎯 적중 기록판 1.75×1.31→4.8×3.6m(2.74배·1024²) · 3D 기둥 폭 0.34→1.0m·높이 최대 8.0m·배치 반지름 12.6/14.6m·라벨 2.7×1.35m(512×256·30종목 자동 축소) ④ 충돌: 돔 둘레 5° 간격(72개 중 입구 ±6.6° 비움) · 통로 벽은 각자 원호까지 · 전광판·기록판 받침 콜라이더 · 3층 월드 z 상한 확장(돔 남쪽 z≈33) ⑤ 검증용 __gallery.fh.state().geo 추가. 요청 범위 외 무변경 -->
@@ -2640,6 +2655,36 @@
   #lcBar .lcb-cam:active{transform:scale(.97)}
   @media (max-width:760px){ #lcBar{bottom:calc(152px + env(safe-area-inset-bottom))} }
   @media (max-height:560px){ #lcBar .lcb-cam{min-height:32px;font-size:11px;padding:6px 10px} }
+  /* ⚡ (?v=141) 세계 라이브 캠 돔 — 캠 바에 🔊 입체음향 ON/OFF · ⛶ 풀 돔 뷰 단추 */
+  #lcBar .lcb-row{display:flex;align-items:center;justify-content:center;gap:6px}
+  #lcBar .lcb-mini{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;
+    width:36px;height:36px;min-height:34px;border-radius:999px;font-size:15px;line-height:1;
+    color:#dff3ff;background:rgba(127,227,255,.10);border:1.4px solid rgba(127,227,255,.42);
+    -webkit-tap-highlight-color:transparent}
+  #lcBar .lcb-mini:active{transform:scale(.95)}
+  #lcBar .lcb-mini.on{background:linear-gradient(160deg,#8fe6ff,#3fa8d8);color:#04202c;border-color:transparent}
+  #lcBar .lcb-mini.off{color:#9db3c8;border-color:rgba(255,255,255,.20);background:rgba(255,255,255,.05)}
+  #lcBar .lcb-mini.fs-on{background:linear-gradient(160deg,#ffe6a8,#e0b659);color:#221800;border-color:transparent}
+  /* ⛶ 풀 돔 뷰 — 돔 안 1인칭 전체화면 몰입(드래그·자이로 시선 회전) */
+  #lcFsBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);
+    z-index:16;display:none;align-items:center;gap:6px;padding:5px 7px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(6,14,26,.90),rgba(3,8,16,.94));border:1px solid rgba(127,227,255,.34);
+    box-shadow:0 10px 26px rgba(2,6,12,.46);backdrop-filter:blur(10px);max-width:94vw}
+  body.lc-dome-fs #lcFsBar{display:flex}
+  #lcFsBar .lcfs-tag{font-size:11.5px;font-weight:900;color:#bfe9ff;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lcFsBar button{cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:900;color:#dff3ff;
+    background:rgba(127,227,255,.12);border:1.3px solid rgba(127,227,255,.42);border-radius:999px;padding:7px 11px;min-height:34px;
+    white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  #lcFsBar button:active{transform:scale(.96)}
+  #lcFsBar button.on{background:linear-gradient(160deg,#8fe6ff,#3fa8d8);color:#04202c;border-color:transparent}
+  body.lc-dome-fs #top,body.lc-dome-fs #fabs,body.lc-dome-fs #stick,body.lc-dome-fs #near,body.lc-dome-fs #hint,
+  body.lc-dome-fs #zoom-pill,body.lc-dome-fs #chat,body.lc-dome-fs #zone-toggle,body.lc-dome-fs #zones,
+  body.lc-dome-fs #legal-bar,body.lc-dome-fs #first-visit,body.lc-dome-fs #lcBar .lcb-cams,
+  body.lc-dome-fs #lcBar .lcb-toggle{display:none !important}
+  body.lc-dome-fs #lcBar{bottom:calc(22px + env(safe-area-inset-bottom))}
+  /* 모달 안 유튜브 iframe·HLS 영상 두 레이어(재사용) */
+  #lc-player .lc-layer{position:absolute;inset:0;z-index:1;transition:opacity .16s ease}
+  #lc-player .lc-layer.off{opacity:0;visibility:hidden;pointer-events:none}
   .lc-link{color:#8fe6ff;font-weight:900;text-decoration:underline}
 
   /* ── 🌎 1층 복합문화공간 「세계 라이브 캠 라운지」 (3D 스크린 · 모달) ─────────
@@ -4060,12 +4105,22 @@
 
 <div id="near" role="button" tabindex="0"><span class="k">E</span><span id="near-text">판넬 열기</span></div>
 
-<div id="lcBar" role="toolbar" aria-label="세계 라이브 캠 선택">
-  <button type="button" id="lc-toggle" class="lcb-toggle" aria-expanded="false" aria-controls="lc-cams"
-    title="지금 캠 · 누르면 채널 목록">
-    <span class="em" id="lc-toggle-em">📡</span><span class="nm" id="lc-toggle-name">독도 동도</span><span class="cv">▾</span>
-  </button>
+<div id="lcBar" role="toolbar" aria-label="세계 라이브 캠 돔 선택">
+  <div class="lcb-row">
+    <button type="button" id="lc-toggle" class="lcb-toggle" aria-expanded="false" aria-controls="lc-cams"
+      title="지금 캠 · 누르면 채널 목록">
+      <span class="em" id="lc-toggle-em">📡</span><span class="nm" id="lc-toggle-name">독도 동도</span><span class="cv">▾</span>
+    </button>
+    <button type="button" id="lc-sound" class="lcb-mini on" aria-pressed="true" title="입체음향 켜기/끄기" aria-label="입체음향 켜기/끄기">🔊</button>
+    <button type="button" id="lc-fs" class="lcb-mini" title="풀 돔 전체화면 보기" aria-label="풀 돔 전체화면 보기">⛶</button>
+  </div>
   <div class="lcb-cams" id="lc-cams"></div>
+</div>
+<!-- ⛶ (?v=141) 풀 돔 뷰 — 돔 안 1인칭 몰입 모드 상단 바 -->
+<div id="lcFsBar" role="toolbar" aria-label="풀 돔 뷰 조작">
+  <span class="lcfs-tag">⛶ 풀 돔 뷰 · 화면을 끌어 360° 둘러보기</span>
+  <button type="button" id="lc-gyro" title="폰을 기울여 둘러보기">🧭 자이로</button>
+  <button type="button" id="lc-fs-exit">✕ 끝내기</button>
 </div>
 
 <!-- 📚 클래식·오디오북 쉼터 — 방 안에서만 뜨는 음악 단추 바(나가면 자동 정지) -->
@@ -5056,7 +5111,7 @@
     <div class="lc-head">
       <span class="chip lc-chip">🌎 1F 문화공간 · 세계 라이브 캠</span>
       <h2 id="lc-title">세계 라이브 캠</h2>
-      <p class="lc-sub">지구 반대편의 <b>지금 이 순간</b>을 그대로 봅니다 · 운영 주체가 <b>공개한 24시간 라이브</b>만 모았습니다 · 앞의 8곳은 <b>라운지 4면이 실제 영상으로 움직이고</b>, 뒤의 <b>📺</b> 도시는 이 창에서 생방송으로 봅니다.</p>
+      <p class="lc-sub">지구 반대편의 <b>지금 이 순간</b>을 그대로 봅니다 · 운영 주체가 <b>공개한 24시간 라이브</b>만 모았습니다 · 앞의 8곳은 <b>돔 라운지 풀 돔 스크린이 실제 영상으로 움직이고</b>, 뒤의 <b>📺</b> 도시는 이 창에서 생방송으로 봅니다.</p>
     </div>
 
     <div class="lc-player" id="lc-player">
@@ -5074,7 +5129,7 @@
     <div class="lc-tabs" id="lc-tabs" role="tablist" aria-label="다른 도시 라이브 캠"></div>
 
     <p class="lc-note">🔊 <b>열면 소리 켜진 상태로 재생을 시도</b>합니다 — 브라우저가 막으면 플레이어 안의 🔊 를 한 번 눌러 주세요. · 🔇 표시가 있는 캠(<b>독도·캘리포니아 도로 CCTV</b>)은 원래 소리가 없는 무음 카메라입니다. · 화면이 나오지 않으면 <a id="lc-yt" class="lc-link" href="#" target="_blank" rel="noopener">↗ 유튜브에서 보기</a>로 열 수 있습니다.</p>
-    <p class="lc-note">🌎 <b>1층 남쪽 「문화공간」 긴 통로 끝 문(🌎 세계 라이브 캠)을 지나면</b> 라운지가 나옵니다 · 라운지에서는 <b>천장 + 세 벽 4면이 하나의 화면</b>이 되어 <b>실제 영상이 계속 움직입니다</b> · 아래 <b>캠 선택 단추 8개</b>(독도 동도·서도 · 샌프란시스코 · 산타모니카 · 몬터레이 · 레이크 타호 · 베를린 DW · 레드불 TV)로 캠을 바꿉니다 · <b>베를린 DW · 레드불 TV</b>는 소리까지 방 안 입체음향으로 들립니다.</p>
+    <p class="lc-note">🌎 <b>1층 남쪽 「문화공간」 긴 통로 끝 문(🌎 세계 라이브 캠)을 지나면</b> <b>타원 돔 라운지</b>가 나옵니다 · 돔 <b>천장과 사방 360°가 하나의 풀 돔 스크린</b>이 되어 <b>실제 영상이 계속 움직입니다</b> · 아래 <b>캠 선택 단추</b>로 캠을 바꾸면 <b>0ms 즉시</b> 도시 분위기와 소리가 바뀌고 영상이 이어서 얹힙니다 · 🔊 <b>입체음향 서라운드</b>(Web Audio HRTF 3D · 돔 천장 반향)는 돔 안에서만 켜지며 단추로 켜고 끕니다 · ⛶ <b>풀 돔 뷰</b>는 돔 한가운데 1인칭으로 서서 화면 끌기·자이로로 360° 둘러보는 모드입니다.</p>
   </div>
 </div>
 
@@ -5536,13 +5591,15 @@
     slotX: [-20.5, -18.1, -15.7, -13.3, -10.9],   // 북·남 벽 액자 5점의 x
     visitorZ: [43.2, 47.0, 50.8]                  // 서쪽 벽 방문자 액자 3점의 z
   };
-  /* 🌎 1층 남쪽 복합문화공간 「세계 라이브 캠 라운지」 — 긴 통로 남쪽 끝 벽(z=56) 문 너머 독립 방
-     · x -16~5(21m) × z 56~70(14m) · 높이 6.2m · 문은 통로 끝벽 가운데 x=-5.5(폭 4.4m)
-     · 정면(남 z=70)에 3면 대형 스크린, 좌(서)·우(동) 벽에 각 2면 = 라이브 캠 7곳
+  /* 🌎 (?v=141) 1층 남쪽 복합문화공간 「세계 라이브 캠 돔」 — 긴 통로 남쪽 끝 벽(z=56) 문 너머 타원 돔
+     · 부지 x -16~5(21m) × z 56~70(14m) 안에 타원 돔 (중심 -5.5, 63.4 · rx 10.0 × rz 6.35 × 높이 6.0m)
+     · 문은 통로 끝벽 가운데 x=-5.5(폭 4.4m) → 1m 현관 → 돔 북쪽 아치 개구부 → 360° 풀 돔 스크린 안으로
      · 통로 끝벽의 막힌 벽을 문 좌우로만 남기고 열어 걸어서 들어간다. */
   var LIVE_LOUNGE = {
     x0: -16, x1: 5, z0: 56, z1: 70, h: 6.2,
-    door: { at: -5.5, w: 4.4, h: 3.8 }
+    door: { at: -5.5, w: 4.4, h: 3.8 },
+    /* (?v=141) 타원 돔 — 중심 (-5.5, 63.4) · rx 10.0 × rz 6.35 × 높이 6.0m · 개구부 폭 4.4m(반 2.2) · 아치 꼭대기 3.75m */
+    dome: { cx: -5.5, cz: 63.4, rx: 10.0, rz: 6.35, h: 6.0, openHalf: 2.2, spring: 2.2, top: 3.75, band: 1.0 }
   };
   /* ═══════════════════════════════════════════════════════════════
      📚☕ 동쪽 새 구역 — 긴 통로 동쪽 벽(x=-3) z=53 문 너머
@@ -5861,7 +5918,9 @@
     nearShelter: false, nearCafe: false,
     lastSpeech: null, lastGreet: null, voiceOn: true,
     // 두 손가락 확대·축소: FOV 를 baseFov/zoom 으로 나눈다(줌>1 확대, 줌<1 축소)
-    zoom: 1, baseFov: 58, pinching: false
+    zoom: 1, baseFov: 58, pinching: false,
+    /* ⛶ (?v=141) 세계 라이브 캠 돔 — 풀 돔 뷰(1인칭 전체화면 몰입) */
+    lcDomeFs: false
   };
 
   var ZOOM_MIN = 0.65, ZOOM_MAX = 3.2;
@@ -8689,83 +8748,528 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     🌎 1층 남쪽 복합문화공간 「세계 라이브 캠 라운지」
+     🌎 (?v=141) 1층 남쪽 복합문화공간 「세계 라이브 캠 돔」
      ──────────────────────────────────────────────────────────────
-     · 통로 끝벽(z=56) 가운데 문(폭 4.4m) → x -16~5(21m) × z 56~70(14m) · 높이 6.2m
-     · 입구(북쪽)를 뺀 **정면(남) 벽 + 동·서 벽 + 천장 4면을 빈틈없이 채운 하나의 입체 화면**.
-       네 면이 같은 캠을 동시에 비춰 방 안에 서면 사방과 머리 위가 온통 그 풍경이다.
-     · 화면 전환은 라운지 안의 캠 선택 단추 바(#lcBar)로 한다 — 방문자가 원하는 캠을 고른다.
-     · HLS 캠(독도 동도·서도)은 VideoTexture 로 4면이 진짜로 움직이고,
-       유튜브 라이브 캠은 고해상도 파노라마 + LIVE HUD 로 4면을 채운 뒤 [📺]로 실제 방송을 연다.
+     · 통로 끝벽(z=56) 가운데 문(폭 4.4m) → 타원 돔 (중심 -5.5, 63.4 · rx 10.0 × rz 6.35 × 높이 6.0m)
+     · 돔 안쪽 전체가 하나의 구면 풀 돔 스크린 — 지평선 360° 영상 밴드 + 천정 하늘 캡 + 돔 그리드.
+     · 캠을 바꾸면 0ms 로 하늘·도시 분위기·HUD·바닥 글로우가 먼저 바뀌고, 실제 라이브 영상은
+       첫 프레임이 오는 순간 얹힌다(?v=141 "불러오기 바로바로").
+     · #lcBar 에서 캠 선택 · 🔊 입체음향 ON/OFF · ⛶ 풀 돔 뷰(1인칭 360° 드래그·자이로).
      ══════════════════════════════════════════════════════════════════ */
+  var LIVE_DOME = LIVE_LOUNGE.dome;
   var LIVE_ROOM = {
     faces: [], mat: null, cv: null, ctx: null, tex: null,
-    item: null,                 // 지금 4면에 걸린 캠 항목(LIVE_CAM_ITEMS)
-    video: null, hls: null, playing: false, videoCam: null, videoSrc: '',
+    bandMesh: null, skyMesh: null, skyMat: null, skyCv: null, skyCvTex: null, skyKey: '',
+    hudMesh: null, hudCv: null, hudTex: null, floorGlowMat: null,
+    item: null,                 // 지금 풀 돔 스크린에 걸린 캠 항목(LIVE_CAM_ITEMS)
+    video: null, hls: null, playing: false, videoCam: null, videoSrc: '', videoTex: null,
     thumbs: {}, thumbAt: 0, lastClock: 0, lastPaintKey: '', wantSound: true,
-    poster: null, posterAt: 0, retries: 0,
-    err: '', log: []
+    poster: null, posterAt: 0, retries: 0, posters: {}, aspect: 16 / 9, bandN: 6,
+    err: '', log: [], domeBuilt: false, barOn: false, leftAt: 0, prewarmAt: 0, mood: ''
   };
 
   /* ══════════════════════════════════════════════════════════════════
-     🎧 라운지 입체음향 — 4면 화면에서 들리는 소리를 Web Audio 로 방 안에 앉힌다
+     🎧 (?v=141) 라운지 입체음향 서라운드 — Web Audio API 3D Spatial Surround
      ──────────────────────────────────────────────────────────────
-     · CORS 가 열린 HLS 캠(독도)의 <video> 소리를 MediaElementSource 로 받아
-       저음 보강 → HRTF 파너(남쪽 정면 화면 위치) → 실내 잔향(Convolver) → 스피커.
-     · 카메라(내 시야)가 돌면 리스너 방향이 함께 돌아 소리가 좌우로 흐르고,
-       라운지를 나가면 자동으로 무음, 다시 들어오면 복원한다.
-     · 유튜브 임베드 소리는 브라우저 보안상 WebAudio 그래프에 엮을 수 없다
-       → 그 캠은 [📺 실시간 방송] 창에서 소리와 함께 본다(플레이어 자체 🔊).
-     · MediaElementSource 는 한 요소에 한 번만 붙는다. 혹시 CORS 로 소리가
-       막히면 [🎧] 를 꺼서 원음 경로로 되돌린다(영상 요소를 새로 만들어 재생).
+     · AudioListener 를 내 눈·시선(yaw·pitch)과 매 프레임 동기화 — 고개를 돌리면
+       소리 무대 전체가 실제로 함께 돈다(HRTF 바이노럴).
+     · 돔 안 8곳(정면 좌·우 · 좌·우 · 후방 좌·우 · 천장 · 정면 중앙)에 PannerNode(HRTF)로
+       도시별 환경음 신스를 배치하고, 돔 천장 반사 ConvolverNode(임펄스 응답)로 감싼다.
+     · 캠마다 도시 특성 환경음(독도 파도·갈매기 / 도시 교통·경적 / 빗소리 / 바람 /
+       항구 기적 / 인파 / 새소리 / 우주 드론 …)이 0.22초 크로스페이드로 즉시 바뀐다.
+     · 유튜브 임베드는 보안상 WebAudio 로 라우팅할 수 없어, 유튜브 플레이어의 음량·음소거를
+       함께 맞추고 이 3D 환경음 레이어가 돔 공간감을 채운다.
+     · 돔 안에 있을 때만 살아나고 나가면 페이드아웃 · 🔊 단추로 즉시 ON/OFF.
+     · 임펄스 응답·노이즈 버퍼는 초기화/라운지 근접 시 미리 워밍업("불러오기 바로바로").
      ══════════════════════════════════════════════════════════════════ */
-  var LIVE_AUDIO = { ctx: null, n: null, on: true, srcOf: null, err: '', muted: false, lastUpd: 0 };
 
-  LIVE_AUDIO.impulse = function (seconds, decay) {
-    var ctx = this.ctx, rate = ctx.sampleRate;
-    var len = Math.max(1, Math.floor(rate * seconds));
-    var buf = ctx.createBuffer(2, len, rate);
+  /* 돔 중심 기준 3D 배치 [x(좌- / 우+), y, z(뒤- / 앞+)] — 입구(북)에서 들어와 남쪽(+z)을 본다 */
+  var LIVE_LAYOUT = {
+    FL: [-4.6, 1.7, 3.4], FR: [4.6, 1.7, 3.4],
+    L: [-7.2, 1.7, 0.2], R: [7.2, 1.7, 0.2],
+    RL: [-4.0, 1.7, -4.0], RR: [4.0, 1.7, -4.0],
+    CEIL: [0, 5.2, 0.3], FRONT: [0, 2.2, 5.4], CENTER: [0, 1.7, 0.4]
+  };
+  /* 도시별 사운드스케이프 레시피 — k: 합성 종류 · p: 배치 · g: 볼륨 · every: 이벤트 주기(초) */
+  var LIVE_SFX = {
+    dokdo: [
+      { k: 'waves', p: 'FL', g: 0.55, rate: 0.9, tone: 340 },
+      { k: 'waves', p: 'FR', g: 0.5, rate: 0.75, tone: 420, ph: 1.7 },
+      { k: 'wind', p: 'L', g: 0.32, f: 520 },
+      { k: 'wind', p: 'CEIL', g: 0.22, f: 780, ph: 1.1 },
+      { k: 'gulls', p: 'RR', g: 0.30, every: 7.5 },
+      { k: 'horn', p: 'RL', g: 0.20, every: 21 }
+    ],
+    sf: [
+      { k: 'city', p: 'FL', g: 0.5, f: 260 },
+      { k: 'city', p: 'FR', g: 0.44, f: 210, ph: 2.1 },
+      { k: 'wind', p: 'R', g: 0.3, f: 460, ph: 2.4 },
+      { k: 'horn', p: 'FRONT', g: 0.22, every: 14 },
+      { k: 'bells', p: 'L', g: 0.2, every: 11, f: 880 }
+    ],
+    santamonica: [
+      { k: 'waves', p: 'FL', g: 0.55, rate: 1.0, tone: 520 },
+      { k: 'waves', p: 'FR', g: 0.48, rate: 0.8, tone: 460, ph: 2.0 },
+      { k: 'city', p: 'L', g: 0.34, f: 240, ph: 0.6 },
+      { k: 'gulls', p: 'RL', g: 0.26, every: 6.5 }
+    ],
+    monterey: [
+      { k: 'waves', p: 'FL', g: 0.55, rate: 0.85, tone: 320 },
+      { k: 'waves', p: 'FR', g: 0.52, rate: 0.7, tone: 380, ph: 1.4 },
+      { k: 'wind', p: 'R', g: 0.32, f: 560, ph: 0.9 },
+      { k: 'gulls', p: 'RR', g: 0.26, every: 6 }
+    ],
+    tahoe: [
+      { k: 'waves', p: 'FL', g: 0.3, rate: 1.4, tone: 620 },
+      { k: 'waves', p: 'FR', g: 0.28, rate: 1.2, tone: 680, ph: 1.1 },
+      { k: 'wind', p: 'RL', g: 0.38, f: 500, ph: 2.2 },
+      { k: 'chirp', p: 'RR', g: 0.24, every: 4.5 }
+    ],
+    berlin: [
+      { k: 'city', p: 'FL', g: 0.5, f: 240 },
+      { k: 'city', p: 'FR', g: 0.46, f: 280, ph: 2.6 },
+      { k: 'crowd', p: 'FRONT', g: 0.24, f: 620, ph: 0.4 },
+      { k: 'bells', p: 'RL', g: 0.2, every: 13, f: 660 },
+      { k: 'rain', p: 'CEIL', g: 0.16 }
+    ],
+    salzburg: [
+      { k: 'wind', p: 'FL', g: 0.42, f: 420 },
+      { k: 'wind', p: 'FR', g: 0.36, f: 520, ph: 1.5 },
+      { k: 'crowd', p: 'FRONT', g: 0.26, f: 780, ph: 0.8 },
+      { k: 'bells', p: 'RL', g: 0.22, every: 10, f: 740 }
+    ],
+    space: [
+      { k: 'space', p: 'CENTER', g: 0.5 },
+      { k: 'space', p: 'CEIL', g: 0.32, ph: 1.9 },
+      { k: 'beeps', p: 'RL', g: 0.16, every: 5.5 }
+    ],
+    iss: [
+      { k: 'space', p: 'CENTER', g: 0.5 },
+      { k: 'space', p: 'CEIL', g: 0.3, ph: 1.9 },
+      { k: 'beeps', p: 'RL', g: 0.14, every: 6 }
+    ],
+    ny: [
+      { k: 'city', p: 'FL', g: 0.52, f: 230 },
+      { k: 'city', p: 'FR', g: 0.5, f: 270, ph: 2.2 },
+      { k: 'crowd', p: 'FRONT', g: 0.3, f: 700, ph: 0.5 },
+      { k: 'horn', p: 'RR', g: 0.28, every: 8 }
+    ],
+    venice: [
+      { k: 'waves', p: 'FL', g: 0.34, rate: 1.7, tone: 700 },
+      { k: 'waves', p: 'FR', g: 0.32, rate: 1.5, tone: 760, ph: 1.3 },
+      { k: 'bells', p: 'RL', g: 0.3, every: 8, f: 620 },
+      { k: 'crowd', p: 'L', g: 0.2, f: 640, ph: 1.9 }
+    ],
+    tokyo: [
+      { k: 'city', p: 'FL', g: 0.46, f: 250 },
+      { k: 'crowd', p: 'FR', g: 0.36, f: 760, ph: 0.3 },
+      { k: 'crowd', p: 'RL', g: 0.3, f: 680, ph: 1.6 },
+      { k: 'chirp', p: 'FRONT', g: 0.22, every: 3.2, crosswalk: true }
+    ],
+    aquarium: [
+      { k: 'water', p: 'FL', g: 0.42 },
+      { k: 'water', p: 'FR', g: 0.38, ph: 1.7 },
+      { k: 'chirp', p: 'RL', g: 0.2, every: 5, high: true }
+    ],
+    alaska: [
+      { k: 'waves', p: 'FL', g: 0.55, rate: 1.1, tone: 260 },
+      { k: 'waves', p: 'FR', g: 0.55, rate: 0.95, tone: 300, ph: 1.8 },
+      { k: 'wind', p: 'RL', g: 0.3, f: 460, ph: 1.3 },
+      { k: 'chirp', p: 'RR', g: 0.24, every: 4 }
+    ]
+  };
+
+  var LIVE_AUDIO = {
+    ctx: null, n: null, on: true, failed: false, muted: false, err: '',
+    ready: false, warmed: false, inDome: false, sceneKey: '', cur: null, layers: {},
+    master: null, wet: null, dry: null, srcOf: null,
+    lastUpd: 0, suspendTimer: 0, startedAt: 0, lastPos: { x: 0, y: 1.5, z: 0 },
+    lastFwd: { x: 0, y: 0, z: 1 }, lastUp: { x: 0, y: 1, z: 0 }
+  };
+
+  /* 공용 노이즈 루프 버퍼 — brown(저역) · pink(중역) · white(고역). 끝을 크로스페이드해 이음새 없음 */
+  LIVE_AUDIO.makeNoise = function (seconds, kind) {
+    var ctx = this.ctx, sr = ctx.sampleRate, len = Math.floor(sr * seconds);
+    var buf = ctx.createBuffer(2, len, sr);
+    var fade = Math.floor(sr * Math.min(0.8, seconds * 0.15));
     for (var ch = 0; ch < 2; ch++) {
+      var tmp = new Float32Array(len + fade), last = 0, peak = 0;
+      for (var i = 0; i < len + fade; i++) {
+        var w = Math.random() * 2 - 1;
+        if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; tmp[i] = last; }
+        else if (kind === 'pink') { last = 0.985 * last + 0.15 * w; tmp[i] = last * 0.9 + w * 0.1; }
+        else tmp[i] = w;
+        if (Math.abs(tmp[i]) > peak) peak = Math.abs(tmp[i]);
+      }
+      var kk = peak > 1e-6 ? 0.7 / peak : 1;
       var d = buf.getChannelData(ch);
-      for (var i = 0; i < len; i++) {
-        var t = i / len;
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay) * (i < rate * 0.01 ? 0.2 : 1);
+      for (var j = 0; j < len; j++) d[j] = tmp[j] * kk;
+      for (var f = 0; f < fade; f++) {
+        var m = f / fade;
+        d[f] = (tmp[f] * m + tmp[len + f] * (1 - m)) * kk;
       }
     }
     return buf;
   };
 
+  /* 돔 천장 반사 임펄스 응답 — 초기 반사 탭 + 어두운(고역 감쇠) 잔향 꼬리 */
+  LIVE_AUDIO.makeDomeIR = function (seconds, decay) {
+    var ctx = this.ctx, sr = ctx.sampleRate, len = Math.max(1, Math.floor(sr * seconds));
+    var buf = ctx.createBuffer(2, len, sr);
+    var taps = [0.012, 0.023, 0.037, 0.052, 0.078, 0.109, 0.151, 0.213];
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+      var lp = 0;
+      for (var i = 0; i < len; i++) {
+        var t = i / len;
+        var n = Math.random() * 2 - 1;
+        lp = lp * 0.55 + n * 0.45;
+        d[i] = lp * Math.pow(1 - t, decay) * 0.9;
+      }
+      for (var k = 0; k < taps.length; k++) {
+        var idx = Math.floor(sr * taps[k] * (ch ? 1.07 : 1));
+        if (idx < len) d[idx] += (0.75 - k * 0.08) * (k % 2 ? -1 : 1);
+      }
+    }
+    return buf;
+  };
+
+  LIVE_AUDIO.setPanner = function (node, x, y, z) {
+    try {
+      if (node.positionX) { node.positionX.value = x; node.positionY.value = y; node.positionZ.value = z; }
+      else node.setPosition(x, y, z);
+    } catch (e) {}
+  };
+
+  /* AudioContext · 마스터 · 돔 잔향 Convolver · 영상 파너 · 공용 노이즈 버퍼 준비 */
   LIVE_AUDIO.ensure = function () {
     if (this.n) return this.n;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { this.err = 'no-webaudio'; return null; }
     try {
       var ctx = this.ctx = new AC();
-      var srcBus = ctx.createGain(); srcBus.gain.value = 1.0;
-      var bass = ctx.createBiquadFilter();
-      bass.type = 'lowshelf'; bass.frequency.value = 130; bass.gain.value = 5;
-      var air = ctx.createBiquadFilter();
-      air.type = 'highshelf'; air.frequency.value = 6000; air.gain.value = -1.5;
-      var panner = ctx.createPanner();
-      panner.panningModel = 'HRTF';
-      panner.distanceModel = 'inverse';
-      panner.refDistance = 3.0; panner.maxDistance = 40; panner.rolloffFactor = 0.6;
-      var sx = (LIVE_LOUNGE.x0 + LIVE_LOUNGE.x1) / 2, sy = 2.7, sz = LIVE_LOUNGE.z1 - 0.6;
-      if (panner.positionX) { panner.positionX.value = sx; panner.positionY.value = sy; panner.positionZ.value = sz; }
-      else panner.setPosition(sx, sy, sz);
-      var dry = ctx.createGain(); dry.gain.value = 0.85;
-      var wet = ctx.createGain(); wet.gain.value = 0.32;          // 라운지 잔향
-      var conv = ctx.createConvolver();
-      conv.buffer = this.impulse(1.9, 2.6);
-      var master = ctx.createGain(); master.gain.value = 1.0;
-      srcBus.connect(bass); bass.connect(air); air.connect(panner);
-      panner.connect(dry); dry.connect(master);
-      panner.connect(conv); conv.connect(wet); wet.connect(master);
-      master.connect(ctx.destination);
-      this.n = { srcBus: srcBus, bass: bass, air: air, panner: panner, dry: dry, wet: wet, conv: conv, master: master };
+      var master = ctx.createGain(); master.gain.value = 0.0001;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 4;
+      comp.attack.value = 0.006; comp.release.value = 0.22;
+      master.connect(comp); comp.connect(ctx.destination);
+      var conv = ctx.createConvolver(); conv.buffer = this.makeDomeIR(1.7, 3.0);
+      var wet = ctx.createGain(); wet.gain.value = 0.34;
+      conv.connect(wet); wet.connect(master);
+      var dry = ctx.createGain(); dry.gain.value = 0.9; dry.connect(master);
+      /* 🎬 영상 소리용 파너 — 돔 정면(남쪽) 화면 중앙 */
+      var vp = ctx.createPanner();
+      vp.panningModel = 'HRTF'; vp.distanceModel = 'inverse';
+      vp.refDistance = 4.5; vp.maxDistance = 30; vp.rolloffFactor = 0.55;
+      vp.coneInnerAngle = 250; vp.coneOuterAngle = 330; vp.coneOuterGain = 0.45;
+      this.setPanner(vp, LIVE_DOME.cx + LIVE_LAYOUT.FRONT[0], LIVE_LAYOUT.FRONT[1] + 0.9, LIVE_DOME.cz + LIVE_LAYOUT.FRONT[2]);
+      var bass = ctx.createBiquadFilter(); bass.type = 'lowshelf'; bass.frequency.value = 130; bass.gain.value = 4.5;
+      var air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 6000; air.gain.value = -1.5;
+      var vIn = ctx.createGain(); vIn.gain.value = 1.0;
+      vIn.connect(bass); bass.connect(air); air.connect(vp);
+      vp.connect(dry); vp.connect(conv);
+      /* 🌊 환경음 레이어 공용 버스 */
+      var sfxBus = ctx.createGain(); sfxBus.gain.value = 1.0;
+      sfxBus.connect(dry); sfxBus.connect(conv);
+      this.n = { master: master, comp: comp, conv: conv, wet: wet, dry: dry, vidPanner: vp, vidIn: vIn,
+                 vidBass: bass, vidAir: air, sfxBus: sfxBus };
+      this.master = master; this.wet = wet; this.dry = dry;
       this.srcOf = window.WeakMap ? new WeakMap() : null;
+      this.bufBrown = this.makeNoise(4.0, 'brown');
+      this.bufPink = this.makeNoise(3.0, 'pink');
+      this.bufWhite = this.makeNoise(2.2, 'white');
+      this.warmed = true;
       return this.n;
     } catch (e) { this.err = String(e && e.message || e); return null; }
+  };
+
+  /* 워밍업 — 앱 초기화·라운지 근접 시 호출. 버퍼·임펄스·그래프를 미리 준비해 전환 대기 0ms */
+  LIVE_AUDIO.warm = function () {
+    if (this.warmed) return true;
+    var n = this.ensure();
+    if (!n) return false;
+    try { if (typeof DOKDO_LIVE !== 'undefined' && DOKDO_LIVE.loadHls) DOKDO_LIVE.loadHls().catch(function () {}); } catch (e) {}
+    logLive('audio-warm');
+    return true;
+  };
+
+  LIVE_AUDIO.posOf = function (key, ph) {
+    var p = LIVE_LAYOUT[key] || LIVE_LAYOUT.CENTER, d = LIVE_DOME;
+    if (ph) {
+      var a = (ph * 1.618) % 6.283;
+      return [d.cx + p[0] + Math.cos(a) * 1.1, p[1] + Math.sin(a * 1.7) * 0.3, d.cz + p[2] + Math.sin(a) * 1.1];
+    }
+    return [d.cx + p[0], p[1], d.cz + p[2]];
+  };
+
+  /* 도시 하나의 3D 사운드스케이프 레이어 생성 — 공용 버퍼만 써서 즉시(<5ms) 만들어진다 */
+  LIVE_AUDIO.buildLayer = function (camKey) {
+    var ctx = this.ctx, n = this.n, self = this;
+    if (!ctx || !n) return null;
+    var L = { key: camKey, out: ctx.createGain(), nodes: [], panners: [], ev: [],
+              recipe: (LIVE_SFX[camKey] || LIVE_SFX.dokdo), stopped: false };
+    L.out.gain.value = 0.0001;
+    L.out.connect(n.sfxBus);
+    L.stop = function () {
+      L.stopped = true;
+      for (var i = 0; i < L.nodes.length; i++) { try { L.nodes[i].stop(0); } catch (e) {} }
+      for (var j = 0; j < L.panners.length; j++) { try { L.panners[j].disconnect(); } catch (e2) {} }
+      try { L.out.disconnect(); } catch (e3) {}
+      L.nodes = []; L.panners = [];
+    };
+    function mkPanner(pos) {
+      var p = ctx.createPanner();
+      p.panningModel = 'HRTF'; p.distanceModel = 'inverse';
+      p.refDistance = 2.4; p.maxDistance = 30; p.rolloffFactor = 0.7;
+      self.setPanner(p, pos[0], pos[1], pos[2]);
+      p.connect(L.out); L.panners.push(p);
+      return p;
+    }
+    function mkSrc(buf, rate) {
+      var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+      s.playbackRate.value = rate || 1;
+      s.start(0); L.nodes.push(s); return s;
+    }
+    function lfo(freq, depth, target, base) {
+      if (base != null && target.value != null) target.value = base;
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+      var g = ctx.createGain(); g.gain.value = depth;
+      o.connect(g); g.connect(target); o.start(0); L.nodes.push(o);
+      return o;
+    }
+    L.recipe.forEach(function (r) {
+      var pos = self.posOf(r.p, r.ph), pn = null, k = r.k, g = r.g == null ? 0.4 : r.g;
+      if (k === 'waves') {
+        pn = mkPanner(pos);
+        var rate = r.rate || 1, tone = r.tone || 380;
+        var body = mkSrc(self.bufBrown, rate);
+        var blp = ctx.createBiquadFilter(); blp.type = 'lowpass'; blp.frequency.value = tone * 0.55; blp.Q.value = 0.5;
+        var bg = ctx.createGain(); bg.gain.value = g * 0.55;
+        body.connect(blp); blp.connect(bg); bg.connect(pn);
+        lfo(0.085 * rate, g * 0.45, bg.gain, g * 0.55);
+        var foam = mkSrc(self.bufPink, rate * 1.08);
+        var fbp = ctx.createBiquadFilter(); fbp.type = 'bandpass'; fbp.frequency.value = tone * 1.6; fbp.Q.value = 0.8;
+        var fg = ctx.createGain(); fg.gain.value = g * 0.22;
+        foam.connect(fbp); fbp.connect(fg); fg.connect(pn);
+        lfo(0.085 * rate * 1.03, g * 0.2, fg.gain, g * 0.22);
+      } else if (k === 'wind') {
+        pn = mkPanner(pos);
+        var wf = r.f || 520;
+        var wn = mkSrc(self.bufPink, 0.85);
+        var wbp = ctx.createBiquadFilter(); wbp.type = 'bandpass'; wbp.frequency.value = wf; wbp.Q.value = 0.6;
+        var wg = ctx.createGain(); wg.gain.value = g * 0.5;
+        wn.connect(wbp); wbp.connect(wg); wg.connect(pn);
+        lfo(0.06, wf * 0.35, wbp.frequency, wf);
+        lfo(0.09, g * 0.22, wg.gain, g * 0.5);
+      } else if (k === 'city') {
+        pn = mkPanner(pos);
+        var cf = r.f || 250;
+        var cn = mkSrc(self.bufBrown, 0.9);
+        var clp = ctx.createBiquadFilter(); clp.type = 'lowpass'; clp.frequency.value = cf * 1.4; clp.Q.value = 0.5;
+        var cg = ctx.createGain(); cg.gain.value = g * 0.55;
+        cn.connect(clp); clp.connect(cg); cg.connect(pn);
+        lfo(0.07, g * 0.14, cg.gain, g * 0.55);
+        var cn2 = mkSrc(self.bufPink, 1.0);
+        var cbp = ctx.createBiquadFilter(); cbp.type = 'bandpass'; cbp.frequency.value = cf * 2.8; cbp.Q.value = 0.7;
+        var cg2 = ctx.createGain(); cg2.gain.value = g * 0.16;
+        cn2.connect(cbp); cbp.connect(cg2); cg2.connect(pn);
+        L.ev.push({ kind: 'pass', pos: r.p, every: 6.5 + Math.random() * 5, gain: g * 0.5, ph: r.ph });
+      } else if (k === 'rain') {
+        pn = mkPanner(pos);
+        var rn = mkSrc(self.bufWhite, 1.0);
+        var rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = 1800; rhp.Q.value = 0.4;
+        var rbp = ctx.createBiquadFilter(); rbp.type = 'bandpass'; rbp.frequency.value = 4200; rbp.Q.value = 0.5;
+        var rg = ctx.createGain(); rg.gain.value = g * 0.5;
+        rn.connect(rhp); rhp.connect(rbp); rbp.connect(rg); rg.connect(pn);
+        lfo(0.13, g * 0.08, rg.gain, g * 0.5);
+      } else if (k === 'crowd') {
+        pn = mkPanner(pos);
+        var mf = r.f || 680;
+        var mn = mkSrc(self.bufPink, 0.9);
+        var mbp = ctx.createBiquadFilter(); mbp.type = 'bandpass'; mbp.frequency.value = mf; mbp.Q.value = 1.4;
+        var mg = ctx.createGain(); mg.gain.value = g * 0.45;
+        mn.connect(mbp); mbp.connect(mg); mg.connect(pn);
+        lfo(0.31, g * 0.16, mg.gain, g * 0.45);
+        lfo(0.13, g * 0.1, mbp.frequency, mf);
+        var mn2 = mkSrc(self.bufPink, 1.15);
+        var mbp2 = ctx.createBiquadFilter(); mbp2.type = 'bandpass'; mbp2.frequency.value = mf * 2.1; mbp2.Q.value = 1.8;
+        var mg2 = ctx.createGain(); mg2.gain.value = g * 0.14;
+        mn2.connect(mbp2); mbp2.connect(mg2); mg2.connect(pn);
+        lfo(0.47, g * 0.07, mg2.gain, g * 0.14);
+      } else if (k === 'space') {
+        pn = mkPanner(pos);
+        var o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = 54 + (r.ph ? 3 : 0);
+        var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 82 + (r.ph ? -2 : 0);
+        var o3 = ctx.createOscillator(); o3.type = 'triangle'; o3.frequency.value = 41;
+        var olp = ctx.createBiquadFilter(); olp.type = 'lowpass'; olp.frequency.value = 260; olp.Q.value = 0.6;
+        var og = ctx.createGain(); og.gain.value = g * 0.32;
+        var og2 = ctx.createGain(); og2.gain.value = 0.5;
+        o1.connect(og2); o2.connect(og2); o3.connect(og2); og2.connect(olp); olp.connect(og); og.connect(pn);
+        o1.start(0); o2.start(0); o3.start(0); L.nodes.push(o1); L.nodes.push(o2); L.nodes.push(o3);
+        lfo(0.035, g * 0.18, og.gain, g * 0.32);
+        var sn = mkSrc(self.bufPink, 0.7);
+        var sbp = ctx.createBiquadFilter(); sbp.type = 'bandpass'; sbp.frequency.value = 900; sbp.Q.value = 0.35;
+        var sg = ctx.createGain(); sg.gain.value = g * 0.07;
+        sn.connect(sbp); sbp.connect(sg); sg.connect(pn);
+      } else if (k === 'water') {
+        pn = mkPanner(pos);
+        var bn = mkSrc(self.bufBrown, 1.05);
+        var blp2 = ctx.createBiquadFilter(); blp2.type = 'lowpass'; blp2.frequency.value = 360; blp2.Q.value = 0.6;
+        var wg2 = ctx.createGain(); wg2.gain.value = g * 0.5;
+        bn.connect(blp2); blp2.connect(wg2); wg2.connect(pn);
+        var wn2 = mkSrc(self.bufPink, 1.1);
+        var wbp2 = ctx.createBiquadFilter(); wbp2.type = 'bandpass'; wbp2.frequency.value = 950; wbp2.Q.value = 1.6;
+        var wg3 = ctx.createGain(); wg3.gain.value = g * 0.3;
+        wn2.connect(wbp2); wbp2.connect(wg3); wg3.connect(pn);
+        lfo(0.21, g * 0.12, wg3.gain, g * 0.3);
+        L.ev.push({ kind: 'bubble', pos: r.p, every: 2.4, gain: g * 0.5, ph: r.ph });
+      } else if (k === 'gulls' || k === 'horn' || k === 'chirp' || k === 'bells' || k === 'beeps') {
+        L.ev.push({ kind: (k === 'gulls' ? 'gull' : k), pos: r.p, every: r.every || 8, gain: g, f: r.f || 880,
+                    high: r.high, crosswalk: r.crosswalk, ph: r.ph,
+                    first: 1.0 + Math.random() * Math.max(1.5, (r.every || 8) * 0.5) });
+      }
+    });
+    return L;
+  };
+
+  /* 짧은 3D 이벤트 사운드(갈매기·기적·새·종·신호음·거품) — PannerNode(HRTF)로 돔 안에 떠오른다 */
+  LIVE_AUDIO.fireEvent = function (L, e) {
+    var ctx = this.ctx, self = this;
+    if (!ctx || ctx.state !== 'running' || L.stopped) return;
+    var t0 = ctx.currentTime + 0.02;
+    function pannerAt(pos) {
+      var p = ctx.createPanner();
+      p.panningModel = 'HRTF'; p.distanceModel = 'inverse';
+      p.refDistance = 2.6; p.maxDistance = 30; p.rolloffFactor = 0.7;
+      var a = Math.random() * 6.283, r = 2.2;
+      self.setPanner(p, pos[0] + Math.cos(a) * r, pos[1] + Math.random() * 0.8, pos[2] + Math.sin(a) * r);
+      p.connect(L.out);
+      return p;
+    }
+    function tone(dest, type, f0, f1, t, dur, peak, filtF, filtQ) {
+      var o = ctx.createOscillator(); o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + Math.min(0.05, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      var node = o;
+      if (filtF) {
+        var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = filtF; f.Q.value = filtQ || 2;
+        o.connect(f); node = f;
+      }
+      node.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noiseBurst(dest, t, dur, peak, f0, f1, q, rate) {
+      var s = ctx.createBufferSource(); s.buffer = self.bufPink; s.loop = true; s.playbackRate.value = rate || 1;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q || 0.8;
+      bp.frequency.setValueAtTime(f0, t);
+      bp.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(bp); bp.connect(g); g.connect(dest);
+      s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
+    }
+    var pn = pannerAt(this.posOf(e.pos, e.ph));
+    var g = e.gain || 0.3, i;
+    if (e.kind === 'pass') {
+      noiseBurst(pn, t0, 1.6, g * 0.35, 420, 1600, 0.9, 0.9);
+      noiseBurst(pn, t0 + 0.5, 1.4, g * 0.28, 1500, 380, 0.9, 0.85);
+    } else if (e.kind === 'gull') {
+      var gn = 2 + Math.floor(Math.random() * 2);
+      for (i = 0; i < gn; i++) {
+        var tt = t0 + i * 0.24;
+        tone(pn, 'sawtooth', 1750, 1250, tt, 0.20, g * 0.28, 1900, 4);
+        tone(pn, 'sawtooth', 1500, 1850, tt + 0.05, 0.16, g * 0.18, 2100, 5);
+      }
+    } else if (e.kind === 'horn') {
+      tone(pn, 'sawtooth', 92, 90, t0, 2.0, g * 0.34, 420, 0.8);
+      tone(pn, 'sawtooth', 138, 136, t0, 2.0, g * 0.26, 420, 0.8);
+    } else if (e.kind === 'chirp') {
+      var cn = e.crosswalk ? 2 : 3 + Math.floor(Math.random() * 3);
+      for (i = 0; i < cn; i++) {
+        var ct = t0 + i * (e.crosswalk ? 0.34 : 0.14);
+        var cfq = e.crosswalk ? 2350 : (e.high ? 3200 : 2900);
+        tone(pn, 'sine', cfq, cfq * 1.28, ct, e.crosswalk ? 0.16 : 0.09, g * 0.3);
+        tone(pn, 'sine', cfq * 1.28, cfq, ct + 0.07, 0.07, g * 0.18);
+      }
+    } else if (e.kind === 'bells') {
+      var bf = e.f || 880;
+      [1, 2.4, 3.6].forEach(function (m, ix) {
+        var tt2 = t0 + ix * 0.012;
+        var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = bf * m;
+        var gg = ctx.createGain();
+        gg.gain.setValueAtTime(0.0001, tt2);
+        gg.gain.exponentialRampToValueAtTime(g * (0.32 / (ix + 1)), tt2 + 0.015);
+        gg.gain.exponentialRampToValueAtTime(0.0001, tt2 + 1.6 / (1 + ix * 0.4));
+        o.connect(gg); gg.connect(pn); o.start(tt2); o.stop(tt2 + 2.0);
+      });
+    } else if (e.kind === 'beeps') {
+      for (i = 0; i < 3; i++) tone(pn, 'sine', 1180, 1180, t0 + i * 0.16, 0.07, g * 0.28);
+      tone(pn, 'sine', 620, 620, t0 + 0.62, 0.22, g * 0.18);
+    } else if (e.kind === 'bubble') {
+      var bl = 3 + Math.floor(Math.random() * 3);
+      for (i = 0; i < bl; i++) {
+        var bt = t0 + i * 0.07 + Math.random() * 0.04;
+        tone(pn, 'sine', 380 + Math.random() * 180, 720 + Math.random() * 300, bt, 0.09, g * 0.24);
+      }
+    }
+  };
+
+  LIVE_AUDIO.scheduleLayer = function (L, now) {
+    if (!L || L.stopped) return;
+    for (var i = 0; i < L.ev.length; i++) {
+      var e = L.ev[i];
+      if (e.nextAt == null) e.nextAt = now + (e.first != null ? e.first : (1.0 + Math.random() * e.every * 0.6));
+      if (now >= e.nextAt) {
+        try { this.fireEvent(L, e); } catch (err) {}
+        e.nextAt = now + e.every * (0.65 + Math.random() * 0.7);
+      }
+    }
+  };
+
+  /* 캠 전환 — 새 환경음 레이어를 즉시 만들고 0.22초 크로스페이드(대기 0ms) */
+  LIVE_AUDIO.setScene = function (camKey) {
+    camKey = camKey || 'dokdo';
+    if (this.sceneKey === camKey && this.cur) return;
+    this.sceneKey = camKey;
+    if (!this.ctx || !this.n) this.warm();
+    if (!this.ctx || !this.n) return;
+    var now = this.ctx.currentTime, old = this.cur;
+    var L = this.layers[camKey] || this.buildLayer(camKey);
+    this.layers[camKey] = L; this.cur = L;
+    if (L) {
+      try {
+        L.out.gain.cancelScheduledValues(now);
+        L.out.gain.setValueAtTime(0.0001, now);
+        L.out.gain.linearRampToValueAtTime(1.0, now + 0.22);
+      } catch (e) {}
+    }
+    if (old && old !== L) {
+      try {
+        old.out.gain.cancelScheduledValues(now);
+        old.out.gain.setValueAtTime(Math.max(0.0001, old.out.gain.value), now);
+        old.out.gain.linearRampToValueAtTime(0.0001, now + 0.22);
+      } catch (e2) {}
+      setTimeout(function () { try { old.stop(); } catch (e3) {} }, 300);
+    }
+    logLive('sfx:' + camKey);
+    this.applyGain();
+  };
+
+  LIVE_AUDIO.applyGain = function () {
+    if (!this.ctx || !this.master) return;
+    var want = (this.on && !this.muted && this.inDome && !this.failed) ? 1.0 : 0.0001;
+    var now = this.ctx.currentTime;
+    try {
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), now);
+      this.master.gain.linearRampToValueAtTime(want, now + 0.35);
+    } catch (e) {}
   };
 
   LIVE_AUDIO.attach = function (el) {
@@ -8775,85 +9279,129 @@
     if (this.srcOf && this.srcOf.has(el)) return true;
     try {
       var src = this.ctx.createMediaElementSource(el);
-      src.connect(n.srcBus);
+      src.connect(n.vidIn);
       if (this.srcOf) this.srcOf.set(el, src);
       if (this.ctx.state === 'suspended') this.ctx.resume().catch(function () {});
       return true;
     } catch (e) { this.err = String(e && e.message || e); return false; }
   };
 
-  /* 사용자가 누른 제스처 안에서 오디오 그래프를 깨우고 지금 영상에 연결한다 */
+  /* 사용자가 누른 제스처 안에서 오디오 그래프를 깨우고 지금 영상·도시 사운드에 연결한다 */
   LIVE_AUDIO.tryStart = function () {
-    if (!this.on && !this.failed) return false;
-    // 캠 단추를 누른 새 제스처에서는 입체음향을 다시 시도한다(한 번 멈췄다고 계속 포기하지 않는다)
-    if (this.failed) { this.failed = false; this.on = true; this.setMode(true); }
+    if (this.failed) { this.failed = false; this.on = true; }
     var n = this.ensure();
     if (!n) return false;
-    try { if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {}
+    try { if (this.ctx.state === 'suspended') this.ctx.resume().catch(function () {}); } catch (e) {}
     if (LIVE_ROOM.video) this.attach(LIVE_ROOM.video);
+    var camKey = LIVE_ROOM.item ? (liveCamOf(LIVE_ROOM.item.cam) || {}).key : 'dokdo';
+    if (camKey) this.setScene(camKey);
     this.startedAt = performance.now();
+    this.applyGain();
     return true;
   };
+
   /* 연결 뒤 영상이 멈춰 버리면(브라우저·CORS 사정) 원음 경로로 조용히 되돌린다 */
   LIVE_AUDIO.rollback = function () {
     this.on = false;
     this.failed = true;
     logLive('audio-rollback');
     var item = LIVE_ROOM.item;
-    if (item && liveCamHasVideo(item)) liveCamShow(item.id);      // 새 <video> 로 다시 재생(그래프 없이)
+    if (item && liveCamHasVideo(item)) liveCamShow(item.id);
     if (typeof toast === 'function') toast('🎧 이 기기에서는 입체음향을 켜면 영상이 멈춰 원음으로 재생합니다', 3600);
   };
 
   LIVE_AUDIO.setMode = function (on) {
     this.on = !!on;
-    var n = this.n;
-    if (n) {
-      try {
-        n.panner.panningModel = this.on ? 'HRTF' : 'equalpower';
-        n.bass.gain.value = this.on ? 5 : 0;
-        n.air.gain.value = this.on ? -1.5 : 0;
-        n.wet.gain.value = this.on ? 0.32 : 0;
-        n.dry.gain.value = this.on ? 0.85 : 1.0;
-      } catch (e) {}
+    var L = this.cur;
+    if (L) {
+      try { for (var i = 0; i < L.panners.length; i++) L.panners[i].panningModel = this.on ? 'HRTF' : 'equalpower'; } catch (e) {}
     }
     logLive(this.on ? 'audio-on' : 'audio-off');
+    this.applyGain();
     return this.on;
   };
 
   LIVE_AUDIO.setMuted = function (m) {
     this.muted = !!m;
-    var n = this.n;
-    if (n) { try { n.master.gain.value = this.muted ? 0 : 1.0; } catch (e) {} }
+    if (!this.muted && this.ctx && this.ctx.state === 'suspended' && this.inDome) {
+      try { this.ctx.resume().catch(function () {}); } catch (e) {}
+    }
+    this.applyGain();
   };
 
-  /* 내 시야(yaw)와 자리에 따라 리스너를 돌린다 — 돌아보면 소리가 좌우로 흐른다 */
-  LIVE_AUDIO.update = function (px, pz, yaw) {
+  /* 돔 안/밖 — 안에 들어올 때만 살아나고(0.35초 페이드인) 나가면 페이드아웃 후 잠시 뒤 suspend */
+  LIVE_AUDIO.setInDome = function (on) {
+    on = !!on;
+    if (on === this.inDome) { this.applyGain(); return; }
+    this.inDome = on;
+    var self = this;
+    if (on) {
+      this.warm();
+      if (this.suspendTimer) { clearTimeout(this.suspendTimer); this.suspendTimer = 0; }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        try { this.ctx.resume().then(function () { self.applyGain(); }).catch(function () {}); } catch (e) {}
+      }
+      if (this.ctx && !this.sceneKey) {
+        var camKey = LIVE_ROOM.item ? (liveCamOf(LIVE_ROOM.item.cam) || {}).key : 'dokdo';
+        this.setScene(camKey);
+      }
+      this.applyGain();
+    } else {
+      this.applyGain();
+      if (this.suspendTimer) clearTimeout(this.suspendTimer);
+      this.suspendTimer = setTimeout(function () {
+        self.suspendTimer = 0;
+        if (!self.inDome && self.ctx && self.ctx.state === 'running') {
+          try { self.ctx.suspend().catch(function () {}); } catch (e2) {}
+        }
+      }, 2600);
+    }
+  };
+
+  /* 내 눈·시선(yaw·pitch)과 AudioListener 를 매 프레임 동기화 — 돌아보면 소리가 함께 돈다 */
+  LIVE_AUDIO.update = function (px, pz, yaw, pitch) {
     var ctx = this.ctx;
     if (!ctx || !this.n) return;
     var now = performance.now();
-    if (now - this.lastUpd < 90) return;
+    if (now - this.lastUpd < 70) return;
     this.lastUpd = now;
+    pitch = pitch || 0;
+    var sy = Math.sin(yaw), cy = Math.cos(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var fy = 1.5 + (state.floorY || 0);
+    var f = { x: sy * cp, y: -sp, z: cy * cp };
+    var u = { x: sy * sp, y: cp, z: cy * sp };
     var L = ctx.listener;
-    var fx = Math.sin(yaw), fz = Math.cos(yaw);
     try {
       if (L.positionX) {
-        L.positionX.value = px; L.positionY.value = 1.65; L.positionZ.value = pz;
-        L.forwardX.value = fx; L.forwardY.value = 0; L.forwardZ.value = fz;
-        L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0;
-      } else if (L.setPosition) {
-        L.setPosition(px, 1.65, pz);
-        L.setOrientation(fx, 0, fz, 0, 1, 0);
+        L.positionX.value = px; L.positionY.value = fy; L.positionZ.value = pz;
+        L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z;
+        L.upX.value = u.x; L.upY.value = u.y; L.upZ.value = u.z;
+      } else {
+        if (L.setPosition) L.setPosition(px, fy, pz);
+        if (L.setOrientation) L.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z);
       }
     } catch (e) {}
+    this.lastPos = { x: px, y: fy, z: pz };
+    this.lastFwd = f; this.lastUp = u;
+    if (this.cur && ctx.state === 'running' && this.inDome && !this.muted && this.on) this.scheduleLayer(this.cur, ctx.currentTime);
   };
 
   LIVE_AUDIO.status = function () {
+    var L = this.cur;
     return {
-      on: this.on, ctx: this.ctx ? this.ctx.state : 'none', ready: !!this.n,
-      hrtf: !!(this.n && this.n.panner.panningModel === 'HRTF'),
-      wet: this.n ? this.n.wet.gain.value : 0,
-      master: this.n ? this.n.master.gain.value : 0,
-      muted: this.muted, err: this.err
+      on: this.on, ctx: this.ctx ? this.ctx.state : 'none', ready: !!this.n, warmed: this.warmed,
+      hrtf: !!(L && L.panners.length && L.panners[0].panningModel === 'HRTF'),
+      panners: L ? L.panners.length : 0,
+      sources: L ? (L.nodes.length + L.ev.length) : 0,
+      layer: this.sceneKey, layers: Object.keys(this.layers).length,
+      wet: this.wet ? this.wet.gain.value : 0,
+      master: this.master ? +this.master.gain.value.toFixed(3) : 0,
+      muted: this.muted, inDome: this.inDome, err: this.err,
+      domeIR: !!(this.n && this.n.conv && this.n.conv.buffer),
+      listener: { x: +this.lastPos.x.toFixed(2), y: +this.lastPos.y.toFixed(2), z: +this.lastPos.z.toFixed(2),
+                  fx: +this.lastFwd.x.toFixed(3), fy: +this.lastFwd.y.toFixed(3), fz: +this.lastFwd.z.toFixed(3),
+                  ux: +this.lastUp.x.toFixed(3), uy: +this.lastUp.y.toFixed(3), uz: +this.lastUp.z.toFixed(3) },
+      layout: L ? L.recipe.map(function (r) { return r.k + '@' + r.p; }) : []
     };
   };
 
@@ -8895,14 +9443,15 @@
       scene.add(ng);
       addCollider(px, K.z1, 0.2, WALL_T / 2 + 0.25);
     });
-    // 상인방 네온 + 금빛 아치
-    var bar = new THREE.Mesh(new THREE.BoxGeometry(d.w + 0.42, 0.07, 0.1), neon);
-    bar.position.set(d.at, d.h + 0.04, faceZ);
-    scene.add(bar);
-    var arch = new THREE.Mesh(new THREE.TorusGeometry(d.w / 2, 0.09, 8, 40, Math.PI), gold);
-    arch.position.set(d.at, d.h, faceZ + 0.03);
-    arch.scale.y = 0.14;
+    // (?v=141) 돔 입구 — 금빛 반원 아치 + 시안 네온 아치(반지름 2.2 · 스프링 2.25 · 꼭대기 ≈ 3.75m)
+    var arch = new THREE.Mesh(new THREE.TorusGeometry(d.w / 2, 0.11, 8, 40, Math.PI), gold);
+    arch.position.set(d.at, 2.25, faceZ + 0.03);
+    arch.scale.y = 0.68;
     scene.add(arch);
+    var archGlow = new THREE.Mesh(new THREE.TorusGeometry(d.w / 2 - 0.12, 0.035, 6, 40, Math.PI), neon);
+    archGlow.position.set(d.at, 2.25, faceZ + 0.08);
+    archGlow.scale.y = 0.68;
+    scene.add(archGlow);
     // 문턱 금빛 띠 — 통로 카펫이 라운지로 이어진다
     var thr = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.3, 0.02, WALL_T + 0.7),
       new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.5 }));
@@ -8916,7 +9465,7 @@
     plate.position.set(d.at, sy, faceZ + 0.1);
     scene.add(plate);
     var sign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH),
-      new THREE.MeshBasicMaterial({ map: makeLiveSignTexture('🌎 세계 라이브 캠', 'WORLD LIVE CAM LOUNGE · 지구 반대편을 지금'), toneMapped: false }));
+      new THREE.MeshBasicMaterial({ map: makeLiveSignTexture('🌎 세계 라이브 캠 돔', '360° FULL DOME · 3D SPATIAL SURROUND'), toneMapped: false }));
     sign.position.set(d.at, sy, faceZ - 0.03);
     sign.rotation.y = Math.PI;
     scene.add(sign);
@@ -8969,117 +9518,373 @@
     return tex;
   }
 
-  /* 4면(벽·천장)이 같은 그림을 빈틈없이 채우도록 잘라 쓰는 UV — 'cover' 방식 */
-  function liveFaceGeometry(w, h, imgAspect, flipU) {
-    var g = new THREE.PlaneGeometry(w, h);
-    var fa = w / h;
-    var rx = 1, ry = 1, ox = 0, oy = 0;
-    if (fa > imgAspect) { ry = imgAspect / fa; oy = (1 - ry) / 2; }
-    else { rx = fa / imgAspect; ox = (1 - rx) / 2; }
-    var uv = g.attributes.uv;
-    for (var i = 0; i < uv.count; i++) uv.setXY(i, ox + uv.getX(i) * rx, oy + uv.getY(i) * ry);
-    // 천장면은 아래에서 올려다보므로 좌우가 뒤집혀 보인다 → u 를 한 번 뒤집어 글자가 바로서게
-    if (flipU) for (var j = 0; j < uv.count; j++) uv.setX(j, 1 - uv.getX(j));
-    uv.needsUpdate = true;
-    return g;
+  /* ══════════════════════════════════════════════════════════════════
+     🏗️ (?v=141) 타원 돔 풀 돔 스크린 — 지오메트리 헬퍼
+     x = cx + rx·cos(elev)·cos(lon) · y = h·sin(elev) · z = cz + rz·cos(elev)·sin(lon)
+     · 입구 개구부(북쪽): |x - door.at| < openHalf & y < top(아치) → 그 셀은 화면에서 뺀다
+     ══════════════════════════════════════════════════════════════════ */
+  function liveDomePoint(elev, lon, out) {
+    var D = LIVE_DOME, ce = Math.cos(elev);
+    out[0] = D.cx + D.rx * ce * Math.cos(lon);
+    out[1] = D.h * Math.sin(elev);
+    out[2] = D.cz + D.rz * ce * Math.sin(lon);
+    return out;
+  }
+  function liveDomeOpenHalfAt(y) {
+    var D = LIVE_DOME;
+    if (y <= D.spring) return D.openHalf;
+    if (y >= D.top) return 0;
+    var t = (y - D.spring) / (D.top - D.spring);
+    return D.openHalf * Math.sqrt(Math.max(0, 1 - t * t));
+  }
+  function liveDomeInOpening(x, y, z) {
+    var D = LIVE_DOME;
+    if (z > D.cz || y >= D.top) return false;
+    return Math.abs(x - LIVE_LOUNGE.door.at) < liveDomeOpenHalfAt(y) + 0.14;
+  }
+  /* 돔 표면 격자 → BufferGeometry (구면 UV · 개구부 컷 · rScale 외피 스케일) */
+  function buildLiveDomeSurface(o) {
+    var D = LIVE_DOME, lonSeg = o.lonSeg, latSeg = o.latSeg;
+    var lonA = o.lonStart || 0, lonB = (o.lonSpan != null) ? lonA + o.lonSpan : Math.PI * 2;
+    var pos = [], uv = [], idx = [], p = [0, 0, 0], grid = [];
+    for (var j = 0; j <= lonSeg; j++) {
+      grid[j] = [];
+      var lon = lonA + (j / lonSeg) * (lonB - lonA);
+      for (var i = 0; i <= latSeg; i++) {
+        var t = i / latSeg, e = o.elev0 + (o.elev1 - o.elev0) * t;
+        liveDomePoint(e, lon, p);
+        if (o.rScale) { p[0] = D.cx + (p[0] - D.cx) * o.rScale; p[1] *= o.rScale; p[2] = D.cz + (p[2] - D.cz) * o.rScale; }
+        var base = pos.length / 3;
+        pos.push(p[0], p[1], p[2]);
+        if (o.uvFn) { var q2 = o.uvFn(j, i, lonSeg, latSeg); uv.push(q2[0], q2[1]); }
+        else { uv.push(j / lonSeg, t); }
+        grid[j][i] = { base: base, x: p[0], y: p[1], z: p[2] };
+      }
+    }
+    for (var j2 = 0; j2 < lonSeg; j2++) {
+      for (var i2 = 0; i2 < latSeg; i2++) {
+        var a = grid[j2][i2], b = grid[j2 + 1][i2], c = grid[j2 + 1][i2 + 1], d = grid[j2][i2 + 1];
+        var mx = (a.x + b.x + c.x + d.x) / 4, my = (a.y + b.y + c.y + d.y) / 4, mz = (a.z + b.z + c.z + d.z) / 4;
+        if (o.opening && liveDomeInOpening(mx, my, mz)) continue;
+        idx.push(a.base, b.base, c.base, a.base, c.base, d.base);
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  /* 돔 위 곡선(경도선·위도 링·개구부 아치) → CatmullRom */
+  function liveDomeCurve(elevFn, lonFn, segs, closed, rScale) {
+    var D = LIVE_DOME, pts = [], p = [0, 0, 0], n = closed ? segs : segs + 1;
+    for (var i = 0; i < n; i++) {
+      var t = i / segs;
+      liveDomePoint(elevFn(t), lonFn(t), p);
+      if (rScale) { p[0] = D.cx + (p[0] - D.cx) * rScale; p[1] *= rScale; p[2] = D.cz + (p[2] - D.cz) * rScale; }
+      pts.push(new THREE.Vector3(p[0], p[1], p[2]));
+    }
+    return new THREE.CatmullRomCurve3(pts, closed);
+  }
+  /* 영상 밴드 둘레 복제 수 — 밴드 가로:세로가 영상 화면비와 같아지도록(찌그러짐 최소) */
+  function liveDomeBandCopies(aspect) {
+    var D = LIVE_DOME, circ = Math.PI * (D.rx + D.rz);
+    var arc = D.band * (D.h + (D.rx + D.rz) / 2) * 0.72;
+    var n = Math.round(circ / Math.max(1.2, arc * (aspect || 16 / 9)));
+    return Math.max(4, Math.min(12, n));
+  }
+  function liveDomeBandUV(N) {
+    var per = 8;
+    return function (j, i, lonSeg, latSeg) {
+      var sec = Math.min(N - 1, Math.floor(j / per));
+      var f = (j - sec * per) / per;
+      var u = (sec % 2 === 1) ? 1 - f : f;
+      return [u, i / latSeg];
+    };
+  }
+  function liveDomeBandGeo(aspect) {
+    var N = liveDomeBandCopies(aspect);
+    var geo = buildLiveDomeSurface({ lonSeg: N * 8, latSeg: 10, elev0: 0, elev1: LIVE_DOME.band,
+                                     opening: true, uvFn: liveDomeBandUV(N) });
+    geo.userData = { N: N };
+    return geo;
+  }
+  /* 개구부 아치 곡선 — 돔 표면 위에서 왼쪽 세로 → 아치 → 오른쪽 세로 */
+  function liveDomeOpeningCurve() {
+    var D = LIVE_DOME, pts = [], dx = LIVE_LOUNGE.door.at;
+    function zAt(x, y) {
+      var q = 1 - Math.pow((x - D.cx) / D.rx, 2) - Math.pow(y / D.h, 2);
+      return D.cz - D.rz * Math.sqrt(Math.max(0.0001, q));
+    }
+    var ys = [0, 0.75, 1.5, D.spring], i, k;
+    for (i = 0; i < ys.length; i++) pts.push(new THREE.Vector3(dx - D.openHalf, ys[i], zAt(dx - D.openHalf, ys[i])));
+    for (k = 1; k <= 16; k++) {
+      var a = Math.PI - (k / 16) * Math.PI;
+      var x = dx + D.openHalf * Math.cos(a);
+      var y = D.spring + (D.top - D.spring) * Math.sin(a);
+      pts.push(new THREE.Vector3(x, y, zAt(x, y)));
+    }
+    for (i = ys.length - 1; i >= 0; i--) pts.push(new THREE.Vector3(dx + D.openHalf, ys[i], zAt(dx + D.openHalf, ys[i])));
+    return new THREE.CatmullRomCurve3(pts);
+  }
+  /* 돔 바닥 텍스처 — 짙은 남색 광택 원반 + 동심원·방사선(천체 원반 느낌) */
+  function makeLiveFloorTexture() {
+    var S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var c = cv.getContext('2d');
+    var g = c.createRadialGradient(S / 2, S / 2, 10, S / 2, S / 2, S / 2);
+    g.addColorStop(0, '#101d33'); g.addColorStop(0.55, '#081120'); g.addColorStop(1, '#03060c');
+    c.fillStyle = g; c.fillRect(0, 0, S, S);
+    for (var r = 44; r < 252; r += 42) {
+      c.beginPath(); c.arc(S / 2, S / 2, r, 0, Math.PI * 2);
+      c.strokeStyle = (r === 170 || r === 212) ? 'rgba(127,227,255,.34)' : 'rgba(140,190,255,.12)';
+      c.lineWidth = (r === 212) ? 3 : 1.6; c.stroke();
+    }
+    for (var k = 0; k < 24; k++) {
+      var a = k * Math.PI * 2 / 24;
+      c.beginPath(); c.moveTo(S / 2 + Math.cos(a) * 60, S / 2 + Math.sin(a) * 60);
+      c.lineTo(S / 2 + Math.cos(a) * 252, S / 2 + Math.sin(a) * 252);
+      c.strokeStyle = 'rgba(140,190,255,.08)'; c.lineWidth = 1.2; c.stroke();
+    }
+    var t = new THREE.CanvasTexture(cv);
+    t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+    (state.canvasTex = state.canvasTex || []).push(t);
+    return t;
   }
 
-  /* 4면 캔버스 그림 — 지금 고른 캠의 실제 라이브 화면 + LIVE HUD 를 파노라마처럼 채운다 */
+  /* ── 도시 분위기 팔레트 (현지 시각 → 낮/황혼/밤/우주) ── */
+  function liveSeedRand(str) {
+    var seed = 7;
+    for (var i = 0; i < str.length; i++) seed = (seed * 31 + str.charCodeAt(i)) % 2147483647;
+    return function () { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
+  }
+  function liveCamNature(key) {
+    return key === 'dokdo' || key === 'monterey' || key === 'tahoe' || key === 'alaska'
+        || key === 'aquarium' || key === 'venice' || key === 'santamonica';
+  }
+  function liveCamPalette(cam) {
+    var hh = parseInt(liveCamClock(cam).hh, 10);
+    if (isNaN(hh)) hh = 12;
+    var space = cam.key === 'space' || cam.key === 'iss';
+    var mood = space ? 'space' : (hh >= 6 && hh < 17 ? 'day' : (hh >= 17 && hh < 20 ? 'dusk' : (hh >= 5 && hh < 6 ? 'dusk' : 'night')));
+    var P = {
+      day:   { zenith: '#06214d', bandTop: '#104a8a', mid: '#2a79bd', low: '#8cc4e6', horizon: '#cfeaf8', deep: '#0a1c2e',
+               sun: 'rgba(255,246,214,.92)', star: 0 },
+      dusk:  { zenith: '#0d1235', bandTop: '#38286a', mid: '#6b3f74', low: '#c96f55', horizon: '#f2a86c', deep: '#170f24',
+               sun: 'rgba(255,162,92,.95)', star: 0.3 },
+      night: { zenith: '#01030a', bandTop: '#061128', mid: '#0a1b3a', low: '#16305c', horizon: '#22477c', deep: '#040a14',
+               sun: 'rgba(222,236,255,.9)', star: 1 },
+      space: { zenith: '#000004', bandTop: '#040b22', mid: '#07142e', low: '#0c2044', horizon: '#164070', deep: '#020610',
+               sun: 'rgba(140,190,255,.8)', star: 1 }
+    }[mood];
+    P.mood = mood; P.hh = hh;
+    return P;
+  }
+
+  /* 밴드 캔버스(1024×512) — 캠의 '도시 카드': 0ms 즉시 보여 주는 풀 돔 배경 + 캐시된 실제 프레임 */
   function paintLiveRoom() {
     var R = LIVE_ROOM, cv = R.cv;
     if (!cv) return;
     var item = R.item || LIVE_CAM_ITEMS[0];
     var cam = liveCamOf(item.cam) || LIVE_CAMS[0];
-    var ctx = R.ctx, W = cv.width, H = cv.height, K = W / 1280;
-    ctx.clearRect(0, 0, W, H);
-
-    var thumb = R.thumbs[item.id] || R.thumbs[cam.key];
-    if (R.poster) {
-      // 실제 스트림에서 떠 둔 프레임 — '준비 중' 대신 진짜 화면을 보여 준다
-      var pw = R.poster.width, ph = R.poster.height;
-      var psc = Math.max(W / pw, H / ph);
-      ctx.drawImage(R.poster, (W - pw * psc) / 2, (H - ph * psc) / 2, pw * psc, ph * psc);
-      ctx.fillStyle = 'rgba(3,8,16,.18)'; ctx.fillRect(0, 0, W, H);
-    } else if (thumb) {
-      var iw = thumb.width, ih = thumb.height;
-      var sc = Math.max(W / iw, H / ih);
-      ctx.drawImage(thumb, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
-      ctx.fillStyle = 'rgba(3,8,16,.24)'; ctx.fillRect(0, 0, W, H);
-    } else {
-      var g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, '#08111f'); g.addColorStop(0.5, cam.color || '#1b3a66'); g.addColorStop(1, '#05090f');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      var rg = ctx.createRadialGradient(W / 2, H * 0.45, 20, W / 2, H * 0.45, W * 0.5);
-      rg.addColorStop(0, 'rgba(255,255,255,.18)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-      ctx.textAlign = 'center';
-      ctx.font = '800 ' + Math.round(84 * K) + 'px ' + fontOf();
-      ctx.globalAlpha = 0.55;
-      ctx.fillText(cam.emoji || '🌎', W / 2, H * 0.46);
+    var ctx = R.ctx, W = cv.width, H = cv.height, P = liveCamPalette(cam);
+    R.mood = P.mood;
+    /* 밴드는 elev 0~1rad(0~57°) — 사람 눈높이 지평선은 v≈0.18(캔버스 아래 82%) 이므로
+       풍경 지평선을 캔버스 80% 지점에 놓고 하늘을 0~80% 로 크게 잡는다. */
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, P.bandTop); g.addColorStop(0.42, P.mid); g.addColorStop(0.66, P.low);
+    g.addColorStop(0.76, P.horizon); g.addColorStop(0.80, cam.color || '#1b3a66');
+    g.addColorStop(0.87, P.deep); g.addColorStop(1, P.deep);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rnd = liveSeedRand(cam.key || 'cam');
+    if (P.star > 0) {
+      for (var s = 0; s < 170; s++) {
+        var sx = rnd() * W, sy = rnd() * H * 0.72, sr = 0.5 + rnd() * 1.6;
+        ctx.globalAlpha = P.star * (0.35 + rnd() * 0.6);
+        ctx.fillStyle = rnd() < 0.3 ? '#bfe0ff' : '#ffffff';
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(220,235,255,.55)';
-      ctx.font = '800 ' + Math.round(26 * K) + 'px ' + fontOf();
-      ctx.fillText('실시간 화면 준비 중', W / 2, H * 0.55);
-      ctx.textAlign = 'left';
     }
-    // 위·아래 어둡게 (글자가 어떤 화면에서도 읽히게)
-    var tg = ctx.createLinearGradient(0, 0, 0, H * 0.3);
-    tg.addColorStop(0, 'rgba(2,6,12,.82)'); tg.addColorStop(1, 'rgba(2,6,12,0)');
-    ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H * 0.3);
-    var bg = ctx.createLinearGradient(0, H * 0.6, 0, H);
-    bg.addColorStop(0, 'rgba(2,6,12,0)'); bg.addColorStop(1, 'rgba(2,6,12,.9)');
-    ctx.fillStyle = bg; ctx.fillRect(0, H * 0.6, W, H * 0.4);
-
-    // 🔴 LIVE
-    var bx = 40 * K, by = 34 * K, bw = 168 * K, bh = 58 * K;
-    ctx.save();
-    ctx.shadowColor = 'rgba(255,60,70,.8)'; ctx.shadowBlur = 26 * K;
-    ctx.fillStyle = '#e8353f';
-    roundRect(ctx, bx, by, bw, bh, 14 * K); ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(bx + 30 * K, by + bh / 2, 9 * K, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '900 ' + Math.round(32 * K) + 'px ' + fontOf();
-    ctx.fillText('LIVE', bx + 52 * K, by + bh / 2 + 12 * K);
-
-    // 현지 시각
-    var clk = liveCamClock(cam);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
-    ctx.font = '900 ' + Math.round(64 * K) + 'px ' + fontOf();
-    ctx.fillText(clk.text, W - 40 * K, by + 52 * K);
-    ctx.fillStyle = 'rgba(190,214,240,.92)';
-    ctx.font = '800 ' + Math.round(24 * K) + 'px ' + fontOf();
-    ctx.fillText('현지 시각 · ' + (cam.tzName || cam.tz), W - 40 * K, by + 88 * K);
-    ctx.textAlign = 'left';
-
-    // 도시 이름 (가운데 아래)
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,255,255,.98)';
-    var ts = Math.round(84 * K);
-    ctx.font = '900 ' + ts + 'px ' + fontOf();
-    var line = (item.emoji || '🌎') + ' ' + item.label;
-    while (ts > 34 && ctx.measureText(line).width > W - 200 * K) { ts -= 3; ctx.font = '900 ' + ts + 'px ' + fontOf(); }
-    ctx.fillText(line, W / 2, H - 118 * K);
-    ctx.fillStyle = 'rgba(206,222,242,.95)';
-    ctx.font = '800 ' + Math.round(30 * K) + 'px ' + fontOf();
-    ctx.fillText(cam.en + '  ·  ' + (cam.audio === 'off' ? '🔇 무음' : '🔊 현장음') + '  ·  ' + (cam.src || ''), W / 2, H - 70 * K);
-    ctx.textAlign = 'left';
-
-    // 스캔라인 — 라이브 화면 느낌
+    var gx = W * (0.2 + rnd() * 0.6), gy = H * (0.30 + rnd() * 0.34);
+    var rg = ctx.createRadialGradient(gx, gy, 4, gx, gy, H * 0.40);
+    rg.addColorStop(0, P.sun); rg.addColorStop(0.25, 'rgba(255,255,255,.16)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    var hz = H * 0.80;
+    // 지평선 너머 캠 색 수평 광채
+    var hglow = ctx.createLinearGradient(0, hz - H * 0.12, 0, hz + H * 0.10);
+    hglow.addColorStop(0, 'rgba(255,255,255,0)'); hglow.addColorStop(0.55, (cam.color || '#7fe3ff') + '55');
+    hglow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hglow; ctx.fillRect(0, hz - H * 0.12, W, H * 0.22);
+    if (P.mood === 'space') {
+      var eg = ctx.createRadialGradient(W / 2, H * 1.45, H * 0.3, W / 2, H * 1.45, H * 1.05);
+      eg.addColorStop(0, 'rgba(70,150,255,.85)'); eg.addColorStop(0.35, 'rgba(30,80,190,.55)');
+      eg.addColorStop(0.6, 'rgba(10,28,80,.32)'); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(W / 2, H * 1.58, H * 0.95, Math.PI, Math.PI * 2); ctx.fill();
+    } else if (liveCamNature(cam.key)) {
+      for (var lv = 0; lv < 3; lv++) {
+        ctx.beginPath();
+        var amp = 10 + lv * 10, ph = rnd() * 6.283, base = hz - 6 + lv * 17;
+        ctx.moveTo(0, H);
+        for (var wx = 0; wx <= W; wx += 16) {
+          var wy = base + Math.sin(wx * (0.008 + lv * 0.004) + ph) * amp * 0.55 + Math.sin(wx * 0.021 + ph * 2) * 6;
+          ctx.lineTo(wx, wy);
+        }
+        ctx.lineTo(W, H); ctx.closePath();
+        ctx.fillStyle = lv === 0 ? 'rgba(22,64,96,.78)' : (lv === 1 ? 'rgba(10,36,60,.88)' : 'rgba(5,22,40,.95)');
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(170,235,255,.32)'; ctx.lineWidth = 2;
+      for (var li = 0; li < 10; li++) {
+        var ly2 = hz + 6 + li * 10 + rnd() * 5, lx3 = rnd() * W;
+        ctx.beginPath(); ctx.moveTo(lx3, ly2); ctx.lineTo(lx3 + 40 + rnd() * 80, ly2); ctx.stroke();
+      }
+    } else {
+      var bx = 0, bi = 0;
+      while (bx < W && bi < 42) {
+        var bw2 = 28 + rnd() * 56, bh2 = 44 + rnd() * (H * 0.42);
+        ctx.fillStyle = 'rgba(8,16,32,.95)';
+        ctx.fillRect(bx, hz - bh2, bw2, bh2 + (H - hz));
+        // 지표면 반사 불빛
+        var bg2 = ctx.createLinearGradient(0, hz, 0, H);
+        bg2.addColorStop(0, (cam.color || '#7fe3ff') + '44'); bg2.addColorStop(0.4, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bg2; ctx.fillRect(0, hz, W, H - hz);
+        if (rnd() < 0.35) {
+          ctx.fillStyle = 'rgba(8,14,26,.96)'; ctx.fillRect(bx + bw2 * 0.45, hz - bh2 - 16, 3, 16);
+          ctx.fillStyle = 'rgba(255,80,90,.85)'; ctx.beginPath(); ctx.arc(bx + bw2 * 0.45 + 1.5, hz - bh2 - 18, 2.4, 0, 6.283); ctx.fill();
+        }
+        var cols = Math.max(2, Math.floor(bw2 / 12)), rows2 = Math.max(2, Math.floor(bh2 / 14));
+        for (var c2 = 0; c2 < cols; c2++) {
+          for (var r2 = 0; r2 < rows2; r2++) {
+            if (rnd() >= (P.mood === 'day' ? 0.18 : 0.52)) continue;
+            ctx.fillStyle = rnd() < 0.72 ? 'rgba(255,214,130,.85)' : 'rgba(150,220,255,.8)';
+            ctx.fillRect(bx + 5 + c2 * 12, hz - bh2 + 7 + r2 * 14, 4.5, 5.5);
+          }
+        }
+        bx += bw2 + 2 + rnd() * 6; bi++;
+      }
+    }
+    /* 이 캠의 실제 프레임(캐시된 포스터)이나 유튜브 썸네일이 있으면 카드 위에 얹는다 */
+    var src = R.posters[item.id] || R.poster || R.thumbs[item.id] || R.thumbs[cam.key];
+    if (src && src.width) {
+      var iw = src.width, ih = src.height;
+      var sc = Math.max(W / iw, H / ih), dw = iw * sc, dh = ih * sc;
+      ctx.save(); ctx.globalAlpha = 0.9;
+      ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.restore();
+      var vg = ctx.createLinearGradient(0, 0, 0, H);
+      vg.addColorStop(0, 'rgba(2,6,12,.55)'); vg.addColorStop(0.3, 'rgba(2,6,12,.04)');
+      vg.addColorStop(0.78, 'rgba(2,6,12,.06)'); vg.addColorStop(1, 'rgba(2,6,12,.62)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    }
     ctx.fillStyle = 'rgba(255,255,255,.03)';
-    for (var y = 0; y < H; y += 6 * K) ctx.fillRect(0, y, W, 1.5 * K);
-
+    for (var y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1.4);
     if (R.tex) R.tex.needsUpdate = true;
   }
 
-  /* 4면을 캔버스 그림으로 — 유튜브 라이브 캠(파노라마 + LIVE HUD) */
+  /* 천정 하늘 캡(512×256) — 시간대 분위기 · 별 · 구름 · 은하수 */
+  function paintDomeSky(cam) {
+    var R = LIVE_ROOM, cv = R.skyCv;
+    if (!cv) return;
+    var P = liveCamPalette(cam), W = cv.width, H = cv.height;
+    var key = cam.key + '|' + P.mood;
+    if (R.skyKey === key) return;
+    R.skyKey = key;
+    var ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, P.zenith); g.addColorStop(0.5, P.mid); g.addColorStop(1, P.bandTop);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rnd = liveSeedRand(cam.key + 'sky');
+    if (P.star > 0) {
+      for (var i = 0; i < 220; i++) {
+        var sx = rnd() * W, sy = H * 0.10 + rnd() * H * 0.86, sr = 0.5 + rnd() * 1.5;
+        ctx.globalAlpha = P.star * (0.35 + rnd() * 0.65);
+        ctx.fillStyle = rnd() < 0.3 ? '#bfe0ff' : '#ffffff';
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      var mg = ctx.createLinearGradient(0, H * 0.25, W, H * 0.7);
+      mg.addColorStop(0, 'rgba(120,150,255,0)'); mg.addColorStop(0.5, 'rgba(150,175,255,.16)'); mg.addColorStop(1, 'rgba(110,200,255,0)');
+      ctx.fillStyle = mg; ctx.fillRect(0, H * 0.18, W, H * 0.55);
+    } else {
+      for (var c2 = 0; c2 < 14; c2++) {
+        var cx2 = rnd() * W, cy2 = H * (0.2 + rnd() * 0.6), cw2 = 40 + rnd() * 90, ch2 = 8 + rnd() * 14;
+        var cg = ctx.createRadialGradient(0, 0, 2, 0, 0, cw2);
+        cg.addColorStop(0, 'rgba(255,255,255,.22)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save(); ctx.translate(cx2, cy2); ctx.scale(1, ch2 / cw2);
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, cw2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    }
+    if (R.skyCvTex) R.skyCvTex.needsUpdate = true;
+  }
+
+  /* 정면(남쪽) HUD 리본(1024×280) — 🔴 LIVE · 현지 시각 · 도시 이름 (작고 또렷하게) */
+  function paintLiveHud() {
+    var R = LIVE_ROOM, cv = R.hudCv;
+    if (!cv) return;
+    var item = R.item || LIVE_CAM_ITEMS[0];
+    var cam = liveCamOf(item.cam) || LIVE_CAMS[0];
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, K = W / 1024;
+    ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, 'rgba(2,7,14,0)'); bg.addColorStop(0.30, 'rgba(2,7,14,.30)'); bg.addColorStop(1, 'rgba(2,7,14,.56)');
+    ctx.fillStyle = bg; ctx.fillRect(0, H * 0.24, W, H * 0.76);
+    var bx = 30 * K, by = 18 * K, bw = 122 * K, bh = 42 * K;
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,60,70,.8)'; ctx.shadowBlur = 16 * K;
+    ctx.fillStyle = '#e8353f';
+    roundRect(ctx, bx, by, bw, bh, 10 * K); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(bx + 22 * K, by + bh / 2, 6.5 * K, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '900 ' + Math.round(23 * K) + 'px ' + fontOf();
+    ctx.fillText('LIVE', bx + 38 * K, by + bh / 2 + 8 * K);
+    var clk = liveCamClock(cam);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.font = '900 ' + Math.round(46 * K) + 'px ' + fontOf();
+    ctx.fillText(clk.text, W - 30 * K, by + 38 * K);
+    ctx.fillStyle = 'rgba(190,214,240,.95)';
+    ctx.font = '800 ' + Math.round(17 * K) + 'px ' + fontOf();
+    ctx.fillText('현지 시각 · ' + (cam.tzName || cam.tz), W - 30 * K, by + 62 * K);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,.98)';
+    var ts = Math.round(58 * K);
+    ctx.font = '900 ' + ts + 'px ' + fontOf();
+    var line = (item.emoji || '🌎') + ' ' + item.label;
+    while (ts > 26 && ctx.measureText(line).width > W - 150 * K) { ts -= 3; ctx.font = '900 ' + ts + 'px ' + fontOf(); }
+    ctx.fillText(line, W / 2, H - 64 * K);
+    ctx.fillStyle = 'rgba(206,222,242,.95)';
+    ctx.font = '800 ' + Math.round(20 * K) + 'px ' + fontOf();
+    ctx.fillText(cam.en + '  ·  ' + (cam.audio === 'off' ? '🔇 무음' : '🔊 현장음') + '  ·  ' + (cam.src || ''), W / 2, H - 28 * K);
+    ctx.textAlign = 'left';
+    if (R.hudTex) R.hudTex.needsUpdate = true;
+  }
+
+  /* 도시 카드 · 하늘 캡 · HUD · 바닥 글로우를 한 번에 — 캠 전환 0ms 즉각 반응 */
+  function liveCamPaintAll() {
+    var R = LIVE_ROOM;
+    if (!R.item) return;
+    var cam = liveCamOf(R.item.cam) || LIVE_CAMS[0];
+    paintLiveRoom();
+    paintDomeSky(cam);
+    paintLiveHud();
+    if (R.floorGlowMat) {
+      try {
+        R.floorGlowMat.color.set(cam.color || '#7fe3ff');
+        R.floorGlowMat.opacity = (cam.key === 'space' || cam.key === 'iss') ? 0.24 : 0.20;
+      } catch (e) {}
+    }
+    R.lastPaintKey = liveCamClock(cam).text;
+  }
+
+  /* 밴드를 캔버스(도시 카드)로 — 유튜브 라이브 캠 · 영상 연결 실패 · 캐시 프레임 */
   function liveRoomShowCanvas() {
     var R = LIVE_ROOM;
     if (!R.mat || !R.tex) return;
     if (R.mat.map !== R.tex) { R.mat.map = R.tex; R.mat.needsUpdate = true; }
-    liveRoomStopVideo();
-    paintLiveRoom();
+    R.playing = false;
+    liveCamPaintAll();
   }
 
   function logLive(msg) {
@@ -9088,7 +9893,7 @@
     if (R.log.length > 24) R.log.shift();
   }
 
-  /* 4면을 실제 HLS 영상으로 — 독도 동도/서도 (VideoTexture 하나를 네 면이 함께 쓴다) */
+  /* 360° 밴드 화면을 실제 HLS 영상으로 — 독도 동도/서도 · 전 세계 교통·방송 캠 */
   function liveRoomStopVideo() {
     var R = LIVE_ROOM;
     if (R.hls) { try { R.hls.destroy(); } catch (e) {} R.hls = null; }
@@ -9099,7 +9904,7 @@
     if (R.video) { try { R.video.pause(); } catch (e) {} }
   }
 
-  /* 지금 화면(프레임)을 한 장 떠서 '준비 중' 대신 보여 줄 사진으로 둔다 */
+  /* 지금 화면(프레임)을 한 장 떠서 '도시 카드' 배경 사진으로 둔다(캠별 캐시) */
   function liveRoomGrab(v) {
     var R = LIVE_ROOM;
     if (!v || !v.videoWidth) return false;
@@ -9108,23 +9913,25 @@
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     try { c.getContext('2d').drawImage(v, 0, 0, w, h); } catch (e) { return false; }
     R.poster = c; R.posterAt = performance.now();
+    if (R.item) R.posters[R.item.id] = c;
     return true;
   }
 
-  /* 4면 UV 를 지금 영상의 화면비에 맞춰 다시 깐다 — 4:3 교통 캠도 위아래로 덜 잘리게 */
+  /* 영상 화면비가 바뀌면 360° 밴드 둘레 복제 수를 다시 계산 — 찌그러짐 최소 */
   function liveRoomFitFaces(vw, vh) {
     var R = LIVE_ROOM;
-    if (!R.faces.length || !R.faceDefs) return;
     var a = (vw && vh) ? vw / vh : 16 / 9;
     if (!isFinite(a) || a <= 0) return;
     if (R.aspect && Math.abs(a - R.aspect) < 0.01) return;
     R.aspect = a;
-    for (var i = 0; i < R.faces.length; i++) {
-      var f = R.faceDefs[i];
-      if (!f) continue;
-      var old = R.faces[i].geometry;
-      R.faces[i].geometry = liveFaceGeometry(f.w, f.h, a, f.name === 'ceiling');
+    var N = liveDomeBandCopies(a);
+    if (N !== R.bandN && R.bandMesh) {
+      var geo = buildLiveDomeSurface({ lonSeg: N * 8, latSeg: 10, elev0: 0, elev1: LIVE_DOME.band,
+                                       opening: true, uvFn: liveDomeBandUV(N) });
+      var old = R.bandMesh.geometry;
+      R.bandMesh.geometry = geo;
       try { if (old) old.dispose(); } catch (e) {}
+      R.bandN = N;
     }
   }
 
@@ -9168,8 +9975,9 @@
     R.videoCam = cam.key;
     R.startAt = performance.now();
     R.err = '';
-    paintLiveRoom();                       // 연결되는 동안에는 캔버스 그림을 먼저 보여 준다
+    paintLiveRoom();                       // 연결되는 동안에는 도시 카드(+캐시 프레임)를 먼저 보여 준다
     if (R.mat.map !== R.tex) { R.mat.map = R.tex; R.mat.needsUpdate = true; }
+    if (R.tex) R.tex.needsUpdate = true;
 
     DOKDO_LIVE.loadHls().then(function (Hls) {
       if (!R.video || R.video !== v || R.videoSrc !== url) return;
@@ -9194,7 +10002,8 @@
       h.on(Hls.Events.MANIFEST_PARSED, function () {
         logLive('parsed');
         if (R.videoSrc !== url) return;
-        v.muted = !LIVE_ROOM.wantSound ? true : false;
+        // 라운지 안(barOn)에서만 소리를 켠다 — 밖에서 미리 받아 둘 때는 무음
+        v.muted = (!R.barOn || !LIVE_ROOM.wantSound) ? true : false;
         var pr = v.play();
         if (pr && pr.catch) pr.catch(function (e) {
           logLive('play-block:' + (e && e.name));
@@ -9225,15 +10034,15 @@
       liveRoomShowCanvas();
     });
 
-    // 첫 프레임이 오면 4면을 실제 영상으로 바꾼다
+    // 첫 프레임이 오면 360° 밴드를 실제 영상(VideoTexture)으로 바꾼다
     var started = function () {
       if (!R.video || R.video !== v || R.videoSrc !== url) return;
       if (!v.videoWidth) return;
       R.playing = true;
       liveRoomFitFaces(v.videoWidth, v.videoHeight);
-      if (LIVE_AUDIO.ctx && LIVE_AUDIO.ctx.state === 'suspended') LIVE_AUDIO.ctx.resume().catch(function () {});
-      if (LIVE_AUDIO.on && !LIVE_AUDIO.failed) LIVE_AUDIO.attach(v);   // 🎧 방 안 입체음향 그래프에 잇는다
-      LIVE_AUDIO.setMuted(false);
+      if (LIVE_AUDIO.ctx && LIVE_AUDIO.ctx.state === 'suspended' && LIVE_AUDIO.inDome) LIVE_AUDIO.ctx.resume().catch(function () {});
+      if (LIVE_AUDIO.on && !LIVE_AUDIO.failed && LIVE_AUDIO.inDome) LIVE_AUDIO.attach(v);   // 🎧 입체음향 그래프에 잇는다
+      if (LIVE_AUDIO.inDome) LIVE_AUDIO.setMuted(!LIVE_ROOM.wantSound);
       R.mat.map = R.videoTex;
       R.mat.needsUpdate = true;
       v.removeEventListener('playing', started);
@@ -9242,28 +10051,37 @@
     };
     v.addEventListener('playing', started);
     v.addEventListener('timeupdate', started);
-    // 첫 프레임이 디코딩되면 바로 한 장 떠서 4면에 보여 준다(재생 전 '준비 중' 구간을 없앤다)
+    // 첫 프레임이 디코딩되면 바로 한 장 떠서 도시 카드에 보여 준다(재생 전 '준비 중' 구간을 없앤다)
     v.addEventListener('loadeddata', function () {
       if (!R.video || R.video !== v || R.videoSrc !== url) return;
       if (liveRoomGrab(v) && !R.playing) paintLiveRoom();
     });
   }
 
-  /* 캠 선택 — 4면 전체가 그 캠으로 즉시 바뀐다 */
+  /* 캠 선택 — 도시 카드·하늘·HUD·바닥·사운드가 0ms 에 즉시 바뀌고 영상이 이어서 얹힌다 */
   function liveCamShow(id, isRetry) {
     var item = liveCamItem(id) || LIVE_CAM_ITEMS[0];
+    var cam = liveCamOf(item.cam) || LIVE_CAMS[0];
     var prev = LIVE_ROOM.item ? LIVE_ROOM.item.id : null;
     if (!isRetry) { LIVE_ROOM.retries = 0; }
-    if (prev !== item.id) LIVE_ROOM.poster = null;      // 캠을 바꾸면 이전 캠의 정지 화면은 버린다
+    var sameStream = prev === item.id && LIVE_ROOM.video && LIVE_ROOM.videoSrc && liveCamHasVideo(item)
+                     && LIVE_ROOM.videoSrc === liveCamHlsUrl(cam, item.hls);
     LIVE_ROOM.item = item;
-    var cam = liveCamOf(item.cam);
-    if (liveCamHasVideo(item)) liveRoomShowVideo(cam, item.hls);
-    else liveRoomShowCanvas();
+    if (!sameStream) LIVE_ROOM.playing = false;
+    liveCamPaintAll();                                     // ⚡ 0ms 즉각 반응
+    if (typeof LIVE_AUDIO !== 'undefined') LIVE_AUDIO.setScene(cam.key);   // 🎧 0.22초 크로스페이드
+    if (liveCamHasVideo(item)) {
+      if (!sameStream) liveRoomShowVideo(cam, item.hls);
+    } else {
+      liveRoomStopVideo();
+      liveCamPaintAll();
+      liveRoomShowCanvas();
+    }
     liveCamBarSync();
     return item;
   }
 
-  /* 유튜브 라이브 대표 화면 받아 오기(4면 파노라마 배경) */
+  /* 유튜브 라이브 대표 화면(썸네일) 받아 오기 — 도시 카드 배경 · 프리페치 */
   function liveCamFetchThumbs(force) {
     var now = Date.now();
     if (!force && now - LIVE_ROOM.thumbAt < 180000) return;
@@ -9274,14 +10092,14 @@
       img.crossOrigin = 'anonymous';
       img.onload = function () {
         LIVE_ROOM.thumbs[cam.key] = img;
-        if (LIVE_ROOM.item && LIVE_ROOM.item.cam === cam.key && !LIVE_ROOM.playing) paintLiveRoom();
+        if (LIVE_ROOM.item && LIVE_ROOM.item.cam === cam.key && !LIVE_ROOM.playing) { paintLiveRoom(); if (LIVE_ROOM.tex) LIVE_ROOM.tex.needsUpdate = true; }
       };
       img.onerror = function () {
         var i2 = new Image();
         i2.crossOrigin = 'anonymous';
         i2.onload = function () {
           LIVE_ROOM.thumbs[cam.key] = i2;
-          if (LIVE_ROOM.item && LIVE_ROOM.item.cam === cam.key && !LIVE_ROOM.playing) paintLiveRoom();
+          if (LIVE_ROOM.item && LIVE_ROOM.item.cam === cam.key && !LIVE_ROOM.playing) { paintLiveRoom(); if (LIVE_ROOM.tex) LIVE_ROOM.tex.needsUpdate = true; }
         };
         i2.src = 'https://i.ytimg.com/vi/' + cam.yt + '/hqdefault.jpg';
       };
@@ -9289,95 +10107,166 @@
     });
   }
 
-  /* 세계 라이브 캠 라운지 — 천장 + 3측벽 4면 입체 화면 · 소파 · 난간 · 조명 */
+  /* ⚡ (?v=141) "불러오기 바로바로" 워밍업 — hls.js · 사운드 버퍼 · 썸네일 · (근접 시) 캠 호스트 DNS/TLS */
+  var LIVE_WARM = { done: false, tls: false };
+  function liveCamWarm(proximity) {
+    if (!LIVE_WARM.done) {
+      LIVE_WARM.done = true;
+      try { if (typeof DOKDO_LIVE !== 'undefined') DOKDO_LIVE.loadHls().catch(function () {}); } catch (e) {}
+      try { LIVE_AUDIO.warm(); } catch (e2) {}
+      try { liveCamFetchThumbs(false); } catch (e3) {}
+      logLive('warm');
+    }
+    if (proximity && !LIVE_WARM.tls) {
+      /* 캠 호스트 DNS/TLS 사전 연결은 <head> 의 preconnect·dns-prefetch 가 담당한다.
+         (여기서 플레이리스트를 직접 fetch 하면 일부 호스트가 403 을 찍어 콘솔 에러가 되므로 하지 않는다) */
+      LIVE_WARM.tls = true;
+      logLive('warm-near');
+    }
+    return LIVE_WARM.done;
+  }
+
+  /* 🌎 (?v=141) 세계 라이브 캠 돔 — 타원 돔 건축 · 360° 풀 돔 스크린 · 소파 · 조명 */
   function buildLiveLounge() {
-    var scene = state.scene, L = LIVE_LOUNGE;
+    if (LIVE_ROOM.domeBuilt) return;
+    LIVE_ROOM.domeBuilt = true;
+    var scene = state.scene, L = LIVE_LOUNGE, D = LIVE_DOME;
     var wallMat = new THREE.MeshStandardMaterial({ color: 0x070c15, roughness: 0.95, metalness: 0.05 });
     var baseMat = new THREE.MeshStandardMaterial({ color: 0x04070d, roughness: 0.88, metalness: 0.12 });
     var gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.8 });
+    var goldGlow = new THREE.MeshBasicMaterial({ color: 0xe0bd5a, toneMapped: false, fog: false });
+    var cyanGlow = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, toneMapped: false, fog: false });
     var cold = new THREE.MeshStandardMaterial({ color: 0x1a2536, roughness: 0.6, metalness: 0.35 });
 
-    // ── 벽 ── (북쪽 z=56 은 문 좌우만 · 여기가 유일하게 화면이 아닌 벽이다)
+    // ── 입구 벽(북 z=56) — 문 좌우만 (통로 끝벽과 맞물린다) ──
     buildWallRun({ axis: 'x', at: L.z0, from: L.x0, to: L.door.at - L.door.w / 2, h: L.h, mat: wallMat, baseMat: baseMat });
     buildWallRun({ axis: 'x', at: L.z0, from: L.door.at + L.door.w / 2, to: L.x1, h: L.h, mat: wallMat, baseMat: baseMat });
-    buildWallRun({ axis: 'x', at: L.z1, from: L.x0, to: L.x1, h: L.h, mat: wallMat, baseMat: baseMat });
-    buildWallRun({ axis: 'z', at: L.x0, from: L.z0, to: L.z1, h: L.h, mat: wallMat, baseMat: baseMat });
-    buildWallRun({ axis: 'z', at: L.x1, from: L.z0, to: L.z1, h: L.h, mat: wallMat, baseMat: baseMat });
+    // 현관(문 → 돔 개구부) 좌우 벽 — 밖으로 새지 않게
+    [-1, 1].forEach(function (s) {
+      var wx = L.door.at + s * (D.openHalf + 0.30), wl = 1.75, wz = L.z0 + wl / 2 - 0.15;
+      var wall = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.9, wl), wallMat);
+      wall.position.set(wx, 1.95, wz);
+      scene.add(wall);
+      addCollider(wx, wz, 0.2, wl / 2 + 0.1);
+    });
+    var vest = new THREE.Mesh(new THREE.PlaneGeometry(L.door.w, 1.9),
+      new THREE.MeshStandardMaterial({ color: 0x0a1220, roughness: 0.5, metalness: 0.4 }));
+    vest.rotation.x = -Math.PI / 2;
+    vest.position.set(L.door.at, 0.016, L.z0 + 0.95);
+    scene.add(vest);
 
-    // ── 바닥 — 어두운 광택 반사(4면 스크린 불빛이 은은하게 비친다) ──
-    var floor = new THREE.Mesh(new THREE.PlaneGeometry(L.x1 - L.x0 - WALL_T, L.z1 - L.z0 - WALL_T),
-      new THREE.MeshStandardMaterial({ color: 0x090d14, roughness: 0.14, metalness: 0.42 }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set((L.x0 + L.x1) / 2, 0.012, (L.z0 + L.z1) / 2);
+    // ── 바닥 — 타원 광택 원반 + 동심원 천체 원반 텍스처 + 캠 색 글로우 ──
+    var floorTex = makeLiveFloorTexture();
+    var floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.16, metalness: 0.55 });
+    var fgeo = new THREE.CircleGeometry(1, 72);
+    fgeo.rotateX(-Math.PI / 2);
+    var floor = new THREE.Mesh(fgeo, floorMat);
+    floor.scale.set(D.rx - 0.06, 1, D.rz - 0.06);
+    floor.position.set(D.cx, 0.012, D.cz);
     scene.add(floor);
-    // 바닥에 비치는 4면 화면 빛 — 벽 앞에 길게 눕힌 시안·금빛 광택(가산 합성)
-    function liveFloorGlow(w, d, cx, cz, col, op) {
-      var g2 = document.createElement('canvas'); g2.width = 8; g2.height = 128;
-      var c2 = g2.getContext('2d');
-      var grd = c2.createLinearGradient(0, 0, 0, 128);
-      grd.addColorStop(0, 'rgba(255,255,255,.85)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
-      c2.fillStyle = grd; c2.fillRect(0, 0, 8, 128);
-      var tg2 = new THREE.CanvasTexture(g2);
-      tg2.encoding = THREE.sRGBEncoding;
-      var gm = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
-        new THREE.MeshBasicMaterial({ map: tg2, color: col, transparent: true, opacity: op,
-          blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      gm.rotation.x = -Math.PI / 2;
-      gm.position.set(cx, 0.02, cz);
-      scene.add(gm);
-    }
-    liveFloorGlow(L.x1 - L.x0 - 1.2, 3.2, (L.x0 + L.x1) / 2, L.z1 - 2.0, 0x7fe3ff, 0.16);
-    liveFloorGlow(3.2, L.z1 - L.z0 - 1.2, L.x1 - 2.0, (L.z0 + L.z1) / 2, 0x9fd8ff, 0.12);
-    liveFloorGlow(3.2, L.z1 - L.z0 - 1.2, LIVE_LOUNGE.x0 + 2.0, (L.z0 + L.z1) / 2, 0x9fd8ff, 0.12);
+    // 바닥 밑단 금빛 링
+    var baseRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 6, 96), gold);
+    baseRing.rotation.x = Math.PI / 2;
+    baseRing.scale.set(D.rx + 0.02, D.rz + 0.02, 1);
+    baseRing.position.set(D.cx, 0.06, D.cz);
+    scene.add(baseRing);
+    // 캠 색이 은은하게 번지는 바닥 글로우(가산 합성)
+    var glowCv = document.createElement('canvas'); glowCv.width = glowCv.height = 128;
+    var gc = glowCv.getContext('2d');
+    var gg = gc.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gg.addColorStop(0, 'rgba(255,255,255,.85)'); gg.addColorStop(0.55, 'rgba(255,255,255,.28)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+    gc.fillStyle = gg; gc.fillRect(0, 0, 128, 128);
+    var glowTex = new THREE.CanvasTexture(glowCv);
+    LIVE_ROOM.floorGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0x7fe3ff, transparent: true, opacity: 0.20,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
+    var glowGeo = new THREE.CircleGeometry(0.92, 48); glowGeo.rotateX(-Math.PI / 2);
+    var glowMesh = new THREE.Mesh(glowGeo, LIVE_ROOM.floorGlowMat);
+    glowMesh.scale.set(D.rx * 0.82, 1, D.rz * 0.82);
+    glowMesh.position.set(D.cx, 0.022, D.cz);
+    scene.add(glowMesh);
 
-    // ── 4면 입체 화면: 남쪽 정면 벽 · 동쪽 벽 · 서쪽 벽 · 천장 ──
-    var cv = document.createElement('canvas');
-    cv.width = 1280; cv.height = 720;
+    // ── 돔 외피(밖에서 보면 어두운 남색 껍질) — 안쪽에서는 스크린이 앞이라 가려진다 ──
+    var shellGeo = buildLiveDomeSurface({ lonSeg: 36, latSeg: 12, elev0: 0, elev1: Math.PI / 2, opening: true, rScale: 1.035 });
+    var shellMat = new THREE.MeshStandardMaterial({ color: 0x0c1b31, roughness: 0.55, metalness: 0.3, side: THREE.DoubleSide });
+    var shell = new THREE.Mesh(shellGeo, shellMat);
+    scene.add(shell);
+    // 외부 골조 — 금빛 메리디안 리브 8개 + 위도 링 + 빛나는 시안 림
+    for (var rk = 0; rk < 8; rk++) {
+      var rlon = -Math.PI / 2 + (rk + 0.5) * Math.PI / 4;
+      var ribGeo = new THREE.TubeGeometry(liveDomeCurve(function (t) { return t * Math.PI * 0.5; }, function () { return rlon; }, 22, false, 1.052), 24, 0.085, 5, false);
+      scene.add(new THREE.Mesh(ribGeo, goldGlow));
+    }
+    [0.42, 0.92].forEach(function (el) {
+      var ringGeo = new THREE.TubeGeometry(liveDomeCurve(function () { return el; }, function (t) { return t * Math.PI * 2; }, 64, true, 1.052), 88, 0.06, 5, true);
+      scene.add(new THREE.Mesh(ringGeo, goldGlow));
+    });
+    var rimGeo = new THREE.TubeGeometry(liveDomeCurve(function () { return 0.02; }, function (t) { return t * Math.PI * 2; }, 64, true, 1.048), 88, 0.055, 5, true);
+    scene.add(new THREE.Mesh(rimGeo, cyanGlow));
+
+    // ── 360° 풀 돔 스크린: 지평선 영상 밴드 + 천정 하늘 캡 + 돔 그리드 ──
+    var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
     var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
-    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
     LIVE_ROOM.cv = cv; LIVE_ROOM.ctx = cv.getContext('2d'); LIVE_ROOM.tex = tex;
-    LIVE_ROOM.mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-
-    var RW = L.x1 - L.x0, RD = L.z1 - L.z0, RH = L.h;
-    var faces = [
-      { name: 'south', w: RW, h: RH, pos: [(L.x0 + L.x1) / 2, RH / 2, L.z1 - 0.28], ry: Math.PI },
-      { name: 'east', w: RD, h: RH, pos: [L.x1 - 0.28, RH / 2, (L.z0 + L.z1) / 2], ry: -Math.PI / 2 },
-      { name: 'west', w: RD, h: RH, pos: [L.x0 + 0.28, RH / 2, (L.z0 + L.z1) / 2], ry: Math.PI / 2 },
-      { name: 'ceiling', w: RW, h: RD, pos: [(L.x0 + L.x1) / 2, RH - 0.1, (L.z0 + L.z1) / 2], rx: Math.PI / 2 }
-    ];
-    faces.forEach(function (f) {
-      var geo = liveFaceGeometry(f.w, f.h, 16 / 9, f.name === 'ceiling');
-      var m = new THREE.Mesh(geo, LIVE_ROOM.mat);
-      m.position.set(f.pos[0], f.pos[1], f.pos[2]);
-      if (f.rx) m.rotation.x = f.rx;
-      if (f.ry) m.rotation.y = f.ry;
-      m.userData.hit = { kind: 'livecam', id: '' };
-      scene.add(m);
-      state.pickable.push(m);
-      LIVE_ROOM.faces.push(m);
-    });
-    LIVE_ROOM.faceDefs = faces;            // 영상 화면비가 바뀌면 4면 UV 를 다시 깐다
+    LIVE_ROOM.mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide, fog: false });
     LIVE_ROOM.aspect = 16 / 9;
+    var band = new THREE.Mesh(liveDomeBandGeo(LIVE_ROOM.aspect), LIVE_ROOM.mat);
+    band.name = 'live-dome-band';
+    band.userData.hit = { kind: 'livecam', id: '' };
+    scene.add(band); state.pickable.push(band);
+    LIVE_ROOM.bandMesh = band;
+    LIVE_ROOM.bandN = band.geometry.userData.N;
+    LIVE_ROOM.faces = [band];
 
-    // 화면 가장자리 금빛 띠 — 네 면이 하나의 액자처럼 이어져 보이게
-    function edgeBar(px, py, pz, w, h, ry) {
-      var bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), gold);
-      bar.position.set(px, py, pz);
-      if (ry) bar.rotation.y = ry;
-      scene.add(bar);
+    var skyCv = document.createElement('canvas'); skyCv.width = 512; skyCv.height = 256;
+    var skyTex = new THREE.CanvasTexture(skyCv);
+    skyTex.encoding = THREE.sRGBEncoding; skyTex.wrapS = THREE.RepeatWrapping;
+    skyTex.generateMipmaps = false; skyTex.minFilter = THREE.LinearFilter;
+    LIVE_ROOM.skyCv = skyCv; LIVE_ROOM.skyCvTex = skyTex;
+    LIVE_ROOM.skyMat = new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false, side: THREE.DoubleSide, fog: false });
+    var cap = new THREE.Mesh(buildLiveDomeSurface({ lonSeg: 44, latSeg: 10, elev0: D.band, elev1: Math.PI / 2 - 0.0001, opening: false }), LIVE_ROOM.skyMat);
+    cap.name = 'live-dome-sky';
+    cap.userData.hit = { kind: 'livecam', id: '' };
+    scene.add(cap); state.pickable.push(cap);
+    LIVE_ROOM.skyMesh = cap;
+    LIVE_ROOM.faces.push(cap);
+
+    // 정면(남쪽) HUD 리본 — LIVE · 현지 시각 · 도시 이름 (스크린 위에 얹히는 작은 투명 곡면)
+    var hudCv = document.createElement('canvas'); hudCv.width = 1024; hudCv.height = 280;
+    var hudTex = new THREE.CanvasTexture(hudCv);
+    hudTex.encoding = THREE.sRGBEncoding; hudTex.generateMipmaps = false; hudTex.minFilter = THREE.LinearFilter;
+    LIVE_ROOM.hudCv = hudCv; LIVE_ROOM.hudTex = hudTex;
+    var hudMat = new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide });
+    var hud = new THREE.Mesh(buildLiveDomeSurface({ lonSeg: 12, latSeg: 2, elev0: 0.50, elev1: 0.61, opening: false,
+      lonStart: Math.PI / 2 - 0.14, lonSpan: 0.28, rScale: 0.985 }), hudMat);
+    hud.name = 'live-dome-hud';
+    scene.add(hud);
+    LIVE_ROOM.hudMesh = hud;
+
+    // 은은한 돔 그리드 — 위도 링 3개(밴드 경계 · 중천 · 하늘) + 메리디안 8줄
+    var gridMat = new THREE.MeshBasicMaterial({ color: 0x6fc8ff, transparent: true, opacity: 0.32, toneMapped: false, depthWrite: false, fog: false });
+    [D.band, 0.72, 0.36].forEach(function (el) {
+      var ggeo = new THREE.TubeGeometry(liveDomeCurve(function () { return el; }, function (t) { return t * Math.PI * 2; }, 72, true, 0.992), 92, 0.022, 4, true);
+      scene.add(new THREE.Mesh(ggeo, gridMat));
+    });
+    for (var gk = 0; gk < 8; gk++) {
+      var glon = (gk + 0.5) * Math.PI / 4;
+      var gm = new THREE.TubeGeometry(liveDomeCurve(function (t) { return t * Math.PI / 2; }, function () { return glon; }, 22, false, 0.992), 24, 0.014, 4, false);
+      scene.add(new THREE.Mesh(gm, gridMat));
     }
-    edgeBar((L.x0 + L.x1) / 2, 0.09, L.z1 - 0.3, RW, 0.18, 0);
-    edgeBar(L.x1 - 0.3, 0.09, (L.z0 + L.z1) / 2, RD, 0.18, Math.PI / 2);
-    edgeBar(L.x0 + 0.3, 0.09, (L.z0 + L.z1) / 2, RD, 0.18, Math.PI / 2);
 
-    // ── 입구 벽(북쪽) 위 큰 간판 ──
-    var topSign = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 9.2 / 4.67),
-      new THREE.MeshBasicMaterial({ map: makeLiveSignTexture('🌎 세계 라이브 캠', '천장과 세 벽이 하나의 화면 · 아래 단추로 캠을 고르세요'), toneMapped: false }));
-    topSign.position.set((L.x0 + L.x1) / 2, 5.35, L.z0 + WALL_T / 2 + 0.04);
-    scene.add(topSign);
+    // ── 개구부 아치 — 돔 표면을 따라 빛나는 시안 아치(안팎) + 금빛 바깥 아치 ──
+    var archCurve = liveDomeOpeningCurve();
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve, 72, 0.085, 6, false), cyanGlow));
+    // 안쪽 위 간판
+    var inSign = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 6.6 / 4.67),
+      new THREE.MeshBasicMaterial({ map: makeLiveSignTexture('🌎 세계 라이브 캠 돔', '360° FULL DOME · 3D SPATIAL SURROUND'), toneMapped: false, fog: false }));
+    inSign.position.set(D.cx, 4.95, 59.3);
+    inSign.rotation.x = 0.22;
+    scene.add(inSign);
 
-    // ── 소파 2열 · 가운데 테이블 ── (정면 화면을 바라본다)
+    // ── 소파 2열 · 가운데 테이블 · 1인 체어 4개 (돔 안에 들어오도록 배치) ──
     var sofaMat = new THREE.MeshStandardMaterial({ color: 0x16233a, roughness: 0.85, metalness: 0.06 });
     var cushion = new THREE.MeshStandardMaterial({ color: 0x1f3150, roughness: 0.92 });
     function buildSofa(cx, cz, w) {
@@ -9414,7 +10303,6 @@
     scene.add(tableRing);
     state.colliders.push({ type: 'circle', x: -5.5, z: 67.4, r: 1.0 });
 
-    // ── 옆면을 보는 1인 체어 4개 ──
     function buildChair(cx, cz, ry) {
       var g = new THREE.Group();
       var seat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.34, 0.95), sofaMat);
@@ -9432,60 +10320,49 @@
     buildChair(2.2, 61.6, Math.PI / 2);
     buildChair(2.2, 66.4, Math.PI / 2);
 
-    // ── 입구 난간 — 유리 + 금빛 기둥, 가운데는 비워 걸어 들어온다 ──
-    var glassMat = new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.10,
-      side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
-    [[-15.4, -13.4], [3.4, 4.6]].forEach(function (span) {
-      var w = span[1] - span[0];
-      if (w <= 0.2) return;
-      var cxm = (span[0] + span[1]) / 2;
-      var glass = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.95), glassMat);
-      glass.position.set(cxm, 0.55, 59.5);
-      scene.add(glass);
-      var rail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, 0.09), gold);
-      rail.position.set(cxm, 1.04, 59.5);
-      scene.add(rail);
-      for (var px2 = span[0]; px2 <= span[1] + 0.01; px2 += Math.max(1.2, w / 4)) {
-        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.0, 10), gold);
-        post.position.set(px2, 0.5, 59.5);
-        scene.add(post);
-      }
-      addCollider(cxm, 59.5, w / 2, 0.12);
-    });
+    // ── 돔 둘레 충돌 — 타원 원호를 따라 박스 44개(입구 ±13° 비움) ──
+    var NCOL = 44;
+    for (var ci = 0; ci < NCOL; ci++) {
+      var ang = -Math.PI / 2 + (ci / NCOL) * Math.PI * 2;
+      var ax = D.cx + D.rx * 0.985 * Math.cos(ang), az = D.cz + D.rz * 0.985 * Math.sin(ang);
+      if (az < D.cz && Math.abs(ax - L.door.at) < D.openHalf + 0.25) continue;
+      addCollider(ax, az, 0.55, 0.55);
+    }
+    // 기존 사각 방 벽은 세우지 않았다 — 돔 원호 충돌이 방 경계다(남·동·서 벽 없음).
 
-    // ── 조명 (폰에서도 가볍게) — 화면이 밝히는 방이라 은은하게만 ──
-    [[-11.5, 62.5, 0xffe6c0, 0.26], [0.5, 62.5, 0xffe6c0, 0.26],
-     [-5.5, 67.0, 0xbfe9ff, 0.26], [-5.5, 58.6, 0x7fe3ff, 0.20]].forEach(function (p) {
+    // ── 조명 (폰에서도 가볍게) — 화면이 밝히는 돔이라 은은하게만 ──
+    [[-11.0, 62.0, 0xffe6c0, 0.26], [0.0, 62.0, 0xffe6c0, 0.26],
+     [-5.5, 66.6, 0xbfe9ff, 0.26], [-5.5, 58.6, 0x7fe3ff, 0.20]].forEach(function (p) {
       var pl = new THREE.PointLight(p[2], p[3], 20, 2);
-      pl.position.set(p[0], L.h - 1.4, p[1]);
+      pl.position.set(p[0], D.h - 1.6, p[1]);
       scene.add(pl);
     });
 
     buildLiveLoungeDoor();
 
-    // 첫 화면 — 라운지에 들어서는 순간 지금 고른 캠의 4면 영상이 켜진다(처음엔 독도 동도)
+    // 첫 화면 — 들어서는 순간 지금 고른 캠의 도시 카드가 즉시 뜬다(처음엔 독도 동도)
     LIVE_ROOM.item = liveCamItem(LIVE_ROOM.item ? LIVE_ROOM.item.id : 'dokdo_e');
     if (!liveCamHasVideo(LIVE_ROOM.item)) LIVE_ROOM.item = liveCamItem('dokdo_e');
     liveCamFetchThumbs(true);
+    liveCamPaintAll();
     liveRoomShowCanvas();                  // 방을 만드는 순간에는 영상 스트림을 당기지 않는다(들어갈 때 켬)
   }
 
-  /* 라운지 안에서 가장 가까운(사실상 지금 걸린) 캠 — 안내 알약·E 키가 연다 */
+  /* 돔 안에서 가장 가까운(사실상 지금 걸린) 캠 — 안내 알약·E 키가 연다 */
   function liveCamNearest(p) {
     return LIVE_ROOM.item ? LIVE_ROOM.item.id : LIVE_CAM_ITEMS[0].id;
   }
 
-  /* 스크린 현지 시계 — 분이 바뀌면 다시 그린다 */
+  /* 스크린 현지 시계·하늘 · 🎧 입체음향 리스너 — 매 프레임 */
   function tickLiveCamScreens(now) {
     var R = LIVE_ROOM;
     if (!R.faces.length) return;
-    // 🎧 내 시야가 돌면 소리도 함께 돈다(라운지 안에서만)
-    if (LIVE_AUDIO.ctx && state.avatar && inLiveLounge(state.avatar.position.x, state.avatar.position.z)) {
-      LIVE_AUDIO.update(state.avatar.position.x, state.avatar.position.z, state.yaw);
+    // 🎧 내 시야(yaw·pitch)와 자리에 맞춰 AudioListener 회전 — 돔 안에서만
+    if (state.avatar && state.floor !== 2) {
+      var ax = state.avatar.position.x, az = state.avatar.position.z;
+      if (inLiveLounge(ax, az) && LIVE_AUDIO.ctx) LIVE_AUDIO.update(ax, az, state.yaw, state.pitch);
     }
     // 첫 화면이 늦게 와도 기다린다 — 버퍼가 조금이라도 차 있으면 재시작하지 않는다.
-    // (?v=69) 예전에는 26초마다 무조건 다시 붙여, 첫 프레임이 막 도착한 스트림을
-    //         버리고 또 새로 연결하느라 영원히 '실시간 화면 준비 중'에 머물렀다.
     if (!R.playing && R.videoSrc && liveCamHasVideo(R.item)) {
       var vR = R.video;
       var bufEnd = (vR && vR.buffered && vR.buffered.length) ? vR.buffered.end(vR.buffered.length - 1) : 0;
@@ -9500,56 +10377,85 @@
         if (liveRoomGrab(vR)) paintLiveRoom();
       }
     }
-    // 🎧 연결 뒤 오래 멈춰 있으면 원음 경로로 되돌린다(0.2초짜리 끊김에 반응하지 않게 3초 기준)
-    if (R.playing && R.video && LIVE_AUDIO.ctx && LIVE_AUDIO.on && !LIVE_AUDIO.failed) {
+    // 🎧 연결 뒤 오래 멈춰 있으면 원음 경로로 되돌린다(0.2초짜리 끊김에 반응하지 않게 10초 기준)
+    if (R.playing && R.video && LIVE_AUDIO.ctx && LIVE_AUDIO.on && !LIVE_AUDIO.failed && LIVE_AUDIO.inDome) {
       var ct = R.video.currentTime;
-      // 버퍼는 차 있는데(readyState≥2) 시간만 안 흐르면 기기 쪽 문제 — 느린 회선의 버퍼링과 구분한다
       if (R.video.readyState >= 2 && Math.abs(ct - (R._lastTime || 0)) < 0.02) {
         R._stallAt = R._stallAt || now;
         if (now - R._stallAt > 10000) { R._stallAt = 0; LIVE_AUDIO.rollback(); return; }
       } else { R._stallAt = 0; R._lastTime = ct; }
     }
-    /* 🛰️ 유튜브 라이브 캠(우주 ISS) — 12초마다 지금 화면 썸네일을 새로 받아 4면을 갱신 */
+    /* 🛰️ 유튜브 라이브 캠(우주 ISS) — 12초마다 지금 화면 썸네일을 새로 받아 도시 카드에 갱신 */
     if (R.item && (!R.playing) && (liveCamOf(R.item.cam) || {}).yt && now - (R.ytFaceAt || 0) > 12000) {
       R.ytFaceAt = now;
       var camF = liveCamOf(R.item.cam);
       var imF = new Image();
       imF.crossOrigin = 'anonymous';
-      imF.onload = function () { R.thumbs[camF.key] = imF; if (!R.playing) paintLiveRoom(); };
+      imF.onload = function () {
+        if (R.item && R.item.cam !== camF.key) return;
+        R.thumbs[camF.key] = imF;
+        if (!R.playing) { paintLiveRoom(); if (R.tex) R.tex.needsUpdate = true; }
+      };
       imF.src = 'https://i.ytimg.com/vi/' + camF.yt + '/maxresdefault.jpg?t=' + Math.floor(now / 12000);
     }
     if (now - R.lastClock < 1000) return;
     R.lastClock = now;
-    if (R.playing) return;                     // 실제 영상이 돌 때는 캔버스를 다시 그리지 않는다
     var cam = liveCamOf((R.item || LIVE_CAM_ITEMS[0]).cam);
     if (!cam) return;
     var key = liveCamClock(cam).text;
-    if (key !== R.lastPaintKey) { R.lastPaintKey = key; paintLiveRoom(); }
+    if (R.playing) {
+      // 영상 재생 중에도 현지 시계(HUD 리본)만 1분마다 갱신
+      if (key !== R.lastPaintKey) { R.lastPaintKey = key; paintLiveHud(); }
+      return;
+    }
+    if (key !== R.lastPaintKey) { R.lastPaintKey = key; paintLiveRoom(); paintLiveHud(); }
+    if (R.skyMesh && R.mood !== liveCamPalette(cam).mood) paintDomeSky(cam);
   }
 
-  /* 라운지 안에 있을 때만 캠 선택 단추 바를 띄운다 */
+  /* 라운지 안에 있을 때만 캠 선택 단추 바를 띄우고, 근접 워밍업·사운드 ON/OFF를 관리한다 */
   function liveCamBarTick() {
+    var R = LIVE_ROOM, now = performance.now();
+    var ax = state.avatar ? state.avatar.position.x : 0, az = state.avatar ? state.avatar.position.z : 0;
     var on = false;
-    if (state.floor !== 2 && state.avatar) on = inLiveLounge(state.avatar.position.x, state.avatar.position.z);
-    if (on !== LIVE_ROOM.barOn) {
-      LIVE_ROOM.barOn = on;
-      document.body.classList.toggle('in-live-lounge', on);
-      if (!on) { zoneBarOpen(false); liveCamBarOpen(false); }   // (?v=80) 나가면 펼쳤던 단추들도 접는다
-      LIVE_AUDIO.setMuted(!on);                       // 🎧 라운지 밖에서는 자동으로 조용해진다
-      if (LIVE_ROOM.video) {
-        LIVE_ROOM.video.muted = !on ? true : !LIVE_ROOM.wantSound;
-        // 라운지를 나가면 영상도 멈춰 모바일 데이터를 아끼고, 다시 들어오면 이어서/새로 튼다
-        try { if (!on) { LIVE_ROOM.video.pause(); LIVE_ROOM.leftAt = performance.now(); } } catch (e) {}
-      }
-      if (on) { liveCamBarSync(); if (LIVE_ROOM.item) liveCamFetchThumbs(false); }
+    if (state.floor !== 2 && state.avatar) on = inLiveLounge(ax, az);
+    // ⚡ 라운지 근접 워밍업 — 통로 남쪽에서 가까워지면 hls.js·썸네일·사운드 버퍼·캠 호스트를 미리 연다
+    if (state.floor === 1 && state.avatar && !LIVE_WARM.done) {
+      var wx = ax - LIVE_DOME.cx, wz = az - LIVE_DOME.cz;
+      if (wx * wx + wz * wz < 400) liveCamWarm(true);
     }
-    // 라운지에 들어서면 지금 고른 캠의 4면 영상을 켠다(방을 나가면 소리만 끄고 영상은 둔다)
-    if (on && LIVE_ROOM.item && !LIVE_ROOM.video && liveCamHasVideo(LIVE_ROOM.item)) {
-      liveCamShow(LIVE_ROOM.item.id);
-    } else if (on && LIVE_ROOM.video && LIVE_ROOM.video.paused) {
+    // 라운지 문 앞(복도 끝)에서 미리 기본 캠 스트림을 받아 둔다 — 들어서자마자 재생 중
+    if (state.floor === 1 && state.avatar && !on && R.item && liveCamHasVideo(R.item) && !R.video && R.domeBuilt) {
+      var px = ax - LIVE_DOME.cx, pz = az - 59;
+      if (px * px + pz * pz < 90 && now - (R.prewarmAt || 0) > 10000) {
+        R.prewarmAt = now;
+        liveCamWarm(true);
+        liveCamShow(R.item.id);
+      }
+    }
+    if (on !== R.barOn) {
+      R.barOn = on;
+      document.body.classList.toggle('in-live-lounge', on);
+      if (!on) {
+        zoneBarOpen(false); liveCamBarOpen(false);
+        if (state.lcDomeFs) { state.lcDomeFs = false; document.body.classList.remove('lc-dome-fs'); liveGyroStop(); }
+      }
+      LIVE_AUDIO.setInDome(on);
+      LIVE_AUDIO.setMuted(!R.wantSound);
+      if (R.video) {
+        R.video.muted = !on ? true : !R.wantSound;
+        // 라운지를 나가면 영상도 멈춰 모바일 데이터를 아끼고, 다시 들어오면 이어서/새로 튼다
+        try { if (!on) { R.video.pause(); R.leftAt = performance.now(); } } catch (e) {}
+      }
+      if (on) { liveCamBarSync(); liveCamFetchThumbs(false); liveCamWarm(true); LIVE_AUDIO.warm(); }
+    }
+    // 라운지에 들어서면 지금 고른 캠의 풀 돔 영상을 켠다(방을 나가면 소리만 끄고 영상은 둔다)
+    if (on && R.item && !R.video && liveCamHasVideo(R.item)) {
+      liveCamShow(R.item.id);
+      if (R.video) R.video.muted = !R.wantSound;
+    } else if (on && R.video && R.video.paused) {
       // 오래 비웠으면 새로 연결(라이브 지점으로), 금방 돌아왔으면 이어서 재생
-      if (performance.now() - (LIVE_ROOM.leftAt || 0) > 45000) liveCamShow(LIVE_ROOM.item.id);
-      else { try { LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound; LIVE_ROOM.video.play().catch(function () {}); } catch (e) {} }
+      if (now - (R.leftAt || 0) > 45000) liveCamShow(R.item.id);
+      else { try { R.video.muted = !R.wantSound; R.video.play().catch(function () {}); } catch (e) {} }
     }
   }
 
@@ -10909,10 +11815,22 @@
     var cam = liveCamOf(item.cam);
     var on = document.querySelectorAll('#lc-cams .lcb-cam');
     for (var i = 0; i < on.length; i++) on[i].classList.toggle('on', on[i].dataset.cam === item.id);
-    // (?v=80) 집힌 알약에는 지금 캠 이름만 적는다 — 평소 4면 화면을 가리지 않게
+    // (?v=80) 집힌 알약에는 지금 캠 이름만 적는다 — 평소 풀 돔 스크린을 가리지 않게
     var em = $('lc-toggle-em'), nm = $('lc-toggle-name');
     if (em) em.textContent = item.emoji || '📡';
     if (nm) nm.textContent = item.label || '라이브 캠';
+    // (?v=141) 🔊 입체음향 ON/OFF · ⛶ 풀 돔 뷰 단추 상태
+    var sb = $('lc-sound');
+    if (sb) {
+      sb.textContent = LIVE_ROOM.wantSound ? '🔊' : '🔇';
+      sb.classList.toggle('on', !!LIVE_ROOM.wantSound);
+      sb.classList.toggle('off', !LIVE_ROOM.wantSound);
+      sb.setAttribute('aria-pressed', LIVE_ROOM.wantSound ? 'true' : 'false');
+    }
+    var fb = $('lc-fs');
+    if (fb) fb.classList.toggle('fs-on', !!state.lcDomeFs);
+    var tag = document.querySelector('#lcFsBar .lcfs-tag');
+    if (tag) tag.textContent = '⛶ 풀 돔 뷰 · ' + (item.emoji || '🌎') + ' ' + (item.label || '라이브 캠');
     // 라운지에는 캠 선택 단추만 — 지금 캠은 아래 안내 알약이 알려 준다
     if (cam && state.nearLiveCam) state.nearLiveCam = item.id;
   }
@@ -10938,6 +11856,85 @@
     }
   }
 
+  /* ⛶ (?v=141) 풀 돔 뷰 — 돔 한가운데 1인칭으로 서서 화면 끌기·자이로로 360° 둘러본다 */
+  var LIVE_GYRO = { on: false, listening: false, cal: null, baseYaw: 0, basePitch: 0, events: 0 };
+  function liveDomeFsOn() {
+    if (!state.avatar) return false;
+    if (state.floor !== 1 || !inLiveLounge(state.avatar.position.x, state.avatar.position.z)) {
+      toast('🌎 세계 라이브 캠 돔 안에서 열 수 있습니다', 2400); return false;
+    }
+    if (!state.lcDomeFs) {
+      state._lcFsPrev = { firstPerson: state.firstPerson, yaw: state.yaw, pitch: state.pitch, zoom: state.zoom,
+                          x: state.avatar.position.x, z: state.avatar.position.z };
+    }
+    state.lcDomeFs = true;
+    state.firstPerson = true;
+    if (state.avatar) { state.avatar.visible = false; state.avatar.position.set(LIVE_DOME.cx, state.floorY, LIVE_DOME.cz - 3.2); }
+    state.yaw = 0; state.pitch = -0.12;
+    if (state.vel) state.vel.set(0, 0, 0);
+    setZoom(0.82);
+    document.body.classList.add('lc-dome-fs');
+    var vl = $('view-label'); if (vl) vl.textContent = '3인칭';
+    LIVE_AUDIO.warm(); LIVE_AUDIO.tryStart(); LIVE_AUDIO.setInDome(true); LIVE_AUDIO.setMuted(!LIVE_ROOM.wantSound);
+    liveCamBarSync();
+    toast('⛶ 풀 돔 뷰 — 화면을 끌어 360° 둘러보세요 · 🧭 자이로 · 아래 단추로 캠을 바꿉니다', 3200);
+    return true;
+  }
+  function liveDomeFsOff() {
+    if (!state.lcDomeFs) return;
+    var p = state._lcFsPrev || {};
+    state.lcDomeFs = false;
+    document.body.classList.remove('lc-dome-fs');
+    liveGyroStop();
+    state.firstPerson = !!p.firstPerson;
+    if (state.avatar) {
+      state.avatar.visible = !state.firstPerson;
+      state.avatar.position.set(p.x != null ? p.x : LIVE_LOUNGE.door.at, state.floorY, p.z != null ? p.z : 58.4);
+    }
+    state.yaw = p.yaw != null ? p.yaw : 0;
+    state.pitch = p.pitch != null ? p.pitch : 0.02;
+    setZoom(p.zoom != null ? p.zoom : 1);
+    var vl = $('view-label'); if (vl) vl.textContent = state.firstPerson ? '3인칭' : '1인칭';
+    liveCamBarSync();
+    toast('풀 돔 뷰를 마쳤습니다', 1800);
+  }
+  function liveGyroHandler(ev) {
+    if (!state.lcDomeFs || !LIVE_GYRO.on) return;
+    if (ev.alpha == null && ev.beta == null) return;
+    LIVE_GYRO.events++;
+    if (!LIVE_GYRO.cal) { LIVE_GYRO.cal = { a: ev.alpha || 0, b: ev.beta || 0 }; return; }
+    var DA = Math.PI / 180;
+    var da = (ev.alpha || 0) - LIVE_GYRO.cal.a;
+    if (da > 180) da -= 360; else if (da < -180) da += 360;
+    var db = (ev.beta || 0) - LIVE_GYRO.cal.b;
+    state.yaw = LIVE_GYRO.baseYaw - da * DA;
+    state.pitch = clampPitch(LIVE_GYRO.basePitch + db * DA * 0.9);
+  }
+  function liveGyroStart() {
+    function attach() {
+      if (LIVE_GYRO.listening) return;
+      LIVE_GYRO.listening = true; LIVE_GYRO.on = true; LIVE_GYRO.cal = null; LIVE_GYRO.events = 0;
+      LIVE_GYRO.baseYaw = state.yaw; LIVE_GYRO.basePitch = state.pitch;
+      window.addEventListener('deviceorientation', liveGyroHandler, true);
+      var b = $('lc-gyro'); if (b) b.classList.add('on');
+      toast('🧭 자이로 — 폰을 기울여 360° 둘러봅니다', 2200);
+    }
+    function fail() { toast('🧭 이 기기에서는 자이로를 쓸 수 없습니다 — 화면을 끌어 둘러보세요', 2600); }
+    if (typeof DeviceOrientationEvent === 'undefined') { fail(); return false; }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') attach(); else fail(); }).catch(fail);
+      } catch (e) { fail(); }
+    } else attach();
+    return true;
+  }
+  function liveGyroStop() {
+    if (LIVE_GYRO.listening) { try { window.removeEventListener('deviceorientation', liveGyroHandler, true); } catch (e) {} }
+    LIVE_GYRO.listening = false; LIVE_GYRO.on = false; LIVE_GYRO.cal = null;
+    var b = $('lc-gyro'); if (b) b.classList.remove('on');
+  }
+  function liveGyroToggle() { if (LIVE_GYRO.on) liveGyroStop(); else liveGyroStart(); }
+
   function buildLiveCamBar() {
     var box = $('lc-cams');
     if (!box || box.dataset.done) return;
@@ -10952,8 +11949,8 @@
       b.innerHTML = '<span class="em">' + (item.emoji || '🌎') + '</span><span class="nm">' + item.label + '</span>';
       b.addEventListener('click', function () {
         LIVE_AUDIO.tryStart();                 // 🎧 이 제스처에서 입체음향 그래프를 깨운다
-        liveCamShow(item.id);                  // 4면(천장+3측벽)이 그 캠으로 바뀐다
-        if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound;
+        liveCamShow(item.id);                  // ⚡ 0ms: 도시 카드·하늘·HUD·사운드가 먼저 바뀌고 영상이 얹힌다
+        if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !LIVE_ROOM.barOn || !LIVE_ROOM.wantSound;
         liveCamBarOpen(false);                 // 고른 뒤에는 다시 작은 알약으로 접힌다
         liveCamBarSync();
       });
@@ -10961,28 +11958,22 @@
     });
   }
 
-  /* 🔊 소리 — 쓰지 않는 예비 경로(라운지 단추 원칙상 별도 소리 단추는 두지 않는다) */
+  /* 🔊 입체음향 서라운드 ON/OFF (?v=141) — 돔 환경음·영상 소리·유튜브 플레이어를 한 번에 */
   function liveCamToggleSound() {
-    var item = LIVE_ROOM.item || LIVE_CAM_ITEMS[0];
-    var cam = liveCamOf(item.cam);
     LIVE_ROOM.wantSound = !LIVE_ROOM.wantSound;
-    if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound;
-    LIVE_AUDIO.setMuted(!LIVE_ROOM.wantSound || !LIVE_ROOM.barOn);
+    if (LIVE_ROOM.video) LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound || !LIVE_ROOM.barOn;
+    LIVE_AUDIO.setMuted(!LIVE_ROOM.wantSound);
+    if (LIVE_ROOM.wantSound) { LIVE_AUDIO.warm(); LIVE_AUDIO.tryStart(); }
+    if (LC.ytFrame) { liveCamPost(LIVE_ROOM.wantSound ? 'unMute' : 'mute'); liveCamPost('setVolume', [LIVE_ROOM.wantSound ? 100 : 0]); }
     liveCamBarSync();
-    if (!liveCamHasVideo(item)) {
-      toast('🔊 이 캠은 [📺 실시간 방송]에서 소리와 함께 재생됩니다', 2800);
-      openLiveCam(item.id);
-    } else {
-      toast(LIVE_ROOM.wantSound
-        ? (cam && cam.audio === 'off' ? '🔇 이 캠은 원래 소리가 없는 CCTV 입니다' : '🔊 소리 켜짐')
-        : '🔇 소리 꺼짐', 2400);
-    }
+    toast(LIVE_ROOM.wantSound ? '🔊 입체음향 서라운드 켜짐' : '🔇 입체음향 서라운드 꺼짐', 1800);
   }
 
   /* ══════════════════════════════════════════════════════════════════
      🌎 세계 라이브 캠 창(#liveCamModal) — 유튜브 라이브를 소리와 함께 크게 본다
      ══════════════════════════════════════════════════════════════════════ */
-  var LC = { cur: null, hls: null, video: null, ytFrame: null, timer: 0 };
+  var LC = { cur: null, hls: null, video: null, ytFrame: null, ytWrap: null, vidWrap: null, ytId: '',
+             ytReady: false, ytQueue: [], ytState: -1, ytMuted: null, timer: 0, reused: 0 };
 
   function liveCamYtUrl(cam, muted) {
     var origin = location.origin && location.origin !== 'null' ? location.origin : 'https://googgoogsgm-alt.github.io';
@@ -10991,14 +11982,48 @@
       '&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' + encodeURIComponent(origin);
   }
 
+  function liveCamYtSend(msg) {
+    if (!LC.ytFrame || !LC.ytFrame.contentWindow) return false;
+    try { LC.ytFrame.contentWindow.postMessage(JSON.stringify(msg), '*'); return true; } catch (e) { return false; }
+  }
+
+  /* 유튜브 플레이어는 onReady 전에 보내는 명령에서 내부 오류(isExternalMethodAvailable)를 내므로
+     준비될 때까지 명령을 큐에 모아 두었다가 한꺼번에 보낸다(?v=141). */
   function liveCamPost(func, args) {
     if (!LC.ytFrame || !LC.ytFrame.contentWindow) return false;
-    try {
-      LC.ytFrame.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func: func, args: args || [] }), '*');
-      return true;
-    } catch (e) { return false; }
+    if (!LC.ytReady) {
+      LC.ytQueue.push({ event: 'command', func: func, args: args || [] });
+      if (LC.ytQueue.length > 8) LC.ytQueue.shift();
+      return false;
+    }
+    return liveCamYtSend({ event: 'command', func: func, args: args || [] });
   }
+  function liveCamYtFlush() {
+    var q = LC.ytQueue; LC.ytQueue = [];
+    for (var i = 0; i < q.length; i++) liveCamYtSend(q[i]);
+  }
+  function liveCamYtListen() {
+    var n = 0;
+    (function ping() {
+      if (!LC.ytFrame || LC.ytReady) return;
+      liveCamYtSend({ event: 'listening', id: 'lc-frame', channel: 'lc-frame' });
+      if (++n >= 10) return;
+      setTimeout(ping, 600);
+    })();
+  }
+  function liveCamYtOnMessage(ev) {
+    if (!LC.ytFrame || ev.source !== LC.ytFrame.contentWindow) return;
+    var d = ev.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+    if (!d || typeof d !== 'object') return;
+    var info = d.info;
+    if (d.event === 'onReady' || (info && typeof info === 'object' && typeof info.playerState === 'number')) {
+      if (!LC.ytReady) { LC.ytReady = true; liveCamYtFlush(); }
+      if (info && typeof info.playerState === 'number') LC.ytState = info.playerState;
+      if (info && typeof info.muted === 'boolean') LC.ytMuted = info.muted;
+    }
+  }
+  try { window.addEventListener('message', liveCamYtOnMessage); } catch (eYt) {}
 
   function liveCamMsg(text) {
     var m = $('lc-msg');
@@ -11008,20 +12033,33 @@
     m.classList.remove('hidden');
   }
 
+  /* ⚡ (?v=141) 유튜브 iframe · HLS <video> 두 레이어를 한 번만 만들어 재사용 — "불러오기 바로바로" */
+  function liveCamEnsureLayers() {
+    var p = $('lc-player');
+    if (!p) return null;
+    if (!LC.ytWrap) {
+      var yw = document.createElement('div'); yw.id = 'lc-ytwrap'; yw.className = 'lc-layer off';
+      p.appendChild(yw); LC.ytWrap = yw;
+    }
+    if (!LC.vidWrap) {
+      var vw = document.createElement('div'); vw.id = 'lc-vidwrap'; vw.className = 'lc-layer off';
+      p.appendChild(vw); LC.vidWrap = vw;
+    }
+    return p;
+  }
+
+  /* HLS 영상만 정리 — 살아 있는 유튜브 iframe 은 파기하지 않는다(다시 열면 즉시 재생) */
   function liveCamTeardown() {
-    if (LC.timer) { clearInterval(LC.timer); LC.timer = 0; }
     if (LC.hls) { try { LC.hls.destroy(); } catch (e) {} LC.hls = null; }
     if (LC.video) { try { LC.video.pause(); LC.video.removeAttribute('src'); LC.video.load(); } catch (e) {} LC.video = null; }
-    LC.ytFrame = null;
-    var p = $('lc-player');
-    if (p) p.innerHTML = '<div class="lc-msg hidden" id="lc-msg"></div>';
+    if (LC.vidWrap) { LC.vidWrap.classList.add('off'); LC.vidWrap.innerHTML = ''; }
   }
 
   function liveCamPlayHls(cam, which, itemId) {
     var v = LC.video;
     if (!v) return;
     var url = liveCamHlsUrl(cam, which);
-    if (!url) { liveCamMsg('이 캠은 4면 영상 주소가 없습니다.'); return; }
+    if (!url) { liveCamMsg('이 캠은 영상 주소가 없습니다.'); return; }
     liveCamMsg('📡 ' + (cam.name || '캠') + ' 실시간 연결 중…');
     DOKDO_LIVE.loadHls().then(function (Hls) {
       if (!LC.video || LC.cur !== itemId) return;
@@ -11050,43 +12088,71 @@
   }
   function liveCamCurItemId() { return LC.cur; }
 
-
   function liveCamSelect(id) {
     var item = liveCamItem(id) || LIVE_CAM_ITEMS[0];
     var cam = liveCamOf(item.cam) || LIVE_CAMS[0];
-    var p = $('lc-player');
+    var p = liveCamEnsureLayers();
     if (!p) return;
-    liveCamTeardown();
+    var prevId = LC.cur;
     LC.cur = item.id;
 
     if (liveCamHasVideo(item)) {
-      var v = document.createElement('video');
-      v.id = 'lc-video';
-      v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true;
-      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
-      v.setAttribute('aria-label', item.label + ' 실시간 영상');
-      p.appendChild(v);
-      LC.video = v;
-      liveCamPlayHls(cam, item.hls, item.id);
+      if (LC.ytFrame) { liveCamPost('pauseVideo'); liveCamPost('mute'); }
+      if (LC.ytWrap) LC.ytWrap.classList.add('off');
+      if (LC.video && prevId === item.id && LC.hls) {
+        // 같은 캠을 다시 열면 끊었던 스트림을 곧바로 이어서(대기 0ms)
+        if (LC.vidWrap) LC.vidWrap.classList.remove('off');
+        liveCamMsg('');
+        try { LC.video.muted = false; LC.video.play().catch(function () {}); } catch (e) {}
+        LC.reused++;
+      } else {
+        liveCamTeardown();
+        var v = document.createElement('video');
+        v.id = 'lc-video';
+        v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true;
+        v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+        v.setAttribute('aria-label', item.label + ' 실시간 영상');
+        LC.vidWrap.appendChild(v);
+        LC.vidWrap.classList.remove('off');
+        LC.video = v;
+        liveCamPlayHls(cam, item.hls, item.id);
+      }
     } else {
-      var f = document.createElement('iframe');
-      f.id = 'lc-frame';
-      f.src = liveCamYtUrl(cam, false);      // 사용자가 방금 누른 제스처 → 소리 켜진 재생을 먼저 시도
-      f.title = item.label + ' 라이브';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      p.appendChild(f);
-      LC.ytFrame = f;
-      liveCamMsg('');
-      setTimeout(function () { liveCamPost('unMute'); liveCamPost('setVolume', [100]); }, 1300);
-      setTimeout(function () { liveCamPost('unMute'); }, 3000);
+      // 유튜브 라이브 — iframe 을 다시 만들지 않고 loadVideoById 로 즉시 교체
+      liveCamTeardown();
+      if (LC.ytWrap) LC.ytWrap.classList.remove('off');
+      if (!LC.ytFrame) {
+        var f = document.createElement('iframe');
+        f.id = 'lc-frame';
+        f.src = liveCamYtUrl(cam, false);      // 사용자가 방금 누른 제스처 → 소리 켜진 재생을 먼저 시도
+        f.title = item.label + ' 라이브';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        LC.ytWrap.appendChild(f);
+        LC.ytFrame = f; LC.ytId = cam.yt; LC.ytReady = false; LC.ytQueue = []; LC.ytState = -1; LC.ytMuted = null;
+        liveCamYtListen();
+        liveCamMsg('');
+        setTimeout(function () { liveCamPost('unMute'); liveCamPost('setVolume', [100]); }, 1300);
+        setTimeout(function () { liveCamPost('unMute'); }, 3000);
+      } else if (LC.ytId !== cam.yt) {
+        LC.ytId = cam.yt; LC.reused++;
+        liveCamPost('loadVideoById', [{ videoId: cam.yt, startSeconds: 0 }]);
+        liveCamMsg('📡 ' + (cam.name || '캠') + ' 생방송 연결 중…');
+        setTimeout(function () { if (LC.cur === item.id) { liveCamMsg(''); liveCamPost('playVideo'); liveCamPost('unMute'); liveCamPost('setVolume', [100]); } }, 650);
+        setTimeout(function () { liveCamPost('unMute'); }, 1800);
+      } else {
+        LC.reused++;
+        liveCamMsg('');
+        liveCamPost('playVideo');
+        setTimeout(function () { liveCamPost('unMute'); liveCamPost('setVolume', [100]); }, 220);
+      }
     }
 
     var tabs = document.querySelectorAll('#lc-tabs .lc-tab');
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].dataset.cam === item.id);
     if ($('lc-now-name')) $('lc-now-name').textContent = (item.emoji || '🌎') + ' ' + item.label;
-    if ($('lc-now-desc')) $('lc-now-desc').textContent = (cam.desc || '') + (liveCamHasVideo(item) ? ' · 4면 입체 화면에도 같은 영상이 흐릅니다' : ' · 이 캠은 유튜브 생방송으로만 볼 수 있습니다');
+    if ($('lc-now-desc')) $('lc-now-desc').textContent = (cam.desc || '') + (liveCamHasVideo(item) ? ' · 풀 돔 스크린에도 같은 영상이 흐릅니다' : ' · 이 캠은 유튜브 생방송으로만 볼 수 있습니다');
     var ytl = $('lc-yt');
     if (ytl) {
       ytl.href = cam.yt ? 'https://www.youtube.com/watch?v=' + cam.yt : 'https://www.dokdo.re.kr/';
@@ -11122,8 +12188,12 @@
     if (sheet) sheet.scrollTop = 0;
   }
 
+  /* 창을 닫아도 유튜브 플레이어는 살려 두고 멈춤·음소거만 — 다시 열면 즉시 재생 */
   function closeLiveCam() {
-    liveCamTeardown();
+    if (LC.ytFrame) { liveCamPost('pauseVideo'); liveCamPost('mute'); }
+    if (LC.hls) { try { LC.hls.destroy(); } catch (e) {} LC.hls = null; }
+    if (LC.video) { try { LC.video.pause(); } catch (e) {} }
+    if (LC.timer) { clearInterval(LC.timer); LC.timer = 0; }
     hideOverlay('liveCamModal');
   }
 
@@ -11149,16 +12219,28 @@
 
   function bindLiveCam() {
     if (!$('liveCamModal')) return;
-    buildLiveCamTabs();          // 🌎 라운지: 캠 선택 단추만
+    buildLiveCamTabs();          // 🌎 돔: 캠 선택 단추만
     buildLiveCamBar();
     liveCamBarSync();
-    // (?v=80) 작은 캠 알약을 누르면 채널 목록이 펼쳐지고, 다시 누르면 접린다
     var lct = $('lc-toggle');
     if (lct) lct.addEventListener('click', function () { liveCamBarOpen(); });
+    var sb = $('lc-sound'); if (sb) sb.addEventListener('click', liveCamToggleSound);
+    var fb = $('lc-fs'); if (fb) fb.addEventListener('click', function () { if (state.lcDomeFs) liveDomeFsOff(); else liveDomeFsOn(); });
+    var gb = $('lc-gyro'); if (gb) gb.addEventListener('click', liveGyroToggle);
+    var xb = $('lc-fs-exit'); if (xb) xb.addEventListener('click', liveDomeFsOff);
     $('lc-close').addEventListener('click', closeLiveCam);
     $('liveCamModal').addEventListener('click', function (e) {
       if (e.target === $('liveCamModal') && performance.now() - state.modalOpenedAt > 400) closeLiveCam();
     });
+    // ⚡ (?v=141) 첫 터치(제스처)에서 Web Audio 입체음향·HLS 라이브러리 워밍업
+    var onFirst = function () {
+      LIVE_AUDIO.warm();
+      if (LIVE_AUDIO.ctx && LIVE_AUDIO.ctx.state === 'suspended' && LIVE_AUDIO.inDome) LIVE_AUDIO.ctx.resume().catch(function () {});
+    };
+    window.addEventListener('pointerdown', onFirst, { passive: true });
+    window.addEventListener('keydown', onFirst);
+    // 유휴 시간에 미리 워밍업 — 터치 전이라도 사운드 버퍼·hls.js·썸네일이 준비된다
+    setTimeout(function () { try { liveCamWarm(false); } catch (e) {} }, 1600);
   }
 
   /* 긴 통로 카펫 텍스처 — 짙은 레드 바탕 + 골드 다이아몬드 격자 */
@@ -20343,15 +21425,20 @@
     toast('🎨 미술관 — 양쪽 벽 자동 전시 10점 · 정면 큰 액자 3개에는 내 그림을 걸 수 있습니다', 3800);
   }
 
-  /* 🌎 세계 라이브 캠 라운지 — 통로 끝 문 안쪽(x=-5.5, z=58.2)에서 4면 입체 화면 한가운데로 */
+  /* 🌎 (?v=141) 세계 라이브 캠 돔 — 통로 끝 문 안쪽(x=-5.5, z=58.4)에서 360° 풀 돔 스크린 한가운데로 */
   function goLiveLounge() {
-    teleport({ x: LIVE_LOUNGE.door.at, z: 58.4, yaw: 0, pitch: 0.02 });
+    teleport({ x: LIVE_LOUNGE.door.at, z: 61.8, yaw: 0, pitch: 0.02 });
     state.activeTicker = null;
     setActiveZone(null);
+    liveCamWarm(true);
     if (!LIVE_ROOM.item) liveCamShow('dokdo_e');
-    else liveCamShow(LIVE_ROOM.item.id);   // 들어서면 4면이 골라 둔 캠의 실제 영상으로 움직인다
+    else liveCamShow(LIVE_ROOM.item.id);   // 들어서면 돔이 골라 둔 캠의 도시 카드·사운드로 즉시 바뀌고 영상이 얹힌다
+    if (LIVE_ROOM.video && LIVE_ROOM.video.paused) {
+      LIVE_ROOM.video.muted = !LIVE_ROOM.wantSound;
+      try { LIVE_ROOM.video.play().catch(function () {}); } catch (e) {}
+    }
     liveCamFetchThumbs(false);
-    toast('🌎 세계 라이브 캠 라운지 — 천장과 세 벽 4면이 실제 영상으로 움직입니다 · 아래 단추로 캠을 고르세요', 4200);
+    toast('🌎 세계 라이브 캠 돔 — 돔 천장과 사방 360°가 하나의 풀 돔 스크린 · 입체음향 서라운드 · 아래 단추로 캠을 고르세요', 4200);
   }
 
   /* 방 버튼: 그 방 문 안쪽으로 들어가 방을 마주 본다 */
@@ -20483,6 +21570,9 @@
     if (isFreeSeat(state.seated ? CHAIRS[state.seated.index] : null)) return [-0.95, 1.05];
     /* 🏖️ 야외 데크·1인칭에서는 200층 꼭대기까지 고개를 들 수 있다 */
     if (state.firstPerson && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position)) return [-1.45, 1.0];
+    /* ⛶ (?v=141) 풀 돔 뷰 · 돔 안 1인칭 — 돔 천정(제니스)까지 올려다본다 */
+    if (state.lcDomeFs) return [-1.42, 0.95];
+    if (state.firstPerson && state.avatar && typeof inLiveLounge === 'function' && inLiveLounge(state.avatar.position.x, state.avatar.position.z)) return [-1.35, 0.95];
     return state.firstPerson ? [-0.9, 0.9] : [-0.25, 1.05];
   }
   function clampPitch(v) { var r = pitchRange(); return clamp(v, r[0], r[1]); }
@@ -21250,7 +22340,7 @@
         var lcam = litem ? liveCamOf(litem.cam) : null;
         /* (?v=70) 캠 바로 앞에서만 동작 알약 — 라운지 소개 문구는 띄우지 않는다 */
         if (litem) {
-          var ltxt = litem.emoji + ' ' + litem.label + ' 라이브 · 4면 전체가 이 캠 · 눌러서 크게 보기' + (lcam && lcam.audio === 'off' ? ' (무음)' : '');
+          var ltxt = litem.emoji + ' ' + litem.label + ' 라이브 · 풀 돔 360°가 이 캠 · 눌러서 크게 보기' + (lcam && lcam.audio === 'off' ? ' (무음)' : '');
           if ($('near-text').textContent !== ltxt) $('near-text').textContent = ltxt;
           el.classList.add('show');
         } else if (el.classList.contains('show')) {
@@ -39594,15 +40684,26 @@
         goArtGallery: goArtGallery,
         /* 🌎 세계 라이브 캠 라운지 — 검증·디버그용 */
         livecam: {
-          items: LIVE_CAM_ITEMS, cams: LIVE_CAMS, lounge: LIVE_LOUNGE, go: goLiveLounge, room: LIVE_ROOM,
+          items: LIVE_CAM_ITEMS, cams: LIVE_CAMS, lounge: LIVE_LOUNGE, dome: LIVE_DOME, go: goLiveLounge, room: LIVE_ROOM,
           open: openLiveCam, close: closeLiveCam, select: liveCamShow, modalSelect: liveCamSelect,
           /* 🏖️ 야외 해변 데크 — 잔파도 소리·바다 상태 검증용() */
           surf: { state: function () { return DECK_SURF.state(); }, on: function () { DECK_SURF.want = true; DECK_SURF.start(); }, off: function () { DECK_SURF.want = false; DECK_SURF.stop(); } },
           cur: function () { return LIVE_ROOM.item ? LIVE_ROOM.item.id : null; },
           faces: function () {
             return LIVE_ROOM.faces.map(function (f) {
-              return [+f.position.x.toFixed(2), +f.position.y.toFixed(2), +f.position.z.toFixed(2)];
+              var g = f.geometry, p = g && g.attributes && g.attributes.position;
+              if (!p) return [f.name || 'dome'];
+              return f.name || 'dome';
             });
+          },
+          domeInfo: function () {
+            var R = LIVE_ROOM, D = LIVE_DOME, band = R.bandMesh;
+            return { cx: D.cx, cz: D.cz, rx: D.rx, rz: D.rz, h: D.h, band: D.band, bandCopies: R.bandN,
+                     screenMeshes: R.faces.length, hasBand: !!band, hasSky: !!R.skyMesh, hasHud: !!R.hudMesh,
+                     verts: band ? band.geometry.attributes.position.count : 0,
+                     tris: band && band.geometry.index ? band.geometry.index.count / 3 : 0,
+                     sky: R.skyKey, mood: R.mood, fs: !!state.lcDomeFs, gyro: !!LIVE_GYRO.on,
+                     aspect: +(+R.aspect).toFixed(2), built: !!R.domeBuilt };
           },
           state: function () {
             var R = LIVE_ROOM;
@@ -39617,7 +40718,10 @@
               net: R.video ? R.video.networkState : null,
               paused: R.video ? R.video.paused : null,
               hlsMedia: !!(R.hls && R.hls.media),
-              faces: R.faces.length
+              faces: R.faces.length,
+              domeBuilt: R.domeBuilt, warm: LIVE_WARM.done, tlsWarm: LIVE_WARM.tls,
+              fs: !!state.lcDomeFs, gyro: !!LIVE_GYRO.on, mood: R.mood || '', sky: R.skyKey || '',
+              bandN: R.bandN
             };
           },
           bar: function () {
@@ -39638,10 +40742,18 @@
           sound: function () {
             var it = LIVE_ROOM.item, cam = it ? liveCamOf(it.cam) : null;
             return { want: LIVE_ROOM.wantSound, muted: LIVE_ROOM.video ? LIVE_ROOM.video.muted : null,
-              frame: !!LC.ytFrame, audio: cam ? cam.audio : null };
+              frame: !!LC.ytFrame, audio: cam ? cam.audio : null,
+              ytId: LC.ytId, reused: LC.reused, spatial: LIVE_AUDIO.status() };
           },
           toggleSound: liveCamToggleSound,
-          log: function () { return LIVE_ROOM.log.slice(-14); },
+          fsOn: liveDomeFsOn, fsOff: liveDomeFsOff, gyroToggle: liveGyroToggle,
+          gyro: function () { return { on: !!LIVE_GYRO.on, listening: !!LIVE_GYRO.listening, events: LIVE_GYRO.events || 0, cal: !!LIVE_GYRO.cal }; },
+          warm: liveCamWarm,
+          warmState: function () { return { done: LIVE_WARM.done, tls: LIVE_WARM.tls }; },
+          modal: function () { return { cur: LC.cur, ytFrame: !!LC.ytFrame, ytId: LC.ytId, reused: LC.reused,
+                                        ytReady: !!LC.ytReady, ytState: LC.ytState, ytMuted: LC.ytMuted, ytQueue: LC.ytQueue.length,
+                                        video: !!LC.video, hls: !!LC.hls, ytWrap: !!LC.ytWrap, vidWrap: !!LC.vidWrap }; },
+          log: function () { return LIVE_ROOM.log.slice(-16); },
           audio: function () { return LIVE_AUDIO.status(); }, audioEngine: LIVE_AUDIO,
           post: liveCamPost,
           clock: function (k) { var c = liveCamOf(k); return c ? liveCamClock(c).text : ''; }
