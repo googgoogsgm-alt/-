@@ -5363,8 +5363,7 @@ function fhRenderReporterModal(idx) {
     '<p class="fh-note">기준일 ' + labEsc(b.baseDot) + ' → +' + labEsc(b.meta.add) + ' · ' + labEsc(meta.generated_label || '') + ' 통계 예측(lab_research.json)을 가상의 미래 날짜에 맞춰 조건부로 읽은 것입니다 · 확정된 미래가 아닙니다.</p></div>';
   /* ②④ 종목 · (가격보다 먼저) 위험도·무효화 조건 · 3중 시나리오 · 조건부 문장 · 음성 */
   h += '<div class="lab-card fh-card fh-rep-main">' +
-    '<div class="fh-row"><b>' + labEsc(b.name) + '</b><span class="fh-sym">' + labEsc((b.code || '') + ' · ' + b.horizon + ' · ' + (b.slot.unit || '')) + '</span>' +
-      '<span class="fh-rep-pct ' + accCls + '">' + labEsc(b.pct) + '</span></div>' +
+    '<div class="fh-row"><b>' + labEsc(b.name) + '</b><span class="fh-sym">' + labEsc((b.code || '') + ' · ' + b.horizon + ' · ' + (b.slot.unit || '')) + '</span></div>' +
     /* ④ 10일 내 반대변곡 위험도 + 시나리오 무효화 조건 — 가격 숫자보다 먼저 */
     '<div class="fh-rep-risk ' + hzCls + '">' +
       '<div class="rk-h"><b>⚠️ 10일 내 반대변곡 위험도</b><span class="rk-v">' + (b.hazPct != null ? (b.hazPct.toFixed(1) + '% ' + labEsc(b.hazLbl)) : '—') + '</span></div>' +
