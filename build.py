@@ -28,6 +28,7 @@ ACCT = os.path.join(HERE, "src", "accounting.js")
 JOURNAL = os.path.join(HERE, "src", "journal27.js")
 HEAL = os.path.join(HERE, "src", "healing108.js")
 SPACE = os.path.join(HERE, "src", "space_branches.js")
+PARAGLIDE = os.path.join(HERE, "src", "paraglide.js")
 THREE = os.path.join(HERE, "vendor", "three.min.js")
 CSS3D = os.path.join(HERE, "vendor", "CSS3DRenderer.js")
 DATA = os.path.join(HERE, "exhibits.json")
@@ -85,6 +86,10 @@ def main():
         space_js = f.read()
     if "</script" in space_js.lower():
         raise SystemExit("src/space_branches.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
+    with open(PARAGLIDE, encoding="utf-8") as f:
+        pg_js = f.read()
+    if "</script" in pg_js.lower():
+        raise SystemExit("src/paraglide.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
     with open(THREE, encoding="utf-8") as f:
         three = f.read()
     with open(CSS3D, encoding="utf-8") as f:
@@ -137,6 +142,7 @@ def main():
             .replace("/*__THREE_JS__*/", three)
             .replace("/*__CSS3D_JS__*/", css3d)
             .replace("/*__TOWER_JS__*/", tower_js)
+            .replace("/*__PARAGLIDE_JS__*/", pg_js)
             .replace("/*__FARM_JS__*/", farm_js)
             .replace("/*__FISH_JS__*/", fish_js)
             # 🔬 (?v=76) 3F 연구실 데이터는 페이지에 내장하지 않는다 —

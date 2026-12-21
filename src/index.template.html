@@ -4112,6 +4112,62 @@
     #fhModal h2{font-size:17px}
     .fh-tr{font-size:10px}
   }
+  /* ══ 🪂 (?v=144) 200F 활공장 · 패러글라이딩 활공 HUD ══ */
+  #pg-cta{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));z-index:33;
+    display:none;align-items:center;gap:8px;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:15px;color:#241c00;
+    background:linear-gradient(140deg,#ffe9a8,#e0b840);border-radius:18px;padding:13px 18px;box-shadow:0 8px 24px rgba(9,15,28,.32)}
+  #pg-cta:active{transform:scale(.96)}
+  body.pg-ready #pg-cta{display:flex}
+  body.modal-open #pg-cta,body.pg-fly #pg-cta,body.tower-view #pg-cta{display:none!important}
+  #pgFade{position:fixed;inset:0;z-index:44;pointer-events:none;opacity:0;transition:opacity .18s linear;
+    background:radial-gradient(circle at 50% 44%, rgba(244,249,253,.98), rgba(204,224,240,.94))}
+  #pgPan{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:52;display:none;align-items:center;gap:10px;
+    background:rgba(6,16,28,.78);color:#f6e3a3;border:1px solid rgba(201,162,39,.7);border-radius:999px;padding:8px 12px 8px 16px;
+    font-weight:800;font-size:12px;pointer-events:auto;white-space:nowrap;max-width:94vw}
+  #pgPan.show{display:flex}
+  #pg-skip{border:0;border-radius:999px;background:#e0b840;color:#241c00;font-weight:900;font-family:inherit;font-size:11.5px;padding:6px 10px;cursor:pointer}
+  #pgHud{position:fixed;inset:0;z-index:50;pointer-events:none;font-family:inherit}
+  #pgHud.hidden{display:none}
+  .pg-top{position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%);width:min(94vw,540px);display:flex;flex-direction:column;align-items:center;gap:5px}
+  #pg-compass{position:relative;width:100%;height:30px;border-radius:999px;background:rgba(6,16,28,.72);border:1px solid rgba(201,162,39,.6);overflow:hidden;box-shadow:0 4px 14px rgba(4,10,20,.28)}
+  #pg-compass .pgc-mk{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:900;white-space:nowrap;letter-spacing:-.2px}
+  #pg-compass .pgc-mk.card{color:#9fb4cc;font-size:10px}
+  #pg-compass .pgc-mk.geo{color:#ffe29a;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  #pg-compass .pgc-head{position:absolute;top:0;transform:translateX(-50%);color:#7fe3ff;font-size:9px;line-height:1}
+  .pg-stats{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+  .pg-chip{background:rgba(6,16,28,.72);border:1px solid rgba(127,227,255,.35);border-radius:999px;padding:4px 9px;color:#eaf4ff;font-size:11px;font-weight:800;white-space:nowrap}
+  .pg-chip b{color:#ffe29a;font-weight:900;margin-left:3px}
+  #pg-near-ring{position:absolute;left:50%;top:calc(136px + env(safe-area-inset-top));transform:translateX(-50%);display:none;background:rgba(6,16,28,.74);color:#dff3ff;border:1px solid rgba(127,227,255,.55);border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:900;white-space:nowrap}
+  #pg-near-ring.show{display:block}
+  #pg-guide{position:absolute;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;background:linear-gradient(140deg,#ffe9a8,#e0b840);color:#241c00;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 6px 18px rgba(9,15,28,.28)}
+  #pg-guide.show{display:block}
+  #pg-exit{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));pointer-events:auto;border:1px solid rgba(255,255,255,.4);border-radius:11px;background:rgba(6,16,28,.78);color:#fff;font-family:inherit;font-weight:900;font-size:11px;padding:7px 9px;cursor:pointer;z-index:2}
+  #pg-tools{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:row;gap:5px;align-items:center;z-index:2}
+  #pg-tools button{pointer-events:auto;border:1px solid rgba(255,255,255,.34);border-radius:11px;background:rgba(6,16,28,.78);color:#eaf4ff;font-family:inherit;font-weight:800;font-size:10.5px;padding:7px 8px;cursor:pointer;white-space:nowrap}
+  #pg-tools button.on{background:#e0b840;color:#241c00;border-color:#ffe9a8}
+  #pgRight{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+  .pgHold{pointer-events:auto;border:1px solid rgba(255,255,255,.55);border-radius:20px;background:rgba(9,20,34,.78);color:#f2f8ff;font-family:inherit;font-weight:900;font-size:14px;
+    min-width:118px;padding:16px 15px;display:flex;align-items:center;justify-content:center;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 18px rgba(4,10,20,.35)}
+  .pgHold:active,.pgHold.on{background:linear-gradient(140deg,#ffe9a8,#e0b840);color:#241c00;border-color:#fff3cf;transform:scale(.97)}
+  body.pg-fly #top,body.pg-fly #fabs,body.pg-fly #near,body.pg-fly #chat,body.pg-fly #hint,body.pg-fly #tw-floor,
+  body.pg-fly #tw-lift-btn,body.pg-fly #legal-bar,body.pg-fly #first-visit,body.pg-fly #zoom-pill,body.pg-fly #btn-tower,
+  body.pg-fly #lcBar,body.pg-fly #lcFsBar,body.pg-fly #cfBar,body.pg-fly #shBar,body.pg-fly #tw-view-close,
+  body.pg-fly #pg-cta,body.pg-fly #greet{display:none!important}
+  body.pg-fly #stick{bottom:calc(28px + env(safe-area-inset-bottom));width:100px;height:100px;border:1.5px solid rgba(255,233,168,.85);background:radial-gradient(circle at 50% 50%, rgba(255,233,168,.34), rgba(255,233,168,.12) 70%)}
+  body.pg-panorama #pgRight,body.pg-panorama #pg-guide,body.pg-panorama #pg-near-ring{display:none!important}
+  /* 결과 카드 */
+  #pgResult .pgr-sheet{max-width:420px;width:calc(100vw - 24px);padding:20px 16px 16px;border-radius:22px;text-align:center;background:linear-gradient(170deg,#0f2238,#0a1626);color:#eaf4ff;border:1.5px solid rgba(201,162,39,.75);box-shadow:0 20px 60px rgba(2,8,18,.55)}
+  #pgResult .pgr-badge{display:inline-block;font-size:11.5px;font-weight:900;color:#ffe29a;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:4px 10px;margin-bottom:6px}
+  #pgResult h2{margin:2px 0 10px;font-size:24px;font-weight:900;color:#ffe9b0}
+  #pgResult .pgr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+  #pgResult .pgr-cell{background:rgba(255,255,255,.06);border:1px solid rgba(127,227,255,.22);border-radius:14px;padding:9px 8px}
+  #pgResult .pgr-cell span{display:block;font-size:10.5px;color:#9fb4cc;font-weight:700;margin-bottom:3px}
+  #pgResult .pgr-cell b{font-size:15.5px;font-weight:900;color:#fff}
+  #pgResult #pgR-dkd{grid-column:1/-1;background:rgba(255,215,106,.12);border-color:rgba(255,215,106,.55);color:#ffe9a8;font-size:13.5px}
+  #pgResult .pgr-btns{display:flex;flex-direction:column;gap:8px}
+  #pgResult .pgr-btns button{border:0;border-radius:14px;padding:12px 12px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
+  #pgResult #pgR-again{background:linear-gradient(140deg,#ffe9a8,#e0b840);color:#241c00}
+  #pgResult #pgR-close{background:rgba(255,255,255,.12);color:#eaf4ff}
 </style>
 </head>
 <body>
@@ -5509,6 +5565,52 @@
       <a class="tw120-yt" id="tw120-ytlink" href="https://www.youtube.com/" target="_blank" rel="noopener">↗ 유튜브에서 직접 찾기</a>
     </div>
     <p class="tw120-note">🔊 소리는 이 창에서 납니다 — 브라우저가 막으면 플레이어의 🔊 를 한 번 눌러 주세요 · 화면을 끄려면 ✕ 를 누르세요.</p>
+  </div>
+</div>
+
+<!-- 🪂 (?v=144) 200층 꼭대기 활공장 · 패러글라이딩 활강 HUD -->
+<button type="button" id="pg-cta" title="200F 활공장 — 눌러서 패러글라이딩 활강 시작">🪂 도약하기</button>
+<div id="pgFade"></div>
+<div id="pgPan"><span>🪂 200F 꼭대기 활공장 — 구름바다 · 울릉도 · 동해안 파노라마</span><button type="button" id="pg-skip">건너뛰기 →</button></div>
+<div id="pgHud" class="hidden" role="status" aria-live="polite">
+  <div class="pg-top">
+    <div id="pg-compass"></div>
+    <div class="pg-stats">
+      <span class="pg-chip">고도<b id="pg-alt">718m</b></span>
+      <span class="pg-chip">시간<b id="pg-time">0.0초</b></span>
+      <span class="pg-chip"><b id="pg-rings">링 0/5</b></span>
+      <span class="pg-chip">속도<b id="pg-spd">12m/s</b></span>
+      <span class="pg-chip">방위<b id="pg-hdg">0°</b></span>
+    </div>
+  </div>
+  <div id="pg-near-ring"></div>
+  <div id="pg-guide"></div>
+  <button type="button" id="pg-exit">✕ 활공 종료</button>
+  <div id="pg-tools">
+    <button type="button" id="pg-view">👁 3인칭 → 1인칭</button>
+    <button type="button" id="pg-sound">🔇 바람 소리</button>
+  </div>
+  <div id="pgRight">
+    <button type="button" class="pgHold" id="pg-dive">⬇️ 급강하</button>
+    <button type="button" class="pgHold" id="pg-brake">🪂 브레이크/플레어</button>
+  </div>
+</div>
+<div id="pgResult" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pgR-title">
+  <div class="pgr-sheet">
+    <span class="pgr-badge">🪂 200F 패러글라이딩 활강 결과</span>
+    <h2 id="pgR-title">착지 성공</h2>
+    <div class="pgr-grid">
+      <div class="pgr-cell"><span>소요 시간</span><b id="pgR-time">—</b></div>
+      <div class="pgr-cell"><span>링 통과</span><b id="pgR-rings">—</b></div>
+      <div class="pgr-cell"><span>점수</span><b id="pgR-score">—</b></div>
+      <div class="pgr-cell"><span>착지</span><b id="pgR-dist">—</b></div>
+      <div class="pgr-cell" id="pgR-dkd">—</div>
+    </div>
+    <p style="margin:0 0 10px;font-size:11px;color:#9fb4cc">착지 등급 · 🎯 PERFECT(중앙 6m 안) +30 DKD · ✨ GREAT +25 · ✅ 데크 +20 · 하루 1회 · 바다는 페널티 없이 구조 복귀</p>
+    <div class="pgr-btns">
+      <button type="button" id="pgR-again">🪂 200F에서 다시 도약</button>
+      <button type="button" id="pgR-close">🏖️ 1층 해변 데크에서 마무리</button>
+    </div>
   </div>
 </div>
 
@@ -17250,6 +17352,9 @@
       new THREE.MeshBasicMaterial({ map: makeSkyDomeTexture(), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false })
     );
     dome.position.y = SEA_Y;
+    /* (?v=144) 하늘 돔은 반드시 가장 먼저 그린다 — 반지름 2100m 밖의 🇰🇷 동해안(2,350m+)·🇯🇵 일본(2,250m+)·
+       🏝️ 울릉도(2,000m+) 원경 지형이 나중에 덮이지 않도록(깊이 쓰기 없는 배경). */
+    dome.renderOrder = -1000;
     group.add(dome);
 
     // 태양 — 부드러운 광휘 스프라이트
@@ -17601,6 +17706,8 @@
     isl.add(foam);
     isl.userData.foam = foam;
 
+    /* 🪨 (?v=144) 독도 질감·물보라·선착장·등대·표지 보강 (paraglide.js) */
+    try { if (typeof pgEnhanceDokdo === 'function') pgEnhanceDokdo(isl); } catch (eDk) {}
     return isl;
   }
 
@@ -19788,11 +19895,16 @@
       if (state.scene) {
         state.floorFog1 = state.floorFog1 || state.scene.fog;
         /* 120F·200F 는 실내다 — 안개를 걸면 91m 브릿지·집무실 안까지 뿌옇게 덮인다.
-           고층에서는 안개를 끄고(2026-12-06 지적), 2층·3층 창밖만 옅은 해무를 둔다. */
-        state.scene.fog = (f === 120 || f === 200 || f === 27 || f === 108) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
+           (?v=144) 200F 는 활공장 밖으로 🇰🇷 동해안(약 2,900m)·🏝️ 울릉도(2,000m)·🇯🇵 일본(약 2,750m)이 보이도록
+           far 를 4,800 으로 넓히고, 실내(30m)에는 영향 없는 대기 원근 안개(1,400m~5,200m)를 건다. */
+        if (f === 200) {
+          state.scene.fog = new THREE.Fog(0xcfe1f0, 1900, 6200);
+        } else {
+          state.scene.fog = (f === 120 || f === 27 || f === 108) ? null : new THREE.Fog(0xcfe1f0, 240, 3000);
+        }
       }
       cam.layers.enable(OUT_LAYER);
-      var wantFar = (f === 200) ? 3000 : 3200;
+      var wantFar = (f === 200) ? 5200 : 3200;
       if (cam.far !== wantFar) { cam.far = wantFar; cam.updateProjectionMatrix(); }
       if (f === 2) {
         if (VISTA_STATE.mode === '3d') { DOKDO_LIVE.stop(true); DOKDO_LIVE.mode = '3d'; DOKDO_LIVE.applyVisibility(); }
@@ -22185,6 +22297,7 @@
     else if (hit.kind === 'spacegate') spbGateTap(hit.act);   // 🚀 (?v=100) 우주 포털
     else if (hit.kind === 'heal-sign') toast('🌊 선베드에 누워 1분(60초) 쉬면 하루 1회 +10 DKD', 3600);
     else if (hit.kind === 'hologram') holoOpenModal();       // ✨ (?v=132) 중앙홀 홍보 홀로그램
+    else if (hit.kind === 'pg-launch') { if (typeof pgStart === 'function') pgStart(); }   // 🪂 (?v=144) 200F 활공장 도약
     /* 🕊️ (?v=94) 108F 마음 수련원 — 네 공간의 중심물을 직접 눌러 마음을 쉰다 */
     else if (hit.kind === 'h108-buddha') h108Pick('buddha');
     else if (hit.kind === 'h108-church') h108Pick('church');
@@ -22225,6 +22338,16 @@
   function updateNearHint() {
     var el = $('near');
     el.classList.remove('tr-near'); el.classList.remove('done');   // 💎 보물 알약 전용 모양은 매 프레임 새로 정한다(?v=125)
+    state.nearLaunch = false;
+    /* 🪂 (?v=144) 200F 활공장 도약 패드 4.2m 안 — 눌러서 도약 */
+    if (state.floor === 200 && state.avatar && typeof pgNearLaunchPad === 'function' && pgNearLaunchPad(state.avatar.position) && !state.firstPerson) {
+      state.near = null; state.nearTreasure = null; state.nearPortal = null; state.nearPickle = null;
+      state.nearLaunch = true;
+      var ltxtL = '🪂 200F 패러글라이딩 활공장 · 눌러서 도약';
+      if ($('near-text').textContent !== ltxtL) $('near-text').textContent = ltxtL;
+      el.classList.add('show');
+      return;
+    }
     state.nearArcade = null;
     state.nearArt = null;
     state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
@@ -30686,6 +30809,7 @@
           towerLookUp(); e.preventDefault(); return;
         }
         if (state.nearLift) { openTowerLift(); e.preventDefault(); return; }
+        if (state.nearLaunch) { if (typeof pgStart === 'function') pgStart(); e.preventDefault(); return; }
         if (state.nearLab != null) { labTrySlot(state.nearLab); e.preventDefault(); return; }
         if (state.nearLabBoard) { labOpen(-1); e.preventDefault(); return; }
         if (state.nearFh != null) { fhTrySlot(state.nearFh); e.preventDefault(); return; }
@@ -30779,6 +30903,8 @@
       }
       var dx = e.clientX - downX, dy = e.clientY - downY;
       state.dragDist += Math.abs(dx) + Math.abs(dy);
+      /* 🪂 (?v=144) 활공 중 화면 좌우 드래그 = 선회 (시점 회전 대신) */
+      if (typeof pgDragSteer === 'function' && pgDragSteer(dx)) { downX = e.clientX; downY = e.clientY; return; }
       state.yaw -= dx * 0.0042;
       state.pitch = clampPitch(state.pitch + dy * (state.firstPerson ? 0.003 : 0.0035));
       downX = e.clientX; downY = e.clientY;
@@ -30886,6 +31012,7 @@
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
       if (state.nearLift) { openTowerLift(); return; }
+      if (state.nearLaunch) { if (typeof pgStart === 'function') pgStart(); return; }
       if (state.nearMeetJoin) { openMeetingGate(); return; }
       if (state.nearLab != null) { labTrySlot(state.nearLab); return; }
       if (state.nearLabBoard) { labOpen(-1); return; }
@@ -31088,6 +31215,8 @@
     if (typeof spbFrame === 'function' && spbFrame(dt)) return;
     /* 🔮 (?v=137) 유리 돔 미래관 시간 터널 워프 — 워프 중에는 미래관 프레임이 화면을 맡는다 */
     if (typeof fhWarpFrame === 'function' && fhWarpFrame(dt)) return;
+    /* 🪂 (?v=144) 패러글라이딩 활공 — 파노라마·활강·착수 연출 동안 카메라·렌더를 맡는다 */
+    if (typeof pgFrame === 'function' && pgFrame(dt)) return;
 
     updateVisitors(dt);
     updateAvatarFx(dt);   // ✨ 칭호 이펙트(발밑 링·반짝이) 회전
@@ -39069,6 +39198,7 @@
      빌드할 때 이 자리에 src/tower.js 내용이 들어간다 — 같은 스코프를 쓴다.
      ══════════════════════════════════════════════════════════════ */
 /*__TOWER_JS__*/
+/*__PARAGLIDE_JS__*/
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
@@ -40741,6 +40871,8 @@
           at: function () { return state.avatar ? { x: +state.avatar.position.x.toFixed(2), y: +state.avatar.position.y.toFixed(2), z: +state.avatar.position.z.toFixed(2) } : null; },
           name: towerName
         },
+        /* 🪂 (?v=144) 200F 활공장 · 패러글라이딩 활강 · 동해안/울릉도/독도/일본 원거리 지형 — 검증용 */
+        paraglide: (typeof PG_API !== 'undefined') ? PG_API : null,
         // 🎬 1층 무료 영화관 — 검증·디버그용
         cinema: {
           info: CINEMA, films: CINEMA_FILMS, cats: CINEMA_CATS, chairs: CHAIRS,

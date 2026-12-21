@@ -425,9 +425,21 @@ function buildTwinTower() {
   /* 통유리 크라운 — 예전에는 '속이 찬 유리 상자' 한 덩어리였다. 그러면 방 안에서
      유리 앞면·뒷면을 두 번 통과해 온 방이 뿌옇게 덮였다(2026-12-06 지적).
      벽 4장으로 바꿔 안에서는 한 겹만 보이게 한다. */
-  [[cw, 0.14, 0, -cd / 2], [cw, 0.14, 0, cd / 2]].forEach(function (q) {
+  [[cw, 0.14, 0, -cd / 2]].forEach(function (q) {
     g.add(twBox(q[0], chh, q[1], q[2], TW.Y200 + chh / 2, TW.MAIN_CZ + q[3], crownGlass));
   });
+  /* 🪂 (?v=144) 남쪽(스카이워크 앞) 통유리에 3.2m 출입문을 내 활공장(Launch Deck)으로 이어진다 */
+  (function () {
+    var doorW = 3.2, sideW = (cw - doorW) / 2;
+    [-1, 1].forEach(function (s) {
+      g.add(twBox(sideW, chh, 0.14, s * (doorW / 2 + sideW / 2), TW.Y200 + chh / 2, TW.MAIN_CZ + cd / 2, crownGlass));
+    });
+    var fr = new THREE.MeshStandardMaterial({ color: 0xd8b344, roughness: 0.34, metalness: 0.42, emissive: 0x3a2a08, emissiveIntensity: 0.55 });
+    [-1, 1].forEach(function (s) {
+      g.add(twBox(0.24, chh, 0.24, s * doorW / 2, TW.Y200 + chh / 2, TW.MAIN_CZ + cd / 2, fr));
+    });
+    g.add(twBox(doorW + 0.5, 0.28, 0.28, 0, TW.Y200 + chh - 0.14, TW.MAIN_CZ + cd / 2, fr));
+  })();
   [[0.14, cd, -cw / 2], [0.14, cd, cw / 2]].forEach(function (q) {
     g.add(twBox(q[0], chh, q[1], q[2], TW.Y200 + chh / 2, TW.MAIN_CZ, crownGlass));
   });
@@ -582,7 +594,8 @@ function buildTwinTower() {
 /* ══════════════════════════════════════════════════════════════
    🏝️ 울릉도 — 200F 창밖 서북서(288°) 수평선
    ══════════════════════════════════════════════════════════════ */
-function buildUlleungdo() {
+/* (?v=144) 기존 원뿔 울릉도 — paraglide.js 의 Heightmap 「buildUlleungdo」가 대체한다 */
+function buildUlleungdoLegacy() {
   var az = 288 * Math.PI / 180, dist = 2000;
   var grp = new THREE.Group();
   grp.name = 'ulleungdo';
@@ -1280,7 +1293,9 @@ function buildSkyOffice200() {
   /* 벽·난간 충돌 (level 200) — 크라운 통유리 바로 앞까지 걸어갈 수 있게 넓혔다
      (2026-12-06 지시: "집무실에서 창가에 가까이 갈 수 없어") */
   state.colliders.push({ type: 'box', x: cx, z: E.z0, hw: ew / 2, hd: 0.1, level: 200 });
-  state.colliders.push({ type: 'box', x: cx, z: E.z1, hw: ew / 2, hd: 0.1, level: 200 });
+  /* 🪂 (?v=144) 남쪽 벽은 가운데 3.0m 출입문(x -1.5~1.5)만 비운 두 토막 — 활공장으로 걸어 나간다 */
+  state.colliders.push({ type: 'box', x: (E.x0 - 1.5) / 2, z: E.z1, hw: (1.5 + E.x0) / -2, hd: 0.1, level: 200 });
+  state.colliders.push({ type: 'box', x: (E.x1 + 1.5) / 2, z: E.z1, hw: (E.x1 - 1.5) / 2, hd: 0.1, level: 200 });
   state.colliders.push({ type: 'box', x: E.x0, z: cz, hw: 0.1, hd: ed / 2, level: 200 });
   state.colliders.push({ type: 'box', x: E.x1, z: cz, hw: 0.1, hd: ed / 2, level: 200 });
   // 유리바닥 난간(넘어가지 않게) — 다만 스카이워크 자체는 걸어 들어간다
@@ -1591,7 +1606,10 @@ var TW_LIFT_FLOORS = [
   { n: 120, emoji: '🌉', name: '120F 스카이 브릿지 카페',
     desc: '두 타워를 잇는 통유리 전망 카페 · 유리 바닥' },
   { n: 200, emoji: '👑', name: '200F 회장님 스카이워크 집무실',
-    desc: '360° 전망대 · 통유리 스카이워크 · 황금 지구본' }
+    desc: '360° 전망대 · 통유리 스카이워크 · 황금 지구본' },
+  /* 🪂 (?v=144) 200F 꼭대기 활공장 — 엘리베이터에서 바로 이륙 패드 앞으로 */
+  { n: 200, emoji: '🪂', name: '200F 패러글라이드 활공장', launch: true,
+    desc: '해발 718m 도약대 · 1층 해변 데크까지 약 70초 활강' }
 ];
 var TW_LIFT = { riding: false, door: null };
 
@@ -1601,6 +1619,9 @@ function twLiftRenderList() {
   box.innerHTML = '';
   TW_LIFT_FLOORS.forEach(function (f) {
     var here = (state.floor === f.n);
+    /* 🪂 활공장은 200F 안의 야외 데크 — 활공장에 서 있을 때만 '지금 층' */
+    if (f.launch && typeof pgOnLaunchDeck === 'function' && state.avatar) here = pgOnLaunchDeck(state.avatar.position);
+    if (f.n === 200 && !f.launch && state.avatar && typeof pgOnLaunchDeck === 'function' && pgOnLaunchDeck(state.avatar.position)) here = false;
     /* 💼 경리과는 2층 안의 다른 방 — 경리과 안에 서 있을 때만 '지금 층' */
     if (f.acct && typeof acctInRoom === 'function' && state.avatar) {
       here = (state.floor === 2) && acctInRoom(state.avatar.position.x, state.avatar.position.z);
@@ -1641,6 +1662,7 @@ function twLiftRenderList() {
       }
       /* (?v=70) 사용자 터치 안에서 동기적으로 120F 유튜브 재생을 건다(모바일 자동재생 정책) */
       if (f.n === 120) { try { tw120StartAudio(); } catch (e) {} }
+      if (f.launch && typeof PG !== 'undefined') { towerRide(200, { x: PG.jumpSpawn.x, z: PG.jumpSpawn.z, yaw: PG.jumpSpawn.yaw, pitch: PG.jumpSpawn.pitch }, '200F 패러글라이딩 활공장'); return; }
       if (f.acct && typeof acctHomeSpawn === 'function') towerRide(2, acctHomeSpawn(), '2F 경리과');
       else towerRide(f.n);
     });
@@ -1829,6 +1851,8 @@ function updateTower(dt) {
     }
   }
 
+  try { if (typeof pgTickDeck === 'function') pgTickDeck(dt); } catch (ePg) {}   // 🪂 (?v=144) 깃발·바람자루·도약 버튼
+
   // 엘리베이터 근접 — 지금 층의 패드만
   state.nearLift = null;
   var pad = TW.pads[state.floor];
@@ -1927,8 +1951,11 @@ function toggleTowerView() {
    ══════════════════════════════════════════════════════════════ */
 function buildTwinSkyTower() {
   buildTwinTower();       // 외관(두 날개 · 브릿지 · 중앙 타워 · 첨탑 · 사인)
+  try { if (typeof buildFarGeography === 'function') buildFarGeography(); } catch (eFar) {}   // 🌏 (?v=144) 동해안·일본 원거리 지형
   buildSkyBridge120();    // 120F 전망 카페 내부(+💎 럭셔리 소품)
   buildSkyOffice200();    // 200F 집무실·스카이워크 내부(+💎 럭셔리 소품)
+  try { if (typeof pgBuildLaunchDeck200 === 'function') pgBuildLaunchDeck200(); } catch (eLd) {} // 🪂 (?v=144) 200F 활공장
+  try { if (typeof pgInit === 'function') pgInit(); } catch (ePgi) {}
   buildLabFloor();        // 🔬 (?v=76) 3F 변곡 연구실 — 레이더 전광판·연구대 18석
   buildJournal27Floor();  // 📜 (?v=81) 27F 2027 매매일지 기록관 — 성적표 전광판·판넬 16개
   buildHealing108Floor(); // 🕊️ (?v=94) 108F 독도 마음 수련원 — 불교·교회·성당·별빛 명상실
@@ -2780,6 +2807,7 @@ function buildSeasideDeck() {
 
   buildDeckGulls(g, DECK_Y);   // 🐦 (?v=70) 데크 하늘을 나는 갈매기 · 난간에 앉아 쉬는 갈매기
   rankBoardBuild(g);          // 🏆 (?v=93) 「이번 주 대어왕·농사왕」 랭킹 게시판(데크 입구 옆)
+  try { if (typeof pgBuildLandingPad === 'function') pgBuildLandingPad(g, DECK_Y); } catch (eLp) {}   // 🪂 (?v=144) 활공 착지 패드
 
   return g;
 }
