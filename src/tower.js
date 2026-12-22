@@ -586,6 +586,7 @@ function buildTwinTower() {
     });
   });
 
+  try { ddlBuildTowerShow(g); } catch (eDdl) {}   // ✨ (?v=146) 독도라이트 — 외벽 미디어파사드 래퍼(기본 OFF)
   setLayerDeep(g, OUT_LAYER);
   g.traverse(function (o) { if (o.isLight) o.layers.enable(OUT_LAYER); });
   return g;
@@ -1995,6 +1996,7 @@ function buildTwinSkyTower() {
   if (tv) tv.addEventListener('click', toggleTowerView);
   var tvc = $('tw-view-close');
   if (tvc) tvc.addEventListener('click', toggleTowerView);
+  try { ddlInitUI(); } catch (eDdlUi) {}   // ✨ (?v=146) 독도라이트 조작 패널 · 테마 기억 · 기본 OFF
   bindTowerScreen();      // 📺 120F 유튜브 대형 화면 창
 }
 
@@ -2808,6 +2810,7 @@ function buildSeasideDeck() {
   buildDeckGulls(g, DECK_Y);   // 🐦 (?v=70) 데크 하늘을 나는 갈매기 · 난간에 앉아 쉬는 갈매기
   rankBoardBuild(g);          // 🏆 (?v=93) 「이번 주 대어왕·농사왕」 랭킹 게시판(데크 입구 옆)
   try { if (typeof pgBuildLandingPad === 'function') pgBuildLandingPad(g, DECK_Y); } catch (eLp) {}   // 🪂 (?v=144) 활공 착지 패드
+  try { ddlBuildBeachSphere(g); } catch (eDs) {}   // ✨ (?v=146) 해변 미니 스피어 — 해변 광장 동쪽 바다 위(기본 OFF)
 
   return g;
 }
@@ -3406,4 +3409,799 @@ function bindTowerScreen() {
   });
   var x = $('tw120-resclose');
   if (x) x.addEventListener('click', function () { $('tw120-res').classList.add('hidden'); });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ✨ (?v=146) 독도라이트 — 200층 트윈 스카이 타워 외벽 미디어파사드 + 해변 미니 스피어
+   ──────────────────────────────────────────────────────────────────────────
+   · 1번 200층 타워 외벽: 동도·서도 날개 타워(1~120F) · 120F 스카이 브릿지 ·
+     121~200F 중앙 타워 표면에 0.55m 띄운 초경량 래퍼 4장(8삼각형×4)을 얹어
+     DDP 처럼 외벽을 타고 빛이 흐르는 3D 미디어파사드를 낸다.
+     추가 그림자·후처리(Bloom)·다중 패스 없음 — 단일 셰이더 + 캔버스 아틀라스 1장.
+     AdditiveBlending · depthWrite:false · FrontSide(바깥에서만 보임 → 실내 시야 무영향).
+   · 2번 해변 미니 스피어: 1F 해변 광장(남쪽 테라스) 동쪽 바다 위(x 74 · z 58)
+     반지름 5m 구체 + 낮은 부유 받침대. SphereGeometry(28×20) + 단일 셰이더.
+   · 4종 테마: 0 aurora 🌊 오로라 독도 / 1 taegeuk 🇰🇷 태극 빛결 /
+               2 market 💹 실시간 시세(positions.json 평가손익 부호·색·티커) /
+               3 countdown ✨ 2027 빛 축제(상단 2027·DOKDO 밴드)
+   · 기본 OFF: visible=false · ddlTick() 첫 줄에서 끝 — 평소 폰 속도 부담 0.
+     localStorage 에는 마지막 테마 선택만 기억(접속 시 OFF 유지).
+   · 🌙 밤하늘 함께 켜기: 하늘 돔 밤 텍스처 교체 · 해 숨김 · 안개/배경색 밤빛 ·
+     야외 조명 밝기 55% — OFF·해제 시 모두 원상 복구.
+   · 배경음·효과음 없음.
+   ══════════════════════════════════════════════════════════════════════════ */
+var DDL = {
+  KEY: 'mg_dokdolight_theme_v1',
+  THEMES: [
+    { id: 'aurora', label: '🌊 오로라 독도' },
+    { id: 'taegeuk', label: '🇰🇷 태극 빛결' },
+    { id: 'market', label: '💹 실시간 시세' },
+    { id: 'countdown', label: '✨ 2027 빛 축제' }
+  ],
+  master: false, towerOn: true, sphereOn: true, night: false,
+  themeIdx: 0, active: false, panelOpen: false, uiBound: false,
+  towerGroup: null, towerMats: [], sphereGroup: null, sphereMat: null,
+  atlas: null, atlasCv: null, atlasCtx: null, nightTex: null, dayTex: null,
+  tick: { loaded: false, pnl: 0, count: 0, win: 0, lose: 0 },
+  tickKey: '', tickText: '',
+  u: null, mood: null, t: 0,
+  SPHERE: { x: 74.0, z: 50.0, r: 5.0, baseY: -0.35 }
+};
+
+function ddlFmtUsd(v) {
+  v = +v || 0;
+  var s;
+  try { s = Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+  catch (e) { s = String(Math.round(Math.abs(v))); }
+  return (v > 0 ? '+$' : (v < 0 ? '-$' : '$')) + s;
+}
+
+/* ── 캔버스 아틀라스 1장 (1024×512) ─────────────────────────────
+   위 절반(canvas y 0..256 → uv v 0.5..1)   : LED 티커 (흰 글씨 → 셰이더에서 테마 색 입힘)
+   아래 절반(canvas y 256..512 → uv v 0..0.5): 2027 · DOKDO 밴드 (금빛 글씨) */
+function ddlTileText(ctx, text, cy, color, glow, size) {
+  var W = 2048;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var tw = 0, guard = 0;
+  /* 글자가 캔버스 폭을 넘으면 글자 크기를 줄여 문구 전체가 한 번에 들어오게 한다 */
+  while (guard++ < 90) {
+    ctx.font = '900 ' + size + 'px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    tw = ctx.measureText(text).width;
+    if (tw <= W * 0.98) break;
+    size = Math.max(18, Math.floor(size * 0.94));
+  }
+  var n = Math.max(1, Math.round(W / (tw + size * 0.7)));
+  var per = W / n;
+  for (var k = 0; k < n; k++) {
+    var cx = k * per + per / 2;
+    if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = size * 0.30; }
+    ctx.fillStyle = color;
+    ctx.fillText(text, cx, cy);
+  }
+  ctx.restore();
+}
+function ddlMakeAtlas() {
+  if (DDL.atlas) return DDL.atlas;
+  var cv = document.createElement('canvas');
+  cv.width = 2048; cv.height = 512;
+  DDL.atlasCv = cv; DDL.atlasCtx = cv.getContext('2d');
+  ddlPaintCountdownBand();
+  ddlPaintTicker();
+  var tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = (typeof maxAniso === 'number') ? maxAniso : 4;
+  DDL.atlas = tex;
+  return tex;
+}
+function ddlPaintTicker() {
+  var c = DDL.atlasCtx;
+  if (!c) return;
+  c.clearRect(0, 0, 2048, 256);
+  c.fillStyle = 'rgba(2,8,16,0.44)'; c.fillRect(0, 0, 2048, 256);
+  var mk = DDL.tick, txt;
+  if (mk.loaded) {
+    txt = 'DOKDO TRADE  ✦  독도국제무역  ✦  ' + ddlFmtUsd(mk.pnl) + '  ✦  ';
+  } else {
+    txt = 'DOKDO TRADE  ✦  독도국제무역  ✦  시세 연결 중  ✦  ';
+  }
+  DDL.tickText = txt;
+  ddlTileText(c, txt, 128, '#ffffff', 'rgba(255,255,255,.65)', 112);
+  if (DDL.atlas) DDL.atlas.needsUpdate = true;
+}
+function ddlPaintCountdownBand() {
+  var c = DDL.atlasCtx;
+  if (!c) return;
+  c.clearRect(0, 256, 2048, 256);
+  c.fillStyle = 'rgba(4,6,18,0.50)'; c.fillRect(0, 256, 2048, 256);
+  c.fillStyle = 'rgba(255,214,120,.78)';
+  c.fillRect(0, 262, 2048, 5); c.fillRect(0, 499, 2048, 5);
+  ddlTileText(c, '2027  ✦  DOKDO  ✦  2027  ✦  DOKDO  ✦  ', 382, '#ffe8ad', 'rgba(255,196,80,.9)', 122);
+  if (DDL.atlas) DDL.atlas.needsUpdate = true;
+}
+
+/* ── positions.json 실시간 평가손익 읽기 ─────────────────────── */
+function ddlReadMarket() {
+  var out = { loaded: false, pnl: 0, count: 0, win: 0, lose: 0 };
+  try {
+    if (typeof PNL !== 'undefined' && PNL) {
+      var t = PNL.totals;
+      if ((!t || !(+t.count > 0)) && PNL.data && PNL.data.totals) t = PNL.data.totals;
+      if ((!t || !(+t.count > 0)) && typeof PNL.raw !== 'undefined' && Array.isArray(PNL.raw)) {
+        var sum0 = 0, n0 = 0, w0 = 0, l0 = 0;
+        for (var i0 = 0; i0 < PNL.raw.length; i0++) {
+          var p0 = PNL.raw[i0];
+          if (!p0 || !isFinite(+p0.pnl_usd)) continue;
+          if (typeof pnlIsClosed === 'function' && pnlIsClosed(p0)) continue;
+          sum0 += +p0.pnl_usd; n0++;
+          if (+p0.pnl_usd > 0) w0++; else if (+p0.pnl_usd < 0) l0++;
+        }
+        if (n0) t = { count: n0, pnl_usd: sum0, win: w0, lose: l0 };
+      }
+      if (t && +t.count > 0) {
+        out = { loaded: true, pnl: +t.pnl_usd || 0, count: +t.count, win: +t.win || 0, lose: +t.lose || 0 };
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+function ddlApplyMarketUniforms() {
+  if (!DDL.u) return;
+  var m = DDL.tick, sign = 0;
+  if (m.loaded) sign = (m.pnl > 0) ? 1 : (m.pnl < 0 ? -1 : 0);
+  DDL.u.uSign.value = sign;
+  if (sign > 0) DDL.u.uMktCol.value.setRGB(0.16, 1.0, 0.58);
+  else if (sign < 0) DDL.u.uMktCol.value.setRGB(1.0, 0.30, 0.30);
+  else DDL.u.uMktCol.value.setRGB(0.20, 0.82, 0.96);
+}
+/* pnlRepaint() 에서 호출 — 데이터가 바뀔 때만 티커를 다시 그린다(가벼움) */
+function ddlOnMarket() {
+  try {
+    var m = ddlReadMarket();
+    var key = m.loaded ? (Math.round(m.pnl * 100) + '|' + m.count + '|' + m.win + '|' + m.lose) : 'none';
+    if (key === DDL.tickKey) return;
+    DDL.tickKey = key;
+    DDL.tick = m;
+    ddlApplyMarketUniforms();
+    if (DDL.atlasCtx) ddlPaintTicker();
+  } catch (e) {}
+}
+
+/* ── 셰이더 공용 uniform ─────────────────────────────────────── */
+function ddlShared() {
+  if (DDL.u) return DDL.u;
+  var atlas = ddlMakeAtlas();
+  DDL.u = {
+    uTime: { value: 0 },
+    uTheme: { value: DDL.themeIdx },
+    uSign: { value: 0 },
+    uMktCol: { value: new THREE.Color(0.20, 0.82, 0.96) },
+    uTickOff: { value: 0 },
+    uAtlas: { value: atlas },
+    uTopBands: { value: new THREE.Vector4(600.0, 20.0, 668.0, 20.0) }
+  };
+  return DDL.u;
+}
+
+/* ── 외벽 래퍼 지오메트리 (바깥을 향하는 앞면 · 둘레 uv u 0..1 · 높이 v 0..1) ── */
+function ddlWrapGeo(w0, d0, w1, d1, h) {
+  var hw0 = w0 / 2, hd0 = d0 / 2, hw1 = w1 / 2, hd1 = d1 / 2;
+  var b = [[-hw0, -hd0], [hw0, -hd0], [hw0, hd0], [-hw0, hd0]];
+  var t = [[-hw1, -hd1], [hw1, -hd1], [hw1, hd1], [-hw1, hd1]];
+  var lens = [], per = 0, i;
+  for (i = 0; i < 4; i++) {
+    var j0 = (i + 1) % 4;
+    var L = Math.hypot(b[j0][0] - b[i][0], b[j0][1] - b[i][1]);
+    lens.push(L); per += L;
+  }
+  var pos = [], uv = [], idx = [], u = 0;
+  for (i = 0; i < 4; i++) {
+    var j = (i + 1) % 4;
+    var base = pos.length / 3;
+    var uLo = u / per, uHi = (u + lens[i]) / per;
+    /* 바깥에서 볼 때 CCW: b_i → t_i → t_j → b_j (앞면)
+       바깥에서 보면 b_i 가 오른쪽 · b_j 가 왼쪽 → 글자가 왼쪽→오른쪽으로 읽히게 u 를 거꾸로 준다 */
+    pos.push(b[i][0], 0, b[i][1],  t[i][0], h, t[i][1],  t[j][0], h, t[j][1],  b[j][0], 0, b[j][1]);
+    uv.push(uHi, 0,  uHi, 1,  uLo, 1,  uLo, 0);
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    u += lens[i];
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function ddlTowerVS() {
+  return [
+    'varying vec2 vUv;',
+    'varying vec3 vW;',
+    'void main() {',
+    '  vUv = uv;',
+    '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+    '  vW = wp.xyz;',
+    '  gl_Position = projectionMatrix * viewMatrix * wp;',
+    '}'
+  ].join('\n');
+}
+function ddlTowerFS() {
+  return [
+    'precision highp float;',
+    'uniform float uTime, uTheme, uBaseY, uHeight, uTickRepeat, uTopRepeat, uTickOff, uSign;',
+    'uniform vec3 uMktCol;',
+    'uniform vec2 uTickBand;',
+    'uniform vec4 uTopBands;',
+    'uniform sampler2D uAtlas;',
+    'varying vec2 vUv;',
+    'varying vec3 vW;',
+    'void main() {',
+    '  float t = uTime;',
+    '  float u = vUv.x;',
+    '  float h = clamp((vW.y - uBaseY) / uHeight, 0.0, 1.0);',
+    '  vec3 col = vec3(0.0);',
+    '  if (uTheme < 0.5) {',
+    '    /* 오로라 독도 — 청록·에메랄드·보라·남색 빛물결이 외벽을 타고 상승 */',
+    '    float n1 = sin(u * 12.566 + h * 9.0 - t * 0.62 + sin(h * 15.0 + t * 0.35) * 1.8);',
+    '    float n2 = sin(u * 18.85 - h * 6.5 + t * 0.46 + 1.7);',
+    '    float n3 = sin(u * 6.283 + h * 14.0 - t * 0.95 + 0.4);',
+    '    float curtain = pow(max(0.0, n1 * 0.5 + 0.5), 2.2);',
+    '    float wave = max(0.0, n2 * 0.5 + 0.5);',
+    '    vec3 teal = vec3(0.02, 0.78, 0.86);',
+    '    vec3 emerald = vec3(0.12, 1.0, 0.60);',
+    '    vec3 violet = vec3(0.58, 0.34, 1.0);',
+    '    vec3 navy = vec3(0.03, 0.12, 0.38);',
+    '    col = navy * (0.45 + 0.35 * wave);',
+    '    col += teal * curtain * (0.55 + 0.45 * smoothstep(-0.3, 0.6, n3));',
+    '    col += emerald * pow(max(0.0, n3 * 0.5 + 0.5), 3.0) * 0.55;',
+    '    col += violet * (1.0 - curtain) * wave * 0.42;',
+    '    col *= 0.78 + 0.34 * smoothstep(0.15, 0.95, h);',
+    '  } else if (uTheme < 1.5) {',
+    '    /* 태극 빛결 — 빨강·파랑·흰빛 리본이 대각선으로 감기며 회전 */',
+    '    float a = u * 18.8495 + h * 7.5 - t * 0.85 + sin(h * 10.0 + t * 0.4) * 0.7;',
+    '    float s = sin(a);',
+    '    float red = smoothstep(0.05, 0.62, s);',
+    '    float blue = smoothstep(0.05, 0.62, -s);',
+    '    float core = 1.0 - smoothstep(0.0, 0.30, abs(s));',
+    '    float fine = 0.55 + 0.45 * sin(u * 6.283 + h * 24.0 - t * 1.6);',
+    '    vec3 cr = vec3(1.0, 0.14, 0.22);',
+    '    vec3 cb = vec3(0.10, 0.34, 1.0);',
+    '    vec3 cw = vec3(1.0, 0.98, 0.95);',
+    '    col = cr * red * (0.72 + 0.22 * fine) + cb * blue * (0.72 + 0.22 * fine) + cw * core * 0.85;',
+    '    col += vec3(0.35, 0.28, 0.12) * pow(core, 3.0) * 0.4;',
+    '  } else if (uTheme < 2.5) {',
+    '    /* 실시간 시세 — 평가손익 부호·색 연동 파동 */',
+    '    float dirT = (uSign < -0.5) ? (t * 1.45) : (-t * 1.45);',
+    '    float w1 = sin(u * 12.566 + h * 13.0 + dirT + sin(h * 21.0 + t * 0.5) * 0.8);',
+    '    float w2 = sin(u * 18.85 - h * 9.0 - dirT * 0.6 + 0.9);',
+    '    float glow = pow(max(0.0, w1 * 0.5 + 0.5), 2.6);',
+    '    float pulse = 0.55 + 0.45 * (w2 * 0.5 + 0.5);',
+    '    vec3 deep = vec3(0.015, 0.035, 0.065);',
+    '    col = deep + uMktCol * (0.20 + 0.86 * glow) * pulse;',
+    '    float gx = smoothstep(0.94, 1.0, sin(u * 301.59));',
+    '    float gy = smoothstep(0.96, 1.0, sin(h * 160.0));',
+    '    col += uMktCol * max(gx, gy) * 0.12;',
+    '  } else {',
+    '    /* 2027 빛 축제 — 금빛·청백색·로즈골드 빛줄기 상승 */',
+    '    float colm = sin(u * 31.416 + 0.8 * sin(t * 0.5 + h * 4.0) + h * 3.0);',
+    '    float pillar = pow(max(0.0, colm), 6.0);',
+    '    float rise1 = pow(max(0.0, sin(h * 22.0 - t * 2.1 + u * 25.133)), 5.0);',
+    '    float rise2 = pow(max(0.0, sin(h * 13.0 - t * 1.3 - u * 18.85 + 1.2)), 3.0);',
+    '    vec3 gold = vec3(1.0, 0.80, 0.30);',
+    '    vec3 ice = vec3(0.72, 0.90, 1.0);',
+    '    vec3 rose = vec3(1.0, 0.55, 0.62);',
+    '    col = gold * (0.22 + 0.80 * rise1) * (0.55 + 0.45 * rise2) + ice * pillar * 0.55 + rose * rise2 * 0.35;',
+    '  }',
+    '  if (uTheme > 1.5 && uTheme < 2.5) {',
+    '    float ty = (vW.y - uTickBand.x) / uTickBand.y;',
+    '    if (ty > 0.0 && ty < 1.0) {',
+    '      vec4 tx = texture2D(uAtlas, vec2(u * uTickRepeat + uTickOff, 0.5 + 0.5 * ty));',
+    '      col = mix(col, vec3(0.005, 0.012, 0.028), 0.80);',
+    '      col += tx.rgb * tx.a * (uMktCol * 0.9 + vec3(0.28)) * 1.12;',
+    '    }',
+    '  }',
+    '  if (uTheme > 2.5) {',
+    '    float db = 0.0, vy = 0.0;',
+    '    if (vW.y >= uTopBands.x && vW.y < uTopBands.x + uTopBands.y) { vy = (vW.y - uTopBands.x) / uTopBands.y; db = 1.0; }',
+    '    else if (vW.y >= uTopBands.z && vW.y < uTopBands.z + uTopBands.w) { vy = (vW.y - uTopBands.z) / uTopBands.w; db = 1.0; }',
+    '    if (db > 0.0) {',
+    '      float ep = smoothstep(0.0, 0.07, vy) * (1.0 - smoothstep(0.93, 1.0, vy));',
+    '      vec4 tx = texture2D(uAtlas, vec2(u * uTopRepeat + t * 0.02, vy * 0.5));',
+    '      col = mix(col, vec3(0.02, 0.03, 0.08), db * ep * 0.55);',
+    '      col += tx.rgb * tx.a * db * ep * vec3(1.05, 0.95, 0.78) * 1.55;',
+    '    }',
+    '  }',
+    '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
+    '}'
+  ].join('\n');
+}
+function ddlSphereVS() {
+  return [
+    'varying vec2 vUv;',
+    'varying vec3 vN;',
+    'varying vec3 vView;',
+    'void main() {',
+    '  vUv = uv;',
+    '  vN = normalize(mat3(modelMatrix) * normal);',
+    '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+    '  vView = cameraPosition - wp.xyz;',
+    '  gl_Position = projectionMatrix * viewMatrix * wp;',
+    '}'
+  ].join('\n');
+}
+function ddlSphereFS() {
+  return [
+    'precision highp float;',
+    'uniform float uTime, uTheme, uSign, uTickOff, uTickRepeat;',
+    'uniform vec3 uMktCol;',
+    'uniform sampler2D uAtlas;',
+    'varying vec2 vUv;',
+    'varying vec3 vN;',
+    'varying vec3 vView;',
+    'void main() {',
+    '  float u = vUv.x, v = vUv.y, t = uTime;',
+    '  vec3 col = vec3(0.0);',
+    '  if (uTheme < 0.5) {',
+    '    /* 오로라 독도 — 바다 물결 구체 + 청록·에메랄드 오로라 링 회전 */',
+    '    float lon = u * 12.566 + t * 0.22;',
+    '    float wv = sin(lon * 2.0 + v * 16.0 - t * 1.1) * 0.5 + sin(u * 18.85 - v * 11.0 + t * 0.8) * 0.5;',
+    '    vec3 ocean = mix(vec3(0.01, 0.08, 0.24), vec3(0.0, 0.50, 0.78), smoothstep(-0.7, 0.8, wv));',
+    '    float ring = sin(v * 17.0 + sin(u * 12.566 + t * 0.45) * 1.5 - t * 0.85);',
+    '    float aur = smoothstep(0.20, 0.95, ring);',
+    '    float ring2 = sin(v * 31.0 - u * 18.85 + t * 1.25 + 0.8);',
+    '    float aur2 = smoothstep(0.55, 1.0, ring2);',
+    '    col = ocean * 0.55 + vec3(0.0, 0.95, 0.78) * aur * 0.82 + vec3(0.30, 1.0, 0.52) * pow(aur, 2.0) * 0.60;',
+    '    col += vec3(0.62, 0.36, 1.0) * aur2 * 0.42 + vec3(0.02, 0.30, 0.42) * pow(max(0.0, wv), 3.0) * 0.5;',
+    '  } else if (uTheme < 1.5) {',
+    '    /* 태극 빛결 — 태극 문양 360° 회전 */',
+    '    float uu = fract(u + t * 0.05);',
+    '    float a = uu * 6.28318;',
+    '    float lat = (v - 0.5) * 3.14159;',
+    '    float s = sin(a + sin(lat * 2.2) * 1.15);',
+    '    float red = smoothstep(0.02, 0.5, s);',
+    '    float blue = smoothstep(0.02, 0.5, -s);',
+    '    float edge = 1.0 - smoothstep(0.0, 0.20, abs(s));',
+    '    col = vec3(1.0, 0.15, 0.24) * red * 0.95 + vec3(0.10, 0.34, 1.0) * blue * 0.95 + vec3(1.0, 0.97, 0.92) * edge * 0.9;',
+    '    /* 태극 점 — 빨강 반쪽(중심 uu 0.25)에는 파랑 점, 파랑 반쪽(0.75)에는 빨강 점 · 회전 따라 함께 돈다 */',
+    '    float dR = length(vec2((uu - 0.75) * 2.4, (v - 0.5) * 2.4));',
+    '    float dB = length(vec2((uu - 0.25) * 2.4, (v - 0.5) * 2.4));',
+    '    float dotB = 1.0 - smoothstep(0.18, 0.26, dB);',
+    '    float dotR = 1.0 - smoothstep(0.18, 0.26, dR);',
+    '    col = mix(col, vec3(0.10, 0.32, 1.0), dotB * 0.92);',
+    '    col = mix(col, vec3(1.0, 0.15, 0.24), dotR * 0.92);',
+    '  } else if (uTheme < 2.5) {',
+    '    /* 실시간 시세 — 부호 색 파동 + 적도 LED 티커 */',
+    '    float dT = (uSign < -0.5) ? (t * 1.3) : (-t * 1.3);',
+    '    float wv = sin(u * 25.133 + v * 22.0 + dT) * sin(u * 12.566 - v * 14.0 - dT * 0.7);',
+    '    col = vec3(0.012, 0.03, 0.055) + uMktCol * (0.22 + 0.80 * smoothstep(-0.15, 0.85, wv));',
+    '    float ty = (v - 0.40) / 0.20;',
+    '    if (ty > 0.0 && ty < 1.0) {',
+    '      vec4 tx = texture2D(uAtlas, vec2(u * uTickRepeat + uTickOff, 0.5 + 0.5 * ty));',
+    '      col = mix(col, vec3(0.005, 0.012, 0.03), 0.78);',
+    '      col += tx.rgb * tx.a * (uMktCol * 0.9 + vec3(0.28)) * 1.1;',
+    '    }',
+    '  } else {',
+    '    /* 2027 빛 축제 — 금빛·보라빛 불꽃 링 + 2027 숫자 회전 */',
+    '    float ring1 = sin(v * 26.0 - t * 1.7 + sin(u * 12.566 + t * 0.5) * 1.3);',
+    '    float ring2 = sin(u * 25.133 + v * 10.0 + t * 0.9);',
+    '    vec3 gold = vec3(1.0, 0.80, 0.30);',
+    '    vec3 ice = vec3(0.70, 0.90, 1.0);',
+    '    vec3 violet = vec3(0.72, 0.40, 1.0);',
+    '    vec3 rose = vec3(1.0, 0.58, 0.66);',
+    '    col = gold * pow(max(0.0, ring1 * 0.5 + 0.5), 2.6) * 0.85',
+    '        + violet * pow(max(0.0, sin(v * 12.0 + t * 0.7) * 0.5 + 0.5), 3.0) * 0.50',
+    '        + ice * pow(max(0.0, ring2 * 0.5 + 0.5), 5.0) * 0.55 + rose * 0.12;',
+    '    float ty = (v - 0.40) / 0.20;',
+    '    if (ty > 0.0 && ty < 1.0) {',
+    '      vec4 tx = texture2D(uAtlas, vec2(u * 2.0 + t * 0.02, ty * 0.5));',
+    '      col = mix(col, vec3(0.03, 0.02, 0.06), 0.62);',
+    '      col += tx.rgb * tx.a * vec3(1.05, 0.95, 0.78) * 1.5;',
+    '    }',
+    '  }',
+    '  float rim = pow(1.0 - clamp(dot(normalize(vN), normalize(vView)), 0.0, 1.0), 2.6);',
+    '  col += vec3(0.55, 0.72, 1.0) * rim * (uTheme < 0.5 ? 0.5 : (uTheme < 1.5 ? 0.34 : (uTheme < 2.5 ? 0.28 : 0.42)));',
+    '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
+    '}'
+  ].join('\n');
+}
+
+function ddlTowerMat(d) {
+  var u = DDL.u;
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: u.uTime, uTheme: u.uTheme, uSign: u.uSign, uMktCol: u.uMktCol,
+      uTickOff: u.uTickOff, uAtlas: u.uAtlas, uTopBands: u.uTopBands,
+      uBaseY: { value: d.baseY }, uHeight: { value: d.height },
+      uTickBand: { value: new THREE.Vector2(d.tickY, d.tickH) },
+      uTickRepeat: { value: d.tickRepeat }, uTopRepeat: { value: d.topRepeat || 1 }
+    },
+    vertexShader: ddlTowerVS(), fragmentShader: ddlTowerFS(),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide, fog: false, toneMapped: false
+  });
+}
+
+/* ── ① 200층 타워 외벽 래퍼 — buildTwinTower 안에서 호출 (이후 setLayerDeep → OUT_LAYER) ── */
+function ddlBuildTowerShow(g) {
+  if (DDL.towerGroup) return;
+  ddlShared();
+  var grp = new THREE.Group();
+  grp.name = 'dokdolight-tower';
+  grp.visible = false;
+  var defs = [];
+  var wTop = TW.WING_TOP - 0.12, y0 = TW.SEA + 0.12, wh = wTop - y0;
+  [-1, 1].forEach(function (side) {
+    defs.push({
+      geo: ddlWrapGeo(TW.WING_W + 1.1, TW.WING_D + 1.1, (TW.WING_W - 4.0) + 1.1, (TW.WING_D - 5.0) + 1.1, wh),
+      x: side * TW.WING_CX, y: y0, z: TW.WING_CZ,
+      baseY: y0, height: wh, tickY: 98, tickH: 16, tickRepeat: 1
+    });
+  });
+  var B = TW.BRIDGE;
+  var by0 = B.y + 0.3, bh = B.h - 0.35;
+  defs.push({
+    geo: ddlWrapGeo((B.x1 - B.x0) + 1.1, (B.z1 - B.z0) + 1.1, (B.x1 - B.x0) + 1.1, (B.z1 - B.z0) + 1.1, bh),
+    x: 0, y: by0, z: (B.z0 + B.z1) / 2,
+    baseY: by0, height: bh, tickY: by0 + 0.45, tickH: bh - 0.9, tickRepeat: 4
+  });
+  var my0 = TW.Y120TOP + 0.08, mh = TW.Y200 - my0;
+  defs.push({
+    geo: ddlWrapGeo(46 + 1.1, 32 + 1.1, 36 + 1.1, 26 + 1.1, mh),
+    x: 0, y: my0, z: TW.MAIN_CZ,
+    baseY: my0, height: mh, tickY: 468, tickH: 22, tickRepeat: 1
+  });
+  defs.forEach(function (d) {
+    var mat = ddlTowerMat(d);
+    var m = new THREE.Mesh(d.geo, mat);
+    m.position.set(d.x, d.y, d.z);
+    m.frustumCulled = true;
+    m.renderOrder = 2;
+    grp.add(m);
+    DDL.towerMats.push(mat);
+  });
+  g.add(grp);
+  DDL.towerGroup = grp;
+}
+
+/* ── ② 해변 미니 스피어 — buildSeasideDeck 끝에서 호출 ── */
+function ddlBuildBeachSphere(parent) {
+  if (DDL.sphereGroup) return;
+  ddlShared();
+  var S = DDL.SPHERE;
+  var grp = new THREE.Group();
+  grp.name = 'dokdolight-beach-sphere';
+  grp.position.set(S.x, 0, S.z);
+  grp.visible = false;
+  /* 낮은 부유 받침대(폰툰) — 바다 위 y -0.35 ~ 0.55 */
+  var baseMat = new THREE.MeshStandardMaterial({ color: 0x142c44, roughness: 0.55, metalness: 0.35, emissive: 0x0a1c30, emissiveIntensity: 0.6 });
+  baseMat.color.convertSRGBToLinear(); baseMat.emissive.convertSRGBToLinear();
+  var base = new THREE.Mesh(new THREE.CylinderGeometry(5.9, 6.3, 0.9, 32), baseMat);
+  base.position.y = S.baseY + 0.45;
+  grp.add(base);
+  var rim = new THREE.Mesh(new THREE.TorusGeometry(6.05, 0.09, 6, 40),
+    new THREE.MeshBasicMaterial({ color: 0xf0c860, toneMapped: false }));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = S.baseY + 0.93;
+  grp.add(rim);
+  var u = DDL.u;
+  DDL.sphereMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: u.uTime, uTheme: u.uTheme, uSign: u.uSign, uMktCol: u.uMktCol,
+      uTickOff: u.uTickOff, uAtlas: u.uAtlas,
+      uTickRepeat: { value: 2 }
+    },
+    vertexShader: ddlSphereVS(), fragmentShader: ddlSphereFS(),
+    side: THREE.FrontSide, fog: false, toneMapped: false
+  });
+  var orb = new THREE.Mesh(new THREE.SphereGeometry(S.r, 28, 20), DDL.sphereMat);
+  orb.name = 'beach-sphere-orb';
+  orb.position.y = S.baseY + 0.9 + S.r - 0.55;        // 중심 ≈ 5.0 → 아래 0.0 · 위 10.0
+  orb.frustumCulled = true;
+  grp.add(orb);
+  /* 데크(카메라 0) · 전경/활공/야외(OUT_LAYER=3) 모두에서 보이게 */
+  grp.traverse(function (o) { if (o.layers) o.layers.enable(OUT_LAYER); });
+  parent.add(grp);
+  DDL.sphereGroup = grp;
+}
+
+/* ── 밤하늘 분위기 (하늘 돔·해·안개·배경·야외 조명) ── */
+function ddlNightSkyTexture() {
+  if (DDL.nightTex) return DDL.nightTex;
+  var W = 512, H = 512, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var c = cv.getContext('2d');
+  var g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0.00, '#02040d');
+  g.addColorStop(0.22, '#060d24');
+  g.addColorStop(0.40, '#101b40');
+  g.addColorStop(0.46, '#1c2a56');
+  g.addColorStop(0.50, '#3a3268');
+  g.addColorStop(0.54, '#2a2548');
+  g.addColorStop(0.64, '#111830');
+  g.addColorStop(1.00, '#070b18');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (var i = 0; i < 260; i++) {
+    var x = Math.random() * W, y = Math.random() * H * 0.44;
+    var a = 0.30 + Math.random() * 0.65, r = Math.random() < 0.12 ? 1.7 : 1.0;
+    c.fillStyle = 'rgba(255,248,230,' + a.toFixed(2) + ')';
+    c.fillRect(x, y, r, r);
+  }
+  var rg = c.createRadialGradient(W * 0.5, H * 0.50, 10, W * 0.5, H * 0.50, W * 0.55);
+  rg.addColorStop(0, 'rgba(255,170,110,.30)');
+  rg.addColorStop(1, 'rgba(255,170,110,0)');
+  c.fillStyle = rg; c.fillRect(0, H * 0.40, W, H * 0.2);
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  DDL.nightTex = tex;
+  return tex;
+}
+function ddlFindSky() {
+  var dome = state.vistaSkyDome || null, sun = state.vistaSkySun || null;
+  if ((!dome || !sun) && state.vistaGroup) {
+    for (var i = 0; i < state.vistaGroup.children.length; i++) {
+      var ch = state.vistaGroup.children[i];
+      if (!dome && ch.isMesh && ch.geometry && ch.geometry.type === 'SphereGeometry' && ch.geometry.parameters && ch.geometry.parameters.radius >= 1500) dome = ch;
+      if (!sun && ch.isSprite) sun = ch;
+    }
+    if (dome) state.vistaSkyDome = dome;
+    if (sun) state.vistaSkySun = sun;
+  }
+  return { dome: dome, sun: sun };
+}
+var DDL_NIGHT_FOG = 0x0a1230, DDL_NIGHT_BG = 0x070b1a;
+function ddlMoodRefs() {
+  if (!DDL.mood) DDL.mood = { on: false, fogs: [], lights: [] };
+  return DDL.mood;
+}
+function ddlApplyMood() {
+  var want = !!(DDL.master && DDL.night);
+  var M = ddlMoodRefs();
+  var sky = ddlFindSky();
+  if (sky.dome && !DDL.dayTex && sky.dome.material && sky.dome.material.map) DDL.dayTex = sky.dome.material.map;
+  if (sky.dome && DDL.dayTex && sky.dome.material) {
+    var tex = want ? ddlNightSkyTexture() : DDL.dayTex;
+    if (sky.dome.material.map !== tex) { sky.dome.material.map = tex; sky.dome.material.needsUpdate = true; }
+  }
+  if (sky.sun) sky.sun.visible = !want;
+  /* 해무 띠(지평선 흰 띠) — 밤에는 옅게 */
+  var haze = state.vistaHaze;
+  if (haze && haze.material) {
+    if (M.hazeOrig == null) M.hazeOrig = haze.material.opacity;
+    haze.material.opacity = want ? M.hazeOrig * 0.28 : M.hazeOrig;
+  }
+  var sc = state.scene;
+  if (sc) {
+    if (sc.background && sc.background.isColor) {
+      if (M.bgOrig == null) M.bgOrig = sc.background.getHex();
+      sc.background.setHex(want ? DDL_NIGHT_BG : M.bgOrig);
+    }
+    if (sc.fog && sc.fog.color) {
+      var fog = sc.fog, rec = null;
+      for (var i = 0; i < M.fogs.length; i++) if (M.fogs[i].fog === fog) { rec = M.fogs[i]; break; }
+      if (!rec) { rec = { fog: fog, orig: fog.color.getHex() }; M.fogs.push(rec); }
+      fog.color.setHex(want ? DDL_NIGHT_FOG : rec.orig);
+    }
+  }
+  var lights = [];
+  if (TW.lights) for (var li = 0; li < TW.lights.length; li++) lights.push(TW.lights[li]);
+  if (state.vistaGroup) state.vistaGroup.traverse(function (o) { if (o.isLight) lights.push(o); });
+  for (var k = 0; k < lights.length; k++) {
+    var L = lights[k];
+    if (L.userData._ddlOrigInt == null) L.userData._ddlOrigInt = L.intensity;
+    L.intensity = want ? L.userData._ddlOrigInt * 0.55 : L.userData._ddlOrigInt;
+  }
+  if (!want) {
+    for (var j = 0; j < M.fogs.length; j++) {
+      var fr = M.fogs[j];
+      fr.fog.color.setHex(fr.orig);
+    }
+  }
+  M.on = want;
+}
+/* 밤 모드 유지 중 층·시점 전환으로 안개 객체가 새로 만들어지면 그때그때 밤빛을 입힌다 */
+function ddlMoodFrame() {
+  var sc = state.scene;
+  if (!sc) return;
+  var M = DDL.mood || ddlMoodRefs();
+  if (sc.fog && sc.fog.color) {
+    var fog = sc.fog, rec = null;
+    for (var i = 0; i < M.fogs.length; i++) if (M.fogs[i].fog === fog) { rec = M.fogs[i]; break; }
+    if (!rec) { rec = { fog: fog, orig: fog.color.getHex() }; M.fogs.push(rec); }
+    if (fog.color.getHex() !== DDL_NIGHT_FOG) fog.color.setHex(DDL_NIGHT_FOG);
+  }
+  var sky = ddlFindSky();
+  if (sky.dome && DDL.nightTex && sky.dome.material && sky.dome.material.map !== DDL.nightTex) {
+    sky.dome.material.map = DDL.nightTex; sky.dome.material.needsUpdate = true;
+  }
+  if (sky.sun && sky.sun.visible) sky.sun.visible = false;
+  var haze = state.vistaHaze;
+  if (haze && haze.material && M.hazeOrig != null && haze.material.opacity !== M.hazeOrig * 0.28) {
+    haze.material.opacity = M.hazeOrig * 0.28;
+  }
+}
+
+/* ── 상태 적용 · 토글 ─────────────────────────────────────────── */
+function ddlApplyVisibility() {
+  var towerV = !!(DDL.master && DDL.towerOn);
+  var sphereV = !!(DDL.master && DDL.sphereOn);
+  if (DDL.towerGroup) DDL.towerGroup.visible = towerV;
+  if (DDL.sphereGroup) DDL.sphereGroup.visible = sphereV;
+  DDL.active = towerV || sphereV;
+}
+function ddlSetMaster(on) {
+  on = !!on;
+  DDL.master = on;
+  if (on) { ddlOnMarket(); ddlApplyMarketUniforms(); }
+  if (DDL.u) { DDL.u.uTheme.value = DDL.themeIdx; }
+  ddlApplyVisibility();
+  ddlApplyMood();
+  ddlSyncUI();
+  return DDL.master;
+}
+function ddlSetTheme(idOrIdx) {
+  var idx = DDL.themeIdx;
+  if (typeof idOrIdx === 'number') idx = idOrIdx;
+  else {
+    for (var i = 0; i < DDL.THEMES.length; i++) if (DDL.THEMES[i].id === idOrIdx) idx = i;
+  }
+  idx = Math.max(0, Math.min(DDL.THEMES.length - 1, idx | 0));
+  DDL.themeIdx = idx;
+  try { localStorage.setItem(DDL.KEY, DDL.THEMES[idx].id); } catch (e) {}
+  if (DDL.u) DDL.u.uTheme.value = idx;
+  if (DDL.THEMES[idx].id === 'market') ddlOnMarket();
+  ddlSyncUI();
+  return DDL.THEMES[idx].id;
+}
+function ddlSetNight(on) {
+  DDL.night = !!on;
+  ddlApplyMood();
+  ddlSyncUI();
+  return DDL.night;
+}
+function ddlSetPart(k, on) {
+  if (k === 'tower') DDL.towerOn = !!on;
+  else if (k === 'sphere') DDL.sphereOn = !!on;
+  ddlApplyVisibility();
+  ddlSyncUI();
+  return DDL.active;
+}
+/* 검증용 한 번에 설정 */
+function ddlSet(o) {
+  if (!o || typeof o !== 'object') return ddlState();
+  if (o.theme != null) ddlSetTheme(o.theme);
+  if (o.tower != null) ddlSetPart('tower', o.tower);
+  if (o.sphere != null) ddlSetPart('sphere', o.sphere);
+  if (o.night != null) ddlSetNight(o.night);
+  if (o.master != null) ddlSetMaster(o.master);
+  return ddlState();
+}
+
+/* ── UI ───────────────────────────────────────────────────────── */
+function ddlLoadTheme() {
+  try {
+    var id = localStorage.getItem(DDL.KEY);
+    for (var i = 0; i < DDL.THEMES.length; i++) if (DDL.THEMES[i].id === id) { DDL.themeIdx = i; break; }
+  } catch (e) {}
+}
+function ddlPositionPanel() {
+  var p = $('ddlPanel'), f = $('fabs');
+  if (!p) return;
+  if (document.body.classList.contains('tower-view')) {
+    p.style.top = '62px'; p.style.bottom = 'auto';
+    return;
+  }
+  p.style.top = 'auto';
+  var bottom = 72;
+  if (f) {
+    var r = f.getBoundingClientRect();
+    if (r.height > 0) bottom = Math.max(72, Math.round(window.innerHeight - r.top + 10));
+  }
+  p.style.bottom = bottom + 'px';
+}
+function ddlOpenPanel() {
+  var p = $('ddlPanel');
+  if (!p) return false;
+  ddlPositionPanel();
+  p.classList.remove('hidden');
+  document.body.classList.add('ddl-open');
+  DDL.panelOpen = true;
+  var b = $('btn-dokdolight'); if (b) b.setAttribute('aria-expanded', 'true');
+  ddlSyncUI();
+  return true;
+}
+function ddlClosePanel() {
+  var p = $('ddlPanel');
+  if (p) p.classList.add('hidden');
+  document.body.classList.remove('ddl-open');
+  DDL.panelOpen = false;
+  var b = $('btn-dokdolight'); if (b) b.setAttribute('aria-expanded', 'false');
+  return true;
+}
+function ddlTogglePanel() { return DDL.panelOpen ? ddlClosePanel() : ddlOpenPanel(); }
+function ddlSyncUI() {
+  var b = $('btn-dokdolight');
+  if (b) { b.classList.toggle('on', !!DDL.master); b.setAttribute('aria-pressed', DDL.master ? 'true' : 'false'); }
+  var tv = $('ddlTv'); if (tv) tv.classList.toggle('on', !!DDL.master);
+  var m = $('ddlMaster');
+  if (m) { m.textContent = DDL.master ? 'ON' : 'OFF'; m.classList.toggle('on', !!DDL.master); m.setAttribute('aria-checked', DDL.master ? 'true' : 'false'); }
+  var n = $('ddlNight');
+  if (n) { n.textContent = DDL.night ? 'ON' : 'OFF'; n.classList.toggle('on', !!DDL.night); n.setAttribute('aria-checked', DDL.night ? 'true' : 'false'); }
+  var tc = $('ddlTowerChk'); if (tc) tc.checked = !!DDL.towerOn;
+  var sc = $('ddlSphereChk'); if (sc) sc.checked = !!DDL.sphereOn;
+  var wrap = $('ddlThemes');
+  if (wrap) {
+    var bs = wrap.querySelectorAll('[data-ddl-theme]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-ddl-theme') === DDL.THEMES[DDL.themeIdx].id);
+  }
+  var note = $('ddlNote');
+  if (note) {
+    note.textContent = DDL.master
+      ? ('✨ ON · ' + [DDL.towerOn ? '타워 외벽' : '', DDL.sphereOn ? '해변 미니 스피어' : '', DDL.night ? '🌙 밤하늘' : ''].filter(Boolean).join(' · '))
+      : '기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.';
+  }
+}
+function ddlInitUI() {
+  if (DDL.uiBound) return;
+  DDL.uiBound = true;
+  ddlLoadTheme();
+  ddlShared();
+  ddlOnMarket();
+  var btn = $('btn-dokdolight');
+  if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); ddlTogglePanel(); });
+  var tv = $('ddlTv');
+  if (tv) tv.addEventListener('click', function (e) { e.preventDefault(); ddlTogglePanel(); });
+  var x = $('ddlClose'); if (x) x.addEventListener('click', ddlClosePanel);
+  var m = $('ddlMaster'); if (m) m.addEventListener('click', function () { ddlSetMaster(!DDL.master); });
+  var n = $('ddlNight'); if (n) n.addEventListener('click', function () { ddlSetNight(!DDL.night); });
+  var tc = $('ddlTowerChk'); if (tc) tc.addEventListener('change', function () { ddlSetPart('tower', tc.checked); });
+  var sc = $('ddlSphereChk'); if (sc) sc.addEventListener('change', function () { ddlSetPart('sphere', sc.checked); });
+  var themes = $('ddlThemes');
+  if (themes) themes.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-ddl-theme]') : null;
+    if (b) ddlSetTheme(b.getAttribute('data-ddl-theme'));
+  });
+  if (DDL.u) DDL.u.uTheme.value = DDL.themeIdx;
+  ddlApplyVisibility();
+  ddlApplyMarketUniforms();
+  ddlSyncUI();
+}
+
+/* ── 매 프레임 — animate() 에서 호출. OFF/비활성이면 첫 줄에서 끝 ── */
+function ddlTick(dt) {
+  if (!DDL.active || !DDL.u) return;
+  DDL.t += dt;
+  DDL.u.uTime.value = DDL.t;
+  DDL.u.uTickOff.value = DDL.t * 0.018;
+  if (DDL.master && DDL.night) ddlMoodFrame();
+}
+
+/* ── 검증용 상태 ── */
+function ddlState() {
+  var m = DDL.tick;
+  var sky = ddlFindSky();
+  return {
+    master: !!DDL.master, towerOn: !!DDL.towerOn, sphereOn: !!DDL.sphereOn,
+    active: !!DDL.active, night: !!DDL.night, nightApplied: !!(DDL.mood && DDL.mood.on),
+    theme: DDL.THEMES[DDL.themeIdx].id, themeIdx: DDL.themeIdx,
+    towerVisible: !!(DDL.towerGroup && DDL.towerGroup.visible),
+    sphereVisible: !!(DDL.sphereGroup && DDL.sphereGroup.visible),
+    panelOpen: !!DDL.panelOpen,
+    ticker: { loaded: m.loaded, pnl: m.pnl, count: m.count, win: m.win, lose: m.lose,
+              sign: DDL.u ? DDL.u.uSign.value : 0, text: DDL.tickText,
+              colorHex: DDL.u ? DDL.u.uMktCol.value.getHexString() : null },
+    skyMapNight: !!(sky.dome && DDL.nightTex && sky.dome.material.map === DDL.nightTex),
+    sunVisible: sky.sun ? !!sky.sun.visible : null,
+    fogHex: state.scene && state.scene.fog && state.scene.fog.color ? state.scene.fog.color.getHexString() : null,
+    bgHex: state.scene && state.scene.background && state.scene.background.isColor ? state.scene.background.getHexString() : null,
+    towerMeshes: DDL.towerGroup ? DDL.towerGroup.children.length : 0,
+    sphereMeshes: DDL.sphereGroup ? DDL.sphereGroup.children.length : 0,
+    spherePos: DDL.sphereGroup ? { x: DDL.sphereGroup.position.x, z: DDL.sphereGroup.position.z } : null,
+    t: +DDL.t.toFixed(2)
+  };
+}
+function ddlInfo() {
+  var info = state.renderer && state.renderer.info && state.renderer.info.render ? state.renderer.info.render : null;
+  return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
