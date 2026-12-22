@@ -4,15 +4,15 @@
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2026-12-22 19:03 KST",
-  "generated_label": "2026.12.22 19:03 KST",
+  "generated_at": "2026-12-22 23:04 KST",
+  "generated_label": "2026.12.22 23:04 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
-  "inflection_at": "2026-12-22 19:03 KST",
+  "inflection_at": "2026-12-22 23:03 KST",
   "inflection_source": "live",
   "forecast_at": "2026-12-22 13:28:12 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2026-12-22 18:59 KST",
+  "positions_asof": "2026-12-22 22:59 KST",
   "positions_count": 7,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -40,8 +40,8 @@
  "summary": {
   "total": 13,
   "buy": 6,
-  "sell": 0,
-  "watch": 6,
+  "sell": 1,
+  "watch": 5,
   "hold": 1,
   "high_purity": 0,
   "high_purity_marked": 0,
@@ -833,14 +833,14 @@
    }
   },
   "empty_slots": 17,
-  "headline": "바닥 매수 6 (캐나다달러, 소맥, WTI, 비트코인, 돈육, 항생) · 중립 관망 6 · 판정 보류 1 (S&P500)",
+  "headline": "천장 매도 1 (미 10년물) · 바닥 매수 6 (캐나다달러, 소맥, WTI, 비트코인, 돈육, 항생) · 중립 관망 5 · 판정 보류 1 (S&P500)",
   "avg_hit": {
    "1주": 50.2,
    "1개월": 50.3,
    "3개월": 52.5
   },
   "signal_aging": {
-   "fresh": 0,
+   "fresh": 1,
    "aging": 2,
    "stale": 4,
    "note": "같은 방향 신호가 이어질수록 늦은 자리 — D+6 이상은 추격 주의로 표시합니다."
@@ -857,54 +857,56 @@
    "symbol": "DX-Y.NYB",
    "available": true,
    "date": "2026-12-22",
-   "close": 106.063,
-   "chg_1d_pct": -0.09,
-   "chg_5d_pct": 0.32,
-   "sma20": 105.171,
+   "close": 106.129,
+   "chg_1d_pct": -0.03,
+   "chg_5d_pct": 0.39,
+   "sma20": 105.174,
    "trend_20": "20일선 위(상승)",
    "close_20d_ago": 104.32,
-   "ret_20d_pct": 1.67
+   "ret_20d_pct": 1.73
   },
   "us10y": {
    "name": "미국 10년물 국채금리",
    "symbol": "^TNX",
    "available": true,
-   "date": "2026-12-21",
-   "close": 5.01,
-   "chg_1d_pct": 0.62,
-   "chg_5d_pct": 3.11,
-   "sma20": 4.953,
+   "date": "2026-12-22",
+   "close": 5.024,
+   "chg_1d_pct": 0.28,
+   "chg_5d_pct": 3.82,
+   "sma20": 4.959,
    "trend_20": "20일선 위(상승)",
-   "close_20d_ago": 4.912,
-   "ret_20d_pct": 2.0
+   "close_20d_ago": 4.918,
+   "ret_20d_pct": 2.16
   },
   "oil": {
    "name": "WTI 원유",
    "symbol": "CL=F",
    "available": true,
    "date": "2026-12-22",
-   "close": 82.55,
-   "chg_1d_pct": 0.74,
-   "chg_5d_pct": 8.5,
-   "sma20": 81.816,
+   "close": 84.92,
+   "chg_1d_pct": 3.64,
+   "chg_5d_pct": 11.62,
+   "sma20": 81.934,
    "trend_20": "20일선 위(상승)",
    "close_20d_ago": 80.17,
-   "ret_20d_pct": 2.97
+   "ret_20d_pct": 5.92
   },
   "vix": {
    "name": "VIX 변동성지수",
    "symbol": "^VIX",
    "available": true,
    "date": "2026-12-22",
-   "close": 17.65,
-   "chg_1d_pct": 3.82,
-   "chg_5d_pct": -30.51,
-   "sma20": 22.006,
+   "close": 17.76,
+   "chg_1d_pct": 4.47,
+   "chg_5d_pct": -30.08,
+   "sma20": 22.012,
    "trend_20": "20일선 아래(하락)",
    "close_20d_ago": 26.36,
-   "ret_20d_pct": -33.04
+   "ret_20d_pct": -32.63
   },
-  "shocks": []
+  "shocks": [
+   "WTI 원유 일간 +3.64% 급변 (84.92)"
+  ]
  },
  "macro_brief": {
   "data_as_of": "2026-12-22",
@@ -913,44 +915,46 @@
     "name": "달러인덱스",
     "available": true,
     "date": "2026-12-22",
-    "close": 106.063,
-    "chg_1d_pct": -0.09,
-    "ret_20d_pct": 1.67,
-    "sma20": 105.171,
+    "close": 106.129,
+    "chg_1d_pct": -0.03,
+    "ret_20d_pct": 1.73,
+    "sma20": 105.174,
     "trend_20": "20일선 위(상승)"
    },
    "us10y": {
     "name": "미국 10년물",
     "available": true,
-    "date": "2026-12-21",
-    "close": 5.01,
-    "chg_1d_pct": 0.62,
-    "ret_20d_pct": 2,
-    "sma20": 4.953,
+    "date": "2026-12-22",
+    "close": 5.024,
+    "chg_1d_pct": 0.28,
+    "ret_20d_pct": 2.16,
+    "sma20": 4.959,
     "trend_20": "20일선 위(상승)"
    },
    "vix": {
     "name": "VIX",
     "available": true,
     "date": "2026-12-22",
-    "close": 17.65,
-    "chg_1d_pct": 3.82,
-    "ret_20d_pct": -33.04,
-    "sma20": 22.006,
+    "close": 17.76,
+    "chg_1d_pct": 4.47,
+    "ret_20d_pct": -32.63,
+    "sma20": 22.012,
     "trend_20": "20일선 아래(하락)"
    },
    "oil": {
     "name": "WTI",
     "available": true,
     "date": "2026-12-22",
-    "close": 82.55,
-    "chg_1d_pct": 0.74,
-    "ret_20d_pct": 2.97,
-    "sma20": 81.816,
+    "close": 84.92,
+    "chg_1d_pct": 3.64,
+    "ret_20d_pct": 5.92,
+    "sma20": 81.934,
     "trend_20": "20일선 위(상승)"
    }
   },
-  "shocks": []
+  "shocks": [
+   "WTI 원유 일간 +3.64% 급변 (84.92)"
+  ]
  },
  "macro_event_guard": {
   "active": false,
@@ -969,7 +973,7 @@
   "delay": 6,
   "hold": 1,
   "note": "1종목은 분석을 보류했습니다(월물 교체·자료 없음) — 까닭은 각 종목 배지에, 나머지 6종목은 정상입니다.",
-  "checked_at": "2026-12-22 19:03 KST"
+  "checked_at": "2026-12-22 23:04 KST"
  },
  "signal_ledger": {
   "updated_at": "2026-12-22 09:42 KST",
@@ -1145,7 +1149,7 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2026-12-22 19:03 KST",
+  "computed_at": "2026-12-22 23:03 KST",
   "cached": false,
   "slots_filled": 13,
   "ledger": {
@@ -1189,7 +1193,7 @@
  "prediction_ledger": {
   "model": "fip-v1.0",
   "engine": "trading/future_inflection.py v1.0",
-  "updated_at": "2026-12-22 19:03 KST",
+  "updated_at": "2026-12-22 23:03 KST",
   "stats": {
    "sealed": 140,
    "graded": 3,
@@ -3308,10 +3312,10 @@
    "contract": "GCG27",
    "next_contract": "GCJ27",
    "kiwoom_code": "GCG27",
-   "price": 3603.4,
-   "price_fmt": "3,603.40",
+   "price": 3596.1,
+   "price_fmt": "3,596.10",
    "prev_close": 3635.9,
-   "change_pct": -0.89,
+   "change_pct": -1.09,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -3356,28 +3360,28 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 -3.51 · 시그널 아래(약세)",
+      "text": "히스토그램 -4.32 · 시그널 아래(약세)",
       "tone": "sell"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-123.2 · 침체(-100↓) (전일 -116.5)",
+      "text": "-125.3 · 침체(-100↓) (전일 -116.5)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "39.1 · 중립 (전일 41.0)",
+      "text": "38.8 · 중립 (전일 41.0)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -2.4% · 60일 -8.1% · 200일 -16.1%",
+      "text": "20일 -2.6% · 60일 -8.3% · 200일 -16.3%",
       "tone": "buy"
      },
      {
@@ -3391,28 +3395,28 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(155960)의 50% 미만 (36892) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(155960)의 50% 미만 (56903) — 롤오버 저거래량 아티팩트",
       "tone": "warn"
      },
      {
@@ -3420,6 +3424,13 @@
       "code": "SUPPRESSED",
       "label": "역효과 차단",
       "text": "관망 (역효과 차단: 골드 천장 10년 34.3%) — 지금은 발동하지 않았습니다.",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -3438,7 +3449,7 @@
      "p10_fmt": "3,461.00",
      "p90_fmt": "3,812.14",
      "up_pct": 52.1,
-     "chg_pct": 1.0,
+     "chg_pct": 1.2,
      "down_pct": 47.9,
      "flat_pct": 0.0,
      "hit_pct": 53.7,
@@ -3460,7 +3471,7 @@
      "p10_fmt": "3,305.60",
      "p90_fmt": "4,079.91",
      "up_pct": 44.9,
-     "chg_pct": 0.5,
+     "chg_pct": 0.7,
      "down_pct": 55.1,
      "flat_pct": 0.0,
      "hit_pct": 54.2,
@@ -3482,7 +3493,7 @@
      "p10_fmt": "3,164.54",
      "p90_fmt": "4,527.14",
      "up_pct": 70.1,
-     "chg_pct": 3.5,
+     "chg_pct": 3.7,
      "down_pct": 29.9,
      "flat_pct": 0.0,
      "hit_pct": 66.4,
@@ -3500,8 +3511,8 @@
     "high_20": 3881.2,
     "low_60": 3425.2,
     "high_60": 4315.6,
-    "atr14": 101.64,
-    "atr_pct": 2.82
+    "atr14": 103.01,
+    "atr_pct": 2.86
    },
    "oi": {
     "date": "2026-12-21",
@@ -3510,7 +3521,9 @@
     "next": "GCM27",
     "next_share_pct": null
    },
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -3529,7 +3542,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -3597,7 +3610,9 @@
     "side_label": "관망",
     "counter_argument": "MACD 데드크로스 — 시그널 하향 이탈",
     "counter_count": 9,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
@@ -3630,7 +3645,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -3651,7 +3666,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "3603.4",
+      "detail": "3596.1",
       "hard": true,
       "data": true,
       "info": false
@@ -3803,7 +3818,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "3594.8 < 3603.4",
+      "detail": "3594.8 < 3596.1",
       "hard": false,
       "data": false,
       "info": true
@@ -3811,7 +3826,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "3603.4 < 3788.1",
+      "detail": "3596.1 < 3788.1",
       "hard": false,
       "data": false,
       "info": true
@@ -4023,11 +4038,11 @@
     "base": "최근 변곡(20일선 회복) 2026-12-04 · D+12",
     "elapsed": 12,
     "hazard_10d": {
-     "prob_pct": 21.1,
-     "pct_rank": 41.6,
+     "prob_pct": 21.0,
+     "pct_rank": 40.8,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": -0.4848,
+     "s_norm": -0.5026,
      "hold_days": 12,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "11~20일",
@@ -4036,10 +4051,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1514,
-     "10": 0.2894,
-     "20": 0.5138,
-     "30": 0.6722
+     "5": 0.1505,
+     "10": 0.2884,
+     "20": 0.5131,
+     "30": 0.6718
     },
     "prob_base": {
      "5": 0.1735,
@@ -4048,9 +4063,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 3794.470007,
-     "0.5": 3968.277428,
-     "0.75": 4215.266922
+     "0.25": 3788.721429,
+     "0.5": 3964.861792,
+     "0.75": 4215.166517
     },
     "upside_atr": {
      "0.25": 1.87,
@@ -4145,9 +4160,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.65(안정) · 지표 경계 0건)",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.76(안정) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -4180,10 +4195,10 @@
    "contract": "6SH27",
    "next_contract": "6SM27",
    "kiwoom_code": "6SH27",
-   "price": 1.16805,
-   "price_fmt": "1.16805",
+   "price": 1.17,
+   "price_fmt": "1.17000",
    "prev_close": 1.16715,
-   "change_pct": 0.08,
+   "change_pct": 0.24,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -4226,21 +4241,21 @@
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-148.1 · 침체(-100↓) (전일 -158.1)",
+      "text": "-143.9 · 침체(-100↓) (전일 -158.1)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "42.2 · 중립 (전일 41.5)",
+      "text": "43.8 · 중립 (전일 41.5)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -0.5% · 60일 -2.6% · 200일 -5.8%",
+      "text": "20일 -0.3% · 60일 -2.5% · 200일 -5.6%",
       "tone": "buy"
      },
      {
@@ -4254,28 +4269,28 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(32876)의 50% 미만 (5406) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(32876)의 50% 미만 (11568) — 롤오버 저거래량 아티팩트",
       "tone": "warn"
      },
      {
@@ -4283,6 +4298,13 @@
       "code": "LEVEL_RECLAIM_UP",
       "label": "리스크 · 기준선 회복",
       "text": "vprofile_low 1.16775 종가 회복",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -4301,7 +4323,7 @@
      "p10_fmt": "1.15139",
      "p90_fmt": "1.18256",
      "up_pct": 46.6,
-     "chg_pct": -0.1,
+     "chg_pct": -0.3,
      "down_pct": 53.4,
      "flat_pct": 0.0,
      "hit_pct": 51.4,
@@ -4323,7 +4345,7 @@
      "p10_fmt": "1.13606",
      "p90_fmt": "1.20012",
      "up_pct": 46.2,
-     "chg_pct": -0.2,
+     "chg_pct": -0.3,
      "down_pct": 53.8,
      "flat_pct": 0.0,
      "hit_pct": 51.9,
@@ -4345,7 +4367,7 @@
      "p10_fmt": "1.12650",
      "p90_fmt": "1.26563",
      "up_pct": 42.9,
-     "chg_pct": -0.1,
+     "chg_pct": -0.3,
      "down_pct": 57.1,
      "flat_pct": 0.0,
      "hit_pct": 49.1,
@@ -4358,13 +4380,13 @@
    "levels": {
     "support": 1.15415,
     "resistance": 1.2097,
-    "stop": 1.21419,
+    "stop": 1.21426,
     "low_20": 1.15415,
     "high_20": 1.2097,
     "low_60": 1.15415,
     "high_60": 1.2362,
-    "atr14": 0.00899,
-    "atr_pct": 0.77
+    "atr14": 0.00913,
+    "atr_pct": 0.78
    },
    "oi": {
     "date": "2026-12-18",
@@ -4374,7 +4396,8 @@
     "next_share_pct": 0.2
    },
    "risks": [
-    "기준선 회복 · vprofile_low 1.16775 종가 회복"
+    "기준선 회복 · vprofile_low 1.16775 종가 회복",
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
    ],
    "macro_event_guard": null,
    "source": {
@@ -4396,7 +4419,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4446,9 +4469,9 @@
      "break_up_fmt": "1.20970",
      "break_down": 1.15415,
      "break_down_fmt": "1.15415",
-     "invalidation": 1.21419,
-     "invalidation_fmt": "1.21419",
-     "text": "방향 판단 보류 — 저항 1.20970 돌파 시 매수 변곡, 지지 1.15415 이탈 시 매도 변곡으로 판단이 바뀝니다. 무효선 1.21419."
+     "invalidation": 1.21426,
+     "invalidation_fmt": "1.21426",
+     "text": "방향 판단 보류 — 저항 1.20970 돌파 시 매수 변곡, 지지 1.15415 이탈 시 매도 변곡으로 판단이 바뀝니다. 무효선 1.21426."
     },
     "s3_entry": {
      "title": "③ 실제 진입 신호",
@@ -4465,15 +4488,16 @@
     "counter_argument": "COT 52주 수급 — 2026-12-16 · 순매수 -20840 (전주 2868) · 52주 백분위 58.2%",
     "counter_count": 8,
     "risks": [
-     "기준선 회복 · vprofile_low 1.16775 종가 회복"
+     "기준선 회복 · vprofile_low 1.16775 종가 회복",
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
     ],
     "invalidation": {
      "conditions": [
       {
        "kind": "price",
        "label": "무효화 가격선",
-       "value": 1.21419,
-       "text": "종가가 1.21419 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
+       "value": 1.21426,
+       "text": "종가가 1.21426 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
       },
       {
        "kind": "price",
@@ -4489,8 +4513,8 @@
       }
      ],
      "text": "방향을 정하기 전입니다 — 위 변곡 가격을 넘거나 무효선을 이탈할 때 판단이 바뀝니다.",
-     "price": 1.21419,
-     "price_fmt": "1.21419"
+     "price": 1.21426,
+     "price_fmt": "1.21426"
     },
     "note": "반대 근거와 무효 조건을 먼저 읽고, 하나라도 살아 있으면 진입하지 않습니다."
    },
@@ -4499,7 +4523,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4520,7 +4544,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "1.16805",
+      "detail": "1.17",
       "hard": true,
       "data": true,
       "info": false
@@ -4672,7 +4696,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "1.15415 < 1.16805",
+      "detail": "1.15415 < 1.17",
       "hard": false,
       "data": false,
       "info": true
@@ -4680,7 +4704,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "1.16805 < 1.2097",
+      "detail": "1.17 < 1.2097",
       "hard": false,
       "data": false,
       "info": true
@@ -4733,11 +4757,11 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-10 · D+29",
     "elapsed": 29,
     "hazard_10d": {
-     "prob_pct": 40.3,
-     "pct_rank": 91.2,
+     "prob_pct": 39.5,
+     "pct_rank": 90.3,
      "level": "alert",
      "label": "🟠 경계",
-     "s_norm": 0.9972,
+     "s_norm": 0.9453,
      "hold_days": 29,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "21~30일",
@@ -4746,10 +4770,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.2565,
-     "10": 0.4484,
-     "20": 0.7014,
-     "30": 0.831
+     "5": 0.2519,
+     "10": 0.4452,
+     "20": 0.7004,
+     "30": 0.8308
     },
     "prob_base": {
      "5": 0.1735,
@@ -4758,9 +4782,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 1.126329,
-     "0.5": 1.141342,
-     "0.75": 1.151949
+     "0.25": 1.127751,
+     "0.5": 1.14299,
+     "0.75": 1.153757
     },
     "upside_atr": {
      "0.25": 1.78,
@@ -4783,8 +4807,8 @@
      "offset": 0.0,
      "ratio": 1.0,
      "date": "2026-12-22",
-     "continuous_close": 1.16655,
-     "contract_close": 1.16655,
+     "continuous_close": 1.17,
+     "contract_close": 1.17,
      "source": "active_contract",
      "note": "2026-12-22 종가 기준 6SH27.CME = 연속선 +0.0 (0.0%)"
     },
@@ -4855,9 +4879,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.65(안정) · 지표 경계 0건)",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.76(안정) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -4890,14 +4914,19 @@
    "contract": "6CH27",
    "next_contract": "6CM27",
    "kiwoom_code": "6CH27",
-   "price": 0.6989,
-   "price_fmt": "0.69890",
+   "price": 0.7002,
+   "price_fmt": "0.70020",
    "prev_close": 0.69635,
-   "change_pct": 0.37,
+   "change_pct": 0.55,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
-   "live": null,
+   "live": {
+    "price": 0.6986,
+    "fmt": "0.69860",
+    "time": "2026-12-22 09:28:38 KST",
+    "note": ""
+   },
    "remaining_days": 55,
    "rollover_status": "rolled",
    "verdict": {
@@ -4958,21 +4987,21 @@
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-81.4 · 중립 (전일 -105.4)",
+      "text": "-75.6 · 중립 (전일 -105.4)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "49.3 · 중립 (전일 43.9)",
+      "text": "51.7 · 중립 (전일 43.9)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 0.0% · 60일 -0.7% · 200일 -2.3%",
+      "text": "20일 0.2% · 60일 -0.5% · 200일 -2.1%",
       "tone": "sell"
      },
      {
@@ -4986,21 +5015,21 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
@@ -5008,6 +5037,13 @@
       "code": "LEVEL_RECLAIM_UP",
       "label": "리스크 · 기준선 회복",
       "text": "매물대하단 0.6987 종가 회복",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -5026,7 +5062,7 @@
      "p10_fmt": "0.69320",
      "p90_fmt": "0.70668",
      "up_pct": 39.4,
-     "chg_pct": -0.0,
+     "chg_pct": -0.2,
      "down_pct": 60.6,
      "flat_pct": 0.0,
      "hit_pct": 54.2,
@@ -5048,7 +5084,7 @@
      "p10_fmt": "0.67881",
      "p90_fmt": "0.71063",
      "up_pct": 51.3,
-     "chg_pct": -0.2,
+     "chg_pct": -0.4,
      "down_pct": 48.7,
      "flat_pct": 0.0,
      "hit_pct": 51.4,
@@ -5070,7 +5106,7 @@
      "p10_fmt": "0.67792",
      "p90_fmt": "0.72208",
      "up_pct": 39.1,
-     "chg_pct": 0.2,
+     "chg_pct": 0.0,
      "down_pct": 60.9,
      "flat_pct": 0.0,
      "hit_pct": 50.5,
@@ -5083,13 +5119,13 @@
    "levels": {
     "support": 0.6914,
     "resistance": 0.7057,
-    "stop": 0.68984,
+    "stop": 0.6898,
     "low_20": 0.6914,
     "high_20": 0.7057,
     "low_60": 0.6914,
     "high_60": 0.71815,
-    "atr14": 0.00313,
-    "atr_pct": 0.45
+    "atr14": 0.0032,
+    "atr_pct": 0.46
    },
    "oi": {
     "date": "2026-12-18",
@@ -5099,7 +5135,8 @@
     "next_share_pct": 0.8
    },
    "risks": [
-    "기준선 회복 · 매물대하단 0.6987 종가 회복"
+    "기준선 회복 · 매물대하단 0.6987 종가 회복",
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
    ],
    "macro_event_guard": null,
    "source": {
@@ -5112,11 +5149,11 @@
     "side": "buy",
     "entry_date": "2026-12-21",
     "entry_price": 0.6963,
-    "price": 0.6989,
-    "return_pct": 0.37,
-    "pnl_usd": 260.0,
+    "price": 0.7,
+    "return_pct": 0.53,
+    "pnl_usd": 370.0,
     "alert": "12/21 바닥 매수 3점",
-    "asof": "2026-12-22 18:59 KST",
+    "asof": "2026-12-22 22:59 KST",
     "unit": "USD/CAD",
     "target1": 0.7057,
     "target2": 0.71815,
@@ -5138,7 +5175,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5188,9 +5225,9 @@
      "break_up_fmt": "0.70570",
      "break_down": 0.6914,
      "break_down_fmt": "0.69140",
-     "invalidation": 0.68984,
-     "invalidation_fmt": "0.68984",
-     "text": "종가가 저항 0.70570 을 넘어서면 상승 변곡 확인 · 지지 0.69140 이탈은 하단 붕괴 · 무효선 0.68984 이탈이면 매수 판단을 철회합니다."
+     "invalidation": 0.6898,
+     "invalidation_fmt": "0.68980",
+     "text": "종가가 저항 0.70570 을 넘어서면 상승 변곡 확인 · 지지 0.69140 이탈은 하단 붕괴 · 무효선 0.68980 이탈이면 매수 판단을 철회합니다."
     },
     "s3_entry": {
      "title": "③ 실제 진입 신호",
@@ -5226,7 +5263,7 @@
        "label": "손익비",
        "ok": false,
        "required": true,
-       "detail": "0.75 / 기준 1.2"
+       "detail": "0.53 / 기준 1.2"
       }
      ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
@@ -5235,36 +5272,37 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "손익비 미달 — 0.75 — 기준 1.2 에 못 미칩니다. 목표까지 거리가 손절 거리보다 짧습니다.",
+    "counter_argument": "손익비 미달 — 0.53 — 기준 1.2 에 못 미칩니다. 목표까지 거리가 손절 거리보다 짧습니다.",
     "counter_count": 3,
     "risks": [
-     "기준선 회복 · 매물대하단 0.6987 종가 회복"
+     "기준선 회복 · 매물대하단 0.6987 종가 회복",
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
     ],
     "invalidation": {
      "conditions": [
       {
        "kind": "price",
        "label": "무효화 가격선",
-       "value": 0.68984,
-       "text": "종가가 0.68984 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
+       "value": 0.6898,
+       "text": "종가가 0.68980 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
       },
       {
        "kind": "macro",
        "label": "달러 역행",
-       "value": 105.171,
-       "text": "달러인덱스가 20일선 105.171 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
+       "value": 105.174,
+       "text": "달러인덱스가 20일선 105.174 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
       },
       {
        "kind": "macro",
        "label": "금리 역행",
-       "value": 4.953,
-       "text": "미 10년물 금리가 20일선 4.953% 를 넘어서면 매수 판단을 철회합니다."
+       "value": 4.959,
+       "text": "미 10년물 금리가 20일선 4.959% 를 넘어서면 매수 판단을 철회합니다."
       },
       {
        "kind": "macro",
        "label": "위험 회피",
        "value": 30,
-       "text": "VIX 가 30 위로 급등하면(지금 17.65) 위험 회피 구간으로 보아 진입을 보류합니다."
+       "text": "VIX 가 30 위로 급등하면(지금 17.76) 위험 회피 구간으로 보아 진입을 보류합니다."
       },
       {
        "kind": "flow",
@@ -5273,9 +5311,9 @@
        "text": "COT 52주 백분위가 지금 24.6% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
-     "text": "종가가 무효선 0.68984 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
-     "price": 0.68984,
-     "price_fmt": "0.68984"
+     "text": "종가가 무효선 0.68980 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
+     "price": 0.6898,
+     "price_fmt": "0.68980"
     },
     "note": "반대 근거와 무효 조건을 먼저 읽고, 하나라도 살아 있으면 진입하지 않습니다."
    },
@@ -5284,7 +5322,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5305,7 +5343,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "0.6989",
+      "detail": "0.7002",
       "hard": true,
       "data": true,
       "info": false
@@ -5457,7 +5495,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "0.6914 < 0.6989",
+      "detail": "0.6914 < 0.7002",
       "hard": false,
       "data": false,
       "info": true
@@ -5465,7 +5503,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "0.6989 < 0.7057",
+      "detail": "0.7002 < 0.7057",
       "hard": false,
       "data": false,
       "info": true
@@ -5500,7 +5538,7 @@
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": 0.75,
+    "rr": 0.53,
     "rr_min": 1.2,
     "checks": [
      {
@@ -5531,7 +5569,7 @@
       "label": "손익비",
       "ok": false,
       "required": true,
-      "detail": "0.75 / 기준 1.2"
+      "detail": "0.53 / 기준 1.2"
      }
     ],
     "summary": "미충족 — 손익비 조건이 받쳐 주지 않습니다.",
@@ -5688,7 +5726,7 @@
       "name": "호주달러",
       "side": "buy",
       "entry_price": 0.65731,
-      "return_pct": -1.23
+      "return_pct": -1.17
      }
     ],
     "orders": [
@@ -5706,7 +5744,7 @@
       "order": true,
       "signal": false,
       "entry_price": 0.65731,
-      "return_pct": -1.23
+      "return_pct": -1.17
      }
     ],
     "names": [
@@ -5725,11 +5763,11 @@
     "base": null,
     "elapsed": 1,
     "hazard_10d": {
-     "prob_pct": 24.2,
-     "pct_rank": 54.1,
+     "prob_pct": 26.7,
+     "pct_rank": 62.6,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": 0.6608,
+     "s_norm": 0.8767,
      "hold_days": 1,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -5738,10 +5776,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1828,
-     "10": 0.329,
-     "20": 0.5681,
-     "30": 0.7246
+     "5": 0.1916,
+     "10": 0.3419,
+     "20": 0.5835,
+     "30": 0.7357
     },
     "prob_base": {
      "5": 0.1735,
@@ -5750,14 +5788,14 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 0.704953,
-     "0.5": 0.710362,
-     "0.75": 0.718022
+     "0.25": 0.706065,
+     "0.5": 0.711642,
+     "0.75": 0.719483
     },
     "upside_atr": {
      "0.25": 1.84,
-     "0.5": 3.57,
-     "0.75": 6.02
+     "0.5": 3.59,
+     "0.75": 6.05
     },
     "window": {
      "p10": 4.2,
@@ -5767,17 +5805,17 @@
      "p90": 47.0
     },
     "race": {
-     "t1_first": 0.597,
-     "stop_first": 0.402,
-     "n": 7055,
+     "t1_first": 0.667,
+     "stop_first": 0.332,
+     "n": 5393,
      "dist": {
-      "t1_atr": 2.08,
-      "stop_atr": 3.03
+      "t1_atr": 1.73,
+      "stop_atr": 3.28
      }
     },
     "race2": {
-     "t2_first": 0.299,
-     "stop_first": 0.648
+     "t2_first": 0.318,
+     "stop_first": 0.625
     },
     "levels": {
      "target1": 0.7057,
@@ -5787,13 +5825,13 @@
     "basis": {
      "symbol": "6C=F",
      "contract": "6CH27.CME",
-     "offset": 0.0003,
-     "ratio": 1.00043,
+     "offset": 0.00015,
+     "ratio": 1.000214,
      "date": "2026-12-22",
-     "continuous_close": 0.6984,
-     "contract_close": 0.6987,
+     "continuous_close": 0.70005,
+     "contract_close": 0.7002,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 6CH27.CME = 연속선 +0.0003 (0.043%)"
+     "note": "2026-12-22 종가 기준 6CH27.CME = 연속선 +0.00015 (0.021%)"
     },
     "n": 957,
     "sym_n": 91,
@@ -5862,9 +5900,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "일반 변곡(3.0점 이상) · VIX 17.65(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "reason": "일반 변곡(3.0점 이상) · VIX 17.76(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -5897,10 +5935,10 @@
    "contract": "ZNH27",
    "next_contract": "ZNM27",
    "kiwoom_code": "ZNH27",
-   "price": 105.98438,
-   "price_fmt": "105.98438",
+   "price": 105.89062,
+   "price_fmt": "105.89062",
    "prev_close": 106.10938,
-   "change_pct": -0.12,
+   "change_pct": -0.21,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -5908,51 +5946,69 @@
    "remaining_days": 59,
    "rollover_status": "rolled",
    "verdict": {
-    "side": "watch",
-    "label": "중립 관망",
-    "emoji": "⚪",
-    "tone": "flat",
-    "grade": "중립",
+    "side": "sell",
+    "label": "천장 매도",
+    "emoji": "🔴",
+    "tone": "sell",
+    "grade": "일반 변곡",
     "score": {
      "buy": 0,
-     "sell": 1.5,
+     "sell": 5,
      "threshold": 3,
-     "allowed": 1.5
+     "allowed": 5
     },
     "high_purity": false,
     "purity_sides": [],
-    "confidence": "낮음",
+    "confidence": "보통",
     "hold": false
    },
    "reasons": {
-    "summary": "중립 관망 — 매수 0점·매도 1.5점으로 기준 3점에 미달합니다. 점수를 만든 신호가 없습니다.",
+    "summary": "천장 매도 5점(기준 3점) — 시그널 하향 이탈 · 60일 이평선 이탈.",
     "items": [
+     {
+      "kind": "signal",
+      "code": "MACD_DEAD_CROSS",
+      "label": "MACD 데드크로스",
+      "text": "시그널 하향 이탈",
+      "score": 1.5,
+      "side": "sell",
+      "tone": "sell"
+     },
+     {
+      "kind": "signal",
+      "code": "MA60_BREAK",
+      "label": "Ma60 Break",
+      "text": "60일 이평선 이탈",
+      "score": 1,
+      "side": "sell",
+      "tone": "sell"
+     },
      {
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 0.01 · 시그널 위(강세)",
-      "tone": "buy"
+      "text": "히스토그램 -0.01 · 시그널 아래(약세)",
+      "tone": "sell"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-24.9 · 중립 (전일 -11.0)",
+      "text": "-28.2 · 중립 (전일 -11.0)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "44.4 · 중립 (전일 46.1)",
+      "text": "43.2 · 중립 (전일 46.1)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -0.4% · 60일 0.1% · 200일 -2.2%",
+      "text": "20일 -0.5% · 60일 0% · 200일 -2.3%",
       "tone": "buy"
      },
      {
@@ -5966,28 +6022,28 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(2239242)의 50% 미만 (176839) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(2239242)의 50% 미만 (317263) — 롤오버 저거래량 아티팩트",
       "tone": "warn"
      },
      {
@@ -6002,6 +6058,13 @@
       "code": "LEVEL_BREAK_DOWN",
       "label": "리스크 · 기준선 이탈",
       "text": "support_106_00 106.0 종가 이탈",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -6020,7 +6083,7 @@
      "p10_fmt": "104.98628",
      "p90_fmt": "107.20851",
      "up_pct": 49.8,
-     "chg_pct": 0.0,
+     "chg_pct": 0.1,
      "down_pct": 50.2,
      "flat_pct": 0.0,
      "hit_pct": 53.3,
@@ -6042,7 +6105,7 @@
      "p10_fmt": "103.62721",
      "p90_fmt": "108.13180",
      "up_pct": 48.1,
-     "chg_pct": 0.2,
+     "chg_pct": 0.3,
      "down_pct": 51.9,
      "flat_pct": 0.0,
      "hit_pct": 44.4,
@@ -6064,7 +6127,7 @@
      "p10_fmt": "101.01252",
      "p90_fmt": "108.73838",
      "up_pct": 42.8,
-     "chg_pct": 0.1,
+     "chg_pct": 0.2,
      "down_pct": 57.2,
      "flat_pct": 0.0,
      "hit_pct": 53.7,
@@ -6077,13 +6140,13 @@
    "levels": {
     "support": 105.42188,
     "resistance": 107.53125,
-    "stop": 107.76569,
+    "stop": 107.76736,
     "low_20": 105.42188,
     "high_20": 107.53125,
     "low_60": 103.89062,
     "high_60": 107.53125,
-    "atr14": 0.46888,
-    "atr_pct": 0.44
+    "atr14": 0.47222,
+    "atr_pct": 0.45
    },
    "oi": {
     "date": "2026-12-18",
@@ -6093,12 +6156,13 @@
     "next_share_pct": 0
    },
    "risks": [
-    "기준선 이탈 · support_106_00 106.0 종가 이탈"
+    "기준선 이탈 · support_106_00 106.0 종가 이탈",
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
    ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
-    "score_grade": "중립"
+    "score_grade": "일반 변곡"
    },
    "position": null,
    "data_quality": {
@@ -6115,7 +6179,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6165,51 +6229,95 @@
      "break_up_fmt": "107.53125",
      "break_down": 105.42188,
      "break_down_fmt": "105.42188",
-     "invalidation": 107.76569,
-     "invalidation_fmt": "107.76569",
-     "text": "방향 판단 보류 — 저항 107.53125 돌파 시 매수 변곡, 지지 105.42188 이탈 시 매도 변곡으로 판단이 바뀝니다. 무효선 107.76569."
+     "invalidation": 107.76736,
+     "invalidation_fmt": "107.76736",
+     "text": "종가가 지지 105.42188 를 깨면 하락 변곡 확인 · 저항 107.53125 돌파는 상단 붕괴 · 무효선 107.76736 돌파면 매도 판단을 철회합니다."
     },
     "s3_entry": {
      "title": "③ 실제 진입 신호",
      "on": false,
-     "status": "보류",
-     "summary": "방향 판단이 서지 않아 진입 신호를 계산하지 않았습니다.",
-     "checks": [],
+     "status": "미충족",
+     "summary": "미충족 — 손익비 조건이 받쳐 주지 않습니다.",
+     "checks": [
+      {
+       "label": "점수",
+       "ok": true,
+       "required": true,
+       "detail": "5 / 기준 3점"
+      },
+      {
+       "label": "고순도",
+       "ok": false,
+       "required": false,
+       "detail": "일반 변곡 (필수 아님)"
+      },
+      {
+       "label": "거시",
+       "ok": true,
+       "required": true,
+       "detail": "거스르는 신호 0개 (달러·금리·VIX)"
+      },
+      {
+       "label": "수급",
+       "ok": true,
+       "required": true,
+       "detail": "거스르는 신호 0개 (COT·OI)"
+      },
+      {
+       "label": "손익비",
+       "ok": false,
+       "required": true,
+       "detail": "0.25 / 기준 1.2"
+      }
+     ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
     }
    },
    "counter": {
-    "side": "",
-    "side_label": "관망",
-    "counter_argument": "COT 52주 수급 — 2026-12-16 · 순매수 -673617 (전주 25279) · 52주 백분위 75.3%",
-    "counter_count": 8,
+    "side": "sell",
+    "side_label": "매도",
+    "counter_argument": "손익비 미달 — 0.25 — 기준 1.2 에 못 미칩니다. 목표까지 거리가 손절 거리보다 짧습니다.",
+    "counter_count": 2,
     "risks": [
-     "기준선 이탈 · support_106_00 106.0 종가 이탈"
+     "기준선 이탈 · support_106_00 106.0 종가 이탈",
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
     ],
     "invalidation": {
      "conditions": [
       {
        "kind": "price",
        "label": "무효화 가격선",
-       "value": 107.76569,
-       "text": "종가가 107.76569 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
+       "value": 107.76736,
+       "text": "종가가 107.76736 을 위로 이탈하면 이 판단을 즉시 철회합니다."
       },
       {
-       "kind": "price",
-       "label": "매수 변곡",
-       "value": 107.53125,
-       "text": "종가가 저항 107.53125 을 넘으면 관망을 끝내고 매수 판단으로 바뀝니다."
+       "kind": "macro",
+       "label": "달러 반등",
+       "value": 105.174,
+       "text": "달러인덱스가 20일선 105.174 아래로 다시 내려가면 매도 근거가 약해집니다."
       },
       {
-       "kind": "price",
-       "label": "매도 변곡",
-       "value": 105.42188,
-       "text": "종가가 지지 105.42188 를 깨면 관망을 끝내고 매도 판단으로 바뀝니다."
+       "kind": "macro",
+       "label": "금리 하락",
+       "value": 4.959,
+       "text": "미 10년물 금리가 20일선 4.959% 아래로 떨어지면 매도 판단을 철회합니다."
+      },
+      {
+       "kind": "macro",
+       "label": "위험 선호",
+       "value": 20,
+       "text": "VIX 가 20 아래로 잦아들면(지금 17.76) 위험 선호로 보아 진입을 보류합니다."
+      },
+      {
+       "kind": "flow",
+       "label": "수급 소멸",
+       "value": 50,
+       "text": "COT 52주 백분위가 지금 75.3% 인데 50% 아래로 내려오면 천장 근거가 사라집니다."
       }
      ],
-     "text": "방향을 정하기 전입니다 — 위 변곡 가격을 넘거나 무효선을 이탈할 때 판단이 바뀝니다.",
-     "price": 107.76569,
-     "price_fmt": "107.76569"
+     "text": "종가가 무효선 107.76736 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매도 판단은 무효입니다.",
+     "price": 107.76736,
+     "price_fmt": "107.76736"
     },
     "note": "반대 근거와 무효 조건을 먼저 읽고, 하나라도 살아 있으면 진입하지 않습니다."
    },
@@ -6218,7 +6326,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6239,7 +6347,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "105.98438",
+      "detail": "105.89062",
       "hard": true,
       "data": true,
       "info": false
@@ -6391,7 +6499,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "105.42188 < 105.98438",
+      "detail": "105.42188 < 105.89062",
       "hard": false,
       "data": false,
       "info": true
@@ -6399,7 +6507,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "105.98438 < 107.53125",
+      "detail": "105.89062 < 107.53125",
       "hard": false,
       "data": false,
       "info": true
@@ -6427,21 +6535,64 @@
     }
    },
    "entry": {
-    "side": "",
+    "side": "sell",
     "on": false,
     "purity": false,
-    "score": null,
+    "score": 5,
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": null,
+    "rr": 0.25,
     "rr_min": 1.2,
-    "checks": [],
-    "summary": "방향 판단이 서지 않아 진입 신호를 계산하지 않았습니다.",
+    "checks": [
+     {
+      "label": "점수",
+      "ok": true,
+      "required": true,
+      "detail": "5 / 기준 3점"
+     },
+     {
+      "label": "고순도",
+      "ok": false,
+      "required": false,
+      "detail": "일반 변곡 (필수 아님)"
+     },
+     {
+      "label": "거시",
+      "ok": true,
+      "required": true,
+      "detail": "거스르는 신호 0개 (달러·금리·VIX)"
+     },
+     {
+      "label": "수급",
+      "ok": true,
+      "required": true,
+      "detail": "거스르는 신호 0개 (COT·OI)"
+     },
+     {
+      "label": "손익비",
+      "ok": false,
+      "required": true,
+      "detail": "0.25 / 기준 1.2"
+     }
+    ],
+    "summary": "미충족 — 손익비 조건이 받쳐 주지 않습니다.",
     "note": ""
    },
    "lock": null,
-   "signal_aging": null,
+   "signal_aging": {
+    "days_elapsed": 0,
+    "grade": "fresh",
+    "grade_label": "신선",
+    "badge": "D+0 신선",
+    "side": "sell",
+    "side_label": "매도",
+    "start_date": "2026-12-22",
+    "today": "2026-12-22",
+    "recorded_days": 0,
+    "source": "today_first",
+    "note": "오늘 처음 잡힌 매도 신호입니다(원장에 이전 같은 방향 기록 없음)."
+   },
    "correlation_warning": null,
    "future_inflection": {
     "asof": "2026-12-22",
@@ -6452,11 +6603,11 @@
     "base": "최근 변곡(20일선 회복) 2026-11-20 · D+21",
     "elapsed": 21,
     "hazard_10d": {
-     "prob_pct": 22.9,
-     "pct_rank": 48.8,
+     "prob_pct": 22.5,
+     "pct_rank": 47.2,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": -0.3661,
+     "s_norm": -0.4041,
      "hold_days": 21,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "21~30일",
@@ -6465,10 +6616,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1633,
-     "10": 0.313,
-     "20": 0.5451,
-     "30": 0.7042
+     "5": 0.1617,
+     "10": 0.3116,
+     "20": 0.5448,
+     "30": 0.7045
     },
     "prob_base": {
      "5": 0.1735,
@@ -6477,9 +6628,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 106.856485,
-     "0.5": 107.662953,
-     "0.75": 108.797634
+     "0.25": 106.768963,
+     "0.5": 107.581189,
+     "0.75": 108.723973
     },
     "upside_atr": {
      "0.25": 1.86,
@@ -6502,8 +6653,8 @@
      "offset": 0.0,
      "ratio": 1.0,
      "date": "2026-12-22",
-     "continuous_close": 105.96875,
-     "contract_close": 105.96875,
+     "continuous_close": 105.890625,
+     "contract_close": 105.890625,
      "source": "active_contract",
      "note": "2026-12-22 종가 기준 ZNH27.CBT = 연속선 +0.0 (0.0%)"
     },
@@ -6537,23 +6688,23 @@
    },
    "chairman_order": null,
    "contract_pnl": {
-    "available": false,
-    "side": null,
-    "side_label": "—",
-    "entry": null,
-    "entry_fmt": "—",
-    "entry_basis": "",
-    "stop": null,
-    "stop_fmt": "—",
-    "tp1": null,
-    "tp1_fmt": "—",
-    "tp2": null,
-    "tp2_fmt": "—",
-    "risk_usd": null,
-    "tp1_usd": null,
-    "tp2_usd": null,
-    "rr_ratio": null,
-    "targets_source": "",
+    "available": true,
+    "side": "sell",
+    "side_label": "매도",
+    "entry": 105.89062,
+    "entry_fmt": "105.89062",
+    "entry_basis": "현재가(신규 진입 가정)",
+    "stop": 107.76736,
+    "stop_fmt": "107.76736",
+    "tp1": 105.42188,
+    "tp1_fmt": "105.42188",
+    "tp2": 103.89062,
+    "tp2_fmt": "103.89062",
+    "risk_usd": 1877,
+    "tp1_usd": 469,
+    "tp2_usd": 2000,
+    "rr_ratio": 0.25,
+    "targets_source": "연구실 지지·20일 저점 · 60일 저점",
     "contract_spec": {
      "multiplier": 1000,
      "unit": "pt",
@@ -6562,21 +6713,21 @@
      "tick_value_usd": null,
      "source": "metaverse-gallery/update_positions.py MULTIPLIER"
     },
-    "note": "관망/보류 — 진입 방향이 없어 1계약 손익을 계산하지 않았습니다."
+    "note": "1계약 × 1,000 · 현재가(신규 진입 가정) 기준으로 계산했습니다."
    },
    "position_guide": {
-    "grade": "watch",
-    "grade_label": "관망/보류",
-    "tone": "zero",
-    "pct_label": "0% (진입 보류)",
-    "pct_low": 0,
-    "pct_high": 0,
+    "grade": "normal",
+    "grade_label": "일반 변곡(3.0점 이상)",
+    "tone": "normal",
+    "pct_label": "정찰 비중 30~50%",
+    "pct_low": 30,
+    "pct_high": 50,
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.65(안정) · 지표 경계 0건)",
+    "reason": "일반 변곡(3.0점 이상) · VIX 17.76(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -6609,10 +6760,10 @@
    "contract": "NGG27",
    "next_contract": "NGH27",
    "kiwoom_code": "NGG27",
-   "price": 3.225,
-   "price_fmt": "3.225",
+   "price": 3.181,
+   "price_fmt": "3.181",
    "prev_close": 3.145,
-   "change_pct": 2.54,
+   "change_pct": 1.14,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -6664,22 +6815,22 @@
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-58.5 · 중립 (전일 -91.7)",
+      "text": "-64.0 · 중립 (전일 -91.7)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "50.5 · 중립 (전일 46.0)",
+      "text": "48.1 · 중립 (전일 46.0)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 0.9% · 60일 -0.9% · 200일 -14.1%",
-      "tone": "sell"
+      "text": "20일 -0.4% · 60일 -2.2% · 200일 -15.3%",
+      "tone": "buy"
      },
      {
       "kind": "flow",
@@ -6692,28 +6843,28 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
-      "kind": "guard",
-      "code": "VOL_ARTIFACT",
-      "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(44347)의 50% 미만 (15313) — 롤오버 저거래량 아티팩트",
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -6732,7 +6883,7 @@
      "p10_fmt": "2.968",
      "p90_fmt": "3.422",
      "up_pct": 47.8,
-     "chg_pct": -2.1,
+     "chg_pct": -0.8,
      "down_pct": 52.2,
      "flat_pct": 0.0,
      "hit_pct": 48.1,
@@ -6754,7 +6905,7 @@
      "p10_fmt": "2.760",
      "p90_fmt": "3.555",
      "up_pct": 28.7,
-     "chg_pct": -2.5,
+     "chg_pct": -1.2,
      "down_pct": 71.3,
      "flat_pct": 0.0,
      "hit_pct": 55.1,
@@ -6776,7 +6927,7 @@
      "p10_fmt": "2.547",
      "p90_fmt": "3.935",
      "up_pct": 38.2,
-     "chg_pct": -5.3,
+     "chg_pct": -4.0,
      "down_pct": 61.8,
      "flat_pct": 0.0,
      "hit_pct": 51.9,
@@ -6795,7 +6946,7 @@
     "low_60": 2.988,
     "high_60": 3.645,
     "atr14": 0.14,
-    "atr_pct": 4.34
+    "atr_pct": 4.4
    },
    "oi": {
     "date": "2026-12-21",
@@ -6804,7 +6955,9 @@
     "next": "NGH27",
     "next_share_pct": 62.3
    },
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -6816,11 +6969,11 @@
     "side": "buy",
     "entry_date": "2026-12-04",
     "entry_price": 3.689,
-    "price": 3.607,
-    "return_pct": -2.22,
-    "pnl_usd": -820.0,
+    "price": 3.548,
+    "return_pct": -3.82,
+    "pnl_usd": -1410.0,
     "alert": "12/04 상승 신호 5.5점",
-    "asof": "2026-12-22 18:59 KST",
+    "asof": "2026-12-22 22:59 KST",
     "unit": "USD/MMBtu",
     "target1": 3.95,
     "target2": 4.25,
@@ -6840,7 +6993,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6908,7 +7061,9 @@
     "side_label": "관망",
     "counter_argument": "COT 52주 바닥 극단 — 52주 수급 백분위 7.3% 바닥 극단치",
     "counter_count": 9,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
@@ -6941,7 +7096,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6962,7 +7117,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "3.225",
+      "detail": "3.181",
       "hard": true,
       "data": true,
       "info": false
@@ -7114,7 +7269,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "3.001 < 3.225",
+      "detail": "3.001 < 3.181",
       "hard": false,
       "data": false,
       "info": true
@@ -7122,7 +7277,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "3.225 < 3.481",
+      "detail": "3.181 < 3.481",
       "hard": false,
       "data": false,
       "info": true
@@ -7296,11 +7451,11 @@
     "base": null,
     "elapsed": 12,
     "hazard_10d": {
-     "prob_pct": 24.9,
-     "pct_rank": 56.5,
+     "prob_pct": 24.3,
+     "pct_rank": 54.6,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": -0.1352,
+     "s_norm": -0.1828,
      "hold_days": 12,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "11~20일",
@@ -7309,10 +7464,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1542,
-     "10": 0.2997,
-     "20": 0.5348,
-     "30": 0.6897
+     "5": 0.1527,
+     "10": 0.3005,
+     "20": 0.5399,
+     "30": 0.6955
     },
     "prob_base": {
      "5": 0.1735,
@@ -7321,9 +7476,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 3.956786,
-     "0.5": 4.289618,
-     "0.75": 4.756348
+     "0.25": 3.925786,
+     "0.5": 4.258618,
+     "0.75": 4.725348
     },
     "upside_atr": {
      "0.25": 1.86,
@@ -7338,17 +7493,17 @@
      "p90": 47.5
     },
     "race": {
-     "t1_first": 0.138,
-     "stop_first": 0.856,
-     "n": 2856,
+     "t1_first": 0.118,
+     "stop_first": 0.878,
+     "n": 2615,
      "dist": {
-      "t1_atr": 1.82,
-      "stop_atr": -0.46
+      "t1_atr": 1.99,
+      "stop_atr": -0.62
      }
     },
     "race2": {
-     "t2_first": 0.095,
-     "stop_first": 0.905
+     "t2_first": 0.083,
+     "stop_first": 0.917
     },
     "levels": {
      "target1": 3.95,
@@ -7358,13 +7513,13 @@
     "basis": {
      "symbol": "NGF27.NYM",
      "contract": "NGF27.NYM",
-     "offset": -0.006,
-     "ratio": 0.998303,
+     "offset": 0.022,
+     "ratio": 1.006201,
      "date": "2026-12-22",
-     "continuous_close": 3.535,
-     "contract_close": 3.529,
+     "continuous_close": 3.548,
+     "contract_close": 3.57,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 NGF27.NYM = 연속선 -0.006 (-0.17%)"
+     "note": "2026-12-22 종가 기준 NGF27.NYM = 연속선 +0.022 (0.62%)"
     },
     "n": 950,
     "sym_n": 73,
@@ -7433,9 +7588,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.65(안정) · 지표 경계 0건)",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.76(안정) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -7468,19 +7623,14 @@
    "contract": "ZWH27",
    "next_contract": "ZWK27",
    "kiwoom_code": "ZWH27",
-   "price": 555.25,
-   "price_fmt": "555.25",
+   "price": 557.5,
+   "price_fmt": "557.50",
    "prev_close": 557.5,
-   "change_pct": -0.4,
+   "change_pct": 0,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
-   "live": {
-    "price": 557.25,
-    "fmt": "557.25",
-    "time": "2026-12-22 04:19:58 KST",
-    "note": ""
-   },
+   "live": null,
    "remaining_days": 54,
    "rollover_status": "rolled",
    "verdict": {
@@ -7516,28 +7666,28 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 2.21 · 시그널 위(강세)",
+      "text": "히스토그램 2.46 · 시그널 위(강세)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-92.9 · 중립 (전일 -93.9)",
+      "text": "-92.1 · 중립 (전일 -93.9)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "45.1 · 중립 (전일 46.1)",
+      "text": "46.1 · 중립 (전일 46.1)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 0.2% · 60일 -8.1% · 200일 -11.7%",
+      "text": "20일 0.6% · 60일 -7.7% · 200일 -11.3%",
       "tone": "sell"
      },
      {
@@ -7551,28 +7701,35 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(70592)의 50% 미만 (3600) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(70592)의 50% 미만 (5811) — 롤오버 저거래량 아티팩트",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -7591,7 +7748,7 @@
      "p10_fmt": "535.84",
      "p90_fmt": "584.48",
      "up_pct": 58.9,
-     "chg_pct": 0.4,
+     "chg_pct": 0.0,
      "down_pct": 41.1,
      "flat_pct": 0.0,
      "hit_pct": 47.2,
@@ -7613,7 +7770,7 @@
      "p10_fmt": "511.81",
      "p90_fmt": "611.75",
      "up_pct": 75.6,
-     "chg_pct": 1.3,
+     "chg_pct": 0.8,
      "down_pct": 24.4,
      "flat_pct": 0.0,
      "hit_pct": 54.7,
@@ -7635,7 +7792,7 @@
      "p10_fmt": "511.56",
      "p90_fmt": "696.37",
      "up_pct": 53.4,
-     "chg_pct": 2.3,
+     "chg_pct": 1.9,
      "down_pct": 46.6,
      "flat_pct": 0.0,
      "hit_pct": 45.8,
@@ -7654,7 +7811,7 @@
     "low_60": 528.75,
     "high_60": 706.5,
     "atr14": 11.67,
-    "atr_pct": 2.1
+    "atr_pct": 2.09
    },
    "oi": {
     "date": "2026-12-21",
@@ -7663,7 +7820,9 @@
     "next": "ZWK27",
     "next_share_pct": 28.1
    },
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -7675,11 +7834,11 @@
     "side": "buy",
     "entry_date": "2026-12-17",
     "entry_price": 546.2,
-    "price": 555.75,
-    "return_pct": 1.75,
-    "pnl_usd": 477.5,
+    "price": 557.5,
+    "return_pct": 2.07,
+    "pnl_usd": 565.0,
     "alert": "12/16~17 바닥 매수 3점",
-    "asof": "2026-12-22 18:59 KST",
+    "asof": "2026-12-22 22:59 KST",
     "unit": "¢/bu",
     "target1": 600.25,
     "target2": 729.5,
@@ -7699,7 +7858,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7787,7 +7946,7 @@
        "label": "손익비",
        "ok": false,
        "required": true,
-       "detail": "0.73 / 기준 1.2"
+       "detail": "0.62 / 기준 1.2"
       }
      ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
@@ -7798,7 +7957,9 @@
     "side_label": "매수",
     "counter_argument": "점수 여유 없음 — 3점 — 기준 3점 턱걸이입니다. 한 지표만 뒤집혀도 판정이 중립으로 돌아갑니다.",
     "counter_count": 3,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
@@ -7810,20 +7971,20 @@
       {
        "kind": "macro",
        "label": "달러 역행",
-       "value": 105.171,
-       "text": "달러인덱스가 20일선 105.171 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
+       "value": 105.174,
+       "text": "달러인덱스가 20일선 105.174 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
       },
       {
        "kind": "macro",
        "label": "금리 역행",
-       "value": 4.953,
-       "text": "미 10년물 금리가 20일선 4.953% 를 넘어서면 매수 판단을 철회합니다."
+       "value": 4.959,
+       "text": "미 10년물 금리가 20일선 4.959% 를 넘어서면 매수 판단을 철회합니다."
       },
       {
        "kind": "macro",
        "label": "위험 회피",
        "value": 30,
-       "text": "VIX 가 30 위로 급등하면(지금 17.65) 위험 회피 구간으로 보아 진입을 보류합니다."
+       "text": "VIX 가 30 위로 급등하면(지금 17.76) 위험 회피 구간으로 보아 진입을 보류합니다."
       },
       {
        "kind": "flow",
@@ -7843,7 +8004,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7864,7 +8025,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "555.25",
+      "detail": "557.5",
       "hard": true,
       "data": true,
       "info": false
@@ -8016,7 +8177,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "528.75 < 555.25",
+      "detail": "528.75 < 557.5",
       "hard": false,
       "data": false,
       "info": true
@@ -8024,7 +8185,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "555.25 < 579",
+      "detail": "557.5 < 579",
       "hard": false,
       "data": false,
       "info": true
@@ -8059,7 +8220,7 @@
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": 0.73,
+    "rr": 0.62,
     "rr_min": 1.2,
     "checks": [
      {
@@ -8090,7 +8251,7 @@
       "label": "손익비",
       "ok": false,
       "required": true,
-      "detail": "0.73 / 기준 1.2"
+      "detail": "0.62 / 기준 1.2"
      }
     ],
     "summary": "미충족 — 손익비 조건이 받쳐 주지 않습니다.",
@@ -8243,11 +8404,11 @@
     "base": null,
     "elapsed": 3,
     "hazard_10d": {
-     "prob_pct": 21.4,
-     "pct_rank": 42.9,
+     "prob_pct": 22.0,
+     "pct_rank": 45.5,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": 0.3985,
+     "s_norm": 0.4581,
      "hold_days": 3,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -8256,10 +8417,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1795,
-     "10": 0.3237,
-     "20": 0.5566,
-     "30": 0.7094
+     "5": 0.1808,
+     "10": 0.3243,
+     "20": 0.5559,
+     "30": 0.7083
     },
     "prob_base": {
      "5": 0.1735,
@@ -8268,13 +8429,13 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 577.378251,
-     "0.5": 597.827013,
-     "0.75": 626.292618
+     "0.25": 578.976822,
+     "0.5": 599.403148,
+     "0.75": 628.116726
     },
     "upside_atr": {
      "0.25": 1.84,
-     "0.5": 3.6,
+     "0.5": 3.59,
      "0.75": 6.05
     },
     "window": {
@@ -8285,17 +8446,17 @@
      "p90": 54.1
     },
     "race": {
-     "t1_first": 0.508,
-     "stop_first": 0.475,
-     "n": 5685,
+     "t1_first": 0.537,
+     "stop_first": 0.447,
+     "n": 5732,
      "dist": {
-      "t1_atr": 3.81,
-      "stop_atr": 2.89
+      "t1_atr": 3.66,
+      "stop_atr": 3.01
      }
     },
     "race2": {
-     "t2_first": 0.088,
-     "stop_first": 0.633
+     "t2_first": 0.093,
+     "stop_first": 0.603
     },
     "levels": {
      "target1": 600.25,
@@ -8305,13 +8466,13 @@
     "basis": {
      "symbol": "ZW=F",
      "contract": "ZWH27.CBT",
-     "offset": 0.25,
-     "ratio": 1.000449,
+     "offset": 0.0,
+     "ratio": 1.0,
      "date": "2026-12-22",
-     "continuous_close": 557.0,
-     "contract_close": 557.25,
+     "continuous_close": 557.5,
+     "contract_close": 557.5,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 ZWH27.CBT = 연속선 +0.25 (0.045%)"
+     "note": "2026-12-22 종가 기준 ZWH27.CBT = 연속선 +0.0 (0.0%)"
     },
     "n": 952,
     "sym_n": 83,
@@ -8380,9 +8541,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "일반 변곡(3.0점 이상) · VIX 17.65(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "reason": "일반 변곡(3.0점 이상) · VIX 17.76(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -8415,10 +8576,10 @@
    "contract": "CLG27",
    "next_contract": "CLH27",
    "kiwoom_code": "CLG27",
-   "price": 82.52,
-   "price_fmt": "82.52",
+   "price": 84.94,
+   "price_fmt": "84.94",
    "prev_close": 81.94,
-   "change_pct": 0.71,
+   "change_pct": 3.66,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -8437,19 +8598,28 @@
     "tone": "buy",
     "grade": "일반 변곡",
     "score": {
-     "buy": 3,
+     "buy": 5.5,
      "sell": 0,
      "threshold": 3,
-     "allowed": 3
+     "allowed": 5.5
     },
     "high_purity": false,
     "purity_sides": [],
-    "confidence": "낮음",
+    "confidence": "보통",
     "hold": false
    },
    "reasons": {
-    "summary": "바닥 매수 3점(기준 3점) — 52주 수급 백분위 5.9% 바닥 극단치.",
+    "summary": "바닥 매수 5.5점(기준 3점) — 시그널 상향 돌파 · 52주 수급 백분위 5.9% 바닥 극단치.",
     "items": [
+     {
+      "kind": "signal",
+      "code": "MACD_GOLDEN_CROSS",
+      "label": "MACD 골든크로스",
+      "text": "시그널 상향 돌파",
+      "score": 1.5,
+      "side": "buy",
+      "tone": "buy"
+     },
      {
       "kind": "signal",
       "code": "COT_EXTREME_LOW",
@@ -8463,28 +8633,28 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 -0.03 · 시그널 아래(약세)",
-      "tone": "sell"
+      "text": "히스토그램 0.24 · 시그널 위(강세)",
+      "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-85.7 · 중립 (전일 -87.9)",
+      "text": "-68.8 · 중립 (전일 -87.9)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "48.2 · 중립 (전일 46.8)",
+      "text": "53.4 · 중립 (전일 46.8)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 0.9% · 60일 -7.5% · 200일 -7.9%",
+      "text": "20일 3.7% · 60일 -4.8% · 200일 -5.2%",
       "tone": "sell"
      },
      {
@@ -8498,28 +8668,28 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(256161)의 50% 미만 (27648) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(256161)의 50% 미만 (73324) — 롤오버 저거래량 아티팩트",
       "tone": "warn"
      },
      {
@@ -8527,6 +8697,13 @@
       "code": "LEVEL_RECLAIM_UP",
       "label": "리스크 · 기준선 회복",
       "text": "sma20_ref 82.51 종가 회복",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -8545,7 +8722,7 @@
      "p10_fmt": "76.21",
      "p90_fmt": "89.42",
      "up_pct": 35.4,
-     "chg_pct": -0.8,
+     "chg_pct": -3.6,
      "down_pct": 64.6,
      "flat_pct": 0.0,
      "hit_pct": 47.2,
@@ -8567,7 +8744,7 @@
      "p10_fmt": "68.61",
      "p90_fmt": "95.07",
      "up_pct": 53.5,
-     "chg_pct": -0.4,
+     "chg_pct": -3.3,
      "down_pct": 46.5,
      "flat_pct": 0.0,
      "hit_pct": 40.7,
@@ -8589,7 +8766,7 @@
      "p10_fmt": "63.06",
      "p90_fmt": "110.95",
      "up_pct": 58.3,
-     "chg_pct": 3.4,
+     "chg_pct": 0.4,
      "down_pct": 41.7,
      "flat_pct": 0.0,
      "hit_pct": 42.5,
@@ -8607,8 +8784,8 @@
     "high_20": 88.09,
     "low_60": 75.57,
     "high_60": 110.48,
-    "atr14": 3.02,
-    "atr_pct": 3.66
+    "atr14": 3.19,
+    "atr_pct": 3.76
    },
    "oi": {
     "date": "2026-12-21",
@@ -8618,7 +8795,8 @@
     "next_share_pct": null
    },
    "risks": [
-    "기준선 회복 · sma20_ref 82.51 종가 회복"
+    "기준선 회복 · sma20_ref 82.51 종가 회복",
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
    ],
    "macro_event_guard": null,
    "source": {
@@ -8638,7 +8816,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8702,7 +8880,7 @@
        "label": "점수",
        "ok": true,
        "required": true,
-       "detail": "3 / 기준 3점"
+       "detail": "5.5 / 기준 3점"
       },
       {
        "label": "고순도",
@@ -8726,7 +8904,7 @@
        "label": "손익비",
        "ok": false,
        "required": true,
-       "detail": "0.93 / 기준 1.2"
+       "detail": "0.37 / 기준 1.2"
       }
      ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
@@ -8735,10 +8913,11 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "점수 여유 없음 — 3점 — 기준 3점 턱걸이입니다. 한 지표만 뒤집혀도 판정이 중립으로 돌아갑니다.",
-    "counter_count": 4,
+    "counter_argument": "손익비 미달 — 0.37 — 기준 1.2 에 못 미칩니다. 목표까지 거리가 손절 거리보다 짧습니다.",
+    "counter_count": 2,
     "risks": [
-     "기준선 회복 · sma20_ref 82.51 종가 회복"
+     "기준선 회복 · sma20_ref 82.51 종가 회복",
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
     ],
     "invalidation": {
      "conditions": [
@@ -8751,20 +8930,20 @@
       {
        "kind": "macro",
        "label": "달러 역행",
-       "value": 105.171,
-       "text": "달러인덱스가 20일선 105.171 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
+       "value": 105.174,
+       "text": "달러인덱스가 20일선 105.174 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
       },
       {
        "kind": "macro",
        "label": "금리 역행",
-       "value": 4.953,
-       "text": "미 10년물 금리가 20일선 4.953% 를 넘어서면 매수 판단을 철회합니다."
+       "value": 4.959,
+       "text": "미 10년물 금리가 20일선 4.959% 를 넘어서면 매수 판단을 철회합니다."
       },
       {
        "kind": "macro",
        "label": "위험 회피",
        "value": 30,
-       "text": "VIX 가 30 위로 급등하면(지금 17.65) 위험 회피 구간으로 보아 진입을 보류합니다."
+       "text": "VIX 가 30 위로 급등하면(지금 17.76) 위험 회피 구간으로 보아 진입을 보류합니다."
       },
       {
        "kind": "flow",
@@ -8784,7 +8963,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8805,7 +8984,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "82.52",
+      "detail": "84.94",
       "hard": true,
       "data": true,
       "info": false
@@ -8957,7 +9136,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "78.1 < 82.52",
+      "detail": "78.1 < 84.94",
       "hard": false,
       "data": false,
       "info": true
@@ -8965,7 +9144,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "82.52 < 88.09",
+      "detail": "84.94 < 88.09",
       "hard": false,
       "data": false,
       "info": true
@@ -8996,18 +9175,18 @@
     "side": "buy",
     "on": false,
     "purity": false,
-    "score": 3,
+    "score": 5.5,
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": 0.93,
+    "rr": 0.37,
     "rr_min": 1.2,
     "checks": [
      {
       "label": "점수",
       "ok": true,
       "required": true,
-      "detail": "3 / 기준 3점"
+      "detail": "5.5 / 기준 3점"
      },
      {
       "label": "고순도",
@@ -9031,7 +9210,7 @@
       "label": "손익비",
       "ok": false,
       "required": true,
-      "detail": "0.93 / 기준 1.2"
+      "detail": "0.37 / 기준 1.2"
      }
     ],
     "summary": "미충족 — 손익비 조건이 받쳐 주지 않습니다.",
@@ -9173,7 +9352,7 @@
       "name": "천연가스",
       "side": "buy",
       "entry_price": 3.689,
-      "return_pct": -2.22
+      "return_pct": -3.82
      }
     ],
     "orders": [],
@@ -9185,7 +9364,7 @@
       "order": false,
       "signal": false,
       "entry_price": 3.689,
-      "return_pct": -2.22
+      "return_pct": -3.82
      }
     ],
     "names": [
@@ -9204,11 +9383,11 @@
     "base": "최근 변곡(20일선 이탈) 2026-11-02 · D+35",
     "elapsed": 35,
     "hazard_10d": {
-     "prob_pct": 38.4,
-     "pct_rank": 88.6,
+     "prob_pct": 36.4,
+     "pct_rank": 85.4,
      "level": "caution",
      "label": "🟡 주의",
-     "s_norm": 0.7071,
+     "s_norm": 0.5658,
      "hold_days": 35,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "31~60일",
@@ -9217,10 +9396,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1948,
-     "10": 0.3533,
-     "20": 0.5932,
-     "30": 0.7475
+     "5": 0.1859,
+     "10": 0.3454,
+     "20": 0.5885,
+     "30": 0.7454
     },
     "prob_base": {
      "5": 0.1735,
@@ -9229,9 +9408,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 65.959237,
-     "0.5": 72.940051,
-     "0.75": 77.321947
+     "0.25": 67.380247,
+     "0.5": 74.760361,
+     "0.75": 79.3929
     },
     "upside_atr": {
      "0.25": 1.73,
@@ -9251,13 +9430,13 @@
     "basis": {
      "symbol": "CL=F",
      "contract": "CLG27.NYM",
-     "offset": 0.0,
-     "ratio": 1.0,
+     "offset": 0.010002,
+     "ratio": 1.000118,
      "date": "2026-12-22",
-     "continuous_close": 81.349998,
-     "contract_close": 81.349998,
+     "continuous_close": 84.919998,
+     "contract_close": 84.93,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 CLG27.NYM = 연속선 +0.0 (0.0%)"
+     "note": "2026-12-22 종가 기준 CLG27.NYM = 연속선 +0.010002 (0.012%)"
     },
     "n": 965,
     "sym_n": 71,
@@ -9292,8 +9471,8 @@
     "available": true,
     "side": "buy",
     "side_label": "매수",
-    "entry": 82.52,
-    "entry_fmt": "82.52",
+    "entry": 84.94,
+    "entry_fmt": "84.94",
     "entry_basis": "현재가(신규 진입 가정)",
     "stop": 76.5,
     "stop_fmt": "76.50",
@@ -9301,10 +9480,10 @@
     "tp1_fmt": "88.09",
     "tp2": 110.48,
     "tp2_fmt": "110.48",
-    "risk_usd": 6020,
-    "tp1_usd": 5570,
-    "tp2_usd": 27960,
-    "rr_ratio": 0.93,
+    "risk_usd": 8440,
+    "tp1_usd": 3150,
+    "tp2_usd": 25540,
+    "rr_ratio": 0.37,
     "targets_source": "연구실 저항·20일 고점 · 60일 고점",
     "contract_spec": {
      "multiplier": 1000,
@@ -9326,9 +9505,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "일반 변곡(3.0점 이상) · VIX 17.65(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "reason": "일반 변곡(3.0점 이상) · VIX 17.76(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -9361,10 +9540,10 @@
    "contract": "6AH27",
    "next_contract": "6AM27",
    "kiwoom_code": "6AH27",
-   "price": 0.6491,
-   "price_fmt": "0.64910",
+   "price": 0.64945,
+   "price_fmt": "0.64945",
    "prev_close": 0.6488,
-   "change_pct": 0.05,
+   "change_pct": 0.1,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -9416,21 +9595,21 @@
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-142.6 · 침체(-100↓) (전일 -150.7)",
+      "text": "-142.2 · 침체(-100↓) (전일 -150.7)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "36.5 · 중립 (전일 36.1)",
+      "text": "37.1 · 중립 (전일 36.1)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -0.9% · 60일 -4.5% · 200일 -7.1%",
+      "text": "20일 -0.8% · 60일 -4.4% · 200일 -7.1%",
       "tone": "buy"
      },
      {
@@ -9444,22 +9623,29 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
+      "tone": "warn"
      }
     ]
    },
@@ -9477,7 +9663,7 @@
      "p10_fmt": "0.63649",
      "p90_fmt": "0.65847",
      "up_pct": 53.7,
-     "chg_pct": -0.1,
+     "chg_pct": -0.2,
      "down_pct": 46.3,
      "flat_pct": 0.0,
      "hit_pct": 50.5,
@@ -9499,7 +9685,7 @@
      "p10_fmt": "0.62640",
      "p90_fmt": "0.67028",
      "up_pct": 53.2,
-     "chg_pct": -0.2,
+     "chg_pct": -0.3,
      "down_pct": 46.8,
      "flat_pct": 0.0,
      "hit_pct": 48.6,
@@ -9549,7 +9735,9 @@
     "next": "6AM27",
     "next_share_pct": 0.2
    },
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -9561,11 +9749,11 @@
     "side": "buy",
     "entry_date": "2026-12-09",
     "entry_price": 0.65731,
-    "price": 0.6492,
-    "return_pct": -1.23,
-    "pnl_usd": -811.0,
+    "price": 0.6496,
+    "return_pct": -1.17,
+    "pnl_usd": -771.0,
     "alert": "12/09 ★ 고순도 상승 신호 4.5점",
-    "asof": "2026-12-22 18:59 KST",
+    "asof": "2026-12-22 22:59 KST",
     "unit": "USD/AUD",
     "target1": 0.665,
     "target2": 0.6715,
@@ -9587,7 +9775,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9655,7 +9843,9 @@
     "side_label": "관망",
     "counter_argument": "MACD·CCI 상승 다이버전스 — CCI·MACD 동반 상승",
     "counter_count": 9,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
@@ -9688,7 +9878,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9709,7 +9899,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "0.6491",
+      "detail": "0.64945",
       "hard": true,
       "data": true,
       "info": false
@@ -9861,7 +10051,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "0.6476 < 0.6491",
+      "detail": "0.6476 < 0.64945",
       "hard": false,
       "data": false,
       "info": true
@@ -9869,7 +10059,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "0.6491 < 0.6549",
+      "detail": "0.64945 < 0.6549",
       "hard": false,
       "data": false,
       "info": true
@@ -10039,11 +10229,11 @@
     "base": null,
     "elapsed": 9,
     "hazard_10d": {
-     "prob_pct": 13.4,
-     "pct_rank": 7.9,
+     "prob_pct": 13.6,
+     "pct_rank": 8.6,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": -0.5477,
+     "s_norm": -0.5088,
      "hold_days": 9,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -10052,10 +10242,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1581,
-     "10": 0.3033,
-     "20": 0.5382,
-     "30": 0.7
+     "5": 0.1596,
+     "10": 0.3052,
+     "20": 0.5402,
+     "30": 0.7015
     },
     "prob_base": {
      "5": 0.1735,
@@ -10064,14 +10254,14 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 0.658151,
-     "0.5": 0.66666,
-     "0.75": 0.678682
+     "0.25": 0.658751,
+     "0.5": 0.667211,
+     "0.75": 0.679232
     },
     "upside_atr": {
      "0.25": 1.88,
-     "0.5": 3.6,
-     "0.75": 6.03
+     "0.5": 3.59,
+     "0.75": 6.02
     },
     "window": {
      "p10": 4.8,
@@ -10081,17 +10271,17 @@
      "p90": 66.0
     },
     "race": {
-     "t1_first": 0.025,
-     "stop_first": 0.975,
-     "n": 10577,
+     "t1_first": 0.043,
+     "stop_first": 0.957,
+     "n": 10721,
      "dist": {
-      "t1_atr": 3.26,
-      "stop_atr": -0.03
+      "t1_atr": 3.14,
+      "stop_atr": 0.09
      }
     },
     "race2": {
-     "t2_first": 0.016,
-     "stop_first": 0.983
+     "t2_first": 0.03,
+     "stop_first": 0.97
     },
     "levels": {
      "target1": 0.665,
@@ -10101,13 +10291,13 @@
     "basis": {
      "symbol": "6A=F",
      "contract": "6AH27.CME",
-     "offset": -0.0003,
-     "ratio": 0.999537,
+     "offset": -0.0001,
+     "ratio": 0.999846,
      "date": "2026-12-22",
-     "continuous_close": 0.64775,
-     "contract_close": 0.64745,
+     "continuous_close": 0.64955,
+     "contract_close": 0.64945,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 6AH27.CME = 연속선 -0.0003 (-0.046%)"
+     "note": "2026-12-22 종가 기준 6AH27.CME = 연속선 -0.0001 (-0.015%)"
     },
     "n": 951,
     "sym_n": 69,
@@ -10176,9 +10366,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.65(안정) · 지표 경계 0건)",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.76(안정) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -10211,10 +10401,10 @@
    "contract": "BTCF27",
    "next_contract": "BTCG27",
    "kiwoom_code": "BTCF27",
-   "price": 45400,
-   "price_fmt": "45,400",
+   "price": 45115,
+   "price_fmt": "45,115",
    "prev_close": 44665,
-   "change_pct": 1.65,
+   "change_pct": 1.01,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -10277,28 +10467,28 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 -1517 · 시그널 아래(약세)",
+      "text": "히스토그램 -1548 · 시그널 아래(약세)",
       "tone": "sell"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-159.1 · 침체(-100↓) (전일 -166.2)",
+      "text": "-159.7 · 침체(-100↓) (전일 -166.2)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "28.8 · 과매도 (전일 26.3)",
+      "text": "27.8 · 과매도 (전일 26.3)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 -10.7% · 60일 -33.9% · 200일 -35.6%",
+      "text": "20일 -11.2% · 60일 -34.3% · 200일 -36.0%",
       "tone": "buy"
      },
      {
@@ -10312,28 +10502,35 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(10637)의 50% 미만 (2147) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(10637)의 50% 미만 (3867) — 롤오버 저거래량 아티팩트",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -10352,7 +10549,7 @@
      "p10_fmt": "39,310",
      "p90_fmt": "48,825",
      "up_pct": 45.9,
-     "chg_pct": -1.4,
+     "chg_pct": -0.7,
      "down_pct": 54.1,
      "flat_pct": 0.0,
      "hit_pct": 48.5,
@@ -10374,7 +10571,7 @@
      "p10_fmt": "32,919",
      "p90_fmt": "51,900",
      "up_pct": 53.8,
-     "chg_pct": -2.1,
+     "chg_pct": -1.5,
      "down_pct": 46.2,
      "flat_pct": 0.0,
      "hit_pct": 47.9,
@@ -10396,7 +10593,7 @@
      "p10_fmt": "32,448",
      "p90_fmt": "73,175",
      "up_pct": 42.4,
-     "chg_pct": -1.5,
+     "chg_pct": -0.9,
      "down_pct": 57.6,
      "flat_pct": 0.0,
      "hit_pct": 56.4,
@@ -10415,7 +10612,7 @@
     "low_60": 44035,
     "high_60": 87700,
     "atr14": 1944,
-    "atr_pct": 4.28
+    "atr_pct": 4.31
    },
    "oi": {
     "date": "2026-12-18",
@@ -10424,7 +10621,9 @@
     "next": "BTCG27",
     "next_share_pct": 1.7
    },
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -10436,11 +10635,11 @@
     "side": "buy",
     "entry_date": "2026-12-18",
     "entry_price": 45500.0,
-    "price": 45370.0,
-    "return_pct": -0.29,
-    "pnl_usd": -650.0,
+    "price": 45135.0,
+    "return_pct": -0.8,
+    "pnl_usd": -1825.0,
     "alert": "12/17 바닥 매수 6점",
-    "asof": "2026-12-22 18:59 KST",
+    "asof": "2026-12-22 22:59 KST",
     "unit": "USD/BTC",
     "target1": 62515.0,
     "target2": 87700.0,
@@ -10462,7 +10661,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10520,7 +10719,7 @@
      "title": "③ 실제 진입 신호",
      "on": true,
      "status": "진입",
-     "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 7.12",
+     "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 8.25",
      "checks": [
       {
        "label": "점수",
@@ -10550,7 +10749,7 @@
        "label": "손익비",
        "ok": true,
        "required": true,
-       "detail": "7.12 / 기준 1.2"
+       "detail": "8.25 / 기준 1.2"
       }
      ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
@@ -10559,9 +10758,11 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "MACD 12,130,9 — 히스토그램 -1517 · 시그널 아래(약세)\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
+    "counter_argument": "MACD 12,130,9 — 히스토그램 -1548 · 시그널 아래(약세)\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
     "counter_count": 1,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
@@ -10573,20 +10774,20 @@
       {
        "kind": "macro",
        "label": "달러 역행",
-       "value": 105.171,
-       "text": "달러인덱스가 20일선 105.171 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
+       "value": 105.174,
+       "text": "달러인덱스가 20일선 105.174 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
       },
       {
        "kind": "macro",
        "label": "금리 역행",
-       "value": 4.953,
-       "text": "미 10년물 금리가 20일선 4.953% 를 넘어서면 매수 판단을 철회합니다."
+       "value": 4.959,
+       "text": "미 10년물 금리가 20일선 4.959% 를 넘어서면 매수 판단을 철회합니다."
       },
       {
        "kind": "macro",
        "label": "위험 회피",
        "value": 30,
-       "text": "VIX 가 30 위로 급등하면(지금 17.65) 위험 회피 구간으로 보아 진입을 보류합니다."
+       "text": "VIX 가 30 위로 급등하면(지금 17.76) 위험 회피 구간으로 보아 진입을 보류합니다."
       },
       {
        "kind": "flow",
@@ -10606,7 +10807,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10627,7 +10828,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "45400",
+      "detail": "45115",
       "hard": true,
       "data": true,
       "info": false
@@ -10779,7 +10980,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "44035 < 45400",
+      "detail": "44035 < 45115",
       "hard": false,
       "data": false,
       "info": true
@@ -10787,7 +10988,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "45400 < 62040",
+      "detail": "45115 < 62040",
       "hard": false,
       "data": false,
       "info": true
@@ -10822,7 +11023,7 @@
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": 7.12,
+    "rr": 8.25,
     "rr_min": 1.2,
     "checks": [
      {
@@ -10853,10 +11054,10 @@
       "label": "손익비",
       "ok": true,
       "required": true,
-      "detail": "7.12 / 기준 1.2"
+      "detail": "8.25 / 기준 1.2"
      }
     ],
-    "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 7.12",
+    "summary": "진입 조건 충족 — 점수 4.5점 · 거시·수급 지지 · 손익비 8.25",
     "note": ""
    },
    "lock": {
@@ -11000,11 +11201,11 @@
     "base": null,
     "elapsed": 2,
     "hazard_10d": {
-     "prob_pct": 17.5,
-     "pct_rank": 22.3,
+     "prob_pct": 16.8,
+     "pct_rank": 19.3,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": -0.0235,
+     "s_norm": -0.1066,
      "hold_days": 2,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -11013,10 +11214,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.147,
-     "10": 0.2667,
-     "20": 0.4737,
-     "30": 0.6323
+     "5": 0.145,
+     "10": 0.2643,
+     "20": 0.471,
+     "30": 0.6301
     },
     "prob_base": {
      "5": 0.1735,
@@ -11025,9 +11226,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 49069.827195,
-     "0.5": 52394.164698,
-     "0.75": 57273.747815
+     "0.25": 48769.827195,
+     "0.5": 52094.164698,
+     "0.75": 56973.747815
     },
     "upside_atr": {
      "0.25": 1.88,
@@ -11042,17 +11243,17 @@
      "p90": 66.1
     },
     "race": {
-     "t1_first": 0.227,
-     "stop_first": 0.753,
-     "n": 7000,
+     "t1_first": 0.205,
+     "stop_first": 0.776,
+     "n": 6924,
      "dist": {
-      "t1_atr": 8.8,
-      "stop_atr": 1.29
+      "t1_atr": 8.95,
+      "stop_atr": 1.14
      }
     },
     "race2": {
-     "t2_first": 0.113,
-     "stop_first": 0.787
+     "t2_first": 0.103,
+     "stop_first": 0.805
     },
     "levels": {
      "target1": 62515.0,
@@ -11062,13 +11263,13 @@
     "basis": {
      "symbol": "BTC=F",
      "contract": "BTC=F",
-     "offset": 45.0,
-     "ratio": 1.000983,
+     "offset": -20.0,
+     "ratio": 0.999557,
      "date": "2026-12-22",
-     "continuous_close": 45775.0,
-     "contract_close": 45820.0,
+     "continuous_close": 45135.0,
+     "contract_close": 45115.0,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 BTC=F = 연속선 +45.0 (0.098%)"
+     "note": "2026-12-22 종가 기준 BTC=F = 연속선 -20.0 (-0.044%)"
     },
     "n": 852,
     "sym_n": 64,
@@ -11137,9 +11338,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "일반 변곡(3.0점 이상) · VIX 17.65(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "reason": "일반 변곡(3.0점 이상) · VIX 17.76(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -11255,21 +11456,21 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
@@ -11277,6 +11478,13 @@
       "code": "LEVEL_RECLAIM_UP",
       "label": "리스크 · 기준선 회복",
       "text": "neckline 58.5 종가 회복",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -11368,7 +11576,8 @@
     "next_share_pct": 31.3
    },
    "risks": [
-    "기준선 회복 · neckline 58.5 종가 회복"
+    "기준선 회복 · neckline 58.5 종가 회복",
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
    ],
    "macro_event_guard": null,
    "source": {
@@ -11391,7 +11600,7 @@
      "oi_date": "2026-12-18",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -11491,7 +11700,8 @@
     "counter_argument": "점수 여유 없음 — 3점 — 기준 3점 턱걸이입니다. 한 지표만 뒤집혀도 판정이 중립으로 돌아갑니다.",
     "counter_count": 3,
     "risks": [
-     "기준선 회복 · neckline 58.5 종가 회복"
+     "기준선 회복 · neckline 58.5 종가 회복",
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
     ],
     "invalidation": {
      "conditions": [
@@ -11504,20 +11714,20 @@
       {
        "kind": "macro",
        "label": "달러 역행",
-       "value": 105.171,
-       "text": "달러인덱스가 20일선 105.171 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
+       "value": 105.174,
+       "text": "달러인덱스가 20일선 105.174 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
       },
       {
        "kind": "macro",
        "label": "금리 역행",
-       "value": 4.953,
-       "text": "미 10년물 금리가 20일선 4.953% 를 넘어서면 매수 판단을 철회합니다."
+       "value": 4.959,
+       "text": "미 10년물 금리가 20일선 4.959% 를 넘어서면 매수 판단을 철회합니다."
       },
       {
        "kind": "macro",
        "label": "위험 회피",
        "value": 30,
-       "text": "VIX 가 30 위로 급등하면(지금 17.65) 위험 회피 구간으로 보아 진입을 보류합니다."
+       "text": "VIX 가 30 위로 급등하면(지금 17.76) 위험 회피 구간으로 보아 진입을 보류합니다."
       },
       {
        "kind": "flow",
@@ -11537,7 +11747,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11975,8 +12185,8 @@
      "offset": 0.0,
      "ratio": 1.0,
      "date": "2026-12-21",
-     "continuous_close": 59.450001,
-     "contract_close": 59.450001,
+     "continuous_close": 59.5,
+     "contract_close": 59.5,
      "source": "active_contract",
      "note": "2026-12-21 종가 기준 HEG27.CME = 연속선 +0.0 (0.0%)"
     },
@@ -12047,9 +12257,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "일반 변곡(3.0점 이상) · VIX 17.65(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "reason": "일반 변곡(3.0점 이상) · VIX 17.76(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -12082,10 +12292,10 @@
    "contract": "PAH27",
    "next_contract": "PAM27",
    "kiwoom_code": "PAH27",
-   "price": 903.5,
-   "price_fmt": "903.50",
+   "price": 903,
+   "price_fmt": "903.00",
    "prev_close": 903.9,
-   "change_pct": -0.04,
+   "change_pct": -0.1,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
@@ -12130,28 +12340,28 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 10 · 시그널 위(강세)",
+      "text": "히스토그램 9.94 · 시그널 위(강세)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-87.2 · 중립 (전일 -90.7)",
+      "text": "-87.4 · 중립 (전일 -90.7)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "45.6 · 중립 (전일 45.6)",
+      "text": "45.5 · 중립 (전일 45.6)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 0.3% · 60일 -9.8% · 200일 -28.4%",
+      "text": "20일 0.2% · 60일 -9.9% · 200일 -28.4%",
       "tone": "sell"
      },
      {
@@ -12165,22 +12375,29 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
+      "tone": "warn"
      }
     ]
    },
@@ -12198,7 +12415,7 @@
      "p10_fmt": "843.81",
      "p90_fmt": "989.45",
      "up_pct": 39.6,
-     "chg_pct": 1.2,
+     "chg_pct": 1.3,
      "down_pct": 60.4,
      "flat_pct": 0.0,
      "hit_pct": 49.1,
@@ -12220,7 +12437,7 @@
      "p10_fmt": "718.36",
      "p90_fmt": "995.65",
      "up_pct": 58.4,
-     "chg_pct": 0.7,
+     "chg_pct": 0.8,
      "down_pct": 41.6,
      "flat_pct": 0.0,
      "hit_pct": 39.3,
@@ -12242,7 +12459,7 @@
      "p10_fmt": "655.17",
      "p90_fmt": "1,152.97",
      "up_pct": 37.4,
-     "chg_pct": -3.8,
+     "chg_pct": -3.7,
      "down_pct": 62.7,
      "flat_pct": 0.0,
      "hit_pct": 43.5,
@@ -12255,13 +12472,13 @@
    "levels": {
     "support": 831.1,
     "resistance": 966,
-    "stop": 977.43,
+    "stop": 977.47,
     "low_20": 831.1,
     "high_20": 966,
     "low_60": 831.1,
     "high_60": 1219.5,
-    "atr14": 22.86,
-    "atr_pct": 2.53
+    "atr14": 22.93,
+    "atr_pct": 2.54
    },
    "oi": {
     "date": "2026-12-21",
@@ -12270,7 +12487,9 @@
     "next": "PAM27",
     "next_share_pct": 4.8
    },
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -12282,11 +12501,11 @@
     "side": "buy",
     "entry_date": "2026-12-15",
     "entry_price": 889.0,
-    "price": 905.5,
-    "return_pct": 1.86,
-    "pnl_usd": 1650.0,
+    "price": 904.5,
+    "return_pct": 1.74,
+    "pnl_usd": 1550.0,
     "alert": "12/01 상승 신호 5.5점",
-    "asof": "2026-12-22 18:59 KST",
+    "asof": "2026-12-22 22:59 KST",
     "unit": "USD/oz",
     "target1": 973.0,
     "target2": 1019.0,
@@ -12306,7 +12525,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -12356,9 +12575,9 @@
      "break_up_fmt": "966.00",
      "break_down": 831.1,
      "break_down_fmt": "831.10",
-     "invalidation": 977.43,
-     "invalidation_fmt": "977.43",
-     "text": "방향 판단 보류 — 저항 966.00 돌파 시 매수 변곡, 지지 831.10 이탈 시 매도 변곡으로 판단이 바뀝니다. 무효선 977.43."
+     "invalidation": 977.47,
+     "invalidation_fmt": "977.47",
+     "text": "방향 판단 보류 — 저항 966.00 돌파 시 매수 변곡, 지지 831.10 이탈 시 매도 변곡으로 판단이 바뀝니다. 무효선 977.47."
     },
     "s3_entry": {
      "title": "③ 실제 진입 신호",
@@ -12374,14 +12593,16 @@
     "side_label": "관망",
     "counter_argument": "COT 52주 바닥 극단 — 52주 수급 백분위 0.0% 바닥 극단치",
     "counter_count": 9,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
        "kind": "price",
        "label": "무효화 가격선",
-       "value": 977.43,
-       "text": "종가가 977.43 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
+       "value": 977.47,
+       "text": "종가가 977.47 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
       },
       {
        "kind": "price",
@@ -12397,8 +12618,8 @@
       }
      ],
      "text": "방향을 정하기 전입니다 — 위 변곡 가격을 넘거나 무효선을 이탈할 때 판단이 바뀝니다.",
-     "price": 977.43,
-     "price_fmt": "977.43"
+     "price": 977.47,
+     "price_fmt": "977.47"
     },
     "note": "반대 근거와 무효 조건을 먼저 읽고, 하나라도 살아 있으면 진입하지 않습니다."
    },
@@ -12407,7 +12628,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -12428,7 +12649,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "903.5",
+      "detail": "903",
       "hard": true,
       "data": true,
       "info": false
@@ -12580,7 +12801,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "831.1 < 903.5",
+      "detail": "831.1 < 903",
       "hard": false,
       "data": false,
       "info": true
@@ -12588,7 +12809,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "903.5 < 966",
+      "detail": "903 < 966",
       "hard": false,
       "data": false,
       "info": true
@@ -12756,11 +12977,11 @@
     "base": null,
     "elapsed": 5,
     "hazard_10d": {
-     "prob_pct": 19.1,
-     "pct_rank": 32.5,
+     "prob_pct": 19.9,
+     "pct_rank": 36.1,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": 0.1577,
+     "s_norm": 0.2448,
      "hold_days": 5,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -12769,10 +12990,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1708,
-     "10": 0.3089,
-     "20": 0.5329,
-     "30": 0.6871
+     "5": 0.1763,
+     "10": 0.3185,
+     "20": 0.5468,
+     "30": 0.6992
     },
     "prob_base": {
      "5": 0.1735,
@@ -12781,14 +13002,14 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 940.295838,
-     "0.5": 979.619536,
-     "0.75": 1035.404318
+     "0.25": 945.198641,
+     "0.5": 985.562558,
+     "0.75": 1041.750965
     },
     "upside_atr": {
-     "0.25": 1.85,
-     "0.5": 3.57,
-     "0.75": 6.01
+     "0.25": 1.84,
+     "0.5": 3.6,
+     "0.75": 6.05
     },
     "window": {
      "p10": 1.8,
@@ -12798,17 +13019,17 @@
      "p90": 35.8
     },
     "race": {
-     "t1_first": 0.592,
-     "stop_first": 0.406,
-     "n": 7844,
+     "t1_first": 0.619,
+     "stop_first": 0.38,
+     "n": 5884,
      "dist": {
-      "t1_atr": 3.28,
-      "stop_atr": 3.63
+      "t1_atr": 3.05,
+      "stop_atr": 3.84
      }
     },
     "race2": {
-     "t2_first": 0.486,
-     "stop_first": 0.507
+     "t2_first": 0.498,
+     "stop_first": 0.494
     },
     "levels": {
      "target1": 973.0,
@@ -12818,13 +13039,13 @@
     "basis": {
      "symbol": "PA=F",
      "contract": "PAH27.NYM",
-     "offset": -7.5,
-     "ratio": 0.991803,
+     "offset": -1.5,
+     "ratio": 0.998342,
      "date": "2026-12-22",
-     "continuous_close": 915.0,
-     "contract_close": 907.5,
+     "continuous_close": 904.5,
+     "contract_close": 903.0,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 PAH27.NYM = 연속선 -7.5 (-0.82%)"
+     "note": "2026-12-22 종가 기준 PAH27.NYM = 연속선 -1.5 (-0.166%)"
     },
     "n": 952,
     "sym_n": 77,
@@ -12893,9 +13114,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.65(안정) · 지표 경계 0건)",
+    "reason": "방향 판정이 없어 진입하지 않습니다(VIX 17.76(안정) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -12928,10 +13149,10 @@
    "contract": "ESH27",
    "next_contract": "ESM27",
    "kiwoom_code": "ESH27",
-   "price": 7390.25,
-   "price_fmt": "7,390.25",
+   "price": 7374.75,
+   "price_fmt": "7,374.75",
    "prev_close": 7414.75,
-   "change_pct": -0.33,
+   "change_pct": -0.54,
    "price_date": "2026-12-22",
    "price_basis": "판정 엔진 종가",
    "change_spliced": true,
@@ -12976,28 +13197,28 @@
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 30.87 · 시그널 위(강세)",
+      "text": "히스토그램 29.15 · 시그널 위(강세)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-55.9 · 중립 (전일 -58.2)",
+      "text": "-59.9 · 중립 (전일 -58.2)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "54.9 · 중립 (전일 56.0)",
+      "text": "54.2 · 중립 (전일 56.0)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 2.2% · 60일 -1.5% · 200일 -0.3%",
+      "text": "20일 2.0% · 60일 -1.7% · 200일 -0.5%",
       "tone": "sell"
      },
      {
@@ -13011,28 +13232,35 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
       "kind": "guard",
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
-      "text": "당일 거래량이 직전 60거래일 중위값(1791568)의 50% 미만 (95570) — 롤오버 저거래량 아티팩트",
+      "text": "당일 거래량이 직전 60거래일 중위값(1791568)의 50% 미만 (168906) — 롤오버 저거래량 아티팩트",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -13051,7 +13279,7 @@
      "p10_fmt": "7,075.78",
      "p90_fmt": "7,684.69",
      "up_pct": 54,
-     "chg_pct": 0.5,
+     "chg_pct": 0.7,
      "down_pct": 46,
      "flat_pct": 0.0,
      "hit_pct": 55.1,
@@ -13073,7 +13301,7 @@
      "p10_fmt": "6,662.51",
      "p90_fmt": "7,861.70",
      "up_pct": 67,
-     "chg_pct": 1.7,
+     "chg_pct": 1.9,
      "down_pct": 33,
      "flat_pct": 0.0,
      "hit_pct": 59.8,
@@ -13095,7 +13323,7 @@
      "p10_fmt": "5,964.49",
      "p90_fmt": "7,954.13",
      "up_pct": 78.3,
-     "chg_pct": -1.0,
+     "chg_pct": -0.8,
      "down_pct": 21.7,
      "flat_pct": 0.0,
      "hit_pct": 74.3,
@@ -13113,11 +13341,13 @@
     "high_20": 7438.25,
     "low_60": 6862.25,
     "high_60": 7897.5,
-    "atr14": 148.48,
-    "atr_pct": 2.01
+    "atr14": 149.96,
+    "atr_pct": 2.03
    },
    "oi": null,
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -13138,7 +13368,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -13206,7 +13436,9 @@
     "side_label": "관망",
     "counter_argument": "MACD·CCI 상승 다이버전스 — CCI·MACD 동반 상승",
     "counter_count": 9,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
@@ -13239,7 +13471,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -13260,7 +13492,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "7390.25",
+      "detail": "7374.75",
       "hard": true,
       "data": true,
       "info": false
@@ -13412,7 +13644,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "6898 < 7390.25",
+      "detail": "6898 < 7374.75",
       "hard": false,
       "data": false,
       "info": true
@@ -13420,7 +13652,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "7390.25 < 7438.3",
+      "detail": "7374.75 < 7438.3",
       "hard": false,
       "data": false,
       "info": true
@@ -13595,11 +13827,11 @@
     "base": "최근 변곡(20일선 회복) 2026-12-18 · D+2",
     "elapsed": 2,
     "hazard_10d": {
-     "prob_pct": 24.6,
-     "pct_rank": 55.6,
+     "prob_pct": 23.9,
+     "pct_rank": 52.8,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": 0.6967,
+     "s_norm": 0.6296,
      "hold_days": 2,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -13608,9 +13840,9 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1856,
-     "10": 0.333,
-     "20": 0.5695,
+     "5": 0.1842,
+     "10": 0.3319,
+     "20": 0.5691,
      "30": 0.72
     },
     "prob_base": {
@@ -13620,9 +13852,9 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 7665.180454,
-     "0.5": 7925.013317,
-     "0.75": 8291.748843
+     "0.25": 7652.172419,
+     "0.5": 7914.599031,
+     "0.75": 8284.99545
     },
     "upside_atr": {
      "0.25": 1.85,
@@ -13642,13 +13874,13 @@
     "basis": {
      "symbol": "ES=F",
      "contract": "ESH27.CME",
-     "offset": -0.25,
-     "ratio": 0.999966,
+     "offset": 0.25,
+     "ratio": 1.000034,
      "date": "2026-12-22",
-     "continuous_close": 7412.5,
-     "contract_close": 7412.25,
+     "continuous_close": 7374.75,
+     "contract_close": 7375.0,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 ESH27.CME = 연속선 -0.25 (-0.003%)"
+     "note": "2026-12-22 종가 기준 ESH27.CME = 연속선 +0.25 (0.003%)"
     },
     "n": 957,
     "sym_n": 54,
@@ -13717,9 +13949,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "월물 교체로 판정을 보류했습니다(VIX 17.65(안정) · 지표 경계 0건)",
+    "reason": "월물 교체로 판정을 보류했습니다(VIX 17.76(안정) · 지표 경계 0건)",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
@@ -13837,21 +14069,21 @@
       "kind": "macro",
       "code": "MACRO_DXY",
       "label": "거시 · 달러인덱스",
-      "text": "106.063 (-0.09%) · 20일선 위(상승)",
+      "text": "106.129 (-0.03%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_US10Y",
       "label": "거시 · 미국 10년물",
-      "text": "5.01 (0.62%) · 20일선 위(상승)",
+      "text": "5.024 (0.28%) · 20일선 위(상승)",
       "tone": "flat"
      },
      {
       "kind": "macro",
       "code": "MACRO_VIX",
       "label": "거시 · VIX",
-      "text": "17.65 (3.82%) · 20일선 아래(하락)",
+      "text": "17.76 (4.47%) · 20일선 아래(하락)",
       "tone": "flat"
      },
      {
@@ -13859,6 +14091,13 @@
       "code": "VOL_ARTIFACT",
       "label": "거래량 아티팩트",
       "text": "당일 거래량 0 (야후 데이터 결측)",
+      "tone": "warn"
+     },
+     {
+      "kind": "risk",
+      "code": "MACRO_SHOCK",
+      "label": "리스크 · 거시 충격 경계",
+      "text": "WTI 원유 일간 +3.64% 급변 (84.92)",
       "tone": "warn"
      }
     ]
@@ -13943,7 +14182,9 @@
     "atr_pct": 1.48
    },
    "oi": null,
-   "risks": [],
+   "risks": [
+    "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+   ],
    "macro_event_guard": null,
    "source": {
     "filter": "live",
@@ -13959,7 +14200,7 @@
     "return_pct": 1.09,
     "pnl_usd": 1535.83,
     "alert": "12/18 바닥 매수 4.5점",
-    "asof": "2026-12-22 18:59 KST",
+    "asof": "2026-12-22 22:59 KST",
     "unit": "pt",
     "target1": 22805.4,
     "target2": 25072.25,
@@ -13979,7 +14220,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2026-12-22 19:03 KST"
+    "checked_at": "2026-12-22 23:03 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -14078,7 +14319,9 @@
     "side_label": "매수",
     "counter_argument": "손익비 미달 — 1.11 — 기준 1.2 에 못 미칩니다. 목표까지 거리가 손절 거리보다 짧습니다.",
     "counter_count": 2,
-    "risks": [],
+    "risks": [
+     "거시 충격 경계 · WTI 원유 일간 +3.64% 급변 (84.92)"
+    ],
     "invalidation": {
      "conditions": [
       {
@@ -14090,20 +14333,20 @@
       {
        "kind": "macro",
        "label": "달러 역행",
-       "value": 105.171,
-       "text": "달러인덱스가 20일선 105.171 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
+       "value": 105.174,
+       "text": "달러인덱스가 20일선 105.174 위에서 전일 대비 +0.5% 이상 더 오르면 매수 근거가 약해집니다."
       },
       {
        "kind": "macro",
        "label": "금리 역행",
-       "value": 4.953,
-       "text": "미 10년물 금리가 20일선 4.953% 를 넘어서면 매수 판단을 철회합니다."
+       "value": 4.959,
+       "text": "미 10년물 금리가 20일선 4.959% 를 넘어서면 매수 판단을 철회합니다."
       },
       {
        "kind": "macro",
        "label": "위험 회피",
        "value": 30,
-       "text": "VIX 가 30 위로 급등하면(지금 17.65) 위험 회피 구간으로 보아 진입을 보류합니다."
+       "text": "VIX 가 30 위로 급등하면(지금 17.76) 위험 회피 구간으로 보아 진입을 보류합니다."
       }
      ],
      "text": "종가가 무효선 21,711.00 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
@@ -14117,7 +14360,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2026-12-22 19:03 KST",
+    "checked_at": "2026-12-22 23:03 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -14507,11 +14750,11 @@
     "base": null,
     "elapsed": 2,
     "hazard_10d": {
-     "prob_pct": 21.2,
-     "pct_rank": 41.7,
+     "prob_pct": 21.5,
+     "pct_rank": 43.2,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": 0.3716,
+     "s_norm": 0.4055,
      "hold_days": 2,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -14520,10 +14763,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1757,
-     "10": 0.3171,
-     "20": 0.5495,
-     "30": 0.7062
+     "5": 0.1774,
+     "10": 0.3199,
+     "20": 0.5532,
+     "30": 0.7092
     },
     "prob_base": {
      "5": 0.1735,
@@ -14532,12 +14775,12 @@
      "30": 0.7024
     },
     "upside": {
-     "0.25": 22820.695167,
-     "0.5": 23387.993596,
-     "0.75": 24196.064033
+     "0.25": 22837.557077,
+     "0.5": 23408.153752,
+     "0.75": 24216.224189
     },
     "upside_atr": {
-     "0.25": 1.85,
+     "0.25": 1.84,
      "0.5": 3.57,
      "0.75": 6.02
     },
@@ -14549,17 +14792,17 @@
      "p90": 52.6
     },
     "race": {
-     "t1_first": 0.418,
-     "stop_first": 0.58,
-     "n": 7544,
+     "t1_first": 0.436,
+     "stop_first": 0.562,
+     "n": 7232,
      "dist": {
-      "t1_atr": 1.8,
-      "stop_atr": 1.51
+      "t1_atr": 1.74,
+      "stop_atr": 1.58
      }
     },
     "race2": {
-     "t2_first": 0.117,
-     "stop_first": 0.862
+     "t2_first": 0.127,
+     "stop_first": 0.852
     },
     "levels": {
      "target1": 22805.4,
@@ -14569,13 +14812,13 @@
     "basis": {
      "symbol": "^HSI",
      "contract": "^HSI",
-     "offset": -20.160156,
-     "ratio": 0.999095,
+     "offset": 0.0,
+     "ratio": 1.0,
      "date": "2026-12-22",
-     "continuous_close": 22282.730469,
-     "contract_close": 22262.570312,
+     "continuous_close": 22230.679688,
+     "contract_close": 22230.679688,
      "source": "active_contract",
-     "note": "2026-12-22 종가 기준 ^HSI = 연속선 -20.160156 (-0.09%)"
+     "note": "2026-12-22 종가 기준 ^HSI = 연속선 +0.0 (0.0%)"
     },
     "n": 938,
     "sym_n": 82,
@@ -14644,9 +14887,9 @@
     "macro_warn": 0,
     "macro_events": 0,
     "vix_warn": 0,
-    "vix": 17.65,
+    "vix": 17.76,
     "vix_state": "안정",
-    "reason": "일반 변곡(3.0점 이상) · VIX 17.65(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
+    "reason": "일반 변곡(3.0점 이상) · VIX 17.76(안정) · 지표 경계 0건 → 정찰 비중 30~50%",
     "rule": "★ 고순도 & 거시 경계 0건 → 주력 비중 70~100% · ★ 고순도 & 경계 1건 이상 → 분할·축소 50% · 일반 변곡(3.0점 이상) & 경계 0건 → 정찰 비중 30~50% · 일반 변곡 & 경계 1건 이상 → 최소 탐색 20~30%(경계 주의) · 관망/보류 → 0%(진입 보류)"
    },
    "high_purity_pinned": false,
