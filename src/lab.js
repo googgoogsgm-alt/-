@@ -798,29 +798,6 @@ function labOrderPill(c, cx, cy, ord, w, h) {
   c.restore();
 }
 
-/* 캔버스 텍스처 — 연구실 화면은 1400×602·420×500 처럼 NPOT(2의 거듭제곱 아님)이라
-   폰 GPU 에서 밉맵을 만들지 못하면 **멀리서 검게** 보인다(2026-12-08 실서버에서 확인).
-   (?v=139) 2의 거듭제곱 캔버스(전광판·연구대·기록판·기둥 라벨)는 밉맵 + 삼선형 필터 +
-   비등방성 필터(maxAniso, 최대 8)로 비스듬히·멀리 볼 때도 글씨가 또렷하고,
-   NPOT 캔버스는 밉맵 없이 선형 필터로 올린다. */
-function labCanvasTex(cv) {
-  var t = new THREE.CanvasTexture(cv);
-  t.encoding = THREE.sRGBEncoding;
-  t.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
-  var w = cv && cv.width ? cv.width : 0, h = cv && cv.height ? cv.height : 0;
-  var pot = w > 0 && h > 0 && (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
-  if (pot) {
-    t.generateMipmaps = true;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.magFilter = THREE.LinearFilter;
-  } else {
-    t.generateMipmaps = false;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-  }
-  return t;
-}
-
 /* ── 색·재질 ─────────────────────────────────────────────── */
 function labMats() {
   if (LAB.M) return LAB.M;
@@ -1724,6 +1701,9 @@ function labApplyData(d, src) {
   if (Array.isArray(d.slots)) d = Object.assign({}, d, { slots: labSortSlots(d.slots.slice()) });
   LAB.data = d;
   LAB.source = src || 'file';
+  /* ⚠️ (?v=149) 1단계-B — labLoadData 가 받은 자료를 미래관도 같은 시각에 받은 것으로 표시한다.
+     (3F 첫 진입 때 labOnEnter→labLoadData 와 fhReload 가 같은 lab_research.json 을 두 번 받던 것을 1회로) */
+  try { FH.dataAt = Date.now(); } catch (eRa) {}
   labDrawBoard();
   for (var i = 0; i < LAB.stations.length; i++) labDrawStation(LAB.stations[i]);
   labRefreshTextures();
@@ -1759,134 +1739,10 @@ function labSlotData(i) {
   return sl[i] || null;
 }
 
-/* ══════════════════════════════════════════════════════════════
-   🔒 (?v=123) 2층 본사(회의실·경리과) + 3층 변곡 연구실 — 회장님 전용 잠금
-   · 관리자 PIN을 통과한 기기(mg_admin_device_v1 / mg_chairman_verified_v1)만 2·3층에 들어간다.
-   · 엘리베이터·포털·텔레포트·좌석·setFloor API 모두 labLocked() 한 곳을 거친다.
-   · 잠긴 동안에는 lab_research.json · accounting_books.json 도 요청조차 하지 않는다.
-   ══════════════════════════════════════════════════════════════ */
-var LAB_LOCK = { KEY: 'mg_admin_device_v1', KEY2: 'mg_chairman_verified_v1', unlocked: false, busy: false, where: '', pending: null };
-
-/* 잠금 창의 제목·안내 — 가려는 곳(where)에 맞춰 2층·3층 모두 자연스럽게 보여 준다 */
-function labLockCopy(where) {
-  var w = String(where || '3F 변곡 연구실');
-  var is2 = /^2F|^2층/.test(w);
-  var isFh = /미래관/.test(w);
-  return {
-    title: is2 ? '2층 본사 · 회장님 전용' : '회장님 전용 핵심 연구실',
-    sub: is2
-      ? '2층 회의실·경리과는 회장님 전용입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.'
-      : (isFh
-        ? '3층 유리 돔 미래관은 우리 회사 핵심 연구실입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.'
-        : '3층 변곡 연구실은 우리 회사 핵심 연구실입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.'),
-    msg: '🔒 ' + w + ' · 회장님 전용입니다 (관리자 PIN 필요)'
-  };
-}
-
-function labLocked() {
-  if (LAB_LOCK.unlocked) return false;
-  try { if (localStorage.getItem(LAB_LOCK.KEY) === '1') return false; } catch (e) {}
-  try { if (localStorage.getItem(LAB_LOCK.KEY2) === '1') return false; } catch (e) {}
-  return true;
-}
-
-function labLockClose() {
-  var m = $('labLockModal');
-  if (m) hideOverlay('labLockModal');
-}
-
-/* where: 가려는 곳 이름 · run: PIN을 통과한 뒤에 할 일(그 층/그 자리로 이동).
-   이미 인증된 기기면 창을 띄우지 않고 run 을 바로 실행한다 — PIN 한 번으로 2·3층이 모두 열린다. */
-function labRequireAdmin(where, run) {
-  if (!labLocked()) {
-    if (typeof run === 'function') { try { run(); } catch (e) {} }
-    return true;
-  }
-  LAB_LOCK.where = where || '3F 변곡 연구실';
-  if (typeof run === 'function') LAB_LOCK.pending = run;
-  var c = labLockCopy(LAB_LOCK.where);
-  var ttl = $('lab-lock-title');
-  if (ttl) ttl.textContent = c.title;
-  var sub = $('lab-lock-sub');
-  if (sub) sub.innerHTML = c.sub;
-  var msg = $('lab-lock-msg');
-  if (msg) { msg.textContent = c.msg; msg.style.color = ''; }
-  var pin = $('lab-lock-pin');
-  if (pin) pin.value = '';
-  if (!$('labLockModal')) { toast(c.msg, 3200); return false; }
-  showOverlay('labLockModal');
-  setTimeout(function () { try { $('lab-lock-pin').focus(); } catch (e) {} }, 140);
-  return false;
-}
-
-function labLockSubmit() {
-  var el = $('lab-lock-pin');
-  if (!el || LAB_LOCK.busy) return;
-  var msg = $('lab-lock-msg');
-  var pin = (el.value || '').trim();
-  if (pin.length < 4) {
-    if (msg) msg.textContent = '관리자 PIN은 4자리 이상입니다.';
-    return;
-  }
-  LAB_LOCK.busy = true;
-  var btn = $('lab-lock-go');
-  if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
-  function done(res) {
-    LAB_LOCK.busy = false;
-    if (btn) { btn.disabled = false; btn.textContent = '🔓 인증'; }
-    if (!res || !res.ok) {
-      if (msg) msg.textContent = (res && res.error === 'net')
-        ? 'PIN 확인 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요.'
-        : '🔒 PIN이 맞지 않습니다. 회장님만 들어갈 수 있습니다.';
-      el.value = '';
-      return;
-    }
-    try { if (typeof adminDeviceMark === 'function') adminDeviceMark(); } catch (e) {}
-    try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {}
-    LAB_LOCK.unlocked = true;
-    /* (?v=123) 회장님 인증 — 희망이도 이 기기를 회장님으로 알아본다 */
-    try { if (typeof heemangChairmanOn === 'function') heemangChairmanOn({ via: 'lab' }); } catch (e) {}
-    LAB_ORDER.pin = pin;                       // 방금 넣은 PIN — 이번 접속 동안 서버 공유에 쓴다
-    if (msg) msg.textContent = '🔓 인증되었습니다 — 가려던 곳으로 안내합니다.';
-    if (msg) msg.style.color = '#7df0b0';
-    setTimeout(function () {
-      labLockClose();
-      if (msg) msg.style.color = '';
-      LAB.promise = null;
-      labLoadData();
-      try { labOrderLoad(true); } catch (e) {}
-      /* (?v=123) 인증 직후에는 **방금 가려던 층/자리**로 바로 간다(2F 회의실 · 2F 경리과 · 3F) */
-      var go = LAB_LOCK.pending;
-      LAB_LOCK.pending = null;
-      if (typeof go === 'function') { try { go(); return; } catch (e) {} }
-      towerRide(3);
-    }, 520);
-  }
-  try {
-    if (typeof PANELS !== 'undefined' && PANELS && PANELS.verify) {
-      PANELS.verify(pin).then(done).catch(function () { done({ ok: false, error: 'net' }); });
-    } else {
-      done({ ok: false, error: 'net' });
-    }
-  } catch (e) { done({ ok: false, error: 'net' }); }
-}
-
-function labLockBind() {
-  var m = $('labLockModal');
-  if (!m || m.__labLockBound) return;
-  m.__labLockBound = true;
-  var cl = $('lab-lock-close');
-  if (cl) cl.addEventListener('click', labLockClose);
-  m.addEventListener('click', function (e) {
-    if (e.target === m && performance.now() - state.modalOpenedAt > 400) labLockClose();
-  });
-  var go = $('lab-lock-go');
-  if (go) go.addEventListener('click', labLockSubmit);
-  var pin = $('lab-lock-pin');
-  if (pin) pin.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); labLockSubmit(); }
-  });
-}
+/* ⚠️ (?v=149) 1단계-B 경량화 — 🔒 잠금 게이트(LAB_LOCK · labLocked · labRequireAdmin · labLockSubmit ·
+   labLockClose · labLockBind · labLockCopy)는 index.template.html 본문(상주)으로 이관했다.
+   lab.js 는 지연 로딩(js/lab.js)이므로, 잠금 판정은 항상 상주 게이트(labLocked)를 쓴다(fail-closed).
+   labCanvasTex · labEsc 도 상주 헬퍼로 옮겼다(27F·108F 지연 모듈이 함께 쓴다). */
 
 /* ══════════════════════════════════════════════════════════════
    📈 1층 종목방·수익율 판넬 연동 — positions.json 한 곳만 쓴다
@@ -2274,11 +2130,6 @@ function updateLab(dt) {
    ══════════════════════════════════════════════════════════════ */
 var LAB_TONE_COLOR = { buy: '#1f8a52', sell: '#b33a3a', flat: '#3a5a72', hold: '#9a6a12', empty: '#5a6b7a' };
 
-function labEsc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) {
-    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m];
-  });
-}
 function labMoney(v) { return v == null ? '—' : String(v); }
 
 function labOpen(idx) {
@@ -4684,6 +4535,8 @@ function fhReload(force) {
   if (FH.reloadPromise) return FH.reloadPromise;
   var tasks = [];
   var stale = !LAB.data || !FH.dataAt || (Date.now() - FH.dataAt > 4 * 60 * 1000);
+  /* ⚠️ (?v=149) labLoadData 가 지금 받아 오는 중이면 그 결과(labApplyData→fhSyncData)를 기다린다 — 중복 fetch 금지 */
+  if (LAB.loading) stale = false;
   if ((force || stale) && window.fetch && location.protocol !== 'file:') {
     tasks.push(fetch('lab_research.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

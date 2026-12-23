@@ -21894,6 +21894,8 @@
       return false;
     }
     var f = (n === 2 || n === 3 || n === 27 || n === 108 || n === 120 || n === 200) ? n : 1;
+    /* ⚠️ (?v=149) 1단계-B — 대상 층 모듈이 아직 없으면 지연 로드 → 도착 후 그 층을 한 번 더 적용 */
+    if (window.__lazyOnFloor) { try { window.__lazyOnFloor(f); } catch (eLzF) {} }
     var y = towerFloorY(f);
     var changed = state.floor !== f;
     var room = f === 2 ? 'meeting' : 'gallery';
@@ -31403,7 +31405,7 @@
     updateBubbles(dt);
     updateHosts(dt);      // 프런트데스크 두 캐릭터
     updateHeemang(dt);    // 🩷 희망이(피클 비서) · 200층 회장실 대기
-    acctTick(dt);         // 💼 (?v=122) 경리과 세리 과장 · 현황판 스캔 · 경리 장부 단추
+    if (typeof acctTick === 'function') acctTick(dt);         // 💼 (?v=122) 경리과 — ⚠️ ?v=149 지연 모듈
     updateNewsTV(dt);
     updatePortals(dt);    // 회의실 ↔ 중앙홀 포털 링 회전
     updateDokdoVista(dt); // 창밖 동해 물결·선박·갈매기·독도 LIVE(2층에서만)
@@ -31419,9 +31421,9 @@
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 💎 반짝이는 보물 회전·발광·스파클·줍기 연출
-    updateFishing(dt);    // 🎣 낚시터 부표 둥실둥실·물결 링 퍼짐
-    updateLab(dt);        // 🔬 (?v=76) 3F 연구실 레이더 스캔·바닥 데이터 링
-    updateJ27(dt);        // 📜 (?v=81) 27F 매매일지 기록관 — 캔버스 되살리기
+    if (typeof updateFishing === 'function') updateFishing(dt);    // 🎣 낚시터 — ⚠️ ?v=149 지연 모듈
+    if (typeof updateLab === 'function') updateLab(dt);        // 🔬 (?v=76) 3F 연구실 — ⚠️ ?v=149 지연 모듈
+    if (typeof updateJ27 === 'function') updateJ27(dt);        // 📜 (?v=81) 27F 매매일지 — ⚠️ ?v=149 지연 모듈
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
@@ -37353,6 +37355,8 @@
   function pnlLabLiveFetch() {
     if (location.protocol === 'file:' || !window.fetch) return Promise.resolve(null);
     try { if (typeof labLocked === 'function' && labLocked()) return Promise.resolve(null); } catch (e) {}
+    /* ⚠️ (?v=149) 1단계-B — lab.js(3F)는 지연 로딩. 부트에서는 lab_research.json 을 받지 않고 3F 진입 시 한 번 받는다 */
+    if (!lazyLoaded('lab')) return Promise.resolve(null);
     return fetch('lab_research.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
@@ -39377,6 +39381,409 @@
      🏗️ 200층 동도·서도 트윈 스카이 타워 (src/tower.js)
      빌드할 때 이 자리에 src/tower.js 내용이 들어간다 — 같은 스코프를 쓴다.
      ══════════════════════════════════════════════════════════════ */
+
+  /* ══════════════════════════════════════════════════════════════
+     🪄 (?v=149) 1단계-B 경량화 — 지연 로딩 로더 · 상주 잠금 게이트 · 브리지(window.__G)
+     ──────────────────────────────────────────────────────────────
+     · 아래 8개 모듈은 js/<name>.js?v=149 로 분리되어 필요할 때만 받는다.
+         층 모듈   : lab(2·3F PIN·3F) accounting(2F) journal27(27F) healing108(108F)
+         데크 모듈 : farm fishing space_branches paraglide (1F 해변 데크 진입 · 120/200F · 타워 전경)
+     · 🔒 잠금 게이트(LAB_LOCK · labLocked · labRequireAdmin · labLockSubmit · labLockBind …)는
+       lab.js 가 아니라 여기 **상주**한다 → 모듈이 아직 없어도 2·3F 는 항상 잠긴다(fail-closed).
+     · 외부 js/*.js 래퍼는 build.py 가 만들고, main 스코프 심볼은 아래 window.__G getter 로 읽는다.
+     · build.py --single(인라인) 빌드에서는 각 모듈 함수가 이미 있으므로(persent) 로딩을 건너뛴다.
+     ══════════════════════════════════════════════════════════════ */
+
+  /* ── 공용 캔버스 텍스처·이스케이프 — 원 lab.js 에서 상주로 이동(3F·27F·108F 지연 모듈이 함께 쓴다) ── */
+/* 캔버스 텍스처 — 연구실 화면은 1400×602·420×500 처럼 NPOT(2의 거듭제곱 아님)이라
+   폰 GPU 에서 밉맵을 만들지 못하면 **멀리서 검게** 보인다(2026-12-08 실서버에서 확인).
+   (?v=139) 2의 거듭제곱 캔버스(전광판·연구대·기록판·기둥 라벨)는 밉맵 + 삼선형 필터 +
+   비등방성 필터(maxAniso, 최대 8)로 비스듬히·멀리 볼 때도 글씨가 또렷하고,
+   NPOT 캔버스는 밉맵 없이 선형 필터로 올린다. */
+function labCanvasTex(cv) {
+  var t = new THREE.CanvasTexture(cv);
+  t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
+  var w = cv && cv.width ? cv.width : 0, h = cv && cv.height ? cv.height : 0;
+  var pot = w > 0 && h > 0 && (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
+  if (pot) {
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+  } else {
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
+  }
+  return t;
+}
+  function labEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m];
+    });
+  }
+
+  /* ── 🔒 회장님 전용 잠금 게이트 (원 lab.js 본문 → 상주 · ?v=149) ───────────────────────── */
+/* ══════════════════════════════════════════════════════════════
+   🔒 (?v=123) 2층 본사(회의실·경리과) + 3층 변곡 연구실 — 회장님 전용 잠금
+   · 관리자 PIN을 통과한 기기(mg_admin_device_v1 / mg_chairman_verified_v1)만 2·3층에 들어간다.
+   · 엘리베이터·포털·텔레포트·좌석·setFloor API 모두 labLocked() 한 곳을 거친다.
+   · 잠긴 동안에는 lab_research.json · accounting_books.json 도 요청조차 하지 않는다.
+   ══════════════════════════════════════════════════════════════ */
+var LAB_LOCK = { KEY: 'mg_admin_device_v1', KEY2: 'mg_chairman_verified_v1', unlocked: false, busy: false, where: '', pending: null, pin: '' };
+
+/* 잠금 창의 제목·안내 — 가려는 곳(where)에 맞춰 2층·3층 모두 자연스럽게 보여 준다 */
+function labLockCopy(where) {
+  var w = String(where || '3F 변곡 연구실');
+  var is2 = /^2F|^2층/.test(w);
+  var isFh = /미래관/.test(w);
+  return {
+    title: is2 ? '2층 본사 · 회장님 전용' : '회장님 전용 핵심 연구실',
+    sub: is2
+      ? '2층 회의실·경리과는 회장님 전용입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.'
+      : (isFh
+        ? '3층 유리 돔 미래관은 우리 회사 핵심 연구실입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.'
+        : '3층 변곡 연구실은 우리 회사 핵심 연구실입니다.<br>관리자 PIN을 넣은 회장님만 들어갈 수 있습니다.'),
+    msg: '🔒 ' + w + ' · 회장님 전용입니다 (관리자 PIN 필요)'
+  };
+}
+
+function labLocked() {
+  if (LAB_LOCK.unlocked) return false;
+  try { if (localStorage.getItem(LAB_LOCK.KEY) === '1') return false; } catch (e) {}
+  try { if (localStorage.getItem(LAB_LOCK.KEY2) === '1') return false; } catch (e) {}
+  return true;
+}
+
+function labLockClose() {
+  var m = $('labLockModal');
+  if (m) hideOverlay('labLockModal');
+}
+
+/* where: 가려는 곳 이름 · run: PIN을 통과한 뒤에 할 일(그 층/그 자리로 이동).
+   이미 인증된 기기면 창을 띄우지 않고 run 을 바로 실행한다 — PIN 한 번으로 2·3층이 모두 열린다. */
+function labRequireAdmin(where, run) {
+  if (!labLocked()) {
+    if (typeof run === 'function') { try { run(); } catch (e) {} }
+    return true;
+  }
+  LAB_LOCK.where = where || '3F 변곡 연구실';
+  if (typeof run === 'function') LAB_LOCK.pending = run;
+  /* ⚠️ (?v=149) PIN 창을 여는 순간 lab.js(3F 본체)를 백그라운드로 받아 둔다 — PIN 입력 시간이 로드를 덮는다 */
+  try { if (!lazyLoaded('lab')) lazyLoad('lab').catch(function () {}); } catch (eLz) {}
+  var c = labLockCopy(LAB_LOCK.where);
+  var ttl = $('lab-lock-title');
+  if (ttl) ttl.textContent = c.title;
+  var sub = $('lab-lock-sub');
+  if (sub) sub.innerHTML = c.sub;
+  var msg = $('lab-lock-msg');
+  if (msg) { msg.textContent = c.msg; msg.style.color = ''; }
+  var pin = $('lab-lock-pin');
+  if (pin) pin.value = '';
+  if (!$('labLockModal')) { toast(c.msg, 3200); return false; }
+  showOverlay('labLockModal');
+  setTimeout(function () { try { $('lab-lock-pin').focus(); } catch (e) {} }, 140);
+  return false;
+}
+
+function labLockSubmit() {
+  var el = $('lab-lock-pin');
+  if (!el || LAB_LOCK.busy) return;
+  var msg = $('lab-lock-msg');
+  var pin = (el.value || '').trim();
+  if (pin.length < 4) {
+    if (msg) msg.textContent = '관리자 PIN은 4자리 이상입니다.';
+    return;
+  }
+  LAB_LOCK.busy = true;
+  var btn = $('lab-lock-go');
+  if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+  function done(res) {
+    LAB_LOCK.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '🔓 인증'; }
+    if (!res || !res.ok) {
+      if (msg) msg.textContent = (res && res.error === 'net')
+        ? 'PIN 확인 서버에 연결하지 못했습니다 — 잠시 후 다시 시도해 주세요.'
+        : '🔒 PIN이 맞지 않습니다. 회장님만 들어갈 수 있습니다.';
+      el.value = '';
+      return;
+    }
+    try { if (typeof adminDeviceMark === 'function') adminDeviceMark(); } catch (e) {}
+    try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {}
+    LAB_LOCK.unlocked = true;
+    /* (?v=123) 회장님 인증 — 희망이도 이 기기를 회장님으로 알아본다 */
+    try { if (typeof heemangChairmanOn === 'function') heemangChairmanOn({ via: 'lab' }); } catch (e) {}
+    /* ⚠️ (?v=149) lab.js 는 지연 로딩 — PIN 을 LAB_LOCK.pin 에 보관했다가 lab 로드 콜백에서 LAB_ORDER.pin 으로 넘긴다.
+       (이미 로드돼 있으면 바로 넣는다) */
+    LAB_LOCK.pin = pin;
+    try { if (typeof LAB_ORDER !== 'undefined' && LAB_ORDER) LAB_ORDER.pin = pin; } catch (eLz) {}
+    if (msg) msg.textContent = '🔓 인증되었습니다 — 가려던 곳으로 안내합니다.';
+    if (msg) msg.style.color = '#7df0b0';
+    setTimeout(function () {
+      labLockClose();
+      if (msg) msg.style.color = '';
+      /* ⚠️ (?v=149) 3F 연구실 본체(lab.js)를 먼저 불러온 뒤 원래 후속(연구 자료·지시 로드 → go/towerRide(3))을 실행 */
+      lazyEnsure('lab', function () {
+        try {
+          if (typeof LAB !== 'undefined' && LAB) LAB.promise = null;
+          if (typeof LAB_ORDER !== 'undefined' && LAB_ORDER && LAB_LOCK.pin) LAB_ORDER.pin = LAB_LOCK.pin;
+          if (typeof labLoadData === 'function') labLoadData();
+          if (typeof labOrderLoad === 'function') { try { labOrderLoad(true); } catch (e) {} }
+        } catch (e) {}
+        /* (?v=123) 인증 직후에는 **방금 가려던 층/자리**로 바로 간다(2F 회의실 · 2F 경리과 · 3F) */
+        var go = LAB_LOCK.pending;
+        LAB_LOCK.pending = null;
+        if (typeof go === 'function') { try { go(); return; } catch (e) {} }
+        if (typeof towerRide === 'function') towerRide(3);
+      });
+    }, 520);
+  }
+  try {
+    if (typeof PANELS !== 'undefined' && PANELS && PANELS.verify) {
+      PANELS.verify(pin).then(done).catch(function () { done({ ok: false, error: 'net' }); });
+    } else {
+      done({ ok: false, error: 'net' });
+    }
+  } catch (e) { done({ ok: false, error: 'net' }); }
+}
+
+function labLockBind() {
+  var m = $('labLockModal');
+  if (!m || m.__labLockBound) return;
+  m.__labLockBound = true;
+  var cl = $('lab-lock-close');
+  if (cl) cl.addEventListener('click', labLockClose);
+  m.addEventListener('click', function (e) {
+    if (e.target === m && performance.now() - state.modalOpenedAt > 400) labLockClose();
+  });
+  var go = $('lab-lock-go');
+  if (go) go.addEventListener('click', labLockSubmit);
+  var pin = $('lab-lock-pin');
+  if (pin) pin.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); labLockSubmit(); }
+  });
+}
+
+  /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
+  var LAZY = { base: 'js/', ver: '__LAZY_VER__', single: __LAZY_SINGLE__, reg: {}, cache: {} };
+  var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
+  var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide'];
+  var LAZY_PRESENT_FN = {
+    farm: 'buildDokdoFarm', fishing: 'buildDokdoFishing', space_branches: 'spbInit', paraglide: 'pgInit',
+    lab: 'buildLabFloor', accounting: 'acctBuildInterior', journal27: 'buildJournal27Floor', healing108: 'buildHealing108Floor'
+  };
+  var lazyDeckP = null, lazyDeckTimer = null, lazyDeckFailAt = 0;
+  var lazyDeckBuilt = { farm: false, fishing: false, space: false, pg: false };
+
+  function lazyLoaded(name) { return !!(LAZY.cache[name] && LAZY.cache[name].ok); }
+  /* --single(인라인) 빌드나 이미 로드된 모듈: 전역에 빌더 함수가 이미 있는지 */
+  function lazyPresent(name) {
+    var fn = LAZY_PRESENT_FN[name];
+    return !!(fn && typeof window[fn] === 'function');
+  }
+  function lazyLoad(name) {
+    if (LAZY.cache[name]) return LAZY.cache[name].p;
+    var d = { ok: false, p: null };
+    d.p = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = LAZY.base + name + '.js?v=' + LAZY.ver;     /* ?v= 캐시 버스팅 — index.html 과 같은 버전 */
+      s.async = true;
+      s.onload = function () {
+        d.ok = true;
+        try { if (LAZY.reg[name]) LAZY.reg[name](); } catch (eReg) { try { console.error('[lazy] ' + name, eReg); } catch (e2) {} }
+        res(true);
+      };
+      s.onerror = function () {
+        delete LAZY.cache[name];                          /* 재시도 가능 */
+        try { toast('⚠️ 구성 요소를 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요', 3200); } catch (eT) {}
+        rej(new Error('lazy ' + name));
+      };
+      document.head.appendChild(s);
+    });
+    LAZY.cache[name] = d;
+    return d.p;
+  }
+  function lazyEnsure(name, cb) {
+    if (LAZY.single || lazyLoaded(name) || lazyPresent(name)) { if (cb) cb(); return Promise.resolve(true); }
+    return lazyLoad(name).then(function (ok) { if (cb) cb(); return ok; }).catch(function () { return false; });
+  }
+  function lazyFloorNeed(f) { return LAZY_FLOOR[f] || []; }
+  function lazyPreloadFloor(f) {
+    if (LAZY.single) return;
+    var list = lazyFloorNeed(f);
+    for (var i = 0; i < list.length; i++) {
+      if (lazyLoaded(list[i]) || lazyPresent(list[i])) continue;
+      try { lazyLoad(list[i]).catch(function () {}); } catch (e) {}
+    }
+  }
+  function lazyOnFloor(f) {
+    if (LAZY.single) return;
+    var list = lazyFloorNeed(f);
+    for (var i = 0; i < list.length; i++) {
+      (function (nm, fl) {
+        if (lazyLoaded(nm) || lazyPresent(nm) || LAZY.cache[nm]) return;
+        lazyEnsure(nm, function () {
+          /* 도착 후 한 번 더 적용 — towerApplyFloor 가 labOnEnter/j27OnEnter/h108OnEnter 를 부른다 */
+          try { if (state.floor === fl && typeof towerApplyFloor === 'function') towerApplyFloor(fl); } catch (e) {}
+        });
+      })(list[i], f);
+    }
+  }
+  /* 200F 활공장·동해안/울릉도/일본 원거리 지형 — paraglide.js 로드 직후 1회 빌드 */
+  function lazyBuildParaglide() {
+    try { if (typeof buildFarGeography === 'function') buildFarGeography(); } catch (ePg1) {}
+    try { if (typeof pgBuildLaunchDeck200 === 'function') pgBuildLaunchDeck200(); } catch (ePg2) {}
+    try { if (typeof pgInit === 'function') pgInit(); } catch (ePg3) {}
+    /* 🏝️ 울릉도 — buildTwinTower 가 부트에서 못 만든 경우(paraglide 지연) 여기서 TW.group 에 붙인다 */
+    try {
+      if (typeof buildUlleungdo === 'function' && TW.group && !TW.group.getObjectByName('ulleungdo')) {
+        TW.group.add(buildUlleungdo());
+      }
+    } catch (ePg4) {}
+    /* 🪂 데크 활공 착지 패드 — buildSeasideDeck 이 부트에서 못 만든 경우 */
+    try { if (typeof pgBuildLandingPad === 'function' && TW.deck) pgBuildLandingPad(TW.deck, 0.02); } catch (ePg5) {}
+  }
+  /* 데크 4모듈 — farm → fishing(farmMats 의존) → space(우주 포털) → paraglide 순서 보장 */
+  function lazyDeckTryBuild() {
+    if (!lazyDeckBuilt.farm && lazyLoaded('farm') && typeof buildDokdoFarm === 'function') {
+      try { buildDokdoFarm(); lazyDeckBuilt.farm = true; } catch (eDk1) {}
+    }
+    if (!lazyDeckBuilt.fishing && lazyDeckBuilt.farm && lazyLoaded('fishing') && typeof buildDokdoFishing === 'function') {
+      try { buildDokdoFishing(); lazyDeckBuilt.fishing = true; } catch (eDk2) {}
+    }
+    if (!lazyDeckBuilt.space && lazyLoaded('space_branches') && typeof spbInit === 'function') {
+      try { spbInit(); lazyDeckBuilt.space = true; } catch (eDk3) {}
+    }
+    if (!lazyDeckBuilt.pg && lazyLoaded('paraglide') && typeof pgInit === 'function') {
+      try { lazyBuildParaglide(); lazyDeckBuilt.pg = true; } catch (eDk4) {}
+    }
+  }
+  function lazyDeck() {
+    if (LAZY.single) return Promise.resolve(true);
+    if (lazyDeckBuilt.farm && lazyDeckBuilt.fishing && lazyDeckBuilt.space && lazyDeckBuilt.pg) return Promise.resolve(true);
+    if (lazyDeckP) return lazyDeckP;
+    if (lazyDeckFailAt && performance.now() - lazyDeckFailAt < 5000) return Promise.resolve(false);
+    lazyDeckTimer = setTimeout(function () {
+      lazyDeckTimer = null;
+      if (!lazyDeckBuilt.farm) { try { toast('🏖️ 해변 데크를 준비하는 중…', 2200); } catch (eTd) {} }
+    }, 320);
+    lazyDeckP = Promise.all(LAZY_DECK.map(function (n) {
+      if (lazyLoaded(n) || lazyPresent(n)) { lazyDeckTryBuild(); return Promise.resolve(true); }
+      return lazyLoad(n).catch(function () { return false; });
+    })).then(function (res) {
+      if (lazyDeckTimer) { clearTimeout(lazyDeckTimer); lazyDeckTimer = null; }
+      lazyDeckTryBuild();
+      var okAll = res.every(function (x) { return x !== false; });
+      if (!okAll) { lazyDeckP = null; lazyDeckFailAt = performance.now(); }
+      return okAll;
+    });
+    return lazyDeckP;
+  }
+  /* 모듈 도착(onload) 시 실행 — 빌더는 멱등(이미 지으면 return)이라 중복 호출 안전 */
+  LAZY.reg.farm = lazyDeckTryBuild;
+  LAZY.reg.fishing = lazyDeckTryBuild;
+  LAZY.reg.space_branches = lazyDeckTryBuild;
+  LAZY.reg.paraglide = lazyDeckTryBuild;
+  LAZY.reg.lab = function () {
+    try { if (typeof buildLabFloor === 'function' && !(LAB && LAB.ext)) buildLabFloor(); } catch (eLb) {}
+    try { if (typeof towerApplyFloor === 'function') towerApplyFloor(state.floor); } catch (eLb2) {}
+  };
+  LAZY.reg.accounting = function () {
+    try { if (typeof acctBuildInterior === 'function') acctBuildInterior(); } catch (eLb3) {}
+  };
+  LAZY.reg.journal27 = function () {
+    try { if (typeof buildJournal27Floor === 'function') buildJournal27Floor(); } catch (eLb4) {}
+    try { if (state.floor === 27 && typeof towerApplyFloor === 'function') towerApplyFloor(27); } catch (eLb5) {}
+  };
+  LAZY.reg.healing108 = function () {
+    try { if (typeof buildHealing108Floor === 'function') buildHealing108Floor(); } catch (eLb6) {}
+    try { if (typeof towerApplyFloor === 'function') towerApplyFloor(state.floor); } catch (eLb7) {}
+  };
+  window.__lazyDeck = function () { try { return lazyDeck(); } catch (e) { return null; } };
+  window.__lazyOnFloor = function (f) { try { lazyOnFloor(f); } catch (e) {} };
+  window.__lazyPreloadFloor = function (f) { try { lazyPreloadFloor(f); } catch (e) {} };
+
+  /* ── 브리지 — 외부 js/*.js 래퍼(build.py 생성)가 읽는 main 스코프 심볼. getter 라 boot 이후 값 변경도 최신 ── */
+  window.__G = {
+    get $() { return $; },
+    get state() { return state; },
+    get toast() { return toast; },
+    get maxAniso() { return maxAniso; },
+    get OUT_LAYER() { return OUT_LAYER; },
+    get PANELS() { return PANELS; },
+    get PNL() { return PNL; },
+    get PRICES() { return PRICES; },
+    get adminDeviceMark() { return adminDeviceMark; },
+    get heemangChairmanOn() { return heemangChairmanOn; },
+    get hideOverlay() { return hideOverlay; },
+    get makeNameTag() { return makeNameTag; },
+    get pnlOnLabOrder() { return pnlOnLabOrder; },
+    get setFloor() { return setFloor; },
+    get setLayerDeep() { return setLayerDeep; },
+    get showOverlay() { return showOverlay; },
+    get updateCamera() { return updateCamera; },
+    get ACCT_DOOR() { return ACCT_DOOR; },
+    get FLOOR2_Y() { return FLOOR2_Y; },
+    get MEETING_ROOM() { return MEETING_ROOM; },
+    get animateFigure() { return animateFigure; },
+    get makeFigure() { return makeFigure; },
+    get showBubble() { return showBubble; },
+    get REALTIME() { return REALTIME; },
+    get adminDeviceRemembered() { return adminDeviceRemembered; },
+    get AMBIENCE() { return AMBIENCE; },
+    get fontOf() { return fontOf; },
+    get roundRect() { return roundRect; },
+    get CN_PIPED() { return CN_PIPED; },
+    get DKD() { return DKD; },
+    get MAT() { return MAT; },
+    get SPACE_AUDIO() { return SPACE_AUDIO; },
+    get animateSeatedAny() { return animateSeatedAny; },
+    get chairmanRemembered() { return chairmanRemembered; },
+    get chatName() { return chatName; },
+    get cnFetchJson() { return cnFetchJson; },
+    get cnFmtDur() { return cnFmtDur; },
+    get dkdLoad() { return dkdLoad; },
+    get dkdReward() { return dkdReward; },
+    get exchClose() { return exchClose; },
+    get exchOpen() { return exchOpen; },
+    get exchPaintKiosk() { return exchPaintKiosk; },
+    get makeRabbitFigure() { return makeRabbitFigure; },
+    get pnlLoad() { return pnlLoad; },
+    get setActiveZone() { return setActiveZone; },
+    get teleport() { return teleport; },
+    get trKstDate() { return trKstDate; },
+    get updateBlink() { return updateBlink; },
+    get DECK_SURF() { return DECK_SURF; },
+    get DOKDO_LIVE() { return DOKDO_LIVE; },
+    get standUp() { return standUp; },
+    get RANK() { return RANK; },
+    get dkdFmt() { return dkdFmt; },
+    get TW() { return TW; },
+    get twBox() { return twBox; },
+    get twCyl() { return twCyl; },
+    get twTextTexture() { return twTextTexture; },
+    get twMarbleTexture() { return twMarbleTexture; },
+    get twSrgbMats() { return twSrgbMats; },
+    get twLuxMats() { return twLuxMats; },
+    get twRoomMats() { return twRoomMats; },
+    get towerRide() { return towerRide; },
+    get towerFloorY() { return towerFloorY; },
+    get towerFloorAtY() { return towerFloorAtY; },
+    get towerCeilH() { return towerCeilH; },
+    get towerSpawn() { return towerSpawn; },
+    get towerView() { return towerView; },
+    get towerApplyFloor() { return towerApplyFloor; },
+    get LAB_LOCK() { return LAB_LOCK; },
+    get labLockCopy() { return labLockCopy; },
+    get labLocked() { return labLocked; },
+    get labLockClose() { return labLockClose; },
+    get labRequireAdmin() { return labRequireAdmin; },
+    get labLockSubmit() { return labLockSubmit; },
+    get labLockBind() { return labLockBind; },
+    get labCanvasTex() { return labCanvasTex; },
+    get labEsc() { return labEsc; },
+  };
+
 /*__TOWER_JS__*/
 /*__PARAGLIDE_JS__*/
 
@@ -40510,12 +40917,12 @@
     buildEventArea();     // 📈 매매중인 상품 수익율 판 · 🎯 챌린지 키오스크 · 🕰️ 타임캡슐 우체통
     buildPnlRoom();       // 📈 (?v=128) 1층 남동쪽 「매매중 전체 현황실」 전용 방 + 3면 전광판
     buildTwinSkyTower();  // 🏗️ 200층 동도·서도 트윈 스카이 타워 — 외관·120F 브릿지·200F 집무실·🛗 엘리베이터
-    buildDokdoFishing();  // 🎣 (?v=75) 해변 데크·농장 부두 낚시터 10곳 — 좌대·낚싯대·부표·이름표
+    if (typeof buildDokdoFishing === 'function') buildDokdoFishing();  // 🎣 (?v=75) 해변 데크·농장 부두 낚시터 (⚠️ ?v=149 지연 — 데크 진입 시 로드)
     wayfindBuild();       // ⊖ (?v=80) 해변 농장·낚시터 방향 지시 푯말 4곳(홀·통로·동쪽 복도·데크)
     healBind();           // 🏆 (?v=93) 주간 랭킹 창 닫기 결선
     buildMeetingRoom();     // 2층 회의실 + 회의실/중앙홀 포털(1층 중앙홀 위 FLOOR2_Y)
     buildMeetingLounge();   // 12석 테이블·의자 — 2층 회의실 가운데로 옮겼다
-    acctBuildInterior();    // 💼 (?v=122) 2층 본사 「경리과」 — 회의실 동쪽에 이어 붙인 사무실
+    if (typeof acctBuildInterior === 'function') acctBuildInterior();    // 💼 (?v=122) 2층 본사 「경리과」 (⚠️ ?v=149 지연 — 2F 진입 시 로드)
     buildKaraokeMachine();  // 🎤 1층 문화공간 동쪽 라운지의 노래방 기기
     buildKaraokeMirrorball(); // 🪩 노래방 천장 미러볼 + LED 사이키 조명
     buildArcadeHall();      // 🕹️ 1층 문화공간 서쪽 독립 방 · 아케이드 캐비닛 10대
@@ -40532,11 +40939,12 @@
     buildAvatar();
     initEventUi();        // 🏆 4대 신기능 창 · DKD 상점/챌린지 · 칭호·이펙트 적용
     bindInput();
+    try { labLockBind(); } catch (eLb0) {}   // ⚠️ (?v=149) 잠금 창은 상주 — lab.js 로드 전에도 PIN 입력이 되게 부트에서 바로 결선
     bindEditor();
     SPEAK.init();          // 목소리 안내(첫 터치 뒤 자동 재생)
     bindMeetingUi();       // 회의실 입장 인증·직원 등급 관리·첫 방문 안내·음성 회의 바
     bindAdminUi();         // 🔐 관리자 전용 방문자 현황
-    spbInit();             // 🚀 (?v=100) 데크 우주 포털 · 달·화성 분점 · 시간 터널
+    if (typeof spbInit === 'function') spbInit();             // 🚀 (?v=100) 데크 우주 포털 · 달·화성 분점 · 시간 터널 (⚠️ ?v=149 지연 — 데크 진입 시 로드)
 
     // 📺 뉴스 TV — 내장(news.json) 데이터로 먼저 그리고, 서버 파일을 읽으면 그것으로 갱신
     applyNewsData(NEWS_FALLBACK);
@@ -40605,6 +41013,13 @@
       window.__gallery = {
         state: state,
         data: data,
+        /* 🪄 (?v=149) 1단계-B 지연 로딩 상태 — 검증용 */
+        lazy: {
+          ver: function () { return LAZY.ver; },
+          loaded: function () { return Object.keys(LAZY.cache).filter(function (k) { return LAZY.cache[k].ok; }); },
+          requested: function () { return Object.keys(LAZY.cache); },
+          present: function (n) { return lazyPresent(n); }
+        },
         /* (?v=139) 전 층 판넬 공통 선명도(비등방성 필터) — 검증용 */
         aniso: {
           boost: function () { return boostSceneAnisotropy(); },
@@ -40619,9 +41034,9 @@
           unlock: function () { LAB_LOCK.unlocked = true; try { localStorage.setItem(LAB_LOCK.KEY, '1'); } catch (e) {} },
           lock: function () { LAB_LOCK.unlocked = false; try { localStorage.removeItem(LAB_LOCK.KEY); localStorage.removeItem(LAB_LOCK.KEY2); } catch (e) {} },
           prompt: function () { return labRequireAdmin('3F 변곡 연구실'); },
-          open: labOpen, close: labClose,
+          get open() { return typeof labOpen === 'function' ? labOpen : null; }, get close() { return typeof labClose === 'function' ? labClose : null; },
           /* 🔮 (?v=110) 「반대 변곡」 전용 창 — 검증용 */
-          fiOpen: labFiOpen, fiClose: labFiClose, fiPick: labFiPick,
+          get fiOpen() { return typeof labFiOpen === 'function' ? labFiOpen : null; }, get fiClose() { return typeof labFiClose === 'function' ? labFiClose : null; }, get fiPick() { return typeof labFiPick === 'function' ? labFiPick : null; },
           fiHeld: function () {
             var m = labFiHeldMap(), o = [];
             for (var k in m) o.push({ slot: +k, id: m[k].id, name: m[k].name });
@@ -40828,8 +41243,8 @@
               pins: TW.pads[27] ? { x: TW.pads[27].x, z: TW.pads[27].z } : null
             };
           },
-          open: j27Open, close: j27Close, summaryOpen: j27OpenSummary,
-          setFilter: j27SetFilter, trySlot: j27TrySlot,
+          get open() { return typeof j27Open === 'function' ? j27Open : null; }, get close() { return typeof j27Close === 'function' ? j27Close : null; }, get summaryOpen() { return typeof j27OpenSummary === 'function' ? j27OpenSummary : null; },
+          get setFilter() { return typeof j27SetFilter === 'function' ? j27SetFilter : null; }, get trySlot() { return typeof j27TrySlot === 'function' ? j27TrySlot : null; },
           list: function () { return JSON.parse(JSON.stringify(J27.entries)); },
           add: function (e, pin) { return j27SaveEntry(e, pin || J27.pin || ''); },
           del: function (slot, pin) { return j27DeleteEntry(slot, pin || J27.pin || ''); },
@@ -40891,7 +41306,7 @@
         goEntrance: goEntrance,
         /* 🌾 1층 해변 농장 — 검증용(상태·칸·열기·걷기 상한) */
         farm: {
-          open: farmOpen, close: farmClose, act: farmAct,
+          get open() { return typeof farmOpen === 'function' ? farmOpen : null; }, get close() { return typeof farmClose === 'function' ? farmClose : null; }, get act() { return typeof farmAct === 'function' ? farmAct : null; },
           state: function () { return FARM.st; },
           defs: function () { return FARM.plotDefs; },
           plots: function () {
@@ -40901,16 +41316,16 @@
                 watered: p.state ? !!p.state.watered : false, shown: p.shown };
             });
           },
-          tick: farmTick,
-          walkMax: farmWalkMaxZ,
+          get tick() { return typeof farmTick === 'function' ? farmTick : null; },
+          get walkMax() { return typeof farmWalkMaxZ === 'function' ? farmWalkMaxZ : null; },
           wallet: function () { return { balance: DKD.balance, log: DKD.log.slice(0, 4) }; },
-          sell: farmSell, harvest: farmHarvest, plant: farmPlant, water: farmWater,
+          get sell() { return typeof farmSell === 'function' ? farmSell : null; }, get harvest() { return typeof farmHarvest === 'function' ? farmHarvest : null; }, get plant() { return typeof farmPlant === 'function' ? farmPlant : null; }, get water() { return typeof farmWater === 'function' ? farmWater : null; },
           grantAll: function () { farmGrantSeeds(null, 3); farmGrantTool('hoe'); farmGrantTool('can'); }
         },
         /* 🎣 1층 해변 데크·농장 부두 낚시터 — 검증용 */
         fishing: {
-          open: fishOpen, close: fishClose, cast: fishCast, trySpot: fishTry,
-          build: buildDokdoFishing,
+          get open() { return typeof fishOpen === 'function' ? fishOpen : null; }, get close() { return typeof fishClose === 'function' ? fishClose : null; }, get cast() { return typeof fishCast === 'function' ? fishCast : null; }, get trySpot() { return typeof fishTry === 'function' ? fishTry : null; },
+          get build() { return typeof buildDokdoFishing === 'function' ? buildDokdoFishing : null; },
           spots: function () {
             return FISH.spots.map(function (s) {
               return { idx: s.idx, x: s.x, z: s.z, ry: s.ry, ax: s.anchor.x, az: s.anchor.z };
@@ -40925,7 +41340,7 @@
               balance: DKD.balance };
           },
           near: function () { return state.avatar ? fishNearest(state.avatar.position.x, state.avatar.position.z) : null; },
-          nearest: fishNearest,
+          get nearest() { return typeof fishNearest === 'function' ? fishNearest : null; },
           species: function () { return FISH.species.map(function (s) { return { id: s.id, name: s.name, reward: s.reward, pct: s.pct }; }); }
         },
         goKaraoke: goKaraoke,
@@ -41052,7 +41467,7 @@
           name: towerName
         },
         /* 🪂 (?v=144) 200F 활공장 · 패러글라이딩 활강 · 동해안/울릉도/독도/일본 원거리 지형 — 검증용 */
-        paraglide: (typeof PG_API !== 'undefined') ? PG_API : null,
+        get paraglide() { return (typeof PG_API !== 'undefined') ? PG_API : null; },
         /* ✨ (?v=146) 독도라이트 — 200층 타워 외벽 미디어파사드 · 해변 미니 스피어 — 검증·디버그용 */
         dokdolight: {
           state: ddlState, info: ddlInfo, set: ddlSet,
@@ -41088,9 +41503,9 @@
             group: !!H108.group, visible: H108.group ? H108.group.visible : null,
             ext: !!H108.ext, hits: H108.hits, halo: H108.halo ? H108.halo.visible : null };
           },
-          act: h108Pick,
-          quotes: H108.quotes,
-          panel: h108PanelText
+          get act() { return typeof h108Pick === 'function' ? h108Pick : null; },
+          get quotes() { return (typeof H108 !== 'undefined') ? H108.quotes : null; },
+          get panel() { return typeof h108PanelText === 'function' ? h108PanelText : null; }
         },
         rankOpen: function () { RANK.open(); },
         ambience: function () { return AMBIENCE.state(); },
@@ -41828,7 +42243,7 @@
               dataUrl: RP.cv ? RP.cv.toDataURL('image/png') : ''
             };
           },
-          close: fhCloseModal,
+          get close() { return typeof fhCloseModal === 'function' ? fhCloseModal : null; },
           modal: function () {
             var m = $('fhModal');
             return { open: !!(m && !m.classList.contains('hidden')), mode: FH.modalMode, slot: FH.modalSlot,
@@ -41887,7 +42302,7 @@
         },
         /* 💼 (?v=122) 경리과 — 자리·현황판·세리 과장·장부 창 (검증용) */
         acct: {
-          spec: acctSpec,
+          get spec() { return typeof acctSpec === 'function' ? acctSpec : null; },
           room: function () {
             var s = acctSpec();
             return { x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, h: s.h, y: s.y,
@@ -41916,8 +42331,8 @@
               pickup: !!ACCT.proxy
             };
           },
-          open: acctOpenLedger, close: acctClose, load: acctLoad, loadBooks: acctLoadBooks,
-          brief: acctBrief,
+          get open() { return typeof acctOpenLedger === 'function' ? acctOpenLedger : null; }, get close() { return typeof acctClose === 'function' ? acctClose : null; }, get load() { return typeof acctLoad === 'function' ? acctLoad : null; }, get loadBooks() { return typeof acctLoadBooks === 'function' ? acctLoadBooks : null; },
+          get brief() { return typeof acctBrief === 'function' ? acctBrief : null; },
           /* 검증용 — **이 기기(로컬 파일·127.0.0.1·localhost)에서만** 인증 뒤 화면을 그려 본다.
              공개 주소(실서버)에서는 무조건 false 를 돌려준다 — 방문자가 PIN 없이 내부 장부를 여는 길이 되지 않게. */
           previewAuth: function () {
@@ -41925,9 +42340,9 @@
             if (!(h === '127.0.0.1' || h === 'localhost' || location.protocol === 'file:')) return false;
             ACCT.authed = true; ACCT.books = null; acctRender(); acctLoadBooks(true); return true;
           },
-          vouchers: acctVouchersLoad,
-          addVoucher: acctVoucherAdd, delVoucher: acctVoucherDel,
-          homeSpawn: acctHomeSpawn,
+          get vouchers() { return typeof acctVouchersLoad === 'function' ? acctVouchersLoad : null; },
+          get addVoucher() { return typeof acctVoucherAdd === 'function' ? acctVoucherAdd : null; }, get delVoucher() { return typeof acctVoucherDel === 'function' ? acctVoucherDel : null; },
+          get homeSpawn() { return typeof acctHomeSpawn === 'function' ? acctHomeSpawn : null; },
           inRoom: function () { return !!(state.avatar && acctInRoom(state.avatar.position.x, state.avatar.position.z)); },
           lift: function () {
             try {
@@ -42075,7 +42490,7 @@
             },
             sound: function () { return spbYtToggleSound(); },
             ask: function () { return spbYtAskSound(); },
-            parse: spbYtParse,
+            get parse() { return typeof spbYtParse === 'function' ? spbYtParse : null; },
             list: function () { return spbYtListItems().slice(0, 5); },
             cards: function () {
               var d = SPB.dome.dom;
@@ -42128,7 +42543,7 @@
           exch: function () { return (typeof spbExchInfo === 'function') ? spbExchInfo() : null; },
           exchScreen: function () { return (typeof spbExchScreen === 'function') ? spbExchScreen() : null; },
           exchPaint: function () { if (typeof spbExchPaint === 'function') spbExchPaint(true); return true; },
-          spb: SPB
+          get spb() { return (typeof SPB !== 'undefined') ? SPB : null; }
         },
         /* 🪙 (?v=105) 달 본부 상품 정보 거래소 — 검증용 */
         exchange: {

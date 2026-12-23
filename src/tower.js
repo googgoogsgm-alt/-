@@ -557,7 +557,9 @@ function buildTwinTower() {
      (2026-12-06 지시: "집무실에서 울릉도가 보이게 해")
      실제 거리 87km 를 그대로 두면 너무 작으므로, 방위는 그대로 두고
      1.85km 앞에 실제 크기 비율(산 높이 984m : 거리 87km)로 세워 두었다. */
-  g.add(buildUlleungdo());
+  /* ⚠️ (?v=149) 1단계-B — paraglide.js 지연 로딩. 울릉도는 paraglide 로드 직후(template lazyReg)가
+     TW.group 에 붙인다. --single(인라인) 빌드에서는 여기서 바로 만든다. */
+  if (typeof buildUlleungdo === 'function') { try { g.add(buildUlleungdo()); } catch (eUl) {} }
 
   /* ── ⑦ 조명 : 이 층에 올라왔을 때만 켠다(1층은 그대로) ── */
   var sunL = new THREE.DirectionalLight(0xfff2da, 0.24);
@@ -1704,6 +1706,8 @@ function towerRide(to, spawn, label) {
     }
     return;
   }
+  /* ⚠️ (?v=149) 1단계-B — 도착(1.2~2.5초) 전에 그 층 모듈을 미리 받아 둔다(accounting·lab·journal27·healing108·paraglide) */
+  if (window.__lazyPreloadFloor) { try { window.__lazyPreloadFloor(to); } catch (eLzP) {} }
   TW_LIFT.riding = true;
   var fromN = (state.floor === 2) ? 2 : (state.floor === 3 ? 3 : (state.floor === 27 ? 27 :
     (state.floor === 108 ? 108 : (state.floor === 120 ? 120 : (state.floor === 200 ? 200 : 1)))));
@@ -1813,6 +1817,9 @@ function updateTower(dt) {
   if (state.floor === 1 && state.avatar) {
     var a = state.avatar.position;
     var onDeck = twOnDeck(a);
+    /* ⚠️ (?v=149) 1단계-B — 해변 데크 첫 진입(문 통과 x>24.6)에 데크 4모듈(farm·fishing·space·paraglide)을 지연 로드.
+       TW.deckMode 판정·시야 복구(?v=148) 로직은 이 줄 아래 그대로다 — 건드리지 않는다. */
+    if (onDeck && window.__lazyDeck) { try { window.__lazyDeck(); } catch (eLzD) {} }
     /* 🏖️ (?v=148) 데크 판정은 TW.deckMode 캐시만 믿지 않는다 — 타워 전경을 닫거나(towerView(null) → setVistaFloor(1))
        다른 경로가 1층 실내 시야로 되돌리면 OUT_LAYER 가 꺼지는데 deckMode 는 true 로 남아
        데크 시야가 다시 켜지지 않았다(해변 데크에서 3층~200층 타워·하늘·바다가 사라지던 원인).
@@ -1966,11 +1973,14 @@ function buildTwinSkyTower() {
   buildSkyOffice200();    // 200F 집무실·스카이워크 내부(+💎 럭셔리 소품)
   try { if (typeof pgBuildLaunchDeck200 === 'function') pgBuildLaunchDeck200(); } catch (eLd) {} // 🪂 (?v=144) 200F 활공장
   try { if (typeof pgInit === 'function') pgInit(); } catch (ePgi) {}
-  buildLabFloor();        // 🔬 (?v=76) 3F 변곡 연구실 — 레이더 전광판·연구대 18석
-  buildJournal27Floor();  // 📜 (?v=81) 27F 2027 매매일지 기록관 — 성적표 전광판·판넬 16개
-  buildHealing108Floor(); // 🕊️ (?v=94) 108F 독도 마음 수련원 — 불교·교회·성당·별빛 명상실
+  /* ⚠️ (?v=149) 1단계-B 경량화 — 8개 모듈(lab·journal27·healing108·farm·fishing·accounting·space·paraglide)은
+     js/*.js 지연 청크다. 로드 전에는 전역이 없으므로 typeof 가드로 건너뛰고, 모듈이 도착하면
+     template 의 LAZY.reg 가 해당 빌더를 부른다. --single(인라인) 빌드에서는 그대로 여기서 실행된다. */
+  if (typeof buildLabFloor === 'function') buildLabFloor();              // 🔬 (?v=76) 3F 변곡 연구실
+  if (typeof buildJournal27Floor === 'function') buildJournal27Floor();  // 📜 (?v=81) 27F 매매일지 기록관
+  if (typeof buildHealing108Floor === 'function') buildHealing108Floor();// 🕊️ (?v=94) 108F 독도 마음 수련원
   buildSeasideDeck();     // 🏖️ 1층 동쪽 야외 해변 데크 — 타워를 올려다보는 자리
-  buildDokdoFarm();       // 🌾 (?v=71) 데크 남쪽으로 이어지는 독도 해변 농장(섬·부두·상점·논밭과수원)
+  if (typeof buildDokdoFarm === 'function') buildDokdoFarm();            // 🌾 (?v=71) 데크 남쪽 해변 농장
   buildPodiumFacade();    // 🧱 1층 건물 바깥벽 석재 마감(데크에서 흰 민벽이 보이지 않게)
   buildLiftPads();        // 🛗 1F·2F·120F·200F 엘리베이터 패드
   var close = $('twl-close');

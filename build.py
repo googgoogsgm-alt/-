@@ -1,9 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""index.template.html + exhibits.json (+ catalog.json, news.json) + three.min.js → index.html 빌드.
+"""index.template.html + src/*.js (+ exhibits.json, catalog.json, news.json) + three.min.js → index.html 빌드.
 
 index.html 은 three.js 와 기본 전시 데이터를 품고 있어서,
 파일 하나만 있어도(오프라인·file://) 전시관이 열립니다.
+
+🪄 (?v=149) 1단계-B 경량화 — 기본 빌드는 8개 모듈을 **외부 지연 청크 js/<name>.js** 로 분리한다.
+  · index.html 안에는 1층 필수(템플릿 main JS + tower.js + three.js)만 인라인한다.
+  · 8개 모듈(층 4: lab·accounting·journal27·healing108 / 데크 4: farm·fishing·space_branches·paraglide)은
+    필요할 때(층 진입·해변 데크 진입) template 로더가 `js/<name>.js?v=149` 로 받는다.
+  · 각 외부 청크는 build.py 가 IIFE 래퍼를 씌워 만든다:
+      (function(){ 'use strict'; var G = window.__G; var $ = G.$, state = G.state, …;
+        <원본 src/<name>.js 본문>
+        window.buildLabFloor = buildLabFloor; …   /* template·tower 가 읽는 전역 공개 */
+      })();
+  · 잠금 게이트(LAB_LOCK·labLocked·labRequireAdmin …)와 labCanvasTex·labEsc 는
+    index.template.html 본문(상주)에 있고, 8개 모듈은 window.__G(getter)로 그 값을 읽는다.
+
+  python3 build.py            → index.html + js/*.js (지연 로딩 1단계-B)
+  python3 build.py --single   → 기존 방식: 8개 모듈도 index.html 안에 인라인(오프라인 단일 파일·롤백용)
 
 전시 데이터 세 가지
   · exhibits.json = 부스·종목·판넬에 걸린 쇼츠(1번 판넬은 자동 최신, 2~5번은 기본값)
@@ -17,6 +32,8 @@ index.html 은 three.js 와 기본 전시 데이터를 품고 있어서,
 """
 import json
 import os
+import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(HERE, "src", "index.template.html")
@@ -37,6 +54,79 @@ NEWS = os.path.join(HERE, "news.json")
 BRIEF = os.path.join(HERE, "secretary_brief.json")
 TREASURES = os.path.join(HERE, "treasures.json")
 OUT = os.path.join(HERE, "index.html")
+JS_DIR = os.path.join(HERE, "js")
+
+# ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
+LAZY_VER = "149"
+# (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
+LAZY_MODULES = [
+    ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
+    ("farm", "/*__FARM_JS__*/", FARM),
+    ("fishing", "/*__FISH_JS__*/", FISH),
+    ("lab", "/*__LAB_JS__*/", LAB),
+    ("accounting", "/*__ACCT_JS__*/", ACCT),
+    ("journal27", "/*__JOURNAL_JS__*/", JOURNAL),
+    ("healing108", "/*__HEAL108_JS__*/", HEAL),
+    ("space_branches", "/*__SPACE_BRANCHES_JS__*/", SPACE),
+]
+# 각 모듈이 main 스코프에서 읽는 심볼(정적 분석으로 확인한 전수 목록 — window.__G getter 이름과 같다).
+#   main     : index.template.html main IIFE 스코프(템플릿 함수·객체 + 상주 잠금 게이트/헬퍼)
+#   tower    : src/tower.js(인라인) 스코프
+#   extra    : 다른 지연 모듈을 호출 시점에 전역(window)으로 읽는 어댑터 줄
+LAZY_DEPS = {
+    "lab": {
+        "main": ["$", "OUT_LAYER", "PANELS", "PNL", "PRICES", "hideOverlay", "labCanvasTex", "labEsc",
+                 "labLockBind", "labLocked", "labRequireAdmin", "makeNameTag", "maxAniso", "pnlOnLabOrder",
+                 "setFloor", "setLayerDeep", "showOverlay", "state", "toast", "updateCamera"],
+        "tower": ["TW", "twBox", "twCyl", "twMarbleTexture", "twSrgbMats", "twTextTexture"],
+        # spbWhoosh(space_branches) 는 첫 줄에서 typeof 가드로 동적 전역 참조 — 어댑터 불필요
+    },
+    "accounting": {
+        "main": ["$", "ACCT_DOOR", "FLOOR2_Y", "LAB_LOCK", "MEETING_ROOM", "PANELS", "adminDeviceMark",
+                 "animateFigure", "hideOverlay", "labLocked", "makeFigure", "makeNameTag", "maxAniso",
+                 "showBubble", "showOverlay", "state", "toast"],
+        "tower": ["twBox", "twMarbleTexture"],
+        # LAB_ORDER(lab) 는 typeof 가드로 동적 전역 참조 — 어댑터 불필요
+    },
+    "journal27": {
+        "main": ["$", "OUT_LAYER", "PANELS", "REALTIME", "adminDeviceRemembered", "hideOverlay",
+                 "labCanvasTex", "labEsc", "labLocked", "makeNameTag", "setLayerDeep", "showOverlay",
+                 "state", "toast"],
+        "tower": ["TW", "twBox", "twCyl", "twLuxMats", "twMarbleTexture", "twRoomMats", "twTextTexture"],
+    },
+    "healing108": {
+        "main": ["AMBIENCE", "OUT_LAYER", "fontOf", "labCanvasTex", "maxAniso", "roundRect",
+                 "setLayerDeep", "state", "toast"],
+        "tower": ["TW", "twBox", "twCyl", "twLuxMats", "twMarbleTexture", "twRoomMats", "twTextTexture"],
+    },
+    "space_branches": {
+        "main": ["$", "CN_PIPED", "DKD", "MAT", "PANELS", "PNL", "SPACE_AUDIO", "animateFigure",
+                 "animateSeatedAny", "chairmanRemembered", "chatName", "cnFetchJson", "cnFmtDur", "dkdLoad",
+                 "dkdReward", "exchClose", "exchOpen", "exchPaintKiosk", "hideOverlay", "makeFigure",
+                 "makeRabbitFigure", "maxAniso", "pnlLoad", "setActiveZone", "showOverlay", "state",
+                 "teleport", "toast", "trKstDate", "updateBlink"],
+        "tower": ["twLuxMats"],
+    },
+    "paraglide": {
+        "main": ["AMBIENCE", "DECK_SURF", "DOKDO_LIVE", "OUT_LAYER", "dkdReward", "maxAniso", "setLayerDeep",
+                 "standUp", "state", "teleport", "toast", "trKstDate", "updateCamera"],
+        "tower": ["TW", "towerFloorY", "towerRide", "towerSpawn", "towerView", "twBox", "twCyl",
+                  "twLuxMats", "twRoomMats", "twTextTexture"],
+    },
+    "farm": {
+        "main": ["$", "DKD", "RANK", "dkdFmt", "dkdReward", "hideOverlay", "maxAniso", "showOverlay",
+                 "state", "toast", "trKstDate"],
+        "tower": ["twBox", "twCyl", "twTextTexture"],
+    },
+    "fishing": {
+        "main": ["$", "DKD", "RANK", "dkdFmt", "dkdReward", "hideOverlay", "showOverlay", "state", "toast",
+                 "trKstDate"],
+        "tower": ["twBox", "twCyl", "twTextTexture"],
+        # fishMats() → farmMats() (farm.js) — same-file 래퍼 지역 변수 대신 호출 시점 전역 위임
+        # (데크 진입 시 farm → fishing 순서로 빌드되므로 호출 시 window.farmMats 는 항상 있다)
+        "extra": ["function farmMats() { return window.farmMats.apply(this, arguments); }"],
+    },
+}
 
 
 def _load_json(path):
@@ -49,7 +139,78 @@ def _embed(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
+def _top_decls(src: str):
+    """모듈 최상위 선언 이름(함수·var) 목록 — 외부 공개(window.<name> = <name>)용.
+    esprima 가 있으면 AST 로, 없으면 정규식(최상위 `function name(` · `var name = …`)으로 뽑는다."""
+    try:
+        import esprima  # type: ignore
+        tree = esprima.parseScript(src)
+        names = []
+        for st in tree.body:
+            if st.type == "FunctionDeclaration" and st.id:
+                names.append(st.id.name)
+            elif st.type == "VariableDeclaration":
+                for d in st.declarations:
+                    if d.id.type == "Identifier":
+                        names.append(d.id.name)
+        return names
+    except Exception:
+        names = []
+        for line in src.split("\n"):
+            m = re.match(r"^function\s+([A-Za-z_$][\w$]*)\s*\(", line)
+            if m:
+                names.append(m.group(1))
+                continue
+            m = re.match(r"^var\s+", line)
+            if m:
+                depth, cur = 0, ""
+                for ch in line[m.end():]:
+                    if ch in "([{":
+                        depth += 1
+                    elif ch in ")]}":
+                        depth -= 1
+                    if ch == "," and depth == 0:
+                        nm = re.match(r"\s*([A-Za-z_$][\w$]*)", cur)
+                        if nm:
+                            names.append(nm.group(1))
+                        cur = ""
+                    else:
+                        cur += ch
+                nm = re.match(r"\s*([A-Za-z_$][\w$]*)", cur)
+                if nm:
+                    names.append(nm.group(1))
+        return names
+
+
+def _wrap_lazy(name: str, src: str) -> str:
+    """지연 청크 js/<name>.js 내용 — IIFE 래퍼(브리지 별칭 + 원본 본문 + 전역 공개)."""
+    deps = LAZY_DEPS.get(name, {})
+    out = []
+    out.append("/* %s.js — ?v=%s 1단계-B 지연 로딩 청크 · 원본 src/%s.js · build.py 가 생성(직접 수정하지 말 것) */" % (name, LAZY_VER, name))
+    out.append("(function () {")
+    out.append("'use strict';")
+    out.append("var G = window.__G;")
+    alias = []
+    for n in deps.get("main", []):
+        alias.append("var %s = G.%s;" % (n, n))
+    for n in deps.get("tower", []):
+        alias.append("var %s = G.%s;" % (n, n))
+    if alias:
+        out.append(" ".join(alias))
+    for extra in deps.get("extra", []):
+        out.append(extra)
+    out.append(src)
+    names = _top_decls(src)
+    out.append("/* ── 전역 공개 — template(__gallery·tower·로더)이 이 이름으로 읽는다 ── */")
+    for i in range(0, len(names), 6):
+        out.append(" ".join("window.%s = %s;" % (n, n) for n in names[i:i + 6]))
+    out.append("})();")
+    out.append("")
+    return "\n".join(out)
+
+
 def main():
+    single = "--single" in sys.argv[1:]
     with open(TPL, encoding="utf-8") as f:
         tpl = f.read()
     with open(TOWER, encoding="utf-8") as f:
@@ -138,25 +299,35 @@ def main():
         except ValueError as e:
             raise SystemExit(f"treasures.json 을 읽지 못했습니다: {e}")
 
+    # 🪄 (?v=149) 1단계-B — 8개 모듈: 기본은 js/<name>.js 지연 청크로 분리, --single 은 기존 인라인
+    module_src = {
+        "paraglide": pg_js, "farm": farm_js, "fishing": fish_js, "lab": lab_js,
+        "accounting": acct_js, "journal27": journal_js, "healing108": heal_js, "space_branches": space_js,
+    }
+    if not single:
+        os.makedirs(JS_DIR, exist_ok=True)
+        for name, ph, _path in LAZY_MODULES:
+            chunk = _wrap_lazy(name, module_src[name])
+            with open(os.path.join(JS_DIR, name + ".js"), "w", encoding="utf-8") as f:
+                f.write(chunk)
+
     html = (tpl
             .replace("/*__THREE_JS__*/", three)
             .replace("/*__CSS3D_JS__*/", css3d)
             .replace("/*__TOWER_JS__*/", tower_js)
-            .replace("/*__PARAGLIDE_JS__*/", pg_js)
-            .replace("/*__FARM_JS__*/", farm_js)
-            .replace("/*__FISH_JS__*/", fish_js)
-            # 🔬 (?v=76) 3F 연구실 데이터는 페이지에 내장하지 않는다 —
-            #    회장님 인증을 통과한 뒤 lab_research.json 을 그때 fetch 한다.
-            .replace("/*__LAB_JS__*/", lab_js)
-            .replace("/*__ACCT_JS__*/", acct_js)
-            .replace("/*__JOURNAL_JS__*/", journal_js)
-            .replace("/*__HEAL108_JS__*/", heal_js)
-            .replace("/*__SPACE_BRANCHES_JS__*/", space_js)
             .replace("/*__LAB_JSON__*/", "null")
             .replace("/*__EXHIBITS_JSON__*/", _embed(data))
             .replace("/*__CATALOG_JSON__*/", _embed(catalog) if catalog else "null")
             .replace("/*__NEWS_JSON__*/", _embed(news) if news else "null")
-            .replace("/*__SECRETARY_BRIEF_JSON__*/", _embed(brief) if brief else "null"))
+            .replace("/*__SECRETARY_BRIEF_JSON__*/", _embed(brief) if brief else "null")
+            .replace("__LAZY_VER__", LAZY_VER)
+            .replace("__LAZY_SINGLE__", "true" if single else "false"))
+    # 8개 모듈 자리표시자 치환
+    for name, ph, _path in LAZY_MODULES:
+        if single:
+            html = html.replace(ph, module_src[name])
+        else:
+            html = html.replace(ph, "/* 🪄 (?v=%s) 지연 로딩 청크: js/%s.js */" % (LAZY_VER, name))
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(html)
 
@@ -164,10 +335,18 @@ def main():
     n_t = len(data.get("tickers", []))
     n_v = sum(len([v for v in t.get("videos", []) if v]) for t in data.get("tickers", []))
     auto = sum(1 for t in data.get("tickers", []) if t.get("auto_slot"))
-    line = f"index.html 빌드 완료 · {kb:.0f}KB · 종목 {n_t}개 / 영상 {n_v}편 내장"
+    mode = "single(인라인)" if single else "lazy 1단계-B(8모듈 지연)"
+    line = f"index.html 빌드 완료 [{mode}] · {kb:.0f}KB · 종목 {n_t}개 / 영상 {n_v}편 내장"
     if auto:
         line += f" · 1번 판넬 자동 {auto}종목"
     print(line)
+    if not single:
+        total = 0
+        for name, _ph, _path in LAZY_MODULES:
+            sz = os.path.getsize(os.path.join(JS_DIR, name + ".js"))
+            total += sz
+            print(f"  js/{name}.js  {sz:,} B")
+        print(f"  지연 청크 8개 합계 {total:,} B")
     if catalog:
         print(f"  catalog.json 내장 · 영상 {len(catalog.get('videos', []))}편 "
               f"(노래 {catalog.get('meta', {}).get('excluded_songs', 0)}편 제외)")
@@ -192,7 +371,6 @@ def main():
               f"개인당 하루 {treasure_meta.get('daily_limit', 10)}회)")
     else:
         print("  treasures.json 없음 · 보물찾기 후보 좌표는 페이지 내장 TR_SPOTS 사용")
-
 
     # ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — index.html 이 media/dokdo_trade_promo.mp4 를
     #   상대 경로로 재생한다(페이지에 내장하지 않고 동봉 파일로 배포).
