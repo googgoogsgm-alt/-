@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🌌 (?v=147) 독도라이트 밤하늘 업그레이드 — "밤하늘에 별,은하수가 없어 / 밤 하면 반짝이는 별들이 최고지" ① 하늘 돔 밤 텍스처 512×512 → 2048×1024(등장방형): 네모 흰 점 별·주황 여명 제거, 짙은 남색~청남색 밤하늘 + 대각선 은하수 대권 아치(청백~연보라 성운 광채 · 금빛 은하 중심 · 먼지 띠 dust lanes · 둥근 미세 별가루) — 200층 타워 전경(북쪽)과 1층 해변 광장(동쪽) 정면/위쪽에 모두 보이게 배치(az −20°·el 26° ↔ az +85°·el 16°), 지평선은 옅은 청남색 밤 바다 잔광 ② 초경량 반짝이는 별 무리 THREE.Points 1개(1,600개 · 돔 R 2100 안쪽 2040 · 위쪽 반구 중심 · 은하수 띠 근처 밀도 2~3배 · 1등성 26개는 크고 반짝 · 청백/흰색/금빛/연주황) + 단일 GLSL 셰이더(부드러운 원형 글로우 코어 · uTime 트윙클 · AdditiveBlending · depthWrite:false · fog:false) — draw call +1 ③ 가끔 흐르는 별똥별 4~9초 랜덤 간격(가산 스트릭 평면 1장 · 0.75~1.15초 · 카메라 시야 방향으로 흘러 약 7~11° 꼬리) — draw call +1 이하 ④ 별·별똥별은 master && night 일 때만 visible(기본 OFF · 레이어 0 + OUT_LAYER = 1F 해변 광장·200층 타워 전경·활공 모두) · OFF 복귀 시 즉시 숨김 ⑤ 검증용 __gallery.dokdolight.state() 확장(starsVisible·starsCount·starTime·nightTexSize·meteorActive) · meteor() 강제 발사. 기존 자동 갱신 데이터 파일 무수정 -->
 <!-- ✨ (?v=146) 독도라이트 — ① 200층 동도·서도 트윈 스카이 타워 외벽 미디어파사드: 날개 타워 2동(1~120F)·120F 스카이 브릿지·중앙 타워(121~200F) 표면 0.55m 밖에 초경량 가산 래퍼 4장(각 8삼각형) + 단일 GLSL 셰이더 + 캔버스 아틀라스 1장(1024×512) — 후처리(Bloom)·그림자·다중 패스 없음, FrontSide 라 실내 시야 무영향 ② 1층 해변 광장(남쪽 테라스) 동쪽 바다 위(x 74 · z 58 · 반지름 5m) '해변 미니 스피어' 구체 LED(SphereGeometry 28×20) + 낮은 부유 받침대(기본 OFF · visible=false 로 완전 숨김) ③ 4종 테마: 🌊 오로라 독도 / 🇰🇷 태극 빛결 / 💹 실시간 시세(positions.json 전체 평가손익 부호·색 연동 + DOKDO TRADE·독도국제무역·+$XX,XXX LED 티커) / ✨ 2027 빛 축제(상단 150F~200F 2027·DOKDO 밴드) ④ 전용 버튼 ✨ 독도라이트(오른쪽 단추 줄 맨 위 작은 보조 버튼) → 조작 패널: 전체 ON/OFF · 타워 외벽/해변 미니 스피어 개별 체크 · 테마 4종 · 🌙 밤하늘 함께 켜기(하늘 돔 밤 텍스처·해 숨김·안개/배경 밤빛·야외 조명 55% → 해제·OFF 시 완전 원복) ⑤ 접속 시 기본 OFF · 매 프레임 ddlTick() 첫 줄에서 종료(평소 폰 속도 부담 0) · localStorage 엔 마지막 테마만 기억 · 배경음/효과음 없음 ⑥ 타워 전경(드론 뷰)에서도 ✨ 단추와 패널 사용 가능. 기존 자동 갱신 데이터 파일(positions.json·lab_research.json·accounting.json 등) 무수정 -->
 <!-- 🪂 (?v=145) 패러글라이딩 내 캐릭터 탑승 — 회장님 피드백 "뛰어 내리면 내 캐릭터가 아니라 왠 나무인형이 페러글라이딩 하네. 각자의 캐릭터가 해야지" ① paraglide.js 가짜 파일럿 인형(헬멧·재킷·팔다리) 메시 제거 — 비행 시작 때 실제 내 캐릭터(state.avatar: 방문자 로봇·회장님 힙한 토끼 등 지금 장착한 캐릭터)를 승객 캐리어(pg-rider-carrier)로 옮겨 하네스에 앉힌 채 윙 아래에 매단다 · 글라이더 위치·방위(yaw)·선회 기울기(roll)·피치(pitch) 그대로 동기화 ② 하네스(등받이·좌판·어깨끈)와 서스펜션 라인(윙 10점 → 캐릭터 어깨·등, 어깨 → 하네스 옆)을 캐릭터 파츠 피벗(legL·armL)에서 잰 엉덩이·어깨 높이와 어깨 반폭에 맞춰 매 비행 시작 때 재구성 ③ 1인칭일 때만 아바타·하네스를 숨기고 3인칭 복귀·📸 인증샷(1인칭 중 촬영 포함) 때는 실제 캐릭터가 화면에 잘 보이게(3인칭 추격 카메라 lookAt 을 살짝 내림) ④ 🎧 3D 이어폰은 가짜 파일럿 머리가 아니라 현재 캐릭터 머리(첫 머리 메시 Box3 폭·높이)에 맞춰 씌우고 음악 재생 중에만 표시, 착지·종료 시 머리에서 깔끔히 제거 ⑤ 착지·「✕ 활공 종료」 후 아바타를 장면으로 되돌려 1층 해변 데크에 원래 스케일·포즈로 복원(날던 방향을 바라봄) · 200F 거치대 옆 하네스도 사람 인형 없이 금장 스탠드에 걸린 빈 하네스로 ⑥ 검증용 __gallery.paraglide.state().rider 추가 · 🔊 (?v=145 추가 지시) "바람소리를 꺼도 계속 들려" 수정: paraglide.js pgAudioStop 이 게인 cancelScheduledValues+setValueAtTime(0)·소스 정지·컨텍스트 close 를 각각 실행하고 pgAudioTick/pgFrame 이 !soundOn 일 때 게인 0 유지 · 2F·120F 창밖 파도(AMBIENCE)가 200F 활공장·활공 중 계속 울리던 버그 — setVistaFloor 200F 에서 AMBIENCE.stop() 누락 수정 + pgStart 에서 AMBIENCE·DECK_SURF 정지 · 검증용 __gallery.paraglide.audio() 추가. 요청 범위 외 무변경 -->
 <!-- ⚡ (?v=141) 세계 라이브 캠 돔 — "불러오기 바로바로": 유튜브·썸네일·HLS 호스트 사전 연결(DNS/TLS 웜업) -->
@@ -5485,7 +5486,7 @@
     <button type="button" data-ddl-theme="countdown">✨ 2027 빛 축제</button>
   </div>
   <div class="ddl-row">
-    <span>🌙 밤하늘 함께 켜기</span>
+    <span>🌙 밤하늘 (별·은하수·별똥별)</span>
     <button type="button" id="ddlNight" class="ddl-toggle" role="switch" aria-checked="false">OFF</button>
   </div>
   <p class="ddl-note" id="ddlNote">기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.</p>
@@ -41443,8 +41444,11 @@ function updateTower(dt) {
           for (var vi = 0; vi < state.vistaGroup.children.length; vi++) {
             var ch = state.vistaGroup.children[vi];
             if (!ch.visible) continue;
-            /* 하늘 돔(반지름 1000m 넘는 구)과 독도만 남기고 나머지는 잠시 감춘다 */
-            if (ch.isMesh && ch.geometry && ch.geometry.type === 'SphereGeometry' && ch.scale.x >= 1000) continue;
+            /* 하늘 돔(반지름 1000m 넘는 구)과 독도만 남기고 나머지는 잠시 감춘다.
+               (?v=147) 옛 조건(scale.x>=1000)은 돔(scale 1 · radius 2100)을 감춰 버려
+               데크에서 밤하늘 돔(은하수)이 안 보이고 배경색만 남았다 — 지오메트리 반지름으로 고친다. */
+            if (ch.isMesh && ch.geometry && ch.geometry.type === 'SphereGeometry' &&
+                ((ch.geometry.parameters && ch.geometry.parameters.radius >= 1000) || ch.scale.x >= 1000)) continue;
             if (ch === state.vistaIsland) continue;
             ch.visible = false; TW.deckHidden.push(ch);
           }
@@ -43054,7 +43058,8 @@ var DDL = {
   tick: { loaded: false, pnl: 0, count: 0, win: 0, lose: 0 },
   tickKey: '', tickText: '',
   u: null, mood: null, t: 0,
-  SPHERE: { x: 74.0, z: 50.0, r: 5.0, baseY: -0.35 }
+  SPHERE: { x: 74.0, z: 50.0, r: 5.0, baseY: -0.35 },
+  stars: null, meteor: null, met: null, starU: null   // 🌌 (?v=147) 반짝이는 별 Points · 별똥별
 };
 
 function ddlFmtUsd(v) {
@@ -43515,37 +43520,474 @@ function ddlBuildBeachSphere(parent) {
   DDL.sphereGroup = grp;
 }
 
-/* ── 밤하늘 분위기 (하늘 돔·해·안개·배경·야외 조명) ── */
+/* ── 🌌 (?v=147) 밤하늘 — 2048×1024 은하수 돔 텍스처 · 반짝이는 별 Points · 별똥별 ──
+   등장방형(equirect) 하늘 돔 텍스처:
+     가로 u = (0.75 − az/2π) mod 1 (az 0=정북 · +π/2=정동) → x = u·W
+     세로 y = (90° − 고도)/180° · H → 지평선 y = H/2
+   은하수 띠는 대권(great circle) 평면 — az −20°·el 26°(북북서)와 az +85°·el 16°(동)을 지난다.
+   200층 타워 전경(북쪽 하늘)과 1층 해변 광장(동쪽 하늘) 정면/위쪽에 모두 대각선 아치로 걸린다. */
+var DDL_SKY = {
+  W: 2048, H: 1024,
+  R: 2040,                 // 하늘 돔(2100) 안쪽 ×0.97 — 별·별똥별 구면 반지름
+  STARS: 1600,             // 별 개수(대부분 작게 · 1등성 26개는 살짝 크게)
+  BULGE_AZ: 1.75,          // ≈100°(동남동) — 은하 중심의 가장 밝은 부위
+  normal: null
+};
+function ddlSkyAzElToDir(az, el) {
+  var ce = Math.cos(el);
+  return [ce * Math.sin(az), Math.sin(el), -ce * Math.cos(az)];
+}
+function ddlMilkyNormal() {
+  if (DDL_SKY.normal) return DDL_SKY.normal;
+  var A = ddlSkyAzElToDir(-20 * Math.PI / 180, 26 * Math.PI / 180);
+  var B = ddlSkyAzElToDir(85 * Math.PI / 180, 16 * Math.PI / 180);
+  var n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]];
+  var L = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
+  DDL_SKY.normal = [n[0] / L, n[1] / L, n[2] / L];
+  return DDL_SKY.normal;
+}
+/* 방위 az에서 은하수 띠 중심의 고도(라디안, −π/2..π/2) */
+function ddlMilkyEl(az) {
+  var n = ddlMilkyNormal();
+  return Math.atan(-(n[0] * Math.sin(az) - n[2] * Math.cos(az)) / n[1]);
+}
+/* 시드 PRNG — 밤하늘 텍스처를 지울 때까지 같은 모양으로 */
+function ddlRng(seed) {
+  var s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    var t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function ddlGauss(r) {
+  var u = 1 - r(), v = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v);
+}
+/* 부드러운 타원 글로우 스탬프 — radial gradient라 픽셀 사각 경계가 없다 */
+function ddlGlowStamp(c, x, y, rx, ry, rgb, a) {
+  if (!(rx > 0) || !(ry > 0) || !(a > 0)) return;
+  c.save();
+  c.translate(x, y);
+  c.scale(rx, ry);
+  var g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0.00, 'rgba(' + rgb + ',' + a.toFixed(4) + ')');
+  g.addColorStop(0.30, 'rgba(' + rgb + ',' + (a * 0.78).toFixed(4) + ')');
+  g.addColorStop(0.62, 'rgba(' + rgb + ',' + (a * 0.34).toFixed(4) + ')');
+  g.addColorStop(1.00, 'rgba(' + rgb + ',0)');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(0, 0, 1, 0, 6.283185307); c.fill();
+  c.restore();
+}
 function ddlNightSkyTexture() {
   if (DDL.nightTex) return DDL.nightTex;
-  var W = 512, H = 512, cv = document.createElement('canvas');
+  var W = DDL_SKY.W, H = DDL_SKY.H, cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   var c = cv.getContext('2d');
+  var i, x, az, el, cy;
+
+  /* ① 밤하늘 바탕 — 천정(짙은 먹남색) → 지평선(청남색 잔광) → 수면 아래(밤 바다) */
   var g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0.00, '#02040d');
-  g.addColorStop(0.22, '#060d24');
-  g.addColorStop(0.40, '#101b40');
-  g.addColorStop(0.46, '#1c2a56');
-  g.addColorStop(0.50, '#3a3268');
-  g.addColorStop(0.54, '#2a2548');
-  g.addColorStop(0.64, '#111830');
-  g.addColorStop(1.00, '#070b18');
+  g.addColorStop(0.00, '#01030a');
+  g.addColorStop(0.16, '#02060f');
+  g.addColorStop(0.30, '#050d1e');
+  g.addColorStop(0.42, '#081830');
+  g.addColorStop(0.48, '#0b2140');
+  g.addColorStop(0.50, '#0d2748');
+  g.addColorStop(0.53, '#081a33');
+  g.addColorStop(0.66, '#040c1c');
+  g.addColorStop(1.00, '#01040a');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  for (var i = 0; i < 260; i++) {
-    var x = Math.random() * W, y = Math.random() * H * 0.44;
-    var a = 0.30 + Math.random() * 0.65, r = Math.random() < 0.12 ? 1.7 : 1.0;
-    c.fillStyle = 'rgba(255,248,230,' + a.toFixed(2) + ')';
-    c.fillRect(x, y, r, r);
+
+  /* ② 지평선 밤 바다 잔광 — 옅은 청남색 띠 (독도라이트 빛 쇼를 가리지 않게 은은하게) */
+  var hg = c.createLinearGradient(0, H * 0.40, 0, H * 0.52);
+  hg.addColorStop(0.00, 'rgba(34,78,140,0)');
+  hg.addColorStop(0.66, 'rgba(40,88,156,0.10)');
+  hg.addColorStop(0.90, 'rgba(70,128,196,0.20)');
+  hg.addColorStop(1.00, 'rgba(30,70,120,0.02)');
+  c.fillStyle = hg; c.fillRect(0, H * 0.40, W, H * 0.12);
+  var hl = c.createLinearGradient(0, H * 0.486, 0, H * 0.514);
+  hl.addColorStop(0.00, 'rgba(96,152,214,0)');
+  hl.addColorStop(0.50, 'rgba(120,176,232,0.20)');
+  hl.addColorStop(1.00, 'rgba(20,48,92,0)');
+  c.fillStyle = hl; c.fillRect(0, H * 0.486, W, H * 0.028);
+
+  /* ③ 은하수 띠 — 대각선 대권 아치 · 청백~연보라 성운 광채 + 금빛 은하 중심 + 먼지 띠 */
+  var BUL = DDL_SKY.BULGE_AZ;
+  function colAz(ax) { return (0.75 - ax / W) * Math.PI * 2; }
+  function bulgeAt(azv) {
+    var d = azv - BUL;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    return Math.exp(-(d * d) / (0.80 * 0.80));
   }
-  var rg = c.createRadialGradient(W * 0.5, H * 0.50, 10, W * 0.5, H * 0.50, W * 0.55);
-  rg.addColorStop(0, 'rgba(255,170,110,.30)');
-  rg.addColorStop(1, 'rgba(255,170,110,0)');
-  c.fillStyle = rg; c.fillRect(0, H * 0.40, W, H * 0.2);
+  function stampAll(ax, yy, rx, ry, rgb, a) {
+    ddlGlowStamp(c, ax, yy, rx, ry, rgb, a);
+    if (ax < 260) ddlGlowStamp(c, ax + W, yy, rx, ry, rgb, a);
+    else if (ax > W - 260) ddlGlowStamp(c, ax - W, yy, rx, ry, rgb, a);
+  }
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (x = 0; x < W; x += 8) {
+    az = colAz(x);
+    el = ddlMilkyEl(az);
+    if (el < -0.02) continue;
+    cy = H * (0.5 - el / Math.PI);
+    var bg = bulgeAt(az);
+    var br = 0.46 + 0.54 * bg;
+    var hs = 1 / Math.max(0.46, Math.cos(el));          // 등장방형 — 고도가 높을수록 가로로 늘림
+    var wob = Math.sin(az * 2.6 + 0.6) * 11 + Math.sin(az * 5.1 + 2.2) * 5;
+    var yy0 = cy + wob;
+    stampAll(x, yy0, 150 * hs, 108, '64,92,180', 0.020 * br);          // 옅은 청람 외곽 성운
+    stampAll(x, yy0, 104 * hs, 68, '118,110,222', 0.019 * br);         // 연보라 중간층
+    if (bg > 0.03) stampAll(x, yy0, 92 * hs, 58, '255,198,138', 0.036 * bg);  // 은하 중심의 따뜻한 금빛
+    stampAll(x, yy0, 60 * hs, 33, '182,210,255', 0.025 * br);          // 청백 코어
+  }
+
+  /* ④ 먼지 띠(dust lanes) — 은하수 중심을 따라 구불구불 어둡게 갉아내는 가는 띠 */
+  c.globalCompositeOperation = 'source-over';
+  for (x = 0; x < W; x += 10) {
+    az = colAz(x);
+    el = ddlMilkyEl(az);
+    if (el < 0.05) continue;
+    cy = H * (0.5 - el / Math.PI);
+    var hs2 = 1 / Math.max(0.46, Math.cos(el));
+    var cnt = 0.55 + 0.45 * Math.sin(az * 5.7 + 1.1);       // 성기게 끊어지는 먼지
+    if (cnt < 0.12) continue;
+    var l1 = Math.sin(az * 4.3 + 0.9) * 20 + Math.sin(az * 9.1 + 2.0) * 8;
+    var l2 = Math.sin(az * 3.1 + 2.6) * 16 + 12;
+    ddlGlowStamp(c, x, cy + l1, 52 * hs2, 11, '2,5,14', 0.30 * cnt);
+    if (cnt > 0.45) ddlGlowStamp(c, x, cy - l2, 40 * hs2, 8, '2,5,14', 0.22 * cnt);
+  }
+
+  /* ⑤ 은하 중심 별구름 — 따뜻한 금빛·청백 빛덩어리 */
+  c.globalCompositeOperation = 'lighter';
+  var rnd = ddlRng(20261223);
+  for (i = 0; i < 26; i++) {
+    var aaz = BUL + (rnd() - 0.5) * 0.95;
+    var ael = ddlMilkyEl(aaz) + (rnd() - 0.5) * 0.10;
+    if (ael < 0.04) continue;
+    var axx = (((0.75 - aaz / (Math.PI * 2)) % 1) + 1) % 1 * W;
+    var ayy = H * (0.5 - ael / Math.PI);
+    ddlGlowStamp(c, axx, ayy, 44 + rnd() * 30, 24 + rnd() * 14,
+      rnd() < 0.5 ? '255,222,178' : '198,218,255', 0.020 + rnd() * 0.028);
+  }
+
+  /* ⑥ 캔버스 그라데이션 1비트 디더(격자 점무늬) 제거 — 2048 돔에 확대되면 별이 격자로 찍힌 것처럼 보인다.
+     배경·성운·먼지 띠를 다 그린 뒤 부드럽게 한 번 블러하고, 단색 둥근 별가루(디더 없음)는 그 뒤에 그린다. */
+  try {
+    var tcv = document.createElement('canvas'); tcv.width = W; tcv.height = H;
+    var tc = tcv.getContext('2d');
+    if (typeof tc.filter === 'string') {
+      c.globalCompositeOperation = 'source-over';
+      tc.filter = 'blur(1.6px)';
+      tc.drawImage(cv, 0, 0);
+      tc.filter = 'none';
+      c.clearRect(0, 0, W, H);
+      c.drawImage(tcv, 0, 0);
+    }
+  } catch (eBlur) {}
+
+  /* ⑦ 별가루 — 아주 미세한 둥근 배경 별(사각 fillRect 금지) · 실제 반짝이는 별은 Points 별도 레이어 */
+  c.globalCompositeOperation = 'source-over';
+  for (i = 0; i < 1100; i++) {
+    az = rnd() * Math.PI * 2;
+    el = ddlMilkyEl(az) + ddlGauss(rnd) * 0.115;
+    if (el < 0.02 || el > 1.545) continue;
+    var px = (((0.75 - az / (Math.PI * 2)) % 1) + 1) % 1 * W;
+    var py = H * (0.5 - el / Math.PI);
+    var rr = 0.45 + rnd() * 0.70;
+    var al = 0.10 + rnd() * 0.22;
+    c.fillStyle = 'rgba(' + (rnd() < 0.3 ? '255,236,210' : '212,226,255') + ',' + al.toFixed(2) + ')';
+    c.beginPath(); c.arc(px, py, rr, 0, 6.283185307); c.fill();
+  }
+  c.restore();
+
   var tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = (typeof maxAniso === 'number') ? maxAniso : 4;
+  tex.needsUpdate = true;
   DDL.nightTex = tex;
   return tex;
 }
+
+/* ── 🌠 (?v=147) 초경량 반짝이는 별 무리 — THREE.Points 1개 + 단일 GLSL 셰이더(draw call +1) ── */
+function ddlStarVS() {
+  return [
+    'attribute float aSize;',
+    'attribute vec3 aCol;',
+    'attribute float aPhase;',
+    'attribute float aSpeed;',
+    'uniform float uTime, uProj, uDpr;',
+    'varying vec3 vCol;',
+    'varying float vTw;',
+    'varying float vBig;',
+    'void main() {',
+    '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+    '  gl_Position = projectionMatrix * mv;',
+    '  float big = step(7.0, aSize);',
+    '  float tw = 0.5 + 0.5 * sin(uTime * aSpeed + aPhase);',
+    '  float gl = 0.5 + 0.5 * sin(uTime * aSpeed * 1.9 + aPhase * 1.7);',
+    '  vTw = mix(0.50 + 0.50 * tw, 0.30 + 0.70 * gl * gl, big);',
+    '  vCol = aCol;',
+    '  vBig = big;',
+    '  float ps = aSize * uProj / max(1.0, -mv.z);',
+    '  ps *= mix(0.90 + 0.10 * tw, 0.80 + 0.35 * gl, big);',
+    '  gl_PointSize = clamp(ps, 1.0 * uDpr, 26.0 * uDpr);',
+    '}'
+  ].join('\n');
+}
+function ddlStarFS() {
+  return [
+    'precision highp float;',
+    'varying vec3 vCol;',
+    'varying float vTw;',
+    'varying float vBig;',
+    'void main() {',
+    '  vec2 d = gl_PointCoord - vec2(0.5);',
+    '  float r2 = dot(d, d) * 4.0;',
+    '  if (r2 > 1.0) discard;',
+    '  float core = exp(-r2 * 18.0);',
+    '  float halo = exp(-r2 * 4.5) * 0.34;',
+    '  vec2 ad = abs(d);',
+    '  float spike = (exp(-ad.x * 46.0) * exp(-ad.y * 8.0) + exp(-ad.y * 46.0) * exp(-ad.x * 8.0)) * 0.85;',
+    '  float a = (core + halo + spike * vBig) * vTw;',
+    '  if (a < 0.003) discard;',
+    '  gl_FragColor = vec4(vCol * a * 1.45, 1.0);',
+    '}'
+  ].join('\n');
+}
+function ddlBuildStars() {
+  if (DDL.stars) return DDL.stars;
+  if (!state.scene || !DDL.u) return null;
+  var N = DDL_SKY.STARS, R = DDL_SKY.R, CY = TW.SEA;
+  var pos = new Float32Array(N * 3), sz = new Float32Array(N), col = new Float32Array(N * 3);
+  var ph = new Float32Array(N), sp = new Float32Array(N);
+  var rnd = ddlRng(147147);
+  var BIG = 26, BANDN = Math.round(N * 0.55);
+  var i, az, el, ce, tc, rr, gg, bb, br;
+  for (i = 0; i < N; i++) {
+    if (i < BIG) {
+      /* 1등성 26개 — 은하수 띠 근처 60% · 나머지는 밤하늘 전체 */
+      if (rnd() < 0.6) {
+        az = rnd() * 6.283185307;
+        el = ddlMilkyEl(az) + ddlGauss(rnd) * 0.16;
+        if (el < 0.12) el = 0.12 + Math.abs(el) * 0.5;
+      } else {
+        az = rnd() * 6.283185307;
+        el = 0.14 + rnd() * 1.22;
+      }
+      if (el > 1.52) el = 1.52;
+      sz[i] = 8.5 + rnd() * 4.5;
+    } else if (i < BANDN) {
+      /* 은하수 띠 근처 밀집 별 — 띠 밀도 2~3배 */
+      az = rnd() * 6.283185307;
+      el = ddlMilkyEl(az) + ddlGauss(rnd) * 0.125;
+      if (el < 0.02) el = 0.02 + Math.abs(el) * 0.4;
+      if (el > 1.53) el = 1.53;
+      sz[i] = 2.6 + Math.pow(rnd(), 2.0) * 3.3;
+    } else {
+      /* 위쪽 반구 전체 — 위쪽으로 살짝 편향 */
+      az = rnd() * 6.283185307;
+      el = Math.asin(0.03 + 0.97 * Math.pow(rnd(), 0.75));
+      sz[i] = 2.4 + Math.pow(rnd(), 2.2) * 3.0;
+    }
+    ce = Math.cos(el);
+    pos[i * 3]     = ce * Math.sin(az) * R;
+    pos[i * 3 + 1] = CY + Math.sin(el) * R;
+    pos[i * 3 + 2] = -ce * Math.cos(az) * R;
+    tc = rnd();
+    if (tc < 0.42)      { rr = 0.78; gg = 0.87; bb = 1.00; }   // 청백
+    else if (tc < 0.72) { rr = 1.00; gg = 0.97; bb = 0.93; }   // 흰색
+    else if (tc < 0.90) { rr = 1.00; gg = 0.88; bb = 0.68; }   // 미세한 금빛
+    else                { rr = 1.00; gg = 0.77; bb = 0.54; }   // 연주황
+    br = (i < BIG) ? 0.92 + rnd() * 0.08 : 0.70 + rnd() * 0.30;
+    col[i * 3] = rr * br; col[i * 3 + 1] = gg * br; col[i * 3 + 2] = bb * br;
+    ph[i] = rnd() * 6.283185307;
+    sp[i] = (i < BIG) ? 0.9 + rnd() * 1.2 : 0.7 + rnd() * 1.6;   // 반짝임 속도(rad/s) — 잔잔하게
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+  geo.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  geo.setAttribute('aSpeed', new THREE.BufferAttribute(sp, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, CY, 0), R + 60);
+  var uS = {
+    uTime: DDL.u.uTime,
+    uProj: { value: 1500 },
+    uDpr: { value: 1 }
+  };
+  var mat = new THREE.ShaderMaterial({
+    uniforms: uS,
+    vertexShader: ddlStarVS(), fragmentShader: ddlStarFS(),
+    transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.AdditiveBlending, fog: false, toneMapped: false
+  });
+  var pts = new THREE.Points(geo, mat);
+  pts.name = 'ddl-stars';
+  pts.visible = false;
+  pts.frustumCulled = true;
+  pts.renderOrder = -900;
+  pts.layers.enable(OUT_LAYER);            // 카메라 레이어 0(데크·해변) + OUT_LAYER(전경·활공·고층)
+  state.scene.add(pts);
+  DDL.stars = pts;
+  DDL.starU = uS;
+  return pts;
+}
+
+/* ── 🌠 (?v=147) 가끔 흐르는 별똥별 — 가산 스트릭 평면 1장(draw call +1 이하) · 4~9초 랜덤 간격 ── */
+function ddlMeteorTexture() {
+  var W = 256, H = 32, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var c = cv.getContext('2d');
+  var img = c.createImageData(W, H), d = img.data;
+  for (var y = 0; y < H; y++) {
+    var v = (y + 0.5) / H * 2 - 1;
+    for (var x = 0; x < W; x++) {
+      var t = (x + 0.5) / W;                      // 0 = 꼬리 끝 → 1 = 머리
+      var w = 0.10 + 0.42 * t;                    // 꼬리는 가늘고 머리로 갈수록 굵다
+      var core = Math.exp(-(v * v) / (w * w) * 3.2);
+      var tail = Math.pow(t, 2.1) * (1 - Math.pow(t, 22));
+      var head = Math.pow(t, 26) * 1.25;
+      var a = Math.min(1, core * (tail * 0.85 + head));
+      if (a < 0.01) a = 0;
+      var idx = (y * W + x) * 4;
+      d[idx] = 224; d[idx + 1] = 236; d[idx + 2] = 255; d[idx + 3] = Math.round(a * 255);
+    }
+  }
+  c.putImageData(img, 0, 0);
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+function ddlBuildMeteor() {
+  if (DDL.meteor) return DDL.meteor;
+  if (!state.scene) return null;
+  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+    map: ddlMeteorTexture(), transparent: true, blending: THREE.AdditiveBlending,
+    depthWrite: false, depthTest: true, side: THREE.DoubleSide, fog: false, toneMapped: false, opacity: 0
+  }));
+  mesh.name = 'ddl-meteor';
+  mesh.visible = false;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -899;
+  mesh.layers.enable(OUT_LAYER);
+  state.scene.add(mesh);
+  DDL.meteor = mesh;
+  DDL.met = {
+    active: false, t: 0, dur: 0.95, next: 4 + Math.random() * 5,
+    u0: new THREE.Vector3(), u1: new THREE.Vector3(),
+    head: new THREE.Vector3(), tail: new THREE.Vector3(), vh: new THREE.Vector3(), vt: new THREE.Vector3(),
+    mid: new THREE.Vector3(), axis: new THREE.Vector3(), side: new THREE.Vector3(), norm: new THREE.Vector3(),
+    len: 300, wid: 12, basis: new THREE.Matrix4()
+  };
+  return mesh;
+}
+var _ddlCamDir = null;
+function ddlMeteorSpawn(durMul) {
+  var m = ddlBuildMeteor();
+  if (!m) return false;
+  var met = DDL.met;
+  var az0 = Math.random() * 6.283185307, el0 = 0.34 + Math.random() * 0.16;
+  var cam = state.camera;
+  if (cam && cam.getWorldDirection) {
+    if (!_ddlCamDir) _ddlCamDir = new THREE.Vector3();
+    cam.getWorldDirection(_ddlCamDir);
+    az0 = Math.atan2(_ddlCamDir.x, -_ddlCamDir.z);
+    var cel = Math.asin(Math.max(-1, Math.min(1, _ddlCamDir.y)));
+    el0 = Math.max(0.18, Math.min(1.05, cel + 0.16 + Math.random() * 0.14));
+  }
+  /* 시야 가장자리에서 출발해 화면 안쪽으로 비스듬히 흐른다 — 200층 타워 전경처럼
+     화면 중앙에 타워가 있어도 별똥별이 타워 뒤에 가리지 않고 좌·우 하늘에 보인다. */
+  var side = Math.random() < 0.5 ? -1 : 1;
+  var a0 = side * (0.20 + Math.random() * 0.07);        // 시야 가장자리(방위 ±12~15°)
+  var a1 = side * (0.03 + Math.random() * 0.05);        // 중앙(타워) 앞에서 멈추기 전까지
+  var azA = az0 + a0;
+  var azB = az0 + a1;
+  var elA = el0 + 0.06;
+  var elB = Math.max(0.06, elA - (0.09 + Math.random() * 0.07));   // 살짝 아래로 흐르며 사라진다
+  var d0 = ddlSkyAzElToDir(azA, elA), d1 = ddlSkyAzElToDir(azB, elB);
+  met.u0.set(d0[0], d0[1], d0[2]).normalize();
+  met.u1.set(d1[0], d1[1], d1[2]).normalize();
+  met.len = 240 + Math.random() * 160;             // 2040m 반경에서 약 7~11° 꼬리
+  met.wid = 9 + Math.random() * 5;                 // ~3~4 CSS px 두께
+  met.dur = (0.75 + Math.random() * 0.4) * ((durMul > 0) ? Math.min(8, durMul) : 1);   // 검증용 느리게 옵션
+  met.t = 0; met.active = true;
+  m.visible = true;
+  return true;
+}
+function ddlMeteorTick(dt) {
+  var met = DDL.met, m = DDL.meteor;
+  if (!met || !m) return;
+  if (!met.active) {
+    met.next -= dt;
+    if (met.next <= 0) { ddlMeteorSpawn(); met.next = 4 + Math.random() * 5; }   // 다음 별똥별 4~9초 뒤
+    return;
+  }
+  met.t += dt / met.dur;
+  var t = met.t;
+  if (t >= 1) {
+    met.active = false; m.visible = false; m.material.opacity = 0;
+    return;
+  }
+  var R = DDL_SKY.R - 24, CY = TW.SEA;
+  var tailT = Math.max(0, t - 0.34);
+  met.head.set(met.u0.x, met.u0.y, met.u0.z).lerp(met.u1, t).normalize();       // 단위 방향(머리)
+  met.tail.set(met.u0.x, met.u0.y, met.u0.z).lerp(met.u1, tailT).normalize();   // 단위 방향(꼬리)
+  met.vh.set(met.head.x * R, CY + met.head.y * R, met.head.z * R);              // 머리 월드 좌표
+  met.vt.set(met.tail.x * R, CY + met.tail.y * R, met.tail.z * R);              // 꼬리 월드 좌표
+  met.axis.copy(met.vh).sub(met.vt);                                            // 꼬리 → 머리
+  var L = met.axis.length();
+  if (L < 1) { met.active = false; m.visible = false; return; }
+  met.axis.multiplyScalar(1 / L);
+  met.side.crossVectors(met.head, met.axis);                                    // 반지름(단위) × 축 → 구면 접선
+  if (met.side.lengthSq() < 1e-8) met.side.set(0, 1, 0);
+  met.side.normalize();
+  met.norm.crossVectors(met.axis, met.side).normalize();
+  met.mid.copy(met.vh).add(met.vt).multiplyScalar(0.5);
+  m.position.copy(met.mid);
+  met.basis.makeBasis(met.axis, met.side, met.norm);
+  m.quaternion.setFromRotationMatrix(met.basis);
+  m.scale.set(L, met.wid, 1);
+  var op = Math.min(1, t / 0.10) * (1 - Math.max(0, (t - 0.55) / 0.45));
+  m.material.opacity = Math.max(0, Math.min(1, op)) * 0.95;
+}
+
+/* ── 밤하늘 레이어 켜기/끄기 · 픽셀 크기 스케일 (별·별똥별은 master && night 일 때만 보인다) ── */
+function ddlNightPixelScale() {
+  if (!DDL.starU || !state.camera) return;
+  var h = (state.renderer && state.renderer.domElement) ? state.renderer.domElement.height : (window.innerHeight * 2);
+  var fov = state.camera.fov || 58;
+  DDL.starU.uProj.value = h / (2 * Math.tan(fov * Math.PI / 360));
+  DDL.starU.uDpr.value = (state.renderer && state.renderer.getPixelRatio) ? state.renderer.getPixelRatio() : 1;
+}
+function ddlNightFxVisible(want) {
+  if (want) {
+    ddlBuildStars();
+    ddlBuildMeteor();
+    ddlNightPixelScale();
+  }
+  if (DDL.stars) DDL.stars.visible = !!want;
+  if (DDL.meteor) {
+    if (!want) {
+      if (DDL.met) { DDL.met.active = false; DDL.met.next = 3 + Math.random() * 4; }
+      DDL.meteor.visible = false;
+      DDL.meteor.material.opacity = 0;
+    } else {
+      DDL.meteor.visible = !!(DDL.met && DDL.met.active);
+    }
+  }
+}
+function ddlNightTick(dt) {
+  ddlMoodFrame();
+  ddlNightPixelScale();
+  ddlMeteorTick(dt);
+}
+
+/* ── 밤하늘 분위기 (하늘 돔·해·안개·배경·야외 조명) ── */
 function ddlFindSky() {
   var dome = state.vistaSkyDome || null, sun = state.vistaSkySun || null;
   if ((!dome || !sun) && state.vistaGroup) {
@@ -43607,6 +44049,7 @@ function ddlApplyMood() {
       fr.fog.color.setHex(fr.orig);
     }
   }
+  ddlNightFxVisible(want);             // 🌌 (?v=147) 반짝이는 별·은하수·별똥별 — master && night 일 때만
   M.on = want;
 }
 /* 밤 모드 유지 중 층·시점 전환으로 안개 객체가 새로 만들어지면 그때그때 밤빛을 입힌다 */
@@ -43629,6 +44072,7 @@ function ddlMoodFrame() {
   if (haze && haze.material && M.hazeOrig != null && haze.material.opacity !== M.hazeOrig * 0.28) {
     haze.material.opacity = M.hazeOrig * 0.28;
   }
+  if (DDL.stars && !DDL.stars.visible) DDL.stars.visible = true;   // 🌌 (?v=147) 층 전환 재적용 뒤에도 별 레이어 유지
 }
 
 /* ── 상태 적용 · 토글 ─────────────────────────────────────────── */
@@ -43777,13 +44221,14 @@ function ddlInitUI() {
   ddlSyncUI();
 }
 
-/* ── 매 프레임 — animate() 에서 호출. OFF/비활성이면 첫 줄에서 끝 ── */
+/* ── 매 프레임 — animate() 에서 호출. master OFF(접속 기본값)면 첫 줄에서 끝 ── */
 function ddlTick(dt) {
-  if (!DDL.active || !DDL.u) return;
+  if (!DDL.master || !DDL.u) return;                 // ✨ (?v=146) 기본 OFF — 평소 폰 부담 0
+  if (!DDL.active && !DDL.night) return;             // 빛 쇼도 밤하늘도 꺼져 있으면 진행 없음
   DDL.t += dt;
   DDL.u.uTime.value = DDL.t;
   DDL.u.uTickOff.value = DDL.t * 0.018;
-  if (DDL.master && DDL.night) ddlMoodFrame();
+  if (DDL.night) ddlNightTick(dt);                   // 🌌 (?v=147) 별 반짝임(uTime) · 별똥별 · 밤하늘 유지
 }
 
 /* ── 검증용 상태 ── */
@@ -43807,6 +44252,17 @@ function ddlState() {
     towerMeshes: DDL.towerGroup ? DDL.towerGroup.children.length : 0,
     sphereMeshes: DDL.sphereGroup ? DDL.sphereGroup.children.length : 0,
     spherePos: DDL.sphereGroup ? { x: DDL.sphereGroup.position.x, z: DDL.sphereGroup.position.z } : null,
+    starsVisible: !!(DDL.stars && DDL.stars.visible),
+    starsCount: DDL.stars ? DDL.stars.geometry.attributes.position.count : 0,
+    starsBig: DDL.stars ? 26 : 0,
+    starDrawCalls: (DDL.stars && DDL.stars.visible) ? 1 : 0,
+    starTime: DDL.u ? +DDL.u.uTime.value.toFixed(2) : 0,
+    starProj: DDL.starU ? +DDL.starU.uProj.value.toFixed(1) : 0,
+    nightTexSize: (DDL.nightTex && DDL.nightTex.image) ? [DDL.nightTex.image.width, DDL.nightTex.image.height] : null,
+    meteorVisible: !!(DDL.meteor && DDL.meteor.visible),
+    meteorActive: !!(DDL.met && DDL.met.active),
+    meteorT: DDL.met ? +DDL.met.t.toFixed(3) : 0,
+    meteorNext: DDL.met ? +DDL.met.next.toFixed(2) : 0,
     t: +DDL.t.toFixed(2)
   };
 }
@@ -66594,7 +67050,8 @@ window.addEventListener('resize', function () {
         dokdolight: {
           state: ddlState, info: ddlInfo, set: ddlSet,
           master: ddlSetMaster, theme: ddlSetTheme, night: ddlSetNight, part: ddlSetPart,
-          open: ddlOpenPanel, close: ddlClosePanel, toggle: ddlTogglePanel, market: ddlOnMarket
+          open: ddlOpenPanel, close: ddlClosePanel, toggle: ddlTogglePanel, market: ddlOnMarket,
+          meteor: ddlMeteorSpawn   // 🌠 (?v=147) 별똥별 강제 발사 — 검증용
         },
         // 🎬 1층 무료 영화관 — 검증·디버그용
         cinema: {
