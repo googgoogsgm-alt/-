@@ -1812,8 +1812,14 @@ function updateTower(dt) {
      1층 실내로 돌아오면 원래대로(가까운 것만) 되돌린다. */
   if (state.floor === 1 && state.avatar) {
     var a = state.avatar.position;
-    var onDeck = (a.x > 24.6);
-    if (onDeck !== TW.deckMode) {
+    var onDeck = twOnDeck(a);
+    /* 🏖️ (?v=148) 데크 판정은 TW.deckMode 캐시만 믿지 않는다 — 타워 전경을 닫거나(towerView(null) → setVistaFloor(1))
+       다른 경로가 1층 실내 시야로 되돌리면 OUT_LAYER 가 꺼지는데 deckMode 는 true 로 남아
+       데크 시야가 다시 켜지지 않았다(해변 데크에서 3층~200층 타워·하늘·바다가 사라지던 원인).
+       데크에 있는데 카메라가 OUT_LAYER 를 잃었으면(타워 전경 시점 제외) 데크 시야를 다시 적용한다. */
+    var deckLost = onDeck && state.camera && !state.towerCam &&
+      ((state.camera.layers.mask & (1 << OUT_LAYER)) === 0);
+    if (onDeck !== TW.deckMode || deckLost) {
       TW.deckMode = onDeck;
       var cam = state.camera;
       if (onDeck) {

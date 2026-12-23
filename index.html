@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🏖️ (?v=148) 해변 데크에서 3층~200층 타워·하늘이 사라지던 버그 수정 — "독도국제무역 건물이 2층까지 남고 사라짐" ① 원인: 데크 시야(OUT_LAYER·far 3200·데크 안개)는 TW.deckMode 가 바뀔 때만 켜지는데, 타워 전경 닫기(towerView(null)→setVistaFloor(1))·텔레포트 등 1층 실내 시야로 되돌리는 경로가 OUT_LAYER 를 끄면서 deckMode 는 true 로 남아 재적용이 건너뛰어졌다 — 그래서 데크에 서 있어도 카메라가 1층 실내 레이어(0)·far 300 으로 남아 3층~200층 타워(OUT_LAYER)·하늘 돔·바다가 사라지고, 3층 연구실 문틀(layer 0)만 허공에 떠 보였다(밤하늘 켜진 상태면 배경색 0x070b1a 만 남아 어두운 단색 하늘) ② setVistaFloor(1) 실내 분기에서 TW.deckMode=false 초기화 ③ updateTower 데크 판정을 twOnDeck() 로 통일 + OUT_LAYER 가 꺼진 채 데크에 있으면(타워 전경 중 제외) 데크 시야를 다시 적용 ④ 독도라이트 밤하늘(별·은하수·별똥별)은 deckMode 가 정상일 때 그대로 보인다 — 기존 자동 갱신 데이터 파일 무수정 -->
 <!-- 🌌 (?v=147) 독도라이트 밤하늘 업그레이드 — "밤하늘에 별,은하수가 없어 / 밤 하면 반짝이는 별들이 최고지" ① 하늘 돔 밤 텍스처 512×512 → 2048×1024(등장방형): 네모 흰 점 별·주황 여명 제거, 짙은 남색~청남색 밤하늘 + 대각선 은하수 대권 아치(청백~연보라 성운 광채 · 금빛 은하 중심 · 먼지 띠 dust lanes · 둥근 미세 별가루) — 200층 타워 전경(북쪽)과 1층 해변 광장(동쪽) 정면/위쪽에 모두 보이게 배치(az −20°·el 26° ↔ az +85°·el 16°), 지평선은 옅은 청남색 밤 바다 잔광 ② 초경량 반짝이는 별 무리 THREE.Points 1개(1,600개 · 돔 R 2100 안쪽 2040 · 위쪽 반구 중심 · 은하수 띠 근처 밀도 2~3배 · 1등성 26개는 크고 반짝 · 청백/흰색/금빛/연주황) + 단일 GLSL 셰이더(부드러운 원형 글로우 코어 · uTime 트윙클 · AdditiveBlending · depthWrite:false · fog:false) — draw call +1 ③ 가끔 흐르는 별똥별 4~9초 랜덤 간격(가산 스트릭 평면 1장 · 0.75~1.15초 · 카메라 시야 방향으로 흘러 약 7~11° 꼬리) — draw call +1 이하 ④ 별·별똥별은 master && night 일 때만 visible(기본 OFF · 레이어 0 + OUT_LAYER = 1F 해변 광장·200층 타워 전경·활공 모두) · OFF 복귀 시 즉시 숨김 ⑤ 검증용 __gallery.dokdolight.state() 확장(starsVisible·starsCount·starTime·nightTexSize·meteorActive) · meteor() 강제 발사. 기존 자동 갱신 데이터 파일 무수정 -->
 <!-- ✨ (?v=146) 독도라이트 — ① 200층 동도·서도 트윈 스카이 타워 외벽 미디어파사드: 날개 타워 2동(1~120F)·120F 스카이 브릿지·중앙 타워(121~200F) 표면 0.55m 밖에 초경량 가산 래퍼 4장(각 8삼각형) + 단일 GLSL 셰이더 + 캔버스 아틀라스 1장(1024×512) — 후처리(Bloom)·그림자·다중 패스 없음, FrontSide 라 실내 시야 무영향 ② 1층 해변 광장(남쪽 테라스) 동쪽 바다 위(x 74 · z 58 · 반지름 5m) '해변 미니 스피어' 구체 LED(SphereGeometry 28×20) + 낮은 부유 받침대(기본 OFF · visible=false 로 완전 숨김) ③ 4종 테마: 🌊 오로라 독도 / 🇰🇷 태극 빛결 / 💹 실시간 시세(positions.json 전체 평가손익 부호·색 연동 + DOKDO TRADE·독도국제무역·+$XX,XXX LED 티커) / ✨ 2027 빛 축제(상단 150F~200F 2027·DOKDO 밴드) ④ 전용 버튼 ✨ 독도라이트(오른쪽 단추 줄 맨 위 작은 보조 버튼) → 조작 패널: 전체 ON/OFF · 타워 외벽/해변 미니 스피어 개별 체크 · 테마 4종 · 🌙 밤하늘 함께 켜기(하늘 돔 밤 텍스처·해 숨김·안개/배경 밤빛·야외 조명 55% → 해제·OFF 시 완전 원복) ⑤ 접속 시 기본 OFF · 매 프레임 ddlTick() 첫 줄에서 종료(평소 폰 속도 부담 0) · localStorage 엔 마지막 테마만 기억 · 배경음/효과음 없음 ⑥ 타워 전경(드론 뷰)에서도 ✨ 단추와 패널 사용 가능. 기존 자동 갱신 데이터 파일(positions.json·lab_research.json·accounting.json 등) 무수정 -->
 <!-- 🪂 (?v=145) 패러글라이딩 내 캐릭터 탑승 — 회장님 피드백 "뛰어 내리면 내 캐릭터가 아니라 왠 나무인형이 페러글라이딩 하네. 각자의 캐릭터가 해야지" ① paraglide.js 가짜 파일럿 인형(헬멧·재킷·팔다리) 메시 제거 — 비행 시작 때 실제 내 캐릭터(state.avatar: 방문자 로봇·회장님 힙한 토끼 등 지금 장착한 캐릭터)를 승객 캐리어(pg-rider-carrier)로 옮겨 하네스에 앉힌 채 윙 아래에 매단다 · 글라이더 위치·방위(yaw)·선회 기울기(roll)·피치(pitch) 그대로 동기화 ② 하네스(등받이·좌판·어깨끈)와 서스펜션 라인(윙 10점 → 캐릭터 어깨·등, 어깨 → 하네스 옆)을 캐릭터 파츠 피벗(legL·armL)에서 잰 엉덩이·어깨 높이와 어깨 반폭에 맞춰 매 비행 시작 때 재구성 ③ 1인칭일 때만 아바타·하네스를 숨기고 3인칭 복귀·📸 인증샷(1인칭 중 촬영 포함) 때는 실제 캐릭터가 화면에 잘 보이게(3인칭 추격 카메라 lookAt 을 살짝 내림) ④ 🎧 3D 이어폰은 가짜 파일럿 머리가 아니라 현재 캐릭터 머리(첫 머리 메시 Box3 폭·높이)에 맞춰 씌우고 음악 재생 중에만 표시, 착지·종료 시 머리에서 깔끔히 제거 ⑤ 착지·「✕ 활공 종료」 후 아바타를 장면으로 되돌려 1층 해변 데크에 원래 스케일·포즈로 복원(날던 방향을 바라봄) · 200F 거치대 옆 하네스도 사람 인형 없이 금장 스탠드에 걸린 빈 하네스로 ⑥ 검증용 __gallery.paraglide.state().rider 추가 · 🔊 (?v=145 추가 지시) "바람소리를 꺼도 계속 들려" 수정: paraglide.js pgAudioStop 이 게인 cancelScheduledValues+setValueAtTime(0)·소스 정지·컨텍스트 close 를 각각 실행하고 pgAudioTick/pgFrame 이 !soundOn 일 때 게인 0 유지 · 2F·120F 창밖 파도(AMBIENCE)가 200F 활공장·활공 중 계속 울리던 버그 — setVistaFloor 200F 에서 AMBIENCE.stop() 누락 수정 + pgStart 에서 AMBIENCE·DECK_SURF 정지 · 검증용 __gallery.paraglide.audio() 추가. 요청 범위 외 무변경 -->
@@ -20330,6 +20331,12 @@
       if (cam.far !== 300) { cam.far = 300; cam.updateProjectionMatrix(); }
       DOKDO_LIVE.stop(false);
       AMBIENCE.stop();
+      /* 🏖️ (?v=148) 1층 실내 시야로 되돌렸으면 데크 상태 표시도 꺼 둔다.
+         타워 전경을 닫거나(towerView(null) → 여기) 텔레포트로 들어올 때 TW.deckMode 가 true 로 남아 있으면
+         updateTower 가 "이미 데크" 로 보고 OUT_LAYER·far 3200 을 다시 켜지 않는다 →
+         해변 데크에 서 있는데 카메라가 1층 실내 레이어·far 300 으로 남아 3층~200층 타워·하늘·바다가 사라지고
+         배경색만 남는다(회장님 "독도국제무역 건물이 2층까지 남고 사라짐"). 여기서 꺼 두면 다음 프레임에 데크 시야가 다시 켜진다. */
+      if (typeof TW !== 'undefined' && TW) TW.deckMode = false;
     }
     if (state.vistaIsland) state.vistaIsland.visible = (VISTA_STATE.mode === '3d' || !(DOKDO_LIVE.playing && !DOKDO_LIVE.failed));
     /* 🔮 (?v=137) 3F — 2층 창밖용 배·갈매기는 3층에서는 항로 갱신이 안 돌아 원점 근처에 머문다.
@@ -41422,8 +41429,14 @@ function updateTower(dt) {
      1층 실내로 돌아오면 원래대로(가까운 것만) 되돌린다. */
   if (state.floor === 1 && state.avatar) {
     var a = state.avatar.position;
-    var onDeck = (a.x > 24.6);
-    if (onDeck !== TW.deckMode) {
+    var onDeck = twOnDeck(a);
+    /* 🏖️ (?v=148) 데크 판정은 TW.deckMode 캐시만 믿지 않는다 — 타워 전경을 닫거나(towerView(null) → setVistaFloor(1))
+       다른 경로가 1층 실내 시야로 되돌리면 OUT_LAYER 가 꺼지는데 deckMode 는 true 로 남아
+       데크 시야가 다시 켜지지 않았다(해변 데크에서 3층~200층 타워·하늘·바다가 사라지던 원인).
+       데크에 있는데 카메라가 OUT_LAYER 를 잃었으면(타워 전경 시점 제외) 데크 시야를 다시 적용한다. */
+    var deckLost = onDeck && state.camera && !state.towerCam &&
+      ((state.camera.layers.mask & (1 << OUT_LAYER)) === 0);
+    if (onDeck !== TW.deckMode || deckLost) {
       TW.deckMode = onDeck;
       var cam = state.camera;
       if (onDeck) {
