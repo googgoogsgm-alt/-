@@ -1,4 +1,4 @@
-/* farm.js — ?v=149 1단계-B 지연 로딩 청크 · 원본 src/farm.js · build.py 가 생성(직접 수정하지 말 것) */
+/* farm.js — ?v=150 1단계-B 지연 로딩 청크 · 원본 src/farm.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;

@@ -1107,9 +1107,29 @@ function labBuildBoard(g, R, Y, M) {
   g.add(twBox(0.07, BH + 0.6, 0.22, bx + BW / 2 + 0.24, by, fz, M.gold));
 
   var cv = document.createElement('canvas');
-  /* (?v=139) 3층 대형 전광판(8.0×4.0m) 해상도 1024×512 → 2048×1024 (2배 선명 · POT · 약 8MB) */
-  cv.width = 2048; cv.height = 1024;
+  /* (?v=150) ✨ 중앙 큰 판넬 선명도 업그레이드 — 「3층 연구소 중앙 큰판넬 화면을 좀더 선명하게 보이게 해」.
+     · 해상도 2048×1024 → 4096×2048 (2배 · POT 2:1 유지 · RGBA 32MB, 밉맵 포함 약 43MB).
+     · 안전 클램프: renderer.capabilities.maxTextureSize 가 4096 미만이거나 RAM 4GB 미만으로
+       보고되면(navigator.deviceMemory) 기존 2048×1024 로 자동 폴백한다.
+     · 텍스처 필터: 삼선형 밉맵 + 비등방성 16(이 판넬만 · GPU 최대치 클램프), sRGB.
+     · 판넬 위치·크기(8.0×4.0m)·레이아웃·다른 판넬은 그대로 — 해상도·대비만 올린다. */
+  var _cap = (state.renderer && state.renderer.capabilities) ? state.renderer.capabilities : null;
+  var _maxTex = (_cap && _cap.maxTextureSize) || 4096;
+  var _devMem = (typeof navigator !== 'undefined' && navigator.deviceMemory) ? navigator.deviceMemory : 8;
+  var _hiRes = (_maxTex >= 4096 && _devMem >= 4);
+  var _bwPx = _hiRes ? 4096 : 2048;
+  cv.width = _bwPx; cv.height = _bwPx / 2;
   var tex = labCanvasTex(cv);
+  /* (?v=150) 이 판넬만 비등방성 상한 16 (전역 부스트는 8 상한 그대로 — 다른 판넬 무변경) */
+  try {
+    var _maxA = (_cap && _cap.getMaxAnisotropy) ? _cap.getMaxAnisotropy() : 8;
+    tex.anisotropy = Math.max(tex.anisotropy || 1, Math.min(16, _maxA));
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+  } catch (eAn) {}
+  LAB.board.hiRes = _hiRes; LAB.board.px = [_bwPx, _bwPx / 2];
   var mesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
     new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   mesh.position.set(bx, by, pz);
@@ -1119,9 +1139,9 @@ function labBuildBoard(g, R, Y, M) {
   LAB.board.cv = cv; LAB.board.ctx = cv.getContext('2d'); LAB.board.tex = tex; LAB.board.mesh = mesh;
   labDrawBoard();      // 데이터가 오기 전 '동기화 중' 화면이라도 먼저 그려 둔다(검은 판 방지)
 
-  /* 스캔 라인 — 천천히 위아래로 훑는 레이더 */
+  /* 스캔 라인 — 천천히 위아래로 훑는 레이더 (?v=150) 글자 위를 지날 때 대비를 덜 깎도록 살짝 옅게 */
   var scan = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.1, 0.16),
-    new THREE.MeshBasicMaterial({ color: 0x7ff3ea, transparent: true, opacity: 0.22, toneMapped: false,
+    new THREE.MeshBasicMaterial({ color: 0x7ff3ea, transparent: true, opacity: 0.16, toneMapped: false,
       depthWrite: false, blending: THREE.AdditiveBlending }));
   scan.position.set(bx, by - BH / 2 + 0.2, pz + 0.06);
   g.add(scan);
@@ -1158,15 +1178,21 @@ function labDrawBoard() {
   bg.addColorStop(0.55, '#0a2231');
   bg.addColorStop(1, '#061019');
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(95,214,208,.09)';
-  c.lineWidth = 1;
-  for (var gx = 0; gx < W; gx += 34) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, H); c.stroke(); }
-  for (var gy = 0; gy < H; gy += 34) { c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke(); }
-  c.strokeStyle = 'rgba(216,179,68,.42)';
-  c.lineWidth = 3;
-  c.strokeRect(7, 7, W - 14, H - 14);
+  /* (?v=150) 배경 격자·금장 테두리도 캔버스 해상도에 비례해 스케일 — 4096 에서도 2048 때와 같은 간격·굵기 */
+  var px2 = W / 2048;
+  c.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+  c.strokeStyle = 'rgba(95,214,208,.11)';
+  c.lineWidth = Math.max(1, 1 * px2);
+  var gstep = 34 * px2;
+  for (var gx = 0; gx < W; gx += gstep) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, H); c.stroke(); }
+  for (var gy = 0; gy < H; gy += gstep) { c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke(); }
+  c.strokeStyle = 'rgba(216,179,68,.55)';
+  c.lineWidth = 3 * px2;
+  c.strokeRect(7 * px2, 7 * px2, W - 14 * px2, H - 14 * px2);
 
-  /* 내용은 1400×602 로 짜여 있다 — POT(2:1) 캔버스에 비율 그대로 가운데 앉힌다 */
+  /* 내용은 1400×602 로 짜여 있다 — POT(2:1) 캔버스에 비율 그대로 가운데 앉힌다
+     (?v=150) 캔버스가 4096 이면 k≈2.93 — 폰트·패딩·선 두께가 자동으로 같은 비율로 커져 또렷하다 */
   var k = Math.min(W / 1400, H / 602);
   c.save();
   c.translate((W - 1400 * k) / 2, (H - 602 * k) / 2);
@@ -1185,7 +1211,7 @@ function labDrawBoard() {
   c.fillStyle = '#a9c6d8';
   c.font = font(22);
   c.fillText((d && d.meta && d.meta.generated_label) ? d.meta.generated_label + ' 기준' : '동기화 중…', W - 30, 40);
-  c.fillStyle = '#7fa6ba';
+  c.fillStyle = '#9dc3d7';
   c.font = font(18);
   c.fillText('매일 가격 추적 · 변곡 3.0점 · 빨간 「진입」 = 시스템 진입 조건 충족', W - 30, 76);
 
@@ -1254,7 +1280,7 @@ function labDrawBoard() {
   var fName = Math.round(24 * rowScale), fPrice = Math.round(22 * rowScale);
   var fArrow = Math.round(26 * rowScale), pillH = Math.max(20, Math.round(24 * rowScale));
   c.font = font(19);
-  c.fillStyle = 'rgba(160,200,220,.55)';
+  c.fillStyle = 'rgba(175,212,230,.78)';
   c.fillText('종목', COL.name, rowTop);
   c.fillText('현재가', COL.price, rowTop);
   c.fillText('변곡 판정', COL.verdict, rowTop);
@@ -1262,16 +1288,16 @@ function labDrawBoard() {
   c.fillText('1개월', COL.h2, rowTop);
   c.fillText('3개월', COL.h3, rowTop);
   c.textAlign = 'center';
-  c.fillStyle = 'rgba(255,233,176,.82)';
+  c.fillStyle = 'rgba(255,233,176,.94)';
   c.fillText('👑 회장님 지시', COL.order, rowTop);
   c.textAlign = 'left';
-  c.strokeStyle = 'rgba(216,179,68,.26)';
+  c.strokeStyle = 'rgba(216,179,68,.40)';
   c.lineWidth = 1.5;
   c.beginPath(); c.moveTo(COL.sep, rowTop - 12); c.lineTo(COL.sep, rowBottom); c.stroke();
   active.slice(0, nRows).forEach(function (st, i) {
     var y0 = rowTop + 30 + i * rowH;
     if (i % 2 === 0) {
-      c.fillStyle = 'rgba(120,190,220,.055)';
+      c.fillStyle = 'rgba(120,190,220,.075)';
       c.fillRect(24, y0 - rowH / 2 + 2, W - 48, rowH - 4);
     }
     var tone = (st.verdict && st.verdict.tone) || 'flat';
@@ -1304,16 +1330,36 @@ function labDrawBoard() {
     if (!_hpRow.live && _hpRow.pinned) _vTxt += ' · ' + _hpRow.pinnedBadge;
     labFitFont(c, _vTxt, COL.h1 - COL.verdict - 14, '900', fPrice, 11);
     c.fillText(_vTxt, COL.verdict, y0);
+    /* (?v=150) 🛡 구조적 약세 섹터 숏 주의 — ES=F·^HSI·ZN=F 매도 판정에만 데이터(entry.sector_warning)가
+       붙는다. 판정 글자 오른쪽 빈 칸에 작은 「⚠ 숏주의」 표시 1개만 — 자리가 모자라면 생략. */
+    var _sw = (st.entry && st.entry.sector_warning && st.entry.sector_warning.active) ? st.entry.sector_warning : null;
+    if (_sw) {
+      var _vw = c.measureText(_vTxt).width;
+      c.save();
+      c.font = font(Math.max(11, Math.round(13 * rowScale)));
+      var _swTxt = '⚠ 숏주의';
+      var _swW = c.measureText(_swTxt).width + 14;
+      var _swH = Math.max(16, Math.round(20 * rowScale));
+      var _swX = COL.verdict + _vw + 10;
+      if (_swX + _swW <= COL.h1 - 6) {
+        labRoundRect(c, _swX, y0 - _swH / 2, _swW, _swH, 5);
+        c.fillStyle = 'rgba(255,176,92,.16)'; c.fill();
+        c.strokeStyle = 'rgba(255,176,92,.78)'; c.lineWidth = 1.2; c.stroke();
+        c.fillStyle = '#ffc078'; c.textAlign = 'center';
+        c.fillText(_swTxt, _swX + _swW / 2, y0 + 1);
+      }
+      c.restore();
+    }
     [[COL.h1, '1주'], [COL.h2, '1개월'], [COL.h3, '3개월']].forEach(function (hh) {
       var t = (st.trends || {})[hh[1]];
-      c.fillStyle = t ? (t.arrow === '↗' ? '#7df0b0' : (t.arrow === '↘' ? '#ff9d9d' : '#c8d8e4')) : '#61798a';
+      c.fillStyle = t ? (t.arrow === '↗' ? '#7df0b0' : (t.arrow === '↘' ? '#ff9d9d' : '#d5e3ec')) : '#7c95a6';
       c.font = font(fArrow);
       c.fillText(t ? t.arrow : '·', hh[0], y0);
     });
     labOrderPill(c, COL.order, y0, labOrderOf(st), COL.orderW, pillH);
   });
   if (!active.length) {
-    c.fillStyle = '#8fb6c8';
+    c.fillStyle = '#b3d2e2';
     c.font = font(26);
     c.fillText('연구 데이터를 동기화하는 중입니다…', 32, rowTop + 60);
   }
@@ -2116,7 +2162,7 @@ function updateLab(dt) {
   if (sc) {
     var k = (Math.sin(t * 0.55) + 1) / 2;
     sc.position.y = (TW.LAB.y + 2.48) - 1.72 + k * 3.44;
-    sc.material.opacity = 0.12 + 0.14 * Math.abs(Math.sin(t * 1.4));
+    sc.material.opacity = 0.07 + 0.09 * Math.abs(Math.sin(t * 1.4));   /* (?v=150) 0.12~0.26 → 0.07~0.16 */
   }
   if (LAB.rings) {
     LAB.rings[0].material.opacity = 0.30 + 0.18 * Math.abs(Math.sin(t * 0.9));
