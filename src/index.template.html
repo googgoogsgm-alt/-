@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🧹 (?v=151) 상단 HUD 정리 — 회장님 지시 "복합문화관 ~ 안내데스크 단추 전부 삭제 / 위에 판넬교체도 삭제 / 해변데크 단추 추가" · ① 상단 칩 바(#zones): 전체(중앙홀) + 🏖️ 해변데크 두 개만 남김 — 복합문화공간·뉴스TV·오락실·미술관·라이브캠·쉼터·수다카페·전시실 6곳(통화·금속·지수·금리·에너지·농축산물)·안내데스크 칩 삭제(3D 공간·이동 함수는 그대로) · ② 우상단 노란 ✏️ 판넬 편집(#btn-edit) 단추 삭제(타워 전경·관리자·공유 단추는 유지, margin-left:auto 를 타워 전경으로 이동) · ③ 해변데크 칩 → goBeachDeck() 이 동쪽 복도 끝 유리문 밖 해변 데크 남쪽 테라스(x 30 · z 55)로 이동 + 데크 4모듈 지연 로드 · ④ build.py LAZY_VER 150→151 -->
 <!-- ✨ (?v=150) 3층 연구소 중앙 큰 판넬(북쪽 벽 레이더 전광판) 선명도 업그레이드 — 회장님 지시 "3층 연구소 중앙 큰판넬 화면을 좀더 선명하게 보이게 해" ① 캔버스 2048×1024 → 4096×2048 (2배 · POT 2:1 · 약 43MB) — maxTextureSize<4096 또는 navigator.deviceMemory<4 이면 2048×1024 자동 폴백 ② 이 판넬만 비등방성 16(GPU 최대치 클램프) · 삼선형 밉맵 유지 ③ 배경 격자·금장 테두리도 해상도 비례 스케일 ④ 어두운 보조 글씨·행 구분·격자 대비 상향, 스캔 라인 0.12~0.26→0.07~0.16 ⑤ entry.sector_warning(ES=F·^HSI·ZN=F 매도 주의) 있으면 판정 옆 작은 「⚠ 숏주의」 표시 1개(자리 모자라면 생략) ⑥ build.py LAZY_VER 149→150 (js/*.js?v=150) ⑦ 판넬 위치·크기·다른 판넬·기능·PIN 잠금·v2.1 규칙 무변경 · 데이터 파일 무수정 -->
 <!-- 🏖️ (?v=148) 해변 데크에서 3층~200층 타워·하늘이 사라지던 버그 수정 — "독도국제무역 건물이 2층까지 남고 사라짐" ① 원인: 데크 시야(OUT_LAYER·far 3200·데크 안개)는 TW.deckMode 가 바뀔 때만 켜지는데, 타워 전경 닫기(towerView(null)→setVistaFloor(1))·텔레포트 등 1층 실내 시야로 되돌리는 경로가 OUT_LAYER 를 끄면서 deckMode 는 true 로 남아 재적용이 건너뛰어졌다 — 그래서 데크에 서 있어도 카메라가 1층 실내 레이어(0)·far 300 으로 남아 3층~200층 타워(OUT_LAYER)·하늘 돔·바다가 사라지고, 3층 연구실 문틀(layer 0)만 허공에 떠 보였다(밤하늘 켜진 상태면 배경색 0x070b1a 만 남아 어두운 단색 하늘) ② setVistaFloor(1) 실내 분기에서 TW.deckMode=false 초기화 ③ updateTower 데크 판정을 twOnDeck() 로 통일 + OUT_LAYER 가 꺼진 채 데크에 있으면(타워 전경 중 제외) 데크 시야를 다시 적용 ④ 독도라이트 밤하늘(별·은하수·별똥별)은 deckMode 가 정상일 때 그대로 보인다 — 기존 자동 갱신 데이터 파일 무수정 -->
 <!-- 🌌 (?v=147) 독도라이트 밤하늘 업그레이드 — "밤하늘에 별,은하수가 없어 / 밤 하면 반짝이는 별들이 최고지" ① 하늘 돔 밤 텍스처 512×512 → 2048×1024(등장방형): 네모 흰 점 별·주황 여명 제거, 짙은 남색~청남색 밤하늘 + 대각선 은하수 대권 아치(청백~연보라 성운 광채 · 금빛 은하 중심 · 먼지 띠 dust lanes · 둥근 미세 별가루) — 200층 타워 전경(북쪽)과 1층 해변 광장(동쪽) 정면/위쪽에 모두 보이게 배치(az −20°·el 26° ↔ az +85°·el 16°), 지평선은 옅은 청남색 밤 바다 잔광 ② 초경량 반짝이는 별 무리 THREE.Points 1개(1,600개 · 돔 R 2100 안쪽 2040 · 위쪽 반구 중심 · 은하수 띠 근처 밀도 2~3배 · 1등성 26개는 크고 반짝 · 청백/흰색/금빛/연주황) + 단일 GLSL 셰이더(부드러운 원형 글로우 코어 · uTime 트윙클 · AdditiveBlending · depthWrite:false · fog:false) — draw call +1 ③ 가끔 흐르는 별똥별 4~9초 랜덤 간격(가산 스트릭 평면 1장 · 0.75~1.15초 · 카메라 시야 방향으로 흘러 약 7~11° 꼬리) — draw call +1 이하 ④ 별·별똥별은 master && night 일 때만 visible(기본 OFF · 레이어 0 + OUT_LAYER = 1F 해변 광장·200층 타워 전경·활공 모두) · OFF 복귀 시 즉시 숨김 ⑤ 검증용 __gallery.dokdolight.state() 확장(starsVisible·starsCount·starTime·nightTexSize·meteorActive) · meteor() 강제 발사. 기존 자동 갱신 데이터 파일 무수정 -->
@@ -982,7 +983,7 @@
     background:var(--navy-solid);border-radius:999px;padding:8px 12px;box-shadow:var(--shadow);white-space:nowrap}
   #btn-admin:active{transform:scale(.96)}
   /* 🏙️ 타워 전경 — 200층 트윈 스카이 타워를 바다 위 드론 시점으로 */
-  #btn-tower{pointer-events:auto;flex:0 0 auto;display:flex;align-items:center;gap:4px;
+  #btn-tower{margin-left:auto;pointer-events:auto;flex:0 0 auto;display:flex;align-items:center;gap:4px;
     border:1.3px solid rgba(201,162,39,.75);cursor:pointer;font-family:inherit;font-size:12px;font-weight:900;color:#f6e3a3;
     background:linear-gradient(140deg,#101f33,#1d3550);border-radius:999px;padding:8px 12px;box-shadow:var(--shadow);white-space:nowrap}
   #btn-tower:active{transform:scale(.96)}
@@ -4310,7 +4311,6 @@
 <div id="top">
   <div class="brand no-brand">
     <button type="button" id="zone-toggle" aria-expanded="false" title="다른 구역으로 이동 — 구역 목록 펼치기/접기">📍 이동</button>
-    <button type="button" id="btn-edit" aria-haspopup="dialog">✏️ 판넬 편집</button>
     <button type="button" id="btn-tower" title="200층 동도·서도 트윈 스카이 타워 전경 — 누르면 드론 시점, 다시 누르면 제자리" aria-pressed="false">🏙️ <span class="tw-full">타워 전경</span></button>
     <button type="button" id="btn-admin" aria-haspopup="dialog" title="관리자 전용 · 전시관 방문자 현황"><span class="ico">🔐</span><span class="full"> 관리자</span><span class="short"> 관리</span></button>
     <!-- 🔗 (?v=114) 공유 — 지인에게 전시관 주소·소개 문구를 보내는 작은 단추 -->
@@ -21667,79 +21667,17 @@
     all.addEventListener('click', function () { setActiveZone(null); goEntrance(); });
     bar.appendChild(all);
 
-    // 🎬 1층 남쪽 문화공간(무료 영화관) — 누르면 문 안쪽으로 들어간다. 앞쪽에 두어 스크롤 없이 보이게
-    var cnb = document.createElement('button');
-    cnb.className = 'zone-btn ghost';
-    cnb.id = 'btn-cinema';
-    cnb.textContent = '🏛️ 복합문화공간';
-    cnb.addEventListener('click', goCinema);
-    bar.appendChild(cnb);
-
-    var tv = document.createElement('button');
-    tv.className = 'zone-btn ghost';
-    tv.id = 'btn-news-tv';
-    tv.textContent = '📺 뉴스TV';
-    tv.addEventListener('click', goNewsTV);
-    bar.appendChild(tv);
-
-    // 🕹️ 오락실 — 누르면 문 안쪽 아케이드 통로로 들어간다
-    var arb = document.createElement('button');
-    arb.className = 'zone-btn ghost';
-    arb.id = 'btn-arcade';
-    arb.textContent = '🕹️ 오락실';
-    arb.addEventListener('click', goArcade);
-    bar.appendChild(arb);
-
-    // 🎨 미술관 — 누르면 문 안쪽(액자 3점 정면)으로 들어간다
-    var artb = document.createElement('button');
-    artb.className = 'zone-btn ghost';
-    artb.id = 'btn-art';
-    artb.textContent = '🎨 미술관';
-    artb.addEventListener('click', goArtGallery);
-    bar.appendChild(artb);
-
-    // 🌎 세계 라이브 캠 라운지 — 누르면 통로 끝 문 안쪽에서 정면 스크린 3면을 바라본다
-    var lvb = document.createElement('button');
-    lvb.className = 'zone-btn ghost';
-    lvb.id = 'btn-livecam';
-    lvb.textContent = '🌎 라이브캠';
-    lvb.addEventListener('click', goLiveLounge);
-    bar.appendChild(lvb);
-
-    // 📚 클래식·오디오북 쉼터 — 통로 동쪽 문 너머 조용한 라운지
-    var shb = document.createElement('button');
-    shb.className = 'zone-btn ghost';
-    shb.id = 'btn-shelter';
-    shb.textContent = '📚 쉼터';
-    shb.addEventListener('click', goShelter);
-    bar.appendChild(shb);
-
-    // ☕ 수다 카페 테이블 — 둥근 테이블에 둘러앉는 모임 자리
-    var cfb = document.createElement('button');
-    cfb.className = 'zone-btn ghost';
-    cfb.id = 'btn-cafe';
-    cfb.textContent = '☕ 수다카페';
-    cfb.addEventListener('click', goCafe);
-    bar.appendChild(cfb);
-
-    zones.forEach(function (z) {
-      if (!z.name) return;
-      var b = document.createElement('button');
-      b.className = 'zone-btn';
-      b.dataset.zone = z.id;
-      var dot = document.createElement('span');
-      dot.className = 'dot';
-      dot.style.background = z.color || '#2b3a55';
-      b.appendChild(dot);
-      b.appendChild(document.createTextNode(z.name));
-      b.addEventListener('click', function () {
-        if (z.id === 'desk') { goDesk(); return; }
-        if (state.roomAt[z.id]) { goRoom(z.id); return; }
-        setActiveZone(z.id);
-        toast(z.name + ' — 방 안 판넬을 눌러 쇼츠를 보실 수 있습니다', 2800);
-      });
-      bar.appendChild(b);
-    });
+    /* 🧹 (?v=151) 회장님 지시 — "복합문화관 ~ 안내데스크 단추 전부 삭제 · 해변데크 단추 추가".
+       상단 칩 바에는 전체(중앙홀)와 해변데크 두 개만 둔다.
+       (복합문화공간·뉴스TV·오락실·미술관·라이브캠·쉼터·수다카페·전시실 6곳·안내데스크 칩은 삭제 —
+        3D 공간과 그 이동 함수 goCinema·goNewsTV·goArcade·goArtGallery·goLiveLounge·goShelter·goCafe·goRoom·goDesk 는 그대로 둔다.) */
+    var deckb = document.createElement('button');
+    deckb.className = 'zone-btn ghost';
+    deckb.id = 'btn-beach-deck';
+    deckb.textContent = '🏖️ 해변데크';
+    deckb.title = '1층 야외 해변 데크 — 200층 트윈 스카이 타워 전망';
+    deckb.addEventListener('click', goBeachDeck);
+    bar.appendChild(deckb);
   }
 
   function videoCount(t) {
@@ -21759,6 +21697,18 @@
     teleport({ x: 0, z: 4.5, yaw: 0, pitch: 0.06 });
     state.activeTicker = null;
     setActiveZone(null);
+  }
+
+  /* 🏖️ (?v=151) 해변 데크로 — 동쪽 복도 끝 유리문(x=25 · z 51.1~54.9) 밖 남쪽 테라스(x 34 · z 58).
+     유리문 쪽(동남)을 바라보면 해변 테라스·동해·독도 3D 섬·갈매기·해변 농장이 한눈에 들어온다.
+     (뒤돌아보면 200층 트윈 스카이 타워) 데크는 x>24.6 이면 매 프레임 판정이
+     데크 시야(?v=148)·데크 4모듈 지연 로드(?v=149)를 켠다. */
+  function goBeachDeck() {
+    teleport({ x: 34.0, z: 58.0, yaw: 0.6, pitch: 0.08 });
+    state.activeTicker = null;
+    setActiveZone(null);
+    if (typeof window.__lazyDeck === 'function') { try { window.__lazyDeck(); } catch (eDk) {} }
+    toast('🏖️ 해변 데크 — 해변 농장·낚시터 · 뒤돌아보면 200층 트윈 스카이 타워', 3200);
   }
 
   /* 프런트데스크 앞으로 — 남쪽 벽 앞 카운터와 루아·도현을 마주 본다 */
