@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0E0B">
+<meta name="description" content="작은 놀이 세 가지 — 눈대중 · 오늘의 상태창 · 오늘의 한 입. Three small plays — Eyeball, Today's Status, Pickle Bite. Free, no sign-up.">
+<meta property="og:title" content="작은 놀이 세 가지 · Three Small Plays">
+<meta property="og:description" content="무료 웹 놀이 3종 — 눈대중 · 오늘의 상태창 · 오늘의 한 입. Free web plays: Eyeball, Today's Status, Pickle Bite.">
+<meta property="og:type" content="website">
+<title>작은 놀이 세 가지 · Three Small Plays</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0C0E0B;
+  --bg-2:#11140F;
+  --card:#151913;
+  --card-hi:#1A1F17;
+  --line:rgba(236,228,208,.14);
+  --line-hi:rgba(236,228,208,.32);
+  --ink:#EFE9D8;
+  --ink-2:rgba(239,233,216,.66);
+  --ink-3:rgba(239,233,216,.42);
+  --green:#8FD3A4;
+  --brass:#E0B65C;
+  --serif:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo","Batang",Georgia,"Times New Roman",serif;
+  --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(143,211,164,.08), transparent 60%),
+    radial-gradient(90% 50% at 100% 110%, rgba(224,182,92,.06), transparent 65%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  line-height:1.6;
+  padding:clamp(22px,5vw,56px) clamp(16px,4vw,32px);
+  display:flex;justify-content:center;
+}
+.wrap{width:100%;max-width:880px}
+
+/* header */
+header{margin-bottom:clamp(26px,5vw,44px)}
+.kicker{
+  font-size:clamp(9.5px,2.5vw,11px);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600;
+  display:flex;align-items:center;gap:10px;
+}
+.kicker::before{content:"";width:22px;height:1px;background:var(--brass);opacity:.8}
+h1{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(30px,7.4vw,52px);
+  line-height:1.14;
+  letter-spacing:-.01em;
+  margin:16px 0 4px;
+  color:var(--ink);
+}
+h1 .en{
+  display:block;
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(15px,3.3vw,19px);
+  letter-spacing:.01em;
+  color:var(--brass);
+  margin-top:8px;
+}
+.lead{
+  margin-top:16px;
+  font-size:clamp(14px,3.4vw,15.5px);
+  color:var(--ink-2);
+  max-width:56ch;
+}
+.lead .en{display:block;color:var(--ink-3);font-size:.92em;margin-top:2px}
+
+/* cards */
+.cards{display:grid;gap:14px}
+.card{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:clamp(14px,3.4vw,22px);
+  padding:clamp(18px,4vw,26px) clamp(16px,4vw,26px);
+  background:linear-gradient(180deg,var(--card-hi),var(--card));
+  border:1px solid var(--line);
+  border-radius:16px;
+  text-decoration:none;
+  color:inherit;
+  transition:border-color .18s ease, transform .18s ease, background .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.card:hover,.card:focus-visible{
+  border-color:var(--line-hi);
+  background:linear-gradient(180deg,#1D231A,var(--card-hi));
+  transform:translateY(-2px);
+  outline:none;
+}
+.card:active{transform:translateY(0)}
+.num{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:clamp(26px,6vw,36px);
+  line-height:1;
+  color:var(--brass);
+  width:clamp(34px,7vw,46px);
+  text-align:left;
+  opacity:.9;
+}
+.body{min-width:0}
+.title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.ko{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(20px,4.8vw,26px);
+  letter-spacing:-.005em;
+  line-height:1.25;
+  color:var(--ink);
+}
+.en-name{
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);font-weight:600;
+}
+.desc{margin-top:6px;font-size:clamp(13px,3.2vw,14.5px);color:var(--ink-2)}
+.desc .en{display:block;color:var(--ink-3);font-size:.92em;margin-top:1px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{
+  font-size:11px;letter-spacing:.04em;
+  color:var(--ink-2);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:2px 9px;
+  background:rgba(255,255,255,.02);
+}
+.go{
+  width:40px;height:40px;flex:none;
+  border-radius:50%;
+  border:1px solid var(--line-hi);
+  display:grid;place-items:center;
+  color:var(--ink);
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.go svg{width:16px;height:16px;display:block}
+.card:hover .go,.card:focus-visible .go{background:var(--green);border-color:var(--green);color:#0B0E0A}
+
+/* footer */
+footer{
+  margin-top:clamp(28px,6vw,48px);
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:12px;color:var(--ink-3);
+}
+.foot-link{
+  color:var(--ink-3);
+  text-decoration:none;
+  letter-spacing:.02em;
+  transition:color .18s ease;
+}
+.foot-link:hover,.foot-link:focus-visible{color:var(--ink-2)}
+.maker{letter-spacing:.08em;text-transform:uppercase;font-size:10.5px}
+
+@media (max-width:420px){
+  .card{grid-template-columns:auto 1fr auto;gap:12px;border-radius:14px}
+  .go{width:34px;height:34px}
+  .go svg{width:14px;height:14px}
+}
+@media (min-width:900px){
+  .card{padding:28px 30px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.go,.foot-link{transition:none}
+  .card:hover,.card:focus-visible{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Dokdo International Trade · Free Web Apps</div>
+    <h1>작은 놀이 세 가지
+      <span class="en">Three small plays</span>
+    </h1>
+    <p class="lead">가입도, 설치도 없이 오늘 한 번 열어 보는 무료 놀이 셋. 화면만 봐도 바로 시작됩니다.
+      <span class="en">Three free plays you can open today — no sign-up, no install. Just tap and go.</span>
+    </p>
+  </header>
+
+  <main class="cards">
+
+    <a class="card" href="eyeball/" aria-label="눈대중 Eyeball 열기">
+      <div class="num" aria-hidden="true">01</div>
+      <div class="body">
+        <div class="title-row">
+          <span class="ko">눈대중</span>
+          <span class="en-name">Eyeball</span>
+        </div>
+        <p class="desc">정확히 반으로 가르는 감각 테스트. 5라운드 착시 보스가 기다립니다.
+          <span class="en">A split-it-exactly-in-half sense test, with an illusion boss at round 5.</span>
+        </p>
+        <div class="tags"><span class="tag">하루 5컷</span><span class="tag">연습 모드</span><span class="tag">점수 기록</span></div>
+      </div>
+      <div class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </a>
+
+    <a class="card" href="status/" aria-label="띠링! 오늘의 상태창 Today's Status 열기">
+      <div class="num" aria-hidden="true">02</div>
+      <div class="body">
+        <div class="title-row">
+          <span class="ko">띠링! 오늘의 상태창</span>
+          <span class="en-name">Today's Status</span>
+        </div>
+        <p class="desc">매일 아침 10초, 오늘의 직업·등급·능력치를 띄워 드립니다.
+          <span class="en">Ten seconds each morning for today's RPG job, rank and stats.</span>
+        </p>
+        <div class="tags"><span class="tag">매일 바뀜</span><span class="tag">도감</span><span class="tag">공유 카드</span></div>
+      </div>
+      <div class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </a>
+
+    <a class="card" href="picklebite/" aria-label="오늘의 한 입 Pickle Bite 열기">
+      <div class="num" aria-hidden="true">03</div>
+      <div class="body">
+        <div class="title-row">
+          <span class="ko">오늘의 한 입</span>
+          <span class="en-name">Pickle Bite</span>
+        </div>
+        <p class="desc">맛 5 × 재료 8 × 숙성도 5 × 등급 4, 800가지 조합 중 오늘의 피클은?
+          <span class="en">5 flavors × 8 ingredients × 5 ages × 4 grades — 800 pickles, which one is you today?</span>
+        </p>
+        <div class="tags"><span class="tag">800조합</span><span class="tag">숙성 도감</span><span class="tag">포스터 저장</span></div>
+      </div>
+      <div class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </a>
+
+  </main>
+
+  <footer>
+    <a class="foot-link" href="https://googgoogsgm-alt.github.io/-/">Free 3D Exhibition →</a>
+    <span class="maker">Dokdo International Trade</span>
+  </footer>
+
+</div>
+</body>
+</html>
