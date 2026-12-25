@@ -3599,7 +3599,8 @@ function ddlShared() {
     uMktCol: { value: new THREE.Color(0.20, 0.82, 0.96) },
     uTickOff: { value: 0 },
     uAtlas: { value: atlas },
-    uTopBands: { value: new THREE.Vector4(600.0, 20.0, 668.0, 20.0) }
+    uTopBands: { value: new THREE.Vector4(600.0, 20.0, 668.0, 20.0) },
+    uPhotoDim: { value: 0 }   // 📷 (?v=152) 사진 레이저 쇼 중 타워 빛 쇼 감광(0~1)
   };
   return DDL.u;
 }
@@ -3654,6 +3655,7 @@ function ddlTowerFS() {
     'uniform vec3 uMktCol;',
     'uniform vec2 uTickBand;',
     'uniform vec4 uTopBands;',
+    'uniform float uPhotoDim;',
     'uniform sampler2D uAtlas;',
     'varying vec2 vUv;',
     'varying vec3 vW;',
@@ -3733,6 +3735,7 @@ function ddlTowerFS() {
     '      col += tx.rgb * tx.a * db * ep * vec3(1.05, 0.95, 0.78) * 1.55;',
     '    }',
     '  }',
+    '  col *= (1.0 - 0.62 * uPhotoDim);',
     '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -3832,7 +3835,7 @@ function ddlTowerMat(d) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: u.uTime, uTheme: u.uTheme, uSign: u.uSign, uMktCol: u.uMktCol,
-      uTickOff: u.uTickOff, uAtlas: u.uAtlas, uTopBands: u.uTopBands,
+      uTickOff: u.uTickOff, uAtlas: u.uAtlas, uTopBands: u.uTopBands, uPhotoDim: u.uPhotoDim,
       uBaseY: { value: d.baseY }, uHeight: { value: d.height },
       uTickBand: { value: new THREE.Vector2(d.tickY, d.tickH) },
       uTickRepeat: { value: d.tickRepeat }, uTopRepeat: { value: d.topRepeat || 1 }
@@ -3845,6 +3848,7 @@ function ddlTowerMat(d) {
 
 /* ── ① 200층 타워 외벽 래퍼 — buildTwinTower 안에서 호출 (이후 setLayerDeep → OUT_LAYER) ── */
 function ddlBuildTowerShow(g) {
+  ddlPhotoBuild(g);          // 📷 (?v=152) 사진 레이저 쇼 스크린 (기본 숨김 — 사진 올리면 표시)
   if (DDL.towerGroup) return;
   ddlShared();
   var grp = new THREE.Group();
@@ -3924,6 +3928,530 @@ function ddlBuildBeachSphere(parent) {
   grp.traverse(function (o) { if (o.layers) o.layers.enable(OUT_LAYER); });
   parent.add(grp);
   DDL.sphereGroup = grp;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   📷 (?v=152) 독도라이트 「사진 레이저 쇼 & 기념 포토카드」
+   ──────────────────────────────────────────────────────────────────────────
+   · 방문자 누구나 자기 폰에서 사진을 올려(<input type="file" accept="image/*" multiple>)
+     그 기기 브라우저 안에서만 타워에 투사한다 — 서버 업로드·저장 0.
+     (URL.createObjectURL → Image → Canvas 2D 축소(1536/2048px) → THREE.CanvasTexture · 내리면 dispose)
+   · 모드 2종: 💡 풀컬러(선명 · NormalBlending · 불투명 0.965 + 골드 프레임)
+               ✨ 레이저 쇼(Sobel 윤곽선 + 황금·시안·핑크 네온 · AdditiveBlending · 스캔라인·스윕)
+   · 투사 위치 3종: 🏢 중앙 타워(121~200F) / 🌉 스카이 브리지(120F) / 🏙️ 전체 타워
+     — 원본 사진 비율 그대로(찌그러짐 0), 위치별 박스에 contain 맞춤.
+       세로 사진 → 중앙 타워, 가로 사진 → 스카이 브리지 자동 추천.
+   · 여러 장(최대 10장)이면 3.9초마다 페이드+상승 스캔으로 자동 전환(슬라이드쇼).
+   · 📸 기념샷 저장 — 같은 태스크에서 renderer.render → 2D 캔버스 복사(블랙 스크린 0) +
+     하단 딥네이비 바·골드 라인 워터마크 → dokdo-tower-photo-YYYYMMDD.png 다운로드 + 미리보기 모달.
+   · 🗑️ 사진 내리기 → 즉시 기존 빛 쇼로 복귀. 사진이 없을 때는 기본과 같이 아무 부담도 없다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var DDL_PH = {
+  MAX: 10,
+  SLIDE_S: 3.9, FADE_IN: 0.55, FADE_OUT: 0.30,
+  items: [], idx: 0, mode: 'color', target: 'central',
+  active: false, visible: false, phase: 'idle', phaseT: 0, fade: 0,
+  mesh: null, mat: null, planeW: 0, planeH: 0, planeZ: 0,
+  lastShot: null, shotUrl: '', shotOpen: false
+};
+
+function ddlPhotoPad2(n) { return (n < 10 ? '0' : '') + n; }
+function ddlPhotoKstDate() {
+  var d = new Date(Date.now() + 9 * 3600 * 1000);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+}
+
+/* ── 위치별 투사 박스 — 원본 비율대로 contain 맞춤 (찌그러짐 0) ────────────
+   🏢 중앙 타워(121~200F): 98m × 284.6m · z −3.4 (래퍼 앞)
+   🌉 스카이 브리지(120F): 108m × 64m · z −3.4
+   🏙️ 전체 타워: 190m × 708.6m · z +23 (27F·108F 유리 상자 앞) */
+function ddlPhotoBox(id) {
+  var c = (id === 'bridge') ? { cx: 0, cy: TW.Y120 + 4.3, z: -3.4, bw: 108, bh: 64 }
+        : (id === 'whole') ? { cx: 0, cy: (TW.SEA + TW.Y200) / 2, z: 23.0, bw: 190, bh: (TW.Y200 - TW.SEA) * 0.994 }
+        : { cx: 0, cy: (TW.Y120TOP + TW.Y200) / 2, z: -3.4, bw: 98, bh: (TW.Y200 - TW.Y120TOP) + 4 };
+  var it = DDL_PH.items[DDL_PH.idx] || null;
+  var asp = (it && it.aspect > 0) ? it.aspect : 0.5625;
+  var w, h;
+  if (asp >= c.bw / c.bh) { w = c.bw; h = c.bw / asp; }
+  else { h = c.bh; w = c.bh * asp; }
+  return { x: c.cx, y: c.cy, z: c.z, w: w, h: h, aspect: asp };
+}
+
+function ddlPhotoVS() {
+  return [
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vUv = uv;',
+    '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+    '}'
+  ].join('\n');
+}
+function ddlPhotoFS() {
+  return [
+    'precision highp float;',
+    'uniform sampler2D uTex;',
+    'uniform float uTime, uMode, uFade, uEdge, uAspect, uHasTex;',
+    'uniform vec3 uNeonA, uNeonB, uNeonC;',
+    'varying vec2 vUv;',
+    'float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }',
+    'float sob(float s) {',
+    '  vec2 d = vec2(uEdge * s, uEdge * s * uAspect);',
+    '  float tl = lum(texture2D(uTex, vUv + vec2(-d.x,  d.y)).rgb);',
+    '  float tc = lum(texture2D(uTex, vUv + vec2( 0.0,  d.y)).rgb);',
+    '  float tr = lum(texture2D(uTex, vUv + vec2( d.x,  d.y)).rgb);',
+    '  float ml = lum(texture2D(uTex, vUv + vec2(-d.x,  0.0)).rgb);',
+    '  float mr = lum(texture2D(uTex, vUv + vec2( d.x,  0.0)).rgb);',
+    '  float bl = lum(texture2D(uTex, vUv + vec2(-d.x, -d.y)).rgb);',
+    '  float bc = lum(texture2D(uTex, vUv + vec2( 0.0, -d.y)).rgb);',
+    '  float br = lum(texture2D(uTex, vUv + vec2( d.x, -d.y)).rgb);',
+    '  float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;',
+    '  float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;',
+    '  return length(vec2(gx, gy));',
+    '}',
+    'void main() {',
+    '  if (uHasTex < 0.5) discard;',
+    '  vec4 tx = texture2D(uTex, vUv);',
+    '  float bd = min(min(vUv.x, 1.0 - vUv.x) * uAspect, min(vUv.y, 1.0 - vUv.y));',
+    '  float fr = 1.0 - smoothstep(0.010, 0.022, bd);',
+    '  vec3 col; float a;',
+    '  if (uMode < 0.5) {',
+    '    /* 💡 풀컬러 (선명) — 원본 색 그대로 + 약간의 채도·대비 보정 + 골드 프레임 */',
+    '    float l = lum(tx.rgb);',
+    '    vec3 c = mix(vec3(l), tx.rgb, 1.12);',
+    '    c = (c - 0.5) * 1.05 + 0.5;',
+    '    float scan = 0.985 + 0.015 * sin(vUv.y * 900.0 + uTime * 1.5);',
+    '    c *= scan;',
+    '    col = mix(c, vec3(1.0, 0.86, 0.48), fr * 0.92);',
+    '    a = mix(0.965, 1.0, fr);',
+    '  } else {',
+    '    /* ✨ 레이저 쇼 — Sobel 윤곽선 + 황금·시안·핑크 네온 + 스캔라인·상승 스윕 */',
+    '    float e1 = sob(1.0);',
+    '    float e2 = sob(2.4);',
+    '    float sharp = smoothstep(0.16, 0.62, e1);',
+    '    float halo = smoothstep(0.08, 0.50, e2) * 0.55;',
+    '    float l = lum(tx.rgb);',
+    '    float g = fract((vUv.x * 0.85 + vUv.y * 0.35) * 1.15 - uTime * 0.085);',
+    '    vec3 neon = g < 0.36 ? mix(uNeonA, uNeonB, g / 0.36) : (g < 0.72 ? mix(uNeonB, uNeonC, (g - 0.36) / 0.36) : mix(uNeonC, uNeonA, (g - 0.72) / 0.28));',
+    '    float scan = 0.82 + 0.18 * sin(vUv.y * 240.0 - uTime * 5.5);',
+    '    float sweep = 1.0 - smoothstep(0.0, 0.11, abs(vUv.y - fract(uTime * 0.16)));',
+    '    float inner = pow(l, 2.4) * 0.30;',
+    '    col = neon * (sharp * 1.55 + halo + inner + sharp * sweep * 1.4) * scan + neon * fr * 1.35;',
+    '    a = 1.0;',
+    '  }',
+    '  float tr = 1.0 - smoothstep(0.0, 0.045, abs(vUv.y - uFade));',
+    '  col += vec3(1.0, 0.92, 0.70) * tr * (1.0 - uFade) * 1.15;',
+    '  col *= uFade;',
+    '  if (uMode < 0.5) a *= uFade;',
+    '  gl_FragColor = vec4(max(col, vec3(0.0)), a);',
+    '}'
+  ].join('\n');
+}
+
+/* ── 스크린 메시 (buildTwinTower → ddlBuildTowerShow 안에서 1회) ────────── */
+function ddlPhotoBuild(parent) {
+  if (DDL_PH.mesh) return;
+  var mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTex: { value: null },
+      uTime: { value: 0 },
+      uMode: { value: 0 },
+      uFade: { value: 0 },
+      uEdge: { value: 0.004 },
+      uAspect: { value: 1 },
+      uHasTex: { value: 0 },
+      uNeonA: { value: new THREE.Color(1.0, 0.80, 0.30) },
+      uNeonB: { value: new THREE.Color(0.10, 0.88, 1.0) },
+      uNeonC: { value: new THREE.Color(1.0, 0.30, 0.72) }
+    },
+    vertexShader: ddlPhotoVS(),
+    fragmentShader: ddlPhotoFS(),
+    transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.NormalBlending, side: THREE.FrontSide, fog: false, toneMapped: false
+  });
+  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  mesh.name = 'dokdolight-photo';
+  mesh.visible = false;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  mesh.position.set(0, (TW.Y120TOP + TW.Y200) / 2, -3.4);
+  mesh.scale.set(98, 130, 1);
+  parent.add(mesh);
+  DDL_PH.mesh = mesh;
+  DDL_PH.mat = mat;
+}
+
+function ddlPhotoApplySize() {
+  if (!DDL_PH.mesh) return;
+  var b = ddlPhotoBox(DDL_PH.target);
+  DDL_PH.mesh.position.set(b.x, b.y, b.z);
+  DDL_PH.mesh.scale.set(b.w, b.h, 1);
+  DDL_PH.planeW = b.w; DDL_PH.planeH = b.h; DDL_PH.planeZ = b.z;
+  if (DDL_PH.mat) DDL_PH.mat.uniforms.uAspect.value = b.w / b.h;
+}
+function ddlPhotoBindItem() {
+  var it = DDL_PH.items[DDL_PH.idx] || null;
+  if (!DDL_PH.mat) return;
+  DDL_PH.mat.uniforms.uTex.value = it ? it.tex : null;
+  DDL_PH.mat.uniforms.uHasTex.value = it ? 1 : 0;
+  ddlPhotoApplySize();
+}
+
+/* ── 사진 읽기 — 전부 이 기기 안에서 (서버 전송 없음) ─────────────────── */
+function ddlPhotoLoadFile(file) {
+  return new Promise(function (resolve) {
+    var url = null;
+    try { url = URL.createObjectURL(file); } catch (e0) { url = null; }
+    if (!url) { resolve(null); return; }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+        if (!w0 || !h0) { try { URL.revokeObjectURL(url); } catch (eR) {} resolve(null); return; }
+        var maxSide = (window.innerWidth >= 900) ? 2048 : 1536;
+        var sc = Math.min(1, maxSide / Math.max(w0, h0));
+        var cw = Math.max(1, Math.round(w0 * sc)), ch = Math.max(1, Math.round(h0 * sc));
+        var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        var c = cv.getContext('2d');
+        c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+        c.drawImage(img, 0, 0, cw, ch);
+        var tex = new THREE.CanvasTexture(cv);
+        var gl2 = !!(state.renderer && state.renderer.capabilities && state.renderer.capabilities.isWebGL2);
+        tex.generateMipmaps = gl2;
+        tex.minFilter = gl2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = Math.min(8, (typeof maxAniso === 'number' && maxAniso) ? maxAniso : 4);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.needsUpdate = true;
+        try { URL.revokeObjectURL(url); } catch (eR2) {}
+        resolve({ name: file.name || 'photo', w: cw, h: ch, sw: w0, sh: h0, aspect: cw / ch, tex: tex, cv: cv });
+      } catch (e1) { try { URL.revokeObjectURL(url); } catch (eR3) {} resolve(null); }
+    };
+    img.onerror = function () { try { URL.revokeObjectURL(url); } catch (eR4) {} resolve(null); };
+    img.src = url;
+  });
+}
+
+function ddlPhotoSetMode(m) {
+  m = (m === 'laser') ? 'laser' : 'color';
+  DDL_PH.mode = m;
+  if (DDL_PH.mat) {
+    var laser = (m === 'laser');
+    DDL_PH.mat.blending = laser ? THREE.AdditiveBlending : THREE.NormalBlending;
+    DDL_PH.mat.uniforms.uMode.value = laser ? 1 : 0;
+    DDL_PH.mat.needsUpdate = true;
+  }
+  ddlApplyVisibility();
+  ddlSyncUI();
+  return DDL_PH.mode;
+}
+function ddlPhotoSetTarget(t) {
+  if (t !== 'central' && t !== 'bridge' && t !== 'whole') return DDL_PH.target;
+  DDL_PH.target = t;
+  ddlPhotoApplySize();
+  ddlSyncUI();
+  return DDL_PH.target;
+}
+function ddlPhotoNext() {
+  var n = DDL_PH.items.length;
+  if (!n) return -1;
+  DDL_PH.idx = (DDL_PH.idx + 1) % n;
+  ddlPhotoBindItem();
+  DDL_PH.phase = 'in'; DDL_PH.phaseT = 0; DDL_PH.fade = 0;
+  ddlSyncUI();
+  return DDL_PH.idx;
+}
+
+/* ── 사진 올리면 바로 쇼 시작 — 타워 전경(정면 고정) · 밤하늘 자동 ─────── */
+function ddlPhotoEnsureView() {
+  if (!state.towerCam || !state.towerCam.orbit) {
+    towerView('orbit');
+    document.body.classList.add('tower-view');
+    var b = $('btn-tower'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+  }
+  if (state.towerCam && state.towerCam.orbit) state.towerCam.az = 0.07;   // 사진 정면(남쪽) 고정
+  if (DDL.panelOpen) ddlPositionPanel();
+  return true;
+}
+function ddlPhotoShow() {
+  DDL_PH.active = true;
+  DDL_PH.idx = Math.max(0, Math.min(DDL_PH.idx, DDL_PH.items.length - 1));
+  DDL_PH.phase = 'in'; DDL_PH.phaseT = 0; DDL_PH.fade = 0;
+  ddlPhotoBindItem();
+  ddlPhotoSetMode(DDL_PH.mode);
+  if (!DDL.master) ddlSetMaster(true);      // 빛 쇼 전체 ON
+  if (!DDL.night) ddlSetNight(true);        // 밤하늘에서 가장 선명 — 함께 켜기
+  ddlPhotoEnsureView();
+  ddlApplyVisibility();
+  ddlSyncUI();
+}
+function ddlPhotoAddFiles(files) {
+  var arr = [];
+  try {
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (!f) continue;
+      var ty = (f.type || '');
+      if (ty && ty.indexOf('image/') !== 0) continue;
+      arr.push(f);
+    }
+  } catch (e) {}
+  if (!arr.length) { toast('📷 이미지 파일을 골라 주세요', 2200); return Promise.resolve(null); }
+  var room = DDL_PH.MAX - DDL_PH.items.length;
+  if (room <= 0) { toast('📷 사진은 최대 ' + DDL_PH.MAX + '장까지 — 🗑️ 사진 내리기로 비운 뒤 다시 올려 주세요', 3000); return Promise.resolve(null); }
+  if (arr.length > room) { arr = arr.slice(0, room); toast('📷 사진은 최대 ' + DDL_PH.MAX + '장까지 — ' + room + '장만 추가했어요', 2600); }
+  return Promise.all(arr.map(ddlPhotoLoadFile)).then(function (loaded) {
+    var ok = [];
+    for (var i = 0; i < loaded.length; i++) if (loaded[i]) ok.push(loaded[i]);
+    if (!ok.length) { toast('📷 사진을 읽지 못했어요 — 다른 사진으로 다시 시도해 주세요', 2600); return null; }
+    var wasEmpty = DDL_PH.items.length === 0;
+    for (var j = 0; j < ok.length; j++) DDL_PH.items.push(ok[j]);
+    if (wasEmpty) {
+      DDL_PH.idx = 0;
+      /* 원본 비율 자동 추천 — 가로 사진 → 🌉 스카이 브리지, 세로 사진 → 🏢 중앙 타워 */
+      DDL_PH.target = (ok[0].aspect > 1.05) ? 'bridge' : 'central';
+    }
+    ddlPhotoShow();
+    if (wasEmpty) {
+      toast('📷 ' + (DDL_PH.target === 'bridge' ? '가로 사진 → 🌉 스카이 브리지' : '세로 사진 → 🏢 중앙 타워') + '에 쏩니다 · ' + DDL_PH.items.length + '장', 2800);
+    }
+    return { count: DDL_PH.items.length, added: ok.length, target: DDL_PH.target, aspect: +ok[0].aspect.toFixed(3) };
+  });
+}
+
+function ddlPhotoClear() {
+  DDL_PH.active = false;
+  for (var i = 0; i < DDL_PH.items.length; i++) {
+    try { if (DDL_PH.items[i].tex) DDL_PH.items[i].tex.dispose(); } catch (e) {}
+    try { if (DDL_PH.items[i].cv) { DDL_PH.items[i].cv.width = 1; DDL_PH.items[i].cv.height = 1; } } catch (e2) {}
+  }
+  DDL_PH.items = []; DDL_PH.idx = 0;
+  DDL_PH.phase = 'idle'; DDL_PH.phaseT = 0; DDL_PH.fade = 0;
+  if (DDL_PH.mat) {
+    DDL_PH.mat.uniforms.uTex.value = null;
+    DDL_PH.mat.uniforms.uHasTex.value = 0;
+    DDL_PH.mat.uniforms.uFade.value = 0;
+  }
+  ddlApplyVisibility();
+  ddlSyncUI();
+  return true;
+}
+
+/* ── 매 프레임 — 페이드 · 슬라이드쇼 · 레이저 윤곽선 샘플 간격 ─────────── */
+function ddlPhotoTick(dt) {
+  if (!DDL_PH.active || !DDL_PH.mat) return;
+  var u = DDL_PH.mat.uniforms;
+  u.uTime.value = DDL.t;
+  if (!DDL_PH.mesh || !DDL_PH.mesh.visible) return;
+  var n = DDL_PH.items.length;
+  if (!n) return;
+  if (DDL_PH.mode === 'laser') {
+    var cam = state.camera, d = 800;
+    if (cam) d = Math.max(1, cam.position.distanceTo(DDL_PH.mesh.position));
+    var fov = (cam && cam.fov) ? cam.fov : 58;
+    var pxm = (window.innerHeight * 0.5) / (Math.tan(fov * Math.PI / 360) * d);
+    var pxw = Math.max(8, DDL_PH.planeW * pxm);
+    u.uEdge.value = Math.min(0.012, Math.max(0.0016, 1.4 / pxw));
+  }
+  if (DDL_PH.phase === 'in') {
+    DDL_PH.phaseT += dt;
+    var k = Math.min(1, DDL_PH.phaseT / DDL_PH.FADE_IN);
+    DDL_PH.fade = k * k * (3 - 2 * k);
+    if (k >= 1) { DDL_PH.phase = 'hold'; DDL_PH.phaseT = 0; DDL_PH.fade = 1; }
+  } else if (DDL_PH.phase === 'hold') {
+    DDL_PH.fade = 1;
+    if (n > 1) {
+      DDL_PH.phaseT += dt;
+      if (DDL_PH.phaseT >= DDL_PH.SLIDE_S) { DDL_PH.phase = 'out'; DDL_PH.phaseT = 0; }
+    }
+  } else if (DDL_PH.phase === 'out') {
+    DDL_PH.phaseT += dt;
+    var k2 = Math.max(0, 1 - DDL_PH.phaseT / DDL_PH.FADE_OUT);
+    DDL_PH.fade = k2 * k2 * (3 - 2 * k2);
+    if (k2 <= 0.0001) {
+      DDL_PH.idx = (DDL_PH.idx + 1) % n;
+      ddlPhotoBindItem();
+      DDL_PH.phase = 'in'; DDL_PH.phaseT = 0; DDL_PH.fade = 0;
+      ddlSyncUI();
+    }
+  }
+  u.uFade.value = DDL_PH.fade;
+}
+
+/* ── 📸 기념샷 저장 — 현재 프레임 → 2D 캔버스 → 딥네이비 바·골드 라인 워터마크 ── */
+function ddlPhotoWatermark(c, W, H) {
+  var barH = Math.round(H * 0.125);
+  barH = Math.max(90, Math.min(barH, Math.round(H * 0.26)));
+  var top = H - Math.round(barH * 1.55);
+  var g = c.createLinearGradient(0, top, 0, H);
+  g.addColorStop(0, 'rgba(4,11,24,0)');
+  g.addColorStop(0.38, 'rgba(4,11,24,0.70)');
+  g.addColorStop(1, 'rgba(4,11,24,0.94)');
+  c.fillStyle = g; c.fillRect(0, top, W, H - top);
+  var ly = Math.round(H - barH * 0.88);
+  c.save();
+  c.shadowColor = 'rgba(236,198,98,0.95)'; c.shadowBlur = Math.max(4, Math.round(barH * 0.09));
+  c.fillStyle = '#e8c463';
+  c.fillRect(Math.round(W * 0.055), ly, Math.round(W * 0.89), Math.max(2, Math.round(H * 0.0032)));
+  c.restore();
+  var k = ddlPhotoKstDate();
+  var ymd = k.y + '.' + ddlPhotoPad2(k.m) + '.' + ddlPhotoPad2(k.d);
+  var t1 = '독도국제무역 · Dokdo International Trade';
+  var t2 = '200F Twin Sky Tower · 37.24°N 131.86°E · ' + ymd;
+  var fam = '"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  var s1 = Math.round(barH * 0.30), s2 = Math.round(barH * 0.185);
+  c.font = '900 ' + s1 + 'px ' + fam;
+  var w1 = c.measureText(t1).width;
+  if (w1 > W * 0.88) { s1 = Math.max(10, Math.floor(s1 * (W * 0.88) / w1)); c.font = '900 ' + s1 + 'px ' + fam; }
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = Math.round(s1 * 0.25);
+  c.fillStyle = '#f8e6b0';
+  c.fillText(t1, W / 2, Math.round(H - barH * 0.58));
+  c.restore();
+  c.font = '700 ' + s2 + 'px ' + fam;
+  var w2 = c.measureText(t2).width;
+  if (w2 > W * 0.9) { s2 = Math.max(8, Math.floor(s2 * (W * 0.9) / w2)); c.font = '700 ' + s2 + 'px ' + fam; }
+  c.fillStyle = '#cfe2f8';
+  c.fillText(t2, W / 2, Math.round(H - barH * 0.25));
+}
+function ddlPhotoShot() {
+  var r = state.renderer, sc = state.scene, cam = state.camera;
+  if (!r || !sc || !cam) return null;
+  try { r.render(sc, cam); } catch (e0) {}      // 현재 프레임을 즉시 한 번 그려 캔버스에 복사
+  var glc = r.domElement;
+  var sw = glc.width, sh = glc.height;
+  if (!sw || !sh || sw < 16) return null;
+  var maxOut = 1600;
+  var k = Math.min(1, maxOut / sw);
+  var cw = Math.round(sw * k), ch = Math.round(sh * k);
+  var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  var c = cv.getContext('2d');
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(glc, 0, 0, cw, ch);
+  ddlPhotoWatermark(c, cw, ch);
+  var kd = ddlPhotoKstDate();
+  var fn = 'dokdo-tower-photo-' + kd.y + ddlPhotoPad2(kd.m) + ddlPhotoPad2(kd.d) + '.png';
+  var url = '';
+  try { url = cv.toDataURL('image/png'); } catch (e1) {}
+  if (!url || url.length < 6000) { toast('📸 기념샷을 만들지 못했어요 — 잠시 후 다시 시도해 주세요', 2600); return null; }
+  var ymd = kd.y + '.' + ddlPhotoPad2(kd.m) + '.' + ddlPhotoPad2(kd.d);
+  DDL_PH.shotUrl = url;
+  DDL_PH.lastShot = { filename: fn, w: cw, h: ch, len: url.length, at: Date.now(),
+    text1: '독도국제무역 · Dokdo International Trade',
+    text2: '200F Twin Sky Tower · 37.24°N 131.86°E · ' + ymd };
+  var img = $('ddlShotImg'), dl = $('ddlShotDl'), meta = $('ddlShotMeta'), modal = $('ddlShot');
+  if (img) img.src = url;
+  if (dl) { dl.setAttribute('href', url); dl.setAttribute('download', fn); }
+  if (meta) meta.textContent = '📸 독도라이트 기념샷 · ' + cw + '×' + ch + 'px · ' + ymd + ' · 📱 폰에서는 사진을 길게 눌러도 저장돼요';
+  if (modal) modal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  DDL_PH.shotOpen = true;
+  state.modalOpenedAt = performance.now();
+  try {
+    var a = document.createElement('a');
+    a.href = url; a.download = fn; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  } catch (e2) {}
+  return { ok: true, filename: fn, w: cw, h: ch, len: url.length };
+}
+function ddlShotClose() {
+  var modal = $('ddlShot'); if (modal) modal.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  DDL_PH.shotOpen = false;
+  return true;
+}
+function ddlPhotoDataUrlToBlob(url) {
+  try {
+    var p = url.split(',');
+    var mime = /:(.*?);/.exec(p[0]);
+    var bin = atob(p[1]);
+    var len = bin.length, buf = new Uint8Array(len);
+    for (var i = 0; i < len; i++) buf[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: mime ? mime[1] : 'image/png' });
+  } catch (e) { return null; }
+}
+function ddlShotShare() {
+  var u = DDL_PH.shotUrl, ls = DDL_PH.lastShot;
+  if (!u || !ls) return false;
+  try {
+    if (navigator.canShare && window.File) {
+      var blob = ddlPhotoDataUrlToBlob(u);
+      if (blob) {
+        var f = new File([blob], ls.filename, { type: 'image/png' });
+        if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: '독도라이트 기념샷' }); return true; }
+      }
+    }
+    if (navigator.share) { navigator.share({ title: '독도라이트 기념샷', text: '독도국제무역 200층 트윈 스카이 타워', url: location.href }); return true; }
+  } catch (e) {}
+  toast('📤 이 브라우저는 공유를 지원하지 않아요 — ⬇️ 사진 저장을 눌러 주세요', 2400);
+  return false;
+}
+
+function ddlPhotoState() {
+  var it = DDL_PH.items[DDL_PH.idx] || null;
+  return {
+    active: !!DDL_PH.active, visible: !!(DDL_PH.mesh && DDL_PH.mesh.visible),
+    mode: DDL_PH.mode, target: DDL_PH.target,
+    count: DDL_PH.items.length, idx: DDL_PH.idx,
+    phase: DDL_PH.phase, fade: +(+DDL_PH.fade || 0).toFixed(3),
+    aspect: it ? +it.aspect.toFixed(4) : 0,
+    texSize: it ? [it.w, it.h] : null,
+    names: DDL_PH.items.map(function (x) { return x.name; }),
+    plane: DDL_PH.mesh ? [+DDL_PH.planeW.toFixed(1), +DDL_PH.planeH.toFixed(1), +DDL_PH.planeZ.toFixed(1)] : null,
+    blending: DDL_PH.mat ? (DDL_PH.mat.blending === THREE.AdditiveBlending ? 'additive' : 'normal') : null,
+    towerDim: (DDL.u && DDL.u.uPhotoDim) ? DDL.u.uPhotoDim.value : 0,
+    shotOpen: !!DDL_PH.shotOpen, lastShot: DDL_PH.lastShot,
+    slide: DDL_PH.items.length > 1
+  };
+}
+function ddlPhotoSyncUI() {
+  var pc = $('ddlPhotoCount');
+  if (pc) {
+    pc.textContent = DDL_PH.items.length
+      ? ('📷 ' + DDL_PH.items.length + '장' + (DDL_PH.items.length > 1 ? ' · ' + (DDL_PH.idx + 1) + '/' + DDL_PH.items.length : ''))
+      : '아직 없음';
+  }
+  var mw = $('ddlPhotoModes');
+  if (mw) {
+    var mb = mw.querySelectorAll('[data-ph-mode]');
+    for (var mi = 0; mi < mb.length; mi++) mb[mi].classList.toggle('on', mb[mi].getAttribute('data-ph-mode') === DDL_PH.mode);
+  }
+  var tw = $('ddlPhotoTargets');
+  if (tw) {
+    var tb = tw.querySelectorAll('[data-ph-target]');
+    for (var ti = 0; ti < tb.length; ti++) tb[ti].classList.toggle('on', tb[ti].getAttribute('data-ph-target') === DDL_PH.target);
+  }
+  var pn = $('ddlPhotoNight');
+  if (pn) pn.textContent = DDL.night ? '☀️ 낮으로 보기' : '🌙 밤하늘로 보기';
+  var pcl = $('ddlPhotoClear');
+  if (pcl) pcl.disabled = !DDL_PH.items.length;
+}
+function ddlPhotoInitUI() {
+  var phi = $('ddlPhotoInput');
+  if (phi) phi.addEventListener('change', function () {
+    var fl = phi.files;
+    var copy = [];
+    try { for (var i = 0; i < fl.length; i++) copy.push(fl[i]); } catch (e) {}
+    phi.value = '';
+    ddlPhotoAddFiles(copy);
+  });
+  var pcl = $('ddlPhotoClear'); if (pcl) pcl.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoClear(); });
+  var mw = $('ddlPhotoModes');
+  if (mw) mw.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-ph-mode]') : null;
+    if (b) ddlPhotoSetMode(b.getAttribute('data-ph-mode'));
+  });
+  var tw = $('ddlPhotoTargets');
+  if (tw) tw.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-ph-target]') : null;
+    if (b) ddlPhotoSetTarget(b.getAttribute('data-ph-target'));
+  });
+  var pn = $('ddlPhotoNight'); if (pn) pn.addEventListener('click', function (e) { e.preventDefault(); ddlSetNight(!DDL.night); });
+  var ps = $('ddlPhotoShot'); if (ps) ps.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoShot(); });
+  var sc = $('ddlShotClose'); if (sc) sc.addEventListener('click', ddlShotClose);
+  var sh = $('ddlShotShare'); if (sh) sh.addEventListener('click', ddlShotShare);
+  var ov = $('ddlShot'); if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) ddlShotClose(); });
+  ddlPhotoSyncUI();
 }
 
 /* ── 🌌 (?v=147) 밤하늘 — 2048×1024 은하수 돔 텍스처 · 반짝이는 별 Points · 별똥별 ──
@@ -4487,6 +5015,11 @@ function ddlApplyVisibility() {
   var sphereV = !!(DDL.master && DDL.sphereOn);
   if (DDL.towerGroup) DDL.towerGroup.visible = towerV;
   if (DDL.sphereGroup) DDL.sphereGroup.visible = sphereV;
+  /* 📷 (?v=152) 사진 레이저 쇼 스크린 — master && 사진 있음 일 때만 */
+  var photoV = !!(DDL.master && DDL_PH.active && DDL_PH.items.length);
+  if (DDL_PH.mesh) DDL_PH.mesh.visible = photoV;
+  DDL_PH.visible = photoV;
+  if (DDL.u && DDL.u.uPhotoDim) DDL.u.uPhotoDim.value = (photoV && DDL_PH.mode === 'laser') ? 1 : 0;
   DDL.active = towerV || sphereV;
 }
 function ddlSetMaster(on) {
@@ -4600,6 +5133,7 @@ function ddlSyncUI() {
       ? ('✨ ON · ' + [DDL.towerOn ? '타워 외벽' : '', DDL.sphereOn ? '해변 미니 스피어' : '', DDL.night ? '🌙 밤하늘' : ''].filter(Boolean).join(' · '))
       : '기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.';
   }
+  ddlPhotoSyncUI();   // 📷 (?v=152) 사진 레이저 쇼 UI
 }
 function ddlInitUI() {
   if (DDL.uiBound) return;
@@ -4621,6 +5155,7 @@ function ddlInitUI() {
     var b = e.target && e.target.closest ? e.target.closest('[data-ddl-theme]') : null;
     if (b) ddlSetTheme(b.getAttribute('data-ddl-theme'));
   });
+  ddlPhotoInitUI();          // 📷 (?v=152) 사진 올리기·모드·투사 위치·기념샷 저장·미리보기 모달
   if (DDL.u) DDL.u.uTheme.value = DDL.themeIdx;
   ddlApplyVisibility();
   ddlApplyMarketUniforms();
@@ -4630,11 +5165,13 @@ function ddlInitUI() {
 /* ── 매 프레임 — animate() 에서 호출. master OFF(접속 기본값)면 첫 줄에서 끝 ── */
 function ddlTick(dt) {
   if (!DDL.master || !DDL.u) return;                 // ✨ (?v=146) 기본 OFF — 평소 폰 부담 0
-  if (!DDL.active && !DDL.night) return;             // 빛 쇼도 밤하늘도 꺼져 있으면 진행 없음
+  var phOn = !!(DDL_PH.active && DDL_PH.items.length);
+  if (!DDL.active && !DDL.night && !phOn) return;    // 빛 쇼도 밤하늘도 사진도 꺼져 있으면 진행 없음
   DDL.t += dt;
   DDL.u.uTime.value = DDL.t;
   DDL.u.uTickOff.value = DDL.t * 0.018;
   if (DDL.night) ddlNightTick(dt);                   // 🌌 (?v=147) 별 반짝임(uTime) · 별똥별 · 밤하늘 유지
+  if (phOn) ddlPhotoTick(dt);                        // 📷 (?v=152) 사진 페이드·슬라이드쇼·레이저 윤곽선 두께
 }
 
 /* ── 검증용 상태 ── */
@@ -4669,6 +5206,7 @@ function ddlState() {
     meteorActive: !!(DDL.met && DDL.met.active),
     meteorT: DDL.met ? +DDL.met.t.toFixed(3) : 0,
     meteorNext: DDL.met ? +DDL.met.next.toFixed(2) : 0,
+    photo: ddlPhotoState(),                            // 📷 (?v=152) 사진 레이저 쇼 상태
     t: +DDL.t.toFixed(2)
   };
 }

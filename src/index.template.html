@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 📷 (?v=152) 독도라이트 「사진 레이저 쇼 & 기념 포토카드」 — 회장님 지시 "내폰 뿐만 아니라 방문자들도 그들 폰에서 사진 업로드 시킬수 있게 해 / 기념으로 사진 찍어 갈수 있게" ① 독도라이트 패널에 📷 사진 올리기(<input type="file" accept="image/*" multiple> · 최대 10장) — 100% 클라이언트 로컬(URL.createObjectURL→Image→Canvas 2D 1536/2048px→THREE.CanvasTexture · 서버 업로드·저장 0) · 안내 "🔒 사진은 서버에 저장되지 않고 내 기기에서만 보여요." ② 모드 2종: 💡 풀컬러(선명 · NormalBlending 0.965 · 채도·대비 보정 + 골드 프레임) / ✨ 레이저 쇼(Sobel 윤곽선 + 황금·시안·핑크 네온 그라디언트 · AdditiveBlending · 스캔라인·상승 스윕 · 뒤 타워 빛 쇼 62% 감광) ③ 투사 위치 3종: 🏢 중앙 타워(121~200F) / 🌉 스카이 브리지(120F) / 🏙️ 전체 타워 — 원본 비율 그대로(찌그러짐 0) 위치별 박스에 contain 맞춤 · 세로 사진→중앙 타워, 가로 사진→스카이 브리지 자동 추천 ④ 2장 이상이면 3.9초마다 페이드+상승 스캔 전환(슬라이드쇼) ⑤ 🗑️ 사진 내리기 → 즉시 기본 빛 쇼 복귀 · 🌙 밤하늘로 보기 빠른 토글 · 사진 올리면 타워 전경(드론 시점 정면 고정)+밤하늘 자동 ⑥ 📸 기념샷 저장 — 같은 태스크에서 renderer.render→2D 캔버스 복사(블랙 스크린 0) + 하단 딥네이비 바·골드 라인 워터마크("독도국제무역 · Dokdo International Trade" / "200F Twin Sky Tower · 37.24°N 131.86°E · YYYY.MM.DD") → dokdo-tower-photo-YYYYMMDD.png 다운로드 + 미리보기 모달(길게 눌러 저장 안내 · 📤 공유) ⑦ 기본 상태 OFF 유지 · ?v=151 상단 HUD(전체·해변데크) 유지 · 데이터 파일 무수정 · build.py LAZY_VER 151→152 -->
 <!-- 🧹 (?v=151) 상단 HUD 정리 — 회장님 지시 "복합문화관 ~ 안내데스크 단추 전부 삭제 / 위에 판넬교체도 삭제 / 해변데크 단추 추가" · ① 상단 칩 바(#zones): 전체(중앙홀) + 🏖️ 해변데크 두 개만 남김 — 복합문화공간·뉴스TV·오락실·미술관·라이브캠·쉼터·수다카페·전시실 6곳(통화·금속·지수·금리·에너지·농축산물)·안내데스크 칩 삭제(3D 공간·이동 함수는 그대로) · ② 우상단 노란 ✏️ 판넬 편집(#btn-edit) 단추 삭제(타워 전경·관리자·공유 단추는 유지, margin-left:auto 를 타워 전경으로 이동) · ③ 해변데크 칩 → goBeachDeck() 이 동쪽 복도 끝 유리문 밖 해변 데크 남쪽 테라스(x 30 · z 55)로 이동 + 데크 4모듈 지연 로드 · ④ build.py LAZY_VER 150→151 -->
 <!-- ✨ (?v=150) 3층 연구소 중앙 큰 판넬(북쪽 벽 레이더 전광판) 선명도 업그레이드 — 회장님 지시 "3층 연구소 중앙 큰판넬 화면을 좀더 선명하게 보이게 해" ① 캔버스 2048×1024 → 4096×2048 (2배 · POT 2:1 · 약 43MB) — maxTextureSize<4096 또는 navigator.deviceMemory<4 이면 2048×1024 자동 폴백 ② 이 판넬만 비등방성 16(GPU 최대치 클램프) · 삼선형 밉맵 유지 ③ 배경 격자·금장 테두리도 해상도 비례 스케일 ④ 어두운 보조 글씨·행 구분·격자 대비 상향, 스캔 라인 0.12~0.26→0.07~0.16 ⑤ entry.sector_warning(ES=F·^HSI·ZN=F 매도 주의) 있으면 판정 옆 작은 「⚠ 숏주의」 표시 1개(자리 모자라면 생략) ⑥ build.py LAZY_VER 149→150 (js/*.js?v=150) ⑦ 판넬 위치·크기·다른 판넬·기능·PIN 잠금·v2.1 규칙 무변경 · 데이터 파일 무수정 -->
 <!-- 🏖️ (?v=148) 해변 데크에서 3층~200층 타워·하늘이 사라지던 버그 수정 — "독도국제무역 건물이 2층까지 남고 사라짐" ① 원인: 데크 시야(OUT_LAYER·far 3200·데크 안개)는 TW.deckMode 가 바뀔 때만 켜지는데, 타워 전경 닫기(towerView(null)→setVistaFloor(1))·텔레포트 등 1층 실내 시야로 되돌리는 경로가 OUT_LAYER 를 끄면서 deckMode 는 true 로 남아 재적용이 건너뛰어졌다 — 그래서 데크에 서 있어도 카메라가 1층 실내 레이어(0)·far 300 으로 남아 3층~200층 타워(OUT_LAYER)·하늘 돔·바다가 사라지고, 3층 연구실 문틀(layer 0)만 허공에 떠 보였다(밤하늘 켜진 상태면 배경색 0x070b1a 만 남아 어두운 단색 하늘) ② setVistaFloor(1) 실내 분기에서 TW.deckMode=false 초기화 ③ updateTower 데크 판정을 twOnDeck() 로 통일 + OUT_LAYER 가 꺼진 채 데크에 있으면(타워 전경 중 제외) 데크 시야를 다시 적용 ④ 독도라이트 밤하늘(별·은하수·별똥별)은 deckMode 가 정상일 때 그대로 보인다 — 기존 자동 갱신 데이터 파일 무수정 -->
@@ -321,6 +322,36 @@
     #ddlPanel{width:min(286px,calc(100vw - 20px));padding:10px 10px 9px}
     .ddl-themes button{font-size:10px;padding:6px 4px}
   }
+  /* 📷 (?v=152) 사진 레이저 쇼 — 사진 올리기·모드·투사 위치·기념샷 저장 */
+  .ddl-photo{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(140,178,214,.28)}
+  .ddl-ph-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .ddl-ph-title{font-size:11.5px;font-weight:900;color:#f6e3a3;letter-spacing:-.2px}
+  .ddl-ph-count{font-size:10px;font-weight:800;color:#9fd8ff;background:rgba(60,130,200,.18);border:1px solid rgba(120,180,240,.35);border-radius:999px;padding:2px 7px;white-space:nowrap}
+  .ddl-ph-row{display:flex;gap:5px;margin:5px 0}
+  .ddl-ph-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1.1px solid rgba(140,178,214,.42);border-radius:10px;padding:7px 4px;cursor:pointer;
+    font-family:inherit;font-size:10.5px;font-weight:900;color:#e6f0fb;background:rgba(255,255,255,.08);white-space:nowrap;text-decoration:none}
+  .ddl-ph-btn:active{transform:scale(.97)}
+  .ddl-ph-btn.upload{border-color:rgba(246,227,163,.85);background:linear-gradient(140deg,#1e4a74,#2a6a9e);color:#fff}
+  .ddl-ph-btn.shot{border-color:rgba(246,227,163,.9);background:linear-gradient(140deg,#ffe9a8,#e0b840);color:#241c00}
+  .ddl-ph-btn:disabled{opacity:.42}
+  .ddl-ph-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0}
+  .ddl-ph-seg.targets{grid-template-columns:1fr 1.3fr 1fr}
+  .ddl-ph-seg button{border:1.1px solid rgba(140,178,214,.35);border-radius:10px;padding:7px 3px;cursor:pointer;
+    font-family:inherit;font-size:10px;font-weight:900;color:#dbe8f6;background:rgba(255,255,255,.07);white-space:nowrap}
+  .ddl-ph-seg button.on{background:linear-gradient(140deg,#1f4a72,#2a6a9e);border-color:#9ad4ff;color:#fff}
+  .ddl-ph-seg button:active{transform:scale(.97)}
+  .ddl-ph-note{margin:5px 0 0;font-size:9.5px;line-height:1.4;color:#9fd8b8}
+  /* 📸 (?v=152) 독도라이트 기념 포토카드 미리보기·저장 모달 */
+  #ddlShot{z-index:150!important}
+  #ddlShot .dds-sheet{max-width:420px;width:calc(100vw - 24px);max-height:94vh;overflow-y:auto;padding:14px 12px 12px;border-radius:22px;background:linear-gradient(170deg,#0f2238,#0a1626);color:#eaf4ff;border:1.5px solid rgba(201,162,39,.78);text-align:center;box-shadow:0 20px 60px rgba(2,8,18,.6)}
+  #ddlShot .dds-badge{display:inline-block;font-size:11px;font-weight:900;color:#ffe29a;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:3px 10px;margin-bottom:5px}
+  #ddlShot h2{margin:2px 0 8px;font-size:17px;font-weight:900;color:#ffe9b0}
+  #ddlShotImg{display:block;width:auto;max-width:100%;max-height:56vh;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:#08121e;margin:0 auto 8px}
+  #ddlShot .dds-meta{font-size:11px;line-height:1.5;color:#bfe9ff;margin:0 0 10px}
+  #ddlShot .dds-btns{display:flex;flex-direction:column;gap:8px}
+  #ddlShotDl{display:block;border-radius:14px;padding:12px;font-weight:900;font-size:14px;color:#241c00;background:linear-gradient(140deg,#ffe9a8,#e0b840);text-decoration:none;cursor:pointer}
+  #ddlShotShare{border:1.2px solid rgba(154,212,255,.6);border-radius:14px;padding:11px;font-weight:900;font-size:13px;color:#eaf4ff;background:rgba(255,255,255,.10);font-family:inherit;cursor:pointer}
+  #ddlShotClose{border:0;border-radius:14px;padding:11px;font-weight:900;font-size:13px;color:#eaf4ff;background:rgba(255,255,255,.12);font-family:inherit;cursor:pointer}
 
   /* ── 로딩 / 오류 ─────────────────────────── */
   #boot{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#eef2f9;
@@ -5491,7 +5522,48 @@
     <span>🌙 밤하늘 (별·은하수·별똥별)</span>
     <button type="button" id="ddlNight" class="ddl-toggle" role="switch" aria-checked="false">OFF</button>
   </div>
+  <!-- 📷 (?v=152) 사진 레이저 쇼 — 방문자 누구나 자기 폰에서 사진 올려 타워에 투사(100% 내 기기 안에서만) -->
+  <div class="ddl-photo" id="ddlPhoto">
+    <div class="ddl-ph-head">
+      <span class="ddl-ph-title">📷 사진 레이저 쇼</span>
+      <span class="ddl-ph-count" id="ddlPhotoCount">아직 없음</span>
+    </div>
+    <div class="ddl-ph-row">
+      <label class="ddl-ph-btn upload" for="ddlPhotoInput">📷 사진 올리기</label>
+      <input type="file" id="ddlPhotoInput" accept="image/*" multiple hidden>
+      <button type="button" class="ddl-ph-btn" id="ddlPhotoClear" disabled>🗑️ 사진 내리기</button>
+    </div>
+    <div class="ddl-ph-seg" id="ddlPhotoModes" role="group" aria-label="사진 모드">
+      <button type="button" data-ph-mode="color" class="on">💡 풀컬러</button>
+      <button type="button" data-ph-mode="laser">✨ 레이저 쇼</button>
+    </div>
+    <div class="ddl-ph-seg targets" id="ddlPhotoTargets" role="group" aria-label="투사 위치">
+      <button type="button" data-ph-target="central" class="on">🏢 중앙 타워</button>
+      <button type="button" data-ph-target="bridge">🌉 스카이 브릿지</button>
+      <button type="button" data-ph-target="whole">🏙️ 전체 타워</button>
+    </div>
+    <div class="ddl-ph-row">
+      <button type="button" class="ddl-ph-btn" id="ddlPhotoNight">🌙 밤하늘로 보기</button>
+      <button type="button" class="ddl-ph-btn shot" id="ddlPhotoShot">📸 기념샷 저장</button>
+    </div>
+    <p class="ddl-ph-note">🔒 사진은 서버에 저장되지 않고 내 기기에서만 보여요.</p>
+  </div>
   <p class="ddl-note" id="ddlNote">기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.</p>
+</div>
+
+<!-- 📸 (?v=152) 독도라이트 기념 포토카드 미리보기·저장 모달 -->
+<div id="ddlShot" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dds-title">
+  <div class="dds-sheet">
+    <span class="dds-badge">📸 기념 포토카드</span>
+    <h2 id="dds-title">200층 트윈 스카이 타워 기념샷</h2>
+    <img id="ddlShotImg" alt="독도라이트 기념 포토카드">
+    <p class="dds-meta" id="ddlShotMeta"></p>
+    <div class="dds-btns">
+      <a id="ddlShotDl" href="#" download="dokdo-tower-photo.png">⬇️ 사진 저장 (PNG)</a>
+      <button type="button" id="ddlShotShare">📤 공유하기</button>
+      <button type="button" id="ddlShotClose">닫기</button>
+    </div>
+  </div>
 </div>
 
 <div id="towerLift" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="twl-title">
@@ -22141,7 +22213,9 @@
     if (state.towerCam) {
       var tc = state.towerCam;
       if (tc.orbit) {
-        tc.az += dt * 0.11;                       // 바다 위를 천천히 선회하는 드론 시점
+        /* 📷 (?v=152) 사진 레이저 쇼 중에는 드론 시선을 정면에 고정 — 사진이 타워 정면(남쪽)에 비치므로 */
+        var phShow = (typeof DDL_PH !== 'undefined' && DDL_PH && DDL_PH.active && DDL_PH.visible);
+        if (!phShow) tc.az += dt * 0.11;          // 바다 위를 천천히 선회하는 드론 시점
         cam.position.set(tc.look[0] + Math.sin(tc.az) * tc.dist, tc.y,
                          tc.look[2] + Math.cos(tc.az) * tc.dist);
         cam.lookAt(tc.look[0], tc.look[1], tc.look[2]);
@@ -41424,7 +41498,12 @@ function labLockBind() {
           state: ddlState, info: ddlInfo, set: ddlSet,
           master: ddlSetMaster, theme: ddlSetTheme, night: ddlSetNight, part: ddlSetPart,
           open: ddlOpenPanel, close: ddlClosePanel, toggle: ddlTogglePanel, market: ddlOnMarket,
-          meteor: ddlMeteorSpawn   // 🌠 (?v=147) 별똥별 강제 발사 — 검증용
+          meteor: ddlMeteorSpawn,  // 🌠 (?v=147) 별똥별 강제 발사 — 검증용
+          /* 📷 (?v=152) 사진 레이저 쇼 · 기념 포토카드 — 검증·디버그용 */
+          photo: {
+            state: ddlPhotoState, addFiles: ddlPhotoAddFiles, mode: ddlPhotoSetMode, target: ddlPhotoSetTarget,
+            clear: ddlPhotoClear, next: ddlPhotoNext, shot: ddlPhotoShot, closeShot: ddlShotClose, share: ddlShotShare
+          }
         },
         // 🎬 1층 무료 영화관 — 검증·디버그용
         cinema: {
