@@ -3971,7 +3971,7 @@ var DDL_PH = {
   texMip: false, dprLocked: false, dprSaved: null,
   /* ✨ (?v=156) WebGL 컨텍스트 손실/복원 안전장치 — ctxLost: 지금 컨텍스트가 끊긴 상태,
      ctxTimer: 자동 복구 재시도 타이머, ctxRetries: restoreContext() 시도 횟수, recTries: 셰이더 재컴파일 횟수 */
-  ctxBound: false, ctxLost: false, ctxTimer: 0, ctxRetries: 0, recTries: 0, ctxToldAt: 0, ctxExt: null, ctxTimes: [],
+  ctxBound: false, ctxLost: false, ctxTimer: 0, ctxRetries: 0, recTries: 0, ctxToldAt: 0, ctxExt: null, ctxTimes: [], ctxLostAt: 0,
   capOverride: null       // 검증용 — 해상도 상한 A/B 비교(기본 null = 기기별 자동)
 };
 
@@ -5034,21 +5034,29 @@ function ddlPhotoOnContextLost(ev) {
   if (ev && ev.cancelable && ev.preventDefault) ev.preventDefault();
   DDL_PH.ctxLost = true; DDL_PH.ctxRetries = 0;
   var now = (window.performance && performance.now) ? performance.now() : Date.now();
+  DDL_PH.ctxLostAt = now;
   if (!DDL_PH.ctxToldAt || now - DDL_PH.ctxToldAt > 8000) {
     DDL_PH.ctxToldAt = now;
-    try { toast('📷 3D 화면이 잠시 끊겼어요 — 자동으로 복구할게요', 2600); } catch (e0) {}
+    try { toast('📷 3D 화면이 잠시 끊겼어요 — 곧 자동으로 돌아와요', 2600); } catch (e0) {}
   }
   if (DDL_PH.ctxTimer) { clearInterval(DDL_PH.ctxTimer); DDL_PH.ctxTimer = 0; }
-  setTimeout(function () { if (DDL_PH.ctxLost && ddlPhotoCtxIsLost()) ddlPhotoTryRestore(); }, 400);
+  /* ⚠️ (?v=156) 컨텍스트 손실 직후 restoreContext() 를 곧바로 부르면 안 된다(재현) —
+     컨텍스트는 돌아오지만 셰이더 컴파일이 INVALID_OPERATION(1282)·program not valid 로 실패해
+     화면이 검게 남는다. 브라우저가 스스로 복원하면(실측 1~6초) 정상적으로 돌아온다.
+     그래서 12초가 지나도 안 돌아올 때만 1회 직접 복원을 요청하고, 그래도 안 되면 새로고침을 안내한다. */
   DDL_PH.ctxTimer = setInterval(function () {
     if (!DDL_PH.ctxLost || !ddlPhotoCtxIsLost()) { clearInterval(DDL_PH.ctxTimer); DDL_PH.ctxTimer = 0; return; }
-    if (DDL_PH.ctxRetries >= 12) {
+    var t = (window.performance && performance.now) ? performance.now() : Date.now();
+    var el = t - ddlFin(DDL_PH.ctxLostAt, 0);
+    if (el < 12000) return;
+    if (DDL_PH.ctxRetries >= 1) {
+      if (el < 20000) return;
       clearInterval(DDL_PH.ctxTimer); DDL_PH.ctxTimer = 0;
       try { toast('📷 3D 화면이 복구되지 않았어요 — 페이지를 새로 고쳐 주세요', 4000); } catch (e1) {}
       return;
     }
     ddlPhotoTryRestore();
-  }, 900);
+  }, 1000);
   return true;
 }
 function ddlPhotoCheckProgram() {
