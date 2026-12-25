@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 📱 (?v=158) 독도라이트 메뉴판 높이·스크롤 수정 — 회장님 제보(2026-12-26 07:54 안드로이드 삼성 인터넷) "매뉴판이 너무커서 시작이 안돼" ① 원인: #ddlPanel 이 position:fixed + bottom 고정인데 내용 높이가 가시 높이(~600px)보다 커서 top 이 음수가 되어 맨 위 제목(✨ 독도라이트)·ON/OFF 토글·✕ 닫기 버튼이 화면 위로 잘려 누를 수 없었다 ② #ddlPanel 에 max-height:calc(100dvh - 130px) + overflow-y:auto + overscroll-behavior:contain(3D 캔버스 안 따라감) ③ 상단 헤더 .ddl-head position:sticky top:0 — 제목·빛 쇼 전체 ON/OFF 스위치(헤더로 이동)·✕ 를 한 줄 고정 ④ ddlPositionPanel() 이 실높이 기준으로 남은 높이(max-height)를 계산해 top>=12px·하단 여백>=78px 보장 + resize·orientationchange 재배치 ⑤ @media (max-width:600px),(max-height:700px) 모바일 컴팩트 밀도 ⑥ ?v=157 KO/EN/JA 다국어·?v=156 컨텍스트 복구/2560px 상한/DPR 잠금·데이터 파일·apps/ 무수정 · build.py LAZY_VER 157→158 -->
 <!-- 🌍 (?v=157) 3D 전시관 다국어(KO · EN · JA) — 회장님 지시(2026-12-26 "전시관도 x에 올라 갔으니 영어나 다른나라 언어로도 표기 해야 되지 않을까?" → 2단계 선택): ① 최초 방문 시 localStorage('dokdo_lang') 없으면 navigator.languages 에서 ko→ko · ja→ja · 그 외→en 자동 감지, 직접 고르면 저장해 재방문 유지 ② 입장 환영·닉네임 모달 우상단 KO | EN | JA 칩 + 입장 후 상단 HUD 작은 🌐 KO 토글 1개(KO→EN→JA 순환, ddl-show-active 몰입 감상 중엔 기존처럼 함께 숨김) ③ data-i18n 속성 + 로컬 사전(I18N) 하나로 번역 — 환영/닉네임 모달 · 상단/하단 HUD 단추(전체·해변데크·타워 전경·관리자·공유·1인칭/3인칭·독도라이트·보물찾기 오늘·음성 대화 등) · 방문자 채팅 UI · 독도라이트 사진 파사드 HD 패널·몰입 감상 하단 바·음악 시트·기념 포토카드 · 정보 제공 안내 전문 모달 · 하단 면책 1줄 ④ 한국어(ko)는 원문 스냅샷을 그대로 되돌려 기존 화면과 100% 동일 ⑤ 일본어(ja)는 정치적 표현을 피한 중립·친근한 안내 문구(브랜드·URL·3D 간판·데이터 파일 무변경) ⑥ 외부 번역 API 0건 · ?v=156 컨텍스트 복구/사진 메모리 코드·데이터 파일·apps/ 무수정 · build.py LAZY_VER 156→157 -->
 <!-- ✨ (?v=153) 독도라이트 「오른쪽 외벽 사진 레이저 쇼 · 레이저 쇼 음악 · 몰입 감상(상단 숨김)」 — 회장님 지시 "왼쪽 이 아니라 오른쪽에 사진처럼 보이지 말고 오른쪽 벽에 레이져 쇼처럼 나타 나야해 / 사진 나타나면 파도소리는 멈추고 원하는 음악이 흘러 나와야 하고 / 위에 있는 단추들은 다 안보이게 감춰"
      ① 기본 투사 = 🏢 오른쪽 외벽(동도 날개 타워 남쪽 외벽 x=+32, 빛의 스크린 25.2×48m · 높이 34m 중심, 사진은 비율 그대로 25.2×14.2m) — 사진 박스·금색 테두리 제거, 페더 알파 + 스캔라인 + 빛 번짐 + 레이저 빔(기본 ✨ 레이저 쇼 컬러 빛투사). 보조 모드 🌈 윤곽선 네온 · 💡 선명. 위치 🏢 오른쪽 외벽(기본) / 🏙️ 중앙 타워 / 🌉 스카이 브리지 / 🏗️ 전체 타워.
@@ -300,15 +301,29 @@
   #ddlTv.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00}
   #ddlTv:active{transform:scale(.95)}
   body.tower-view #ddlTv{display:inline-flex}
+  /* ✨ (?v=158) 독도라이트 메뉴판 — 화면 높이가 낮은 삼성 인터넷(주소창·하단 툴바로 가시 높이 ~600px)에서도
+     상단 헤더(✨ 독도라이트 · ON/OFF · ✕)가 위로 잘려 나가지 않도록 뷰포트 안에 가두고(max-height) 메뉴판 안쪽만 스크롤.
+     헤더는 position:sticky 로 항상 맨 위 고정 · 실제 높이에 맞춘 top 12px 이상 보장은 JS ddlPositionPanel() 이 맡는다. */
   #ddlPanel{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(200px + env(safe-area-inset-bottom));
-    z-index:30;width:min(296px,calc(100vw - 24px));padding:11px 12px 10px;border-radius:16px;
-    background:linear-gradient(165deg,rgba(9,20,36,.96),rgba(12,26,46,.96));color:#eaf4ff;
+    z-index:30;width:min(296px,calc(100vw - 24px));padding:0 0 10px;border-radius:16px;
+    max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    background:linear-gradient(165deg,rgba(9,20,36,.97),rgba(12,26,46,.97));color:#eaf4ff;
     border:1.2px solid rgba(201,162,39,.55);box-shadow:0 16px 40px rgba(2,8,18,.55);backdrop-filter:blur(8px);
-    font-family:inherit;font-size:11.5px}
+    -webkit-backdrop-filter:blur(8px);font-family:inherit;font-size:11.5px;scrollbar-width:thin;
+    scrollbar-color:rgba(201,162,39,.5) transparent}
+  #ddlPanel::-webkit-scrollbar{width:5px}
+  #ddlPanel::-webkit-scrollbar-thumb{background:rgba(201,162,39,.45);border-radius:999px}
+  #ddlPanel::-webkit-scrollbar-track{background:transparent}
   #ddlPanel.hidden{display:none!important}
-  .ddl-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-  .ddl-title{font-size:13px;font-weight:900;color:#f6e3a3;letter-spacing:-.2px}
-  .ddl-head .ddl-x{margin-left:auto;width:26px;height:26px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.12);color:#cfd8e8;font-weight:900;font-size:12px}
+  #ddlPanel > *:not(.ddl-head){margin-left:12px;margin-right:12px}
+  .ddl-head{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;margin:0;padding:10px 12px 8px;
+    background:linear-gradient(180deg,rgba(10,21,38,.995),rgba(10,22,40,.975));
+    border-bottom:1px solid rgba(201,162,39,.28);border-radius:15px 15px 0 0;
+    box-shadow:0 4px 10px rgba(2,8,18,.35)}
+  .ddl-title{font-size:13px;font-weight:900;color:#f6e3a3;letter-spacing:-.2px;white-space:nowrap}
+  .ddl-head .ddl-toggle{margin-left:auto}
+  .ddl-head .ddl-x{margin-left:0;flex:0 0 auto;width:26px;height:26px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.12);color:#cfd8e8;font-weight:900;font-size:12px}
   .ddl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0}
   .ddl-row > span{font-weight:800;font-size:11.5px;color:#dfe9f8}
   .ddl-toggle{min-width:58px;border:1.2px solid rgba(201,162,39,.6);border-radius:999px;padding:5px 12px;cursor:pointer;
@@ -325,8 +340,41 @@
   .ddl-note{margin:5px 0 0;font-size:10px;line-height:1.45;color:#93a8c2}
   body.ddl-open #ddlPanel{display:block}
   @media (max-width:430px){
-    #ddlPanel{width:min(286px,calc(100vw - 20px));padding:10px 10px 9px}
+    #ddlPanel{width:min(286px,calc(100vw - 20px));padding:0 0 9px}
+    #ddlPanel > *:not(.ddl-head){margin-left:10px;margin-right:10px}
+    .ddl-head{padding:9px 10px 7px}
     .ddl-themes button{font-size:10px;padding:6px 4px}
+  }
+  /* ✨ (?v=158) 모바일 컴팩트 밀도 — 390×600(삼성 인터넷 실높이)에서도 ON/OFF · 사진 올리기 · 파사드 HD · 오른쪽 외벽 ·
+     기념샷 저장이 스크롤 거의 없이 한눈에 들어오도록 패딩·간격·폰트를 한 단계 날씬하게 */
+  @media (max-width:600px),(max-height:700px){
+    #ddlPanel{font-size:11px}
+    #ddlPanel > *:not(.ddl-head){margin-left:10px;margin-right:10px}
+    .ddl-head{padding:8px 10px 6px;gap:5px}
+    .ddl-title{font-size:12.5px}
+    .ddl-head .ddl-x{width:24px;height:24px;font-size:11px}
+    .ddl-row{margin:3px 0}
+    .ddl-row > span{font-size:11px}
+    .ddl-toggle{min-width:52px;padding:4px 10px;font-size:10.5px}
+    .ddl-sub{gap:8px;margin:2px 0 5px;font-size:10.5px}
+    .ddl-sub input{width:12px;height:12px}
+    .ddl-themes{gap:4px;margin:4px 0 5px}
+    .ddl-themes button{padding:6px 3px;font-size:10px;border-radius:9px}
+    .ddl-photo{margin-top:6px;padding-top:6px}
+    .ddl-ph-head{margin-bottom:4px}
+    .ddl-ph-title{font-size:11px}
+    .ddl-ph-count{font-size:9.5px;padding:1px 6px}
+    .ddl-ph-row{gap:4px;margin:4px 0}
+    .ddl-ph-btn{padding:6px 3px;font-size:10px;border-radius:9px}
+    .ddl-ph-seg{gap:4px;margin:4px 0}
+    .ddl-ph-seg button{padding:6px 3px;font-size:9.5px;border-radius:9px}
+    .ddl-ph-note{margin:4px 0 0;font-size:9px;line-height:1.35}
+    .ddl-mus{margin-top:5px;padding-top:5px}
+    .ddl-mus-seg{gap:4px;margin:4px 0}
+    .ddl-mus-seg button{padding:6px 2px;font-size:9px;border-radius:9px}
+    .ddl-mus-vol{margin:3px 0 1px}
+    .ddl-mus-now{font-size:9px}
+    .ddl-note{margin:4px 0 0;font-size:9.5px;line-height:1.4}
   }
   /* 📷 (?v=152) 사진 레이저 쇼 — 사진 올리기·모드·투사 위치·기념샷 저장 */
   .ddl-photo{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(140,178,214,.28)}
@@ -5574,13 +5622,11 @@
 
 <!-- ✨ (?v=146) 독도라이트 조작 패널 — 기본 OFF · 켤 때만 렌더링 -->
 <div id="ddlPanel" class="hidden" role="dialog" aria-label="독도라이트 조작">
+  <!-- ✨ (?v=158) 상단 고정 헤더 — 제목 · 빛 쇼 전체 ON/OFF 스위치 · ✕ 닫기를 한 줄에(스크롤해도 항상 맨 위에 보임) -->
   <div class="ddl-head">
     <span class="ddl-title" data-i18n="ddl_title">✨ 독도라이트</span>
+    <button type="button" id="ddlMaster" class="ddl-toggle" role="switch" aria-checked="false" aria-label="빛 쇼 전체 ON/OFF" data-i18n-aria="ddl_master">OFF</button>
     <button type="button" class="ddl-x" id="ddlClose" aria-label="닫기" data-i18n-aria="aria_close">✕</button>
-  </div>
-  <div class="ddl-row">
-    <span data-i18n="ddl_master">빛 쇼 전체 ON/OFF</span>
-    <button type="button" id="ddlMaster" class="ddl-toggle" role="switch" aria-checked="false">OFF</button>
   </div>
   <div class="ddl-sub">
     <label><input type="checkbox" id="ddlTowerChk" checked> <span data-i18n="ddl_tower_chk">🏙️ 200층 타워 외벽</span></label>
@@ -40157,7 +40203,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '157', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '158', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide'];
   var LAZY_PRESENT_FN = {
@@ -46501,25 +46547,36 @@ function ddlLoadTheme() {
   } catch (e) {}
 }
 function ddlPositionPanel() {
+  /* ✨ (?v=158) 화면 높이가 낮은 모바일(삼성 인터넷 주소창·툴바 → 가시 높이 ~600px)에서 메뉴판 위쪽(제목·ON/OFF·✕)이
+     화면 밖으로 잘려 나가지 않도록, 남은 높이를 계산해 max-height 를 걸고 top >= 12px · 아래 여백 >= 78px 를 보장한다.
+     넘치는 내용은 패널 안쪽 스크롤(#ddlPanel overflow-y:auto)로만 내려가고 상단 헤더(.ddl-head sticky)는 항상 보인다. */
   var p = $('ddlPanel'), f = $('fabs');
   if (!p) return;
+  var vh = window.innerHeight || document.documentElement.clientHeight || 600;
+  var topMin = 12, botMin = 78, maxH = vh - 130;
   if (document.body.classList.contains('tower-view')) {
-    p.style.top = '62px'; p.style.bottom = 'auto';
-    return;
+    var tTop = Math.max(topMin, Math.min(62, vh - 260));
+    p.style.top = tTop + 'px'; p.style.bottom = 'auto';
+    maxH = Math.min(maxH, vh - tTop - botMin);
+  } else {
+    var bottom = 72;
+    if (f) {
+      var r = f.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(72, Math.round(vh - r.top + 10));
+    }
+    bottom = Math.min(bottom, Math.max(12, vh - topMin - 200));   // 위쪽 최소 200px 공간은 남긴다
+    p.style.top = 'auto';
+    p.style.bottom = bottom + 'px';
+    maxH = Math.min(maxH, vh - bottom - topMin);
   }
-  p.style.top = 'auto';
-  var bottom = 72;
-  if (f) {
-    var r = f.getBoundingClientRect();
-    if (r.height > 0) bottom = Math.max(72, Math.round(window.innerHeight - r.top + 10));
-  }
-  p.style.bottom = bottom + 'px';
+  p.style.maxHeight = Math.max(120, Math.round(maxH)) + 'px';
 }
 function ddlOpenPanel() {
   var p = $('ddlPanel');
   if (!p) return false;
   ddlPositionPanel();
   p.classList.remove('hidden');
+  p.scrollTop = 0;
   document.body.classList.add('ddl-open');
   DDL.panelOpen = true;
   var b = $('btn-dokdolight'); if (b) b.setAttribute('aria-expanded', 'true');
@@ -46579,6 +46636,9 @@ function ddlInitUI() {
     if (b) ddlSetTheme(b.getAttribute('data-ddl-theme'));
   });
   ddlPhotoInitUI();          // 📷 (?v=152) 사진 올리기·모드·투사 위치·기념샷 저장·미리보기 모달
+  /* ✨ (?v=158) 주소창·툴바 접힘/펼침·화면 회전으로 뷰포트 높이가 바뀌면 열려 있는 메뉴판을 다시 뷰포트 안에 맞춘다 */
+  window.addEventListener('resize', function () { if (DDL.panelOpen) ddlPositionPanel(); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { if (DDL.panelOpen) ddlPositionPanel(); }, 250); });
   if (DDL.u) DDL.u.uTheme.value = DDL.themeIdx;
   ddlApplyVisibility();
   ddlApplyMarketUniforms();
@@ -46638,17 +46698,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=157) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=157) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=157) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -47284,28 +47344,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=157) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=157) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=157) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=157) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=157) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=158) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════════
      ✨ (?v=133) 중앙홀 「진짜 홀로그램」 — 독도국제무역 브랜드 영상

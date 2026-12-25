@@ -6123,25 +6123,36 @@ function ddlLoadTheme() {
   } catch (e) {}
 }
 function ddlPositionPanel() {
+  /* ✨ (?v=158) 화면 높이가 낮은 모바일(삼성 인터넷 주소창·툴바 → 가시 높이 ~600px)에서 메뉴판 위쪽(제목·ON/OFF·✕)이
+     화면 밖으로 잘려 나가지 않도록, 남은 높이를 계산해 max-height 를 걸고 top >= 12px · 아래 여백 >= 78px 를 보장한다.
+     넘치는 내용은 패널 안쪽 스크롤(#ddlPanel overflow-y:auto)로만 내려가고 상단 헤더(.ddl-head sticky)는 항상 보인다. */
   var p = $('ddlPanel'), f = $('fabs');
   if (!p) return;
+  var vh = window.innerHeight || document.documentElement.clientHeight || 600;
+  var topMin = 12, botMin = 78, maxH = vh - 130;
   if (document.body.classList.contains('tower-view')) {
-    p.style.top = '62px'; p.style.bottom = 'auto';
-    return;
+    var tTop = Math.max(topMin, Math.min(62, vh - 260));
+    p.style.top = tTop + 'px'; p.style.bottom = 'auto';
+    maxH = Math.min(maxH, vh - tTop - botMin);
+  } else {
+    var bottom = 72;
+    if (f) {
+      var r = f.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(72, Math.round(vh - r.top + 10));
+    }
+    bottom = Math.min(bottom, Math.max(12, vh - topMin - 200));   // 위쪽 최소 200px 공간은 남긴다
+    p.style.top = 'auto';
+    p.style.bottom = bottom + 'px';
+    maxH = Math.min(maxH, vh - bottom - topMin);
   }
-  p.style.top = 'auto';
-  var bottom = 72;
-  if (f) {
-    var r = f.getBoundingClientRect();
-    if (r.height > 0) bottom = Math.max(72, Math.round(window.innerHeight - r.top + 10));
-  }
-  p.style.bottom = bottom + 'px';
+  p.style.maxHeight = Math.max(120, Math.round(maxH)) + 'px';
 }
 function ddlOpenPanel() {
   var p = $('ddlPanel');
   if (!p) return false;
   ddlPositionPanel();
   p.classList.remove('hidden');
+  p.scrollTop = 0;
   document.body.classList.add('ddl-open');
   DDL.panelOpen = true;
   var b = $('btn-dokdolight'); if (b) b.setAttribute('aria-expanded', 'true');
@@ -6201,6 +6212,9 @@ function ddlInitUI() {
     if (b) ddlSetTheme(b.getAttribute('data-ddl-theme'));
   });
   ddlPhotoInitUI();          // 📷 (?v=152) 사진 올리기·모드·투사 위치·기념샷 저장·미리보기 모달
+  /* ✨ (?v=158) 주소창·툴바 접힘/펼침·화면 회전으로 뷰포트 높이가 바뀌면 열려 있는 메뉴판을 다시 뷰포트 안에 맞춘다 */
+  window.addEventListener('resize', function () { if (DDL.panelOpen) ddlPositionPanel(); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { if (DDL.panelOpen) ddlPositionPanel(); }, 250); });
   if (DDL.u) DDL.u.uTheme.value = DDL.themeIdx;
   ddlApplyVisibility();
   ddlApplyMarketUniforms();
