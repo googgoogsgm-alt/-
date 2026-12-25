@@ -44187,7 +44187,7 @@ function ddlPhotoSetMode(m) {
     var laser = (m === 'laser');
     DDL_PH.mat.blending = laser ? THREE.AdditiveBlending : THREE.NormalBlending;
     DDL_PH.mat.uniforms.uMode.value = laser ? 1 : 0;
-    DDL_PH.mat.needsUpdate = true;
+    /* blending·uniform 은 셰이더 재컴파일 없이 상태값만 바뀐다(Three.js setMaterial 이 매 드로우마다 반영 — needsUpdate 불필요) */
   }
   ddlApplyVisibility();
   ddlSyncUI();
@@ -44366,7 +44366,16 @@ function ddlPhotoWatermark(c, W, H) {
 function ddlPhotoShot() {
   var r = state.renderer, sc = state.scene, cam = state.camera;
   if (!r || !sc || !cam) return null;
+  var glctx = r.getContext ? r.getContext() : null;
+  if (glctx && glctx.isContextLost && glctx.isContextLost()) {
+    toast('📸 3D 화면이 잠시 멈췄어요 — 페이지를 새로 고친 뒤 다시 찍어 주세요', 2800);
+    return null;
+  }
   try { r.render(sc, cam); } catch (e0) {}      // 현재 프레임을 즉시 한 번 그려 캔버스에 복사
+  if (glctx && glctx.isContextLost && glctx.isContextLost()) {
+    toast('📸 3D 화면이 잠시 멈췄어요 — 페이지를 새로 고친 뒤 다시 찍어 주세요', 2800);
+    return null;
+  }
   var glc = r.domElement;
   var sw = glc.width, sh = glc.height;
   if (!sw || !sh || sw < 16) return null;
@@ -44377,6 +44386,15 @@ function ddlPhotoShot() {
   var c = cv.getContext('2d');
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(glc, 0, 0, cw, ch);
+  /* 블랙 스크린 가드 — 캡처가 사실상 검은 화면이면 카드를 만들지 않고 안내 */
+  try {
+    var probe = document.createElement('canvas'); probe.width = 24; probe.height = 24;
+    var pcx = probe.getContext('2d');
+    pcx.drawImage(cv, 0, 0, 24, 24);
+    var pd = pcx.getImageData(0, 0, 24, 24).data, sm = 0;
+    for (var pi = 0; pi < pd.length; pi += 4) sm += pd[pi] + pd[pi + 1] + pd[pi + 2];
+    if (sm / (24 * 24 * 3) < 2) { toast('📸 사진을 만들지 못했어요 — 잠시 후 다시 시도해 주세요', 2600); return null; }
+  } catch (eProbe) {}
   ddlPhotoWatermark(c, cw, ch);
   var kd = ddlPhotoKstDate();
   var fn = 'dokdo-tower-photo-' + kd.y + ddlPhotoPad2(kd.m) + ddlPhotoPad2(kd.d) + '.png';
