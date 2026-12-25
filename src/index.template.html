@@ -370,6 +370,10 @@
   .dds-bar-btn:active{transform:scale(.94)}
   #ddlShowEnd{padding:7px 13px;background:rgba(255,255,255,.16)}
   #ddlShowShot{background:linear-gradient(140deg,rgba(255,233,168,.92),rgba(224,184,64,.92));color:#241c00}
+  /* ✨ (?v=154 후속) 몰입 감상 중 화면 확대·축소 — − 1.2× ＋ */
+  .dds-bar-btn.dds-zoom{padding:7px 9px;min-width:30px;font-size:14px;line-height:1;letter-spacing:0}
+  .dds-zoom-val{min-width:36px;text-align:center;font-size:10.5px;font-weight:900;line-height:1;color:#ffe9b0;letter-spacing:-.2px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  #ddlShowBar .dds-zoom:disabled{opacity:.36}
   #ddlShowMusic.on{background:linear-gradient(140deg,#2a6a9e,#1f4a72);border:1px solid rgba(154,212,255,.65)}
   #ddlMusicSheet{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;
     width:min(288px,calc(100vw - 24px));padding:9px 10px 8px;border-radius:15px;background:rgba(8,18,34,.86);border:1px solid rgba(154,212,255,.35);
@@ -5603,9 +5607,12 @@
   <p class="ddl-note" id="ddlNote">기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.</p>
 </div>
 
-<!-- ✨ (?v=153→154) 사진 미디어파사드 몰입 감상 모드 — 하단 최소 조작(✕ 끝내기 · 📸 · 🎵) -->
+<!-- ✨ (?v=153→154) 사진 미디어파사드 몰입 감상 모드 — 하단 최소 조작(✕ 끝내기 · − 1.2× ＋ 확대·축소 · 📸 · 🎵) -->
 <div id="ddlShowBar" role="toolbar" aria-label="사진 미디어파사드 조작">
   <button type="button" class="dds-bar-btn" id="ddlShowEnd" aria-label="레이저 쇼 끝내기">✕ 끝내기</button>
+  <button type="button" class="dds-bar-btn dds-zoom" id="ddlShowZoomOut" aria-label="축소" title="축소">−</button>
+  <span class="dds-zoom-val" id="ddlShowZoomVal" aria-live="polite">1.2×</span>
+  <button type="button" class="dds-bar-btn dds-zoom" id="ddlShowZoomIn" aria-label="확대" title="확대">＋</button>
   <button type="button" class="dds-bar-btn" id="ddlShowShot" aria-label="기념샷 저장" title="기념샷 저장">📸</button>
   <button type="button" class="dds-bar-btn" id="ddlShowMusic" aria-label="레이저 쇼 음악" title="레이저 쇼 음악" aria-expanded="false">🎵</button>
 </div>
@@ -8277,6 +8284,9 @@
        애니메이션 루프에서 주기적으로 다시 돈다. 이미 maxAniso 인 텍스처는 건드리지 않는다. */
   function boostTextureAniso(tex) {
     if (!tex || !tex.isTexture) return false;
+    /* ✨ (?v=154 후속) 사진 미디어파사드 텍스처는 자체 비등방성(최대 16)을 유지 — 주기적 재업로드(needsUpdate)로
+       피사체가 잠시 검게 되는 현상을 막는다 */
+    if (tex.userData && tex.userData.keepAniso) return false;
     var a = Math.max(1, Math.min(8, maxAniso || 1));
     if (tex.anisotropy !== a) {
       tex.anisotropy = a;
@@ -31187,7 +31197,7 @@
         state.dragging = false;
         canvas.classList.remove('dragging');
         state.pinching = true;
-        pinch = { dist: Math.max(24, pinchDist()), zoom: state.zoom };
+        pinch = { dist: Math.max(24, pinchDist()), zoom: state.zoom, k: (typeof DDL_PH !== 'undefined' && DDL_PH) ? DDL_PH.zoomK : 1 };
         return;
       }
       state.dragging = true;
@@ -31199,9 +31209,11 @@
     canvas.addEventListener('pointermove', function (e) {
       if (pointers[e.pointerId]) { pointers[e.pointerId].x = e.clientX; pointers[e.pointerId].y = e.clientY; }
       if (state.pinching && pointerCount() >= 2) {
-        if (!pinch) pinch = { dist: Math.max(24, pinchDist()), zoom: state.zoom };
+        if (!pinch) pinch = { dist: Math.max(24, pinchDist()), zoom: state.zoom, k: (typeof DDL_PH !== 'undefined' && DDL_PH) ? DDL_PH.zoomK : 1 };
         var d = Math.max(24, pinchDist());
-        setZoom(pinch.zoom * (d / pinch.dist));
+        /* ✨ (?v=154 후속) 사진 미디어파사드 몰입 감상 중 핀치 = 화면 확대·축소(카메라 화각·드론 거리) */
+        if (typeof ddlShowZoomActive === 'function' && ddlShowZoomActive()) ddlPhotoZoomSet((pinch.k != null ? pinch.k : 1) * (d / pinch.dist));
+        else setZoom(pinch.zoom * (d / pinch.dist));
         state.dragDist = 999;          // 핀치 뒤에는 탭으로 판넬이 열리지 않게
         return;
       }
@@ -31213,8 +31225,17 @@
       state.dragDist += Math.abs(dx) + Math.abs(dy);
       /* 🪂 (?v=144) 활공 중 화면 좌우 드래그 = 선회 (시점 회전 대신) */
       if (typeof pgDragSteer === 'function' && pgDragSteer(dx)) { downX = e.clientX; downY = e.clientY; return; }
-      state.yaw -= dx * 0.0042;
-      state.pitch = clampPitch(state.pitch + dy * (state.firstPerson ? 0.003 : 0.0035));
+      /* ✨ (?v=154 후속) 타워 전경(드론) 확대 중 드래그 = 좌우·상하 팬 (1인칭은 아래 시선 이동이 그대로 동작) */
+      if (typeof ddlPhotoPan === 'function' && ddlPhotoPan(dx, dy)) { downX = e.clientX; downY = e.clientY; return; }
+      /* ✨ (?v=154 후속) 사진 미디어파사드 몰입 감상 중 1인칭 드래그 — 화각(FOV)에 맞춘 1:1 시선 이동
+         (확대할수록 손가락 움직임 그대로 얼굴·원하는 부분을 잡을 수 있게 민감도를 화각에 비례) */
+      var dragRot = 0.0042, dragTilt = state.firstPerson ? 0.003 : 0.0035;
+      if (typeof ddlShowZoomActive === 'function' && ddlShowZoomActive() && state.firstPerson) {
+        var vfz = (state.camera && state.camera.fov) ? state.camera.fov : 52;
+        dragRot = dragTilt = 2 * Math.tan(vfz * Math.PI / 360) / Math.max(200, window.innerHeight || 844);
+      }
+      state.yaw -= dx * dragRot;
+      state.pitch = clampPitch(state.pitch + dy * dragTilt);
       downX = e.clientX; downY = e.clientY;
     });
 
@@ -31226,6 +31247,8 @@
       /* 📱 손가락은 탭 중에도 10px 넘게 흘러간다 — 터치에서는 허용 폭을 넉넉히(24px) */
       var slack = (e && e.pointerType === 'touch') ? 24 : 10;
       if (state.dragDist < slack && quick) {
+        /* ✨ (?v=154 후속) 몰입 감상 중에는 탭으로 판넬이 열리지 않는다 */
+        if (typeof ddlShowActive === 'function' && ddlShowActive()) return;
         var hit = pickAt(e.clientX, e.clientY);
         if (hit) tryOpen(hit);
       }
@@ -31236,7 +31259,7 @@
       delete pointers[e.pointerId];
       var n = pointerCount();
       if (n >= 2) {                    // 세 손가락 → 두 손가락: 기준 거리를 다시 잡는다
-        pinch = { dist: Math.max(24, pinchDist()), zoom: state.zoom };
+        pinch = { dist: Math.max(24, pinchDist()), zoom: state.zoom, k: (typeof DDL_PH !== 'undefined' && DDL_PH) ? DDL_PH.zoomK : 1 };
         return;
       }
       if (n === 1) {
@@ -31269,6 +31292,12 @@
 
     canvas.addEventListener('wheel', function (e) {
       if (document.body.classList.contains('modal-open')) return;
+      /* ✨ (?v=154 후속) 사진 미디어파사드 몰입 감상 중 휠 = 화면 확대·축소 */
+      if (typeof ddlShowZoomActive === 'function' && ddlShowZoomActive()) {
+        ddlPhotoZoomBy(Math.exp(-e.deltaY * 0.0016));
+        e.preventDefault();
+        return;
+      }
       if (e.ctrlKey || e.metaKey) {
         // 데스크톱 보조: Ctrl(⌘)+휠 = 확대·축소, 그냥 휠 = 기존처럼 시점 상하
         setZoom(state.zoom * Math.exp(-e.deltaY * 0.0016));
@@ -41609,6 +41638,8 @@ function labLockBind() {
             state: ddlPhotoState, addFiles: ddlPhotoAddFiles, mode: ddlPhotoSetMode, target: ddlPhotoSetTarget,
             clear: ddlPhotoClear, next: ddlPhotoNext, shot: ddlPhotoShot, closeShot: ddlShotClose, share: ddlShotShare,
             sheet: ddlMusicSheetToggle,
+            /* ✨ (?v=154 후속) 몰입 감상 중 화면 확대·축소 — 검증·디버그용 */
+            zoom: { set: ddlPhotoZoomSet, step: ddlPhotoZoomStep, by: ddlPhotoZoomBy, reset: ddlPhotoZoomReset, apply: ddlPhotoZoomApply, active: ddlShowZoomActive, pan: ddlPhotoPan },
             music: { state: ddlAudioState, mode: ddlMusicSetMode, vol: ddlMusicSetVol, pick: ddlMusicPickFile }
           }
         },

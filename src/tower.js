@@ -3964,7 +3964,7 @@ var DDL_PH = {
   items: [], idx: 0, mode: 'hd', target: 'right_wing',
   active: false, visible: false, phase: 'idle', phaseT: 0, fade: 0, showEntered: false,
   mesh: null, mat: null, wash: null, washMat: null, washBand: [0.1, 0.9, 0.42, 0.58],
-  planeW: 0, planeH: 0, planeZ: 0, rect: [0, 0, 1, 1], photoW: 0, photoH: 0, wingDim: 0, zoomSaved: null,
+  planeW: 0, planeH: 0, planeZ: 0, rect: [0, 0, 1, 1], photoW: 0, photoH: 0, wingDim: 0, zoomSaved: null, zoomK: 1,
   lastShot: null, shotUrl: '', shotOpen: false
 };
 
@@ -4360,6 +4360,9 @@ function ddlPhotoPalette(cv) {
     pt.magFilter = THREE.LinearFilter; pt.minFilter = THREE.LinearFilter;
     pt.wrapS = pt.wrapT = THREE.ClampToEdgeWrapping;
     pt.generateMipmaps = false;
+    /* ✨ (?v=154 후속) 주기적 비등방성 일괄 보정(재업로드)에서 제외 — THREE r128 텍스처에는 userData 가 없다 */
+    if (!pt.userData) pt.userData = {};
+    pt.userData.keepAniso = true;
     pt.needsUpdate = true;
     return pt;
   } catch (eP) { return null; }
@@ -4394,10 +4397,14 @@ function ddlPhotoLoadFile(file) {
         tex.magFilter = THREE.LinearFilter;
         var anisoMax = 8;
         try { if (state.renderer && state.renderer.capabilities) anisoMax = state.renderer.capabilities.getMaxAnisotropy(); } catch (eA) {}
-        tex.anisotropy = Math.max(1, Math.min(16, Math.max(anisoMax, (typeof maxAniso === 'number' ? maxAniso : 4))));
+        /* (?v=154 후속) 앱 공통 상한(8)에 맞춰 둔다 — 주기적 비등방성 보정과 값이 같아 불필요한 재업로드가 없다 */
+        tex.anisotropy = Math.max(1, Math.min(8, Math.min(anisoMax || 8, 8)));
         /* 화면값 그대로 쓰는 셰이더(디스플레이 공간) — sRGB→선형 변환 없이 원본 색·대비를 유지 */
         tex.encoding = THREE.LinearEncoding;
         tex.name = 'dokdolight-photo-tex';
+        /* ✨ (?v=154 후속) 주기적 비등방성 일괄 보정에서 제외 (재업로드 시 피사체가 검게 뜨는 현상 방지) */
+        if (!tex.userData) tex.userData = {};
+        tex.userData.keepAniso = true;
         tex.needsUpdate = true;
         var pal = ddlPhotoPalette(cv);
         try { URL.revokeObjectURL(url); } catch (eR2) {}
@@ -4461,9 +4468,60 @@ function ddlPhotoAimRightWing() {
   state.camLook.set(a.x + Math.sin(state.yaw) * cp, eyeY + Math.sin(-state.pitch), a.z + Math.cos(state.yaw) * cp);
   /* ✨ (?v=154) 시야 — 사진이 외벽을 꽉 채워 웅장하게 보이도록 화각을 1.22× 당긴다(끝나면 원래 배율로 복원) */
   if (DDL_PH.zoomSaved == null) DDL_PH.zoomSaved = (+state.zoom || 1);
-  if (typeof applyZoom === 'function' && Math.abs((+state.zoom || 1) - 1.22) > 0.01) {
-    state.zoom = 1.22; applyZoom();
+  ddlPhotoZoomApply();             // ✨ (?v=154 후속) 확대 배율(zoomK) 유지 — 카메라 화각 1.22×zoomK
+}
+/* ✨ (?v=154 후속) 몰입 감상 중 화면 확대·축소 — CSS 배율이 아니라 카메라 화각(FOV)·드론 거리로 진짜 선명하게.
+   · 해변데크 1인칭 : state.zoom = 1.22 × zoomK (적용 범위 1.0×~3.2× → fov 64°~20°) · applyZoom(fov)
+   · 타워 전경 드론 : towerCam.fov = fovBase / zoomK (오른쪽 날개 46° 기본 → 최대 17.6° 클로즈업)
+   · zoomK 1.0 = (?v=154) 기본 구도 · 범위 0.82 ~ 2.62
+   · 조작: 하단 바 − / ＋ 버튼 · 두 손가락 핀치 · 마우스 휠 · 한 손가락 드래그(시선/팬) · ✕ 끝내면 원복 */
+function ddlPhotoZoomApply() {
+  var k = Math.max(0.82, Math.min(2.62, (+DDL_PH.zoomK || 1)));
+  DDL_PH.zoomK = k;
+  var mag = k;
+  if (state.towerCam && state.towerCam.orbit) {
+    var tc = state.towerCam;
+    var fb = (tc.fovBase && tc.fovBase > 8) ? tc.fovBase : 46;
+    tc.fov = Math.max(10, Math.min(78, fb / k));
+    mag = fb / tc.fov;
+  } else {
+    state.zoom = Math.max(0.65, Math.min(3.2, 1.22 * k));
+    if (typeof applyZoom === 'function') applyZoom();
+    mag = state.zoom;
   }
+  var el = document.getElementById('ddlShowZoomVal');
+  if (el) el.textContent = mag.toFixed(1) + '×';
+  var bo = document.getElementById('ddlShowZoomOut'); if (bo) bo.disabled = (k <= 0.821);
+  var bi = document.getElementById('ddlShowZoomIn'); if (bi) bi.disabled = (k >= 2.619);
+  return mag;
+}
+function ddlPhotoZoomSet(k) {
+  DDL_PH.zoomK = Math.max(0.82, Math.min(2.62, +k || 1));
+  return ddlPhotoZoomApply();
+}
+function ddlPhotoZoomStep(dir) {
+  return ddlPhotoZoomSet((+DDL_PH.zoomK || 1) * (dir > 0 ? 1.28 : 1 / 1.28));
+}
+function ddlPhotoZoomBy(ratio) {
+  return ddlPhotoZoomSet((+DDL_PH.zoomK || 1) * (ratio || 1));
+}
+function ddlPhotoZoomReset() { DDL_PH.zoomK = 1; return ddlPhotoZoomApply(); }
+function ddlShowZoomActive() {
+  return !!(typeof ddlShowActive === 'function' && ddlShowActive() && DDL_PH.active && DDL_PH.items.length);
+}
+/* ✨ (?v=154 후속) 타워 전경(드론) 확대 중 한 손가락 드래그 = 좌우·상하 팬 — 시선(look)을 사진 상자 안에서 움직인다 */
+function ddlPhotoPan(dx, dy) {
+  if (!ddlShowZoomActive()) return false;
+  var tc = state.towerCam;
+  if (!tc || !tc.orbit) return false;           // 1인칭은 기존 시선 이동(yaw·pitch)이 그대로 동작한다
+  var s = 2 * (tc.dist || 95) * Math.tan((tc.fov || 46) * Math.PI / 360) / Math.max(200, window.innerHeight || 800);
+  var b = ddlPhotoBox(DDL_PH.target);
+  var nx = tc.look[0] + dx * s;
+  var ny = tc.look[1] - dy * s;
+  nx = Math.max(b.x - b.w / 2, Math.min(b.x + b.w / 2, nx));
+  ny = Math.max(b.y - b.h / 2 + 1, Math.min(b.y + b.h / 2 - 1, ny));
+  tc.look[0] = nx; tc.look[1] = ny;
+  return true;
 }
 /* ✨ (?v=154) 타워 전경(드론)에서 위치별로 사진이 크게 담기는 클로즈업 구도 */
 function ddlPhotoDroneFrame(tgt) {
@@ -4472,17 +4530,19 @@ function ddlPhotoDroneFrame(tgt) {
   var b = ddlPhotoBox(tgt);
   if (tgt === 'right_wing') {
     tc.az = 0.18; tc.dist = 95; tc.y = 20;
-    tc.look = [b.x, b.y, TW.WING_CZ]; tc.fov = 46;
+    tc.look = [b.x, b.y, TW.WING_CZ]; tc.fovBase = 46;
   } else if (tgt === 'bridge') {
     tc.az = 0.07; tc.dist = 250; tc.y = b.y - 4;
-    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fov = 52;
+    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fovBase = 52;
   } else if (tgt === 'central') {
     tc.az = 0.07; tc.dist = 330; tc.y = b.y - 26;
-    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fov = 52;
+    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fovBase = 52;
   } else {
     tc.az = 0.07; tc.dist = 780; tc.y = b.y;
-    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fov = 58;
+    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fovBase = 58;
   }
+  DDL_PH.panHome = { look: [tc.look[0], tc.look[1]], dist: tc.dist, y: tc.y };
+  ddlPhotoZoomApply();
 }
 function ddlPhotoEnsureView() {
   var tgt = DDL_PH.target;
@@ -4778,6 +4838,9 @@ function ddlPhotoState() {
     washBand: DDL_PH.washBand ? DDL_PH.washBand.map(function (v) { return +v.toFixed(4); }) : null,
     wingDim: +(+DDL_PH.wingDim || 0).toFixed(3),
     wingEmissive: (TW.wingMatE && TW.wingMatE.emissiveIntensity != null) ? +TW.wingMatE.emissiveIntensity.toFixed(4) : null,
+    zoomK: +(+DDL_PH.zoomK || 1).toFixed(3),
+    zoom: +(+state.zoom || 1).toFixed(3),
+    droneFov: (state.towerCam && state.towerCam.fov) ? +state.towerCam.fov.toFixed(2) : null,
     towerDim: (DDL.u && DDL.u.uPhotoDim) ? DDL.u.uPhotoDim.value : 0,
     shotOpen: !!DDL_PH.shotOpen, lastShot: DDL_PH.lastShot,
     slide: DDL_PH.items.length > 1,
@@ -4839,6 +4902,9 @@ function ddlPhotoInitUI() {
   var se = $('ddlShowEnd'); if (se) se.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoClear(); });
   var ss = $('ddlShowShot'); if (ss) ss.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoShot(); });
   var sm = $('ddlShowMusic'); if (sm) sm.addEventListener('click', function (e) { e.preventDefault(); ddlMusicSheetToggle(); });
+  /* ✨ (?v=154 후속) 몰입 감상 하단 바 — − / ＋ 화면 확대·축소 */
+  var zo = $('ddlShowZoomOut'); if (zo) zo.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoZoomStep(-1); });
+  var zi = $('ddlShowZoomIn'); if (zi) zi.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoZoomStep(1); });
   var sx = $('ddlMusicSheetX'); if (sx) sx.addEventListener('click', function (e) { e.preventDefault(); ddlMusicSheetClose(); });
   var mp = $('ddlMusicPickBtn'); if (mp) mp.addEventListener('click', function (e) { e.preventDefault(); var inp = $('ddlMusicInput'); if (inp) inp.click(); });
   /* 🎵 음악 파일 고르기 — 이 기기 안에서만 재생(서버 업로드 0) */
@@ -4857,6 +4923,20 @@ function ddlPhotoInitUI() {
   var dv = document.querySelectorAll('[data-ddl-vol]');
   for (var vi = 0; vi < dv.length; vi++) dv[vi].addEventListener('input', function () { ddlMusicSetVol((+this.value) / 100); });
   ddlPhotoSyncUI();
+}
+
+/* ✨ (?v=154 후속) WebGL 컨텍스트가 끊겼다 돌아오면(폰 메모리 압박·GPU 리셋) 사진 텍스처·화각을 다시 올린다 */
+function ddlPhotoOnContextRestored() {
+  for (var i = 0; i < DDL_PH.items.length; i++) {
+    var it = DDL_PH.items[i];
+    try { if (it.tex) it.tex.needsUpdate = true; } catch (e1) {}
+    try { if (it.pal) it.pal.needsUpdate = true; } catch (e2) {}
+  }
+  try { if (typeof ddlPhotoZoomApply === 'function' && DDL_PH.active) ddlPhotoZoomApply(); } catch (e3) {}
+  try { if (typeof ddlApplyVisibility === 'function') ddlApplyVisibility(); } catch (e4) {}
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('webglcontextrestored', function () { try { ddlPhotoOnContextRestored(); } catch (e) {} }, false);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -4901,6 +4981,7 @@ function ddlShowExit() {
   ddlMusicSheetClose();
   ddlAudioShowStop();
   /* ✨ (?v=154) 사진 쇼 동안 당겨 두었던 화각을 원래 배율로 되돌린다 */
+  DDL_PH.zoomK = 1;
   if (DDL_PH.zoomSaved != null) {
     var zs = DDL_PH.zoomSaved; DDL_PH.zoomSaved = null;
     if (typeof applyZoom === 'function' && Math.abs((+state.zoom || 1) - zs) > 0.001) { state.zoom = zs; applyZoom(); }
@@ -4908,7 +4989,7 @@ function ddlShowExit() {
   /* 드론 전경을 오른쪽 날개로 클로즈업했으면 원래 전경 시점으로 되돌린다 */
   if (state.towerCam && state.towerCam.orbit) {
     state.towerCam.az = 0.14; state.towerCam.dist = 800; state.towerCam.y = 330;
-    state.towerCam.look = [0, 330, TW.MAIN_CZ]; state.towerCam.fov = 58;
+    state.towerCam.look = [0, 330, TW.MAIN_CZ]; state.towerCam.fov = 58; state.towerCam.fovBase = 0;
   }
 }
 function ddlMusicSheetToggle() {
