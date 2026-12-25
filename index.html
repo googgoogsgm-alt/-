@@ -22565,6 +22565,17 @@
     /* 🏙️ 타워 외관 전경 시점(검증·관람용) — state.towerCam 이 있으면 그 자리에 고정 */
     if (state.towerCam) {
       var tc = state.towerCam;
+      /* ✨ (?v=156) 시점 전환 중 NaN·무한대 가드 — 카메라 좌표가 NaN 이 되면 화면이 얼어붙는다 */
+      if (!isFinite(tc.fov) || tc.fov < 5 || tc.fov > 120) tc.fov = tc.orbit ? 58 : 52;
+      if (tc.orbit) {
+        if (!isFinite(tc.az)) tc.az = 0.14;
+        if (!isFinite(tc.dist) || tc.dist <= 0) tc.dist = 800;
+        if (!isFinite(tc.y)) tc.y = 330;
+        if (!tc.look || !isFinite(tc.look[0]) || !isFinite(tc.look[1]) || !isFinite(tc.look[2])) tc.look = [0, 330, TW.MAIN_CZ];
+      } else {
+        if (!tc.p || !isFinite(tc.p[0]) || !isFinite(tc.p[1]) || !isFinite(tc.p[2])) tc.p = [210, 300, 330];
+        if (!tc.t || !isFinite(tc.t[0]) || !isFinite(tc.t[1]) || !isFinite(tc.t[2])) tc.t = [0, 330, TW.MAIN_CZ];
+      }
       if (tc.orbit) {
         /* 📷 (?v=152) 사진 레이저 쇼 중에는 드론 시선을 정면에 고정 — 사진이 타워 정면(남쪽)에 비치므로 */
         var phShow = (typeof DDL_PH !== 'undefined' && DDL_PH && DDL_PH.active && DDL_PH.visible);
@@ -22584,6 +22595,8 @@
     var seatNow = state.seated ? CHAIRS[state.seated.index] : null;
     var sitFree = isFreeSeat(seatNow);   // 📚 소파 · ☕ 카페 의자 — 앉아서 자유롭게 둘러보는 자리
 
+    if (!isFinite(state.yaw)) state.yaw = 0;
+    if (!isFinite(state.pitch)) state.pitch = 0;
     if (state.firstPerson) {
       /* (?v=70) 1인칭에서는 내 아바타를 항상 감춘다 — 어떤 경로로 1인칭이 되었든
          카메라가 머리 속에 들어가면 눈·머리 구가 화면 가운데 하늘에 흰 초승달·회백색 원반처럼
@@ -31734,7 +31747,10 @@
   function onResize() {
     if (!state.renderer) return;
     var w = window.innerWidth, h = window.innerHeight;
-    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));   // (?v=139) 1.5 → 2
+    /* ✨ (?v=156) 실제 값이 다를 때만 바꿈 — 같은 값으로도 setPixelRatio 는 캔버스 버퍼를 다시 만든다 */
+    var wantPr = Math.min(window.devicePixelRatio || 1, 2);
+    var curPr = state.renderer.getPixelRatio ? state.renderer.getPixelRatio() : 1;
+    if (Math.abs(curPr - wantPr) > 0.001) state.renderer.setPixelRatio(wantPr);   // (?v=139) 1.5 → 2
     state.renderer.setSize(w, h, true);
     applyViewport(w / h);
     positionVistaBar();  // 화면 폭·글자 크기가 바뀌면 창밖 전환 바를 다시 잰다
@@ -39962,7 +39978,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '155', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '156', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide'];
   var LAZY_PRESENT_FN = {
@@ -44151,8 +44167,19 @@ var DDL_PH = {
   lastShot: null, shotUrl: '', shotOpen: false,
   /* ✨ (?v=155) 초고선명 파이프라인 제어 — texMip: 밉맵 A/B 비교용 스위치(기본 false = 밉맵 없음),
      dprLocked/dprSaved: 몰입 감상 중 렌더 버퍼 DPR 잠금 상태 */
-  texMip: false, dprLocked: false, dprSaved: null
+  texMip: false, dprLocked: false, dprSaved: null,
+  /* ✨ (?v=156) WebGL 컨텍스트 손실/복원 안전장치 — ctxLost: 지금 컨텍스트가 끊긴 상태,
+     ctxTimer: 자동 복구 재시도 타이머, ctxRetries: restoreContext() 시도 횟수, recTries: 셰이더 재컴파일 횟수 */
+  ctxBound: false, ctxLost: false, ctxTimer: 0, ctxRetries: 0, recTries: 0, ctxToldAt: 0, ctxExt: null, ctxTimes: [],
+  capOverride: null       // 검증용 — 해상도 상한 A/B 비교(기본 null = 기기별 자동)
 };
+
+/* ✨ (?v=156) 유한수 가드 — view/zoom 전환 중 NaN·무한대가 카메라·화각에 들어오지 않게 */
+function ddlFin(v, d) { v = +v; return isFinite(v) ? v : d; }
+function ddlFinVec(a, d) {
+  if (!a || a.length < 3) return [d[0], d[1], d[2]];
+  return [ddlFin(a[0], d[0]), ddlFin(a[1], d[1]), ddlFin(a[2], d[2])];
+}
 
 function ddlPhotoPad2(n) { return (n < 10 ? '0' : '') + n; }
 function ddlPhotoKstDate() {
@@ -44535,6 +44562,24 @@ function ddlPhotoBindItem() {
   ddlPhotoApplySize();
 }
 /* ── 사진 읽기 — 전부 이 기기 안에서 (서버 전송 없음) ─────────────────── */
+/* ✨ (?v=156) 모바일 GPU 메모리 안전 상한 — 사진 텍스처가 GPU 메모리를 지나치게 잡아
+   WebGL 컨텍스트가 손실(멈춤)되지 않도록 기기·장수에 맞춰 장당 픽셀 예산을 나눈다.
+   · 데스크톱: 장변 4096 · 장당 4096×2304(≈9.4MP) — ?v=155 그대로
+   · 모바일(터치): 장변 2560 · 1장 2560×1440(≈3.7MP, 15MB) — 2.0× 확대에서도 화소가 남아
+     ?v=155의 얼굴 선명도를 유지한다(실측 검증). 여러 장이면 예산을 나눠 총량을 묶는다 */
+function ddlPhotoIsMobile() {
+  try {
+    if (navigator && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')) return true;
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+  } catch (e) {}
+  return false;
+}
+function ddlPhotoCapFor(nPhotos) {
+  var n = Math.max(1, Math.round(ddlFin(nPhotos, 1)));
+  if (DDL_PH.capOverride) return DDL_PH.capOverride;
+  if (ddlPhotoIsMobile()) return { side: 2560, pix: Math.max(1280 * 720, Math.floor(2560 * 1440 * 2 / n)) };
+  return { side: 4096, pix: Math.max(2048 * 1152, Math.floor(4096 * 2304 * 2 / n)) };
+}
 /* ✨ (?v=154) 외벽 앰비언트 워시용 색 팔레트 — 사진을 16열로 뽑아 가로 방향 색흐름을 만든다 */
 function ddlPhotoPalette(cv) {
   try {
@@ -44572,7 +44617,7 @@ function ddlPhotoPalette(cv) {
     return pt;
   } catch (eP) { return null; }
 }
-function ddlPhotoLoadFile(file) {
+function ddlPhotoLoadFile(file, capOpt) {
   return new Promise(function (resolve) {
     var url = null;
     try { url = URL.createObjectURL(file); } catch (e0) { url = null; }
@@ -44582,16 +44627,17 @@ function ddlPhotoLoadFile(file) {
       try {
         var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
         if (!w0 || !h0) { try { URL.revokeObjectURL(url); } catch (eR) {} resolve(null); return; }
-        /* ✨ (?v=155) 초고선명 — 기기 WebGL maxTextureSize 가 허용하는 만큼(최대 4096px) 원본 해상도 보존.
-           (과도한 메모리 방지: 픽셀 예산 4096×2304 ≈ 9.4MP 상한 · 장변 4096px 상한) */
-        var cap = 4096;
+        /* ✨ (?v=156) 초고선명 유지 + 모바일 메모리 안전 — 기기 WebGL maxTextureSize·모바일 상한·장수 예산.
+           데스크톱은 ?v=155 그대로(최대 4096px · 9.4MP), 모바일은 장변 2560px · 총량 예산을 나눠 쓴다 */
+        var capSet = capOpt && capOpt.side ? capOpt : ddlPhotoCapFor(DDL_PH.items.length + 1);
+        var cap = Math.min(4096, capSet.side || 4096);
         try {
           var mt = (state.renderer && state.renderer.capabilities && state.renderer.capabilities.maxTextureSize) || 4096;
-          cap = Math.max(1024, Math.min(4096, mt));
+          cap = Math.max(1024, Math.min(cap, mt));
         } catch (eC) {}
         var maxSide = cap;
         var sc = Math.min(1, maxSide / Math.max(w0, h0));
-        var pixBudget = 4096 * 2304;
+        var pixBudget = capSet.pix || (4096 * 2304);
         if (w0 * h0 * sc * sc > pixBudget) sc = Math.sqrt(pixBudget / (w0 * h0));
         var cw = Math.max(1, Math.round(w0 * sc)), ch = Math.max(1, Math.round(h0 * sc));
         var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
@@ -44620,7 +44666,7 @@ function ddlPhotoLoadFile(file) {
         tex.needsUpdate = true;
         var pal = ddlPhotoPalette(cv);
         try { URL.revokeObjectURL(url); } catch (eR2) {}
-        resolve({ name: file.name || 'photo', w: cw, h: ch, sw: w0, sh: h0, aspect: cw / ch, tex: tex, cv: cv, pal: pal, maxSide: maxSide, aniso: tex.anisotropy, mip: !!tex.generateMipmaps, filter: useMip ? 'mipmap' : 'linear' });
+        resolve({ name: file.name || 'photo', w: cw, h: ch, sw: w0, sh: h0, aspect: cw / ch, tex: tex, cv: cv, pal: pal, maxSide: maxSide, cap: cap, budget: pixBudget, aniso: tex.anisotropy, mip: !!tex.generateMipmaps, filter: useMip ? 'mipmap' : 'linear' });
       } catch (e1) { try { URL.revokeObjectURL(url); } catch (eR3) {} resolve(null); }
     };
     img.onerror = function () { try { URL.revokeObjectURL(url); } catch (eR4) {} resolve(null); };
@@ -44674,10 +44720,10 @@ function ddlPhotoAimRightWing() {
   var dist = Math.max(1, Math.sqrt(dx * dx + dz * dz));
   var eyeY = 1.16 + a.y;
   var elev = Math.atan2(b.y - eyeY, dist);
-  state.yaw = Math.atan2(dx, dz);
-  state.pitch = Math.max(-1.28, Math.min(0.35, -elev + 0.10));     // 사진이 화면 가운데보다 살짝 위에 오도록
+  state.yaw = ddlFin(Math.atan2(dx, dz), -3.11);
+  state.pitch = ddlFin(Math.max(-1.28, Math.min(0.35, -elev + 0.10)), -0.43);     // 사진이 화면 가운데보다 살짝 위에 오도록
   var cp = Math.cos(-state.pitch);
-  state.camLook.set(a.x + Math.sin(state.yaw) * cp, eyeY + Math.sin(-state.pitch), a.z + Math.cos(state.yaw) * cp);
+  state.camLook.set(ddlFin(a.x + Math.sin(state.yaw) * cp, a.x), ddlFin(eyeY + Math.sin(-state.pitch), eyeY), ddlFin(a.z + Math.cos(state.yaw) * cp, a.z));
   /* ✨ (?v=154) 시야 — 사진이 외벽을 꽉 채워 웅장하게 보이도록 화각을 1.22× 당긴다(끝나면 원래 배율로 복원) */
   if (DDL_PH.zoomSaved == null) DDL_PH.zoomSaved = (+state.zoom || 1);
   ddlPhotoZoomApply();             // ✨ (?v=154 후속) 확대 배율(zoomK) 유지 — 카메라 화각 1.22×zoomK
@@ -44688,19 +44734,22 @@ function ddlPhotoAimRightWing() {
    · zoomK 1.0 = (?v=154) 기본 구도 · 범위 0.82 ~ 2.62
    · 조작: 하단 바 − / ＋ 버튼 · 두 손가락 핀치 · 마우스 휠 · 한 손가락 드래그(시선/팬) · ✕ 끝내면 원복 */
 function ddlPhotoZoomApply() {
-  var k = Math.max(0.82, Math.min(2.62, (+DDL_PH.zoomK || 1)));
+  var k = Math.max(0.82, Math.min(2.62, ddlFin(DDL_PH.zoomK, 1)));
   DDL_PH.zoomK = k;
   var mag = k;
   if (state.towerCam && state.towerCam.orbit) {
     var tc = state.towerCam;
-    var fb = (tc.fovBase && tc.fovBase > 8) ? tc.fovBase : 46;
-    tc.fov = Math.max(10, Math.min(78, fb / k));
+    var fb = (tc.fovBase && tc.fovBase > 8) ? ddlFin(tc.fovBase, 46) : 46;
+    var nf = Math.max(10, Math.min(78, fb / k));
+    tc.fov = ddlFin(nf, 46);
     mag = fb / tc.fov;
   } else {
     state.zoom = Math.max(0.65, Math.min(3.2, 1.22 * k));
+    if (!isFinite(state.zoom) || state.zoom <= 0) state.zoom = 1;
     if (typeof applyZoom === 'function') applyZoom();
     mag = state.zoom;
   }
+  if (!isFinite(mag)) mag = 1;
   var el = document.getElementById('ddlShowZoomVal');
   if (el) el.textContent = mag.toFixed(1) + '×';
   var bo = document.getElementById('ddlShowZoomOut'); if (bo) bo.disabled = (k <= 0.821);
@@ -44728,11 +44777,13 @@ function ddlPhotoPan(dx, dy) {
   if (!tc || !tc.orbit) return false;           // 1인칭은 기존 시선 이동(yaw·pitch)이 그대로 동작한다
   var s = 2 * (tc.dist || 95) * Math.tan((tc.fov || 46) * Math.PI / 360) / Math.max(200, window.innerHeight || 800);
   var b = ddlPhotoBox(DDL_PH.target);
-  var nx = tc.look[0] + dx * s;
-  var ny = tc.look[1] - dy * s;
+  if (!tc.look) tc.look = [b.x, b.y, TW.MAIN_CZ];
+  var lx = ddlFin(tc.look[0], b.x), ly = ddlFin(tc.look[1], b.y), lz = ddlFin(tc.look[2], TW.MAIN_CZ);
+  var nx = lx + ddlFin(dx, 0) * ddlFin(s, 1);
+  var ny = ly - ddlFin(dy, 0) * ddlFin(s, 1);
   nx = Math.max(b.x - b.w / 2, Math.min(b.x + b.w / 2, nx));
   ny = Math.max(b.y - b.h / 2 + 1, Math.min(b.y + b.h / 2 - 1, ny));
-  tc.look[0] = nx; tc.look[1] = ny;
+  tc.look[0] = ddlFin(nx, lx); tc.look[1] = ddlFin(ny, ly); tc.look[2] = lz;
   return true;
 }
 /* ✨ (?v=154) 타워 전경(드론)에서 위치별로 사진이 크게 담기는 클로즈업 구도 */
@@ -44740,6 +44791,7 @@ function ddlPhotoDroneFrame(tgt) {
   var tc = state.towerCam;
   if (!tc || !tc.orbit) return;
   var b = ddlPhotoBox(tgt);
+  if (!b || !isFinite(b.x) || !isFinite(b.y)) return;
   if (tgt === 'right_wing') {
     tc.az = 0.18; tc.dist = 95; tc.y = 20;
     tc.look = [b.x, b.y, TW.WING_CZ]; tc.fovBase = 46;
@@ -44753,6 +44805,8 @@ function ddlPhotoDroneFrame(tgt) {
     tc.az = 0.07; tc.dist = 780; tc.y = b.y;
     tc.look = [0, b.y, TW.MAIN_CZ]; tc.fovBase = 58;
   }
+  tc.look = ddlFinVec(tc.look, [0, b.y, TW.MAIN_CZ]);
+  tc.az = ddlFin(tc.az, 0.07); tc.dist = ddlFin(tc.dist, 330); tc.y = ddlFin(tc.y, b.y);
   DDL_PH.panHome = { look: [tc.look[0], tc.look[1]], dist: tc.dist, y: tc.y };
   ddlPhotoZoomApply();
 }
@@ -44816,7 +44870,8 @@ function ddlPhotoAddFiles(files) {
   var room = DDL_PH.MAX - DDL_PH.items.length;
   if (room <= 0) { toast('📷 사진은 최대 ' + DDL_PH.MAX + '장까지 — 🗑️ 사진 내리기로 비운 뒤 다시 올려 주세요', 3000); return Promise.resolve(null); }
   if (arr.length > room) { arr = arr.slice(0, room); toast('📷 사진은 최대 ' + DDL_PH.MAX + '장까지 — ' + room + '장만 추가했어요', 2600); }
-  return Promise.all(arr.map(ddlPhotoLoadFile)).then(function (loaded) {
+  var capSet = ddlPhotoCapFor(DDL_PH.items.length + arr.length);
+  return Promise.all(arr.map(function (f) { return ddlPhotoLoadFile(f, capSet); })).then(function (loaded) {
     var ok = [];
     for (var i = 0; i < loaded.length; i++) if (loaded[i]) ok.push(loaded[i]);
     if (!ok.length) { toast('📷 사진을 읽지 못했어요 — 다른 사진으로 다시 시도해 주세요', 2600); return null; }
@@ -45036,7 +45091,8 @@ function ddlPhotoState() {
     phase: DDL_PH.phase, fade: +(+DDL_PH.fade || 0).toFixed(3),
     aspect: it ? +it.aspect.toFixed(4) : 0,
     texSize: it ? [it.w, it.h] : null,
-    texInfo: it ? { src: [it.sw, it.sh], maxSide: it.maxSide || 0, aniso: it.aniso || 0, pal: !!it.pal, mip: !!it.mip, filter: it.filter || '' } : null,
+    texInfo: it ? { src: [it.sw, it.sh], maxSide: it.maxSide || 0, cap: it.cap || 0, budget: it.budget || 0, aniso: it.aniso || 0, pal: !!it.pal, mip: !!it.mip, filter: it.filter || '' } : null,
+    ctx: { bound: !!DDL_PH.ctxBound, lost: !!DDL_PH.ctxLost, glLost: ddlPhotoCtxIsLost(), retries: DDL_PH.ctxRetries, recTries: DDL_PH.recTries, mobile: ddlPhotoIsMobile(), ext: !!DDL_PH.ctxExt, times: (DDL_PH.ctxTimes || []).slice(-8) },
     renderer: state.renderer ? { pr: +(+state.renderer.getPixelRatio()).toFixed(3), cw: state.renderer.domElement.width, ch: state.renderer.domElement.height,
       dpr: +(+window.devicePixelRatio || 1).toFixed(2), locked: !!DDL_PH.dprLocked, saved: DDL_PH.dprSaved != null ? +(+DDL_PH.dprSaved).toFixed(3) : null } : null,
     names: DDL_PH.items.map(function (x) { return x.name; }),
@@ -45136,21 +45192,122 @@ function ddlPhotoInitUI() {
   });
   var dv = document.querySelectorAll('[data-ddl-vol]');
   for (var vi = 0; vi < dv.length; vi++) dv[vi].addEventListener('input', function () { ddlMusicSetVol((+this.value) / 100); });
+  ddlPhotoBindCtx();          // ✨ (?v=156) WebGL 컨텍스트 손실·복원 감시
   ddlPhotoSyncUI();
 }
 
-/* ✨ (?v=154 후속) WebGL 컨텍스트가 끊겼다 돌아오면(폰 메모리 압박·GPU 리셋) 사진 텍스처·화각을 다시 올린다 */
+/* ✨ (?v=156) WebGL 컨텍스트 손실 · 복원 안전장치 — 폰 GPU 메모리 압박·GPU 리셋으로 컨텍스트가 끊기면
+   (재현: ?v=155 모바일 DPR2 에서 사진 쇼 중 컨텍스트 손실 → 캔버스가 빈 화면/검은 사진으로 고정 = '멈춤')
+   ① e.preventDefault() 로 복원 자격을 지키고 ② 일정 시간 안에 복원이 안 오면(재현 환경에서는 영영 안 돌아옴)
+   WEBGL_lose_context.restoreContext() 로 직접 복원을 요청(최대 8회) ③ 복원되면 사진 텍스처·팔레트·셰이더·
+   워시·DPR 잠금·확대 화각·가시성을 전부 다시 올린다.
+   · 복원 직후 컨텍스트가 다시 끊기면 program not valid 로 사진이 검은 사각형이 되던 문제(재현됨) →
+     ddlPhotoCheckProgram() 이 프로그램 diagnostics 를 확인해 실패한 프로그램을 다시 컴파일한다. */
+function ddlPhotoCtxGl() {
+  try { var r = state.renderer; return (r && r.getContext) ? r.getContext() : null; } catch (e) { return null; }
+}
+function ddlPhotoCtxIsLost() {
+  try { var gl = ddlPhotoCtxGl(); return !!(gl && gl.isContextLost && gl.isContextLost()); } catch (e) { return false; }
+}
+function ddlPhotoTryRestore() {
+  if (!DDL_PH.ctxLost && !ddlPhotoCtxIsLost()) return true;
+  if (DDL_PH.ctxRetries >= 12) return false;
+  DDL_PH.ctxRetries++;
+  try { (DDL_PH.ctxTimes || (DDL_PH.ctxTimes = [])).push(Math.round((window.performance && performance.now) ? performance.now() : Date.now())); if (DDL_PH.ctxTimes.length > 12) DDL_PH.ctxTimes.shift(); } catch (eT) {}
+  try {
+    /* ⚠️ 컨텍스트가 끊긴 뒤에는 gl.getExtension() 이 null 을 돌려준다(스펙) —
+       그래서 살아있을 때 미리 잡아 둔 ext 핸들(DDL_PH.ctxExt)을 쓴다 */
+    var ext = DDL_PH.ctxExt || null;
+    if (!ext) {
+      var r = state.renderer;
+      var gl = ddlPhotoCtxGl();
+      if (gl && gl.getExtension && gl.isContextLost && !gl.isContextLost()) ext = gl.getExtension('WEBGL_lose_context');
+      if (!ext && r && r.extensions && r.extensions.get) { try { ext = r.extensions.get('WEBGL_lose_context'); } catch (eX) {} }
+      if (ext) DDL_PH.ctxExt = ext;
+    }
+    if (ext && ext.restoreContext) ext.restoreContext();
+  } catch (e) {}
+  return true;
+}
+function ddlPhotoOnContextLost(ev) {
+  if (ev && ev.cancelable && ev.preventDefault) ev.preventDefault();
+  DDL_PH.ctxLost = true; DDL_PH.ctxRetries = 0;
+  var now = (window.performance && performance.now) ? performance.now() : Date.now();
+  if (!DDL_PH.ctxToldAt || now - DDL_PH.ctxToldAt > 8000) {
+    DDL_PH.ctxToldAt = now;
+    try { toast('📷 3D 화면이 잠시 끊겼어요 — 자동으로 복구할게요', 2600); } catch (e0) {}
+  }
+  if (DDL_PH.ctxTimer) { clearInterval(DDL_PH.ctxTimer); DDL_PH.ctxTimer = 0; }
+  setTimeout(function () { if (DDL_PH.ctxLost && ddlPhotoCtxIsLost()) ddlPhotoTryRestore(); }, 400);
+  DDL_PH.ctxTimer = setInterval(function () {
+    if (!DDL_PH.ctxLost || !ddlPhotoCtxIsLost()) { clearInterval(DDL_PH.ctxTimer); DDL_PH.ctxTimer = 0; return; }
+    if (DDL_PH.ctxRetries >= 12) {
+      clearInterval(DDL_PH.ctxTimer); DDL_PH.ctxTimer = 0;
+      try { toast('📷 3D 화면이 복구되지 않았어요 — 페이지를 새로 고쳐 주세요', 4000); } catch (e1) {}
+      return;
+    }
+    ddlPhotoTryRestore();
+  }, 900);
+  return true;
+}
+function ddlPhotoCheckProgram() {
+  try {
+    var r = state.renderer;
+    if (!r || !DDL_PH.mat || ddlPhotoCtxIsLost()) return false;
+    var bad = false;
+    var mats = [DDL_PH.mat, DDL_PH.washMat];
+    for (var i = 0; i < mats.length; i++) {
+      var m = mats[i]; if (!m || !r.properties) continue;
+      var mp = r.properties.get(m);
+      if (mp && mp.programs && mp.programs.forEach) mp.programs.forEach(function (pr) {
+        if (pr && pr.diagnostics && pr.diagnostics.runnable === false) bad = true;
+      });
+    }
+    if (bad && DDL_PH.recTries < 3) {
+      DDL_PH.recTries++;
+      DDL_PH.mat.needsUpdate = true;
+      if (DDL_PH.washMat) DDL_PH.washMat.needsUpdate = true;
+      setTimeout(function () { try { ddlPhotoCheckProgram(); } catch (e2) {} }, 900);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
 function ddlPhotoOnContextRestored() {
+  DDL_PH.ctxLost = false; DDL_PH.ctxRetries = 0; DDL_PH.recTries = 0;
+  if (DDL_PH.ctxTimer) { clearInterval(DDL_PH.ctxTimer); DDL_PH.ctxTimer = 0; }
+  try { var glR = ddlPhotoCtxGl(); if (glR && glR.getExtension) { var exR = glR.getExtension('WEBGL_lose_context'); if (exR) DDL_PH.ctxExt = exR; } } catch (eEx) {}
+  /* 텍스처·팔레트 재업로드 + 셰이더 재컴파일 */
   for (var i = 0; i < DDL_PH.items.length; i++) {
     var it = DDL_PH.items[i];
     try { if (it.tex) it.tex.needsUpdate = true; } catch (e1) {}
     try { if (it.pal) it.pal.needsUpdate = true; } catch (e2) {}
   }
-  try { if (typeof ddlPhotoZoomApply === 'function' && DDL_PH.active) ddlPhotoZoomApply(); } catch (e3) {}
-  try { if (typeof ddlApplyVisibility === 'function') ddlApplyVisibility(); } catch (e4) {}
+  try { if (DDL.nightTex) DDL.nightTex.needsUpdate = true; } catch (eN) {}
+  try { if (DDL_PH.mat) DDL_PH.mat.needsUpdate = true; } catch (e3) {}
+  try { if (DDL_PH.washMat) DDL_PH.washMat.needsUpdate = true; } catch (e4) {}
+  /* 상태 복원 — 사진·모드·확대 화각·DPR 잠금·가시성 */
+  try { if (DDL_PH.active && DDL_PH.items.length) { ddlPhotoBindItem(); ddlPhotoSetMode(DDL_PH.mode); ddlPhotoZoomApply(); } } catch (e5) {}
+  try { if (DDL_PH.active && DDL_PH.showEntered) ddlDprLockOn(); } catch (e6) {}
+  try { if (typeof ddlApplyVisibility === 'function') ddlApplyVisibility(); } catch (e7) {}
+  try { state._anisoNext = 0; } catch (e8) {}        // 다음 프레임에 비등방성 다시 적용
+  setTimeout(function () { try { ddlPhotoCheckProgram(); } catch (e9) {} }, 1100);
+  try { toast('✅ 3D 화면이 복구됐어요', 2000); } catch (e10) {}
+  return true;
+}
+function ddlPhotoBindCtx() {
+  if (DDL_PH.ctxBound) return false;
+  var r = state.renderer;
+  var cv = r && r.domElement ? r.domElement : null;
+  if (!cv || !cv.addEventListener) return false;
+  DDL_PH.ctxBound = true;
+  try { var gl0 = ddlPhotoCtxGl(); if (gl0 && gl0.getExtension) DDL_PH.ctxExt = gl0.getExtension('WEBGL_lose_context'); } catch (eX0) {}
+  cv.addEventListener('webglcontextlost', function (e) { try { ddlPhotoOnContextLost(e); } catch (e0) {} }, false);
+  cv.addEventListener('webglcontextrestored', function () { try { ddlPhotoOnContextRestored(); } catch (e0) {} }, false);
+  return true;
 }
 if (typeof window !== 'undefined' && window.addEventListener) {
-  window.addEventListener('webglcontextrestored', function () { try { ddlPhotoOnContextRestored(); } catch (e) {} }, false);
+  window.addEventListener('webglcontextrestored', function () { try { if (!DDL_PH.ctxBound) ddlPhotoOnContextRestored(); } catch (e) {} }, false);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -45186,12 +45343,14 @@ function ddlDprLockOn() {
   if (!r || !r.setPixelRatio) return false;
   if (!DDL_PH.dprLocked) {
     DDL_PH.dprLocked = true;
-    try { DDL_PH.dprSaved = r.getPixelRatio ? r.getPixelRatio() : null; } catch (e0) { DDL_PH.dprSaved = null; }
+    try { var sv = r.getPixelRatio ? r.getPixelRatio() : null; DDL_PH.dprSaved = (sv != null && isFinite(+sv) && +sv > 0) ? +sv : null; } catch (e0) { DDL_PH.dprSaved = null; }
   }
-  var dpr = +window.devicePixelRatio || 1;
+  var dpr = ddlFin(window.devicePixelRatio, 1);
+  if (dpr <= 0) dpr = 1;
   var want = Math.min(Math.max(dpr, 1.5), 2);
   try {
-    var cur = r.getPixelRatio ? r.getPixelRatio() : 1;
+    var cur = ddlFin(r.getPixelRatio ? r.getPixelRatio() : 1, 1);
+    /* ✨ (?v=156) 실제 값이 다를 때만 1회 — 같은 값으로 setPixelRatio 를 부르면 캔버스 버퍼를 헛되이 다시 만든다 */
     if (Math.abs(cur - want) > 0.01) r.setPixelRatio(want);
   } catch (e1) {}
   return true;
@@ -45200,7 +45359,12 @@ function ddlDprLockOff() {
   if (!DDL_PH.dprLocked) return false;
   DDL_PH.dprLocked = false;
   var r = state.renderer;
-  try { if (r && r.setPixelRatio && DDL_PH.dprSaved != null) r.setPixelRatio(DDL_PH.dprSaved); } catch (e) {}
+  try {
+    if (r && r.setPixelRatio && DDL_PH.dprSaved != null && isFinite(DDL_PH.dprSaved)) {
+      var cur2 = ddlFin(r.getPixelRatio ? r.getPixelRatio() : 1, 1);
+      if (Math.abs(cur2 - DDL_PH.dprSaved) > 0.01) r.setPixelRatio(DDL_PH.dprSaved);
+    }
+  } catch (e) {}
   DDL_PH.dprSaved = null;
   return true;
 }
@@ -46281,17 +46445,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=155) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=155) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=155) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -46927,28 +47091,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=155) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=155) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=155) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=155) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=155) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=156) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════════
      ✨ (?v=133) 중앙홀 「진짜 홀로그램」 — 독도국제무역 브랜드 영상
@@ -47980,6 +48144,11 @@ function ddlInfo() {
             /* ✨ (?v=155) 초고선명 — 텍스처 밉맵 A/B 비교 스위치(기본 false = 밉맵 없음 LinearFilter) · DPR 잠금 상태 — 검증용 */
             texMip: function (on) { DDL_PH.texMip = !!on; return DDL_PH.texMip; },
             dpr: function () { return { locked: !!DDL_PH.dprLocked, saved: DDL_PH.dprSaved, cur: state.renderer ? +state.renderer.getPixelRatio() : null }; },
+            /* ✨ (?v=156) WebGL 컨텍스트 손실·복원 안전장치 — 검증·디버그용 */
+            ctx: { state: function () { return { bound: !!DDL_PH.ctxBound, lost: !!DDL_PH.ctxLost, glLost: ddlPhotoCtxIsLost(), retries: DDL_PH.ctxRetries, recTries: DDL_PH.recTries, timer: !!DDL_PH.ctxTimer }; },
+                   restore: ddlPhotoTryRestore, bind: ddlPhotoBindCtx, check: ddlPhotoCheckProgram },
+            caps: function (n) { return ddlPhotoCapFor(n); },
+            capsOverride: function (o) { DDL_PH.capOverride = (o && o.side) ? o : null; return DDL_PH.capOverride || ddlPhotoCapFor(1); },
             music: { state: ddlAudioState, mode: ddlMusicSetMode, vol: ddlMusicSetVol, pick: ddlMusicPickFile }
           }
         },

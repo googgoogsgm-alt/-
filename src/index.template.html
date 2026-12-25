@@ -22327,6 +22327,17 @@
     /* 🏙️ 타워 외관 전경 시점(검증·관람용) — state.towerCam 이 있으면 그 자리에 고정 */
     if (state.towerCam) {
       var tc = state.towerCam;
+      /* ✨ (?v=156) 시점 전환 중 NaN·무한대 가드 — 카메라 좌표가 NaN 이 되면 화면이 얼어붙는다 */
+      if (!isFinite(tc.fov) || tc.fov < 5 || tc.fov > 120) tc.fov = tc.orbit ? 58 : 52;
+      if (tc.orbit) {
+        if (!isFinite(tc.az)) tc.az = 0.14;
+        if (!isFinite(tc.dist) || tc.dist <= 0) tc.dist = 800;
+        if (!isFinite(tc.y)) tc.y = 330;
+        if (!tc.look || !isFinite(tc.look[0]) || !isFinite(tc.look[1]) || !isFinite(tc.look[2])) tc.look = [0, 330, TW.MAIN_CZ];
+      } else {
+        if (!tc.p || !isFinite(tc.p[0]) || !isFinite(tc.p[1]) || !isFinite(tc.p[2])) tc.p = [210, 300, 330];
+        if (!tc.t || !isFinite(tc.t[0]) || !isFinite(tc.t[1]) || !isFinite(tc.t[2])) tc.t = [0, 330, TW.MAIN_CZ];
+      }
       if (tc.orbit) {
         /* 📷 (?v=152) 사진 레이저 쇼 중에는 드론 시선을 정면에 고정 — 사진이 타워 정면(남쪽)에 비치므로 */
         var phShow = (typeof DDL_PH !== 'undefined' && DDL_PH && DDL_PH.active && DDL_PH.visible);
@@ -22346,6 +22357,8 @@
     var seatNow = state.seated ? CHAIRS[state.seated.index] : null;
     var sitFree = isFreeSeat(seatNow);   // 📚 소파 · ☕ 카페 의자 — 앉아서 자유롭게 둘러보는 자리
 
+    if (!isFinite(state.yaw)) state.yaw = 0;
+    if (!isFinite(state.pitch)) state.pitch = 0;
     if (state.firstPerson) {
       /* (?v=70) 1인칭에서는 내 아바타를 항상 감춘다 — 어떤 경로로 1인칭이 되었든
          카메라가 머리 속에 들어가면 눈·머리 구가 화면 가운데 하늘에 흰 초승달·회백색 원반처럼
@@ -31496,7 +31509,10 @@
   function onResize() {
     if (!state.renderer) return;
     var w = window.innerWidth, h = window.innerHeight;
-    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));   // (?v=139) 1.5 → 2
+    /* ✨ (?v=156) 실제 값이 다를 때만 바꿈 — 같은 값으로도 setPixelRatio 는 캔버스 버퍼를 다시 만든다 */
+    var wantPr = Math.min(window.devicePixelRatio || 1, 2);
+    var curPr = state.renderer.getPixelRatio ? state.renderer.getPixelRatio() : 1;
+    if (Math.abs(curPr - wantPr) > 0.001) state.renderer.setPixelRatio(wantPr);   // (?v=139) 1.5 → 2
     state.renderer.setSize(w, h, true);
     applyViewport(w / h);
     positionVistaBar();  // 화면 폭·글자 크기가 바뀌면 창밖 전환 바를 다시 잰다
@@ -41643,6 +41659,11 @@ function labLockBind() {
             /* ✨ (?v=155) 초고선명 — 텍스처 밉맵 A/B 비교 스위치(기본 false = 밉맵 없음 LinearFilter) · DPR 잠금 상태 — 검증용 */
             texMip: function (on) { DDL_PH.texMip = !!on; return DDL_PH.texMip; },
             dpr: function () { return { locked: !!DDL_PH.dprLocked, saved: DDL_PH.dprSaved, cur: state.renderer ? +state.renderer.getPixelRatio() : null }; },
+            /* ✨ (?v=156) WebGL 컨텍스트 손실·복원 안전장치 — 검증·디버그용 */
+            ctx: { state: function () { return { bound: !!DDL_PH.ctxBound, lost: !!DDL_PH.ctxLost, glLost: ddlPhotoCtxIsLost(), retries: DDL_PH.ctxRetries, recTries: DDL_PH.recTries, timer: !!DDL_PH.ctxTimer }; },
+                   restore: ddlPhotoTryRestore, bind: ddlPhotoBindCtx, check: ddlPhotoCheckProgram },
+            caps: function (n) { return ddlPhotoCapFor(n); },
+            capsOverride: function (o) { DDL_PH.capOverride = (o && o.side) ? o : null; return DDL_PH.capOverride || ddlPhotoCapFor(1); },
             music: { state: ddlAudioState, mode: ddlMusicSetMode, vol: ddlMusicSetVol, pick: ddlMusicPickFile }
           }
         },
