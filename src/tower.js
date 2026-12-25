@@ -4920,13 +4920,18 @@ function ddlPhotoState() {
     audio: ddlAudioState()
   };
 }
+function ddlPhotoCountText() {
+  var n = DDL_PH.items.length;
+  if (!n) return I18N.t('ddl_none');
+  var i = DDL_PH.idx + 1;
+  var lg = I18N.get();
+  if (lg === 'ja') return '📷 ' + n + '枚' + (n > 1 ? ' · ' + i + '/' + n : '');
+  if (lg === 'en') return '📷 ' + n + (n > 1 ? ' photos · ' + i + '/' + n : ' photo');
+  return '📷 ' + n + '장' + (n > 1 ? ' · ' + i + '/' + n : '');
+}
 function ddlPhotoSyncUI() {
   var pc = $('ddlPhotoCount');
-  if (pc) {
-    pc.textContent = DDL_PH.items.length
-      ? ('📷 ' + DDL_PH.items.length + '장' + (DDL_PH.items.length > 1 ? ' · ' + (DDL_PH.idx + 1) + '/' + DDL_PH.items.length : ''))
-      : '아직 없음';
-  }
+  if (pc) pc.textContent = ddlPhotoCountText();
   var mw = $('ddlPhotoModes');
   if (mw) {
     var mb = mw.querySelectorAll('[data-ph-mode]');
@@ -4938,7 +4943,7 @@ function ddlPhotoSyncUI() {
     for (var ti = 0; ti < tb.length; ti++) tb[ti].classList.toggle('on', tb[ti].getAttribute('data-ph-target') === DDL_PH.target);
   }
   var pn = $('ddlPhotoNight');
-  if (pn) pn.textContent = DDL.night ? '☀️ 낮으로 보기' : '🌙 밤하늘로 보기';
+  if (pn) pn.textContent = DDL.night ? I18N.t('ddl_day_view') : I18N.t('ddl_night_view');
   var pcl = $('ddlPhotoClear');
   if (pcl) pcl.disabled = !DDL_PH.items.length;
   ddlAudioSyncUI();
@@ -5462,8 +5467,9 @@ function ddlAudioSyncUI() {
   var dvv = document.querySelectorAll('[data-ddl-volval]');
   for (var k = 0; k < dvv.length; k++) dvv[k].textContent = pct + '%';
   var now = document.querySelectorAll('[data-ddl-musnow]');
-  var txt = DDL_AUD.mode === 'off' ? '🔇 음악 꺼짐'
-    : (DDL_AUD.mode === 'file' ? ('🎵 ' + (DDL_AUD.fileName || '내 음악') + ' · 반복 재생') : '✨ 기본 BGM · 사진이 나타나면 파도소리는 멈추고 흘러나와요');
+  var txt = DDL_AUD.mode === 'off' ? I18N.t('mus_now_off')
+    : (DDL_AUD.mode === 'file' ? I18N.t('mus_now_file').replace('{name}', DDL_AUD.fileName || I18N.t('my_music'))
+      : I18N.t('mus_now_bgm'));
   for (var n = 0; n < now.length; n++) now[n].textContent = txt;
   var sm = $('ddlShowMusic'); if (sm) sm.classList.toggle('on', DDL_AUD.mode !== 'off');
 }
@@ -6169,8 +6175,8 @@ function ddlSyncUI() {
   var note = $('ddlNote');
   if (note) {
     note.textContent = DDL.master
-      ? ('✨ ON · ' + [DDL.towerOn ? '타워 외벽' : '', DDL.sphereOn ? '해변 미니 스피어' : '', DDL.night ? '🌙 밤하늘' : ''].filter(Boolean).join(' · '))
-      : '기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.';
+      ? (I18N.t('ddl_on') + [DDL.towerOn ? I18N.t('ddl_note_tower') : '', DDL.sphereOn ? I18N.t('ddl_note_sphere') : '', DDL.night ? I18N.t('ddl_note_night') : ''].filter(Boolean).join(' · '))
+      : I18N.t('ddl_note');
   }
   ddlPhotoSyncUI();   // 📷 (?v=152) 사진 레이저 쇼 UI
 }

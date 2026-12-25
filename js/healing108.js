@@ -1,4 +1,4 @@
-/* healing108.js — ?v=156 1단계-B 지연 로딩 청크 · 원본 src/healing108.js · build.py 가 생성(직접 수정하지 말 것) */
+/* healing108.js — ?v=157 1단계-B 지연 로딩 청크 · 원본 src/healing108.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
