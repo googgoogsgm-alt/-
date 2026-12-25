@@ -3965,7 +3965,10 @@ var DDL_PH = {
   active: false, visible: false, phase: 'idle', phaseT: 0, fade: 0, showEntered: false,
   mesh: null, mat: null, wash: null, washMat: null, washBand: [0.1, 0.9, 0.42, 0.58],
   planeW: 0, planeH: 0, planeZ: 0, rect: [0, 0, 1, 1], photoW: 0, photoH: 0, wingDim: 0, zoomSaved: null, zoomK: 1,
-  lastShot: null, shotUrl: '', shotOpen: false
+  lastShot: null, shotUrl: '', shotOpen: false,
+  /* ✨ (?v=155) 초고선명 파이프라인 제어 — texMip: 밉맵 A/B 비교용 스위치(기본 false = 밉맵 없음),
+     dprLocked/dprSaved: 몰입 감상 중 렌더 버퍼 DPR 잠금 상태 */
+  texMip: false, dprLocked: false, dprSaved: null
 };
 
 function ddlPhotoPad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -4026,16 +4029,21 @@ function ddlPhotoVS() {
     '}'
   ].join('\n');
 }
-/* ✨ (?v=154) 사진 화면 셰이더 — 모드 4종
-   0 ✨ 파사드 HD(기본) : 주사선·멀리온 없음 · 원본 화질 그대로 · 하이라이트 글로우 · 타원 페더로 유리벽에 녹아든다
+/* ✨ (?v=155) 사진 화면 셰이더 — 모드 4종
+   0 ✨ 파사드 HD(기본) : 주사선·멀리온 0 · 무경계 라운디드 슈퍼엘립스 페더 · 화면 픽셀 기준 5탭
+                         라플라시안 언샤프(후광 제한) + 클래리티 + 채도·블랙레벨·S-커브 → 초고선명
    1 ✨ 레이저 쇼       : 컬러 빛투사 · 사진 선명도 유지(초미세 스캔 2.5%) · 상승 스윕 · 사선 레이저 빔
    2 🌈 윤곽선 네온     : Sobel 네온 윤곽선
-   3 💡 선명(풀컬러)    : 원본 색 그대로 · 노멀 블렌딩 */
+   3 💡 선명(풀컬러)    : 원본 색 그대로 · 노멀 블렌딩
+   · (?v=155) 페더(photoFeather) — 중앙 60%×50% 는 1.0, 좌우 바깥 21%·상하 바깥 25% 구간을
+     smoothstep 으로 1→0(네 귀퉁이는 라운디드 슈퍼엘립스 n=3). HD 모드에서는 fe 를 알파로 내보내
+     (가산 합성 = src.rgb × src.a) 사진이 0이 되는 자리에서 빛이 완전히 꺼져 사각 띠 컷이 없다. */
 function ddlPhotoFS() {
   return [
     'precision highp float;',
     'uniform sampler2D uTex;',
-    'uniform float uTime, uMode, uFade, uEdge, uAspect, uHasTex, uTexAspect, uFeather;',
+    'uniform float uTime, uMode, uFade, uEdge, uAspect, uHasTex, uFeather;',
+    'uniform float uTexAspect;',
     'uniform vec2 uTexel;',
     'uniform vec4 uRect;',
     'uniform vec3 uNeonA, uNeonB, uNeonC;',
@@ -4043,13 +4051,13 @@ function ddlPhotoFS() {
     'float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }',
     'vec2 pUv(vec2 uv) { return vec2((uv.x - uRect.x) / max(1e-4, uRect.z - uRect.x), (uv.y - uRect.y) / max(1e-4, uRect.w - uRect.y)); }',
     'vec3 tAt(vec2 p) { return texture2D(uTex, clamp(p, vec2(0.002), vec2(0.998))).rgb; }',
-    'float feath(vec2 p) {',
-    '  float dx = min(p.x, 1.0 - p.x) * uTexAspect;',
-    '  float dy = min(p.y, 1.0 - p.y);',
-    '  float e = min(dx, dy);',
-    '  vec2 q = (p - 0.5) * vec2(uTexAspect, 1.0);',
-    '  float rad = 1.0 - smoothstep(0.55, 0.95, length(q));',
-    '  return smoothstep(-0.02, uFeather, e) * (0.40 + 0.60 * rad);',
+    'float photoFeather(vec2 p) {',
+    '  vec2 d = clamp(abs(p - 0.5) * 2.0, 0.0, 1.0);',
+    '  float sx = 1.0 - smoothstep(0.58, 1.0, d.x);',
+    '  float sy = 1.0 - smoothstep(0.50, 1.0, d.y);',
+    '  float se = pow(pow(d.x, 3.0) + pow(d.y, 3.0), 1.0 / 3.0);',
+    '  float cr = 1.0 - smoothstep(0.92, 1.12, se);',
+    '  return sx * sy * cr;',
     '}',
     'float sob(float s, vec2 p) {',
     '  vec2 d = vec2(uEdge * s, uEdge * s * uAspect);',
@@ -4069,34 +4077,40 @@ function ddlPhotoFS() {
     'void main() {',
     '  if (uHasTex < 0.5) discard;',
     '  vec2 p = pUv(vUv);',
-    '  float inP = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);',
     '  vec2 pc = clamp(p, 0.0, 1.0);',
-    '  float fe = feath(pc) * inP;',
+    '  float fe = photoFeather(pc);',
     '  float boxE = smoothstep(0.0, 0.075, min(min(vUv.x, 1.0 - vUv.x) * uAspect, min(vUv.y, 1.0 - vUv.y)));',
     '  float g = fract((vUv.x * 0.85 + vUv.y * 0.35) * 1.15 - uTime * 0.085);',
     '  vec3 neon = g < 0.36 ? mix(uNeonA, uNeonB, g / 0.36) : (g < 0.72 ? mix(uNeonB, uNeonC, (g - 0.36) / 0.36) : mix(uNeonC, uNeonA, (g - 0.72) / 0.28));',
-    '  vec3 col = vec3(0.0); float a = 1.0;',
+    '  vec3 col = vec3(0.0); float aM = 1.0;',
     '  if (uMode < 0.5) {',
-    '    /* ✨ 파사드 HD(기본) — 어두운 유리벽 위 발광 화면: 주사선 0 · 멀리온 0 · 원본 디테일 그대로 · 하이라이트 글로우 */',
+    '    /* ✨ (?v=155) 파사드 HD — 초고선명: 화면 픽셀 기준 미세 언샤프(5탭 · 후광 제한) + 클래리티 + S-커브 · 중앙 헤이즈 0 */',
     '    vec3 c0 = tAt(pc);',
-    '    float l = lum(c0);',
-    '    vec3 c = mix(vec3(l), c0, 1.26);',
-    '    c = pow(max(c, 0.0), vec3(0.92));',
-    '    c = (c - 0.5) * 1.12 + 0.52;',
-    '    c += vec3(0.008, 0.012, 0.024);',
-    '    /* 미세 선예도(언샤프) — 원본 디테일을 또렷하게 */',
-    '    vec3 sh = c0 - 0.25 * (tAt(pc + vec2(uTexel.x, 0.0)) + tAt(pc - vec2(uTexel.x, 0.0)) + tAt(pc + vec2(0.0, uTexel.y)) + tAt(pc - vec2(0.0, uTexel.y)));',
-    '    c += sh * 0.30;',
-    '    c = max(c, 0.0);',
+    '    vec2 ruv = clamp(vec2(length(dFdx(pc)), length(dFdy(pc))), vec2(0.00018), vec2(0.012));',
+    '    vec3 nf = tAt(pc + vec2(ruv.x, 0.0)) + tAt(pc - vec2(ruv.x, 0.0)) + tAt(pc + vec2(0.0, ruv.y)) + tAt(pc - vec2(0.0, ruv.y));',
+    '    nf *= 0.25;',
+    '    vec3 hp = clamp(c0 - nf, vec3(-0.16), vec3(0.16));',
+    '    vec3 c = c0 + hp * 1.0;',
+    '    vec3 nw = tAt(pc + vec2(ruv.x * 2.8, 0.0)) + tAt(pc - vec2(ruv.x * 2.8, 0.0)) + tAt(pc + vec2(0.0, ruv.y * 2.8)) + tAt(pc - vec2(0.0, ruv.y * 2.8));',
+    '    nw *= 0.25;',
+    '    c += clamp(c0 - nw, vec3(-0.20), vec3(0.20)) * 0.24;',
+    '    float l0 = lum(c);',
+    '    c = mix(vec3(l0), c, 1.22);',
+    '    c = max((c - 0.010) * 1.05, 0.0);',
+    '    c = pow(c, vec3(0.94));',
+    '    vec3 cs = clamp(c, 0.0, 1.0);',
+    '    c = mix(c, cs * cs * (3.0 - 2.0 * cs), 0.32);',
+    '    /* 하이라이트 글로우 — 사진 중앙(얼굴) 위에는 헤이즈를 얹지 않는다 */',
     '    vec2 br = vec2(0.0075 / max(1.0, uTexAspect), 0.0075);',
     '    vec3 bl = tAt(pc + vec2(br.x, 0.0)) + tAt(pc - vec2(br.x, 0.0)) + tAt(pc + vec2(0.0, br.y)) + tAt(pc - vec2(0.0, br.y));',
     '    bl += tAt(pc + br) + tAt(pc - br) + tAt(pc + vec2(br.x, -br.y)) + tAt(pc + vec2(-br.x, br.y));',
     '    bl *= 0.125;',
-    '    float hl = max(lum(bl) - 0.66, 0.0);',
-    '    vec3 bloom = mix(vec3(lum(bl)), bl, 1.3) * hl * 1.4;',
+    '    float hl = max(lum(bl) - 0.72, 0.0);',
+    '    vec3 bloom = mix(vec3(lum(bl)), bl, 1.25) * hl * 1.3;',
+    '    float cm = smoothstep(0.55, 1.0, fe);',
     '    float sweep = exp(-pow((pc.y - fract(uTime * 0.065)) * 5.0, 2.0));',
-    '    col = c + bloom * 0.30 + c * sweep * 0.06;',
-    '    col *= fe;',
+    '    col = c + bloom * 0.20 * (1.0 - 0.92 * cm) + c * sweep * 0.03;',
+    '    aM = fe;',
     '  } else if (uMode < 1.5) {',
     '    /* ✨ 레이저 쇼 — 컬러 빛투사: 사진 본연의 선명도 유지 · 초미세 스캔(2.5%) · 상승 스윕 · 사선 레이저 빔 */',
     '    vec3 c0 = tAt(pc);',
@@ -4114,6 +4128,7 @@ function ddlPhotoFS() {
     '    col += c * sweep * 0.20;',
     '    col += mix(c, neon, 0.6) * (beamA + beamB) * 0.55 * beamMask;',
     '    col *= fe;',
+    '    aM = 1.0;',
     '  } else if (uMode < 2.5) {',
     '    /* 🌈 윤곽선 네온(Sobel) — 네온 윤곽선 · 초미세 스캔 · 상승 스윕 (테두리 프레임 없음) */',
     '    float e1 = sob(1.0, pc);',
@@ -4126,13 +4141,13 @@ function ddlPhotoFS() {
     '    float inner = pow(l, 2.4) * 0.30;',
     '    col = neon * (sharp * 1.55 + halo + inner + sharp * sweep * 1.4) * scan * fe;',
     '  } else {',
-    '    /* 💡 선명(풀컬러) — 원본 색 그대로 · 타원 페더 가장자리 (골드 프레임 제거) */',
+    '    /* 💡 선명(풀컬러) — 원본 색 그대로 · 무경계 페더 */',
     '    vec3 c0 = tAt(pc);',
     '    float l = lum(c0);',
     '    vec3 c = mix(vec3(l), c0, 1.12);',
     '    c = max((c - 0.5) * 1.05 + 0.5, 0.0);',
     '    col = c;',
-    '    a = fe * 0.965;',
+    '    aM = fe * 0.965;',
     '  }',
     '  if (uMode > 0.5 && uMode < 1.5) {',
     '    /* 레이저 빛줄기 — 사진 위·아래 스크린 안쪽으로 뻗는 빔 (가산 모드 전용) */',
@@ -4147,16 +4162,16 @@ function ddlPhotoFS() {
     '  }',
     '  float tr = 1.0 - smoothstep(0.0, 0.045, abs(vUv.y - uFade));',
     '  col += vec3(1.0, 0.92, 0.70) * tr * (1.0 - uFade) * 1.15 * boxE;',
-    '  col *= uFade;',
-    '  if (uMode > 2.5) a *= uFade;',
-    '  gl_FragColor = vec4(max(col, vec3(0.0)), a);',
+    '  /* (?v=155) 페더는 알파로 — 가산 합성에서도 가장자리 빛이 정확히 0 이 된다 */',
+    '  gl_FragColor = vec4(max(col, vec3(0.0)), clamp(aM * uFade, 0.0, 1.0));',
     '}'
   ].join('\n');
 }
 
-/* ✨ (?v=154) 앰비언트 컬러 워시 + 볼류메트릭 레이저 빔 — 오른쪽 날개 외벽 전체(지상~120F)를 덮는 빛막.
-   사진의 색을 16열 팔레트(uPal)로 뽑아 위·아래로 부드럽게 번지게 하고, 사진 띠에서 부채꼴로
-   뻗어 나가는 빛줄기 2겹을 얹는다. (가산 혼합 · 사진 화면은 이 위에 얹힌다) */
+/* ✨ (?v=155) 앰비언트 컬러 워시 + 볼류메트릭 레이저 빔 — 사진 가장자리와 '끊김 0'으로 이어지는 빛막.
+   · 색 번짐(fillW)은 밴드 안에서 (1 - 사진 페더), 밖에서는 경계값 1 에서 시작하는 연속 지수 감쇠 —
+     v154 의 outMask 단절 · 0.26 rim · inside 0.05 점프를 없애 경계선(사각 띠)이 보이지 않는다.
+   · 광선도 같은 가중치(rayW)라 사진 띠 옆에서 갑자기 켜지지 않고 페더 구간에서 완만하게 나타난다. */
 function ddlPhotoWashFS() {
   return [
     'precision highp float;',
@@ -4164,21 +4179,31 @@ function ddlPhotoWashFS() {
     'uniform float uTime, uFade, uWash, uHasTex;',
     'uniform vec4 uPhotoBand;',
     'varying vec2 vUv;',
+    'float photoFeatherW(vec2 p) {',
+    '  vec2 d = clamp(abs(p - 0.5) * 2.0, 0.0, 1.0);',
+    '  float sx = 1.0 - smoothstep(0.58, 1.0, d.x);',
+    '  float sy = 1.0 - smoothstep(0.50, 1.0, d.y);',
+    '  float se = pow(pow(d.x, 3.0) + pow(d.y, 3.0), 1.0 / 3.0);',
+    '  float cr = 1.0 - smoothstep(0.92, 1.12, se);',
+    '  return sx * sy * cr;',
+    '}',
     'void main() {',
     '  if (uHasTex < 0.5) discard;',
     '  float ux = vUv.x, v = vUv.y;',
-    '  float dvUp = v - uPhotoBand.w;',
-    '  float dvDn = uPhotoBand.z - v;',
-    '  float dv = max(max(dvUp, dvDn), 0.0);',
-    '  float inside = 1.0 - step(0.0001, dv);',
-    '  float pu = clamp((ux - uPhotoBand.x) / max(1e-4, uPhotoBand.y - uPhotoBand.x), 0.0, 1.0);',
-    '  vec3 pc = texture2D(uPal, vec2(pu, 0.5)).rgb;',
-    '  float nearB = exp(-dv * 15.0);',
-    '  float midB = exp(-dv * 4.6);',
-    '  float farB = exp(-dv * 1.25);',
-    '  /* 앰비언트 컬러 워시 — 사진 색이 외벽 전체로 부드럽게 번진다 */',
-    '  vec3 col = pc * (0.15 * nearB + 0.075 * midB + 0.040 * farB);',
-    '  /* 볼류메트릭 레이저 광선 — 사진 띠에서 부채꼴로 뻗어 나가는 빛줄기 2겹 */',
+    '  vec2 bp = vec2((ux - uPhotoBand.x) / max(1e-4, uPhotoBand.y - uPhotoBand.x), (v - uPhotoBand.z) / max(1e-4, uPhotoBand.w - uPhotoBand.z));',
+    '  vec2 bpc = clamp(bp, 0.0, 1.0);',
+    '  float fe = photoFeatherW(bpc);',
+    '  float dv = max(max(v - uPhotoBand.w, uPhotoBand.z - v), 0.0);',
+    '  float fillW; float rayW;',
+    '  if (dv > 0.0) {',
+    '    fillW = 0.40 * exp(-dv * 120.0) + 0.30 * exp(-dv * 30.0) + 0.22 * exp(-dv * 8.0) + 0.08 * exp(-dv * 2.0);',
+    '    rayW = 0.50 * exp(-dv * 22.0) + 0.50 * exp(-dv * 3.0);',
+    '  } else { fillW = 1.0 - fe; rayW = 1.0 - fe; }',
+    '  vec3 pc = texture2D(uPal, vec2(bpc.x, 0.5)).rgb;',
+    '  /* 색 번짐 — 사진 페더가 0 이 되는 자리에서 사진과 같은 밝기로 이어져 위·아래 외벽으로 번진다 */',
+    '  vec3 base = pc * 0.95 + vec3(0.010, 0.008, 0.014);',
+    '  vec3 col = base * fillW;',
+    '  /* 볼류메트릭 레이저 광선 — 사진 띠에서 부채꼴로 뻗어 나가는 빛줄기 2겹 (경계 연속) */',
     '  float fx = (ux - 0.5) / (1.0 + 2.6 * dv) + 0.5;',
     '  float rx = fx * 9.0; float rid = floor(rx); float rf = fract(rx) - 0.5;',
     '  float on = smoothstep(0.20, 0.90, sin(uTime * 0.55 + rid * 1.9) * 0.5 + 0.5);',
@@ -4187,17 +4212,12 @@ function ddlPhotoWashFS() {
     '  float rx2 = fx2 * 4.0 + 0.37; float rid2 = floor(rx2); float rf2 = fract(rx2) - 0.5;',
     '  float on2 = smoothstep(0.30, 0.95, sin(uTime * 0.31 + rid2 * 2.7 + 1.0) * 0.5 + 0.5);',
     '  float ray2 = (1.0 - smoothstep(0.0, 0.30, abs(rf2))) * on2;',
-    '  float fall = 0.62 * nearB + 0.34 * midB + 0.20 * farB;',
-    '  float outMask = smoothstep(0.0, 0.010, dv);',
-    '  /* 사진 가장자리에서 유리벽으로 흘러나오는 빛 — 얇은 빛무리 */',
-    '  col += mix(pc, vec3(1.0), 0.22) * 0.26 * exp(-dv * 52.0) * outMask;',
-    '  col += mix(pc, vec3(1.0), 0.30) * (ray * 0.70 + ray2 * 0.42) * fall * outMask;',
+    '  float fall = 0.60 * exp(-dv * 16.0) + 0.40 * exp(-dv * 2.6);',
+    '  col += mix(pc, vec3(1.0), 0.28) * (ray * 0.45 + ray2 * 0.26) * fall * rayW;',
     '  /* 위로 흐르는 은은한 빛결 */',
     '  float sw = exp(-pow((v - fract(uTime * 0.035)) * 55.0, 2.0));',
-    '  col += pc * sw * 0.045 * (0.35 + 0.65 * midB) * outMask;',
-    '  /* 사진 안쪽은 옅은 색빛만 — 사진 화질을 가리지 않는다 */',
-    '  col = mix(col, pc * 0.05, inside);',
-    '  float edgeX = smoothstep(0.0, 0.045, min(ux, 1.0 - ux));',
+    '  col += pc * sw * 0.05 * rayW;',
+    '  float edgeX = smoothstep(0.0, 0.06, min(ux, 1.0 - ux));',
     '  col *= edgeX * uFade * uWash;',
     '  gl_FragColor = vec4(max(col, 0.0), 1.0);',
     '}'
@@ -4244,6 +4264,8 @@ function ddlPhotoBuild(parent) {
     },
     vertexShader: ddlPhotoVS(),
     fragmentShader: ddlPhotoFS(),
+    /* ✨ (?v=155) HD 언샤프가 화면 픽셀 크기(dFdx/dFdy)를 읽는다 — WebGL1 에서도 확장 지시자를 켠다 */
+    extensions: { derivatives: true },
     transparent: true, depthWrite: false, depthTest: true,
     blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false, toneMapped: false
   });
@@ -4377,28 +4399,35 @@ function ddlPhotoLoadFile(file) {
       try {
         var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
         if (!w0 || !h0) { try { URL.revokeObjectURL(url); } catch (eR) {} resolve(null); return; }
-        /* ✨ (?v=154) 고화질 — 기기·GPU 가 허용하는 만큼(최대 2048px, WebGL maxTextureSize 확인) */
-        var cap = 2048;
+        /* ✨ (?v=155) 초고선명 — 기기 WebGL maxTextureSize 가 허용하는 만큼(최대 4096px) 원본 해상도 보존.
+           (과도한 메모리 방지: 픽셀 예산 4096×2304 ≈ 9.4MP 상한 · 장변 4096px 상한) */
+        var cap = 4096;
         try {
           var mt = (state.renderer && state.renderer.capabilities && state.renderer.capabilities.maxTextureSize) || 4096;
-          cap = Math.max(1024, Math.min(2048, mt));
+          cap = Math.max(1024, Math.min(4096, mt));
         } catch (eC) {}
         var maxSide = cap;
         var sc = Math.min(1, maxSide / Math.max(w0, h0));
+        var pixBudget = 4096 * 2304;
+        if (w0 * h0 * sc * sc > pixBudget) sc = Math.sqrt(pixBudget / (w0 * h0));
         var cw = Math.max(1, Math.round(w0 * sc)), ch = Math.max(1, Math.round(h0 * sc));
         var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
         var c = cv.getContext('2d');
         c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
         c.drawImage(img, 0, 0, cw, ch);
         var tex = new THREE.CanvasTexture(cv);
+        /* ✨ (?v=155) 밉맵 흐림 제거 — 해변데크에서 사선으로 올려다보는 각도에서 LinearMipmapLinearFilter 가
+           하위 밉맵을 골라 얼굴을 뭉개던 문제. 밉맵 없이(LinearFilter) 원본 픽셀을 그대로 샘플한다.
+           (DDL_PH.texMip = true 로 두면 예전 밉맵+비등방성 방식과 A/B 비교 가능) */
+        var useMip = !!DDL_PH.texMip;
         var gl2 = !!(state.renderer && state.renderer.capabilities && state.renderer.capabilities.isWebGL2);
-        tex.generateMipmaps = gl2;
-        tex.minFilter = gl2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+        tex.generateMipmaps = useMip;
+        tex.minFilter = useMip ? (gl2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter) : THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
         var anisoMax = 8;
         try { if (state.renderer && state.renderer.capabilities) anisoMax = state.renderer.capabilities.getMaxAnisotropy(); } catch (eA) {}
         /* (?v=154 후속) 앱 공통 상한(8)에 맞춰 둔다 — 주기적 비등방성 보정과 값이 같아 불필요한 재업로드가 없다 */
-        tex.anisotropy = Math.max(1, Math.min(8, Math.min(anisoMax || 8, 8)));
+        tex.anisotropy = useMip ? Math.max(1, Math.min(8, Math.min(anisoMax || 8, 8))) : 1;
         /* 화면값 그대로 쓰는 셰이더(디스플레이 공간) — sRGB→선형 변환 없이 원본 색·대비를 유지 */
         tex.encoding = THREE.LinearEncoding;
         tex.name = 'dokdolight-photo-tex';
@@ -4408,7 +4437,7 @@ function ddlPhotoLoadFile(file) {
         tex.needsUpdate = true;
         var pal = ddlPhotoPalette(cv);
         try { URL.revokeObjectURL(url); } catch (eR2) {}
-        resolve({ name: file.name || 'photo', w: cw, h: ch, sw: w0, sh: h0, aspect: cw / ch, tex: tex, cv: cv, pal: pal, maxSide: maxSide, aniso: tex.anisotropy });
+        resolve({ name: file.name || 'photo', w: cw, h: ch, sw: w0, sh: h0, aspect: cw / ch, tex: tex, cv: cv, pal: pal, maxSide: maxSide, aniso: tex.anisotropy, mip: !!tex.generateMipmaps, filter: useMip ? 'mipmap' : 'linear' });
       } catch (e1) { try { URL.revokeObjectURL(url); } catch (eR3) {} resolve(null); }
     };
     img.onerror = function () { try { URL.revokeObjectURL(url); } catch (eR4) {} resolve(null); };
@@ -4824,7 +4853,9 @@ function ddlPhotoState() {
     phase: DDL_PH.phase, fade: +(+DDL_PH.fade || 0).toFixed(3),
     aspect: it ? +it.aspect.toFixed(4) : 0,
     texSize: it ? [it.w, it.h] : null,
-    texInfo: it ? { src: [it.sw, it.sh], maxSide: it.maxSide || 0, aniso: it.aniso || 0, pal: !!it.pal } : null,
+    texInfo: it ? { src: [it.sw, it.sh], maxSide: it.maxSide || 0, aniso: it.aniso || 0, pal: !!it.pal, mip: !!it.mip, filter: it.filter || '' } : null,
+    renderer: state.renderer ? { pr: +(+state.renderer.getPixelRatio()).toFixed(3), cw: state.renderer.domElement.width, ch: state.renderer.domElement.height,
+      dpr: +(+window.devicePixelRatio || 1).toFixed(2), locked: !!DDL_PH.dprLocked, saved: DDL_PH.dprSaved != null ? +(+DDL_PH.dprSaved).toFixed(3) : null } : null,
     names: DDL_PH.items.map(function (x) { return x.name; }),
     plane: DDL_PH.mesh ? [+DDL_PH.planeW.toFixed(1), +DDL_PH.planeH.toFixed(1), +DDL_PH.planeZ.toFixed(1)] : null,
     pos: DDL_PH.mesh ? [+DDL_PH.mesh.position.x.toFixed(2), +DDL_PH.mesh.position.y.toFixed(2), +DDL_PH.mesh.position.z.toFixed(2)] : null,
@@ -4963,9 +4994,37 @@ var DDL_AUD = {
 };
 
 function ddlShowActive() { return !!(document.body && document.body.classList.contains('ddl-show-active')); }
+/* ✨ (?v=155) 초고선명 렌더 버퍼 — 사진 미디어파사드 몰입 감상 동안에는 프레임 드랍 방지용
+   적응형 DPR 저하(spbFps)를 멈추고, 선명한 버퍼(Math.min(Math.max(devicePixelRatio, 1.5), 2))로 그린다.
+   · 실폰에서 걷다가 fps 가 낮아지면 DPR 이 1.0 까지 떨어져 사진·얼굴이 뭉개지던 문제의 해결.
+   · ✕ 끝내기(ddlShowExit) → 사진 쇼 전 배율로 되돌리고 원래 적응형 로직을 다시 돌린다. */
+function ddlDprLockOn() {
+  var r = state.renderer;
+  if (!r || !r.setPixelRatio) return false;
+  if (!DDL_PH.dprLocked) {
+    DDL_PH.dprLocked = true;
+    try { DDL_PH.dprSaved = r.getPixelRatio ? r.getPixelRatio() : null; } catch (e0) { DDL_PH.dprSaved = null; }
+  }
+  var dpr = +window.devicePixelRatio || 1;
+  var want = Math.min(Math.max(dpr, 1.5), 2);
+  try {
+    var cur = r.getPixelRatio ? r.getPixelRatio() : 1;
+    if (Math.abs(cur - want) > 0.01) r.setPixelRatio(want);
+  } catch (e1) {}
+  return true;
+}
+function ddlDprLockOff() {
+  if (!DDL_PH.dprLocked) return false;
+  DDL_PH.dprLocked = false;
+  var r = state.renderer;
+  try { if (r && r.setPixelRatio && DDL_PH.dprSaved != null) r.setPixelRatio(DDL_PH.dprSaved); } catch (e) {}
+  DDL_PH.dprSaved = null;
+  return true;
+}
 function ddlShowEnter() {
   if (DDL_PH.showEntered) return;
   DDL_PH.showEntered = true;
+  ddlDprLockOn();          // ✨ (?v=155) 초고선명 버퍼 — 몰입 감상 동안 DPR 저하 정지
   document.body.classList.add('ddl-show-active');
   document.body.classList.remove('ddl-open');
   var p = $('ddlPanel'); if (p) p.classList.add('hidden');
@@ -4978,6 +5037,7 @@ function ddlShowExit() {
   if (!DDL_PH.showEntered) return;
   DDL_PH.showEntered = false;
   document.body.classList.remove('ddl-show-active');
+  ddlDprLockOff();         // ✨ (?v=155) 사진 쇼 전 렌더 버퍼 배율 복원 — 원래 적응형 로직 재개
   ddlMusicSheetClose();
   ddlAudioShowStop();
   /* ✨ (?v=154) 사진 쇼 동안 당겨 두었던 화각을 원래 배율로 되돌린다 */

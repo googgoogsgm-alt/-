@@ -1,4 +1,4 @@
-/* space_branches.js — ?v=154 1단계-B 지연 로딩 청크 · 원본 src/space_branches.js · build.py 가 생성(직접 수정하지 말 것) */
+/* space_branches.js — ?v=155 1단계-B 지연 로딩 청크 · 원본 src/space_branches.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -2571,6 +2571,9 @@ function spbFps() {
   var fps = F.n * 1000 / dtms;
   F.t0 = now; F.n = 0;
   if (fps < 25) {
+    /* ✨ (?v=155) 독도라이트 사진 미디어파사드 몰입 감상(body.ddl-show-active) 동안에는
+       적응형 DPR 저하를 멈춘다 — 초고선명(얼굴이 또렷한) 파사드를 우선한다. ✕ 끝내면 다시 동작. */
+    if (document.body && document.body.classList.contains('ddl-show-active')) { F.low = 0; return; }
     F.low++;
     if (F.low >= 2 && F.level < 2 && state.renderer) {
       F.level++; F.low = 0;

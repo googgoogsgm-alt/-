@@ -41640,6 +41640,9 @@ function labLockBind() {
             sheet: ddlMusicSheetToggle,
             /* ✨ (?v=154 후속) 몰입 감상 중 화면 확대·축소 — 검증·디버그용 */
             zoom: { set: ddlPhotoZoomSet, step: ddlPhotoZoomStep, by: ddlPhotoZoomBy, reset: ddlPhotoZoomReset, apply: ddlPhotoZoomApply, active: ddlShowZoomActive, pan: ddlPhotoPan },
+            /* ✨ (?v=155) 초고선명 — 텍스처 밉맵 A/B 비교 스위치(기본 false = 밉맵 없음 LinearFilter) · DPR 잠금 상태 — 검증용 */
+            texMip: function (on) { DDL_PH.texMip = !!on; return DDL_PH.texMip; },
+            dpr: function () { return { locked: !!DDL_PH.dprLocked, saved: DDL_PH.dprSaved, cur: state.renderer ? +state.renderer.getPixelRatio() : null }; },
             music: { state: ddlAudioState, mode: ddlMusicSetMode, vol: ddlMusicSetVol, pick: ddlMusicPickFile }
           }
         },
