@@ -286,6 +286,10 @@ function buildTwinTower() {
       map: tex, emissive: 0xffd9a0, emissiveMap: tex, emissiveIntensity: 0.42,
       roughness: 0.16, metalness: 0.72
     });
+    /* ✨ (?v=154) 사진 미디어파사드 중에는 오른쪽(동도) 날개 외벽 창문을 깊게 소등해
+       '어두운 밤 유리캔버스'로 만든다 — 사진이 벽에 붙은 액자가 아니라 유리벽에서 빛난다. */
+    mat.userData.baseEmissive = 0.42;
+    if (side > 0) TW.wingMatE = mat; else TW.wingMatW = mat;
     /* (?v=72) 날개 타워 꼭대기는 120F 브릿지 바닥면(429.0)보다 **아래**에서 끝난다.
        두 날개 꼭대기 지붕(반높이 0.25m)·금장 테두리(+0.42m)가 브릿지 바닥과 같은 높이에
        놓여 있어, 브릿지 안에서 걷는 사람의 발밑으로 최대 0.53m 솟아 있었다.
@@ -3735,7 +3739,7 @@ function ddlTowerFS() {
     '      col += tx.rgb * tx.a * db * ep * vec3(1.05, 0.95, 0.78) * 1.55;',
     '    }',
     '  }',
-    '  col *= (1.0 - 0.80 * uPhotoDim);',
+    '  col *= (1.0 - 0.97 * uPhotoDim);',
     '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -3931,17 +3935,21 @@ function ddlBuildBeachSphere(parent) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   📷 (?v=152→153) 독도라이트 「사진 레이저 쇼 & 기념 포토카드」
+   📷 (?v=152→154) 독도라이트 「사진 미디어파사드 HD & 기념 포토카드」
    ──────────────────────────────────────────────────────────────────────────
    · 방문자 누구나 자기 폰에서 사진을 올려(<input type="file" accept="image/*" multiple>)
      그 기기 브라우저 안에서만 타워에 투사한다 — 서버 업로드·저장 0.
-     (URL.createObjectURL → Image → Canvas 2D 축소(1536/2048px) → THREE.CanvasTexture · 내리면 dispose)
-   · ✨ (?v=153) 기본 모드 = ✨ 레이저 쇼(컬러 빛투사) — 페더 알파 + 스캔라인 + 빛 번짐 + 레이저 빔,
-     사진 뒤에는 가장자리가 부드럽게 사라지는 빛그림자(veil) 한 장 → 유리벽이 은은하게 비치며 색이 살아난다.
-     보조 모드 🌈 윤곽선 네온(Sobel) · 💡 선명(풀컬러 · NormalBlending) — 금색 프레임·네모 박스 없음.
+     (URL.createObjectURL → Image → Canvas 2D 축소(최대 2048px · maxTextureSize 확인) → THREE.CanvasTexture · 내리면 dispose)
+   · ✨ (?v=154) 기본 모드 = ✨ 파사드 HD — 주사선·멀리온 없이 원본 화질 그대로 · 하이라이트 글로우 · 타원 페더로 유리벽에 녹아든다.
+     보조 모드 ✨ 레이저 쇼(컬러 빛투사 · 초미세 스캔 · 사선 빔) · 🌈 윤곽선 네온(Sobel) · 💡 선명(풀컬러 · NormalBlending).
+     사진 뒤 어두운 네모(veil)는 없다 — 날개 외벽 자체 발광을 깊게 소등한 '어두운 유리캔버스' + 외벽 전체 앰비언트 컬러 워시.
    · ✨ (?v=153) 기본 투사 위치 = 🏢 오른쪽 외벽(right_wing) — 화면 오른쪽에 보이는 동도 날개 타워(x=+32) 남쪽 외벽.
-     빛의 스크린 25.2×48m · y=34 · 날개 외벽면(높이 비례 z) + 래퍼 바로 앞에 밀착 — 사진은 비율 그대로 contain.
+     (?v=154) 빛 스크린 26.1×56m · y=38 · 날개 외벽면(높이 비례 z · 같은 기울기로 눕힘) + 래퍼 바로 앞에 밀착 — 사진은 비율 그대로 contain.
      보조 위치: 🏙️ 중앙 타워(121~200F) / 🌉 스카이 브리지(120F) / 🏗️ 전체 타워.
+   · ✨ (?v=154) 화질·미디어파사드 일체감 — 사진 뒤 어두운 네모(veil) 삭제 · 날개 자체 발광 창문을 깊게 소등(어두운 유리캔버스) ·
+     텍스처 최대 2048px(WebGL maxTextureSize 확인) · 굵은 주사선/멀리온 제거 · 타원 페더 · 사진 색 팔레트로 외벽 전체를 물들이는
+     앰비언트 컬러 워시 + 볼류메트릭 레이저 빔(사진 띠에서 부채꼴로 뻗는 빛줄기).
+     기본 모드 ✨ 파사드 HD(uMode 0) / ✨ 레이저 쇼(1) / 🌈 윤곽선 네온(2) / 💡 선명(3).
    · ✨ (?v=153) 사진이 나타나면 몰입 감상 모드(body.ddl-show-active — 상단·하단 HUD 숨김 · 하단 최소 조작),
      파도소리(DECK_SURF·AMBIENCE) STOP → 음악 PLAY(✨ 기본 BGM 자체 합성 / 🎵 내 음악 로컬 파일 반복).
      ✕ 끝내기/🗑️ 사진 내리기 → HUD 복귀 · 파도 복원 · 음악 정지.
@@ -3953,9 +3961,10 @@ function ddlBuildBeachSphere(parent) {
 var DDL_PH = {
   MAX: 10,
   SLIDE_S: 3.9, FADE_IN: 0.55, FADE_OUT: 0.30,
-  items: [], idx: 0, mode: 'laser', target: 'right_wing',
+  items: [], idx: 0, mode: 'hd', target: 'right_wing',
   active: false, visible: false, phase: 'idle', phaseT: 0, fade: 0, showEntered: false,
-  mesh: null, mat: null, veil: null, planeW: 0, planeH: 0, planeZ: 0, rect: [0, 0, 1, 1], photoW: 0, photoH: 0,
+  mesh: null, mat: null, wash: null, washMat: null, washBand: [0.1, 0.9, 0.42, 0.58],
+  planeW: 0, planeH: 0, planeZ: 0, rect: [0, 0, 1, 1], photoW: 0, photoH: 0, wingDim: 0, zoomSaved: null,
   lastShot: null, shotUrl: '', shotOpen: false
 };
 
@@ -3965,10 +3974,11 @@ function ddlPhotoKstDate() {
   return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
 }
 
-/* ── (?v=153) 투사 영역 — "사진 박스"가 아니라 벽면에 빛으로 붙는 레이저 스크린 ────────
+/* ── (?v=154) 투사 영역 — 건물 외벽 전체가 빛으로 살아 숨쉬는 미디어파사드 ──────────
    · 오른쪽 외벽(right_wing, 기본): 화면 오른쪽에 보이는 동도(동쪽) 날개 타워 — 중심 x=+32, z=−22.
      날개는 바닥 27×34m → 120F 23×29m 로 기울어진 사다리꼴 — 높이에 따라 남쪽 면 z 를 계산해
-     독도라이트 래퍼(+0.55m) 앞 0.12m 에 밀착시킨다. (해변데크·타워 전경 모두에서 화면 오른쪽)
+     독도라이트 래퍼(+0.55m) 앞 0.12m 에 밀착하고, 같은 기울기(rotation.x)로 살짝 눕혀 벽과 나란히 세운다.
+     (?v=154) 빛 스크린 26.1×56m · y=38 중심 — 사진은 비율 그대로(16:9 → 26.1×14.7m) 외벽 폭을 꽉 채운다.
    · 🏙️ 중앙 타워(121~200F): 98m × 284.6m · z −3.4
    · 🌉 스카이 브리지(120F): 108m × 64m · z −3.4
    · 🏗️ 전체 타워: 190m × 708.6m · z +23 (27F·108F 유리 상자 앞)
@@ -3980,12 +3990,14 @@ function ddlPhotoWingFace(y) {
   var hd = (TW.WING_D - 5.0 * t) / 2;
   return { x: TW.WING_CX, z: TW.WING_CZ + hd + 0.55 + 0.12, hw: hw };
 }
+/* 날개 남쪽 외벽의 기울기(dz/dy) — 위로 갈수록 깊이가 2.5m 줄어드는 사다리꼴 */
+function ddlPhotoWingSlope() { return -2.5 / (TW.WING_TOP - TW.SEA); }
 function ddlPhotoBox(id) {
   var c;
   if (id === 'right_wing') {
-    var cy = 34, bh = 48;
+    var cy = 38, bh = 56;
     var wf = ddlPhotoWingFace(cy);
-    c = { cx: TW.WING_CX, cy: cy, z: wf.z, bw: 25.2, bh: bh };
+    c = { cx: TW.WING_CX, cy: cy, z: wf.z, bw: 26.1, bh: bh, tilt: Math.atan(ddlPhotoWingSlope()) };
   } else if (id === 'bridge') {
     c = { cx: 0, cy: TW.Y120 + 4.3, z: -3.4, bw: 108, bh: 64 };
   } else if (id === 'whole') {
@@ -4000,7 +4012,7 @@ function ddlPhotoBox(id) {
   if (asp >= boxAsp) { fw = 1; fh = boxAsp / asp; }
   else { fh = 1; fw = asp / boxAsp; }
   return {
-    x: c.cx, y: c.cy, z: c.z, w: c.bw, h: c.bh, aspect: boxAsp, photoAspect: asp,
+    x: c.cx, y: c.cy, z: c.z, w: c.bw, h: c.bh, aspect: boxAsp, photoAspect: asp, tilt: c.tilt || 0,
     rect: [(1 - fw) / 2, (1 - fh) / 2, (1 + fw) / 2, (1 + fh) / 2], pw: c.bw * fw, ph: c.bh * fh
   };
 }
@@ -4014,18 +4026,31 @@ function ddlPhotoVS() {
     '}'
   ].join('\n');
 }
+/* ✨ (?v=154) 사진 화면 셰이더 — 모드 4종
+   0 ✨ 파사드 HD(기본) : 주사선·멀리온 없음 · 원본 화질 그대로 · 하이라이트 글로우 · 타원 페더로 유리벽에 녹아든다
+   1 ✨ 레이저 쇼       : 컬러 빛투사 · 사진 선명도 유지(초미세 스캔 2.5%) · 상승 스윕 · 사선 레이저 빔
+   2 🌈 윤곽선 네온     : Sobel 네온 윤곽선
+   3 💡 선명(풀컬러)    : 원본 색 그대로 · 노멀 블렌딩 */
 function ddlPhotoFS() {
   return [
     'precision highp float;',
     'uniform sampler2D uTex;',
     'uniform float uTime, uMode, uFade, uEdge, uAspect, uHasTex, uTexAspect, uFeather;',
+    'uniform vec2 uTexel;',
     'uniform vec4 uRect;',
     'uniform vec3 uNeonA, uNeonB, uNeonC;',
     'varying vec2 vUv;',
     'float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }',
     'vec2 pUv(vec2 uv) { return vec2((uv.x - uRect.x) / max(1e-4, uRect.z - uRect.x), (uv.y - uRect.y) / max(1e-4, uRect.w - uRect.y)); }',
-    'vec3 tAt(vec2 p) { return texture2D(uTex, clamp(p, vec2(0.004), vec2(0.996))).rgb; }',
-    'float feath(vec2 p, float w) { float dx = min(p.x, 1.0 - p.x) * uTexAspect; float dy = min(p.y, 1.0 - p.y); return smoothstep(0.0, w, min(dx, dy)); }',
+    'vec3 tAt(vec2 p) { return texture2D(uTex, clamp(p, vec2(0.002), vec2(0.998))).rgb; }',
+    'float feath(vec2 p) {',
+    '  float dx = min(p.x, 1.0 - p.x) * uTexAspect;',
+    '  float dy = min(p.y, 1.0 - p.y);',
+    '  float e = min(dx, dy);',
+    '  vec2 q = (p - 0.5) * vec2(uTexAspect, 1.0);',
+    '  float rad = 1.0 - smoothstep(0.55, 0.95, length(q));',
+    '  return smoothstep(-0.02, uFeather, e) * (0.40 + 0.60 * rad);',
+    '}',
     'float sob(float s, vec2 p) {',
     '  vec2 d = vec2(uEdge * s, uEdge * s * uAspect);',
     '  vec2 du = d / vec2(max(1e-4, uRect.z - uRect.x), max(1e-4, uRect.w - uRect.y));',
@@ -4046,70 +4071,155 @@ function ddlPhotoFS() {
     '  vec2 p = pUv(vUv);',
     '  float inP = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);',
     '  vec2 pc = clamp(p, 0.0, 1.0);',
-    '  float fe = feath(pc, uFeather) * inP;',
+    '  float fe = feath(pc) * inP;',
     '  float boxE = smoothstep(0.0, 0.075, min(min(vUv.x, 1.0 - vUv.x) * uAspect, min(vUv.y, 1.0 - vUv.y)));',
     '  float g = fract((vUv.x * 0.85 + vUv.y * 0.35) * 1.15 - uTime * 0.085);',
     '  vec3 neon = g < 0.36 ? mix(uNeonA, uNeonB, g / 0.36) : (g < 0.72 ? mix(uNeonB, uNeonC, (g - 0.36) / 0.36) : mix(uNeonC, uNeonA, (g - 0.72) / 0.28));',
     '  vec3 col = vec3(0.0); float a = 1.0;',
     '  if (uMode < 0.5) {',
-    '    /* ✨ 레이저 쇼(컬러 빛투사) — 페더 가장자리 · 스캔라인 · 빛 번짐 · 스윕 빔 (네모 테두리 0) */',
+    '    /* ✨ 파사드 HD(기본) — 어두운 유리벽 위 발광 화면: 주사선 0 · 멀리온 0 · 원본 디테일 그대로 · 하이라이트 글로우 */',
     '    vec3 c0 = tAt(pc);',
-    '    float r = 0.032;',
-    '    vec3 bl = tAt(pc + vec2(r, 0.0)) + tAt(pc - vec2(r, 0.0)) + tAt(pc + vec2(0.0, r)) + tAt(pc - vec2(0.0, r));',
-    '    bl += 0.5 * (tAt(pc + vec2(r, r)) + tAt(pc + vec2(-r, r)) + tAt(pc + vec2(r, -r)) + tAt(pc + vec2(-r, -r)));',
-    '    bl *= 0.1667;',
     '    float l = lum(c0);',
-    '    vec3 c = mix(vec3(l), c0, 1.22);',
-    '    c = max((c - 0.5) * 1.08 + 0.5, 0.0);',
-    '    float scan = 0.86 + 0.14 * sin(pc.y * 520.0 + uTime * 2.4);',
-    '    float mull = 0.90 + 0.10 * smoothstep(0.55, 1.0, abs(sin(vUv.x * 44.0)));',
-    '    float sweep = exp(-pow((pc.y - fract(uTime * 0.12)) * 4.5, 2.0));',
-    '    float beamA = pow(max(0.0, sin((pc.x * 1.1 + pc.y * 0.9 - uTime * 0.21) * 12.5664)), 26.0);',
-    '    float beamB = pow(max(0.0, sin((pc.x * 1.1 - pc.y * 0.9 + uTime * 0.16) * 12.5664)), 26.0);',
-    '    col = (c * 0.80 + bl * 0.16) * scan * mull;',
-    '    col += (c * 0.22 + bl * 0.30) * sweep * 0.42;',
-    '    col += neon * (beamA + beamB) * 0.24;',
+    '    vec3 c = mix(vec3(l), c0, 1.26);',
+    '    c = pow(max(c, 0.0), vec3(0.92));',
+    '    c = (c - 0.5) * 1.12 + 0.52;',
+    '    c += vec3(0.008, 0.012, 0.024);',
+    '    /* 미세 선예도(언샤프) — 원본 디테일을 또렷하게 */',
+    '    vec3 sh = c0 - 0.25 * (tAt(pc + vec2(uTexel.x, 0.0)) + tAt(pc - vec2(uTexel.x, 0.0)) + tAt(pc + vec2(0.0, uTexel.y)) + tAt(pc - vec2(0.0, uTexel.y)));',
+    '    c += sh * 0.30;',
+    '    c = max(c, 0.0);',
+    '    vec2 br = vec2(0.0075 / max(1.0, uTexAspect), 0.0075);',
+    '    vec3 bl = tAt(pc + vec2(br.x, 0.0)) + tAt(pc - vec2(br.x, 0.0)) + tAt(pc + vec2(0.0, br.y)) + tAt(pc - vec2(0.0, br.y));',
+    '    bl += tAt(pc + br) + tAt(pc - br) + tAt(pc + vec2(br.x, -br.y)) + tAt(pc + vec2(-br.x, br.y));',
+    '    bl *= 0.125;',
+    '    float hl = max(lum(bl) - 0.66, 0.0);',
+    '    vec3 bloom = mix(vec3(lum(bl)), bl, 1.3) * hl * 1.4;',
+    '    float sweep = exp(-pow((pc.y - fract(uTime * 0.065)) * 5.0, 2.0));',
+    '    col = c + bloom * 0.30 + c * sweep * 0.06;',
     '    col *= fe;',
     '  } else if (uMode < 1.5) {',
-    '    /* 🌈 윤곽선 네온(Sobel) — 네온 윤곽선 · 스캔라인 · 상승 스윕 (테두리 프레임 없음) */',
+    '    /* ✨ 레이저 쇼 — 컬러 빛투사: 사진 본연의 선명도 유지 · 초미세 스캔(2.5%) · 상승 스윕 · 사선 레이저 빔 */',
+    '    vec3 c0 = tAt(pc);',
+    '    float l = lum(c0);',
+    '    vec3 c = mix(vec3(l), c0, 1.26);',
+    '    c = pow(max(c, 0.0), vec3(0.90));',
+    '    c = (c - 0.5) * 1.10 + 0.51;',
+    '    c = max(c, 0.0);',
+    '    float scan = 0.975 + 0.025 * sin(pc.y * 1400.0 + uTime * 2.2);',
+    '    float sweep = exp(-pow((pc.y - fract(uTime * 0.12)) * 4.5, 2.0));',
+    '    float beamA = pow(max(0.0, sin((pc.x * 1.1 + pc.y * 0.9 - uTime * 0.21) * 6.2832)), 46.0);',
+    '    float beamB = pow(max(0.0, sin((pc.x * 1.1 - pc.y * 0.9 + uTime * 0.16) * 6.2832)), 46.0);',
+    '    float beamMask = 1.0 - 0.55 * fe;',
+    '    col = c * scan;',
+    '    col += c * sweep * 0.20;',
+    '    col += mix(c, neon, 0.6) * (beamA + beamB) * 0.55 * beamMask;',
+    '    col *= fe;',
+    '  } else if (uMode < 2.5) {',
+    '    /* 🌈 윤곽선 네온(Sobel) — 네온 윤곽선 · 초미세 스캔 · 상승 스윕 (테두리 프레임 없음) */',
     '    float e1 = sob(1.0, pc);',
     '    float e2 = sob(2.4, pc);',
     '    float sharp = smoothstep(0.16, 0.62, e1);',
     '    float halo = smoothstep(0.08, 0.50, e2) * 0.55;',
     '    float l = lum(tAt(pc));',
-    '    float scan = 0.82 + 0.18 * sin(vUv.y * 240.0 - uTime * 5.5);',
+    '    float scan = 0.94 + 0.06 * sin(vUv.y * 1400.0 - uTime * 5.5);',
     '    float sweep = 1.0 - smoothstep(0.0, 0.11, abs(pc.y - fract(uTime * 0.16)));',
     '    float inner = pow(l, 2.4) * 0.30;',
     '    col = neon * (sharp * 1.55 + halo + inner + sharp * sweep * 1.4) * scan * fe;',
     '  } else {',
-    '    /* 💡 선명(풀컬러) — 원본 색 그대로 · 페더 가장자리 (골드 프레임 제거) */',
+    '    /* 💡 선명(풀컬러) — 원본 색 그대로 · 타원 페더 가장자리 (골드 프레임 제거) */',
     '    vec3 c0 = tAt(pc);',
     '    float l = lum(c0);',
     '    vec3 c = mix(vec3(l), c0, 1.12);',
     '    c = max((c - 0.5) * 1.05 + 0.5, 0.0);',
-    '    float scan = 0.985 + 0.015 * sin(vUv.y * 900.0 + uTime * 1.5);',
-    '    col = c * scan;',
-    '    a = fe * 0.96;',
+    '    col = c;',
+    '    a = fe * 0.965;',
     '  }',
-    '  if (uMode < 1.5) {',
-    '    /* 레이저 빛줄기 — 사진 위·아래 벽면으로 뻗는 12가닥 빔 (가산 모드 전용) */',
+    '  if (uMode > 0.5 && uMode < 1.5) {',
+    '    /* 레이저 빛줄기 — 사진 위·아래 스크린 안쪽으로 뻗는 빔 (가산 모드 전용) */',
     '    float rx = vUv.x * 11.0; float rid = floor(rx); float rf = fract(rx) - 0.5;',
     '    float on = smoothstep(0.30, 0.72, sin(uTime * 0.55 + rid * 1.9) * 0.5 + 0.5);',
     '    float ray = (1.0 - smoothstep(0.0, 0.10, abs(rf))) * on;',
     '    float cyv = (uRect.y + uRect.w) * 0.5;',
     '    float dv = abs(vUv.y - cyv);',
-    '    float fall = exp(-dv * 3.4) + 0.25 * exp(-dv * 1.2);',
+    '    float fall = exp(-dv * 6.0) + 0.30 * exp(-dv * 2.4);',
     '    float outside = 1.0 - fe;',
-    '    col += neon * ray * fall * 0.50 * boxE * (0.12 + 0.88 * outside);',
-    '    col += neon * 0.08 * exp(-dv * 2.4) * (0.5 + 0.5 * sin(uTime * 1.7)) * boxE * (0.25 + 0.75 * outside);',
+    '    col += neon * ray * fall * 0.34 * boxE * (0.10 + 0.90 * outside);',
     '  }',
     '  float tr = 1.0 - smoothstep(0.0, 0.045, abs(vUv.y - uFade));',
     '  col += vec3(1.0, 0.92, 0.70) * tr * (1.0 - uFade) * 1.15 * boxE;',
     '  col *= uFade;',
-    '  if (uMode > 1.5) a *= uFade;',
+    '  if (uMode > 2.5) a *= uFade;',
     '  gl_FragColor = vec4(max(col, vec3(0.0)), a);',
     '}'
   ].join('\n');
+}
+
+/* ✨ (?v=154) 앰비언트 컬러 워시 + 볼류메트릭 레이저 빔 — 오른쪽 날개 외벽 전체(지상~120F)를 덮는 빛막.
+   사진의 색을 16열 팔레트(uPal)로 뽑아 위·아래로 부드럽게 번지게 하고, 사진 띠에서 부채꼴로
+   뻗어 나가는 빛줄기 2겹을 얹는다. (가산 혼합 · 사진 화면은 이 위에 얹힌다) */
+function ddlPhotoWashFS() {
+  return [
+    'precision highp float;',
+    'uniform sampler2D uPal;',
+    'uniform float uTime, uFade, uWash, uHasTex;',
+    'uniform vec4 uPhotoBand;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  if (uHasTex < 0.5) discard;',
+    '  float ux = vUv.x, v = vUv.y;',
+    '  float dvUp = v - uPhotoBand.w;',
+    '  float dvDn = uPhotoBand.z - v;',
+    '  float dv = max(max(dvUp, dvDn), 0.0);',
+    '  float inside = 1.0 - step(0.0001, dv);',
+    '  float pu = clamp((ux - uPhotoBand.x) / max(1e-4, uPhotoBand.y - uPhotoBand.x), 0.0, 1.0);',
+    '  vec3 pc = texture2D(uPal, vec2(pu, 0.5)).rgb;',
+    '  float nearB = exp(-dv * 15.0);',
+    '  float midB = exp(-dv * 4.6);',
+    '  float farB = exp(-dv * 1.25);',
+    '  /* 앰비언트 컬러 워시 — 사진 색이 외벽 전체로 부드럽게 번진다 */',
+    '  vec3 col = pc * (0.15 * nearB + 0.075 * midB + 0.040 * farB);',
+    '  /* 볼류메트릭 레이저 광선 — 사진 띠에서 부채꼴로 뻗어 나가는 빛줄기 2겹 */',
+    '  float fx = (ux - 0.5) / (1.0 + 2.6 * dv) + 0.5;',
+    '  float rx = fx * 9.0; float rid = floor(rx); float rf = fract(rx) - 0.5;',
+    '  float on = smoothstep(0.20, 0.90, sin(uTime * 0.55 + rid * 1.9) * 0.5 + 0.5);',
+    '  float ray = (1.0 - smoothstep(0.0, 0.20, abs(rf))) * on;',
+    '  float fx2 = (ux - 0.5) / (1.0 + 1.35 * dv) + 0.5;',
+    '  float rx2 = fx2 * 4.0 + 0.37; float rid2 = floor(rx2); float rf2 = fract(rx2) - 0.5;',
+    '  float on2 = smoothstep(0.30, 0.95, sin(uTime * 0.31 + rid2 * 2.7 + 1.0) * 0.5 + 0.5);',
+    '  float ray2 = (1.0 - smoothstep(0.0, 0.30, abs(rf2))) * on2;',
+    '  float fall = 0.62 * nearB + 0.34 * midB + 0.20 * farB;',
+    '  float outMask = smoothstep(0.0, 0.010, dv);',
+    '  /* 사진 가장자리에서 유리벽으로 흘러나오는 빛 — 얇은 빛무리 */',
+    '  col += mix(pc, vec3(1.0), 0.22) * 0.26 * exp(-dv * 52.0) * outMask;',
+    '  col += mix(pc, vec3(1.0), 0.30) * (ray * 0.70 + ray2 * 0.42) * fall * outMask;',
+    '  /* 위로 흐르는 은은한 빛결 */',
+    '  float sw = exp(-pow((v - fract(uTime * 0.035)) * 55.0, 2.0));',
+    '  col += pc * sw * 0.045 * (0.35 + 0.65 * midB) * outMask;',
+    '  /* 사진 안쪽은 옅은 색빛만 — 사진 화질을 가리지 않는다 */',
+    '  col = mix(col, pc * 0.05, inside);',
+    '  float edgeX = smoothstep(0.0, 0.045, min(ux, 1.0 - ux));',
+    '  col *= edgeX * uFade * uWash;',
+    '  gl_FragColor = vec4(max(col, 0.0), 1.0);',
+    '}'
+  ].join('\n');
+}
+
+/* ── (?v=154) 오른쪽 날개 남쪽 외벽 전체를 덮는 빛막 지오메트리 (사다리꼴 · 벽 기울기 그대로) ── */
+function ddlPhotoWashGeo() {
+  var y0 = TW.SEA + 0.12, y1 = TW.WING_TOP - 0.12;
+  var t0 = (y0 - TW.SEA) / (TW.WING_TOP - TW.SEA), t1 = (y1 - TW.SEA) / (TW.WING_TOP - TW.SEA);
+  var w0 = (TW.WING_W - 4.0 * t0) / 2 + 0.55 + 0.02;
+  var w1 = (TW.WING_W - 4.0 * t1) / 2 + 0.55 + 0.02;
+  var z0 = TW.WING_CZ + (TW.WING_D - 5.0 * t0) / 2 + 0.55 + 0.05;
+  var z1 = TW.WING_CZ + (TW.WING_D - 5.0 * t1) / 2 + 0.55 + 0.05;
+  var cx = TW.WING_CX;
+  var pos = [cx - w0, y0, z0,  cx + w0, y0, z0,  cx + w1, y1, z1,  cx - w1, y1, z1];
+  var uv = [0, 0, 1, 0, 1, 1, 0, 1];
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  return geo;
 }
 
 /* ── 스크린 메시 (buildTwinTower → ddlBuildTowerShow 안에서 1회) ────────── */
@@ -4125,7 +4235,8 @@ function ddlPhotoBuild(parent) {
       uAspect: { value: 1 },
       uHasTex: { value: 0 },
       uTexAspect: { value: 1 },
-      uFeather: { value: 0.11 },
+      uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
+      uFeather: { value: 0.13 },
       uRect: { value: new THREE.Vector4(0, 0, 1, 1) },
       uNeonA: { value: new THREE.Color(1.0, 0.80, 0.30) },
       uNeonB: { value: new THREE.Color(0.10, 0.88, 1.0) },
@@ -4143,52 +4254,53 @@ function ddlPhotoBuild(parent) {
   mesh.renderOrder = 3;
   mesh.position.set(0, (TW.Y120TOP + TW.Y200) / 2, -3.4);
   mesh.scale.set(98, 130, 1);
-  /* ✨ (?v=153) 빛 스크린 바탕 — 사진이 놓이는 벽면을 은은하게 어둡힐(페더) 뒤 가산 레이저를 얹는다.
-     네모 박스가 아니라 가장자리가 부드럽게 사라지는 빛그림자 — 낮은 밤 유리벽 위에서도 색이 살아난다. */
-  var veilMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uFade: mat.uniforms.uFade,
-      uAspect: mat.uniforms.uAspect,
-      uTexAspect: mat.uniforms.uTexAspect,
-      uRect: mat.uniforms.uRect,
-      uVeil: { value: 0.86 }
-    },
-    vertexShader: ddlPhotoVS(),
-    fragmentShader: ddlPhotoVeilFS(),
-    transparent: true, depthWrite: false, depthTest: true,
-    blending: THREE.NormalBlending, side: THREE.FrontSide, fog: false, toneMapped: false
-  });
-  var veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), veilMat);
-  veil.name = 'dokdolight-photo-veil';
-  veil.renderOrder = 2;
-  veil.position.set(0, 0, -0.06);
-  veil.frustumCulled = false;
-  mesh.add(veil);
   parent.add(mesh);
   DDL_PH.mesh = mesh;
   DDL_PH.mat = mat;
-  DDL_PH.veil = veil;
+
+  /* ✨ (?v=154) 앰비언트 컬러 워시 — 사진 뒤 어두운 네모(veil)는 없앴다.
+     대신 오른쪽 날개 외벽 전체가 사진 색으로 은은하게 물들고 빛줄기가 뻗어 나간다. */
+  var washMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uPal: { value: null },
+      uTime: mat.uniforms.uTime,
+      uFade: mat.uniforms.uFade,
+      uWash: { value: 1.0 },
+      uHasTex: mat.uniforms.uHasTex,
+      uPhotoBand: { value: new THREE.Vector4(0.1, 0.9, 0.42, 0.58) }
+    },
+    vertexShader: ddlPhotoVS(),
+    fragmentShader: ddlPhotoWashFS(),
+    transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false, toneMapped: false
+  });
+  var wash = new THREE.Mesh(ddlPhotoWashGeo(), washMat);
+  wash.name = 'dokdolight-photo-wash';
+  wash.visible = false;
+  wash.frustumCulled = false;
+  wash.renderOrder = 2;
+  parent.add(wash);
+  DDL_PH.wash = wash;
+  DDL_PH.washMat = washMat;
 }
-function ddlPhotoVeilFS() {
-  return [
-    'precision highp float;',
-    'uniform float uFade, uAspect, uTexAspect, uVeil;',
-    'uniform vec4 uRect;',
-    'varying vec2 vUv;',
-    'void main() {',
-    '  vec2 p = vec2((vUv.x - uRect.x) / max(1e-4, uRect.z - uRect.x), (vUv.y - uRect.y) / max(1e-4, uRect.w - uRect.y));',
-    '  float dx = min(p.x, 1.0 - p.x) * uTexAspect;',
-    '  float dy = min(p.y, 1.0 - p.y);',
-    '  float fe = smoothstep(-0.02, 0.20, min(dx, dy));',
-    '  gl_FragColor = vec4(0.006, 0.016, 0.045, fe * uVeil * uFade);',
-    '}'
-  ].join('\n');
+
+/* ── (?v=154) 오른쪽(동도) 날개 외벽 소등 — 사진이 떠 있는 동안 자체 발광 창문을 깊게 낮춘다 ──
+   v: 0 = 평소(원래 밤 풍경) → 1 = 어두운 밤 유리캔버스(발광 6% · 반사 18%) */
+function ddlPhotoWingDimApply(v) {
+  var m = TW.wingMatE;
+  if (!m) return;
+  var k = Math.max(0, Math.min(1, v));
+  var base = (m.userData && m.userData.baseEmissive != null) ? m.userData.baseEmissive : 0.42;
+  m.emissiveIntensity = base * (1 - 0.99 * k);
+  var c = 1 - 0.975 * k;
+  if (m.color) m.color.setRGB(c, c, c);
 }
 
 function ddlPhotoApplySize() {
   if (!DDL_PH.mesh) return;
   var b = ddlPhotoBox(DDL_PH.target);
   DDL_PH.mesh.position.set(b.x, b.y, b.z);
+  DDL_PH.mesh.rotation.x = b.tilt || 0;
   DDL_PH.mesh.scale.set(b.w, b.h, 1);
   DDL_PH.planeW = b.w; DDL_PH.planeH = b.h; DDL_PH.planeZ = b.z;
   DDL_PH.rect = b.rect; DDL_PH.photoW = b.pw; DDL_PH.photoH = b.ph;
@@ -4198,16 +4310,60 @@ function ddlPhotoApplySize() {
     u.uTexAspect.value = b.photoAspect;
     u.uRect.value.set(b.rect[0], b.rect[1], b.rect[2], b.rect[3]);
   }
+  if (DDL_PH.washMat) {
+    var t = Math.max(0, Math.min(1, (b.y - TW.SEA) / (TW.WING_TOP - TW.SEA)));
+    var hwWrap = (TW.WING_W + 1.1 - 4.0 * t) / 2 + 0.02;
+    var wy0 = TW.SEA + 0.12, wy1 = TW.WING_TOP - 0.12;
+    var wu0 = 0.5 - (b.pw / 2) / (2 * hwWrap), wu1 = 0.5 + (b.pw / 2) / (2 * hwWrap);
+    var wv0 = (b.y - b.ph / 2 - wy0) / (wy1 - wy0), wv1 = (b.y + b.ph / 2 - wy0) / (wy1 - wy0);
+    DDL_PH.washBand = [wu0, wu1, wv0, wv1];
+    DDL_PH.washMat.uniforms.uPhotoBand.value.set(wu0, wu1, wv0, wv1);
+  }
 }
 function ddlPhotoBindItem() {
   var it = DDL_PH.items[DDL_PH.idx] || null;
   if (!DDL_PH.mat) return;
   DDL_PH.mat.uniforms.uTex.value = it ? it.tex : null;
   DDL_PH.mat.uniforms.uHasTex.value = it ? 1 : 0;
+  if (it && it.w > 0 && it.h > 0) DDL_PH.mat.uniforms.uTexel.value.set(1 / it.w, 1 / it.h);
+  if (DDL_PH.washMat) DDL_PH.washMat.uniforms.uPal.value = it ? it.pal : null;
   ddlPhotoApplySize();
 }
-
 /* ── 사진 읽기 — 전부 이 기기 안에서 (서버 전송 없음) ─────────────────── */
+/* ✨ (?v=154) 외벽 앰비언트 워시용 색 팔레트 — 사진을 16열로 뽑아 가로 방향 색흐름을 만든다 */
+function ddlPhotoPalette(cv) {
+  try {
+    var N = 16, S = 32;
+    var scv = document.createElement('canvas'); scv.width = S; scv.height = S;
+    var c2 = scv.getContext('2d');
+    c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high';
+    c2.drawImage(cv, 0, 0, S, S);
+    var d = c2.getImageData(0, 0, S, S).data;
+    var out = new Uint8Array(N * 3), colW = S / N;
+    for (var x = 0; x < N; x++) {
+      var r = 0, g = 0, b = 0, n = 0;
+      var xa = Math.floor(x * colW), xb = Math.max(xa + 1, Math.floor((x + 1) * colW));
+      for (var yy = 0; yy < S; yy++) {
+        for (var xx = xa; xx < xb; xx++) {
+          var i = (yy * S + xx) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+        }
+      }
+      if (n < 1) n = 1;
+      r /= n; g /= n; b /= n;
+      var l = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = l + (r - l) * 1.25; g = l + (g - l) * 1.25; b = l + (b - l) * 1.25;
+      out[x * 3] = Math.max(0, Math.min(255, Math.round(r)));
+      out[x * 3 + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      out[x * 3 + 2] = Math.max(0, Math.min(255, Math.round(b)));
+    }
+    var pt = new THREE.DataTexture(out, N, 1, THREE.RGBFormat);
+    pt.magFilter = THREE.LinearFilter; pt.minFilter = THREE.LinearFilter;
+    pt.wrapS = pt.wrapT = THREE.ClampToEdgeWrapping;
+    pt.generateMipmaps = false;
+    pt.needsUpdate = true;
+    return pt;
+  } catch (eP) { return null; }
+}
 function ddlPhotoLoadFile(file) {
   return new Promise(function (resolve) {
     var url = null;
@@ -4218,7 +4374,13 @@ function ddlPhotoLoadFile(file) {
       try {
         var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
         if (!w0 || !h0) { try { URL.revokeObjectURL(url); } catch (eR) {} resolve(null); return; }
-        var maxSide = (window.innerWidth >= 900) ? 2048 : 1536;
+        /* ✨ (?v=154) 고화질 — 기기·GPU 가 허용하는 만큼(최대 2048px, WebGL maxTextureSize 확인) */
+        var cap = 2048;
+        try {
+          var mt = (state.renderer && state.renderer.capabilities && state.renderer.capabilities.maxTextureSize) || 4096;
+          cap = Math.max(1024, Math.min(2048, mt));
+        } catch (eC) {}
+        var maxSide = cap;
         var sc = Math.min(1, maxSide / Math.max(w0, h0));
         var cw = Math.max(1, Math.round(w0 * sc)), ch = Math.max(1, Math.round(h0 * sc));
         var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
@@ -4230,11 +4392,16 @@ function ddlPhotoLoadFile(file) {
         tex.generateMipmaps = gl2;
         tex.minFilter = gl2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
-        tex.anisotropy = Math.min(8, (typeof maxAniso === 'number' && maxAniso) ? maxAniso : 4);
-        tex.encoding = THREE.sRGBEncoding;
+        var anisoMax = 8;
+        try { if (state.renderer && state.renderer.capabilities) anisoMax = state.renderer.capabilities.getMaxAnisotropy(); } catch (eA) {}
+        tex.anisotropy = Math.max(1, Math.min(16, Math.max(anisoMax, (typeof maxAniso === 'number' ? maxAniso : 4))));
+        /* 화면값 그대로 쓰는 셰이더(디스플레이 공간) — sRGB→선형 변환 없이 원본 색·대비를 유지 */
+        tex.encoding = THREE.LinearEncoding;
+        tex.name = 'dokdolight-photo-tex';
         tex.needsUpdate = true;
+        var pal = ddlPhotoPalette(cv);
         try { URL.revokeObjectURL(url); } catch (eR2) {}
-        resolve({ name: file.name || 'photo', w: cw, h: ch, sw: w0, sh: h0, aspect: cw / ch, tex: tex, cv: cv });
+        resolve({ name: file.name || 'photo', w: cw, h: ch, sw: w0, sh: h0, aspect: cw / ch, tex: tex, cv: cv, pal: pal, maxSide: maxSide, aniso: tex.anisotropy });
       } catch (e1) { try { URL.revokeObjectURL(url); } catch (eR3) {} resolve(null); }
     };
     img.onerror = function () { try { URL.revokeObjectURL(url); } catch (eR4) {} resolve(null); };
@@ -4243,13 +4410,16 @@ function ddlPhotoLoadFile(file) {
 }
 
 function ddlPhotoSetMode(m) {
-  if (m === 'neon' || m === 'color' || m === 'laser') {} else m = 'laser';
+  if (m !== 'hd' && m !== 'laser' && m !== 'neon' && m !== 'color') m = 'hd';
   DDL_PH.mode = m;
   if (DDL_PH.mat) {
-    var add = (m !== 'color');                      // ✨ 레이저 쇼 · 🌈 윤곽선 네온 = 빛을 더하는 가산 혼합
+    var add = (m !== 'color');                      // ✨ 파사드 HD · 레이저 쇼 · 윤곽선 네온 = 빛을 더하는 가산 혼합
     DDL_PH.mat.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
-    DDL_PH.mat.uniforms.uMode.value = (m === 'laser') ? 0 : (m === 'neon' ? 1 : 2);
+    DDL_PH.mat.uniforms.uMode.value = (m === 'hd') ? 0 : (m === 'laser' ? 1 : (m === 'neon' ? 2 : 3));
     /* blending·uniform 은 셰이더 재컴파일 없이 상태값만 바뀐다(Three.js setMaterial 이 매 드로우마다 반영 — needsUpdate 불필요) */
+  }
+  if (DDL_PH.washMat) {
+    DDL_PH.washMat.uniforms.uWash.value = (m === 'hd') ? 1.0 : (m === 'laser' ? 0.92 : (m === 'neon' ? 0.72 : 0.82));
   }
   ddlApplyVisibility();
   ddlSyncUI();
@@ -4260,6 +4430,7 @@ function ddlPhotoSetTarget(t) {
   DDL_PH.target = t;
   ddlPhotoApplySize();
   if (DDL_PH.active) ddlPhotoEnsureView();
+  ddlApplyVisibility();
   ddlSyncUI();
   return DDL_PH.target;
 }
@@ -4285,21 +4456,39 @@ function ddlPhotoAimRightWing() {
   var eyeY = 1.16 + a.y;
   var elev = Math.atan2(b.y - eyeY, dist);
   state.yaw = Math.atan2(dx, dz);
-  state.pitch = Math.max(-1.28, Math.min(0.35, -elev + 0.16));     // 사진이 화면 가운데보다 살짝 위에 오도록
+  state.pitch = Math.max(-1.28, Math.min(0.35, -elev + 0.10));     // 사진이 화면 가운데보다 살짝 위에 오도록
   var cp = Math.cos(-state.pitch);
   state.camLook.set(a.x + Math.sin(state.yaw) * cp, eyeY + Math.sin(-state.pitch), a.z + Math.cos(state.yaw) * cp);
+  /* ✨ (?v=154) 시야 — 사진이 외벽을 꽉 채워 웅장하게 보이도록 화각을 1.22× 당긴다(끝나면 원래 배율로 복원) */
+  if (DDL_PH.zoomSaved == null) DDL_PH.zoomSaved = (+state.zoom || 1);
+  if (typeof applyZoom === 'function' && Math.abs((+state.zoom || 1) - 1.22) > 0.01) {
+    state.zoom = 1.22; applyZoom();
+  }
+}
+/* ✨ (?v=154) 타워 전경(드론)에서 위치별로 사진이 크게 담기는 클로즈업 구도 */
+function ddlPhotoDroneFrame(tgt) {
+  var tc = state.towerCam;
+  if (!tc || !tc.orbit) return;
+  var b = ddlPhotoBox(tgt);
+  if (tgt === 'right_wing') {
+    tc.az = 0.18; tc.dist = 95; tc.y = 20;
+    tc.look = [b.x, b.y, TW.WING_CZ]; tc.fov = 46;
+  } else if (tgt === 'bridge') {
+    tc.az = 0.07; tc.dist = 250; tc.y = b.y - 4;
+    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fov = 52;
+  } else if (tgt === 'central') {
+    tc.az = 0.07; tc.dist = 330; tc.y = b.y - 26;
+    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fov = 52;
+  } else {
+    tc.az = 0.07; tc.dist = 780; tc.y = b.y;
+    tc.look = [0, b.y, TW.MAIN_CZ]; tc.fov = 58;
+  }
 }
 function ddlPhotoEnsureView() {
   var tgt = DDL_PH.target;
   /* 드론(타워 전경) 시점이면 그대로 유지 — right_wing 은 오른쪽 날개로 클로즈업 */
   if (state.towerCam && state.towerCam.orbit) {
-    if (tgt === 'right_wing') {
-      var bw0 = ddlPhotoBox('right_wing');
-      state.towerCam.az = 0.18; state.towerCam.dist = 95; state.towerCam.y = 16;
-      state.towerCam.look = [bw0.x, bw0.y, TW.WING_CZ]; state.towerCam.fov = 60;
-    } else {
-      state.towerCam.az = 0.07;
-    }
+    ddlPhotoDroneFrame(tgt);
     if (DDL.panelOpen) ddlPositionPanel();
     return true;
   }
@@ -4308,7 +4497,7 @@ function ddlPhotoEnsureView() {
     towerView('orbit');
     document.body.classList.add('tower-view');
     var bt = $('btn-tower'); if (bt) { bt.classList.add('on'); bt.setAttribute('aria-pressed', 'true'); }
-    if (state.towerCam) state.towerCam.az = 0.07;
+    ddlPhotoDroneFrame(tgt);
     if (DDL.panelOpen) ddlPositionPanel();
     return true;
   }
@@ -4375,6 +4564,7 @@ function ddlPhotoClear() {
   DDL_PH.active = false;
   for (var i = 0; i < DDL_PH.items.length; i++) {
     try { if (DDL_PH.items[i].tex) DDL_PH.items[i].tex.dispose(); } catch (e) {}
+    try { if (DDL_PH.items[i].pal) DDL_PH.items[i].pal.dispose(); } catch (eP) {}
     try { if (DDL_PH.items[i].cv) { DDL_PH.items[i].cv.width = 1; DDL_PH.items[i].cv.height = 1; } } catch (e2) {}
   }
   DDL_PH.items = []; DDL_PH.idx = 0;
@@ -4384,6 +4574,8 @@ function ddlPhotoClear() {
     DDL_PH.mat.uniforms.uHasTex.value = 0;
     DDL_PH.mat.uniforms.uFade.value = 0;
   }
+  if (DDL_PH.washMat) DDL_PH.washMat.uniforms.uPal.value = null;
+  DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0);     // ✨ (?v=154) 오른쪽 날개 외벽 원래 밝기로 복원
   ddlShowExit();                       // ✨ 몰입 감상 모드 종료 — HUD 복귀 · 파도 복원 · 음악 정지
   ddlApplyVisibility();
   ddlSyncUI();
@@ -4395,10 +4587,14 @@ function ddlPhotoTick(dt) {
   if (!DDL_PH.active || !DDL_PH.mat) return;
   var u = DDL_PH.mat.uniforms;
   u.uTime.value = DDL.t;
+  /* ✨ (?v=154) 오른쪽 날개 외벽 소등 — 사진 쇼 동안 부드럽게 어두운 유리캔버스로(끝나면 원복) */
+  var wantDim = (DDL_PH.items.length && DDL.master && DDL_PH.target === 'right_wing') ? 1 : 0;
+  DDL_PH.wingDim += (wantDim - DDL_PH.wingDim) * Math.min(1, dt * (wantDim > DDL_PH.wingDim ? 3.2 : 5.0));
+  ddlPhotoWingDimApply(DDL_PH.wingDim);
   if (!DDL_PH.mesh || !DDL_PH.mesh.visible) return;
   var n = DDL_PH.items.length;
   if (!n) return;
-  if (DDL_PH.mode !== 'color') {
+  if (DDL_PH.mode === 'neon') {
     var cam = state.camera, d = 800;
     if (cam) d = Math.max(1, cam.position.distanceTo(DDL_PH.mesh.position));
     var fov = (cam && cam.fov) ? cam.fov : 58;
@@ -4568,14 +4764,20 @@ function ddlPhotoState() {
     phase: DDL_PH.phase, fade: +(+DDL_PH.fade || 0).toFixed(3),
     aspect: it ? +it.aspect.toFixed(4) : 0,
     texSize: it ? [it.w, it.h] : null,
+    texInfo: it ? { src: [it.sw, it.sh], maxSide: it.maxSide || 0, aniso: it.aniso || 0, pal: !!it.pal } : null,
     names: DDL_PH.items.map(function (x) { return x.name; }),
     plane: DDL_PH.mesh ? [+DDL_PH.planeW.toFixed(1), +DDL_PH.planeH.toFixed(1), +DDL_PH.planeZ.toFixed(1)] : null,
     pos: DDL_PH.mesh ? [+DDL_PH.mesh.position.x.toFixed(2), +DDL_PH.mesh.position.y.toFixed(2), +DDL_PH.mesh.position.z.toFixed(2)] : null,
+    tilt: DDL_PH.mesh ? +(DDL_PH.mesh.rotation.x || 0).toFixed(4) : 0,
     rect: DDL_PH.rect ? DDL_PH.rect.map(function (v) { return +v.toFixed(4); }) : null,
     photoBox: [+(DDL_PH.photoW || 0).toFixed(1), +(DDL_PH.photoH || 0).toFixed(1)],
     blending: DDL_PH.mat ? (DDL_PH.mat.blending === THREE.AdditiveBlending ? 'additive' : 'normal') : null,
     uMode: DDL_PH.mat ? DDL_PH.mat.uniforms.uMode.value : null,
-    veil: !!(DDL_PH.veil && DDL_PH.veil.visible),
+    wash: !!(DDL_PH.wash && DDL_PH.wash.visible),
+    washMode: DDL_PH.washMat ? DDL_PH.washMat.uniforms.uWash.value : null,
+    washBand: DDL_PH.washBand ? DDL_PH.washBand.map(function (v) { return +v.toFixed(4); }) : null,
+    wingDim: +(+DDL_PH.wingDim || 0).toFixed(3),
+    wingEmissive: (TW.wingMatE && TW.wingMatE.emissiveIntensity != null) ? +TW.wingMatE.emissiveIntensity.toFixed(4) : null,
     towerDim: (DDL.u && DDL.u.uPhotoDim) ? DDL.u.uPhotoDim.value : 0,
     shotOpen: !!DDL_PH.shotOpen, lastShot: DDL_PH.lastShot,
     slide: DDL_PH.items.length > 1,
@@ -4698,6 +4900,11 @@ function ddlShowExit() {
   document.body.classList.remove('ddl-show-active');
   ddlMusicSheetClose();
   ddlAudioShowStop();
+  /* ✨ (?v=154) 사진 쇼 동안 당겨 두었던 화각을 원래 배율로 되돌린다 */
+  if (DDL_PH.zoomSaved != null) {
+    var zs = DDL_PH.zoomSaved; DDL_PH.zoomSaved = null;
+    if (typeof applyZoom === 'function' && Math.abs((+state.zoom || 1) - zs) > 0.001) { state.zoom = zs; applyZoom(); }
+  }
   /* 드론 전경을 오른쪽 날개로 클로즈업했으면 원래 전경 시점으로 되돌린다 */
   if (state.towerCam && state.towerCam.orbit) {
     state.towerCam.az = 0.14; state.towerCam.dist = 800; state.towerCam.y = 330;
@@ -5547,12 +5754,14 @@ function ddlApplyVisibility() {
   var sphereV = !!(DDL.master && DDL.sphereOn);
   if (DDL.towerGroup) DDL.towerGroup.visible = towerV;
   if (DDL.sphereGroup) DDL.sphereGroup.visible = sphereV;
-  /* 📷 (?v=152) 사진 레이저 쇼 스크린 — master && 사진 있음 일 때만 */
+  /* 📷 (?v=152→154) 사진 미디어파사드 — master && 사진 있음 일 때만.
+     ✨ (?v=154) 사진 뒤 어두운 네모(veil)는 없앴다 — 대신 외벽 전체 앰비언트 워시(가산) + 오른쪽 날개 자체 발광 소등 */
   var photoV = !!(DDL.master && DDL_PH.active && DDL_PH.items.length);
   if (DDL_PH.mesh) DDL_PH.mesh.visible = photoV;
-  if (DDL_PH.veil) DDL_PH.veil.visible = !!(photoV && DDL_PH.mode !== 'color');
+  if (DDL_PH.wash) DDL_PH.wash.visible = !!(photoV && DDL_PH.target === 'right_wing');
   DDL_PH.visible = photoV;
-  if (DDL.u && DDL.u.uPhotoDim) DDL.u.uPhotoDim.value = (photoV && DDL_PH.mode !== 'color') ? 1 : 0;
+  if (!photoV) { DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0); }
+  if (DDL.u && DDL.u.uPhotoDim) DDL.u.uPhotoDim.value = photoV ? 1 : 0;
   DDL.active = towerV || sphereV;
 }
 function ddlSetMaster(on) {

@@ -346,8 +346,8 @@
   .ddl-ph-seg button.on{background:linear-gradient(140deg,#1f4a72,#2a6a9e);border-color:#9ad4ff;color:#fff}
   .ddl-ph-seg button:active{transform:scale(.97)}
   .ddl-ph-note{margin:5px 0 0;font-size:9.5px;line-height:1.4;color:#9fd8b8}
-  /* ✨ (?v=153) 사진 레이저 쇼 — 모드 3종(레이저 쇼·윤곽선 네온·선명) · 위치 4종(오른쪽 외벽 기본) · 음악 */
-  .ddl-ph-seg.modes3{grid-template-columns:1.15fr 1fr .8fr}
+  /* ✨ (?v=153→154) 사진 미디어파사드 — 모드 4종(✨ 파사드 HD 기본 · 레이저 쇼 · 윤곽선 네온 · 선명) · 위치 4종(오른쪽 외벽 기본) · 음악 */
+  .ddl-ph-seg.modes4{grid-template-columns:1fr 1fr}
   .ddl-ph-seg.targets4{grid-template-columns:1fr 1fr}
   .ddl-mus{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(140,178,214,.24)}
   .ddl-mus-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:5px 0}
@@ -5558,10 +5558,10 @@
     <span>🌙 밤하늘 (별·은하수·별똥별)</span>
     <button type="button" id="ddlNight" class="ddl-toggle" role="switch" aria-checked="false">OFF</button>
   </div>
-  <!-- 📷 (?v=153) 사진 레이저 쇼 — 기본: ✨ 레이저 쇼(컬러 빛투사) + 🏢 오른쪽 외벽 · 방문자 누구나 자기 폰에서 사진·음악을 골라 투사(100% 내 기기 안에서만) -->
+  <!-- 📷 (?v=153→154) 사진 미디어파사드 — 기본: ✨ 파사드 HD + 🏢 오른쪽 외벽 · 방문자 누구나 자기 폰에서 사진·음악을 골라 투사(100% 내 기기 안에서만) -->
   <div class="ddl-photo" id="ddlPhoto">
     <div class="ddl-ph-head">
-      <span class="ddl-ph-title">📷 사진 레이저 쇼</span>
+      <span class="ddl-ph-title">📷 사진 미디어파사드 HD</span>
       <span class="ddl-ph-count" id="ddlPhotoCount">아직 없음</span>
     </div>
     <div class="ddl-ph-row">
@@ -5569,8 +5569,9 @@
       <input type="file" id="ddlPhotoInput" accept="image/*" multiple hidden>
       <button type="button" class="ddl-ph-btn" id="ddlPhotoClear" disabled>🗑️ 사진 내리기</button>
     </div>
-    <div class="ddl-ph-seg modes3" id="ddlPhotoModes" role="group" aria-label="사진 모드">
-      <button type="button" data-ph-mode="laser" class="on">✨ 레이저 쇼</button>
+    <div class="ddl-ph-seg modes4" id="ddlPhotoModes" role="group" aria-label="사진 모드">
+      <button type="button" data-ph-mode="hd" class="on">✨ 파사드 HD</button>
+      <button type="button" data-ph-mode="laser">✨ 레이저 쇼</button>
       <button type="button" data-ph-mode="neon">🌈 윤곽선 네온</button>
       <button type="button" data-ph-mode="color">💡 선명</button>
     </div>
@@ -5602,8 +5603,8 @@
   <p class="ddl-note" id="ddlNote">기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.</p>
 </div>
 
-<!-- ✨ (?v=153) 사진 레이저 쇼 몰입 감상 모드 — 하단 최소 조작(✕ 끝내기 · 📸 · 🎵) -->
-<div id="ddlShowBar" role="toolbar" aria-label="사진 레이저 쇼 조작">
+<!-- ✨ (?v=153→154) 사진 미디어파사드 몰입 감상 모드 — 하단 최소 조작(✕ 끝내기 · 📸 · 🎵) -->
+<div id="ddlShowBar" role="toolbar" aria-label="사진 미디어파사드 조작">
   <button type="button" class="dds-bar-btn" id="ddlShowEnd" aria-label="레이저 쇼 끝내기">✕ 끝내기</button>
   <button type="button" class="dds-bar-btn" id="ddlShowShot" aria-label="기념샷 저장" title="기념샷 저장">📸</button>
   <button type="button" class="dds-bar-btn" id="ddlShowMusic" aria-label="레이저 쇼 음악" title="레이저 쇼 음악" aria-expanded="false">🎵</button>

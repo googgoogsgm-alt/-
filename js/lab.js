@@ -1,4 +1,4 @@
-/* lab.js — ?v=153 1단계-B 지연 로딩 청크 · 원본 src/lab.js · build.py 가 생성(직접 수정하지 말 것) */
+/* lab.js — ?v=154 1단계-B 지연 로딩 청크 · 원본 src/lab.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
