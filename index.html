@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- ✨ (?v=153) 독도라이트 「오른쪽 외벽 사진 레이저 쇼 · 레이저 쇼 음악 · 몰입 감상(상단 숨김)」 — 회장님 지시 "왼쪽 이 아니라 오른쪽에 사진처럼 보이지 말고 오른쪽 벽에 레이져 쇼처럼 나타 나야해 / 사진 나타나면 파도소리는 멈추고 원하는 음악이 흘러 나와야 하고 / 위에 있는 단추들은 다 안보이게 감춰"
+     ① 기본 투사 = 🏢 오른쪽 외벽(동도 날개 타워 남쪽 외벽 x=+32, 빛의 스크린 25.2×48m · 높이 34m 중심, 사진은 비율 그대로 25.2×14.2m) — 사진 박스·금색 테두리 제거, 페더 알파 + 스캔라인 + 빛 번짐 + 레이저 빔(기본 ✨ 레이저 쇼 컬러 빛투사). 보조 모드 🌈 윤곽선 네온 · 💡 선명. 위치 🏢 오른쪽 외벽(기본) / 🏙️ 중앙 타워 / 🌉 스카이 브리지 / 🏗️ 전체 타워.
+     ② 해변데크에 있으면 그 자리(1인칭)에서 오른쪽 벽을 올려다본다 — 실내에서 올렸을 때만 해변데크 야외 시점으로 이동.
+     ③ 사진이 나타나는 순간 파도소리(데크 잔파도 DECK_SURF · 2F·120F 창밖 AMBIENCE) STOP → 음악 PLAY(✨ 기본 BGM Web Audio 자체 합성 / 🎵 내 음악 로컬 파일 반복 — 서버 업로드 0). ✕ 끝내기 → 파도 복원 · 음악 정지.
+     ④ 몰입 감상 모드 body.ddl-show-active — 상단·하단 HUD 전부 숨김, 하단 최소 조작만(✕ 끝내기 · 📸 기념샷 · 🎵 음악). -->
 <!-- 📷 (?v=152) 독도라이트 「사진 레이저 쇼 & 기념 포토카드」 — 회장님 지시 "내폰 뿐만 아니라 방문자들도 그들 폰에서 사진 업로드 시킬수 있게 해 / 기념으로 사진 찍어 갈수 있게" ① 독도라이트 패널에 📷 사진 올리기(<input type="file" accept="image/*" multiple> · 최대 10장) — 100% 클라이언트 로컬(URL.createObjectURL→Image→Canvas 2D 1536/2048px→THREE.CanvasTexture · 서버 업로드·저장 0) · 안내 "🔒 사진은 서버에 저장되지 않고 내 기기에서만 보여요." ② 모드 2종: 💡 풀컬러(선명 · NormalBlending 0.965 · 채도·대비 보정 + 골드 프레임) / ✨ 레이저 쇼(Sobel 윤곽선 + 황금·시안·핑크 네온 그라디언트 · AdditiveBlending · 스캔라인·상승 스윕 · 뒤 타워 빛 쇼 62% 감광) ③ 투사 위치 3종: 🏢 중앙 타워(121~200F) / 🌉 스카이 브리지(120F) / 🏙️ 전체 타워 — 원본 비율 그대로(찌그러짐 0) 위치별 박스에 contain 맞춤 · 세로 사진→중앙 타워, 가로 사진→스카이 브리지 자동 추천 ④ 2장 이상이면 3.9초마다 페이드+상승 스캔 전환(슬라이드쇼) ⑤ 🗑️ 사진 내리기 → 즉시 기본 빛 쇼 복귀 · 🌙 밤하늘로 보기 빠른 토글 · 사진 올리면 타워 전경(드론 시점 정면 고정)+밤하늘 자동 ⑥ 📸 기념샷 저장 — 같은 태스크에서 renderer.render→2D 캔버스 복사(블랙 스크린 0) + 하단 딥네이비 바·골드 라인 워터마크("독도국제무역 · Dokdo International Trade" / "200F Twin Sky Tower · 37.24°N 131.86°E · YYYY.MM.DD") → dokdo-tower-photo-YYYYMMDD.png 다운로드 + 미리보기 모달(길게 눌러 저장 안내 · 📤 공유) ⑦ 기본 상태 OFF 유지 · ?v=151 상단 HUD(전체·해변데크) 유지 · 데이터 파일 무수정 · build.py LAZY_VER 151→152 -->
 <!-- 🧹 (?v=151) 상단 HUD 정리 — 회장님 지시 "복합문화관 ~ 안내데스크 단추 전부 삭제 / 위에 판넬교체도 삭제 / 해변데크 단추 추가" · ① 상단 칩 바(#zones): 전체(중앙홀) + 🏖️ 해변데크 두 개만 남김 — 복합문화공간·뉴스TV·오락실·미술관·라이브캠·쉼터·수다카페·전시실 6곳(통화·금속·지수·금리·에너지·농축산물)·안내데스크 칩 삭제(3D 공간·이동 함수는 그대로) · ② 우상단 노란 ✏️ 판넬 편집(#btn-edit) 단추 삭제(타워 전경·관리자·공유 단추는 유지, margin-left:auto 를 타워 전경으로 이동) · ③ 해변데크 칩 → goBeachDeck() 이 동쪽 복도 끝 유리문 밖 해변 데크 남쪽 테라스(x 30 · z 55)로 이동 + 데크 4모듈 지연 로드 · ④ build.py LAZY_VER 150→151 -->
 <!-- ✨ (?v=150) 3층 연구소 중앙 큰 판넬(북쪽 벽 레이더 전광판) 선명도 업그레이드 — 회장님 지시 "3층 연구소 중앙 큰판넬 화면을 좀더 선명하게 보이게 해" ① 캔버스 2048×1024 → 4096×2048 (2배 · POT 2:1 · 약 43MB) — maxTextureSize<4096 또는 navigator.deviceMemory<4 이면 2048×1024 자동 폴백 ② 이 판넬만 비등방성 16(GPU 최대치 클램프) · 삼선형 밉맵 유지 ③ 배경 격자·금장 테두리도 해상도 비례 스케일 ④ 어두운 보조 글씨·행 구분·격자 대비 상향, 스캔 라인 0.12~0.26→0.07~0.16 ⑤ entry.sector_warning(ES=F·^HSI·ZN=F 매도 주의) 있으면 판정 옆 작은 「⚠ 숏주의」 표시 1개(자리 모자라면 생략) ⑥ build.py LAZY_VER 149→150 (js/*.js?v=150) ⑦ 판넬 위치·크기·다른 판넬·기능·PIN 잠금·v2.1 규칙 무변경 · 데이터 파일 무수정 -->
@@ -341,6 +346,37 @@
   .ddl-ph-seg button.on{background:linear-gradient(140deg,#1f4a72,#2a6a9e);border-color:#9ad4ff;color:#fff}
   .ddl-ph-seg button:active{transform:scale(.97)}
   .ddl-ph-note{margin:5px 0 0;font-size:9.5px;line-height:1.4;color:#9fd8b8}
+  /* ✨ (?v=153) 사진 레이저 쇼 — 모드 3종(레이저 쇼·윤곽선 네온·선명) · 위치 4종(오른쪽 외벽 기본) · 음악 */
+  .ddl-ph-seg.modes3{grid-template-columns:1.15fr 1fr .8fr}
+  .ddl-ph-seg.targets4{grid-template-columns:1fr 1fr}
+  .ddl-mus{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(140,178,214,.24)}
+  .ddl-mus-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:5px 0}
+  .ddl-mus-seg button{border:1.1px solid rgba(140,178,214,.35);border-radius:10px;padding:7px 2px;cursor:pointer;
+    font-family:inherit;font-size:9.5px;font-weight:900;color:#dbe8f6;background:rgba(255,255,255,.07);white-space:nowrap}
+  .ddl-mus-seg button.on{background:linear-gradient(140deg,#2f6a4e,#1f8f62);border-color:#8ff5c8;color:#fff}
+  .ddl-mus-seg button:active{transform:scale(.97)}
+  .ddl-mus-vol{display:flex;align-items:center;gap:6px;margin:4px 0 2px;font-size:10px;font-weight:800;color:#cfe2f8}
+  .ddl-mus-vol input[type=range]{flex:1;min-width:0;accent-color:#f5b942;height:16px}
+  .ddl-mus-vol span{min-width:30px;text-align:right;font-size:9.5px;color:#9fd8b8}
+  .ddl-mus-now{font-size:9.5px;font-weight:800;color:#ffe9b0;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ✨ (?v=153) 몰입 감상 모드 — 사진 레이저 쇼가 떠 있는 동안 상단·하단 HUD 전부 숨김(최소 조작만 남김) */
+  body.ddl-show-active > *:not(#scene):not(#vignette):not(#ddlShowBar):not(#ddlMusicSheet):not(#ddlShot):not(#toast){display:none!important}
+  #ddlShowBar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;
+    align-items:center;gap:5px;padding:5px 6px;border-radius:999px;background:rgba(6,12,24,.40);border:1px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.86;box-shadow:0 8px 22px rgba(2,8,18,.35)}
+  body.ddl-show-active #ddlShowBar{display:flex}
+  .dds-bar-btn{border:0;border-radius:999px;padding:7px 11px;font-family:inherit;font-size:11.5px;font-weight:900;line-height:1;color:#f2f7ff;
+    background:rgba(255,255,255,.12);cursor:pointer;white-space:nowrap}
+  .dds-bar-btn:active{transform:scale(.94)}
+  #ddlShowEnd{padding:7px 13px;background:rgba(255,255,255,.16)}
+  #ddlShowShot{background:linear-gradient(140deg,rgba(255,233,168,.92),rgba(224,184,64,.92));color:#241c00}
+  #ddlShowMusic.on{background:linear-gradient(140deg,#2a6a9e,#1f4a72);border:1px solid rgba(154,212,255,.65)}
+  #ddlMusicSheet{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;
+    width:min(288px,calc(100vw - 24px));padding:9px 10px 8px;border-radius:15px;background:rgba(8,18,34,.86);border:1px solid rgba(154,212,255,.35);
+    color:#eaf4ff;font-family:inherit;font-size:11px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(2,8,18,.5)}
+  #ddlMusicSheet.open{display:block}
+  #ddlMusicSheet .ddl-mus-head{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;font-weight:900;color:#f6e3a3}
+  #ddlMusicSheet .ddl-mus-x{margin-left:auto;width:22px;height:22px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.12);color:#cfd8e8;font-weight:900;font-size:11px}
   /* 📸 (?v=152) 독도라이트 기념 포토카드 미리보기·저장 모달 */
   #ddlShot{z-index:150!important}
   #ddlShot .dds-sheet{max-width:420px;width:calc(100vw - 24px);max-height:94vh;overflow-y:auto;padding:14px 12px 12px;border-radius:22px;background:linear-gradient(170deg,#0f2238,#0a1626);color:#eaf4ff;border:1.5px solid rgba(201,162,39,.78);text-align:center;box-shadow:0 20px 60px rgba(2,8,18,.6)}
@@ -5522,7 +5558,7 @@
     <span>🌙 밤하늘 (별·은하수·별똥별)</span>
     <button type="button" id="ddlNight" class="ddl-toggle" role="switch" aria-checked="false">OFF</button>
   </div>
-  <!-- 📷 (?v=152) 사진 레이저 쇼 — 방문자 누구나 자기 폰에서 사진 올려 타워에 투사(100% 내 기기 안에서만) -->
+  <!-- 📷 (?v=153) 사진 레이저 쇼 — 기본: ✨ 레이저 쇼(컬러 빛투사) + 🏢 오른쪽 외벽 · 방문자 누구나 자기 폰에서 사진·음악을 골라 투사(100% 내 기기 안에서만) -->
   <div class="ddl-photo" id="ddlPhoto">
     <div class="ddl-ph-head">
       <span class="ddl-ph-title">📷 사진 레이저 쇼</span>
@@ -5533,22 +5569,58 @@
       <input type="file" id="ddlPhotoInput" accept="image/*" multiple hidden>
       <button type="button" class="ddl-ph-btn" id="ddlPhotoClear" disabled>🗑️ 사진 내리기</button>
     </div>
-    <div class="ddl-ph-seg" id="ddlPhotoModes" role="group" aria-label="사진 모드">
-      <button type="button" data-ph-mode="color" class="on">💡 풀컬러</button>
-      <button type="button" data-ph-mode="laser">✨ 레이저 쇼</button>
+    <div class="ddl-ph-seg modes3" id="ddlPhotoModes" role="group" aria-label="사진 모드">
+      <button type="button" data-ph-mode="laser" class="on">✨ 레이저 쇼</button>
+      <button type="button" data-ph-mode="neon">🌈 윤곽선 네온</button>
+      <button type="button" data-ph-mode="color">💡 선명</button>
     </div>
-    <div class="ddl-ph-seg targets" id="ddlPhotoTargets" role="group" aria-label="투사 위치">
-      <button type="button" data-ph-target="central" class="on">🏢 중앙 타워</button>
-      <button type="button" data-ph-target="bridge">🌉 스카이 브릿지</button>
-      <button type="button" data-ph-target="whole">🏙️ 전체 타워</button>
+    <div class="ddl-ph-seg targets4" id="ddlPhotoTargets" role="group" aria-label="투사 위치">
+      <button type="button" data-ph-target="right_wing" class="on">🏢 오른쪽 외벽</button>
+      <button type="button" data-ph-target="central">🏙️ 중앙 타워</button>
+      <button type="button" data-ph-target="bridge">🌉 스카이 브리지</button>
+      <button type="button" data-ph-target="whole">🏗️ 전체 타워</button>
     </div>
     <div class="ddl-ph-row">
       <button type="button" class="ddl-ph-btn" id="ddlPhotoNight">🌙 밤하늘로 보기</button>
       <button type="button" class="ddl-ph-btn shot" id="ddlPhotoShot">📸 기념샷 저장</button>
     </div>
-    <p class="ddl-ph-note">🔒 사진은 서버에 저장되지 않고 내 기기에서만 보여요.</p>
+    <div class="ddl-mus" id="ddlMusic">
+      <div class="ddl-ph-row">
+        <label class="ddl-ph-btn" for="ddlMusicInput">🎵 음악 고르기</label>
+        <input type="file" id="ddlMusicInput" accept="audio/*" hidden>
+      </div>
+      <div class="ddl-mus-seg" id="ddlMusicModes" role="group" aria-label="레이저 쇼 음악">
+        <button type="button" data-ddl-music="file">🎵 내 음악</button>
+        <button type="button" data-ddl-music="bgm" class="on">✨ 기본 BGM</button>
+        <button type="button" data-ddl-music="off">🔇 음악 끄기</button>
+      </div>
+      <div class="ddl-mus-vol"><span>🔈</span><input type="range" data-ddl-vol min="0" max="100" value="70" aria-label="음악 볼륨"><span data-ddl-volval>70%</span></div>
+      <p class="ddl-mus-now" data-ddl-musnow>✨ 기본 BGM · 사진이 나타나면 파도소리는 멈추고 흘러나와요</p>
+    </div>
+    <p class="ddl-ph-note">🔒 사진은 서버에 저장되지 않고 내 기기에서만 보여요.<br>🔒 음악도 서버에 저장되지 않고 내 기기에서만 재생돼요.</p>
   </div>
   <p class="ddl-note" id="ddlNote">기본 OFF · 켤 때만 그려 스마트폰 속도에 부담이 없습니다.</p>
+</div>
+
+<!-- ✨ (?v=153) 사진 레이저 쇼 몰입 감상 모드 — 하단 최소 조작(✕ 끝내기 · 📸 · 🎵) -->
+<div id="ddlShowBar" role="toolbar" aria-label="사진 레이저 쇼 조작">
+  <button type="button" class="dds-bar-btn" id="ddlShowEnd" aria-label="레이저 쇼 끝내기">✕ 끝내기</button>
+  <button type="button" class="dds-bar-btn" id="ddlShowShot" aria-label="기념샷 저장" title="기념샷 저장">📸</button>
+  <button type="button" class="dds-bar-btn" id="ddlShowMusic" aria-label="레이저 쇼 음악" title="레이저 쇼 음악" aria-expanded="false">🎵</button>
+</div>
+<div id="ddlMusicSheet" role="dialog" aria-label="레이저 쇼 음악">
+  <div class="ddl-mus-head"><span>🎵 레이저 쇼 음악</span><button type="button" class="ddl-mus-x" id="ddlMusicSheetX" aria-label="닫기">✕</button></div>
+  <div class="ddl-ph-row">
+    <button type="button" class="ddl-ph-btn upload" id="ddlMusicPickBtn">🎵 음악 고르기</button>
+  </div>
+  <div class="ddl-mus-seg" role="group" aria-label="레이저 쇼 음악">
+    <button type="button" data-ddl-music="file">🎵 내 음악</button>
+    <button type="button" data-ddl-music="bgm" class="on">✨ 기본 BGM</button>
+    <button type="button" data-ddl-music="off">🔇 음악 끄기</button>
+  </div>
+  <div class="ddl-mus-vol"><span>🔈</span><input type="range" data-ddl-vol min="0" max="100" value="70" aria-label="음악 볼륨"><span data-ddl-volval>70%</span></div>
+  <p class="ddl-mus-now" data-ddl-musnow>✨ 기본 BGM</p>
+  <p class="ddl-ph-note">🔒 음악도 서버에 저장되지 않고 내 기기에서만 재생돼요.</p>
 </div>
 
 <!-- 📸 (?v=152) 독도라이트 기념 포토카드 미리보기·저장 모달 -->
@@ -19115,6 +19187,8 @@
        (?v=102) 달·화성 분점(in-space)에서는 본점 창밖 소리를 절대 울리지 않는다. */
     floorOn: function () {
       if (document.body.classList.contains('in-space')) return false;
+      /* ✨ (?v=153) 사진 레이저 쇼(몰입 감상) 중에는 파도소리를 멈춤 — 끝나면 다시 올라온다 */
+      if (typeof ddlShowActive === 'function' && ddlShowActive()) return false;
       return state.floor === 2 || state.floor === 120;
     },
     gainFor: function () {
@@ -19244,6 +19318,20 @@
         if (AMBIENCE.running || !AMBIENCE.ctx) return;
         if (AMBIENCE.ctx.state === 'running') AMBIENCE.ctx.suspend();
       }, 1200);
+      updateVistaUi();
+    },
+
+    /* ✨ (?v=153) 사진 레이저 쇼가 시작되는 순간의 빠른 정지 — 0.25초 만에 사라진다(콘텍스트는 살려 둔다) */
+    hush: function () {
+      AMBIENCE.running = false;
+      var ctx = AMBIENCE.ctx;
+      if (!ctx || !AMBIENCE.master) { updateVistaUi(); return; }
+      try {
+        var t = ctx.currentTime;
+        AMBIENCE.master.gain.cancelScheduledValues(t);
+        AMBIENCE.master.gain.setValueAtTime(Math.max(0.0001, AMBIENCE.master.gain.value), t);
+        AMBIENCE.master.gain.linearRampToValueAtTime(0.0001, t + 0.25);
+      } catch (e) {}
       updateVistaUi();
     },
 
@@ -19501,6 +19589,20 @@
       } catch (e) {}
     },
 
+    /* ✨ (?v=153) 사진 레이저 쇼 시작 순간의 빠른 정지 — 0.22초 만에 멈춘다(데크 파도) */
+    hush: function () {
+      DECK_SURF.want = false;
+      DECK_SURF.running = false;
+      var ctx = DECK_SURF.ctx;
+      if (!ctx || !DECK_SURF.master) return;
+      try {
+        var t = ctx.currentTime;
+        DECK_SURF.master.gain.cancelScheduledValues(t);
+        DECK_SURF.master.gain.setValueAtTime(Math.max(0.0001, DECK_SURF.master.gain.value), t);
+        DECK_SURF.master.gain.linearRampToValueAtTime(0.0001, t + 0.22);
+      } catch (e) {}
+    },
+
     /* 매 프레임 — 데크에 서 있는가 + 소리 설정이 켜져 있는가 */
     tick: function () {
       var onDeck = !!(state.floor === 1 && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position));
@@ -19509,7 +19611,9 @@
          (?v=102) 달·화성 분점에서는 데크 파도가 들리면 안 된다 — in-space 면 즉시 정지 */
       var space = !!(document.body.classList.contains('in-space')
         || (typeof SPB !== 'undefined' && (SPB.mode || SPB.phase === 'warp')));
-      var want = !!(onDeck && !state.seated && !space);
+      /* ✨ (?v=153) 사진 레이저 쇼(몰입 감상) 중에는 데크 잔파도를 멈춘다 — 끝내면 tick 이 스스로 다시 켠다 */
+      var showOn = (typeof ddlShowActive === 'function') && ddlShowActive();
+      var want = !!(onDeck && !state.seated && !space && !showOn);
       if (want !== DECK_SURF.want) {
         DECK_SURF.want = want;
         if (want) DECK_SURF.start(); else DECK_SURF.stop();
@@ -39828,7 +39932,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '152', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '153', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide'];
   var LAZY_PRESENT_FN = {
@@ -43784,7 +43888,7 @@ function ddlTowerFS() {
     '      col += tx.rgb * tx.a * db * ep * vec3(1.05, 0.95, 0.78) * 1.55;',
     '    }',
     '  }',
-    '  col *= (1.0 - 0.62 * uPhotoDim);',
+    '  col *= (1.0 - 0.80 * uPhotoDim);',
     '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
     '}'
   ].join('\n');
@@ -43980,16 +44084,20 @@ function ddlBuildBeachSphere(parent) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   📷 (?v=152) 독도라이트 「사진 레이저 쇼 & 기념 포토카드」
+   📷 (?v=152→153) 독도라이트 「사진 레이저 쇼 & 기념 포토카드」
    ──────────────────────────────────────────────────────────────────────────
    · 방문자 누구나 자기 폰에서 사진을 올려(<input type="file" accept="image/*" multiple>)
      그 기기 브라우저 안에서만 타워에 투사한다 — 서버 업로드·저장 0.
      (URL.createObjectURL → Image → Canvas 2D 축소(1536/2048px) → THREE.CanvasTexture · 내리면 dispose)
-   · 모드 2종: 💡 풀컬러(선명 · NormalBlending · 불투명 0.965 + 골드 프레임)
-               ✨ 레이저 쇼(Sobel 윤곽선 + 황금·시안·핑크 네온 · AdditiveBlending · 스캔라인·스윕)
-   · 투사 위치 3종: 🏢 중앙 타워(121~200F) / 🌉 스카이 브리지(120F) / 🏙️ 전체 타워
-     — 원본 사진 비율 그대로(찌그러짐 0), 위치별 박스에 contain 맞춤.
-       세로 사진 → 중앙 타워, 가로 사진 → 스카이 브리지 자동 추천.
+   · ✨ (?v=153) 기본 모드 = ✨ 레이저 쇼(컬러 빛투사) — 페더 알파 + 스캔라인 + 빛 번짐 + 레이저 빔,
+     사진 뒤에는 가장자리가 부드럽게 사라지는 빛그림자(veil) 한 장 → 유리벽이 은은하게 비치며 색이 살아난다.
+     보조 모드 🌈 윤곽선 네온(Sobel) · 💡 선명(풀컬러 · NormalBlending) — 금색 프레임·네모 박스 없음.
+   · ✨ (?v=153) 기본 투사 위치 = 🏢 오른쪽 외벽(right_wing) — 화면 오른쪽에 보이는 동도 날개 타워(x=+32) 남쪽 외벽.
+     빛의 스크린 25.2×48m · y=34 · 날개 외벽면(높이 비례 z) + 래퍼 바로 앞에 밀착 — 사진은 비율 그대로 contain.
+     보조 위치: 🏙️ 중앙 타워(121~200F) / 🌉 스카이 브리지(120F) / 🏗️ 전체 타워.
+   · ✨ (?v=153) 사진이 나타나면 몰입 감상 모드(body.ddl-show-active — 상단·하단 HUD 숨김 · 하단 최소 조작),
+     파도소리(DECK_SURF·AMBIENCE) STOP → 음악 PLAY(✨ 기본 BGM 자체 합성 / 🎵 내 음악 로컬 파일 반복).
+     ✕ 끝내기/🗑️ 사진 내리기 → HUD 복귀 · 파도 복원 · 음악 정지.
    · 여러 장(최대 10장)이면 3.9초마다 페이드+상승 스캔으로 자동 전환(슬라이드쇼).
    · 📸 기념샷 저장 — 같은 태스크에서 renderer.render → 2D 캔버스 복사(블랙 스크린 0) +
      하단 딥네이비 바·골드 라인 워터마크 → dokdo-tower-photo-YYYYMMDD.png 다운로드 + 미리보기 모달.
@@ -43998,9 +44106,9 @@ function ddlBuildBeachSphere(parent) {
 var DDL_PH = {
   MAX: 10,
   SLIDE_S: 3.9, FADE_IN: 0.55, FADE_OUT: 0.30,
-  items: [], idx: 0, mode: 'color', target: 'central',
-  active: false, visible: false, phase: 'idle', phaseT: 0, fade: 0,
-  mesh: null, mat: null, planeW: 0, planeH: 0, planeZ: 0,
+  items: [], idx: 0, mode: 'laser', target: 'right_wing',
+  active: false, visible: false, phase: 'idle', phaseT: 0, fade: 0, showEntered: false,
+  mesh: null, mat: null, veil: null, planeW: 0, planeH: 0, planeZ: 0, rect: [0, 0, 1, 1], photoW: 0, photoH: 0,
   lastShot: null, shotUrl: '', shotOpen: false
 };
 
@@ -44010,20 +44118,44 @@ function ddlPhotoKstDate() {
   return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
 }
 
-/* ── 위치별 투사 박스 — 원본 비율대로 contain 맞춤 (찌그러짐 0) ────────────
-   🏢 중앙 타워(121~200F): 98m × 284.6m · z −3.4 (래퍼 앞)
-   🌉 스카이 브리지(120F): 108m × 64m · z −3.4
-   🏙️ 전체 타워: 190m × 708.6m · z +23 (27F·108F 유리 상자 앞) */
+/* ── (?v=153) 투사 영역 — "사진 박스"가 아니라 벽면에 빛으로 붙는 레이저 스크린 ────────
+   · 오른쪽 외벽(right_wing, 기본): 화면 오른쪽에 보이는 동도(동쪽) 날개 타워 — 중심 x=+32, z=−22.
+     날개는 바닥 27×34m → 120F 23×29m 로 기울어진 사다리꼴 — 높이에 따라 남쪽 면 z 를 계산해
+     독도라이트 래퍼(+0.55m) 앞 0.12m 에 밀착시킨다. (해변데크·타워 전경 모두에서 화면 오른쪽)
+   · 🏙️ 중앙 타워(121~200F): 98m × 284.6m · z −3.4
+   · 🌉 스카이 브리지(120F): 108m × 64m · z −3.4
+   · 🏗️ 전체 타워: 190m × 708.6m · z +23 (27F·108F 유리 상자 앞)
+   영역(bw×bh)은 '빛의 스크린' 전체 — 사진은 원본 비율 그대로 contain 으로 안에 놓이고
+   주변은 레이저 빔·광채가 벽면을 타고 번진다. */
+function ddlPhotoWingFace(y) {
+  var t = Math.max(0, Math.min(1, (y - TW.SEA) / (TW.WING_TOP - TW.SEA)));
+  var hw = (TW.WING_W - 4.0 * t) / 2;
+  var hd = (TW.WING_D - 5.0 * t) / 2;
+  return { x: TW.WING_CX, z: TW.WING_CZ + hd + 0.55 + 0.12, hw: hw };
+}
 function ddlPhotoBox(id) {
-  var c = (id === 'bridge') ? { cx: 0, cy: TW.Y120 + 4.3, z: -3.4, bw: 108, bh: 64 }
-        : (id === 'whole') ? { cx: 0, cy: (TW.SEA + TW.Y200) / 2, z: 23.0, bw: 190, bh: (TW.Y200 - TW.SEA) * 0.994 }
-        : { cx: 0, cy: (TW.Y120TOP + TW.Y200) / 2, z: -3.4, bw: 98, bh: (TW.Y200 - TW.Y120TOP) + 4 };
+  var c;
+  if (id === 'right_wing') {
+    var cy = 34, bh = 48;
+    var wf = ddlPhotoWingFace(cy);
+    c = { cx: TW.WING_CX, cy: cy, z: wf.z, bw: 25.2, bh: bh };
+  } else if (id === 'bridge') {
+    c = { cx: 0, cy: TW.Y120 + 4.3, z: -3.4, bw: 108, bh: 64 };
+  } else if (id === 'whole') {
+    c = { cx: 0, cy: (TW.SEA + TW.Y200) / 2, z: 23.0, bw: 190, bh: (TW.Y200 - TW.SEA) * 0.994 };
+  } else {
+    c = { cx: 0, cy: (TW.Y120TOP + TW.Y200) / 2, z: -3.4, bw: 98, bh: (TW.Y200 - TW.Y120TOP) + 4 };
+  }
   var it = DDL_PH.items[DDL_PH.idx] || null;
   var asp = (it && it.aspect > 0) ? it.aspect : 0.5625;
-  var w, h;
-  if (asp >= c.bw / c.bh) { w = c.bw; h = c.bw / asp; }
-  else { h = c.bh; w = c.bh * asp; }
-  return { x: c.cx, y: c.cy, z: c.z, w: w, h: h, aspect: asp };
+  var boxAsp = c.bw / c.bh;
+  var fw, fh;
+  if (asp >= boxAsp) { fw = 1; fh = boxAsp / asp; }
+  else { fh = 1; fw = asp / boxAsp; }
+  return {
+    x: c.cx, y: c.cy, z: c.z, w: c.bw, h: c.bh, aspect: boxAsp, photoAspect: asp,
+    rect: [(1 - fw) / 2, (1 - fh) / 2, (1 + fw) / 2, (1 + fh) / 2], pw: c.bw * fw, ph: c.bh * fh
+  };
 }
 
 function ddlPhotoVS() {
@@ -44039,58 +44171,95 @@ function ddlPhotoFS() {
   return [
     'precision highp float;',
     'uniform sampler2D uTex;',
-    'uniform float uTime, uMode, uFade, uEdge, uAspect, uHasTex;',
+    'uniform float uTime, uMode, uFade, uEdge, uAspect, uHasTex, uTexAspect, uFeather;',
+    'uniform vec4 uRect;',
     'uniform vec3 uNeonA, uNeonB, uNeonC;',
     'varying vec2 vUv;',
     'float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }',
-    'float sob(float s) {',
+    'vec2 pUv(vec2 uv) { return vec2((uv.x - uRect.x) / max(1e-4, uRect.z - uRect.x), (uv.y - uRect.y) / max(1e-4, uRect.w - uRect.y)); }',
+    'vec3 tAt(vec2 p) { return texture2D(uTex, clamp(p, vec2(0.004), vec2(0.996))).rgb; }',
+    'float feath(vec2 p, float w) { float dx = min(p.x, 1.0 - p.x) * uTexAspect; float dy = min(p.y, 1.0 - p.y); return smoothstep(0.0, w, min(dx, dy)); }',
+    'float sob(float s, vec2 p) {',
     '  vec2 d = vec2(uEdge * s, uEdge * s * uAspect);',
-    '  float tl = lum(texture2D(uTex, vUv + vec2(-d.x,  d.y)).rgb);',
-    '  float tc = lum(texture2D(uTex, vUv + vec2( 0.0,  d.y)).rgb);',
-    '  float tr = lum(texture2D(uTex, vUv + vec2( d.x,  d.y)).rgb);',
-    '  float ml = lum(texture2D(uTex, vUv + vec2(-d.x,  0.0)).rgb);',
-    '  float mr = lum(texture2D(uTex, vUv + vec2( d.x,  0.0)).rgb);',
-    '  float bl = lum(texture2D(uTex, vUv + vec2(-d.x, -d.y)).rgb);',
-    '  float bc = lum(texture2D(uTex, vUv + vec2( 0.0, -d.y)).rgb);',
-    '  float br = lum(texture2D(uTex, vUv + vec2( d.x, -d.y)).rgb);',
+    '  vec2 du = d / vec2(max(1e-4, uRect.z - uRect.x), max(1e-4, uRect.w - uRect.y));',
+    '  float tl = lum(tAt(p + vec2(-du.x,  du.y)));',
+    '  float tc = lum(tAt(p + vec2( 0.0,   du.y)));',
+    '  float tr = lum(tAt(p + vec2( du.x,  du.y)));',
+    '  float ml = lum(tAt(p + vec2(-du.x,  0.0)));',
+    '  float mr = lum(tAt(p + vec2( du.x,  0.0)));',
+    '  float bl = lum(tAt(p + vec2(-du.x, -du.y)));',
+    '  float bc = lum(tAt(p + vec2( 0.0,  -du.y)));',
+    '  float br = lum(tAt(p + vec2( du.x, -du.y)));',
     '  float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;',
     '  float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;',
     '  return length(vec2(gx, gy));',
     '}',
     'void main() {',
     '  if (uHasTex < 0.5) discard;',
-    '  vec4 tx = texture2D(uTex, vUv);',
-    '  float bd = min(min(vUv.x, 1.0 - vUv.x) * uAspect, min(vUv.y, 1.0 - vUv.y));',
-    '  float fr = 1.0 - smoothstep(0.010, 0.022, bd);',
-    '  vec3 col; float a;',
+    '  vec2 p = pUv(vUv);',
+    '  float inP = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);',
+    '  vec2 pc = clamp(p, 0.0, 1.0);',
+    '  float fe = feath(pc, uFeather) * inP;',
+    '  float boxE = smoothstep(0.0, 0.075, min(min(vUv.x, 1.0 - vUv.x) * uAspect, min(vUv.y, 1.0 - vUv.y)));',
+    '  float g = fract((vUv.x * 0.85 + vUv.y * 0.35) * 1.15 - uTime * 0.085);',
+    '  vec3 neon = g < 0.36 ? mix(uNeonA, uNeonB, g / 0.36) : (g < 0.72 ? mix(uNeonB, uNeonC, (g - 0.36) / 0.36) : mix(uNeonC, uNeonA, (g - 0.72) / 0.28));',
+    '  vec3 col = vec3(0.0); float a = 1.0;',
     '  if (uMode < 0.5) {',
-    '    /* 💡 풀컬러 (선명) — 원본 색 그대로 + 약간의 채도·대비 보정 + 골드 프레임 */',
-    '    float l = lum(tx.rgb);',
-    '    vec3 c = mix(vec3(l), tx.rgb, 1.12);',
-    '    c = (c - 0.5) * 1.05 + 0.5;',
-    '    float scan = 0.985 + 0.015 * sin(vUv.y * 900.0 + uTime * 1.5);',
-    '    c *= scan;',
-    '    col = mix(c, vec3(1.0, 0.86, 0.48), fr * 0.92);',
-    '    a = mix(0.965, 1.0, fr);',
-    '  } else {',
-    '    /* ✨ 레이저 쇼 — Sobel 윤곽선 + 황금·시안·핑크 네온 + 스캔라인·상승 스윕 */',
-    '    float e1 = sob(1.0);',
-    '    float e2 = sob(2.4);',
+    '    /* ✨ 레이저 쇼(컬러 빛투사) — 페더 가장자리 · 스캔라인 · 빛 번짐 · 스윕 빔 (네모 테두리 0) */',
+    '    vec3 c0 = tAt(pc);',
+    '    float r = 0.032;',
+    '    vec3 bl = tAt(pc + vec2(r, 0.0)) + tAt(pc - vec2(r, 0.0)) + tAt(pc + vec2(0.0, r)) + tAt(pc - vec2(0.0, r));',
+    '    bl += 0.5 * (tAt(pc + vec2(r, r)) + tAt(pc + vec2(-r, r)) + tAt(pc + vec2(r, -r)) + tAt(pc + vec2(-r, -r)));',
+    '    bl *= 0.1667;',
+    '    float l = lum(c0);',
+    '    vec3 c = mix(vec3(l), c0, 1.22);',
+    '    c = max((c - 0.5) * 1.08 + 0.5, 0.0);',
+    '    float scan = 0.86 + 0.14 * sin(pc.y * 520.0 + uTime * 2.4);',
+    '    float mull = 0.90 + 0.10 * smoothstep(0.55, 1.0, abs(sin(vUv.x * 44.0)));',
+    '    float sweep = exp(-pow((pc.y - fract(uTime * 0.12)) * 4.5, 2.0));',
+    '    float beamA = pow(max(0.0, sin((pc.x * 1.1 + pc.y * 0.9 - uTime * 0.21) * 12.5664)), 26.0);',
+    '    float beamB = pow(max(0.0, sin((pc.x * 1.1 - pc.y * 0.9 + uTime * 0.16) * 12.5664)), 26.0);',
+    '    col = (c * 0.80 + bl * 0.16) * scan * mull;',
+    '    col += (c * 0.22 + bl * 0.30) * sweep * 0.42;',
+    '    col += neon * (beamA + beamB) * 0.24;',
+    '    col *= fe;',
+    '  } else if (uMode < 1.5) {',
+    '    /* 🌈 윤곽선 네온(Sobel) — 네온 윤곽선 · 스캔라인 · 상승 스윕 (테두리 프레임 없음) */',
+    '    float e1 = sob(1.0, pc);',
+    '    float e2 = sob(2.4, pc);',
     '    float sharp = smoothstep(0.16, 0.62, e1);',
     '    float halo = smoothstep(0.08, 0.50, e2) * 0.55;',
-    '    float l = lum(tx.rgb);',
-    '    float g = fract((vUv.x * 0.85 + vUv.y * 0.35) * 1.15 - uTime * 0.085);',
-    '    vec3 neon = g < 0.36 ? mix(uNeonA, uNeonB, g / 0.36) : (g < 0.72 ? mix(uNeonB, uNeonC, (g - 0.36) / 0.36) : mix(uNeonC, uNeonA, (g - 0.72) / 0.28));',
+    '    float l = lum(tAt(pc));',
     '    float scan = 0.82 + 0.18 * sin(vUv.y * 240.0 - uTime * 5.5);',
-    '    float sweep = 1.0 - smoothstep(0.0, 0.11, abs(vUv.y - fract(uTime * 0.16)));',
+    '    float sweep = 1.0 - smoothstep(0.0, 0.11, abs(pc.y - fract(uTime * 0.16)));',
     '    float inner = pow(l, 2.4) * 0.30;',
-    '    col = neon * (sharp * 1.55 + halo + inner + sharp * sweep * 1.4) * scan + neon * fr * 1.35;',
-    '    a = 1.0;',
+    '    col = neon * (sharp * 1.55 + halo + inner + sharp * sweep * 1.4) * scan * fe;',
+    '  } else {',
+    '    /* 💡 선명(풀컬러) — 원본 색 그대로 · 페더 가장자리 (골드 프레임 제거) */',
+    '    vec3 c0 = tAt(pc);',
+    '    float l = lum(c0);',
+    '    vec3 c = mix(vec3(l), c0, 1.12);',
+    '    c = max((c - 0.5) * 1.05 + 0.5, 0.0);',
+    '    float scan = 0.985 + 0.015 * sin(vUv.y * 900.0 + uTime * 1.5);',
+    '    col = c * scan;',
+    '    a = fe * 0.96;',
+    '  }',
+    '  if (uMode < 1.5) {',
+    '    /* 레이저 빛줄기 — 사진 위·아래 벽면으로 뻗는 12가닥 빔 (가산 모드 전용) */',
+    '    float rx = vUv.x * 11.0; float rid = floor(rx); float rf = fract(rx) - 0.5;',
+    '    float on = smoothstep(0.30, 0.72, sin(uTime * 0.55 + rid * 1.9) * 0.5 + 0.5);',
+    '    float ray = (1.0 - smoothstep(0.0, 0.10, abs(rf))) * on;',
+    '    float cyv = (uRect.y + uRect.w) * 0.5;',
+    '    float dv = abs(vUv.y - cyv);',
+    '    float fall = exp(-dv * 3.4) + 0.25 * exp(-dv * 1.2);',
+    '    float outside = 1.0 - fe;',
+    '    col += neon * ray * fall * 0.50 * boxE * (0.12 + 0.88 * outside);',
+    '    col += neon * 0.08 * exp(-dv * 2.4) * (0.5 + 0.5 * sin(uTime * 1.7)) * boxE * (0.25 + 0.75 * outside);',
     '  }',
     '  float tr = 1.0 - smoothstep(0.0, 0.045, abs(vUv.y - uFade));',
-    '  col += vec3(1.0, 0.92, 0.70) * tr * (1.0 - uFade) * 1.15;',
+    '  col += vec3(1.0, 0.92, 0.70) * tr * (1.0 - uFade) * 1.15 * boxE;',
     '  col *= uFade;',
-    '  if (uMode < 0.5) a *= uFade;',
+    '  if (uMode > 1.5) a *= uFade;',
     '  gl_FragColor = vec4(max(col, vec3(0.0)), a);',
     '}'
   ].join('\n');
@@ -44108,6 +44277,9 @@ function ddlPhotoBuild(parent) {
       uEdge: { value: 0.004 },
       uAspect: { value: 1 },
       uHasTex: { value: 0 },
+      uTexAspect: { value: 1 },
+      uFeather: { value: 0.11 },
+      uRect: { value: new THREE.Vector4(0, 0, 1, 1) },
       uNeonA: { value: new THREE.Color(1.0, 0.80, 0.30) },
       uNeonB: { value: new THREE.Color(0.10, 0.88, 1.0) },
       uNeonC: { value: new THREE.Color(1.0, 0.30, 0.72) }
@@ -44115,7 +44287,7 @@ function ddlPhotoBuild(parent) {
     vertexShader: ddlPhotoVS(),
     fragmentShader: ddlPhotoFS(),
     transparent: true, depthWrite: false, depthTest: true,
-    blending: THREE.NormalBlending, side: THREE.FrontSide, fog: false, toneMapped: false
+    blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false, toneMapped: false
   });
   var mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
   mesh.name = 'dokdolight-photo';
@@ -44124,9 +44296,46 @@ function ddlPhotoBuild(parent) {
   mesh.renderOrder = 3;
   mesh.position.set(0, (TW.Y120TOP + TW.Y200) / 2, -3.4);
   mesh.scale.set(98, 130, 1);
+  /* ✨ (?v=153) 빛 스크린 바탕 — 사진이 놓이는 벽면을 은은하게 어둡힐(페더) 뒤 가산 레이저를 얹는다.
+     네모 박스가 아니라 가장자리가 부드럽게 사라지는 빛그림자 — 낮은 밤 유리벽 위에서도 색이 살아난다. */
+  var veilMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uFade: mat.uniforms.uFade,
+      uAspect: mat.uniforms.uAspect,
+      uTexAspect: mat.uniforms.uTexAspect,
+      uRect: mat.uniforms.uRect,
+      uVeil: { value: 0.86 }
+    },
+    vertexShader: ddlPhotoVS(),
+    fragmentShader: ddlPhotoVeilFS(),
+    transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.NormalBlending, side: THREE.FrontSide, fog: false, toneMapped: false
+  });
+  var veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), veilMat);
+  veil.name = 'dokdolight-photo-veil';
+  veil.renderOrder = 2;
+  veil.position.set(0, 0, -0.06);
+  veil.frustumCulled = false;
+  mesh.add(veil);
   parent.add(mesh);
   DDL_PH.mesh = mesh;
   DDL_PH.mat = mat;
+  DDL_PH.veil = veil;
+}
+function ddlPhotoVeilFS() {
+  return [
+    'precision highp float;',
+    'uniform float uFade, uAspect, uTexAspect, uVeil;',
+    'uniform vec4 uRect;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vec2 p = vec2((vUv.x - uRect.x) / max(1e-4, uRect.z - uRect.x), (vUv.y - uRect.y) / max(1e-4, uRect.w - uRect.y));',
+    '  float dx = min(p.x, 1.0 - p.x) * uTexAspect;',
+    '  float dy = min(p.y, 1.0 - p.y);',
+    '  float fe = smoothstep(-0.02, 0.20, min(dx, dy));',
+    '  gl_FragColor = vec4(0.006, 0.016, 0.045, fe * uVeil * uFade);',
+    '}'
+  ].join('\n');
 }
 
 function ddlPhotoApplySize() {
@@ -44135,7 +44344,13 @@ function ddlPhotoApplySize() {
   DDL_PH.mesh.position.set(b.x, b.y, b.z);
   DDL_PH.mesh.scale.set(b.w, b.h, 1);
   DDL_PH.planeW = b.w; DDL_PH.planeH = b.h; DDL_PH.planeZ = b.z;
-  if (DDL_PH.mat) DDL_PH.mat.uniforms.uAspect.value = b.w / b.h;
+  DDL_PH.rect = b.rect; DDL_PH.photoW = b.pw; DDL_PH.photoH = b.ph;
+  if (DDL_PH.mat) {
+    var u = DDL_PH.mat.uniforms;
+    u.uAspect.value = b.w / b.h;
+    u.uTexAspect.value = b.photoAspect;
+    u.uRect.value.set(b.rect[0], b.rect[1], b.rect[2], b.rect[3]);
+  }
 }
 function ddlPhotoBindItem() {
   var it = DDL_PH.items[DDL_PH.idx] || null;
@@ -44181,12 +44396,12 @@ function ddlPhotoLoadFile(file) {
 }
 
 function ddlPhotoSetMode(m) {
-  m = (m === 'laser') ? 'laser' : 'color';
+  if (m === 'neon' || m === 'color' || m === 'laser') {} else m = 'laser';
   DDL_PH.mode = m;
   if (DDL_PH.mat) {
-    var laser = (m === 'laser');
-    DDL_PH.mat.blending = laser ? THREE.AdditiveBlending : THREE.NormalBlending;
-    DDL_PH.mat.uniforms.uMode.value = laser ? 1 : 0;
+    var add = (m !== 'color');                      // ✨ 레이저 쇼 · 🌈 윤곽선 네온 = 빛을 더하는 가산 혼합
+    DDL_PH.mat.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
+    DDL_PH.mat.uniforms.uMode.value = (m === 'laser') ? 0 : (m === 'neon' ? 1 : 2);
     /* blending·uniform 은 셰이더 재컴파일 없이 상태값만 바뀐다(Three.js setMaterial 이 매 드로우마다 반영 — needsUpdate 불필요) */
   }
   ddlApplyVisibility();
@@ -44194,9 +44409,10 @@ function ddlPhotoSetMode(m) {
   return DDL_PH.mode;
 }
 function ddlPhotoSetTarget(t) {
-  if (t !== 'central' && t !== 'bridge' && t !== 'whole') return DDL_PH.target;
+  if (t !== 'right_wing' && t !== 'central' && t !== 'bridge' && t !== 'whole') return DDL_PH.target;
   DDL_PH.target = t;
   ddlPhotoApplySize();
+  if (DDL_PH.active) ddlPhotoEnsureView();
   ddlSyncUI();
   return DDL_PH.target;
 }
@@ -44210,14 +44426,57 @@ function ddlPhotoNext() {
   return DDL_PH.idx;
 }
 
-/* ── 사진 올리면 바로 쇼 시작 — 타워 전경(정면 고정) · 밤하늘 자동 ─────── */
+/* ── (?v=153) 오른쪽 날개 외벽을 바라보는 시점 ─────────────────────────────
+   해변데크에 서 있으면 자리를 그대로 두고 1인칭으로 오른쪽 벽을 올려다본다.
+   실내(중앙홀·다른 층·타워 전경 드론)에서 올렸을 때만 오른쪽 벽이 잘 보이는 야외 시점으로 옮긴다. */
+function ddlPhotoAimRightWing() {
+  if (!state.avatar) return;
+  var a = state.avatar.position;
+  var b = ddlPhotoBox('right_wing');
+  var dx = b.x - a.x, dz = b.z - a.z;
+  var dist = Math.max(1, Math.sqrt(dx * dx + dz * dz));
+  var eyeY = 1.16 + a.y;
+  var elev = Math.atan2(b.y - eyeY, dist);
+  state.yaw = Math.atan2(dx, dz);
+  state.pitch = Math.max(-1.28, Math.min(0.35, -elev + 0.16));     // 사진이 화면 가운데보다 살짝 위에 오도록
+  var cp = Math.cos(-state.pitch);
+  state.camLook.set(a.x + Math.sin(state.yaw) * cp, eyeY + Math.sin(-state.pitch), a.z + Math.cos(state.yaw) * cp);
+}
 function ddlPhotoEnsureView() {
-  if (!state.towerCam || !state.towerCam.orbit) {
+  var tgt = DDL_PH.target;
+  /* 드론(타워 전경) 시점이면 그대로 유지 — right_wing 은 오른쪽 날개로 클로즈업 */
+  if (state.towerCam && state.towerCam.orbit) {
+    if (tgt === 'right_wing') {
+      var bw0 = ddlPhotoBox('right_wing');
+      state.towerCam.az = 0.18; state.towerCam.dist = 95; state.towerCam.y = 16;
+      state.towerCam.look = [bw0.x, bw0.y, TW.WING_CZ]; state.towerCam.fov = 60;
+    } else {
+      state.towerCam.az = 0.07;
+    }
+    if (DDL.panelOpen) ddlPositionPanel();
+    return true;
+  }
+  if (tgt !== 'right_wing') {
+    /* 가운데 타워· 브릿지· 전체 타워 — 예전처럼 타워 전경(드론 정면)으로 */
     towerView('orbit');
     document.body.classList.add('tower-view');
-    var b = $('btn-tower'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+    var bt = $('btn-tower'); if (bt) { bt.classList.add('on'); bt.setAttribute('aria-pressed', 'true'); }
+    if (state.towerCam) state.towerCam.az = 0.07;
+    if (DDL.panelOpen) ddlPositionPanel();
+    return true;
   }
-  if (state.towerCam && state.towerCam.orbit) state.towerCam.az = 0.07;   // 사진 정면(남쪽) 고정
+  /* 🏢 오른쪽 외벽 — 해변데크에 있으면 그 자리에서, 실내면 해변데크 야외 시점으로 */
+  var onDeck = (state.floor === 1 && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position));
+  if (state.towerCam) towerView(null);
+  if (!onDeck) {
+    teleport({ x: 34.0, z: 58.0, yaw: -3.11, pitch: -0.6 });
+  }
+  if (!state.firstPerson) {
+    state.firstPerson = true;
+    if (state.avatar) state.avatar.visible = false;
+    var vl = $('view-label'); if (vl) vl.textContent = '3인칭';
+  }
+  ddlPhotoAimRightWing();
   if (DDL.panelOpen) ddlPositionPanel();
   return true;
 }
@@ -44226,9 +44485,10 @@ function ddlPhotoShow() {
   DDL_PH.idx = Math.max(0, Math.min(DDL_PH.idx, DDL_PH.items.length - 1));
   DDL_PH.phase = 'in'; DDL_PH.phaseT = 0; DDL_PH.fade = 0;
   ddlPhotoBindItem();
-  ddlPhotoSetMode(DDL_PH.mode);
   if (!DDL.master) ddlSetMaster(true);      // 빛 쇼 전체 ON
   if (!DDL.night) ddlSetNight(true);        // 밤하늘에서 가장 선명 — 함께 켜기
+  ddlPhotoSetMode(DDL_PH.mode);
+  ddlShowEnter();                           // ✨ 몰입 감상 모드 · 파도 멈춤 · 음악 시작
   ddlPhotoEnsureView();
   ddlApplyVisibility();
   ddlSyncUI();
@@ -44254,14 +44514,11 @@ function ddlPhotoAddFiles(files) {
     if (!ok.length) { toast('📷 사진을 읽지 못했어요 — 다른 사진으로 다시 시도해 주세요', 2600); return null; }
     var wasEmpty = DDL_PH.items.length === 0;
     for (var j = 0; j < ok.length; j++) DDL_PH.items.push(ok[j]);
-    if (wasEmpty) {
-      DDL_PH.idx = 0;
-      /* 원본 비율 자동 추천 — 가로 사진 → 🌉 스카이 브리지, 세로 사진 → 🏢 중앙 타워 */
-      DDL_PH.target = (ok[0].aspect > 1.05) ? 'bridge' : 'central';
-    }
+    if (wasEmpty) DDL_PH.idx = 0;      // (?v=153) 기본 위치는 언제나 🏢 오른쪽 외벽 — 비율로 위치를 바꾸지 않는다
     ddlPhotoShow();
     if (wasEmpty) {
-      toast('📷 ' + (DDL_PH.target === 'bridge' ? '가로 사진 → 🌉 스카이 브리지' : '세로 사진 → 🏢 중앙 타워') + '에 쏩니다 · ' + DDL_PH.items.length + '장', 2800);
+      var wh = (DDL_PH.target === 'right_wing') ? '🏢 오른쪽 외벽' : (DDL_PH.target === 'bridge' ? '🌉 스카이 브리지' : (DDL_PH.target === 'whole' ? '🏗️ 전체 타워' : '🏙️ 중앙 타워'));
+      toast('📷 ' + wh + '에 레이저 쇼를 쏩니다 · ' + DDL_PH.items.length + '장', 2800);
     }
     return { count: DDL_PH.items.length, added: ok.length, target: DDL_PH.target, aspect: +ok[0].aspect.toFixed(3) };
   });
@@ -44280,6 +44537,7 @@ function ddlPhotoClear() {
     DDL_PH.mat.uniforms.uHasTex.value = 0;
     DDL_PH.mat.uniforms.uFade.value = 0;
   }
+  ddlShowExit();                       // ✨ 몰입 감상 모드 종료 — HUD 복귀 · 파도 복원 · 음악 정지
   ddlApplyVisibility();
   ddlSyncUI();
   return true;
@@ -44293,7 +44551,7 @@ function ddlPhotoTick(dt) {
   if (!DDL_PH.mesh || !DDL_PH.mesh.visible) return;
   var n = DDL_PH.items.length;
   if (!n) return;
-  if (DDL_PH.mode === 'laser') {
+  if (DDL_PH.mode !== 'color') {
     var cam = state.camera, d = 800;
     if (cam) d = Math.max(1, cam.position.distanceTo(DDL_PH.mesh.position));
     var fov = (cam && cam.fov) ? cam.fov : 58;
@@ -44465,10 +44723,18 @@ function ddlPhotoState() {
     texSize: it ? [it.w, it.h] : null,
     names: DDL_PH.items.map(function (x) { return x.name; }),
     plane: DDL_PH.mesh ? [+DDL_PH.planeW.toFixed(1), +DDL_PH.planeH.toFixed(1), +DDL_PH.planeZ.toFixed(1)] : null,
+    pos: DDL_PH.mesh ? [+DDL_PH.mesh.position.x.toFixed(2), +DDL_PH.mesh.position.y.toFixed(2), +DDL_PH.mesh.position.z.toFixed(2)] : null,
+    rect: DDL_PH.rect ? DDL_PH.rect.map(function (v) { return +v.toFixed(4); }) : null,
+    photoBox: [+(DDL_PH.photoW || 0).toFixed(1), +(DDL_PH.photoH || 0).toFixed(1)],
     blending: DDL_PH.mat ? (DDL_PH.mat.blending === THREE.AdditiveBlending ? 'additive' : 'normal') : null,
+    uMode: DDL_PH.mat ? DDL_PH.mat.uniforms.uMode.value : null,
+    veil: !!(DDL_PH.veil && DDL_PH.veil.visible),
     towerDim: (DDL.u && DDL.u.uPhotoDim) ? DDL.u.uPhotoDim.value : 0,
     shotOpen: !!DDL_PH.shotOpen, lastShot: DDL_PH.lastShot,
-    slide: DDL_PH.items.length > 1
+    slide: DDL_PH.items.length > 1,
+    show: ddlShowActive(),
+    musicSheetOpen: !!(document.getElementById('ddlMusicSheet') && document.getElementById('ddlMusicSheet').classList.contains('open')),
+    audio: ddlAudioState()
   };
 }
 function ddlPhotoSyncUI() {
@@ -44492,6 +44758,7 @@ function ddlPhotoSyncUI() {
   if (pn) pn.textContent = DDL.night ? '☀️ 낮으로 보기' : '🌙 밤하늘로 보기';
   var pcl = $('ddlPhotoClear');
   if (pcl) pcl.disabled = !DDL_PH.items.length;
+  ddlAudioSyncUI();
 }
 function ddlPhotoInitUI() {
   var phi = $('ddlPhotoInput');
@@ -44500,6 +44767,7 @@ function ddlPhotoInitUI() {
     var copy = [];
     try { for (var i = 0; i < fl.length; i++) copy.push(fl[i]); } catch (e) {}
     phi.value = '';
+    ddlAudioPrime();                    // 사용자 제스처 안에서 오디오 잠금 해제(모바일 자동재생 정책)
     ddlPhotoAddFiles(copy);
   });
   var pcl = $('ddlPhotoClear'); if (pcl) pcl.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoClear(); });
@@ -44518,7 +44786,357 @@ function ddlPhotoInitUI() {
   var sc = $('ddlShotClose'); if (sc) sc.addEventListener('click', ddlShotClose);
   var sh = $('ddlShotShare'); if (sh) sh.addEventListener('click', ddlShotShare);
   var ov = $('ddlShot'); if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) ddlShotClose(); });
+  /* ✨ (?v=153) 몰입 감상 모드 하단 최소 조작 (✕ 끝내기 · 📸 · 🎵) */
+  var se = $('ddlShowEnd'); if (se) se.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoClear(); });
+  var ss = $('ddlShowShot'); if (ss) ss.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoShot(); });
+  var sm = $('ddlShowMusic'); if (sm) sm.addEventListener('click', function (e) { e.preventDefault(); ddlMusicSheetToggle(); });
+  var sx = $('ddlMusicSheetX'); if (sx) sx.addEventListener('click', function (e) { e.preventDefault(); ddlMusicSheetClose(); });
+  var mp = $('ddlMusicPickBtn'); if (mp) mp.addEventListener('click', function (e) { e.preventDefault(); var inp = $('ddlMusicInput'); if (inp) inp.click(); });
+  /* 🎵 음악 파일 고르기 — 이 기기 안에서만 재생(서버 업로드 0) */
+  var mi = $('ddlMusicInput');
+  if (mi) mi.addEventListener('change', function () {
+    var f = mi.files && mi.files[0] ? mi.files[0] : null;
+    mi.value = '';
+    if (f) ddlMusicPickFile(f);
+  });
+  /* 🎵 / ✨ / 🔇 3단 전환 — 패널과 몰입 감상 시트 둘 다 data-ddl-music */
+  var dm = document.querySelectorAll('[data-ddl-music]');
+  for (var di = 0; di < dm.length; di++) dm[di].addEventListener('click', function (e) {
+    e.preventDefault();
+    ddlMusicSetMode(this.getAttribute('data-ddl-music'));
+  });
+  var dv = document.querySelectorAll('[data-ddl-vol]');
+  for (var vi = 0; vi < dv.length; vi++) dv[vi].addEventListener('input', function () { ddlMusicSetVol((+this.value) / 100); });
   ddlPhotoSyncUI();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ✨ (?v=153) 몰입 감상 모드 · 파도 멈춤 · 레이저 쇼 음악
+   ──────────────────────────────────────────────────────────────────────────
+   · 사진 레이저 쇼가 켜지는 순간:
+       ① body.ddl-show-active — 상단·하단 HUD 전부 숨김(하단 최소 조작만 남김)
+       ② 파도소리 STOP — 해변데크 잔파도(DECK_SURF)와 2층·120F 창밖 파도(AMBIENCE)를 빠르게 0.25초 만에 멈춤
+       ③ 음악 PLAY — ‘✨ 기본 BGM’(Web Audio 자체 합성, 요청 0) 또는 ‘🎵 내 음악’(로컬 파일 반복)
+   · ✕ 끝내기/🗑️ 사진 내리기 → HUD 복귀 · 파도소리 원래 상태로 복원(켜져 있었다면) · 음악 정지
+   · 음악 파일은 URL.createObjectURL 로만 읽는다 — 서버·저장소 업로드 0.
+   ══════════════════════════════════════════════════════════════════════════ */
+var DDL_AUD = {
+  mode: 'bgm', vol: 0.7, playing: false,
+  audio: null, fileName: '', fileUrl: '',
+  ctx: null, master: null, timer: 0, susT: 0, nextT: 0, step: 0, voices: [], noiseBuf: null,
+  wasDeck: false, wasAmb: false,
+  CH: [
+    { notes: [146.83, 174.61, 220.00, 293.66], bass: 73.42 },   // Dm
+    { notes: [116.54, 146.83, 174.61, 233.08], bass: 58.27 },   // Bb
+    { notes: [174.61, 220.00, 261.63, 349.23], bass: 87.31 },   // F
+    { notes: [130.81, 164.81, 196.00, 261.63], bass: 65.41 }    // C
+  ]
+};
+
+function ddlShowActive() { return !!(document.body && document.body.classList.contains('ddl-show-active')); }
+function ddlShowEnter() {
+  if (DDL_PH.showEntered) return;
+  DDL_PH.showEntered = true;
+  document.body.classList.add('ddl-show-active');
+  document.body.classList.remove('ddl-open');
+  var p = $('ddlPanel'); if (p) p.classList.add('hidden');
+  DDL.panelOpen = false;
+  var b = $('btn-dokdolight'); if (b) b.setAttribute('aria-expanded', 'false');
+  ddlMusicSheetClose();
+  ddlAudioShowStart();
+}
+function ddlShowExit() {
+  if (!DDL_PH.showEntered) return;
+  DDL_PH.showEntered = false;
+  document.body.classList.remove('ddl-show-active');
+  ddlMusicSheetClose();
+  ddlAudioShowStop();
+  /* 드론 전경을 오른쪽 날개로 클로즈업했으면 원래 전경 시점으로 되돌린다 */
+  if (state.towerCam && state.towerCam.orbit) {
+    state.towerCam.az = 0.14; state.towerCam.dist = 800; state.towerCam.y = 330;
+    state.towerCam.look = [0, 330, TW.MAIN_CZ]; state.towerCam.fov = 58;
+  }
+}
+function ddlMusicSheetToggle() {
+  var sh = $('ddlMusicSheet'); if (!sh) return false;
+  var open = !sh.classList.contains('open');
+  sh.classList.toggle('open', open);
+  var b = $('ddlShowMusic'); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  ddlAudioSyncUI();
+  return open;
+}
+function ddlMusicSheetClose() {
+  var sh = $('ddlMusicSheet'); if (sh) sh.classList.remove('open');
+  var b = $('ddlShowMusic'); if (b) b.setAttribute('aria-expanded', 'false');
+  return true;
+}
+
+/* ── ✨ 기본 BGM — 외부 파일·요청 0 · Web Audio 자체 합성 (Dm–Bb–F–C 장엄한 레이저 쇼) ── */
+function ddlBgmCtx() {
+  if (DDL_AUD.ctx) return DDL_AUD.ctx;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  var ctx;
+  try { ctx = new AC(); } catch (e) { return null; }
+  var master = ctx.createGain(); master.gain.value = 0.0001;
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.4;
+  var dly = ctx.createDelay(0.8); dly.delayTime.value = 0.31;
+  var wet = ctx.createGain(); wet.gain.value = 0.16;
+  master.connect(lp); lp.connect(ctx.destination);
+  master.connect(dly); dly.connect(wet); wet.connect(lp);
+  DDL_AUD.ctx = ctx; DDL_AUD.master = master;
+  return ctx;
+}
+function ddlBgmVoice(t, f, dur, gain, attack, release) {
+  var ctx = DDL_AUD.ctx; if (!ctx) return;
+  var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+  o.detune.value = (Math.random() * 2 - 1) * 7;
+  var g = ctx.createGain(); g.gain.value = 0.0001;
+  o.connect(g); g.connect(DDL_AUD.master);
+  var at = attack || 0.08, rel = release || 0.3;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(gain, t + at);
+  g.gain.setValueAtTime(gain, Math.max(t + at, t + dur - rel));
+  g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur + 0.05);
+  DDL_AUD.voices.push(o);
+  o.onended = function () { var i = DDL_AUD.voices.indexOf(o); if (i >= 0) DDL_AUD.voices.splice(i, 1); };
+}
+function ddlBgmPad(t, f, len) {
+  var ctx = DDL_AUD.ctx; if (!ctx) return;
+  var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = (Math.random() * 2 - 1) * 8;
+  var g = ctx.createGain(); g.gain.value = 0.0001;
+  var flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 1100; flt.Q.value = 0.3;
+  o.connect(flt); flt.connect(g); g.connect(DDL_AUD.master);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.050, t + 1.1);
+  g.gain.linearRampToValueAtTime(0.040, t + len - 0.9);
+  g.gain.linearRampToValueAtTime(0.0001, t + len - 0.05);
+  o.start(t); o.stop(t + len);
+  DDL_AUD.voices.push(o);
+  o.onended = function () { var i = DDL_AUD.voices.indexOf(o); if (i >= 0) DDL_AUD.voices.splice(i, 1); };
+}
+function ddlBgmBass(t, f, len) {
+  var ctx = DDL_AUD.ctx; if (!ctx) return;
+  var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+  var g = ctx.createGain(); g.gain.value = 0.0001;
+  o.connect(g); g.connect(DDL_AUD.master);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.13, t + 0.5);
+  g.gain.linearRampToValueAtTime(0.10, t + len - 0.5);
+  g.gain.linearRampToValueAtTime(0.0001, t + len - 0.05);
+  o.start(t); o.stop(t + len);
+  DDL_AUD.voices.push(o);
+  o.onended = function () { var i = DDL_AUD.voices.indexOf(o); if (i >= 0) DDL_AUD.voices.splice(i, 1); };
+}
+function ddlBgmWhoosh(t) {
+  var ctx = DDL_AUD.ctx; if (!ctx) return;
+  try {
+    if (!DDL_AUD.noiseBuf) {
+      var b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.6), ctx.sampleRate);
+      var d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      DDL_AUD.noiseBuf = b;
+    }
+    var s = ctx.createBufferSource(); s.buffer = DDL_AUD.noiseBuf; s.loop = true;
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(320, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 1.2);
+    var g = ctx.createGain(); g.gain.value = 0.0001;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.055, t + 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + 1.5);
+    s.connect(bp); bp.connect(g); g.connect(DDL_AUD.master);
+    s.start(t); s.stop(t + 1.55);
+    DDL_AUD.voices.push(s);
+    s.onended = function () { var j = DDL_AUD.voices.indexOf(s); if (j >= 0) DDL_AUD.voices.splice(j, 1); };
+  } catch (e) {}
+}
+function ddlBgmChord(t, ci, len) {
+  var ch = DDL_AUD.CH[ci % DDL_AUD.CH.length];
+  for (var i = 0; i < ch.notes.length; i++) { ddlBgmPad(t, ch.notes[i], len); ddlBgmPad(t, ch.notes[i] * 1.0055, len); }
+  ddlBgmBass(t, ch.bass, len);
+}
+function ddlBgmPluck(t, ci, s) {
+  var ch = DDL_AUD.CH[ci % DDL_AUD.CH.length];
+  var idx = [0, 1, 2, 3, 2, 1, 3, 2][s % 8];
+  var f = ch.notes[idx] * ((s % 8 === 3 || s % 8 === 6) ? 4 : 2);
+  ddlBgmVoice(t, f, 0.55, 0.040, 0.015, 0.35);
+}
+function ddlBgmSched() {
+  try {
+    var ctx = DDL_AUD.ctx; if (!ctx || !DDL_AUD.playing) return;
+    var eighth = (60 / 78) / 2, bar = eighth * 8;
+    var guard = 0;
+    while (DDL_AUD.nextT < ctx.currentTime + 0.7 && guard++ < 16) {
+      var s = DDL_AUD.step, t = DDL_AUD.nextT;
+      var ci = Math.floor(s / 8) % DDL_AUD.CH.length;
+      if (s % 8 === 0) { ddlBgmChord(t, ci, bar); ddlBgmWhoosh(t); }
+      if (s % 2 === 0) ddlBgmPluck(t, ci, s);
+      DDL_AUD.nextT += eighth;
+      DDL_AUD.step++;
+    }
+  } catch (e) {}
+}
+function ddlBgmOn() {
+  var ctx = ddlBgmCtx(); if (!ctx) return false;
+  var go = function () {
+    if (!DDL_AUD.playing) return;
+    try {
+      var t = ctx.currentTime;
+      DDL_AUD.master.gain.cancelScheduledValues(t);
+      DDL_AUD.master.gain.setValueAtTime(0.0001, t);
+      DDL_AUD.master.gain.linearRampToValueAtTime(0.9 * DDL_AUD.vol, t + 0.6);
+      DDL_AUD.nextT = t + 0.08; DDL_AUD.step = 0;
+      if (!DDL_AUD.timer) DDL_AUD.timer = setInterval(ddlBgmSched, 180);
+    } catch (e) {}
+  };
+  try {
+    if (ctx.state === 'suspended') { var pr = ctx.resume(); if (pr && pr.then) pr.then(go).catch(function () {}); else go(); }
+    else go();
+  } catch (e2) { go(); }
+  return true;
+}
+function ddlBgmOff() {
+  if (DDL_AUD.timer) { clearInterval(DDL_AUD.timer); DDL_AUD.timer = 0; }
+  var ctx = DDL_AUD.ctx;
+  if (!ctx) return;
+  try {
+    var t = ctx.currentTime;
+    DDL_AUD.master.gain.cancelScheduledValues(t);
+    DDL_AUD.master.gain.setValueAtTime(Math.max(0.0001, DDL_AUD.master.gain.value), t);
+    DDL_AUD.master.gain.linearRampToValueAtTime(0.0001, t + 0.18);
+  } catch (e) {}
+  var vs = DDL_AUD.voices.slice(); DDL_AUD.voices.length = 0;
+  for (var i = 0; i < vs.length; i++) { try { vs[i].stop(ctx.currentTime + 0.25); } catch (e2) {} }
+  clearTimeout(DDL_AUD.susT);
+  DDL_AUD.susT = setTimeout(function () {
+    if (!DDL_AUD.playing && DDL_AUD.ctx && DDL_AUD.ctx.state === 'running') { try { DDL_AUD.ctx.suspend(); } catch (e3) {} }
+  }, 900);
+}
+
+/* ── 파도 멈춤 · 음악 시작/정지 ─────────────────────────────── */
+function ddlAudioShowStart() {
+  DDL_AUD.wasDeck = (typeof DECK_SURF !== 'undefined') && !!(DECK_SURF.want || DECK_SURF.running);
+  DDL_AUD.wasAmb = (typeof AMBIENCE !== 'undefined') && !!(AMBIENCE.running || AMBIENCE.want);
+  if (typeof DECK_SURF !== 'undefined') { try { DECK_SURF.hush(); } catch (e) {} }
+  if (typeof AMBIENCE !== 'undefined') { try { AMBIENCE.hush(); } catch (e2) {} }
+  ddlMusicStart();
+}
+function ddlAudioShowStop() {
+  DDL_AUD.playing = false;
+  ddlBgmOff();
+  if (DDL_AUD.audio) { try { DDL_AUD.audio.pause(); DDL_AUD.audio.currentTime = 0; } catch (e) {} }
+  var soundPref = (typeof VISTA_STATE !== 'undefined') && VISTA_STATE.sound;
+  if (typeof AMBIENCE !== 'undefined' && DDL_AUD.wasAmb && soundPref && AMBIENCE.floorOn()) { try { AMBIENCE.start(); } catch (e2) {} }
+  DDL_AUD.wasDeck = false; DDL_AUD.wasAmb = false;
+  if (typeof DECK_SURF !== 'undefined') { try { DECK_SURF.tick(); } catch (e3) {} }
+  ddlAudioSyncUI();
+}
+function ddlAudioPrime() {
+  try {
+    if (DDL_AUD.mode !== 'off') {
+      var ctx = ddlBgmCtx();
+      if (ctx && ctx.state === 'suspended') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    }
+  } catch (e) {}
+}
+function ddlMusicStart() {
+  DDL_AUD.playing = false;
+  if (DDL_AUD.mode === 'off') { ddlAudioSyncUI(); return false; }
+  if (DDL_AUD.mode === 'file' && DDL_AUD.audio) {
+    ddlBgmOff();
+    DDL_AUD.playing = true;
+    try {
+      var a = DDL_AUD.audio;
+      a.volume = DDL_AUD.vol; a.currentTime = 0;
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  } else {
+    if (DDL_AUD.audio) { try { DDL_AUD.audio.pause(); } catch (e2) {} }
+    DDL_AUD.playing = true;
+    ddlBgmOn();
+  }
+  ddlAudioSyncUI();
+  return DDL_AUD.playing;
+}
+function ddlMusicSetMode(m) {
+  if (m !== 'file' && m !== 'bgm' && m !== 'off') return DDL_AUD.mode;
+  if (m === 'file' && !DDL_AUD.audio) {
+    var inp = $('ddlMusicInput'); if (inp) inp.click();
+    return DDL_AUD.mode;
+  }
+  DDL_AUD.mode = m;
+  if (ddlShowActive() && DDL_PH.active) ddlMusicStart();
+  ddlAudioSyncUI();
+  return DDL_AUD.mode;
+}
+function ddlMusicPickFile(file) {
+  if (!file) return false;
+  var ty = file.type || '';
+  if (ty && ty.indexOf('audio/') !== 0 && !/\.(mp3|m4a|wav|ogg|aac|flac|opus|webm)$/i.test(file.name || '')) {
+    toast('🎵 음악 파일(mp3 · m4a · wav)을 골라 주세요', 2400); return false;
+  }
+  try { if (DDL_AUD.fileUrl) URL.revokeObjectURL(DDL_AUD.fileUrl); } catch (e) {}
+  if (DDL_AUD.audio) { try { DDL_AUD.audio.pause(); } catch (e2) {} DDL_AUD.audio = null; }
+  var url = '';
+  try { url = URL.createObjectURL(file); } catch (e3) { url = ''; }
+  if (!url) { toast('🎵 음악을 읽지 못했어요 — 다른 파일로 다시 시도해 주세요', 2400); return false; }
+  var a = new Audio();
+  a.src = url; a.loop = true; a.preload = 'auto'; a.volume = DDL_AUD.vol;
+  DDL_AUD.audio = a; DDL_AUD.fileUrl = url; DDL_AUD.fileName = file.name || '음악';
+  DDL_AUD.mode = 'file';
+  if (ddlShowActive() && DDL_PH.active) { ddlMusicStart(); toast('🎵 ' + DDL_AUD.fileName + ' — 반복 재생', 2600); }
+  ddlAudioSyncUI();
+  return true;
+}
+function ddlMusicSetVol(v) {
+  v = Math.max(0, Math.min(1, +v || 0));
+  DDL_AUD.vol = v;
+  if (DDL_AUD.audio) { try { DDL_AUD.audio.volume = v; } catch (e) {} }
+  if (DDL_AUD.ctx && DDL_AUD.master && DDL_AUD.playing) {
+    try {
+      var t = DDL_AUD.ctx.currentTime;
+      DDL_AUD.master.gain.cancelScheduledValues(t);
+      DDL_AUD.master.gain.setTargetAtTime(0.9 * v, t, 0.1);
+    } catch (e2) {}
+  }
+  ddlAudioSyncUI();
+}
+function ddlAudioSyncUI() {
+  var dm = document.querySelectorAll('[data-ddl-music]');
+  for (var i = 0; i < dm.length; i++) dm[i].classList.toggle('on', dm[i].getAttribute('data-ddl-music') === DDL_AUD.mode);
+  var dv = document.querySelectorAll('[data-ddl-vol]');
+  var pct = Math.round(DDL_AUD.vol * 100);
+  for (var j = 0; j < dv.length; j++) { if ((+dv[j].value) !== pct) dv[j].value = String(pct); }
+  var dvv = document.querySelectorAll('[data-ddl-volval]');
+  for (var k = 0; k < dvv.length; k++) dvv[k].textContent = pct + '%';
+  var now = document.querySelectorAll('[data-ddl-musnow]');
+  var txt = DDL_AUD.mode === 'off' ? '🔇 음악 꺼짐'
+    : (DDL_AUD.mode === 'file' ? ('🎵 ' + (DDL_AUD.fileName || '내 음악') + ' · 반복 재생') : '✨ 기본 BGM · 사진이 나타나면 파도소리는 멈추고 흘러나와요');
+  for (var n = 0; n < now.length; n++) now[n].textContent = txt;
+  var sm = $('ddlShowMusic'); if (sm) sm.classList.toggle('on', DDL_AUD.mode !== 'off');
+}
+function ddlAudioState() {
+  var deck = (typeof DECK_SURF !== 'undefined') ? DECK_SURF.state() : null;
+  var amb = (typeof AMBIENCE !== 'undefined') ? AMBIENCE.state() : null;
+  return {
+    mode: DDL_AUD.mode, playing: !!DDL_AUD.playing, vol: +DDL_AUD.vol.toFixed(2),
+    file: DDL_AUD.fileName || '', hasFile: !!DDL_AUD.audio,
+    audioPaused: DDL_AUD.audio ? DDL_AUD.audio.paused : null,
+    audioTime: DDL_AUD.audio ? +(+DDL_AUD.audio.currentTime || 0).toFixed(2) : null,
+    audioLoop: DDL_AUD.audio ? !!DDL_AUD.audio.loop : null,
+    audioReady: DDL_AUD.audio ? DDL_AUD.audio.readyState : null,
+    bgm: !!(DDL_AUD.playing && DDL_AUD.mode === 'bgm' && DDL_AUD.ctx),
+    ctx: DDL_AUD.ctx ? DDL_AUD.ctx.state : 'none',
+    gain: DDL_AUD.master ? +(+DDL_AUD.master.gain.value).toFixed(4) : 0,
+    timer: !!DDL_AUD.timer, voices: DDL_AUD.voices.length, step: DDL_AUD.step,
+    waves: {
+      deckRunning: deck ? !!deck.running : null, deckWant: deck ? !!deck.want : null, deckGain: deck ? deck.gain : null,
+      deckOnDeck: deck ? !!deck.onDeck : null,
+      ambRunning: amb ? !!amb.running : null, ambGain: amb ? amb.gain : null, ambFloor: amb ? amb.floor : null,
+      ambFloorOn: (typeof AMBIENCE !== 'undefined') ? AMBIENCE.floorOn() : null
+    }
+  };
 }
 
 /* ── 🌌 (?v=147) 밤하늘 — 2048×1024 은하수 돔 텍스처 · 반짝이는 별 Points · 별똥별 ──
@@ -45085,8 +45703,9 @@ function ddlApplyVisibility() {
   /* 📷 (?v=152) 사진 레이저 쇼 스크린 — master && 사진 있음 일 때만 */
   var photoV = !!(DDL.master && DDL_PH.active && DDL_PH.items.length);
   if (DDL_PH.mesh) DDL_PH.mesh.visible = photoV;
+  if (DDL_PH.veil) DDL_PH.veil.visible = !!(photoV && DDL_PH.mode !== 'color');
   DDL_PH.visible = photoV;
-  if (DDL.u && DDL.u.uPhotoDim) DDL.u.uPhotoDim.value = (photoV && DDL_PH.mode === 'laser') ? 1 : 0;
+  if (DDL.u && DDL.u.uPhotoDim) DDL.u.uPhotoDim.value = (photoV && DDL_PH.mode !== 'color') ? 1 : 0;
   DDL.active = towerV || sphereV;
 }
 function ddlSetMaster(on) {
@@ -45282,17 +45901,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=152) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=152) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=152) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -45928,28 +46547,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=152) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=152) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=152) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=152) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=152) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=153) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════════
      ✨ (?v=133) 중앙홀 「진짜 홀로그램」 — 독도국제무역 브랜드 영상
@@ -46971,10 +47590,12 @@ function ddlInfo() {
           master: ddlSetMaster, theme: ddlSetTheme, night: ddlSetNight, part: ddlSetPart,
           open: ddlOpenPanel, close: ddlClosePanel, toggle: ddlTogglePanel, market: ddlOnMarket,
           meteor: ddlMeteorSpawn,  // 🌠 (?v=147) 별똥별 강제 발사 — 검증용
-          /* 📷 (?v=152) 사진 레이저 쇼 · 기념 포토카드 — 검증·디버그용 */
+          /* 📷 (?v=152→153) 사진 레이저 쇼 · 기념 포토카드 · 레이저 쇼 음악 — 검증·디버그용 */
           photo: {
             state: ddlPhotoState, addFiles: ddlPhotoAddFiles, mode: ddlPhotoSetMode, target: ddlPhotoSetTarget,
-            clear: ddlPhotoClear, next: ddlPhotoNext, shot: ddlPhotoShot, closeShot: ddlShotClose, share: ddlShotShare
+            clear: ddlPhotoClear, next: ddlPhotoNext, shot: ddlPhotoShot, closeShot: ddlShotClose, share: ddlShotShare,
+            sheet: ddlMusicSheetToggle,
+            music: { state: ddlAudioState, mode: ddlMusicSetMode, vol: ddlMusicSetVol, pick: ddlMusicPickFile }
           }
         },
         // 🎬 1층 무료 영화관 — 검증·디버그용

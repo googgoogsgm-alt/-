@@ -1,4 +1,4 @@
-/* accounting.js — ?v=152 1단계-B 지연 로딩 청크 · 원본 src/accounting.js · build.py 가 생성(직접 수정하지 말 것) */
+/* accounting.js — ?v=153 1단계-B 지연 로딩 청크 · 원본 src/accounting.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
