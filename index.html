@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🛠️ (?v=165) 독도 공중 부유 바위·나무·해국·끊긴 다리 수정 — 회장님 실기기 캡처 제보(2026-12-27 06:47 · 3장: 16956 "바위가 공중에 떠있어" · 16960 "하늘위 파란 것들이 많이 떠 있는데 뭐야?" · 16962 "다리가 끊어져 있는데 내가 공중에 떠있네") ① 원인: 2층 창밖 바다(SEA_Y 9m) 기준으로 지은 독도 섬을 1층 해변 데크·다리·선착장에서도 그대로 보여 데크 바다(-0.35m) 위 9.35m 에 동도·서도·바깥 암초 22곳·포말 평면이 떠 있었다 → updateDokdoVista 에서 데크에 있을 때만 섬 전체를 SEA_DECK 에 내려 앉히고 포말 평면도 수면 바로 위(로컬 y 0.10)로 내려 옅게(0.24/0.20) 깖 · 2층·타워 층은 원래대로 SEA_Y · 암봉 밑동 5.5(섬 단위) 내림(최저점 데크 해수면 아래 -3.4m · 2층에서도 3.2m 잠김) · 항구 두 암초만 보정(i=3 북 4m 이동으로 연락선 B 정박 접근로와 분리, i=4 남서 (52,-324)로 옮겨 0.5배 — 일주 탐방로 노드3~7과 겹침 해소) ② 능선 나무 16그루: 고정 y 54~70 낙하 배치 → 실제 암석(본섬·안부·암봉)에 위→아래 Raycaster 표면 높이에만 심음(급경사·무표면 제외, 뿌리 0.4 묻음) · 동도 등대도 봉우리 표면에 앉힘(예전 봉우리 위 16m 공중) · isl.userData.rocks 공개 ③ 해국(갯국) 군락: DK_HW_SPOTS 고정 y 12~25 → 레이캐스트로 실제 바위 표면 높이에만 심음(물 위· 급경사·발치 제외) ④ 선착장↔일주 탐방로 끊김: 선착장 서쪽 가장자리(x64.6)와 탐방로 첫 판자(61.2,-334.1) 사이 3.3m 빈 물을 걷기 캡슐이 통과 → 노드1→2 구간을 선착장 가장자리에서 잘라 판자·난간·기둥·파일로 이어 붙이고, 선착장 난간을 실제 출입구(남쪽 다리 폭 67.54~70.86 · 동쪽 탐방로 출구 · 서쪽 탐방로 출구)에 맞게 다시 세움(북쪽 2.2m 틈 막고 남쪽 다리 입구 1m 침범 수정) · 선착장에 완전히 들어오는 루프 3구간(25→26·26→0·0→1)은 걷기 판정에서 제외(난간 밖 물 위 슬리버 제거) ⑤ 기존 데크·타워·활공장·독도라이트·중앙홀·?v=164 연락선 항로·?v=163 채팅 번역·?v=161 홀로그램·?v=160 조이스틱 무변경 · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 164→165 -->
 <!-- 🌉 (?v=162) 독도 연결 다리 · 독도 일주 자연 탐방로 · 조수 징검다리 · 연락선 · 오늘의 등대 엽서 · 오늘의 바람 · 파도 소리 Zen 모드 · 작은 우상단 미니맵 — 회장님 확정 지시(2026-12-26 21:14~21:20) ① 새 지연 청크 js/dokdo_walk.js (해변 데크 진입 시 로드): 해변데크 북쪽 끝(59.5,-42.8) → 동도 선착장(69.2,-326.2) 283.6m 목재 연결 다리(InstancedMesh 판자·기둥·파일, 0.92m 얇은 난간 — 조망 가리지 않음, 걷기 코리도어·난간 가드) ② 선착장 연락선 1척(저폴리 오리지널 · 잔잔한 상하·좌우 흔들림 · 충돌 없음) ③ 동도↔서도 사이 만의 조수 징검다리 6돌(접속 시각 기준 12.4시간 주기 수위 연출 ±0.13m · 돌 윗면은 늘 물 위 62cm 이상 보정 · '실제 기상·조위 API 미연동' 명시) ④ 일주 탐방로(수면 위 목재 데크 27점 루프 약 88m · y1.02 · 낮은 목재 난간 · 자동 산책 칩 1.38m/s 한 바퀴 약 64초) ⑤ 괭이갈매기 5마리 선회 · 해국(갯국) 군락 InstancedMesh · 지질·자연 도감 4곳(동도 해안·주상절리·시스택/삼형제굴바위·해국) + 전망 포인트 — 3줄 해설 + 출처·확인일(2026-12-26), 과장·허구 없음 ⑥ 등대 바위(56.9,-340.4, y2.1)의 작은 등대 + 은은한 회전 원뿔광 1개 → 근처 '📸 등대 엽서 저장' 날짜 PNG(독도국제무역 · Dokdo International Trade) 미리보기·저장 ⑦ '오늘의 바람' 표지석(날짜 YYYY-MM-DD 기반 10종 KO/EN/JA 순환 · 서버 없음) · '파도 소리 Zen' 모드(본문 HUD 전부 숨김 · 파도(DECK_SURF)+바람(WebAudio 합성) · 화면 탭/✕ 즉시 복귀) ⑧ 우상단 미니맵 100×100px(390×844 면적 3.0%) — 다리·섬 구역에서만, 실내·데크 중앙 숨김 ⑨ 공개 표기: 중앙홀 홀로그램 '매매 규칙 v2.1' → '정보 연구 기준'(● LIVE 배지는 회장님 정정 지시로 그대로), DXY 아래 기준일 작은 병기 ⑩ 섬의 태극기 깃발 제거(정치·영토 연출 배제) · 기존 데크·타워·활공장·독도라이트·중앙홀 무변경 · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 161→162 -->
 <!-- 🌐 (?v=163) 채팅 실시간 번역 & 음성 통역 — 회장님 확정 지시(2026-12-26 22:21~22:25 · 캡처 16941 · 설계 승인 👌): 방문자 채팅(온라인 실시간/음성방)에 KO·EN·JA 실시간 문자 번역 + 문장 단위 실시간 음성 통역(자막 + 선택형 TTS 읽기) ① 번역 엔진: 추가 비용 0원 무료 공개 API MyMemory(키 없음 · CORS * · ko/en/ja 6쌍 실측 OK · lingva 등 타 무키 API 는 403/503/502 불통) + 메모리·sessionStorage(mg_tr_cache_v1) 캐시 · 원문 언어 감지(한글/가나/한자/라틴 비율 휴리스틱)로 같은 언어면 호출 0 · 4초 타임아웃·레이트리밋 60초 백오프·실패 시 조용히 원문 유지(팝업 0) ② 채팅 헤더 아래 「🌐 자동 번역 ON/OFF」(기본 ON · localStorage mg_chat_tr_on · KO/EN/JA i18n) · 다른 방문자 메시지가 내 언어와 다르면 원문 아래 반투명 「↳ 번역문」 비동기 표시 · 언어를 KO→EN→JA 로 바꾸면 화면 메시지 즉시 재번역/캐시 표시 ③ 채팅창 안 작은 「음성 통역 바」: 🎙 통역 시작/중지 · 🔊 통역 음성 듣기(기본 OFF · 탭 시에만 SpeechSynthesis) · 내 언어·인식 코드 안내 · SpeechRecognition(ko-KR/en-US/ja-JP) 최종 문장 → 채팅(v:1 🎙 표시) → 받는 사람은 자기 언어로 번역된 줄 + 듣기 ON 이면 자기 언어 음성(ko-KR/en-US/ja-JP)으로 읽음 · 미지원/권한 거부 시 친절한 한 줄 안내(KO/EN/JA) ④ 기존 채팅 송수신·BroadcastChannel/Supabase Realtime·닉네임·?v=162 독도 탐방로·?v=161 홀로그램(LIVE)·?v=160 조이스틱 무변경 · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 162→163 -->
 <!-- 📱 (?v=158) 독도라이트 메뉴판 높이·스크롤 수정 — 회장님 제보(2026-12-26 07:54 안드로이드 삼성 인터넷) "매뉴판이 너무커서 시작이 안돼" ① 원인: #ddlPanel 이 position:fixed + bottom 고정인데 내용 높이가 가시 높이(~600px)보다 커서 top 이 음수가 되어 맨 위 제목(✨ 독도라이트)·ON/OFF 토글·✕ 닫기 버튼이 화면 위로 잘려 누를 수 없었다 ② #ddlPanel 에 max-height:calc(100dvh - 130px) + overflow-y:auto + overscroll-behavior:contain(3D 캔버스 안 따라감) ③ 상단 헤더 .ddl-head position:sticky top:0 — 제목·빛 쇼 전체 ON/OFF 스위치(헤더로 이동)·✕ 를 한 줄 고정 ④ ddlPositionPanel() 이 실높이 기준으로 남은 높이(max-height)를 계산해 top>=12px·하단 여백>=78px 보장 + resize·orientationchange 재배치 ⑤ @media (max-width:600px),(max-height:700px) 모바일 컴팩트 밀도 ⑥ ?v=157 KO/EN/JA 다국어·?v=156 컨텍스트 복구/2560px 상한/DPR 잠금·데이터 파일·apps/ 무수정 · build.py LAZY_VER 157→158 -->
@@ -18465,14 +18466,20 @@
 
     var mossMatA = new THREE.MeshStandardMaterial({ color: 0x1e3519, roughness: 1.0 });
     var mossMatB = new THREE.MeshStandardMaterial({ color: 0x2a4722, roughness: 1.0 });
+    /* 🪨 (?v=165) 암봉 밑동 내림(PEAK_SINK 5.5 섬 단위) — 예전에는 암봉 밑면 원판이 데크 해수면 위 3.3m 에 떠 있어
+       밑에서 올려다보면 뾰족한 바위가 공중에 붙은 것처럼 보였다. 5.5 내려 최저점을 데크 해수면 아래 -3.4m
+       (2층 바다 9m 기준으로도 3.2m 잠김)로 만들어 바다에 뿌리내린다. 봉우리 높이는 6.7m 낮아진다. */
+    var PEAK_SINK = 5.5;
+    var rockMeshes = [], outerRocks = [];      // Raycaster 로 나무·등대·해국을 실제 표면에 앉힐 암석 목록
     function addPeak(x, z, r, h, seed, green) {
       var sp = makeSpire(r, h, seed, ROCK_A, ROCK_B);
-      sp.position.set(x, 3, z);
+      sp.position.set(x, 3 - PEAK_SINK, z);
       isl.add(sp);
+      rockMeshes.push(sp);
       if (green) {
         var moss = new THREE.Mesh(new THREE.SphereGeometry(r * 0.58, 12, 8), green > 1 ? mossMatB : mossMatA);
         moss.scale.set(1.10, 0.34, 0.95);
-        moss.position.set(x, 3 + h * 0.90, z);
+        moss.position.set(x, 3 - PEAK_SINK + h * 0.90, z);
         isl.add(moss);
       }
       return sp;
@@ -18480,20 +18487,20 @@
 
     // 서도 — 큰 섬, 넓은 밑동 위에 여러 봉우리
     var seoBase = makeRockMesh(52, 2.3, 0.55, 1.05, 0.85, 0x1b1d22, 0x413f3a);
-    seoBase.position.set(-30, 11, 0); isl.add(seoBase);
+    seoBase.position.set(-30, 11, 0); isl.add(seoBase); rockMeshes.push(seoBase);
     addPeak(-38, 2, 42, 44, 1.3, 1);
     addPeak(-16, -3, 29, 60, 3.1, 2);
     addPeak(-54, 4, 19, 37, 5.7, 0);
 
     // 동도 — 가운데가 뾰족한 화산 암봉
     var dongBase = makeRockMesh(42, 4.4, 0.62, 0.95, 0.75, 0x1c1e23, 0x46443e);
-    dongBase.position.set(32, 9, -2); isl.add(dongBase);
+    dongBase.position.set(32, 9, -2); isl.add(dongBase); rockMeshes.push(dongBase);
     addPeak(34, -2, 27, 56, 7.7, 2);
     addPeak(22, 0, 12, 68, 9.2, 0);
 
     // 사이 안부 — 두 섬을 잇는 낮은 암릉
     var saddle = makeRockMesh(24, 6.6, 1.55, 0.55, 0.9, 0x1d1f24, 0x3f3d38);
-    saddle.position.set(2, 7, 1); isl.add(saddle);
+    saddle.position.set(2, 7, 1); isl.add(saddle); rockMeshes.push(saddle);
     addPeak(4, 1, 14, 26, 11.4, 1);
 
     /* 🛳️ (?v=164) 외곽 일주 연락선 항로·미니맵이 접속할 때마다 달라지지 않도록 —
@@ -18510,20 +18517,48 @@
       var rock = makeRockMesh(sc, i * 1.7 + 0.4, 1.25, 0.62 + __rnd() * 0.35, 1.05, 0x1e2025, 0x4a4842);
       rock.position.set(Math.cos(a2) * rr, sc * 0.28, Math.sin(a2) * rr * 0.62);
       rock.rotation.y = __rnd() * Math.PI;
-      isl.add(rock);
+      /* 🛠️ (?v=165) 항구 자리 두 암초만 보정(고정 시드 배열·나머지 20곳 그대로) — 예전에는 섬이 데크 바다보다
+         9.35m 위에 떠 있어 이 두 곳이 가리지 않았다. 데크 해수면에 내려 앉히면
+           · i=3 동도 동쪽 암초 — 연락선 동쪽 정박지(B, 82,-330)로 들어오는 항로 끝(배 폭·길이 포함)과 겹침 → 북쪽 4m 이동
+           · i=4 동도 남서 암초 — 일주 탐방로(노드 3~7)가 한가운데를 지남 → 남서쪽 빈 물(52,-324)로 옮기고 0.5배 작은 암초로 */
+      if (i === 3) { rock.position.x += 0.3384; rock.position.z -= 3.372; }
+      if (i === 4) { rock.position.set(7.28, 1.7, 46.81); rock.scale.setScalar(0.5); }
+      isl.add(rock); outerRocks.push(rock);
     }
 
-    // 능선의 작은 나무·관목
-    for (var j = 0; j < 16; j++) {
-      var tr = new THREE.Mesh(new THREE.ConeGeometry(1.1 + __rnd() * 1.3, 2.8 + __rnd() * 2.2, 6),
-        new THREE.MeshStandardMaterial({ color: 0x1a3220, roughness: 1.0 }));
-      tr.position.set(-46 + __rnd() * 76, 54 + __rnd() * 16, -8 + __rnd() * 14);
-      isl.add(tr);
+    /* 🌲 (?v=165) 능선 나무·관목 — 예전에는 y 54~70(섬 단위) 고정 높이에 무작위로 놓아 하늘에 둥둥 떠 있었다
+       (회장님 제보 16960 "하늘 위 파란 것들이 많이 떠 있는데 뭐야?"). 이제 실제 동도·서도 암석(본섬·안부·암봉)에
+       위→아래 Raycaster 를 쏴서 표면 높이를 얻은 자리에만 심고, 바위 표면에 닿지 않거나 너무 급한 벽면이면 아예 놓지 않는다. */
+    isl.updateMatrixWorld(true);
+    var __plantRC = new THREE.Raycaster(), __plantDown = new THREE.Vector3(0, -1, 0);
+    var __treeMat = new THREE.MeshStandardMaterial({ color: 0x1a3220, roughness: 1.0 });
+    function __rockHitLocal(lx, lz) {
+      __plantRC.set(new THREE.Vector3(lx, 300, lz).applyMatrix4(isl.matrixWorld), __plantDown);
+      var hh = __plantRC.intersectObjects(rockMeshes, false);
+      return hh.length ? isl.worldToLocal(hh[0].point.clone()) : null;
+    }
+    var __planted = 0, __tries = 0;
+    while (__planted < 16 && __tries < 400) {
+      __tries++;
+      var tx = -62 + __rnd() * 116, tz = -54 + __rnd() * 88;      // 섬 안(로컬) 후보
+      var th = 2.8 + __rnd() * 2.2, trr = 1.1 + __rnd() * 1.3;
+      var hitL = __rockHitLocal(tx, tz);
+      if (!hitL || hitL.y < 10) continue;                         // 바위 표면 없음·물가 발치 → 제외
+      var __okSlope = true;
+      for (var qd = 0; qd < 4; qd++) {
+        var qL = __rockHitLocal(tx + [1.8, -1.8, 0, 0][qd], tz + [0, 0, 1.8, -1.8][qd]);
+        if (!qL || Math.abs(qL.y - hitL.y) > 2.0) { __okSlope = false; break; }
+      }
+      if (!__okSlope) continue;
+      var tr = new THREE.Mesh(new THREE.ConeGeometry(trr, th, 6), __treeMat);
+      tr.position.set(hitL.x, hitL.y + th * 0.5 - 0.4, hitL.z);   // 뿌리 0.4 만큼 바위에 묻어 빈틈 없음
+      isl.add(tr); __planted++;
     }
 
-    // 등대 — 동도 정상의 작은 하얀 등대 + 발광
+    // 등대 — 동도 정상의 작은 하얀 등대 + 발광 (?v=165: 실제 봉우리 표면에 앉힘 — 예전 y 64 는 봉우리에서 13(약 16m) 떠 있었다)
     var lh = new THREE.Group();
-    lh.position.set(30, 64, -2);
+    var __lhTop = __rockHitLocal(34, -2);
+    lh.position.set(34, (__lhTop ? __lhTop.y : 50) - 2.4, -2);
     var tower = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 8, 12),
       new THREE.MeshStandardMaterial({ color: 0xe8ebee, roughness: 0.7 }));
     tower.position.y = 4; lh.add(tower);
@@ -18561,6 +18596,9 @@
     foam.position.set(2, 1.2, 0);
     isl.add(foam);
     isl.userData.foam = foam;
+
+    /* 🌸 해국(갯국)이 레이캐스트로 실제 바위 표면을 찾을 수 있게 암석 목록을 넘긴다(?v=165) */
+    isl.userData.rocks = rockMeshes.concat(outerRocks);
 
     /* 🪨 (?v=144) 독도 질감·물보라·선착장·등대·표지 보강 (paraglide.js) */
     try { if (typeof pgEnhanceDokdo === 'function') pgEnhanceDokdo(isl); } catch (eDk) {}
@@ -20730,7 +20768,28 @@
     /* 🏖️ 1층 야외 해변 데크에서도 바다·배·갈매기가 실제로 움직인다 (?v=69).
        2층 창밖용 바다 셰이더·독도 LIVE 화면은 그대로 2층에서만 돌리고,
        데크에서는 지나가는 배와 느리게 나는 갈매기만 이어서 움직인다. */
-    var deck = state.floor === 1 && !!TW.deckMode;
+    var deck = state.floor === 1 && (!!TW.deckMode || !!(state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position)));
+    /* 🪨 (?v=165) 독도 섬 수면 정렬 — 이 섬은 2층 창밖 바다(SEA_Y 9m) 기준으로 지어졌는데 1층 해변 데크·다리·선착장에서도
+       그대로 보여, 데크 바다(SEA_DECK -0.35m) 위에 동도·서도·바깥 암초 22곳이 9.35m 공중에 떠 있었다
+       (회장님 제보 16956 "바위가 공중에 떠있어"). 데크에 있을 때는 섬 전체를 데크 해수면에 내려 앉히고
+       포말 평면도 수면 바로 위로 내려(하늘을 가로지르던 하얀 반투명 평면 제거) 옅게 깐다. 2층·타워 층에서는 원래대로 SEA_Y.
+       (deck 판정에 twOnDeck 을 함께 보는 이유 — 텔레포트가 setVistaFloor(1) 로 TW.deckMode 를 잠깐 끄는 프레임에도
+        섬이 9m 위로 튀어 올랐다가 다음 프레임에 내려앉는 깜박임을 없앤다.) */
+    var __isl = state.vistaIsland;
+    if (__isl) {
+      var __islDeck = deck && !on;
+      var __islY = __islDeck ? TW.SEA_DECK : SEA_Y;
+      if (__isl.position.y !== __islY) __isl.position.y = __islY;
+      var __fo1 = __isl.userData.foam, __fo2 = __isl.userData.foam2;
+      if (__fo1) {
+        __fo1.position.y = __islDeck ? 0.10 : 1.2;
+        __fo1.material.opacity = __islDeck ? 0.24 : 0.72;
+      }
+      if (__fo2) {
+        __fo2.position.y = __islDeck ? 0.10 : 2.4;
+        __fo2.material.opacity = __islDeck ? 0.20 : 0.55;
+      }
+    }
     if (!on && !deck) return;
     var t = state.elapsed;
     if (state.vistaShips) updateShips(state.vistaShips, dt, t);
@@ -40764,7 +40823,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '164', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '165', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide', 'dokdo_walk'];
   var LAZY_PRESENT_FN = {
@@ -47346,17 +47405,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=164) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=164) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=164) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -47992,28 +48051,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=164) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=164) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=164) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=164) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=164) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=165) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════
      ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)

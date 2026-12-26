@@ -243,7 +243,7 @@ function dkBuildShapes() {
   S.push({ t: 'rect', x0: DK.DOCK.x0, x1: DK.DOCK.x1, z0: DK.DOCK.z0, z1: DK.DOCK.z1, y: DK.DY, id: 'dock' });
   /* 3) 등대 바위 계단 → 4) 등대 바위 윗면 */
   S.push({ t: 'cap', ax: DK.LH.x, az: DK.LH.stairZ0, bx: DK.LH.x, bz: DK.LH.stairZ1, hw: 0.5, ya: DK.DY, yb: DK.LH.top, id: 'stair' });
-  S.push({ t: 'circ', x: DK.LH.x, z: DK.LH.z + 0.2, r: 2.2, y: DK.LH.top, id: 'rock' });
+  S.push({ t: 'circ', x: DK.LH.x, z: DK.LH.z, r: 2.2, y: DK.LH.top, id: 'rock' });   /* (?v=165) 시각 데크(z H.z)와 중심 일치 — 예전 z+0.2 때문에 북쪽 가장자리 20cm 가 안 보이는 상판이었다 */
   /* 5) 일주 루프 — 27점 닫힌 고리 (수면 위 목재 데크, y = DY) — 징검다리보다 우선(데크 위가 꺼지지 않게) */
   var L = DK.LOOP, N = L.length, segs = [], total = 0;
   for (var k = 0; k < N; k++) {
@@ -251,6 +251,10 @@ function dkBuildShapes() {
     var d = Math.hypot(b[0] - a[0], b[1] - a[1]);
     segs.push({ i: k, ax: a[0], az: a[1], bx: b[0], bz: b[1], len: d, s0: total });
     total += d;
+    /* (?v=165) 선착장 바닥 안에 들어오는 세 구간(25→26, 26→0, 0→1)은 걷기 판정에서 뺀다 —
+       선착장 사각형이 그 자리를 그대로 덮고, 캡슐 끝(반경 1.05)은 선착장 동쪽 난간 밖 물 위까지 삐져나와
+       보이지 않는 상판을 걷게 했다. 나머지 24개 구간(1→2 … 24→25)은 보이는 상판과 1:1. */
+    if (k === 25 || k === 26 || k === 0) continue;
     S.push({ t: 'cap', ax: a[0], az: a[1], bx: b[0], bz: b[1], hw: 1.05, ya: DK.DY, yb: DK.DY, id: 'loop' + k });
   }
   DK.loopSegs = segs; DK.loopLen = total;
@@ -503,11 +507,17 @@ function dkBuildDock(g) {
     var mid = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, len), rail);
     mid.position.set((x0 + x1) / 2, DK.DY + 0.50, (z0 + z1) / 2); mid.rotation.y = ry; grp.add(mid);
   }
-  railRun(D.x0 + 0.1, D.z0 + 0.08, D.x0 + 3.0, D.z0 + 0.08);          // 남쪽(왼쪽)
-  railRun(D.x0 + 5.2, D.z0 + 0.08, D.x1 - 0.08, D.z0 + 0.08);         // 남쪽(오른쪽 — 일주 데크 출구 자리 비움)
-  railRun(D.x1 - 0.08, D.z0 + 0.08, D.x1 - 0.08, D.z1 - 0.08);        // 동쪽 끝
-  railRun(D.x0 + 0.08, D.z1 - 0.08, D.x0 + 4.1, D.z1 - 0.08);         // 북쪽 — 다리 입구 왼쪽
-  railRun(D.x0 + 9.1, D.z1 - 0.08, D.x1 - 0.08, D.z1 - 0.08);         // 북쪽 — 다리 입구 오른쪽
+  /* (?v=165) 난간을 실제 출입구에 맞춘다 — 예전엔 ① 북쪽(z0) 가운데 2.2m 가 이유 없이 비어 있고
+     ② 남쪽 연결 다리 입구 틈(68.7~73.7)이 다리 중심(69.2)과 어긋나 왼쪽 난간이 다리 폭(67.55~70.85)을 1m 넘게 막았으며
+     ③ 서쪽(x0)은 난간이 아예 없어 보이지 않는 벽에 막힌 듯했다.
+     → 북쪽은 빈틈없이, 남쪽은 연결 다리 폭에 딱 맞춘 틈, 동쪽은 탐방로 출구(z -333.4~-331.0)만,
+       서쪽은 탐방로 연결 구간(노드1→2) 자리(z -333.9~-331.7)만 비우고 난간을 세운다. */
+  railRun(D.x0 + 0.08, D.z0 + 0.08, D.x1 - 0.08, D.z0 + 0.08);        // 북쪽(바다 쪽) — 빈틈없이
+  railRun(D.x1 - 0.08, D.z0 + 0.08, D.x1 - 0.08, -333.40);            // 동쪽 끝 — 북쪽 토막
+  railRun(D.x1 - 0.08, -331.00, D.x1 - 0.08, D.z1 - 0.08);            // 동쪽 끝 — 남쪽 토막 (일주 탐방로 동쪽 출구)
+  railRun(D.x0 + 0.08, D.z1 - 0.08, 67.54, D.z1 - 0.08);              // 남쪽 — 연결 다리 입구 왼쪽
+  railRun(70.86, D.z1 - 0.08, D.x1 - 0.08, D.z1 - 0.08);              // 남쪽 — 연결 다리 입구 오른쪽
+  railRun(D.x0 + 0.08, -331.70, D.x0 + 0.08, D.z1 - 0.08);            // 서쪽 — 탐방로 서쪽 출구 남쪽 토막
   /* 선착장 표지 · 오늘의 바람 표지석 */
   var signPost = new THREE.Group();
   signPost.position.set(D.x0 + 1.0, DK.DY, D.z1 - 1.0);
@@ -521,41 +531,59 @@ function dkBuildDock(g) {
 function dkBuildLoop(g) {
   var L = DK.LOOP, N = L.length, wood = dkStd(0xc79a66, 0.88, 0.02), woodDark = dkStd(0x8a6a48, 0.9, 0.02), rail = dkStd(0xc4a877, 0.82, 0.02);
   var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(1, 1, 1), eul = new THREE.Euler();
-  /* 판자 — 노드 2(61.2,-334.1) → 노드 25(74.6,-332.2), 닫힘 구간은 선착장 바닥과 겹치므로 뺀다 */
-  var i0 = 2, i1 = 25, planksPos = [], railsPos = [], postsPos = [], pilesPos = [];
+  /* 판자 — 노드 1→2(선착장에서 나가는 연결 구간) → 노드 25(74.6,-332.2).
+     (?v=165) 예전에는 노드 2부터 그려 선착장 서쪽 가장자리(x 64.6)와 탐방로 첫 판자(61.2,-334.1) 사이
+     약 3.3m 가 빈 물이었는데 걷기 판정(노드 1→2 캡슐)은 그 빈 물 위를 걸을 수 있었다
+     (회장님 제보 16962 "다리가 끊어져 있는데 내가 공중에 떠있네"). 이제 노드 1→2 구간의
+     선착장 안쪽과 겹치는 앞부분만 선착장 가장자리에서 잘라 실제 판자·난간·기둥·파일을 이어 붙인다 —
+     보이는 상판과 걷기 판정(반폭 1.05)이 1:1로 맞는다. */
+  var i0 = 1, i1 = 25, planksPos = [], railsPos = [], postsPos = [], pilesPos = [];
+  var __cn = (function () {      // 연결 구간 1→2 의 잘라내기 위치(단위: 구간 비율 t)
+    var a = L[1], b = L[2], tEdge = (DK.DOCK.x0 - a[0]) / (b[0] - a[0]);   // 중심선이 선착장 서쪽 가장자리를 지나는 t
+    return { t0: dkClamp(tEdge - 0.12, 0, 0.9), tRail: dkClamp(tEdge + 0.08, 0, 0.95) };
+  })();
   for (var k = i0; k < i1; k++) {
     var a = L[k], b = L[(k + 1) % N];
     var dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz);
-    var np = Math.max(1, Math.round(len / 0.62));
+    var isCn = (k === 1);
+    var tA = isCn ? __cn.t0 : 0, tR = isCn ? __cn.tRail : 0;
+    var segLen = (1 - tA) * len, railLen = (1 - tR) * len;
+    var drop = (k === 1) ? 0.008 : ((k % 2) ? 0.003 : 0);   // 연결 구간 8mm · 홀수 구간 3mm 낮춰 이음매 z-파이팅 없음
+    var np = Math.max(1, Math.round(segLen / 0.62));
+    /* (?v=165) 판자 길이를 간격(segLen/np)에 맞춰 구간 시작·끝(노드)까지 빈틈없이 깐다 —
+       예전 0.54 판자는 노드 앞뒤로 7cm 씩 비고 판자 사이사이도 8cm 뜨어,
+       굽은 곳 노드의 둥근 걷기 판정(반지름 1.05) 바깥 모서리 부분이 빈 물로 뚫려 보였다. */
+    var pLen = (segLen / np) + 0.02;
     for (var j = 0; j < np; j++) {
-      var t = (j + 0.5) / np;
-      planksPos.push([a[0] + dx * t, DK.DY - 0.035, a[1] + dz * t, yaw]);
+      var t = tA + (1 - tA) * (j + 0.5) / np;
+      planksPos.push([a[0] + dx * t, DK.DY - 0.035 - drop, a[1] + dz * t, yaw, pLen / 0.54]);
     }
-    /* 난간 — 양옆 */
+    /* 난간 — 양옆 (연결 구간은 선착장 가장자리 바깥부터) */
     var nx = dz / len, nz = -dx / len;
+    var rax = a[0] + dx * tR, raz = a[1] + dz * tR;
     for (var s = -1; s <= 1; s += 2) {
       var off = 1.02 * s;
-      var ax = a[0] + nx * off, az = a[1] + nz * off, bx = b[0] + nx * off, bz = b[1] + nz * off;
-      railsPos.push([(ax + bx) / 2, DK.DY + 0.84, (az + bz) / 2, yaw, len]);
-      var nP = Math.max(1, Math.round(len / 2.1));
+      var ax = rax + nx * off, az = raz + nz * off, bx = b[0] + nx * off, bz = b[1] + nz * off;
+      railsPos.push([(ax + bx) / 2, DK.DY + 0.84 - drop, (az + bz) / 2, yaw, railLen]);
+      var nP = Math.max(1, Math.round(railLen / 2.1));
       for (var p = 0; p <= nP; p++) {
         var tp = p / nP;
-        postsPos.push([ax + (bx - ax) * tp, DK.DY + 0.40, az + (bz - az) * tp]);
+        postsPos.push([ax + (bx - ax) * tp, DK.DY + 0.40 - drop, az + (bz - az) * tp]);
       }
     }
     /* 파일 */
-    var nF = Math.max(1, Math.round(len / 4.2));
+    var nF = Math.max(1, Math.round(segLen / 4.2));
     for (var f = 0; f <= nF; f++) {
-      var tf = f / nF;
-      pilesPos.push([a[0] + dx * tf, DK.DY - 1.35, a[1] + dz * tf]);
+      var tf = tA + (1 - tA) * f / nF;
+      pilesPos.push([a[0] + dx * tf, DK.DY - 1.35 - drop, a[1] + dz * tf]);
     }
     /* 세로 들보 */
-    var beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, len), woodDark);
-    beam.position.set((a[0] + b[0]) / 2, DK.DY - 0.17, (a[1] + b[1]) / 2); beam.rotation.y = yaw; g.add(beam);
+    var beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, segLen), woodDark);
+    beam.position.set(a[0] + dx * (tA + 1) / 2, DK.DY - 0.17 - drop, a[1] + dz * (tA + 1) / 2); beam.rotation.y = yaw; g.add(beam);
   }
   var plankMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(2.24, 0.07, 0.54), wood, planksPos.length);
   planksPos.forEach(function (r, idx) {
-    pos.set(r[0], r[1], r[2]); q.setFromEuler(eul.set(0, r[3], 0)); scl.set(1, 1, 1);
+    pos.set(r[0], r[1], r[2]); q.setFromEuler(eul.set(0, r[3], 0)); scl.set(1, 1, r[4] || 1);
     m4.compose(pos, q, scl); plankMesh.setMatrixAt(idx, m4);
   });
   plankMesh.instanceMatrix.needsUpdate = true; g.add(plankMesh);
@@ -580,6 +608,18 @@ function dkBuildLoop(g) {
     m4.compose(pos, q, scl); pileMesh.setMatrixAt(idx, m4);
   });
   pileMesh.instanceMatrix.needsUpdate = true; g.add(pileMesh);
+
+  /* ⬤ (?v=165) 굽은 곳 노드 둥근 판 — 걷기 판정은 노드마다 반지름 1.05 원(캡슐 끝)인데 판자는 각 구간 직사각형이라
+     굽는 바깥쪽 모서리에 부채꼴 빈 물이 뚫려 있었다(노드10·17·23 등). 노드마다 반지름 1.10 둥근 판을
+     판자보다 6mm 낮게 깔아 걷기 판정과 보이는 상판을 1:1 로 맞춘다(일직선 구간에선 판자 폭 안에 묻혀 안 보인다). */
+  var padPos = [];
+  for (var pk = 2; pk <= 24; pk++) padPos.push(L[pk]);
+  var padMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.10, 1.10, 0.07, 14), wood, padPos.length);
+  padPos.forEach(function (pt, idx) {
+    pos.set(pt[0], DK.DY - 0.035 - 0.006, pt[1]); q.setFromEuler(eul.set(0, 0, 0)); scl.set(1, 1, 1);
+    m4.compose(pos, q, scl); padMesh.setMatrixAt(idx, m4);
+  });
+  padMesh.instanceMatrix.needsUpdate = true; g.add(padMesh);
 
   /* 전망 포인트 — (77.2,-340.3) 곁의 살짝 넓은 쉼터 판 + 벤치 + 표지 */
   var V = DK.VIEW;
@@ -662,21 +702,23 @@ function dkBuildLighthouse(g) {
   var ring = new THREE.Mesh(new THREE.TorusGeometry(H.platformR - 0.08, 0.035, 6, 26, Math.PI * 1.62), dkStd(0xc4a877, 0.82, 0.02));
   ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI * 0.68; ring.position.y = top + 0.78; gy.add(ring);
 
-  /* ③ 계단 — 데크(1.02) → 바위 윗면(2.1), 5칸 */
+  /* ③ 계단 — 데크(1.02) → 바위 윗면(2.1), 5칸
+     (?v=165) 예전에는 gy 그룹이 이미 (H.x,0,H.z) 에 놓여 있는데도 자식 좌표를 절대 좌표(H.x, …, z)로 넣어
+     계단·기둥 10개·손잡이 2개가 먼바다(≈114,-678) 하늘에 둥둥 떠 있었다 — 등대 바위 자리로 바로잡는다. */
   var stZ0 = H.stairZ0, stZ1 = H.stairZ1, nStep = 5;
   for (var s = 0; s < nStep; s++) {
     var t = (s + 0.5) / nStep;
     var st = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.34), dkStd(0xb08655, 0.86, 0.02));
-    st.position.set(H.x, dkLerp(DK.DY, top, t) - 0.03, dkLerp(stZ0, stZ1, t)); gy.add(st);
+    st.position.set(0, dkLerp(DK.DY, top, t) - 0.03, dkLerp(stZ0, stZ1, t) - H.z); gy.add(st);
     var lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), dkStd(0x8a6a48, 0.9, 0.02));
-    lg.position.set(H.x - 0.48, dkLerp(DK.DY, top, t) - 0.3, dkLerp(stZ0, stZ1, t)); gy.add(lg);
-    var lg2 = lg.clone(); lg2.position.x = H.x + 0.48; gy.add(lg2);
+    lg.position.set(-0.48, dkLerp(DK.DY, top, t) - 0.3, dkLerp(stZ0, stZ1, t) - H.z); gy.add(lg);
+    var lg2 = lg.clone(); lg2.position.x = 0.48; gy.add(lg2);
   }
   /* 계단 양옆 손잡이 */
   [-0.5, 0.5].forEach(function (sx) {
     var len = Math.hypot(stZ1 - stZ0, top - DK.DY);
     var hand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, len), dkStd(0xc4a877, 0.82, 0.02));
-    hand.position.set(H.x + sx, (DK.DY + top) / 2 + 0.86, (stZ0 + stZ1) / 2);
+    hand.position.set(sx, (DK.DY + top) / 2 + 0.86, (stZ0 + stZ1) / 2 - H.z);
     hand.rotation.x = Math.atan2(top - DK.DY, stZ1 - stZ0) * -1;
     gy.add(hand);
   });
@@ -829,16 +871,60 @@ var DK_HW_SPOTS = [
   [86, -340, 15.0], [88, -340, 17.0], [86, -342, 12.0], [88, -342, 16.0], [86, -338, 16.0], [88, -338, 18.0], [84, -344, 12.0]
 ];
 function dkBuildFlowers(g) {
-  var spots = DK_HW_SPOTS;
+  /* 🌸 해국(갯국) 군락 — (?v=165) 예전에는 DK_HW_SPOTS 의 y(12~25m)가 고정값이라 섬이 데크 바다(-0.35m)에
+     내려앉은 지금은 바위와 상관없이 하늘에 둥둥 떠 있었다(회장님 제보 16960 "하늘위 파란 것들이 많이 떠 있는데 뭐야?").
+     이제 실제 독도 암석(isl.userData.rocks)에 위→아래 Raycaster 를 쏘아 표면 높이를 얻은 자리에만 심고,
+     바위가 닿지 않거나(물 위) · 급경사면 · 물에 잠기는 발치는 건너뛴다. */
+  var isl = (typeof state !== 'undefined' && state) ? state.vistaIsland : null;
+  var rocks = (isl && isl.userData && isl.userData.rocks) ? isl.userData.rocks : [];
+  var spots = [];
+  var surfaceAt = null;
+  if (isl && rocks.length) {
+    var rc = new THREE.Raycaster(); rc.layers.enableAll();
+    var down = new THREE.Vector3(0, -1, 0), rp = new THREE.Vector3();
+    isl.updateMatrixWorld(true);
+    /* 섬이 2층 바다(9m)에 있든 데크 바다(-0.35m)에 있든, 데크 해수면 기준 높이로 환산한다 */
+    var seaDeck = (typeof TW !== 'undefined' && TW && TW.SEA_DECK != null) ? TW.SEA_DECK : -0.35;
+    var shift = isl.position.y - seaDeck;
+    surfaceAt = function (x, z) {
+      rc.set(rp.set(x, 400, z), down);
+      var hh = rc.intersectObjects(rocks, false);
+      return hh.length ? hh[0].point.y - shift : null;
+    };
+    for (var si = 0; si < DK_HW_SPOTS.length; si++) {
+      var sp0 = DK_HW_SPOTS[si];
+      var y0 = surfaceAt(sp0[0], sp0[1]);
+      if (y0 == null || y0 < 0.8) continue;                        // 바위 없음(물 위) · 물에 잠기는 발치 → 제외
+      var steep = false;
+      for (var qd = 0; qd < 4; qd++) {
+        var qy = surfaceAt(sp0[0] + [0.6, -0.6, 0, 0][qd], sp0[1] + [0, 0, 0.6, -0.6][qd]);
+        if (qy == null || Math.abs(qy - y0) > 1.1) { steep = true; break; }
+      }
+      if (steep) continue;
+      spots.push([sp0[0], sp0[1], y0]);
+    }
+  }
+  if (!spots.length) return;
+  /* 무작위로 살짝 옮긴 자리에서 표면 높이를 다시 재서, 잎이 바위에서 떠 있지 않게 한다(?v=165) */
+  var seed = 7;
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  var placed = [];
+  for (var pi = 0; pi < spots.length; pi++) {
+    var sx0 = spots[pi][0] + (rnd() - 0.5) * 1.4, sz0 = spots[pi][1] + (rnd() - 0.5) * 1.2;
+    var jy = surfaceAt ? surfaceAt(sx0, sz0) : spots[pi][2];
+    if (jy == null || jy < 0.8 || Math.abs(jy - spots[pi][2]) > 0.9) continue;
+    placed.push([sx0, sz0, jy]);
+  }
+  if (!placed.length) return;
+  spots = placed;
   var leaf = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.36, 0), dkStd(0x3d6a45, 0.95, 0.0), spots.length);
   var bloomN = spots.length * 3;
   var bloom = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.085, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 }), bloomN);
   var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), e = new THREE.Euler();
   var cols = [new THREE.Color(dkSrgb(0xc7b4ea)), new THREE.Color(dkSrgb(0xe7dbf7)), new THREE.Color(dkSrgb(0xd9a9cf))];
-  var bi = 0, seed = 7;
-  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  var bi = 0;
   for (var i = 0; i < spots.length; i++) {
-    var sp = spots[i], sx = sp[0] + (rnd() - 0.5) * 1.4, sz = sp[1] + (rnd() - 0.5) * 1.2, sy = sp[2] + 0.14;
+    var sp = spots[i], sx = sp[0], sz = sp[1], sy = sp[2] + 0.06;   // 잎 아랫면이 바위에 0.14m 정도 묻혀 빈틈 없음
     p.set(sx, sy, sz); q.setFromEuler(e.set(0, rnd() * 6.3, 0)); s.set(1.0 + rnd() * 0.5, 0.55, 1.0 + rnd() * 0.5);
     m4.compose(p, q, s); leaf.setMatrixAt(i, m4);
     for (var k = 0; k < 3; k++) {

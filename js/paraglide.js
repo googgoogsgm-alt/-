@@ -1,4 +1,4 @@
-/* paraglide.js — ?v=164 1단계-B 지연 로딩 청크 · 원본 src/paraglide.js · build.py 가 생성(직접 수정하지 말 것) */
+/* paraglide.js — ?v=165 1단계-B 지연 로딩 청크 · 원본 src/paraglide.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -783,10 +783,22 @@ function pgEnhanceDokdo(isl) {
   isl.add(pier);
   isl.userData.pier = pier;
 
-  /* 등대 디테일 — 빨간 줄무늬를 두른 하얀 등대(동도 정상) */
+  /* 등대 디테일 — 빨간 줄무늬를 두른 하얀 등대(동도 정상)
+     (?v=165) 예전처럼 (33,62) 로 강제로 옮기면 암봉 밑동을 5.5 내리고 실제 표면에 앉힌 등대가
+     다시 봉우리 위 공중에 뜰 수 있다 — 실제 바위 표면(isl.userData.rocks)에 레이캐스트로 앉힌다. */
   var lh = isl.userData.lighthouse;
   if (lh) {
-    lh.position.set(33, 62, -2);
+    var __lhSeat = 54;
+    try {
+      if (isl.userData.rocks && isl.userData.rocks.length) {
+        isl.updateMatrixWorld(true);
+        var __lhRC = new THREE.Raycaster(); __lhRC.layers.enableAll();
+        __lhRC.set(new THREE.Vector3(33, 300, -2).applyMatrix4(isl.matrixWorld), new THREE.Vector3(0, -1, 0));
+        var __lhHits = __lhRC.intersectObjects(isl.userData.rocks, false);
+        if (__lhHits.length) __lhSeat = isl.worldToLocal(__lhHits[0].point.clone()).y - 2.4;
+      }
+    } catch (eLhSeat) {}
+    lh.position.set(33, __lhSeat, -2);
     for (var b = 0; b < lh.children.length; b++) { lh.children[b].position.y += 1.5; }
     var band = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, 2.2, 12), pgStdMat({ color: 0xc9372f, roughness: 0.6 }));
     band.position.y = 5.4; lh.add(band);
