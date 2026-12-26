@@ -3463,7 +3463,7 @@ var DDL = {
   ],
   master: false, towerOn: true, sphereOn: true, night: false,
   themeIdx: 0, active: false, panelOpen: false, uiBound: false,
-  towerGroup: null, towerMats: [], sphereGroup: null, sphereMat: null,
+  towerGroup: null, towerMats: [], towerParts: null, sphereGroup: null, sphereMat: null,
   atlas: null, atlasCv: null, atlasCtx: null, nightTex: null, dayTex: null,
   tick: { loaded: false, pnl: 0, count: 0, win: 0, lose: 0 },
   tickKey: '', tickText: '',
@@ -3839,7 +3839,7 @@ function ddlTowerMat(d) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: u.uTime, uTheme: u.uTheme, uSign: u.uSign, uMktCol: u.uMktCol,
-      uTickOff: u.uTickOff, uAtlas: u.uAtlas, uTopBands: u.uTopBands, uPhotoDim: u.uPhotoDim,
+      uTickOff: u.uTickOff, uAtlas: u.uAtlas, uTopBands: u.uTopBands, uPhotoDim: { value: 0 },
       uBaseY: { value: d.baseY }, uHeight: { value: d.height },
       uTickBand: { value: new THREE.Vector2(d.tickY, d.tickH) },
       uTickRepeat: { value: d.tickRepeat }, uTopRepeat: { value: d.topRepeat || 1 }
@@ -3859,9 +3859,11 @@ function ddlBuildTowerShow(g) {
   grp.name = 'dokdolight-tower';
   grp.visible = false;
   var defs = [];
+  if (!DDL.towerParts) DDL.towerParts = {};
   var wTop = TW.WING_TOP - 0.12, y0 = TW.SEA + 0.12, wh = wTop - y0;
   [-1, 1].forEach(function (side) {
     defs.push({
+      part: side < 0 ? 'left_wing' : 'right_wing',   // ✨ (?v=159) 부위별 감광 — 왼쪽(서도) 날개 / 오른쪽(동도) 날개
       geo: ddlWrapGeo(TW.WING_W + 1.1, TW.WING_D + 1.1, (TW.WING_W - 4.0) + 1.1, (TW.WING_D - 5.0) + 1.1, wh),
       x: side * TW.WING_CX, y: y0, z: TW.WING_CZ,
       baseY: y0, height: wh, tickY: 98, tickH: 16, tickRepeat: 1
@@ -3870,18 +3872,23 @@ function ddlBuildTowerShow(g) {
   var B = TW.BRIDGE;
   var by0 = B.y + 0.3, bh = B.h - 0.35;
   defs.push({
+    part: 'bridge',
     geo: ddlWrapGeo((B.x1 - B.x0) + 1.1, (B.z1 - B.z0) + 1.1, (B.x1 - B.x0) + 1.1, (B.z1 - B.z0) + 1.1, bh),
     x: 0, y: by0, z: (B.z0 + B.z1) / 2,
     baseY: by0, height: bh, tickY: by0 + 0.45, tickH: bh - 0.9, tickRepeat: 4
   });
   var my0 = TW.Y120TOP + 0.08, mh = TW.Y200 - my0;
   defs.push({
+    part: 'central',
     geo: ddlWrapGeo(46 + 1.1, 32 + 1.1, 36 + 1.1, 26 + 1.1, mh),
     x: 0, y: my0, z: TW.MAIN_CZ,
     baseY: my0, height: mh, tickY: 468, tickH: 22, tickRepeat: 1
   });
   defs.forEach(function (d) {
+    /* ✨ (?v=159) 외벽 부위마다 uPhotoDim uniform 을 따로 가진다 — 사진이 올라간 부위만 소등하고
+       반대쪽 타워·다른 부위는 선택 테마 빛을 그대로 유지하기 위해(기존에는 하나를 공유해 전체 소등) */
     var mat = ddlTowerMat(d);
+    if (d.part) DDL.towerParts[d.part] = mat;
     var m = new THREE.Mesh(d.geo, mat);
     m.position.set(d.x, d.y, d.z);
     m.frustumCulled = true;
@@ -3972,8 +3979,35 @@ var DDL_PH = {
   /* ✨ (?v=156) WebGL 컨텍스트 손실/복원 안전장치 — ctxLost: 지금 컨텍스트가 끊긴 상태,
      ctxTimer: 자동 복구 재시도 타이머, ctxRetries: restoreContext() 시도 횟수, recTries: 셰이더 재컴파일 횟수 */
   ctxBound: false, ctxLost: false, ctxTimer: 0, ctxRetries: 0, recTries: 0, ctxToldAt: 0, ctxExt: null, ctxTimes: [], ctxLostAt: 0,
-  capOverride: null       // 검증용 — 해상도 상한 A/B 비교(기본 null = 기기별 자동)
+  capOverride: null,      // 검증용 — 해상도 상한 A/B 비교(기본 null = 기기별 자동)
+  /* ✨ (?v=159) 외벽 부위별 사진 감광(0=테마 빛 그대로 · 1=어두운 유리캔버스) — left_wing·right_wing·bridge·central */
+  partDim: { left_wing: 0, right_wing: 0, bridge: 0, central: 0 }
 };
+
+/* ✨ (?v=159) 사진 투사 부위별 감광 목표값 — 사진이 올라간 벽면 뒤만 어둡게(1),
+   사진이 없는 반대쪽 타워·다른 부위는 0(테마 레이저 빛 그대로). 전체 타워일 때만 전체 소등. */
+function ddlPhotoPartTargets() {
+  var o = { left_wing: 0, right_wing: 0, bridge: 0, central: 0 };
+  if (!(DDL.master && DDL_PH.active && DDL_PH.items.length)) return o;
+  var t = DDL_PH.target;
+  if (t === 'right_wing') o.right_wing = 1;
+  else if (t === 'central') o.central = 1;
+  else if (t === 'bridge') o.bridge = 1;
+  else { o.left_wing = 1; o.right_wing = 1; o.bridge = 1; o.central = 1; }
+  return o;
+}
+function ddlPhotoPartDimApply() {
+  var parts = DDL.towerParts; if (!parts) return;
+  for (var k in parts) {
+    var m = parts[k];
+    if (m && m.uniforms && m.uniforms.uPhotoDim) m.uniforms.uPhotoDim.value = Math.max(0, Math.min(1, +DDL_PH.partDim[k] || 0));
+  }
+}
+function ddlPhotoPartDimSnap() {
+  var t = ddlPhotoPartTargets();
+  for (var k in t) DDL_PH.partDim[k] = t[k];
+  ddlPhotoPartDimApply();
+}
 
 /* ✨ (?v=156) 유한수 가드 — view/zoom 전환 중 NaN·무한대가 카메라·화각에 들어오지 않게 */
 function ddlFin(v, d) { v = +v; return isFinite(v) ? v : d; }
@@ -4704,6 +4738,7 @@ function ddlPhotoClear() {
   }
   if (DDL_PH.washMat) DDL_PH.washMat.uniforms.uPal.value = null;
   DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0);     // ✨ (?v=154) 오른쪽 날개 외벽 원래 밝기로 복원
+  ddlPhotoPartDimSnap();                            // ✨ (?v=159) 부위별 감광 0 — 타워 전체 테마 빛 복원
   ddlShowExit();                       // ✨ 몰입 감상 모드 종료 — HUD 복귀 · 파도 복원 · 음악 정지
   ddlApplyVisibility();
   ddlSyncUI();
@@ -4719,6 +4754,13 @@ function ddlPhotoTick(dt) {
   var wantDim = (DDL_PH.items.length && DDL.master && DDL_PH.target === 'right_wing') ? 1 : 0;
   DDL_PH.wingDim += (wantDim - DDL_PH.wingDim) * Math.min(1, dt * (wantDim > DDL_PH.wingDim ? 3.2 : 5.0));
   ddlPhotoWingDimApply(DDL_PH.wingDim);
+  /* ✨ (?v=159) 부위별 감광 — 사진이 올라간 부위만 부드럽게 1로, 반대쪽 타워는 0 유지 */
+  var pTgt = ddlPhotoPartTargets();
+  for (var pk in pTgt) {
+    var pc = +DDL_PH.partDim[pk] || 0, pt2 = pTgt[pk];
+    DDL_PH.partDim[pk] = pc + (pt2 - pc) * Math.min(1, dt * (pt2 > pc ? 3.6 : 5.0));
+  }
+  ddlPhotoPartDimApply();
   if (!DDL_PH.mesh || !DDL_PH.mesh.visible) return;
   var n = DDL_PH.items.length;
   if (!n) return;
@@ -4912,7 +4954,8 @@ function ddlPhotoState() {
     zoomK: +(+DDL_PH.zoomK || 1).toFixed(3),
     zoom: +(+state.zoom || 1).toFixed(3),
     droneFov: (state.towerCam && state.towerCam.fov) ? +state.towerCam.fov.toFixed(2) : null,
-    towerDim: (DDL.u && DDL.u.uPhotoDim) ? DDL.u.uPhotoDim.value : 0,
+    towerDim: (function () { var m = 0, pd = DDL_PH.partDim || {}; for (var k in pd) m = Math.max(m, +pd[k] || 0); return +m.toFixed(3); })(),
+    partDim: (function () { var o = {}, pd = DDL_PH.partDim || {}; for (var k in pd) o[k] = +((+pd[k]) || 0).toFixed(3); return o; })(),
     shotOpen: !!DDL_PH.shotOpen, lastShot: DDL_PH.lastShot,
     slide: DDL_PH.items.length > 1,
     show: ddlShowActive(),
@@ -4929,9 +4972,31 @@ function ddlPhotoCountText() {
   if (lg === 'en') return '📷 ' + n + (n > 1 ? ' photos · ' + i + '/' + n : ' photo');
   return '📷 ' + n + '장' + (n > 1 ? ' · ' + i + '/' + n : '');
 }
+/* ✨ (?v=159) 몰입 감상 하단 바 1인칭 ↔ 3인칭 전환 버튼 문구 — 기존 #btn-view(#view-label) 와 같은 규칙:
+   지금 시점의 '반대(누르면 바뀔)' 시점을 짧게 보여 준다. KO 1인칭/3인칭 · EN 1st/3rd · JA 1人称/3人称 */
+function ddlViewShortLabel(toFirstPerson) {
+  var lg = 'ko';
+  try { if (typeof I18N !== 'undefined' && I18N.get) lg = I18N.get(); } catch (e) {}
+  if (toFirstPerson) return lg === 'ja' ? '1人称' : (lg === 'en' ? '1st' : '1인칭');
+  return lg === 'ja' ? '3人称' : (lg === 'en' ? '3rd' : '3인칭');
+}
+function ddlViewShortAria(toFirstPerson) {
+  var lg = 'ko';
+  try { if (typeof I18N !== 'undefined' && I18N.get) lg = I18N.get(); } catch (e) {}
+  if (toFirstPerson) return lg === 'ja' ? '1人称に切替' : (lg === 'en' ? 'Switch to 1st person' : '1인칭으로 전환');
+  return lg === 'ja' ? '3人称に切替' : (lg === 'en' ? 'Switch to 3rd person' : '3인칭으로 전환');
+}
 function ddlPhotoSyncUI() {
   var pc = $('ddlPhotoCount');
   if (pc) pc.textContent = ddlPhotoCountText();
+  /* ✨ (?v=159) 몰입 감상 하단 바 — 1인칭 ↔ 3인칭 전환 버튼(#ddlShowView)을 지금 시점·언어와 동기화 */
+  var svb = $('ddlShowView');
+  if (svb) {
+    var to1p = !state.firstPerson;      // 누르면 바뀔 시점(기존 #btn-view(#view-label) 와 같은 규칙)
+    svb.textContent = ddlViewShortLabel(to1p);
+    svb.setAttribute('aria-label', ddlViewShortAria(to1p));
+    svb.setAttribute('title', ddlViewShortAria(to1p));
+  }
   var mw = $('ddlPhotoModes');
   if (mw) {
     var mb = mw.querySelectorAll('[data-ph-mode]');
@@ -4976,6 +5041,12 @@ function ddlPhotoInitUI() {
   var ov = $('ddlShot'); if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) ddlShotClose(); });
   /* ✨ (?v=153) 몰입 감상 모드 하단 최소 조작 (✕ 끝내기 · 📸 · 🎵) */
   var se = $('ddlShowEnd'); if (se) se.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoClear(); });
+  /* ✨ (?v=159) 하단 바 1인칭 ↔ 3인칭 전환 — 기존 #btn-view 와 같은 toggleView() 를 불러 동기화 */
+  var svw = $('ddlShowView'); if (svw) svw.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (typeof toggleView === 'function') toggleView();
+    ddlPhotoSyncUI();
+  });
   var ss = $('ddlShowShot'); if (ss) ss.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoShot(); });
   var sm = $('ddlShowMusic'); if (sm) sm.addEventListener('click', function (e) { e.preventDefault(); ddlMusicSheetToggle(); });
   /* ✨ (?v=154 후속) 몰입 감상 하단 바 — − / ＋ 화면 확대·축소 */
@@ -6063,7 +6134,11 @@ function ddlApplyVisibility() {
   if (DDL_PH.mesh) DDL_PH.mesh.visible = photoV;
   if (DDL_PH.wash) DDL_PH.wash.visible = !!(photoV && DDL_PH.target === 'right_wing');
   DDL_PH.visible = photoV;
-  if (!photoV) { DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0); }
+  if (!photoV) {
+    DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0);
+    for (var pk0 in DDL_PH.partDim) DDL_PH.partDim[pk0] = 0;   // ✨ (?v=159) 사진이 없으면 부위별 감광 0 — 테마 빛 전체 복원
+    ddlPhotoPartDimApply();
+  }
   if (DDL.u && DDL.u.uPhotoDim) DDL.u.uPhotoDim.value = photoV ? 1 : 0;
   DDL.active = towerV || sphereV;
 }

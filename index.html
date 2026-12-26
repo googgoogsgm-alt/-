@@ -423,6 +423,8 @@
   .dds-bar-btn.dds-zoom{padding:7px 9px;min-width:30px;font-size:14px;line-height:1;letter-spacing:0}
   .dds-zoom-val{min-width:36px;text-align:center;font-size:10.5px;font-weight:900;line-height:1;color:#ffe9b0;letter-spacing:-.2px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #ddlShowBar .dds-zoom:disabled{opacity:.36}
+  /* ✨ (?v=159) 몰입 감상 하단 바 1인칭 ↔ 3인칭 전환 (기존 #btn-view 와 동기화) */
+  #ddlShowView{padding:7px 10px;background:rgba(120,180,255,.22);border:1px solid rgba(154,212,255,.40);min-width:42px;text-align:center}
   #ddlShowMusic.on{background:linear-gradient(140deg,#2a6a9e,#1f4a72);border:1px solid rgba(154,212,255,.65)}
   #ddlMusicSheet{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;
     width:min(288px,calc(100vw - 24px));padding:9px 10px 8px;border-radius:15px;background:rgba(8,18,34,.86);border:1px solid rgba(154,212,255,.35);
@@ -5693,6 +5695,7 @@
   <button type="button" class="dds-bar-btn dds-zoom" id="ddlShowZoomOut" aria-label="축소" title="축소" data-i18n-aria="ddl_zoom_out_aria" data-i18n-title="ddl_zoom_out_aria">−</button>
   <span class="dds-zoom-val" id="ddlShowZoomVal" aria-live="polite">1.2×</span>
   <button type="button" class="dds-bar-btn dds-zoom" id="ddlShowZoomIn" aria-label="확대" title="확대" data-i18n-aria="ddl_zoom_in_aria" data-i18n-title="ddl_zoom_in_aria">＋</button>
+  <button type="button" class="dds-bar-btn" id="ddlShowView" aria-label="3인칭으로 전환" title="3인칭으로 전환">3인칭</button>
   <button type="button" class="dds-bar-btn" id="ddlShowShot" aria-label="기념샷 저장" title="기념샷 저장" data-i18n-aria="ddl_shot_save_plain" data-i18n-title="ddl_shot_save_plain">📸</button>
   <button type="button" class="dds-bar-btn" id="ddlShowMusic" aria-label="레이저 쇼 음악" title="레이저 쇼 음악" aria-expanded="false" data-i18n-aria="ddl_show_music_aria" data-i18n-title="ddl_show_music_aria">🎵</button>
 </div>
@@ -22549,7 +22552,9 @@
     /* ⛶ (?v=141) 풀 돔 뷰 · 돔 안 1인칭 — 돔 천정(제니스)까지 올려다본다 */
     if (state.lcDomeFs) return [-1.42, 0.95];
     if (state.firstPerson && state.avatar && typeof inLiveLounge === 'function' && inLiveLounge(state.avatar.position.x, state.avatar.position.z)) return [-1.35, 0.95];
-    return state.firstPerson ? [-0.9, 0.9] : [-0.25, 1.05];
+    /* ✨ (?v=159) 위쪽 시선 상한 확장 — 1인칭·3인칭 모두 손가락으로 화면을 끌어 200층 타워 꼭대기·첨탑·밤하늘까지
+       올려다본다 (짐벌 락을 피한 ≈78° · ≈77°). 예전 3인칭 상한 −0.25rad(14°)는 타워가 조금만 보였다. */
+    return state.firstPerson ? [-1.36, 0.9] : [-1.34, 1.05];
   }
   function clampPitch(v) { var r = pitchRange(); return clamp(v, r[0], r[1]); }
 
@@ -22909,6 +22914,15 @@
       focus.z += (a.z - focus.z) * squeeze * 0.72;
       focus.y += ((1.35 + a.y) - focus.y) * squeeze * 0.55;
     }
+    /* ✨ (?v=159) 3인칭 올려다보기 — 위로 드래그한 각(−pitch)만큼 시선점을 카메라 위로 올려
+       200층 타워 꼭대기·옥탑·밤하늘까지 올려다본다. 예전에는 카메라가 바닥 높이(camLow)에 닿으면
+       시선점이 늘 1.44m 에 고정돼 수평 언저리에서 더 올라가지 못했다. */
+    if (!sitFree && !cinemaSeat && !officeSeat && state.pitch < 0) {
+      var upA = Math.min(1.38, -state.pitch);
+      var hDist = Math.hypot(focus.x - desired.x, focus.z - desired.z);
+      var upY = desired.y + Math.tan(upA) * Math.max(0.6, hDist);
+      if (upY > focus.y) focus.y = Math.min(upY, a.y + 850);
+    }
 
     /* 🎬 영화관 좌석에 앉았을 때 — 뒷줄 의자·아바타 머리에 가리지 않고
        앞 대형 스크린이 한눈에 들어오도록 카메라를 좌석 뒤 4.2m·높이 2.55m 에 두고
@@ -22958,6 +22972,9 @@
     state.camLook.lerp(focus, f);
     /* 🌊 (?v=93) 힐링존 선베드는 카메라를 바닥 가까이(0.9m) 눕힌다 — 고층 camLow(2.05m) 클램프에서 예외 */
     if (!(seatC && seatC.kind === 'heal') && state.camPos.y < camLow - 0.05) state.camPos.y = camLow - 0.05;
+    /* ✨ (?v=159) 안전 클램프 — 3인칭에서 고개를 높이 들어도 카메라가 바닥·바다 아래로 뚫고 내려가지 않는다 */
+    var camFloorMin = fY + 0.35;
+    if (!isFinite(state.camPos.y) || state.camPos.y < camFloorMin) state.camPos.y = camFloorMin;
     cam.position.copy(state.camPos);
     cam.lookAt(state.camLook);
   }
@@ -40203,7 +40220,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '158', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '159', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide'];
   var LAZY_PRESENT_FN = {
@@ -43887,7 +43904,7 @@ var DDL = {
   ],
   master: false, towerOn: true, sphereOn: true, night: false,
   themeIdx: 0, active: false, panelOpen: false, uiBound: false,
-  towerGroup: null, towerMats: [], sphereGroup: null, sphereMat: null,
+  towerGroup: null, towerMats: [], towerParts: null, sphereGroup: null, sphereMat: null,
   atlas: null, atlasCv: null, atlasCtx: null, nightTex: null, dayTex: null,
   tick: { loaded: false, pnl: 0, count: 0, win: 0, lose: 0 },
   tickKey: '', tickText: '',
@@ -44263,7 +44280,7 @@ function ddlTowerMat(d) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: u.uTime, uTheme: u.uTheme, uSign: u.uSign, uMktCol: u.uMktCol,
-      uTickOff: u.uTickOff, uAtlas: u.uAtlas, uTopBands: u.uTopBands, uPhotoDim: u.uPhotoDim,
+      uTickOff: u.uTickOff, uAtlas: u.uAtlas, uTopBands: u.uTopBands, uPhotoDim: { value: 0 },
       uBaseY: { value: d.baseY }, uHeight: { value: d.height },
       uTickBand: { value: new THREE.Vector2(d.tickY, d.tickH) },
       uTickRepeat: { value: d.tickRepeat }, uTopRepeat: { value: d.topRepeat || 1 }
@@ -44283,9 +44300,11 @@ function ddlBuildTowerShow(g) {
   grp.name = 'dokdolight-tower';
   grp.visible = false;
   var defs = [];
+  if (!DDL.towerParts) DDL.towerParts = {};
   var wTop = TW.WING_TOP - 0.12, y0 = TW.SEA + 0.12, wh = wTop - y0;
   [-1, 1].forEach(function (side) {
     defs.push({
+      part: side < 0 ? 'left_wing' : 'right_wing',   // ✨ (?v=159) 부위별 감광 — 왼쪽(서도) 날개 / 오른쪽(동도) 날개
       geo: ddlWrapGeo(TW.WING_W + 1.1, TW.WING_D + 1.1, (TW.WING_W - 4.0) + 1.1, (TW.WING_D - 5.0) + 1.1, wh),
       x: side * TW.WING_CX, y: y0, z: TW.WING_CZ,
       baseY: y0, height: wh, tickY: 98, tickH: 16, tickRepeat: 1
@@ -44294,18 +44313,23 @@ function ddlBuildTowerShow(g) {
   var B = TW.BRIDGE;
   var by0 = B.y + 0.3, bh = B.h - 0.35;
   defs.push({
+    part: 'bridge',
     geo: ddlWrapGeo((B.x1 - B.x0) + 1.1, (B.z1 - B.z0) + 1.1, (B.x1 - B.x0) + 1.1, (B.z1 - B.z0) + 1.1, bh),
     x: 0, y: by0, z: (B.z0 + B.z1) / 2,
     baseY: by0, height: bh, tickY: by0 + 0.45, tickH: bh - 0.9, tickRepeat: 4
   });
   var my0 = TW.Y120TOP + 0.08, mh = TW.Y200 - my0;
   defs.push({
+    part: 'central',
     geo: ddlWrapGeo(46 + 1.1, 32 + 1.1, 36 + 1.1, 26 + 1.1, mh),
     x: 0, y: my0, z: TW.MAIN_CZ,
     baseY: my0, height: mh, tickY: 468, tickH: 22, tickRepeat: 1
   });
   defs.forEach(function (d) {
+    /* ✨ (?v=159) 외벽 부위마다 uPhotoDim uniform 을 따로 가진다 — 사진이 올라간 부위만 소등하고
+       반대쪽 타워·다른 부위는 선택 테마 빛을 그대로 유지하기 위해(기존에는 하나를 공유해 전체 소등) */
     var mat = ddlTowerMat(d);
+    if (d.part) DDL.towerParts[d.part] = mat;
     var m = new THREE.Mesh(d.geo, mat);
     m.position.set(d.x, d.y, d.z);
     m.frustumCulled = true;
@@ -44396,8 +44420,35 @@ var DDL_PH = {
   /* ✨ (?v=156) WebGL 컨텍스트 손실/복원 안전장치 — ctxLost: 지금 컨텍스트가 끊긴 상태,
      ctxTimer: 자동 복구 재시도 타이머, ctxRetries: restoreContext() 시도 횟수, recTries: 셰이더 재컴파일 횟수 */
   ctxBound: false, ctxLost: false, ctxTimer: 0, ctxRetries: 0, recTries: 0, ctxToldAt: 0, ctxExt: null, ctxTimes: [], ctxLostAt: 0,
-  capOverride: null       // 검증용 — 해상도 상한 A/B 비교(기본 null = 기기별 자동)
+  capOverride: null,      // 검증용 — 해상도 상한 A/B 비교(기본 null = 기기별 자동)
+  /* ✨ (?v=159) 외벽 부위별 사진 감광(0=테마 빛 그대로 · 1=어두운 유리캔버스) — left_wing·right_wing·bridge·central */
+  partDim: { left_wing: 0, right_wing: 0, bridge: 0, central: 0 }
 };
+
+/* ✨ (?v=159) 사진 투사 부위별 감광 목표값 — 사진이 올라간 벽면 뒤만 어둡게(1),
+   사진이 없는 반대쪽 타워·다른 부위는 0(테마 레이저 빛 그대로). 전체 타워일 때만 전체 소등. */
+function ddlPhotoPartTargets() {
+  var o = { left_wing: 0, right_wing: 0, bridge: 0, central: 0 };
+  if (!(DDL.master && DDL_PH.active && DDL_PH.items.length)) return o;
+  var t = DDL_PH.target;
+  if (t === 'right_wing') o.right_wing = 1;
+  else if (t === 'central') o.central = 1;
+  else if (t === 'bridge') o.bridge = 1;
+  else { o.left_wing = 1; o.right_wing = 1; o.bridge = 1; o.central = 1; }
+  return o;
+}
+function ddlPhotoPartDimApply() {
+  var parts = DDL.towerParts; if (!parts) return;
+  for (var k in parts) {
+    var m = parts[k];
+    if (m && m.uniforms && m.uniforms.uPhotoDim) m.uniforms.uPhotoDim.value = Math.max(0, Math.min(1, +DDL_PH.partDim[k] || 0));
+  }
+}
+function ddlPhotoPartDimSnap() {
+  var t = ddlPhotoPartTargets();
+  for (var k in t) DDL_PH.partDim[k] = t[k];
+  ddlPhotoPartDimApply();
+}
 
 /* ✨ (?v=156) 유한수 가드 — view/zoom 전환 중 NaN·무한대가 카메라·화각에 들어오지 않게 */
 function ddlFin(v, d) { v = +v; return isFinite(v) ? v : d; }
@@ -45128,6 +45179,7 @@ function ddlPhotoClear() {
   }
   if (DDL_PH.washMat) DDL_PH.washMat.uniforms.uPal.value = null;
   DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0);     // ✨ (?v=154) 오른쪽 날개 외벽 원래 밝기로 복원
+  ddlPhotoPartDimSnap();                            // ✨ (?v=159) 부위별 감광 0 — 타워 전체 테마 빛 복원
   ddlShowExit();                       // ✨ 몰입 감상 모드 종료 — HUD 복귀 · 파도 복원 · 음악 정지
   ddlApplyVisibility();
   ddlSyncUI();
@@ -45143,6 +45195,13 @@ function ddlPhotoTick(dt) {
   var wantDim = (DDL_PH.items.length && DDL.master && DDL_PH.target === 'right_wing') ? 1 : 0;
   DDL_PH.wingDim += (wantDim - DDL_PH.wingDim) * Math.min(1, dt * (wantDim > DDL_PH.wingDim ? 3.2 : 5.0));
   ddlPhotoWingDimApply(DDL_PH.wingDim);
+  /* ✨ (?v=159) 부위별 감광 — 사진이 올라간 부위만 부드럽게 1로, 반대쪽 타워는 0 유지 */
+  var pTgt = ddlPhotoPartTargets();
+  for (var pk in pTgt) {
+    var pc = +DDL_PH.partDim[pk] || 0, pt2 = pTgt[pk];
+    DDL_PH.partDim[pk] = pc + (pt2 - pc) * Math.min(1, dt * (pt2 > pc ? 3.6 : 5.0));
+  }
+  ddlPhotoPartDimApply();
   if (!DDL_PH.mesh || !DDL_PH.mesh.visible) return;
   var n = DDL_PH.items.length;
   if (!n) return;
@@ -45336,7 +45395,8 @@ function ddlPhotoState() {
     zoomK: +(+DDL_PH.zoomK || 1).toFixed(3),
     zoom: +(+state.zoom || 1).toFixed(3),
     droneFov: (state.towerCam && state.towerCam.fov) ? +state.towerCam.fov.toFixed(2) : null,
-    towerDim: (DDL.u && DDL.u.uPhotoDim) ? DDL.u.uPhotoDim.value : 0,
+    towerDim: (function () { var m = 0, pd = DDL_PH.partDim || {}; for (var k in pd) m = Math.max(m, +pd[k] || 0); return +m.toFixed(3); })(),
+    partDim: (function () { var o = {}, pd = DDL_PH.partDim || {}; for (var k in pd) o[k] = +((+pd[k]) || 0).toFixed(3); return o; })(),
     shotOpen: !!DDL_PH.shotOpen, lastShot: DDL_PH.lastShot,
     slide: DDL_PH.items.length > 1,
     show: ddlShowActive(),
@@ -45353,9 +45413,31 @@ function ddlPhotoCountText() {
   if (lg === 'en') return '📷 ' + n + (n > 1 ? ' photos · ' + i + '/' + n : ' photo');
   return '📷 ' + n + '장' + (n > 1 ? ' · ' + i + '/' + n : '');
 }
+/* ✨ (?v=159) 몰입 감상 하단 바 1인칭 ↔ 3인칭 전환 버튼 문구 — 기존 #btn-view(#view-label) 와 같은 규칙:
+   지금 시점의 '반대(누르면 바뀔)' 시점을 짧게 보여 준다. KO 1인칭/3인칭 · EN 1st/3rd · JA 1人称/3人称 */
+function ddlViewShortLabel(toFirstPerson) {
+  var lg = 'ko';
+  try { if (typeof I18N !== 'undefined' && I18N.get) lg = I18N.get(); } catch (e) {}
+  if (toFirstPerson) return lg === 'ja' ? '1人称' : (lg === 'en' ? '1st' : '1인칭');
+  return lg === 'ja' ? '3人称' : (lg === 'en' ? '3rd' : '3인칭');
+}
+function ddlViewShortAria(toFirstPerson) {
+  var lg = 'ko';
+  try { if (typeof I18N !== 'undefined' && I18N.get) lg = I18N.get(); } catch (e) {}
+  if (toFirstPerson) return lg === 'ja' ? '1人称に切替' : (lg === 'en' ? 'Switch to 1st person' : '1인칭으로 전환');
+  return lg === 'ja' ? '3人称に切替' : (lg === 'en' ? 'Switch to 3rd person' : '3인칭으로 전환');
+}
 function ddlPhotoSyncUI() {
   var pc = $('ddlPhotoCount');
   if (pc) pc.textContent = ddlPhotoCountText();
+  /* ✨ (?v=159) 몰입 감상 하단 바 — 1인칭 ↔ 3인칭 전환 버튼(#ddlShowView)을 지금 시점·언어와 동기화 */
+  var svb = $('ddlShowView');
+  if (svb) {
+    var to1p = !state.firstPerson;      // 누르면 바뀔 시점(기존 #btn-view(#view-label) 와 같은 규칙)
+    svb.textContent = ddlViewShortLabel(to1p);
+    svb.setAttribute('aria-label', ddlViewShortAria(to1p));
+    svb.setAttribute('title', ddlViewShortAria(to1p));
+  }
   var mw = $('ddlPhotoModes');
   if (mw) {
     var mb = mw.querySelectorAll('[data-ph-mode]');
@@ -45400,6 +45482,12 @@ function ddlPhotoInitUI() {
   var ov = $('ddlShot'); if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) ddlShotClose(); });
   /* ✨ (?v=153) 몰입 감상 모드 하단 최소 조작 (✕ 끝내기 · 📸 · 🎵) */
   var se = $('ddlShowEnd'); if (se) se.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoClear(); });
+  /* ✨ (?v=159) 하단 바 1인칭 ↔ 3인칭 전환 — 기존 #btn-view 와 같은 toggleView() 를 불러 동기화 */
+  var svw = $('ddlShowView'); if (svw) svw.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (typeof toggleView === 'function') toggleView();
+    ddlPhotoSyncUI();
+  });
   var ss = $('ddlShowShot'); if (ss) ss.addEventListener('click', function (e) { e.preventDefault(); ddlPhotoShot(); });
   var sm = $('ddlShowMusic'); if (sm) sm.addEventListener('click', function (e) { e.preventDefault(); ddlMusicSheetToggle(); });
   /* ✨ (?v=154 후속) 몰입 감상 하단 바 — − / ＋ 화면 확대·축소 */
@@ -46487,7 +46575,11 @@ function ddlApplyVisibility() {
   if (DDL_PH.mesh) DDL_PH.mesh.visible = photoV;
   if (DDL_PH.wash) DDL_PH.wash.visible = !!(photoV && DDL_PH.target === 'right_wing');
   DDL_PH.visible = photoV;
-  if (!photoV) { DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0); }
+  if (!photoV) {
+    DDL_PH.wingDim = 0; ddlPhotoWingDimApply(0);
+    for (var pk0 in DDL_PH.partDim) DDL_PH.partDim[pk0] = 0;   // ✨ (?v=159) 사진이 없으면 부위별 감광 0 — 테마 빛 전체 복원
+    ddlPhotoPartDimApply();
+  }
   if (DDL.u && DDL.u.uPhotoDim) DDL.u.uPhotoDim.value = photoV ? 1 : 0;
   DDL.active = towerV || sphereV;
 }
@@ -46698,17 +46790,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=158) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=158) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=158) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -47344,28 +47436,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=158) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=158) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=158) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=158) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=158) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=159) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════════
      ✨ (?v=133) 중앙홀 「진짜 홀로그램」 — 독도국제무역 브랜드 영상

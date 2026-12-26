@@ -423,6 +423,8 @@
   .dds-bar-btn.dds-zoom{padding:7px 9px;min-width:30px;font-size:14px;line-height:1;letter-spacing:0}
   .dds-zoom-val{min-width:36px;text-align:center;font-size:10.5px;font-weight:900;line-height:1;color:#ffe9b0;letter-spacing:-.2px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #ddlShowBar .dds-zoom:disabled{opacity:.36}
+  /* ✨ (?v=159) 몰입 감상 하단 바 1인칭 ↔ 3인칭 전환 (기존 #btn-view 와 동기화) */
+  #ddlShowView{padding:7px 10px;background:rgba(120,180,255,.22);border:1px solid rgba(154,212,255,.40);min-width:42px;text-align:center}
   #ddlShowMusic.on{background:linear-gradient(140deg,#2a6a9e,#1f4a72);border:1px solid rgba(154,212,255,.65)}
   #ddlMusicSheet{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;
     width:min(288px,calc(100vw - 24px));padding:9px 10px 8px;border-radius:15px;background:rgba(8,18,34,.86);border:1px solid rgba(154,212,255,.35);
@@ -5693,6 +5695,7 @@
   <button type="button" class="dds-bar-btn dds-zoom" id="ddlShowZoomOut" aria-label="축소" title="축소" data-i18n-aria="ddl_zoom_out_aria" data-i18n-title="ddl_zoom_out_aria">−</button>
   <span class="dds-zoom-val" id="ddlShowZoomVal" aria-live="polite">1.2×</span>
   <button type="button" class="dds-bar-btn dds-zoom" id="ddlShowZoomIn" aria-label="확대" title="확대" data-i18n-aria="ddl_zoom_in_aria" data-i18n-title="ddl_zoom_in_aria">＋</button>
+  <button type="button" class="dds-bar-btn" id="ddlShowView" aria-label="3인칭으로 전환" title="3인칭으로 전환">3인칭</button>
   <button type="button" class="dds-bar-btn" id="ddlShowShot" aria-label="기념샷 저장" title="기념샷 저장" data-i18n-aria="ddl_shot_save_plain" data-i18n-title="ddl_shot_save_plain">📸</button>
   <button type="button" class="dds-bar-btn" id="ddlShowMusic" aria-label="레이저 쇼 음악" title="레이저 쇼 음악" aria-expanded="false" data-i18n-aria="ddl_show_music_aria" data-i18n-title="ddl_show_music_aria">🎵</button>
 </div>
@@ -22311,7 +22314,9 @@
     /* ⛶ (?v=141) 풀 돔 뷰 · 돔 안 1인칭 — 돔 천정(제니스)까지 올려다본다 */
     if (state.lcDomeFs) return [-1.42, 0.95];
     if (state.firstPerson && state.avatar && typeof inLiveLounge === 'function' && inLiveLounge(state.avatar.position.x, state.avatar.position.z)) return [-1.35, 0.95];
-    return state.firstPerson ? [-0.9, 0.9] : [-0.25, 1.05];
+    /* ✨ (?v=159) 위쪽 시선 상한 확장 — 1인칭·3인칭 모두 손가락으로 화면을 끌어 200층 타워 꼭대기·첨탑·밤하늘까지
+       올려다본다 (짐벌 락을 피한 ≈78° · ≈77°). 예전 3인칭 상한 −0.25rad(14°)는 타워가 조금만 보였다. */
+    return state.firstPerson ? [-1.36, 0.9] : [-1.34, 1.05];
   }
   function clampPitch(v) { var r = pitchRange(); return clamp(v, r[0], r[1]); }
 
@@ -22671,6 +22676,15 @@
       focus.z += (a.z - focus.z) * squeeze * 0.72;
       focus.y += ((1.35 + a.y) - focus.y) * squeeze * 0.55;
     }
+    /* ✨ (?v=159) 3인칭 올려다보기 — 위로 드래그한 각(−pitch)만큼 시선점을 카메라 위로 올려
+       200층 타워 꼭대기·옥탑·밤하늘까지 올려다본다. 예전에는 카메라가 바닥 높이(camLow)에 닿으면
+       시선점이 늘 1.44m 에 고정돼 수평 언저리에서 더 올라가지 못했다. */
+    if (!sitFree && !cinemaSeat && !officeSeat && state.pitch < 0) {
+      var upA = Math.min(1.38, -state.pitch);
+      var hDist = Math.hypot(focus.x - desired.x, focus.z - desired.z);
+      var upY = desired.y + Math.tan(upA) * Math.max(0.6, hDist);
+      if (upY > focus.y) focus.y = Math.min(upY, a.y + 850);
+    }
 
     /* 🎬 영화관 좌석에 앉았을 때 — 뒷줄 의자·아바타 머리에 가리지 않고
        앞 대형 스크린이 한눈에 들어오도록 카메라를 좌석 뒤 4.2m·높이 2.55m 에 두고
@@ -22720,6 +22734,9 @@
     state.camLook.lerp(focus, f);
     /* 🌊 (?v=93) 힐링존 선베드는 카메라를 바닥 가까이(0.9m) 눕힌다 — 고층 camLow(2.05m) 클램프에서 예외 */
     if (!(seatC && seatC.kind === 'heal') && state.camPos.y < camLow - 0.05) state.camPos.y = camLow - 0.05;
+    /* ✨ (?v=159) 안전 클램프 — 3인칭에서 고개를 높이 들어도 카메라가 바닥·바다 아래로 뚫고 내려가지 않는다 */
+    var camFloorMin = fY + 0.35;
+    if (!isFinite(state.camPos.y) || state.camPos.y < camFloorMin) state.camPos.y = camFloorMin;
     cam.position.copy(state.camPos);
     cam.lookAt(state.camLook);
   }
