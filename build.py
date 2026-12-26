@@ -58,7 +58,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "163"
+LAZY_VER = "164"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -122,7 +122,7 @@ LAZY_DEPS = {
     },
     "dokdo_walk": {
         "main": ["$", "state", "toast", "I18N", "setLayerDeep", "OUT_LAYER", "SEA_Y", "teleport", "updateCamera",
-                 "fontOf", "maxAniso", "DECK_SURF", "TW", "twTextTexture"],
+                 "fontOf", "maxAniso", "DECK_SURF", "TW", "twTextTexture", "animateFigure"],
         "tower": [],
     },
     "fishing": {

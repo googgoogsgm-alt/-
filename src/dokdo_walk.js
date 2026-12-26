@@ -1,4 +1,18 @@
 /* ══════════════════════════════════════════════════════════════════════════
+   ⛴ (?v=164) 독도 연락선 — 탑승 가능한 외곽 일주 유람선
+   ──────────────────────────────────────────────────────────────────────────
+   회장님 지시(2026-12-27 00:23): "배를 타고 독도 외곽으로 한바퀴 도는 코스 만들어"
+     · 동도 선착장(다리 끝)에서 「⛴ 배 타기」 → 갑판 전망 자리로 탑승(지붕 관통 없음)
+     · 외곽 일주 항로(약 784m · 한 바퀴 88초 · 약 9.0m/s): 선착장 남서 물길 → 서도 서쪽 바다
+       → 북쪽 바다 → 동도 동쪽 바다 → 남동 해역 → 동도 바깥 암초 동쪽 수로 → 선착장 동쪽 물길
+       (완주할 때마다 서↔동 정박 자리를 번갈아 정박하고, 다음 바퀴는 반대 방향으로 돈다)
+     · 탑승 중: ⏸ 정지 / ▶ 다시 운항 · ⚓ 내리기(선착장 안전 좌표로 복귀) · 📸 엽서 · 🧘 파도 소리만
+       · 화면을 끌면 360° 자유 시선(배 기준 상대 방향) · 1인칭 ↔ 3인칭 그대로
+     · 미니맵: 탑승 중에는 섬 전체·외곽 항로 점선·배 위치 화살표를 함께 보여 준다
+     · 동도·서도 바깥 암초 22곳은 고정 시드로 배치 — 항로가 매 접속마다 달라지지 않는다
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════
    🌉 (?v=162) 독도 연결 다리 · 독도 일주 자연 탐방로 · 조수 징검다리 · 연락선 ·
         오늘의 등대(엽서) · 오늘의 바람 · 파도 소리 Zen 모드 · 우상단 미니맵
    ──────────────────────────────────────────────────────────────────────────
@@ -46,7 +60,14 @@ var DK = {
   auto: { on: false, s: 0, lap: 0, justOn: 0 },
   zen: false, wind: null,
   postcard: { last: null, url: '' },
-  animal: null
+  animal: null,
+  /* ⛴ (?v=164) 외곽 일주 연락선 상태 */
+  RIDE: {
+    on: false, state: 'docked', berth: 0, s: 0, dir: 1, paused: false, lap: 0,
+    len: 0, curve: [], cum: [], pts: [], yawOff: 0, lastYaw: 0, yawCur: 0, deckY: 0.62,
+    cruise: 9.3, seat: { x: 0.62, y: 0.72, z: 1.85 }, wake: [], wakeN: 18, camDist0: 0,
+    speed: 0, shipX: 0, shipY: 0, shipZ: 0, lapT0: 0, lapClock: 0, lastLapMs: 0
+  }
 };
 
 /* ── 작은 유틸 ─────────────────────────────────────────────── */
@@ -70,6 +91,141 @@ function dkTideOffset(k) {
 }
 function dkWaterY() { var tw = TW; return ((tw && tw.SEA_DECK != null) ? tw.SEA_DECK : -0.35) + DK.tideOff; }
 function dkStoneTop() { return Math.max(DK.STONE_Y, dkWaterY() + 0.62); }
+
+/* ══════════════════════════════════════════════════════════════
+   ⛴ (?v=164) 독도 연락선 · 외곽 일주 항로
+   · A = 선착장 남서 물길(62.8,-318.6) · B = 선착장 동쪽 물길(80.5,-329.3)
+   · A → 남쪽 물길 → 서도 서쪽 바다 → 북쪽 바다 → 동도 동쪽 바다 → 남동 해역
+       → 동도 바깥 암초 동쪽 수로 → 선착장 동쪽 물길  (약 784m · 한 바퀴 88초 · 약 9.0m/s)
+   · 완주할 때마다 A ↔ B 번갈아 정박하고 다음 바퀴는 반대 방향으로 돈다.
+   · 좌표는 동도·서도 3D 암반(고정 시드 20261012) 실측 회피선 기준 —
+     선체(폭 2.9m·길이 8.2m) 네 모서리까지 암반 2.8m·다리 1.4m·선착장·탐방로 1.9m 이상
+   ══════════════════════════════════════════════════════════════ */
+var DK_ROUTE = [
+  [62.8, -318.6], [59.0, -311.5], [54.0, -305.5], [46.0, -299.0], [34.0, -293.0], [20.0, -288.5], [5.0, -285.5],
+  [-12.0, -284.5], [-30.0, -287.5], [-46.0, -294.5], [-58.0, -304.0], [-70.0, -316.5], [-82.0, -331.0],
+  [-93.0, -348.0], [-101.0, -366.0], [-104.0, -387.0], [-103.0, -408.0], [-97.0, -428.0], [-86.0, -446.0],
+  [-70.0, -457.0], [-50.0, -466.0], [-28.0, -472.0], [-6.0, -476.0], [16.0, -478.0], [40.0, -480.0],
+  [66.0, -479.0], [90.0, -474.0], [113.0, -466.0], [133.0, -453.0], [150.0, -437.0], [162.0, -418.0],
+  [167.0, -398.0], [167.0, -377.0], [162.0, -356.0], [154.0, -338.0], [144.0, -322.0], [132.0, -308.0],
+  [119.0, -297.0], [107.0, -293.0], [101.0, -299.0], [99.0, -308.0], [99.0, -318.0], [100.0, -326.0],
+  [98.0, -330.5], [93.0, -331.5], [88.0, -331.0], [84.0, -330.5], [82.0, -330.0]
+];
+
+function dkWrapPi(a) { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return a - Math.PI; }
+
+/* 스플라인(Catmull-Rom)을 조밀하게 펴서 누적 거리표를 만든다 */
+function dkBuildRide() {
+  var P = DK_ROUTE, R = DK.RIDE, sp = 26, i, k, t, t2, t3;
+  R.pts = P;
+  var cur = [];
+  for (i = 0; i < P.length - 1; i++) {
+    var p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    for (k = 0; k < sp; k++) {
+      t = k / sp; t2 = t * t; t3 = t2 * t;
+      cur.push([
+        0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+      ]);
+    }
+  }
+  cur.push([P[P.length - 1][0], P[P.length - 1][1]]);
+  var cum = [0], L = 0;
+  for (i = 1; i < cur.length; i++) {
+    L += Math.hypot(cur[i][0] - cur[i - 1][0], cur[i][1] - cur[i - 1][1]);
+    cum.push(L);
+  }
+  R.curve = cur; R.cum = cum; R.len = L;
+  R.s = 0; R.berth = 0; R.state = 'docked'; R.dir = 1; R.paused = false;
+  R.yawCur = dkRideHeadingAt(0, 1); R.lastYaw = R.yawCur;
+}
+function dkRideAt(s) {
+  var R = DK.RIDE, cur = R.curve, cum = R.cum, n = cur.length;
+  if (!n) return { x: 0, z: 0, dx: 0, dz: 0 };
+  s = dkClamp(s, 0, R.len);
+  var lo = 0, hi = n - 1, mid;
+  while (lo + 1 < hi) { mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
+  var a = cur[lo], b = cur[hi], seg = cum[hi] - cum[lo], t = seg > 1e-6 ? (s - cum[lo]) / seg : 0;
+  return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, dx: b[0] - a[0], dz: b[1] - a[1] };
+}
+function dkRideHeadingAt(s, dir) {
+  var R = DK.RIDE, a = dkRideAt(Math.max(0, s - 1.5)), b = dkRideAt(Math.min(R.len, s + 1.5));
+  var dx = (b.x - a.x) * dir, dz = (b.z - a.z) * dir;
+  if (Math.abs(dx) + Math.abs(dz) < 1e-5) { dx = a.dx * dir; dz = a.dz * dir; }
+  return Math.atan2(dx, dz);
+}
+/* 지금 서 있는 자리가 선착장(또는 다리 끝)이고 배가 정박 중일 때만 탑승 가능 */
+function dkRideCanBoard() {
+  var R = DK.RIDE, a = state.avatar;
+  if (R.on || R.state === 'sailing' || !a || state.floor !== 1) return false;
+  var D = DK.DOCK;
+  return a.position.x > D.x0 - 2.6 && a.position.x < D.x1 + 2.6 &&
+         a.position.z > D.z0 - 2.6 && a.position.z < D.z1 + 4.5;
+}
+function dkRideBoard() {
+  if (!dkRideCanBoard()) return false;
+  var R = DK.RIDE, b = R.berth;
+  R.on = true; R.paused = false; R.state = 'sailing';
+  R.s = b === 0 ? 0 : R.len; R.dir = b === 0 ? 1 : -1;
+  R.lapT0 = state.elapsed;
+  var yaw = dkRideHeadingAt(R.s, R.dir);
+  R.yawCur = yaw; R.yawOff = 0; R.lastYaw = yaw;
+  state.yaw = yaw; state.pitch = 0.22;
+  state.seated = null; state.vel.set(0, 0, 0); state.stick.x = 0; state.stick.y = 0;
+  if (DK.auto && DK.auto.on) dkAutoWalkToggle(false);
+  if (!state.firstPerson && !R.camDist0) { R.camDist0 = state.camDist || 4.3; state.camDist = 8.2; }
+  toast(I18N.t('dk_ride_go'), 3600);
+  dkApplyLang();
+  return true;
+}
+function dkRideDisembark() {
+  var R = DK.RIDE; if (!R.on) return false;
+  R.on = false; R.state = 'docked'; R.berth = 0; R.s = 0; R.dir = 1; R.paused = false; R.speed = 0;
+  if (R.camDist0) { state.camDist = R.camDist0; R.camDist0 = 0; }
+  R.yawCur = dkRideHeadingAt(0, 1); R.lastYaw = R.yawCur; R.yawOff = 0;
+  /* 선착장 안전 좌표 — 내려서 바라보면 연락선이 정박 중인 자리를 향한다 */
+  var sx = DK.DOCK.x0 + 5.6, sz = DK.DOCK.z0 + 4.4;
+  var face = Math.atan2(DK_ROUTE[0][0] - sx, DK_ROUTE[0][1] - sz);
+  dkGo(sx, sz, face, 0.08);
+  toast(I18N.t('dk_ride_off'), 2600);
+  dkApplyLang();
+  return true;
+}
+function dkRidePauseToggle() {
+  var R = DK.RIDE; if (!R.on || R.state !== 'sailing') return false;
+  R.paused = !R.paused;
+  toast(I18N.t(R.paused ? 'dk_ride_paused' : 'dk_ride_resumed'), 2200);
+  dkApplyLang();
+  return R.paused;
+}
+function dkRideContinue() {
+  var R = DK.RIDE; if (!R.on || R.state !== 'docked') return false;
+  R.state = 'sailing'; R.paused = false; R.dir = R.berth === 0 ? 1 : -1;
+  R.lapT0 = state.elapsed; R.lapClock = 0;
+  toast(I18N.t('dk_ride_go'), 3000);
+  dkApplyLang();
+  return true;
+}
+function dkRideDock(b) {
+  var R = DK.RIDE;
+  R.state = 'docked'; R.berth = b; R.s = b === 0 ? 0 : R.len; R.dir = b === 0 ? 1 : -1;
+  R.paused = false; R.lap++; R.speed = 0;
+  R.lastLapMs = Math.round((R.lapClock || 0) * 1000); R.lapClock = 0;
+  if (R.on) toast(I18N.t('dk_ride_done'), 3800);
+  dkApplyLang();
+}
+/* updateMovement 맨 앞 훅 — 탑승 중이면 자유 이동 대신 배를 따라간다 */
+function dkRideMove(dt) {
+  var R = DK.RIDE; if (!R.on) return false;
+  if (!state.avatar) return false;
+  state.stick.x = 0; state.stick.y = 0;
+  var k = state.keys;
+  if (k) { k.w = false; k.a = false; k.s = false; k.d = false; k.arrowup = false; k.arrowdown = false; k.arrowleft = false; k.arrowright = false; }
+  state.vel.set(0, 0, 0);
+  state.walk += dt * 1.1; state.speedSmooth = 0;
+  try { animateFigure(state.fig, state.avatarParts, dt, state.walk, 0, state.elapsed); } catch (e) {}
+  return true;
+}
 
 /* ── 걷기 네트워크 — 캡슐(선분+반폭)·원·직사각형 ────────────── */
 function dkSegNearest(ax, az, bx, bz, x, z) {
@@ -128,6 +284,7 @@ function dkShapeGround(sh, x, z) {
 
 /* 현재 서 있는 자리의 걷기 높이 — 네트워크 밖이면 null */
 function dkGroundAt(x, z) {
+  if (DK.RIDE && DK.RIDE.on) return DK.RIDE.deckY;   /* ⛴ 탑승 중 — 갑판 높이 */
   var S = DK.shapes;
   for (var i = 0; i < S.length; i++) {
     var y = dkShapeGround(S[i], x, z);
@@ -139,6 +296,7 @@ function dkGroundAt(x, z) {
 /* 다리·섬 구역 판정 — 해변데크 북쪽 끝(다리 입구) 너머는 모두 이 구역 */
 function dkInZone(x, z) {
   if (typeof state === 'undefined' || !state || state.floor !== 1) return false;
+  if (DK.RIDE && DK.RIDE.on) return true;            /* ⛴ 연락선 탑승 중 — 미니맵·Zen 허용 */
   return z < -42.6 && x > 30 && x < 110;
 }
 
@@ -146,6 +304,7 @@ function dkInZone(x, z) {
    가장자리에서는 미끄러지듯 경계를 따라 걷게 한다. 처리하면 true. */
 function dkClampWorld(p) {
   if (typeof state === 'undefined' || !state || state.floor !== 1) return false;
+  if (DK.RIDE && DK.RIDE.on) return true;            /* ⛴ 탑승 중 — 배 위 좌표를 그대로 둔다 */
   if (p.z > -42.6) return false;
   var S = DK.shapes, best = null, bestD = Infinity;
   for (var i = 0; i < S.length; i++) {
@@ -591,22 +750,44 @@ function dkBuildFerry(g) {
   var wheelW = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.24, 0.92), darkM); wheelW.position.set(0, 2.24, 0.7); grp.add(wheelW);
   /* 연돌 · 돛대 · 뱃머리 깃발(정치 문양 없음 — 남색 삼각기) */
   var funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.8, 10), goldM); funnel.position.set(0, 2.25, -1.9); grp.add(funnel);
-  var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.3, 6), darkM); mast.position.set(0, 2.6, 2.6); grp.add(mast);
+  var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.3, 6), darkM); mast.position.set(0, 2.6, 3.12); grp.add(mast);
   var flag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.26), new THREE.MeshBasicMaterial({ color: dkSrgb(0x2a5f9e), side: THREE.DoubleSide, toneMapped: false }));
-  flag.position.set(0.3, 3.5, 2.6); grp.add(flag);
+  flag.position.set(0.3, 3.5, 3.12); grp.add(flag);
   /* 구명튜브 2개 */
   [0.9, 2.1].forEach(function (zz) {
     var ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.055, 6, 12), redM);
     ring.position.set(1.02, 0.98, zz); ring.rotation.y = Math.PI / 2; grp.add(ring);
   });
-  /* 이름 표지 — 현수막 대신 작은 판 */
+  /* 이름 표지 — 갑판 앞(뱃머리)을 보는 사람의 시선을 막지 않도록 지휘실 앞 윗면에 단 판 */
   var nm = dkPlaqueMesh('dk_sign_ferry', { w: 384, h: 96, pw: 1.5, ph: 0.375 });
-  nm.position.set(0, 1.02, 1.45); nm.rotation.y = 0; grp.add(nm);
-  /* 물가 포말 */
+  nm.position.set(0, 2.0, 1.18); nm.rotation.y = 0; grp.add(nm);
+  /* ⛴ (?v=164) 자세 — 뱃머리(+z) 진행 방향 회전(Y) 뒤에 앞뒤 기울기(X)·좌우 흔들림(Z) */
+  grp.rotation.order = 'YXZ';
+  DK.ship = grp;
+  /* 물가 포말 — 배를 따라다니는 고리(그룹으로 감싸 진행 방향에 맞춰 회전) */
+  var foamG = new THREE.Group(); g.add(foamG);
   var foam = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.3, 22), new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.26, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
-  foam.rotation.x = -Math.PI / 2; foam.scale.set(0.95, 2.6, 1); foam.position.set(DK.FERRY.x, 0.04, DK.FERRY.z); g.add(foam);
-  DK.ship = grp; DK.shipFoam = foam;
-  grp.rotation.y = 0.06;
+  foam.rotation.x = -Math.PI / 2; foam.scale.set(0.95, 2.6, 1);
+  foamG.add(foam);
+  DK.shipFoam = foamG; DK.shipFoamRing = foam;
+  /* 선미 물보라 꼬리 — 항로를 따라 잠시 남는 흰 포말 18개 */
+  DK.RIDE.wake = [];
+  if (!DK.wakeTex) {
+    DK.wakeTex = dkCanvasTex(64, 64, function (c, w, h) {
+      var rg = c.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+      rg.addColorStop(0, 'rgba(255,255,255,0.95)'); rg.addColorStop(0.45, 'rgba(232,246,255,0.55)'); rg.addColorStop(1, 'rgba(232,246,255,0)');
+      c.fillStyle = rg; c.fillRect(0, 0, w, h);
+    });
+  }
+  var wakeGeo = new THREE.PlaneGeometry(2.6, 2.6);
+  for (var wi = 0; wi < DK.RIDE.wakeN; wi++) {
+    var wm = new THREE.Mesh(wakeGeo, new THREE.MeshBasicMaterial({ map: DK.wakeTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+    wm.rotation.x = -Math.PI / 2; wm.visible = false; wm.renderOrder = 2;
+    g.add(wm); DK.RIDE.wake.push(wm);
+  }
+  dkBuildRide();
+  grp.position.set(DK_ROUTE[0][0], dkWaterY() + 0.26, DK_ROUTE[0][1]);
+  grp.rotation.y = DK.RIDE.yawCur;
 }
 
 function dkBuildGulls(g) {
@@ -723,9 +904,9 @@ function dkInjectCss() {
   if (document.getElementById('dkStyle')) return;
   var st = document.createElement('style'); st.id = 'dkStyle';
   st.textContent = [
-    '#dkChips{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom));z-index:13;display:none;flex-wrap:wrap;gap:6px;justify-content:center;max-width:94vw;pointer-events:none}',
+    '#dkChips{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));z-index:13;display:none;flex-wrap:nowrap;gap:5px;justify-content:center;width:max-content;max-width:96vw;pointer-events:none}',
     '#dkChips.show{display:flex}',
-    '#dkChips button{pointer-events:auto;border:1px solid rgba(240,210,122,.8);background:rgba(9,22,38,.82);color:#f6e3a3;font-family:inherit;font-size:11.5px;font-weight:900;border-radius:999px;padding:6px 11px;line-height:1.2;box-shadow:0 4px 12px rgba(4,10,20,.30);white-space:nowrap;-webkit-tap-highlight-color:transparent}',
+    '#dkChips button{pointer-events:auto;border:1px solid rgba(240,210,122,.8);background:rgba(9,22,38,.86);color:#f6e3a3;font-family:inherit;font-size:10.5px;font-weight:900;border-radius:999px;padding:5px 9px;line-height:1.25;box-shadow:0 4px 12px rgba(4,10,20,.30);white-space:nowrap;-webkit-tap-highlight-color:transparent}',
     '#dkChips button:active{transform:scale(.96)}',
     '#dkChips button.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00}',
     '#dkNear{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom));z-index:13;display:none;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.95);color:#12213a;font-family:inherit;font-size:11.5px;font-weight:900;line-height:1.2;box-shadow:0 4px 14px rgba(9,15,28,.20);white-space:nowrap;max-width:min(92vw,460px);overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}',
@@ -784,14 +965,23 @@ function dkBuildDom() {
   E.posterDl = document.getElementById('dkPosterDl'); E.posterX = document.getElementById('dkPosterX');
   E.zenBar = document.getElementById('dkZenBar'); E.zenTxt = document.getElementById('dkZenTxt'); E.zenX = document.getElementById('dkZenX');
 
-  /* 칩 3개 — 빠른 이동 · 자동 산책 · Zen */
+  /* 칩 4개 — 빠른 이동/연락선 · 자동 산책/내리기 · 엽서(탑승 중) · Zen — 한 줄 컴팩트 바로 정리(?v=164) */
   E.chipFast = document.createElement('button'); E.chipFast.type = 'button'; E.chipFast.id = 'dkChipFast';
   E.chipAuto = document.createElement('button'); E.chipAuto.type = 'button'; E.chipAuto.id = 'dkChipAuto';
+  E.chipShot = document.createElement('button'); E.chipShot.type = 'button'; E.chipShot.id = 'dkChipShot';
   E.chipZen = document.createElement('button'); E.chipZen.type = 'button'; E.chipZen.id = 'dkChipZen';
-  E.chips.appendChild(E.chipFast); E.chips.appendChild(E.chipAuto); E.chips.appendChild(E.chipZen);
+  E.chips.appendChild(E.chipFast); E.chips.appendChild(E.chipAuto); E.chips.appendChild(E.chipShot); E.chips.appendChild(E.chipZen);
 
-  E.chipFast.addEventListener('click', function (ev) { ev.stopPropagation(); dkFastTravel(); });
-  E.chipAuto.addEventListener('click', function (ev) { ev.stopPropagation(); dkAutoWalkToggle(); });
+  E.chipFast.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (DK.RIDE.on) { if (DK.RIDE.state === 'docked') dkRideContinue(); else dkRidePauseToggle(); }
+    else dkFastTravel();
+  });
+  E.chipAuto.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (DK.RIDE.on) dkRideDisembark(); else dkAutoWalkToggle();
+  });
+  E.chipShot.addEventListener('click', function (ev) { ev.stopPropagation(); dkMakePostcard(); });
   E.chipZen.addEventListener('click', function (ev) { ev.stopPropagation(); dkZenToggle(true); });
   E.near.addEventListener('click', function (ev) { ev.stopPropagation(); dkNearAction(); });
   E.cardX.addEventListener('click', function () { dkCloseCard(); });
@@ -1092,6 +1282,7 @@ function dkDynamicZone() { var a = state.avatar; return !!(a && dkInZone(a.posit
 /* ── 가까운 상호작용 ── */
 function dkFindNear() {
   var a = state.avatar; if (!a || state.floor !== 1) return null;
+  if (dkRideCanBoard()) return { kind: 'board', key: 'dk_ride_board', dist: 0 };   /* ⛴ 선착장 · 다리 끝 — 배 타기 */
   var x = a.position.x, z = a.position.z, out = null, best = 99;
   for (var i = 0; i < DK.signs.length; i++) {
     var s = DK.signs[i], d = Math.hypot(x - s.x, z - s.z);
@@ -1107,15 +1298,69 @@ function dkFindNear() {
 }
 function dkNearAction() {
   var n = DK.near; if (!n) return;
-  if (n.kind === 'card') dkOpenCard(n.id);
+  if (n.kind === 'board') dkRideBoard();
+  else if (n.kind === 'card') dkOpenCard(n.id);
   else if (n.kind === 'wind') dkOpenCard('wind');
   else if (n.kind === 'postcard') dkMakePostcard();
 }
 
 /* ── 미니맵 ── */
+/* ⛴ (?v=164) 탑승·항해 중 미니맵 — 섬 전체 + 외곽 일주 항로(연한 점선) + 배 위치 화살표 */
+function dkDrawMiniRide(c, W, H) {
+  var x0 = -112, x1 = 182, z0 = -494, z1 = -262;        // 294 × 232 m
+  var s = Math.min(W / (x1 - x0), H / (z1 - z0));
+  var ox = (W - (x1 - x0) * s) / 2, oz = (H - (z1 - z0) * s) / 2;
+  function mx(x) { return ox + (x - x0) * s; }
+  function mz(z) { return oz + (z - z0) * s; }
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = '#0a2036'; c.fillRect(0, 0, W, H);
+  /* 섬 (기존 미니맵 육지 격자 — 2m 셀, x 26..98 · z -360..-294) */
+  var M = DK_MINI_MASK, rows = M.length, cols = M[0].length, r, q, line, zz, xx;
+  c.fillStyle = '#3d5a4c';
+  for (r = 0; r < rows; r++) {
+    line = M[r]; zz = -294 - r * 2;
+    for (q = 0; q < cols; q++) {
+      if (line.charCodeAt(q) === 49) {
+        xx = 26 + q * 2;
+        c.fillRect(mx(xx) - 0.4, mz(zz) - 2 * s - 0.4, 2 * s + 0.8, 2 * s + 0.8);
+      }
+    }
+  }
+  /* 일주 탐방로 · 선착장 */
+  c.strokeStyle = 'rgba(255,209,102,0.7)'; c.lineWidth = 1.3; c.beginPath();
+  for (var li = 0; li < DK.LOOP.length; li++) {
+    var lp = DK.LOOP[li];
+    if (li === 0) c.moveTo(mx(lp[0]), mz(lp[1])); else c.lineTo(mx(lp[0]), mz(lp[1]));
+  }
+  c.closePath(); c.stroke();
+  c.fillStyle = '#f6e3a3';
+  c.fillRect(mx(DK.DOCK.x0), mz(DK.DOCK.z0), (DK.DOCK.x1 - DK.DOCK.x0) * s, (DK.DOCK.z1 - DK.DOCK.z0) * s);
+  /* 외곽 일주 항로 — 연한 점선 */
+  c.save();
+  c.strokeStyle = 'rgba(150,220,255,0.92)'; c.lineWidth = 1.7; c.setLineDash([4, 3]);
+  c.beginPath();
+  var cur = DK.RIDE.curve;
+  for (var i = 0; i < cur.length; i += 5) {
+    if (i === 0) c.moveTo(mx(cur[i][0]), mz(cur[i][1])); else c.lineTo(mx(cur[i][0]), mz(cur[i][1]));
+  }
+  c.lineTo(mx(DK_ROUTE[DK_ROUTE.length - 1][0]), mz(DK_ROUTE[DK_ROUTE.length - 1][1]));
+  c.stroke();
+  c.restore();
+  /* 정박 자리 (서·동) */
+  c.fillStyle = '#8fe3ff';
+  c.beginPath(); c.arc(mx(DK_ROUTE[0][0]), mz(DK_ROUTE[0][1]), 2.8, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(mx(DK_ROUTE[DK_ROUTE.length - 1][0]), mz(DK_ROUTE[DK_ROUTE.length - 1][1]), 2.8, 0, Math.PI * 2); c.fill();
+  /* 배 위치 화살표 */
+  var R = DK.RIDE, sp = dkRideAt(R.s);
+  c.save(); c.translate(mx(sp.x), mz(sp.z)); c.rotate(Math.PI - R.yawCur);
+  c.fillStyle = '#ffffff'; c.strokeStyle = '#0d2a4a'; c.lineWidth = 1.8;
+  c.beginPath(); c.moveTo(0, -11); c.lineTo(7.5, 8.5); c.lineTo(0, 4.2); c.lineTo(-7.5, 8.5); c.closePath(); c.fill(); c.stroke();
+  c.restore();
+}
 function dkDrawMini() {
   var E = DK.el, cv = E.miniCv, c = E.miniCtx; if (!cv || !c) return;
   var W = cv.width, H = cv.height;
+  if (DK.RIDE && DK.RIDE.on) { dkDrawMiniRide(c, W, H); return; }
   var x0 = 26, x1 = 98, z0 = -360, z1 = -294;       // 72 × 66 m
   function mx(x) { return (x - x0) / (x1 - x0) * W; }
   function mz(z) { return (z - z0) / (z1 - z0) * H; }   // 북쪽(-360)이 위 · 남쪽(-294)이 아래
@@ -1186,12 +1431,22 @@ function dkApplyLang() {
   E.chipZen.textContent = I18N.t('dk_chip_zen');
   E.chipZen.title = I18N.t('dk_chip_zen_title');
   E.chipAuto.textContent = DK.auto.on ? I18N.t('dk_chip_auto_stop') : I18N.t('dk_chip_auto');
+  if (E.chipShot) E.chipShot.textContent = I18N.t('dk_chip_shot');
+  if (E.chipShot) E.chipShot.title = I18N.t('dk_postcard_title2');
+  if (DK.RIDE.on) {
+    var R = DK.RIDE;
+    E.chipFast.textContent = R.state === 'docked' ? I18N.t('dk_chip_ride_again') : (R.paused ? I18N.t('dk_chip_ride_go') : I18N.t('dk_chip_ride_stop'));
+    E.chipFast.classList.toggle('on', R.state === 'docked' || R.paused);
+    E.chipAuto.textContent = I18N.t('dk_chip_ride_off');
+    E.chipAuto.style.display = '';
+    E.chipShot.style.display = '';
+  } else if (E.chipShot) E.chipShot.style.display = 'none';
   if (E.zenTxt) E.zenTxt.textContent = I18N.t('dk_zen_tip');
   if (E.cardX) E.cardX.textContent = I18N.t('dk_close');
   if (E.posterX) E.posterX.textContent = I18N.t('dk_close');
   if (E.zenX) E.zenX.setAttribute('aria-label', I18N.t('dk_close'));
   if (E.near) E.near.setAttribute('aria-label', I18N.t('dk_near_aria'));
-  DK.lastChips = ''; DK.lastNearKey = '';
+  DK.lastChips = ''; DK.lastNearKey = '\u0001';
   /* 3D 판자 글씨 다시 그리기 */
   for (var i = 0; i < DK.plaques.length; i++) {
     var pl = DK.plaques[i], u = pl.userData.dkPlaque; if (!u) continue;
@@ -1206,6 +1461,73 @@ function dkApplyLang() {
 /* ══════════════════════════════════════════════════════════════
    매 프레임 — 수위 · 연락선 · 갈매기 · 등대 · 칩 · 미니맵 · 자동 산책
    ══════════════════════════════════════════════════════════════ */
+/* ⛴ (?v=164) 매 프레임 — 연락선 진행 · 자세(파도 흔들림) · 선미 포말 · 탑승 아바타 */
+function dkRideTick(dt, seaLv, t) {
+  var R = DK.RIDE, ship = DK.ship; if (!ship || !R.len) return;
+  /* ① 진행 (정박 중에는 멈춤, 출발·입항 24m 구간은 부드럽게 가감속) */
+  if (R.state === 'sailing' && !R.paused) {
+    var dEnd = R.dir > 0 ? (R.len - R.s) : R.s;
+    var dStart = R.dir > 0 ? R.s : (R.len - R.s);
+    var dn = Math.min(dEnd, dStart);
+    var e = dkClamp(dn / 24, 0, 1); e = e * e * (3 - 2 * e);
+    R.speed = R.cruise * (0.26 + 0.74 * e);
+    R.s += R.dir * R.speed * dt;
+    R.lapClock = (R.lapClock || 0) + dt;
+    if (R.dir > 0 && R.s >= R.len) { R.s = R.len; dkRideDock(1); }
+    else if (R.dir < 0 && R.s <= 0) { R.s = 0; dkRideDock(0); }
+  } else if (R.state === 'docked') { R.speed = 0; }
+
+  /* ② 배 위치 · 진행 방향 회전 · 은은한 파도 흔들림 */
+  var p = dkRideAt(R.s);
+  var tgt = dkRideHeadingAt(R.s, R.dir);
+  var dfy = dkWrapPi(tgt - R.yawCur);
+  var kf = 1 - Math.exp(-(R.state === 'docked' ? 2.4 : 4.8) * dt);
+  R.yawCur = dkWrapPi(R.yawCur + dfy * kf);
+  var bob = Math.sin(t * 0.85 + 0.5) * (R.state === 'sailing' ? 0.085 : 0.06);
+  var sy = seaLv + 0.26 + bob;
+  R.shipX = p.x; R.shipY = sy; R.shipZ = p.z;
+  ship.position.set(p.x, sy, p.z);
+  ship.rotation.y = R.yawCur;
+  ship.rotation.x = Math.sin(t * 0.5 + 1.1) * 0.016 + (R.state === 'sailing' ? Math.min(0.018, R.speed * 0.002) : 0);
+  ship.rotation.z = Math.sin(t * 0.62) * 0.026;
+  if (DK.shipFoam) { DK.shipFoam.position.set(p.x, seaLv + 0.04, p.z); DK.shipFoam.rotation.y = R.yawCur; }
+  if (DK.shipFoamRing) DK.shipFoamRing.material.opacity = (R.state === 'sailing' ? 0.30 : 0.18) + 0.08 * Math.sin(t * 1.1);
+
+  /* ③ 선미 물보라(포말) 궤적 — 항해 중에만, 뒤로 갈수록 옅어짐 (카메라 바로 앞 칸은 감춤) */
+  var moving = R.state === 'sailing' && !R.paused && R.speed > 0.4;
+  var camP = (state.camera && state.camera.position) ? state.camera.position : null;
+  for (var wi = 0; wi < R.wake.length; wi++) {
+    var w = R.wake[wi], back = 4.8 + wi * 1.55;
+    var ws = R.s - R.dir * back;
+    if (!moving || ws < 0 || ws > R.len) { if (w.visible) w.visible = false; continue; }
+    var wp = dkRideAt(ws), fade = 1 - wi / R.wake.length;
+    if (camP && Math.hypot(wp.x - camP.x, wp.z - camP.z) < 4.2) { if (w.visible) w.visible = false; continue; }
+    w.visible = true;
+    w.position.set(wp.x, seaLv + 0.03 + wi * 0.001, wp.z);
+    w.scale.setScalar(0.45 + wi * 0.07);
+    w.material.opacity = 0.30 * fade * fade * Math.min(1, R.speed / 5);
+  }
+
+  /* ④ 탑승 중 아바타 — 갑판 전망 자리 고정 + 시선은 배 기준 상대 방향 */
+  if (R.on) {
+    var h = R.yawCur, cs = Math.cos(h), sn = Math.sin(h), S = R.seat;
+    var wx = p.x + S.x * cs + S.z * sn;
+    var wz = p.z - S.x * sn + S.z * cs;
+    var dy = sy + S.y;
+    R.deckY = dy;
+    var a = state.avatar;
+    if (a) {
+      a.position.set(wx, dy, wz);
+      a.rotation.y = h;
+      state.floorY = dy;
+    }
+    var dyy = dkWrapPi(state.yaw - R.lastYaw);
+    R.yawOff = dkWrapPi(R.yawOff + dyy);
+    state.yaw = dkWrapPi(h + R.yawOff);
+    R.lastYaw = state.yaw;
+  }
+}
+
 function dkTick(dt) {
   if (!DK.built) return;
   var t = state.elapsed || 0;
@@ -1223,13 +1545,10 @@ function dkTick(dt) {
   if (DK.cone) DK.cone.rotation.y = t * 0.26;
   if (DK.glow) { var gp = 0.72 + 0.28 * Math.abs(Math.sin(t * 0.9)); DK.glow.material.opacity = gp; DK.glow.scale.set(3.0 + 0.6 * gp, 3.0 + 0.6 * gp, 1); }
 
-  /* ③ 연락선 — 잔잔한 상하·좌우 흔들림 */
+  /* ③ ⛴ 연락선 — 외곽 일주 항로 주행 · 파도 흔들림 · 선미 포말 · 탑승 아바타 동기화 */
   if (DK.ship) {
     var seaLv = (state.floor === 1 && TW && TW.deckMode) ? TW.SEA_DECK : SEA_Y;
-    DK.ship.position.set(DK.FERRY.x, seaLv + 0.26 + Math.sin(t * 0.85 + 0.5) * 0.07, DK.FERRY.z);
-    DK.ship.rotation.z = 0.06 + Math.sin(t * 0.62) * 0.026;
-    DK.ship.rotation.x = Math.sin(t * 0.5 + 1.1) * 0.018;
-    if (DK.shipFoam) { DK.shipFoam.position.y = seaLv + 0.04; DK.shipFoam.material.opacity = 0.20 + 0.10 * Math.sin(t * 1.1); }
+    dkRideTick(dt, seaLv, t);
   }
 
   /* ④ 괭이갈매기 5마리 — 만 위를 천천히 선회 */
@@ -1249,22 +1568,47 @@ function dkTick(dt) {
   var a = state.avatar;
   var inZone = !!(a && dkInZone(a.position.x, a.position.z));
   var island = dkIslandZone();
+  /* ⛴ 먼바다 풍경 배(해변데크 동쪽 바다·2층 창밖용)는 섬·다리·연락선 구역에서 잠시 감춘다 —
+     먼바다 배가 섬과 항로 사이를 지나가지 않게(해변데크로 돌아가면 updateShips 가 다시 보인다) */
+  if (state.floor === 1 && state.vistaShips && (inZone || DK.RIDE.on)) {
+    for (var vs = 0; vs < state.vistaShips.length; vs++) {
+      var vg = state.vistaShips[vs].g; if (vg && vg.visible) vg.visible = false;
+    }
+  }
   var onBridge = inZone && !island;
   var nearDeckEntry = !!(a && state.floor === 1 && a.position.z > -42.6 && a.position.z < -30 && Math.hypot(a.position.x - DK.BR0.x, a.position.z - (DK.BR0.z + 2)) < 12);
   var zoneKey = inZone ? (island ? 'island' : 'bridge') : (nearDeckEntry ? 'entry' : '');
   if (zoneKey !== DK.chipsShown) { DK.chipsShown = zoneKey; }
 
   var E = DK.el;
-  var showChips = (zoneKey !== '');
+  var riding = DK.RIDE.on;
+  var showChips = riding || (zoneKey !== '');
   E.chips.classList.toggle('show', showChips && !DK.zen);
   if (showChips) {
     var fastKey = zoneKey === 'entry' ? 'dk_chip_fast_to_island' : (zoneKey === 'island' ? 'dk_chip_back_deck' : (a.position.z > -186 ? 'dk_chip_fast_bridge' : 'dk_chip_fast_off'));
-    if (DK.lastChips !== fastKey + (island ? '1' : '0') + (DK.auto.on ? 'a' : 'b')) {
-      DK.lastChips = fastKey + (island ? '1' : '0') + (DK.auto.on ? 'a' : 'b');
-      E.chipFast.textContent = I18N.t(fastKey);
-      E.chipAuto.style.display = island ? '' : 'none';
-      E.chipAuto.textContent = DK.auto.on ? I18N.t('dk_chip_auto_stop') : I18N.t('dk_chip_auto');
-      E.chipAuto.classList.toggle('on', DK.auto.on);
+    var sig = riding ? ('r' + DK.RIDE.state + (DK.RIDE.paused ? 'p' : 'n') + DK.RIDE.berth)
+                     : (fastKey + (island ? '1' : '0') + (DK.auto.on ? 'a' : 'b'));
+    if (DK.lastChips !== sig) {
+      DK.lastChips = sig;
+      if (riding) {
+        var RR = DK.RIDE;
+        E.chipFast.textContent = RR.state === 'docked' ? I18N.t('dk_chip_ride_again') : (RR.paused ? I18N.t('dk_chip_ride_go') : I18N.t('dk_chip_ride_stop'));
+        E.chipFast.classList.toggle('on', RR.state === 'docked' || RR.paused);
+        E.chipFast.style.display = '';
+        E.chipAuto.textContent = I18N.t('dk_chip_ride_off');
+        E.chipAuto.style.display = '';
+        E.chipAuto.classList.remove('on');
+        E.chipShot.textContent = I18N.t('dk_chip_shot');
+        E.chipShot.style.display = '';
+        E.chipZen.style.display = '';
+      } else {
+        E.chipFast.textContent = I18N.t(fastKey);
+        E.chipAuto.style.display = island ? '' : 'none';
+        E.chipAuto.textContent = DK.auto.on ? I18N.t('dk_chip_auto_stop') : I18N.t('dk_chip_auto');
+        E.chipAuto.classList.toggle('on', DK.auto.on);
+        E.chipShot.style.display = 'none';
+        E.chipZen.style.display = '';
+      }
     }
   }
 
@@ -1371,7 +1715,11 @@ function dkApiObject() {
         tideOff: +DK.tideOff.toFixed(3), waterY: +dkWaterY().toFixed(3), stoneTop: +dkStoneTop().toFixed(3),
         loopLen: +DK.loopLen.toFixed(1), bridgeLen: +Math.hypot(DK.BR1.x - DK.BR0.x, DK.BR1.z - DK.BR0.z).toFixed(1),
         postcard: DK.postcard.last, plaques: DK.plaques.length, signs: DK.signs.map(function (s) { return s.id; }),
-        gulls: DK.gulls.length, stones: DK.stones.length, shapes: DK.shapes.length };
+        gulls: DK.gulls.length, stones: DK.stones.length, shapes: DK.shapes.length,
+        ride: { on: DK.RIDE.on, state: DK.RIDE.state, berth: DK.RIDE.berth, s: +DK.RIDE.s.toFixed(1), dir: DK.RIDE.dir,
+          paused: DK.RIDE.paused, lap: DK.RIDE.lap, len: +DK.RIDE.len.toFixed(1), speed: +DK.RIDE.speed.toFixed(2),
+          yaw: +DK.RIDE.yawCur.toFixed(3), ship: [+DK.RIDE.shipX.toFixed(2), +DK.RIDE.shipY.toFixed(2), +DK.RIDE.shipZ.toFixed(2)],
+          deckY: +DK.RIDE.deckY.toFixed(2), lapMs: DK.RIDE.lastLapMs, yawOff: +DK.RIDE.yawOff.toFixed(3), camDist: state.camDist } };
     },
     go: function (where) {
       if (where === 'deck') dkGo(DK.BR0.x, DK.BR0.z + 2.4, 0, 0.05);
@@ -1392,6 +1740,11 @@ function dkApiObject() {
     postcard: dkMakePostcard,
     closePoster: function () { DK.el.poster.classList.remove('show'); document.body.classList.remove('modal-open'); },
     zen: dkZenToggle, auto: dkAutoWalkToggle, fast: dkFastTravel,
+    board: dkRideBoard, disembark: dkRideDisembark, ridePause: dkRidePauseToggle, rideContinue: dkRideContinue,
+    canBoard: dkRideCanBoard,
+    rideSeek: function (s) { var R = DK.RIDE; R.s = dkClamp(s, 0, R.len); R.state = 'sailing'; R.lapT0 = state.elapsed; return +R.s.toFixed(1); },
+    rideRoute: function () { return DK_ROUTE; },
+    rideAt: function (s) { var p = dkRideAt(s); return { x: +p.x.toFixed(2), z: +p.z.toFixed(2) }; },
     autoSeek: function (s) { if (!DK.auto.on) dkAutoWalkToggle(true); DK.auto.s = Math.max(0, Math.min(DK.loopLen - 0.01, s)); return +DK.auto.s.toFixed(2); },
     tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) { try { dkTick(dt || 0.05); } catch (e) {} } return true; },
     applyLang: dkApplyLang,
