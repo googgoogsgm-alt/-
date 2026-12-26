@@ -57,7 +57,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "160"
+LAZY_VER = "161"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -372,14 +372,11 @@ def main():
     else:
         print("  treasures.json 없음 · 보물찾기 후보 좌표는 페이지 내장 TR_SPOTS 사용")
 
-    # ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — index.html 이 media/dokdo_trade_promo.mp4 를
-    #   상대 경로로 재생한다(페이지에 내장하지 않고 동봉 파일로 배포).
+    # ✨ (?v=161) 중앙홀 홀로그램은 실시간 데이터 시각화(캔버스 1536×864)로 교체 — 예전 홍보 영상
+    #   media/dokdo_trade_promo.mp4 는 코드에서 더 이상 참조하지 않는다(파일 자체는 남겨 둠).
     promo = os.path.join(HERE, "media", "dokdo_trade_promo.mp4")
     if os.path.exists(promo):
-        print(f"  ✨ 중앙홀 홍보 홀로그램 media/dokdo_trade_promo.mp4 동봉 · {os.path.getsize(promo) / 1024:.0f}KB "
-              f"(index.html 이 같은 폴더의 media/ 에서 재생)")
-    else:
-        print("  ⚠️ media/dokdo_trade_promo.mp4 없음 — 중앙홀 홍보 홀로그램이 '준비 중' 포스터로만 보입니다")
+        print(f"  ✨ (?v=161) 중앙홀 홀로그램 = 실시간 데이터 시각화(캔버스 1536×864 · media/dokdo_trade_promo.mp4 미참조 · 파일만 보존)")
 
 
 if __name__ == "__main__":

@@ -42,6 +42,7 @@
 <!-- 🔮 (?v=137) 3층 유리 돔 미래관 증축 + 연구실 30석 확장 — ① 3F 서쪽 벽 가운데(z 0.9~3.4) 「시간 터널」 문 → 유리 통로 → 유리 돔(R 6.3m·별빛 하늘·금장 아치) 「유리 돔 미래관」 신설(3F 그룹에 붙어 3층에서만 보인다) ② HUD `#btn-fh`(🔮 미래관 ↔ 🔬 연구실, 3층+PIN 인증에서만 표시 · 피라미드: 1인칭→반대 변곡→미래관) · 1.35초 시간 터널 워프(#fhWarp) — 문을 걸어 지나거나 버튼·포털로 진입 ③ 미래관 내용: lab_research.json 활성 슬롯(하드코딩 0·최대 30종목 동적)을 읽는 3D 상승/하락 기둥(선택 기간 등락률로 높이·색 보간, 라벨=종목명·예상 등락률·상승/하락 확률·P50) · positions.json 보유 종목 동적 예상 손익 전광판 · 🎯 미래 예측 적중 기록판(inflection_prediction_ledger.json 원장 그대로 → lab_research.json prediction_ledger · Walk-Forward 평균·실전 성적표) · 타임슬라이더 1주/1개월(기본)/3개월(#fhBar) · 기둥/전광판 터치 미래 브리핑 모달(#fhModal) ④ 3층 PIN 잠금 전 경로 연동(HUD 버튼 숨김·fhEnter/fhExit/fhWarp/fhOpenSlot/fhOpenBoard/fhSetHorizon·포털 통과 가드) ⑤ 3층 연구실 18석 → 30석(서쪽 바깥 7·동쪽 바깥 9·안쪽 좌우 6+6·북쪽 코너 2, 안쪽줄 자유 판넬·개별 콜라이더) + trading/export_lab_research.py SLOTS_CAPACITY=30·prediction_ledger 블록. 요청 범위 외 무변경 -->
 <!-- 🪶 (?v=136) 화성 분점 「자유 우주 비행」 수정 — 회장님 폰 실사용 제보 3건: ① 「우주비행 누르고 상승 눌렀는데 안 올라가」 원인=토끼(회장님) 아바타 파츠에 없는 eyeL/eyeR/glintL/glintR 를 spbFlyPose 의 updateBlink 가 읽어 매 프레임 TypeError → spbWorldFrame 이 카메라·고도표시·렌더 직전에 중단돼 화면이 이륙 직전 프레임(지상 자세 · 고도 0m)에 frozen. 수정: 토끼(로봇 제외)는 updateBlink 건너뜀 + spbFlyPose try/catch. 이륙 즉시 지면에서 0.35m 붕 뜨고 0.32초 상승 부스트(vy≥5.4) · 착륙 자동판정 0.5초 유예 · ⬆️ 상승 climbV 6.6·반응 3.0 · pointer/touch 홀드 해제 보강(window pointerup/cancel·mouseup·touchend·blur·visibilitychange) ② 비행 중(body.spb-flying) 오른쪽 HUD 에서 비행에 필요 없는 5단추(🌌 돔 스크린·🚀 점프·🌙/🔴 분점 이동·🚗 궤도차 타기·🏠 독도 본점) 숨김 → 🔊 소리·1인칭/3인칭·🛬 착륙하기만 표시, 착륙 시 원상 복구 ③ HUD 단추 위→아래 피라미드 정렬: DOM 순서 소리→1인칭/3인칭→점프→달/화성 분점→돔 스크린→우주 비행→궤도차 타기→독도 본점 · min-width 66→84→102→118→134→150→166→182px 단조 증가 · 비행 중에는 66→84→150. 요청 범위 외 무변경 -->
 <!-- 🪶 (?v=135) 화성 분점 「자유 우주 비행」 — 회장님 요청 "드넓은 우주 반짝이는 별 저멀리 보이는 화성기지 위로 두둥실 떠다니는 모험" 구현 ① HUD `#spb-fly`(🪶 우주 비행 ↔ 🛬 착륙하기) — 이륙 시 로버 탑승이면 하차(spbRide(false))·돔 스크린이면 닫기(spbDomeOff) + 초기 상승 임펄스(vy) ② 비행 중 왼쪽 아래 `#spb-fly-ctl`(⬆️ 상승 · ⬇️ 하강 · pointerdown/up/cancel 롱프레스) · 키보드 Space/E 상승 · Shift/Q 하강 · 조이스틱/WASD 시선 방향 유영 + 관성 + 호흡 부유(Math.sin) · 고도 0~110m ③ 고도 5→55m 보간(0→1): 안개 density 0.0090→0.0007 · 배경·화성 스카이 셰이더 주황 황혼→깊은 우주 #040711 · 별빛 다층(은은한 별 1500 + 밝은 별 150 + 개별 반짝임 별 260 · SPB.stars.mars · 고도 연동 opacity) ④ 3인칭 비행 자세(몸 앞으로 기울임·팔다리 뻗은 우주 유영) + 별가루 트레일(Points 48개) · HUD `#spb-note` "고도 XXm · 🪶 우주 비행 중" ⑤ 고도 ≥ 4.5m 에서는 돔 벽·지상 장애물 충돌 건너뜀(돔 천장 위 자유 비행) · 4.5m 미만은 기존 돔·복도·장애물 충돌 유지 ⑥ 착륙하기 버튼 또는 지면(0.1m) 도달 시 부드럽게 착륙 · 하산 시 화성 대기·안개·별빛 원상 복원. 요청 범위 외 무변경 -->
+<!-- ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 + 불필요 단추 2개 정리 — 회장님 지시(2026-12-26) "화면 시각화 연출을 중앙홀 홀로그램에 띄워 크기를 좀더 키워서 / 기존것 삭제 하고 / 화면에 필요없는 단추 독도라이트,보물줍기 단추 삭제" ① (?v=132~134) 홍보 영상(media/dokdo_trade_promo.mp4) VideoTexture 판·셰이더·#holoModal <video> 참조 전부 제거(MP4 파일 자체는 유지) → 중앙홀(x 0, z 1.0) 대형(6.0×3.375m · 기존 3.6×2.025의 약 1.67배 · 중심 y 1.80m · 아랫변 ≈ 0.09m · 윗변 ≈ 3.51m · 충돌 없음) 3D+캔버스 하이브리드 실시간 홀로그램: 중앙 코어(와이어프레임 다면체+금빛 펄스 오브) · 서로 다른 축으로 도는 시안·골드·에메랄드 3중 궤도 링 + 펄스 노드 구체 · 좌↔중↔우 노드 연결 에너지 파동 아크(TubeGeometry·흐르는 빛 구슬) · 빛 입자 800개(THREE.Points) · 바닥 동심원 스캔 링(7.6m 판)+펄스 · 옅은 투사 빛기둥 · 기존보다 크고 부드러운 딥네이비 타원 오라(사각 경계 0) ② 1536×864 CanvasTexture 실시간 텔레메트리 대시보드(약 8fps 스로틀 · 3D 링 60fps): 가짜 수익(+$69,123)·가짜 양자(QUANTUM) 문구 0 · 상단 DOKDO INTERNATIONAL TRADE·독도국제무역·LIVE·KST/UTC 시계 · 시세 줄 positions.json 실보유 6종목 · 좌 CHARTS & MACRO(DXY·US10Y, 없으면 MACD·CCI 기본) · 중 CROSS-CHECK(3F 연구실 13/30 · 매매 규칙 v2.1) · 우 RISK & LEDGER(실전 손절 기준 1주 기대값 +0.398R · PF 2.01 · 원장 59건) · 하단 실시간 평가손익(미실현 +$30,070.62 등 동적)·변곡 파동 오실로스코프·확률 팬(연출) — lab_research.json 은 부팅 후 5초 뒤 백그라운드 1회(10분 캐시), 1층 수익율 판넬(pnlRepaint→holoOnData)과 실시간 연동 · 앞·뒤 두 판 · 가장자리 페이드 · 터치 시 #holoModal 에서 같은 대시보드를 실시간 미러링 ③ 「✨ 독도라이트」 단추 — 1층 실내에서는 숨기고(body.ddl-deck 없음) 야외 해변데크(twOnDeck)·타워 전경(#ddlTv)에서만 노출 ④ 「💎 보물 줍기」 안내 알약 — 1/10 칩과 겹치던 알약 미표시(보석 직접 탭·E 키·보물 데이터·DKD 잔액 배지 그대로) · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 160→161 -->
 <!-- ✨ (?v=134) 중앙홀 홀로그램 — 「위에 간판은 없애고 화면을 바닥에 부쳐봐」 반영: ① 상단 라벨(holoLabelTexture · 앞·뒤 2장) 완전 제거 ② 홀로그램 판(3.6×2.025m) 중심 y 3.75m → 1.09m 로 내려 아랫변이 바닥 스캔 링(y=0.035) 바로 위 0.05~0.10m 에 밀착(부유 진폭 0.055 → 0.025m · 최하점 항상 ≥ 0.05m) ③ 타원 비네트 중심 y 1.25m·높이 2.40m, 후광 중심 y 1.29m·높이 2.30m 로 조정해 바닥 아래(y<0)를 파고들지 않음 ④ 3중 에너지 링(2번 링 +0.06m)·빛 입자 900개(y 0.055~2.25m)·투사 빛기둥(y 0.035~2.115m · 반지름 1.92/2.08)을 바닥에서 홀로그램 위쪽(y≈2.2m)까지 솟아오르게 배치. 셰이더·터치 시 #holoModal 크게 보기(소리 켜짐)·영상 media/dokdo_trade_promo.mp4 유지. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=133) 중앙홀 「진짜 홀로그램」 업그레이드 — ?v=132 의 사각 금빛 테두리 프레임·모서리 꺾쇠·발광 띠 4개를 전부 제거하고, 앞·뒤 VideoTexture 판을 커스텀 THREE.ShaderMaterial 로 바꿔 ① 어두운 배경 픽셀 투명화(luma smoothstep 0.04→0.22) ② 타원형 가장자리 페이드 마스크로 사각 경계 완전 소멸 ③ transparent·AdditiveBlending·depthWrite false ④ 은은한 주사선 + 프레넬 느낌 타원 테두리 광채. 3D 레이어: THREE.Points 빛 입자 900개(금·청록 · 천천히 상승·회전) · 기울어진 3중 에너지 링(금·청록) 회전 · 바닥(y=0.03) 충돌·동선 방해 없는 동심원 스캔 링과 스캔 펄스 · 공중으로 오르는 아주 옅은 투사 빛 원뿔 빔 · 밝은 중앙홀에서도 빛이 또렷하도록 사각 경계 없는 타원 비네트. 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」와 터치 시 #holoModal(소리 켜고 크게 보기) 유지. 홍보 영상도 완전 칠흑 배경의 순수 홀로그램(media/dokdo_trade_promo.mp4 · 8초 · 960×540)으로 교체. 요청 범위 외 무변경 -->
 <!-- ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — 중앙홀 한가운데(x 0, z 1.0) 공중 y 3.75m(판 16:9 3.6×2.025m · 아랫변 2.74m)에 독도국제무역 홍보 영상(media/dokdo_trade_promo.mp4 · 8초 · 960×540 · 무음 반복)을 THREE.VideoTexture 앞·뒤 두 판으로 띄운다. 기둥·받침대·충돌 판정 없음(동선·시야 방해 0), 반투명 0.90 · 미세 스캔라인 · 금빛·청록 테두리 프레임 · 위아래 회전 빛 링 · 은은한 부유(Math.sin) · 옅은 투사 빛 원뿔, 상단 라벨 「✨ 독도국제무역 · DOKDO TRADE」. 판을 터치/클릭하면 소리를 켜고 크게 보는 창(#holoModal · 닫기 ✕)이 열린다. 요청 범위 외 무변경 -->
@@ -294,10 +295,14 @@
   #btn-hall-voice.pulsing{background:rgba(201,162,39,.95);color:#241c00;animation:hallPulse 1.15s infinite}
   @keyframes hallPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.6)}50%{box-shadow:0 0 0 9px rgba(201,162,39,0)}}
 
-  /* ══ ✨ (?v=146) 독도라이트 — 200층 타워 외벽 빛 쇼 · 해변 미니 스피어 (기본 OFF) ══ */
+  /* ══ ✨ (?v=146) 독도라이트 — 200층 타워 외벽 빛 쇼 · 해변 미니 스피어 (기본 OFF) ══
+     (?v=161) 회장님 지시 "화면에 필요없는 단추 독도라이트 삭제" — 1층 실내(중앙홀·전시실)에서는
+     숨기고, 200층 타워가 실제로 보이는 야외 해변데크(body.ddl-deck · twOnDeck())에서만 보인다.
+     타워 전경(드론 뷰)은 기존 #ddlTv 단추로 그대로 조작한다. */
   #fabs > #btn-dokdolight{order:0}
-  #btn-dokdolight{pointer-events:auto;border:1.2px solid rgba(201,162,39,.85);background:linear-gradient(140deg,#0c1a2c,#19304a);
+  #btn-dokdolight{display:none;pointer-events:auto;border:1.2px solid rgba(201,162,39,.85);background:linear-gradient(140deg,#0c1a2c,#19304a);
     color:#f6e3a3;font-size:11.5px;padding:8px 11px;border-radius:13px;box-shadow:var(--shadow);white-space:nowrap}
+  body.ddl-deck #btn-dokdolight{display:flex}
   #btn-dokdolight .ico{font-size:13px}
   #btn-dokdolight.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00;border-color:#f6e3a3}
   body.pg-ready #btn-dokdolight{display:none!important}   /* 200F 활공장 도약 버튼과 겹치지 않게(전경 뷰의 ✨ 단추로 조작) */
@@ -507,7 +512,7 @@
   .rk-row.rk-mine{background:#fff6dc}
   .rk-empty{margin:0;padding:18px 14px;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center}
   .rk-note{margin:10px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted);font-weight:600}
-  /* ✨ (?v=132) 중앙홀 홍보 홀로그램 — 소리 켜고 크게 보기 창 */
+  /* ✨ (?v=161) 중앙홀 실시간 데이터 시각화 홀로그램 — 크게 보기 창(같은 대시보드를 실시간 미러링) */
   #holoModal{z-index:36;background:rgba(3,6,14,.86);backdrop-filter:blur(10px)}
   #holoModal .holo-sheet{max-width:860px;width:100%;color:#eaf4ff;border-radius:20px;padding:16px 16px 14px;
     background:linear-gradient(160deg,#0c1628 0%,#081020 60%,#0a1524 100%);
@@ -520,7 +525,8 @@
   #holoModal .holo-sub{margin:0 0 10px;font-size:11.5px;font-weight:700;color:#8fb8d4;line-height:1.5}
   #holoModal .holo-stage{position:relative;width:100%;aspect-ratio:16/9;background:#04080f;border-radius:14px;overflow:hidden;
     border:1px solid rgba(201,162,39,.45);box-shadow:0 0 26px rgba(70,200,255,.18) inset,0 0 22px rgba(201,162,39,.12)}
-  #holoModal video{width:100%;height:100%;display:block;object-fit:contain;background:#04080f}
+  #holoModal canvas{width:100%;height:100%;display:block;object-fit:contain;background:#04080f}
+  #holoModal .holo-foot{margin:9px 2px 0;font-size:11px;font-weight:700;color:#8fb8d4;line-height:1.5;letter-spacing:-.1px}
   .sheet .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;
     background:#e8edf6;color:var(--ink-2);font-size:16px;font-weight:800;display:grid;place-items:center;z-index:2}
   .sheet .x:active{transform:scale(.94)}
@@ -4801,18 +4807,19 @@
   </div>
 </div>
 
-<!-- ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — 터치하면 소리를 켜고 크게 보는 창 -->
+<!-- ✨ (?v=161) 중앙홀 실시간 데이터 시각화 홀로그램 — 터치하면 같은 대시보드를 크게 실시간 미러링 -->
 <div id="holoModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="hm-title">
   <div class="sheet holo-sheet">
     <button class="x" id="holo-close" aria-label="닫기">✕</button>
     <div class="holo-head">
       <span class="holo-chip">✨ 중앙홀 홀로그램</span>
-      <h2 id="hm-title">독도국제무역 · DOKDO TRADE</h2>
-      <p class="holo-sub">중앙홀 바닥에 붙어 빛나는 홍보 홀로그램입니다 · 소리와 함께 크게 재생합니다</p>
+      <h2 id="hm-title">독도국제무역 · 실시간 데이터 텔레메트리</h2>
+      <p class="holo-sub">1층 중앙홀의 대형 데이터 시각화 홀로그램을 크게 보는 창입니다 · positions.json · 3F 연구실 실제 값만 표시합니다</p>
     </div>
     <div class="holo-stage">
-      <video id="holo-player" controls loop playsinline preload="metadata" src="media/dokdo_trade_promo.mp4"></video>
+      <canvas id="holo-live" width="1536" height="864" aria-label="독도국제무역 실시간 데이터 시각화 대시보드"></canvas>
     </div>
+    <p class="holo-foot" id="holo-foot">실시간 데이터 · 시각화 연출 포함</p>
   </div>
 </div>
 
@@ -23136,7 +23143,7 @@
     else if (hit.kind === 'rankboard') RANK.open();
     else if (hit.kind === 'spacegate') spbGateTap(hit.act);   // 🚀 (?v=100) 우주 포털
     else if (hit.kind === 'heal-sign') toast('🌊 선베드에 누워 1분(60초) 쉬면 하루 1회 +10 DKD', 3600);
-    else if (hit.kind === 'hologram') holoOpenModal();       // ✨ (?v=132) 중앙홀 홍보 홀로그램
+    else if (hit.kind === 'hologram') holoOpenModal();       // ✨ (?v=161) 중앙홀 실시간 데이터 시각화 홀로그램 — 크게 보기(미러)
     else if (hit.kind === 'pg-launch') { if (typeof pgStart === 'function') pgStart(); }   // 🪂 (?v=144) 200F 활공장 도약
     /* 🕊️ (?v=94) 108F 마음 수련원 — 네 공간의 중심물을 직접 눌러 마음을 쉰다 */
     else if (hit.kind === 'h108-buddha') h108Pick('buddha');
@@ -23534,17 +23541,14 @@
         return;
       }
     }
-    // 💎 반짝이는 보물 — 2.9m 안에 서면 줍기 안내 알약(오늘 10회를 채웠으면 완료 안내)
+    // 💎 반짝이는 보물 — 2.9m 안에 서면 줍기 대상(state.nearTreasure)만 잡고 안내 알약은 띄우지 않는다
+    //    ✨ (?v=161) 회장님 지시 "화면에 필요없는 단추 보물줍기 단추 삭제" — 1/10 칩과 겹치던 「💎 보물 줍기」 알약 제거
+    //    (가까이서 보석을 직접 탭하거나 E 키로 줍는 동작·보물 데이터는 그대로)
     var ch1 = trNearestChest(p);
     if (ch1) {
       state.nearTreasure = ch1; state.near = null; state.nearTV = null;
       state.nearDesk = null; state.nearPickle = null;
-      var trDone = trLimitDone();
-      var ct1 = trDone ? I18N.t('near_treasure_done') : I18N.t('near_treasure');
-      if ($('near-text').textContent !== ct1) $('near-text').textContent = ct1;
-      el.classList.add('tr-near');
-      if (trDone) el.classList.add('done');
-      el.classList.add('show');
+      if (el.classList.contains('show')) el.classList.remove('show');
       return;
     }
     state.nearTreasure = null;
@@ -29275,11 +29279,18 @@
      본관(1층 중앙홀·6개 국제상품 전시방)에서만 보이고, 2층·120F·200F는 기존 규칙대로 숨긴다.
      보물상자·오락실 같은 실제 동작은 건드리지 않고 단추 표시(body.annex)만 제어한다. */
   var ANNEX_ON = null;
+  var DDL_DECK_ON = null;
   function syncAnnexHud() {
     var a = state.avatar && state.avatar.position;
+    var onDeck = !!(a && state.floor === 1 && typeof twOnDeck === 'function' && twOnDeck(a));
+    /* ✨ (?v=161) 독도라이트 단추는 야외 해변데크(twOnDeck)에서만 노출 — 실내에서는 숨김 */
+    if (DDL_DECK_ON !== onDeck) {
+      DDL_DECK_ON = onDeck;
+      document.body.classList.toggle('ddl-deck', onDeck);
+    }
     var on = false;
     if (a && state.floor === 1) {
-      on = (typeof twOnDeck === 'function' && twOnDeck(a)) || inCulture(a.x, a.z);
+      on = onDeck || inCulture(a.x, a.z);
     }
     if (ANNEX_ON === on) return;
     ANNEX_ON = on;
@@ -32121,7 +32132,7 @@
     updateMirrorball(dt); // 🪩 노래방 미러볼·LED 사이키 조명(반주가 돌 때만)
     updateArcade(dt);     // 🕹️ 오락실 캐비닛 네온
     updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
-    updateHallHologram(dt); // ✨ (?v=132) 중앙홀 공중 홍보 홀로그램 — 부유·빛 링·스캔라인·자동 재생
+    updateHallHologram(dt); // ✨ (?v=161) 중앙홀 대형 실시간 데이터 시각화 홀로그램 — 3D 궤도 링 60fps · 캔버스 약 7fps
     updateWarmFire(dt);   // 🔥 쉼터 벽난로 불꽃·불빛 흔들림
     shelterTick();        // 📚 쉼터 음악 단추 바 표시/숨김 · 방을 나가면 자동 정지
     cafeTick();           // ☕ 수다 카페 음성·채팅 단추 바 표시
@@ -38229,6 +38240,7 @@
     if (typeof pnlRoomPaintAll === 'function') { try { pnlRoomPaintAll(); } catch (e) {} }   // (?v=128) 전용 방 3면 전광판·배너
     if ($('hallOfFameModal') && !$('hallOfFameModal').classList.contains('hidden')) evRenderPnl();
     if (typeof ddlOnMarket === 'function') { try { ddlOnMarket(); } catch (eDdl) {} }   // ✨ (?v=146) 독도라이트 실시간 시세 티커·색 연동
+    if (typeof holoOnData === 'function') { try { holoOnData(); } catch (eHolo) {} }   // ✨ (?v=161) 중앙홀 홀로그램 실시간 텔레메트리 연동
   }
   /* 3F 버튼이 부르는 함수 — 누른 즉시 1F 게시판을 다시 계산·다시 그린다 (?v=92) */
   function pnlOnLabOrder(key, val, price, date, contract) {
@@ -40273,7 +40285,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '160', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '161', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide'];
   var LAZY_PRESENT_FN = {
@@ -46843,17 +46855,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=160) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=160) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=160) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -47489,60 +47501,71 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=160) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=160) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=160) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=160) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=160) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=161) 지연 로딩 청크: js/space_branches.js */
 
-  /* ══════════════════════════════════════════════════════════════════
-     ✨ (?v=133) 중앙홀 「진짜 홀로그램」 — 독도국제무역 브랜드 영상
+  /* ══════════════════════════════════════════════════════════════
+     ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)
+     "화면 시각화 연출을 중앙홀 홀로그램에 띄워 크기를 좀더 키워서 / 기존것 삭제 하고"
      ──────────────────────────────────────────────────────────────
-     · ?v=132 의 「네모난 모니터」 느낌 — 사각 금빛 테두리 프레임·모서리 꺾쇠·발광 띠 4개 — 를 전부 제거.
-     · (?v=134) 상단 라벨 제거 · 중앙홀 한가운데(x 0, z 1.0) 바닥 밀착 — 판 16:9(3.6 × 2.025m) 중심 y 1.09m,
-       아랫변 0.05~0.10m(바닥 스캔 링 y=0.035 바로 위), 부유 진폭 ±0.025m, 최하점 항상 ≥ 0.05m.
-       기둥·받침대·충돌 판정 없음(동선·시야 방해 0).
-     · 앞·뒤 VideoTexture 판 → 커스텀 THREE.ShaderMaterial
-       : 어두운 배경 픽셀 투명화(luma = dot(rgb, vec3(0.299, 0.587, 0.114)) → smoothstep(0.04, 0.22, luma)) ·
-         타원형 가장자리 페이드 마스크(사각 모서리 경계 완전 소멸) ·
-         transparent · AdditiveBlending · depthWrite false ·
-         은은한 주사선(스캔라인) + 프레넬 느낌의 타원 테두리 광채
-     · 3D 레이어: THREE.Points 빛 입자 900개(금빛·청록 혼합, 천천히 상승·회전) ·
-       기울어진 3중 에너지 링(금·청록) 회전 ·
-       바닥(y=0.03) 충돌·동선 방해 없는 동심원 스캔 링 + 퍼져 나가는 스캔 펄스 ·
-       공중으로 올라가는 아주 옅은 투사 빛 원뿔 빔
-     · 밝은 중앙홀에서도 가산 합성 빛이 또렷하도록 홀로그램 뒤에 사각 경계 없는 은은한 타원 비네트
-       (?v=134: 중심 y 1.25m·높이 2.40m 로 낮춰 바닥 아래로 파고들지 않는다).
-     · 판을 터치/클릭 → 소리를 켜고 크게 보는 창(#holoModal). 상단 라벨은 ?v=134 에서 제거.
-     ══════════════════════════════════════════════════════════════════ */
+     · (?v=132~134) 홍보 영상(media/dokdo_trade_promo.mp4) VideoTexture 판·셰이더 참조를
+       모두 걷어내고, 작은 영상 홀로그램(3.6×2.025m)을 새 대형 실시간 데이터 시각화
+       홀로그램(6.0×3.375m · 약 1.67배)으로 교체한다. (MP4 파일 자체는 지우지 않는다)
+     · 위치: 중앙홀 한가운데(x 0, z 1.0) · 중심 y 1.80m · 부유 ±0.02m → 아랫변 ≈ 0.09m,
+       윗변 ≈ 3.51m(천장 6.6m) · 기둥·받침대·충돌 판정 없음(동선·시야 방해 0).
+     · 3D 레이어: 중앙 코어(와이어프레임 다면체 + 금빛 펄스 오브) ·
+       서로 다른 축으로 도는 3중 궤도 링(시안·골드·에메랄드 토러스 + 펄스 노드 구체) ·
+       좌↔중↔우 노드를 잇는 에너지 파동 아크(TubeGeometry · 빛 구슬 흐름) ·
+       부유 빛 입자 800개(THREE.Points) · 바닥 동심원 스캔 링 + 퍼지는 펄스 · 옅은 투사 빛기둥.
+     · 캔버스 레이어: 1536×864 실시간 텔레메트리 대시보드(CanvasTexture · 약 8fps 스로틀)
+       — 가짜 수익·가짜 양자 문구 0. 독도국제무역 실제 데이터만 그린다:
+         상단  DOKDO INTERNATIONAL TRADE · 독도국제무역 · LIVE · KST/UTC 시계
+         시세  positions.json 실보유 종목(월물·현재가·진입가 대비 수익률)
+         좌    CHARTS & MACRO  — lab_research.json 매크로(DXY·US10Y) / 없으면 MACD·CCI 기본 표시
+         중    CROSS-CHECK     — 3F 연구실 추적 종목 13/30 · 매매 규칙 v2.1
+         우    RISK & LEDGER   — 실전 손절 기준 1주 기대값 +0.398R · PF 2.01 · 원장 59건
+         하단  실시간 평가손익(미실현 · 1계약 기준) · 변곡 파동 오실로스코프 · 확률 팬(연출)
+       lab_research.json 은 부팅을 막지 않도록 5초 뒤 백그라운드로 1회만 읽고(10분 캐시),
+       없으면 깔끔한 기본 표시. positions.json 은 1층 수익율 판넬과 같은 PNL.positions 를 읽는다.
+     · 판을 터치/클릭 → #holoModal 에서 같은 대시보드를 크게 실시간 미러링(소리 없음).
+     · 앞·뒤 두 판(같은 텍스처 · 뒤에서도 글자가 뒤집히지 않는다) · 캔버스 가장자리 페이드로
+       사각 경계 없음 · 뒤에 기존보다 크고 부드러운 딥네이비 타원 오라.
+     ══════════════════════════════════════════════════════════════ */
   var HOLO = {
-    SRC: 'media/dokdo_trade_promo.mp4',
-    x: 0, y: 1.09, z: 1.0, w: 3.6, h: 2.025,   // ✨ (?v=134) 공중 3.75m → 바닥 밀착 1.09m (아랫변 0.05~0.10m)
-    bob: 0.025,                                  // ✨ (?v=134) 부유 진폭 ±2.5cm — 최하점 항상 y ≥ 0.05m
-    group: null, video: null, tex: null, mats: [], rings: [],
+    x: 0, y: 1.80, z: 1.0, w: 6.0, h: 3.375,      // ✨ (?v=161) 3.6×2.025 → 6.0×3.375 (약 1.67배)
+    bob: 0.02,                                     // 부유 ±2cm — 최하점 y ≈ 0.09m (바닥 위)
+    CW: 1536, CH: 864,                             // 실시간 텔레메트리 캔버스(16:9)
+    group: null, dashCv: null, dashCtx: null, dashTex: null, mat: null, mats: [],
+    aura: null, glow: null, beam: null,
+    rings: [], nodes: [], arcs: [], core: null, coreOrb: null,
     particles: null, partSeeds: null, partGeo: null, partN: 0,
-    floorGroup: null, floorMesh: null, floorPulse: null, beam: null,
-    posterTex: null, ready: false, failed: false, modalOpen: false, lastPlayTry: 0
+    floorGroup: null, floorMesh: null, floorPulse: null,
+    data: { pos: null, totals: null, asof: '', lab: null },
+    lastPaint: 0, paintMs: 140, lastTexts: [], ready: false, modalOpen: false, labTried: 0
   };
+  var HOLO_COL = { cyan: '#5fd9ff', gold: '#f0d27a', emer: '#4fe3a8', red: '#ff7a86', text: '#eaf4ff', dim: '#8fb8d4' };
 
-  /* 홀로그램 판 셰이더 — 어두운 픽셀 투명화 + 타원 가장자리 페이드 + 스캔라인 + 테두리 광채 */
+  /* 홀로그램 판 셰이더 — 캔버스 알파 그대로 + 은은한 주사선·아래로 흐르는 스캔 띠(사각 경계는 캔버스 둥근 모서리·가장자리 페이드가 담당) */
   var HOLO_VERT = [
     'varying vec2 vUv;',
     'void main() {',
@@ -47556,38 +47579,20 @@ function ddlInfo() {
     'uniform float uOpacity;',
     'varying vec2 vUv;',
     'void main() {',
-    '  vec3 col = texture2D(map, vUv).rgb;',
-    '  float luma = dot(col, vec3(0.299, 0.587, 0.114));',
-    '  /* 어두운 배경 픽셀 투명화 — 완전한 검정 배경은 빛을 더하지 않는다 */',
-    '  float bright = smoothstep(0.04, 0.22, luma);',
-    '  /* 타원형 가장자리 페이드 — 사각형 모서리·경계가 완전히 사라진다 */',
-    '  vec2 p = (vUv - 0.5) * 2.0;',
-    '  float r = length(p * vec2(1.0, 0.78));',
-    '  float edge = 1.0 - smoothstep(0.78, 1.0, r);',
-    '  float feather = smoothstep(0.0, 0.07, vUv.x) * smoothstep(0.0, 0.07, 1.0 - vUv.x)',
-    '              * smoothstep(0.0, 0.07, vUv.y) * smoothstep(0.0, 0.07, 1.0 - vUv.y);',
-    '  float mask = edge * feather;',
-    '  /* 은은한 주사선 + 아래로 흐르는 스캔 띠 */',
-    '  float scan = 0.90 + 0.10 * sin(vUv.y * 380.0 - uTime * 5.0);',
+    '  vec4 c = texture2D(map, vUv);',
+    '  float scan = 0.94 + 0.06 * sin(vUv.y * 460.0 - uTime * 5.0);',
     '  float sweepY = 1.0 - fract(uTime * 0.085);',
     '  float sweep = smoothstep(0.045, 0.0, abs(vUv.y - sweepY));',
-    '  /* 프레넬 느낌의 타원 테두리 광채 — 금빛·청록이 천천히 번갈아 돈다 */',
-    '  float rim = smoothstep(0.58, 0.90, r) * (1.0 - smoothstep(0.90, 1.0, r));',
-    '  float ang = atan(p.y * 0.78, p.x);',
-    '  float rimMix = 0.5 + 0.5 * sin(ang * 2.0 - uTime * 0.7);',
-    '  vec3 rimCol = mix(vec3(0.44, 0.89, 1.0), vec3(0.94, 0.80, 0.42), rimMix);',
-    '  vec3 outc = col * scan * (1.0 + sweep * 0.35);',
-    '  outc += rimCol * rim * 0.24;',
-    '  outc += vec3(0.44, 0.89, 1.0) * sweep * 0.10 * mask;',
-    '  float alpha = clamp((bright * 0.80 + rim * 0.30) * mask, 0.0, 1.0) * uOpacity;',
-    '  if (alpha < 0.004) discard;',
-    '  gl_FragColor = vec4(outc, alpha);',
+    '  vec3 col = c.rgb * scan + c.rgb * sweep * 0.20 + vec3(0.36, 0.82, 1.0) * sweep * 0.010;',
+    '  float a = c.a * uOpacity;',
+    '  if (a < 0.003) discard;',
+    '  gl_FragColor = vec4(col, a);',
     '}'
   ].join('\n');
 
-  /* 은은한 타원 비네트 — 홀로그램 뒤에서 중앙홀 밝기를 국소적으로 눌러 빛을 또렷하게 (사각 경계 없음) */
+  /* 깊고 부드러운 타원 다크 오라 — 사각 경계 없이 중앙홀 밝기를 국소적으로 눌러 빛을 또렷하게 (기존보다 크게) */
   function holoVignetteTexture() {
-    var W = 512, H = 288;
+    var W = 512, H = 256;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, W, H);
@@ -47595,10 +47600,10 @@ function ddlInfo() {
     ctx.translate(W / 2, H / 2);
     ctx.scale(1, H / W);
     var g = ctx.createRadialGradient(0, 0, 0, 0, 0, W / 2);
-    g.addColorStop(0, 'rgba(2,6,16,0.88)');
-    g.addColorStop(0.78, 'rgba(2,6,16,0.82)');
-    g.addColorStop(0.90, 'rgba(2,6,16,0.44)');
-    g.addColorStop(0.97, 'rgba(2,6,16,0.10)');
+    g.addColorStop(0, 'rgba(2,6,16,0.93)');
+    g.addColorStop(0.64, 'rgba(2,6,16,0.89)');
+    g.addColorStop(0.80, 'rgba(2,6,16,0.62)');
+    g.addColorStop(0.92, 'rgba(2,6,16,0.20)');
     g.addColorStop(1, 'rgba(2,6,16,0)');
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(0, 0, W / 2, 0, Math.PI * 2); ctx.fill();
@@ -47608,14 +47613,15 @@ function ddlInfo() {
     return tex;
   }
 
-  /* 은은한 후광 — 청록·금빛 원형 번짐 */
+  /* 은은한 후광 — 시안·골드·에메랄드 원형 번짐 */
   function holoGlowTexture() {
     var cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
     var ctx = cv.getContext('2d');
-    var g = ctx.createRadialGradient(128, 128, 10, 128, 128, 128);
-    g.addColorStop(0, 'rgba(110,225,255,.50)');
-    g.addColorStop(0.45, 'rgba(70,170,230,.20)');
-    g.addColorStop(0.75, 'rgba(201,162,39,.08)');
+    var g = ctx.createRadialGradient(128, 128, 8, 128, 128, 128);
+    g.addColorStop(0, 'rgba(110,225,255,.46)');
+    g.addColorStop(0.42, 'rgba(70,170,230,.18)');
+    g.addColorStop(0.72, 'rgba(201,162,39,.08)');
+    g.addColorStop(0.90, 'rgba(77,227,162,.04)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
     return new THREE.CanvasTexture(cv);
@@ -47636,7 +47642,7 @@ function ddlInfo() {
     return tex;
   }
 
-  /* 바닥 투영 동심원 스캔 링 — 청록·금빛 동심원 + 눈금 + 점선 (1024 캔버스) */
+  /* 바닥 투영 동심원 스캔 링 — 시안·골드·에메랄드 동심원 + 눈금 + 점선 (1024 캔버스 · 지름 7.6m 판) */
   function holoFloorTexture() {
     var S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
     var ctx = cv.getContext('2d'); ctx.clearRect(0, 0, S, S);
@@ -47655,6 +47661,7 @@ function ddlInfo() {
     ring(376, 4, '#e7c665', 0.62, null, 10);
     ring(348, 1.5, '#5fd9ff', 0.46, [2, 12], 6);
     ring(258, 3, '#5fd9ff', 0.50, null, 8);
+    ring(186, 2, '#4fe3a8', 0.42, [4, 10], 6);
     ring(142, 3, '#e7c665', 0.70, null, 10);
     ring(44, 4, '#5fd9ff', 0.85, null, 12);
     /* 바깥 링 눈금 72개 (6개마다 금빛 긴 눈금) */
@@ -47686,273 +47693,674 @@ function ddlInfo() {
     return tex;
   }
 
-  /* 로딩 전·실패 시 바탕 포스터 — 완전한 검정 바탕 위 빛나는 파동·문구 (셰이더가 검정을 투명화) */
-  function holoPaintPoster(cv) {
-    var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    var rg = ctx.createRadialGradient(W / 2, H * 0.48, 20, W / 2, H * 0.48, W * 0.50);
-    rg.addColorStop(0, 'rgba(50,160,230,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-    /* 금빛·청록빛 변곡 파동 */
-    [[0, 3.4, 72, '#e7c665', 5], [1.2, 4.1, 56, '#7fe3ff', 4], [2.3, 2.8, 44, '#e7c665', 3]].forEach(function (w) {
-      ctx.beginPath();
-      for (var x = 0; x <= W; x += 6) {
-        var t = x / W * Math.PI * 2;
-        var y = H * 0.50 + Math.sin(t * w[1] + w[0]) * w[2] * Math.sin(t * 0.5 + w[0] * 0.6);
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  /* ── 실제 데이터 읽기 — 1층 수익율 판넬과 같은 PNL.positions · 3F 연구실 요약 ── */
+  function holoLabSummary(d) {
+    if (!d) return null;
+    var s = d.summary || {}, a = (s.accuracy || {})['1주'] || {}, mk = d.macro || {};
+    var dx = (mk.dxy && mk.dxy.available) ? mk.dxy : null;
+    var u10 = (mk.us10y && mk.us10y.available) ? mk.us10y : null;
+    return {
+      total: (+s.total || 0), cap: (+d.slots_capacity || 30),
+      expR: (a.expectancy_r != null && isFinite(+a.expectancy_r)) ? +a.expectancy_r : null,
+      pf: (a.profit_factor_display != null) ? String(a.profit_factor_display) : null,
+      n: (+a.n || 0),
+      dxy: dx ? { close: +dx.close, chg: +dx.chg_1d_pct } : null,
+      us10y: u10 ? { close: +u10.close, chg: +u10.chg_1d_pct } : null,
+      gen: (d.meta && d.meta.generated_at) || ''
+    };
+  }
+  function holoPullData() {
+    try {
+      if (typeof PNL !== 'undefined' && PNL) {
+        if (Array.isArray(PNL.positions)) HOLO.data.pos = PNL.positions;
+        if (PNL.totals) HOLO.data.totals = PNL.totals;
+        if (PNL.asof) HOLO.data.asof = String(PNL.asof);
       }
-      ctx.strokeStyle = w[3]; ctx.lineWidth = w[4]; ctx.globalAlpha = 0.9;
-      ctx.shadowColor = w[3]; ctx.shadowBlur = 14; ctx.stroke();
-    });
-    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#e7c665'; ctx.font = '900 54px ' + fontOf();
-    ctx.fillText('독도국제무역', W / 2, H * 0.44);
-    ctx.fillStyle = '#bfeeff'; ctx.font = '800 30px ' + fontOf();
-    ctx.fillText('DOKDO INTERNATIONAL TRADE', W / 2, H * 0.54);
-    ctx.fillStyle = 'rgba(190,232,255,.72)'; ctx.font = '700 22px ' + fontOf();
-    ctx.fillText('홀로그램 준비 중…', W / 2, H * 0.66);
+      if (window.LAB && window.LAB.data) HOLO.data.lab = holoLabSummary(window.LAB.data);
+    } catch (e) {}
+  }
+  function holoFetchLab() {
+    if (typeof fetch !== 'function' || location.protocol === 'file:') return;
+    var now = Date.now();
+    if (HOLO.labTried && now - HOLO.labTried < 600000) return;   // 10분 1회
+    HOLO.labTried = now;
+    fetch('lab_research.json?v=' + now, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) { HOLO.data.lab = holoLabSummary(d); HOLO.lastPaint = 0; } })
+      .catch(function () {});
+  }
+  function holoOnData() {       // 1층 수익율 판넬(pnlRepaint)이 데이터를 새로 읽을 때마다 호출(검증: ?v=161)
+    if (!HOLO.group) return;
+    holoPullData(); HOLO.lastPaint = 0;
+  }
+  function holoNum(v, d) {
+    if (v == null || !isFinite(+v)) return '—';
+    var n = +v, neg = n < 0, a = Math.abs(n);
+    return (neg ? '-' : '') + a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function holoSigned(v, d) {
+    if (v == null || !isFinite(+v)) return '—';
+    var n = +v;
+    return (n > 0 ? '+' : (n < 0 ? '-' : '')) + Math.abs(n).toFixed(d);
+  }
+  function holoUsd(v) {
+    if (v == null || !isFinite(+v)) return '—';
+    var n = +v, a = Math.abs(n);
+    return (n >= 0 ? '+$' : '-$') + a.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function holoPx(v) {
+    if (v == null || !isFinite(+v)) return '—';
+    var n = +v, d = Math.abs(n) >= 100 ? 2 : (Math.abs(n) >= 1 ? 3 : 4);
+    return n.toLocaleString('en-US', { maximumFractionDigits: d });
+  }
+  function holoPad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ── 1536×864 실시간 텔레메트리 대시보드 (약 8fps) ──────────────────────────────
+     가짜 수익 수치·가짜 양자 문구 없음 — positions.json · lab_research.json 실제 값만 그린다. */
+  function holoPaintDash() {
+    var cv = HOLO.dashCv, ctx = HOLO.dashCtx; if (!cv || !ctx) return;
+    var W = cv.width, H = cv.height, FONT = fontOf(), T = [];
+    var C = HOLO_COL;
+    var D = HOLO.data, pos = D.pos || [], tot = D.totals || null, lab = D.lab || null;
+    var t = state.elapsed || 0;
+    var now = new Date();
+    var kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    var clockK = kst.getFullYear() + '.' + holoPad2(kst.getMonth() + 1) + '.' + holoPad2(kst.getDate()) + '  ' +
+                 holoPad2(kst.getHours()) + ':' + holoPad2(kst.getMinutes()) + ':' + holoPad2(kst.getSeconds()) + ' KST';
+    var clockU = 'UTC ' + holoPad2(now.getUTCHours()) + ':' + holoPad2(now.getUTCMinutes()) + ':' + holoPad2(now.getUTCSeconds());
+
+    function tx(s, x, y, size, weight, color, align, base) {
+      ctx.font = weight + ' ' + size + 'px ' + FONT;
+      ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.textBaseline = base || 'alphabetic';
+      ctx.fillText(s, x, y); T.push(String(s));
+    }
+    function txGlow(s, x, y, size, weight, color, align, base, glow) {
+      ctx.save(); ctx.shadowColor = glow || color; ctx.shadowBlur = 16;
+      tx(s, x, y, size, weight, color, align, base);
+      ctx.restore();
+    }
+    function panel(x, y, w, h, r, fill, stroke, lw) {
+      roundRect(ctx, x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* ── 바탕: 모서리 둥근 딥네이비 패널 (가장자리 페이드로 사각 경계 제거) ── */
+    ctx.save();
+    roundRect(ctx, 12, 12, W - 24, H - 24, 56);
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, 'rgba(7,20,38,0.92)');
+    bg.addColorStop(0.5, 'rgba(4,11,22,0.90)');
+    bg.addColorStop(1, 'rgba(8,21,38,0.92)');
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(95,217,255,0.05)'; ctx.lineWidth = 1;
+    for (var gx = 36; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 12); ctx.lineTo(gx, H - 12); ctx.stroke(); }
+    for (var gy = 36; gy < H; gy += 48) { ctx.beginPath(); ctx.moveTo(12, gy); ctx.lineTo(W - 12, gy); ctx.stroke(); }
+    var tg = ctx.createLinearGradient(0, 12, 0, 190);
+    tg.addColorStop(0, 'rgba(95,217,255,0.14)'); tg.addColorStop(1, 'rgba(95,217,255,0)');
+    ctx.fillStyle = tg; ctx.fillRect(12, 12, W - 24, 190);
+    var bg2 = ctx.createLinearGradient(0, H - 160, 0, H - 12);
+    bg2.addColorStop(0, 'rgba(79,227,168,0)'); bg2.addColorStop(1, 'rgba(79,227,168,0.10)');
+    ctx.fillStyle = bg2; ctx.fillRect(12, H - 160, W - 24, 150);
+    ctx.restore();
+
+    /* ── 상단: 브랜드 · LIVE · 시계 ── */
+    (function () {
+      var ex = 102, ey = 92;
+      ctx.save(); ctx.shadowColor = 'rgba(95,217,255,0.8)'; ctx.shadowBlur = 14;
+      var orbCols = ['rgba(95,217,255,0.95)', 'rgba(240,210,122,0.95)', 'rgba(79,227,168,0.95)'];
+      var orbRot = [-0.5, 0.55, 1.55];
+      for (var i = 0; i < 3; i++) {
+        ctx.strokeStyle = orbCols[i]; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(ex, ey, 28, 11, orbRot[i], 0, Math.PI * 2); ctx.stroke();
+        var oa = t * (0.9 + i * 0.35) + i * 2.1;
+        var ox = ex + Math.cos(oa) * 28 * Math.cos(orbRot[i]) - Math.sin(oa) * 11 * Math.sin(orbRot[i]);
+        var oy = ey + Math.cos(oa) * 28 * Math.sin(orbRot[i]) + Math.sin(oa) * 11 * Math.cos(orbRot[i]);
+        ctx.fillStyle = orbCols[i]; ctx.beginPath(); ctx.arc(ox, oy, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#f6e3a3'; ctx.beginPath(); ctx.arc(ex, ey, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    })();
+    txGlow('DOKDO INTERNATIONAL TRADE', 146, 92, 34, 900, '#f4faff', 'left', 'alphabetic', 'rgba(95,217,255,0.65)');
+    tx('독도국제무역 · 1F 중앙홀 실시간 텔레메트리', 148, 126, 19, 800, C.cyan, 'left');
+
+    var liveA = 0.55 + 0.45 * Math.abs(Math.sin(t * 2.4));
+    panel(W / 2 - 96, 54, 192, 44, 22, 'rgba(79,227,168,0.12)', 'rgba(79,227,168,0.75)', 2);
+    ctx.globalAlpha = liveA; ctx.fillStyle = C.emer; ctx.beginPath(); ctx.arc(W / 2 - 44, 76, 7, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    tx('LIVE', W / 2 - 28, 84, 22, 900, C.emer, 'left');
+    tx('1시간 자동 갱신 · 시각화 연출 포함', W / 2, 126, 15, 700, C.dim, 'center');
+
+    txGlow(clockK, W - 64, 94, 32, 900, '#f6e3a3', 'right', 'alphabetic', 'rgba(240,210,122,0.55)');
+    tx(clockU + ' · Asia/Seoul', W - 64, 126, 18, 700, C.dim, 'right');
+
+    var dv = ctx.createLinearGradient(60, 0, W - 60, 0);
+    dv.addColorStop(0, 'rgba(95,217,255,0)'); dv.addColorStop(0.5, 'rgba(95,217,255,0.55)'); dv.addColorStop(1, 'rgba(95,217,255,0)');
+    ctx.strokeStyle = dv; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(60, 142); ctx.lineTo(W - 60, 142); ctx.stroke();
+
+    /* ── 시세 티커 줄 — positions.json 실보유 종목 ── */
+    panel(60, 154, W - 120, 66, 18, 'rgba(10,26,48,0.72)', 'rgba(95,217,255,0.28)', 1.6);
+    if (pos.length) {
+      var n = Math.min(pos.length, 6), cw = (W - 120 - 8) / n, sx = 64;
+      for (var i = 0; i < n; i++) {
+        var p = pos[i] || {}, x0 = sx + i * cw, x1 = x0 + cw - 8;
+        if (i > 0) { ctx.strokeStyle = 'rgba(95,217,255,0.16)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0 - 3, 162); ctx.lineTo(x0 - 3, 212); ctx.stroke(); }
+        var rp = (p.return_pct != null && isFinite(+p.return_pct)) ? +p.return_pct : null;
+        var up = rp != null && rp >= 0;
+        var col = rp == null ? C.dim : (up ? C.emer : C.red);
+        tx(String(p.contract || p.id || '').trim(), x0 + 6, 183, 22, 900, C.cyan, 'left');
+        tx(rp == null ? '—' : ((up ? '▲ +' : '▼ ') + rp.toFixed(2) + '%'), x1, 183, 21, 900, col, 'right');
+        ctx.font = '700 16px ' + FONT;
+        var nm = String(p.name || '');
+        while (nm.length > 1 && ctx.measureText(nm).width > cw * 0.50) nm = nm.slice(0, -1);
+        tx(nm, x0 + 6, 208, 16, 700, C.dim, 'left');
+        tx(holoPx(p.price), x1, 208, 17, 800, C.text, 'right');
+      }
+    } else {
+      tx('positions.json · 실보유 종목 불러오는 중…', W / 2, 194, 20, 800, C.dim, 'center');
+    }
+
+    /* ── 좌·중·우 3원소 코어 ── */
+    var CY = 440, CX = [252, 768, 1284];
+    var cores = [
+      { cx: CX[0], hex: C.cyan, rgb: '95,217,255', title: 'CHARTS & MACRO', sub: '차트 · 매크로' },
+      { cx: CX[1], hex: C.gold, rgb: '240,210,122', title: 'CROSS-CHECK', sub: '교차검증 · 3F 연구실' },
+      { cx: CX[2], hex: C.emer, rgb: '79,227,168', title: 'RISK & LEDGER', sub: '리스크 · 장부' }
+    ];
+    function linkAura(xa, xb, y, col) {
+      var gx0 = xa + 156, gx1 = xb - 156;
+      if (gx1 <= gx0) return;
+      for (var k = 0; k < 3; k++) {
+        var by = y + (k - 1) * 26;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.38 - Math.abs(k - 1) * 0.10; ctx.lineWidth = k === 1 ? 3 : 2;
+        ctx.shadowColor = col; ctx.shadowBlur = 12;
+        ctx.setLineDash([16, 14]); ctx.lineDashOffset = (k % 2 ? 1 : -1) * (t * 46);
+        ctx.beginPath();
+        ctx.moveTo(gx0, by);
+        var bow = (k === 1 ? 0 : (k === 0 ? -22 : 22));
+        ctx.bezierCurveTo(gx0 + (gx1 - gx0) * 0.35, by + bow, gx0 + (gx1 - gx0) * 0.65, by + bow, gx1, by);
+        ctx.stroke(); ctx.restore();
+      }
+      for (var b = 0; b < 2; b++) {
+        var u = ((t * 0.45 + b * 0.5) % 1);
+        var bx = gx0 + (gx1 - gx0) * u;
+        ctx.save(); ctx.fillStyle = '#ffffff'; ctx.shadowColor = col; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(bx, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    }
+    linkAura(CX[0], CX[1], CY, C.cyan);
+    linkAura(CX[1], CX[2], CY, C.emer);
+
+    for (var ci = 0; ci < cores.length; ci++) {
+      var co = cores[ci], ccx = co.cx, ccy = CY;
+      var hg = ctx.createRadialGradient(ccx, ccy, 30, ccx, ccy, 168);
+      hg.addColorStop(0, 'rgba(' + co.rgb + ',0.20)'); hg.addColorStop(0.7, 'rgba(' + co.rgb + ',0.06)'); hg.addColorStop(1, 'rgba(' + co.rgb + ',0)');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(ccx, ccy, 168, 0, Math.PI * 2); ctx.fill();
+
+      for (var q = 0; q < 3; q++) {
+        var rot = t * (0.24 + q * 0.17) * (ci % 2 ? -1 : 1) + ci * 1.1 + q * 1.9;
+        var rxo = 150 - q * 12, ryo = 46 + q * 8;
+        ctx.save(); ctx.translate(ccx, ccy); ctx.rotate(rot);
+        ctx.strokeStyle = 'rgba(' + co.rgb + ',' + (0.42 - q * 0.08) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, rxo, ryo, 0, 0, Math.PI * 2); ctx.stroke();
+        for (var nb = 0; nb < 2; nb++) {
+          var na = t * (1.1 + q * 0.3) + nb * Math.PI + q * 1.3;
+          ctx.fillStyle = co.hex;
+          if (nb === 0) { ctx.shadowColor = co.hex; ctx.shadowBlur = 12; }
+          ctx.beginPath(); ctx.arc(Math.cos(na) * rxo, Math.sin(na) * ryo, nb === 0 ? 5 : 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      }
+      ctx.save(); ctx.strokeStyle = co.hex; ctx.globalAlpha = 0.85; ctx.lineWidth = 3;
+      ctx.shadowColor = co.hex; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(ccx, ccy, 122, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.30; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ccx, ccy, 110, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      for (var tk2 = 0; tk2 < 12; tk2++) {
+        var ta = tk2 / 12 * Math.PI * 2 + t * 0.12 * (ci % 2 ? -1 : 1);
+        ctx.save(); ctx.strokeStyle = co.hex; ctx.globalAlpha = tk2 % 3 === 0 ? 0.6 : 0.28; ctx.lineWidth = tk2 % 3 === 0 ? 2.5 : 1.5;
+        ctx.beginPath(); ctx.moveTo(ccx + Math.cos(ta) * 112, ccy + Math.sin(ta) * 112); ctx.lineTo(ccx + Math.cos(ta) * 120, ccy + Math.sin(ta) * 120); ctx.stroke(); ctx.restore();
+      }
+      /* 중심 코어 엠블럼 (3D 코어·노드 구체가 이 자리 위에 겹친다) */
+      var pulse = 1 + 0.12 * Math.sin(t * 2.2 + ci * 1.7);
+      ctx.save(); ctx.shadowColor = co.hex; ctx.shadowBlur = 18;
+      ctx.strokeStyle = co.hex; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.arc(ccx, ccy, 26 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ccx, ccy, 15, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(ccx, ccy, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      /* 제목 */
+      txGlow(co.title, ccx, 258, 25, 900, co.hex, 'center', 'alphabetic', 'rgba(' + co.rgb + ',0.7)');
+      tx(co.sub, ccx, 284, 17, 800, C.dim, 'center');
+    }
+
+    /* 좌 — CHARTS & MACRO (lab_research.json 매크로 · 없으면 MACD·CCI 기본 표시) */
+    var lx = CX[0], mx = CX[1], rx2 = CX[2];
+    if (lab && lab.dxy) {
+      txGlow(holoNum(lab.dxy.close, 2), lx, CY + 56, 40, 900, '#f4faff', 'center', 'alphabetic', 'rgba(95,217,255,0.5)');
+      tx('DXY 달러인덱스', lx, CY + 84, 19, 800, C.cyan, 'center');
+      tx((lab.dxy.chg >= 0 ? '▲ +' : '▼ ') + Math.abs(lab.dxy.chg).toFixed(2) + '% · 1일', lx, CY + 107, 16, 800, lab.dxy.chg >= 0 ? C.emer : C.red, 'center');
+    } else {
+      txGlow('MACD', lx, CY + 56, 40, 900, '#f4faff', 'center', 'alphabetic', 'rgba(95,217,255,0.5)');
+      tx('12 · 130 · 9', lx, CY + 84, 21, 800, C.cyan, 'center');
+      tx('CCI 90 ±100', lx, CY + 107, 16, 800, C.dim, 'center');
+    }
+    tx(lab && lab.us10y ? ('US10Y ' + holoNum(lab.us10y.close, 3) + '% · MACD · CCI · COT') : 'MACD 12·130·9 · CCI 90 · MA 20/60/120/200 · COT',
+       lx, 608, 16, 700, C.dim, 'center');
+
+    /* 중 — CROSS-CHECK (3F 연구실 추적 종목 · 매매 규칙 v2.1) */
+    if (lab) {
+      txGlow(String(lab.total) + ' / ' + String(lab.cap), mx, CY + 56, 42, 900, '#fff3c9', 'center', 'alphabetic', 'rgba(240,210,122,0.6)');
+      tx('3F 추적 종목', mx, CY + 84, 19, 800, C.gold, 'center');
+      tx('매매 규칙 v2.1', mx, CY + 107, 16, 800, C.dim, 'center');
+    } else {
+      txGlow('v2.1', mx, CY + 56, 44, 900, '#fff3c9', 'center', 'alphabetic', 'rgba(240,210,122,0.6)');
+      tx('매매 규칙', mx, CY + 84, 19, 800, C.gold, 'center');
+      tx('3F 변곡 연구실', mx, CY + 107, 16, 800, C.dim, 'center');
+    }
+    tx('변곡 3.0점 이상 = 방향 변곡 · ★ 고순도 별도 등급', mx, 608, 16, 700, C.dim, 'center');
+
+    /* 우 — RISK & LEDGER (실전 손절 기준 1주 기대값(R) · PF · 원장) */
+    if (lab && lab.expR != null) {
+      txGlow(holoSigned(lab.expR, 3) + 'R', rx2, CY + 56, 42, 900, lab.expR >= 0 ? C.emer : C.red, 'center', 'alphabetic', 'rgba(79,227,168,0.6)');
+      tx('1주 기대값' + (lab.pf ? (' · PF ' + lab.pf) : ''), rx2, CY + 86, 19, 800, C.gold, 'center');
+      tx('실전 손절 기준 · 원장 ' + (lab.n || 0) + '건', rx2, 608, 16, 700, C.dim, 'center');
+    } else {
+      txGlow('1계약', rx2, CY + 56, 42, 900, '#eafff5', 'center', 'alphabetic', 'rgba(79,227,168,0.6)');
+      tx('손절선 · 목표가', rx2, CY + 86, 19, 800, C.emer, 'center');
+      tx('실전 손절 기준 · 1계약 평가손익 · 정보 제공용', rx2, 608, 16, 700, C.dim, 'center');
+    }
+
+    /* ── 하단 3판: 실시간 평가손익 · 변곡 파동 · 확률 팬 ── */
+    var BY = 638, BH = 190;
+    /* A. 실시간 평가손익 (미실현) — positions.json 실제 값 */
+    panel(60, BY, 532, BH, 18, 'rgba(8,22,42,0.66)', 'rgba(95,217,255,0.24)', 1.6);
+    tx('POSITIONS · 평가손익 (미실현)', 80, BY + 30, 18, 900, C.cyan, 'left');
+    if (tot) {
+      var pnl = +tot.pnl_usd || 0, pcol = pnl >= 0 ? C.emer : C.red;
+      txGlow(holoUsd(pnl), 80, BY + 88, 46, 900, pcol, 'left', 'alphabetic', pcol);
+      tx('매매중 ' + tot.count + '종목 · 익 ' + tot.win + ' / 손 ' + tot.lose + ' · 1계약 기준', 80, BY + 114, 15, 700, C.dim, 'left');
+      var show = pos.slice(0, 6), tw = (532 - 40 - (show.length - 1) * 6) / Math.max(1, show.length);
+      for (var pi2 = 0; pi2 < show.length; pi2++) {
+        var pp = show[pi2] || {}, tx0 = 80 + pi2 * (tw + 6), ty0 = BY + 128;
+        var rv = (pp.return_pct != null && isFinite(+pp.return_pct)) ? +pp.return_pct : null;
+        var pc = rv == null ? C.dim : (rv >= 0 ? C.emer : C.red);
+        var prgb = rv == null ? '143,184,212' : (rv >= 0 ? '79,227,168' : '255,122,134');
+        panel(tx0, ty0, tw, 48, 10, 'rgba(' + prgb + ',0.08)', 'rgba(' + prgb + ',0.30)', 1.2);
+        tx(String(pp.contract || pp.id || '—'), tx0 + tw / 2, ty0 + 19, 13, 800, C.cyan, 'center');
+        tx(rv == null ? '—' : ((rv >= 0 ? '+' : '') + rv.toFixed(2) + '%'), tx0 + tw / 2, ty0 + 40, 17, 900, pc, 'center');
+      }
+    } else {
+      tx('positions.json · 불러오는 중…', 80, BY + 96, 22, 800, C.dim, 'left');
+    }
+
+    /* B. 변곡 파동 오실로스코프 (시각화 연출) */
+    panel(606, BY, 400, BH, 18, 'rgba(8,22,42,0.66)', 'rgba(240,210,122,0.24)', 1.6);
+    tx('MARKET WAVE · 변곡 파동', 624, BY + 30, 17, 900, C.gold, 'left');
+    tx('시각화 연출', 988, BY + 30, 13, 700, C.dim, 'right');
+    var wx0 = 622, wx1 = 990, wy = BY + 112, wh = 52;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(240,210,122,0.16)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]);
+    ctx.beginPath(); ctx.moveTo(wx0, wy); ctx.lineTo(wx1, wy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(95,217,255,0.10)';
+    for (var gy2 = -2; gy2 <= 2; gy2++) { if (!gy2) continue; ctx.beginPath(); ctx.moveTo(wx0, wy + gy2 * wh / 2); ctx.lineTo(wx1, wy + gy2 * wh / 2); ctx.stroke(); }
+    ctx.beginPath(); ctx.rect(wx0, BY + 46, wx1 - wx0, 132); ctx.clip();
+    var waves = [[C.cyan, 0.0, 1.9, 26, 0.040], [C.gold, 1.7, 1.3, 20, 0.058], [C.emer, 3.1, 2.5, 15, 0.022]];
+    for (var wi = 0; wi < waves.length; wi++) {
+      var wv = waves[wi];
+      ctx.beginPath();
+      for (var xw = wx0; xw <= wx1; xw += 3) {
+        var ux = (xw - wx0) / (wx1 - wx0);
+        var env = Math.sin(ux * Math.PI);
+        var yw = wy + Math.sin(xw * wv[4] * 2 + t * wv[2] + wv[1]) * wv[3] * env + Math.sin(xw * wv[4] * 0.45 - t * 0.9 + wv[1]) * wv[3] * 0.45 * env;
+        if (xw === wx0) ctx.moveTo(xw, yw); else ctx.lineTo(xw, yw);
+      }
+      ctx.strokeStyle = wv[0]; ctx.lineWidth = wi === 0 ? 3.2 : 2.2; ctx.globalAlpha = 0.9;
+      ctx.shadowColor = wv[0]; ctx.shadowBlur = 12; ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    /* C. 확률 팬 (시각화 연출) */
+    panel(1020, BY, 456, BH, 18, 'rgba(8,22,42,0.66)', 'rgba(79,227,168,0.24)', 1.6);
+    tx('PROBABILITY FAN · 확률 팬', 1038, BY + 30, 17, 900, C.emer, 'left');
+    tx('시각화 연출', 1458, BY + 30, 13, 700, C.dim, 'right');
+    var fx0 = 1042, fx1 = 1456, fy = BY + 118, fh = 62;
+    ctx.save();
+    var spread = 1 + 0.05 * Math.sin(t * 0.8);
+    ctx.beginPath();
+    ctx.moveTo(fx0, fy);
+    ctx.quadraticCurveTo(fx0 + (fx1 - fx0) * 0.55, fy - fh * spread * 0.72, fx1, fy - fh * spread);
+    ctx.lineTo(fx1, fy + fh * spread);
+    ctx.quadraticCurveTo(fx0 + (fx1 - fx0) * 0.55, fy + fh * spread * 0.72, fx0, fy);
+    ctx.closePath();
+    var fg = ctx.createLinearGradient(fx0, 0, fx1, 0);
+    fg.addColorStop(0, 'rgba(79,227,168,0.02)'); fg.addColorStop(0.55, 'rgba(79,227,168,0.10)'); fg.addColorStop(1, 'rgba(95,217,255,0.20)');
+    ctx.fillStyle = fg; ctx.fill();
+    for (var fi = 0; fi < 7; fi++) {
+      var kf = fi / 6 * 2 - 1;
+      var wob = Math.sin(t * 1.4 + fi * 0.9) * 3.5;
+      ctx.beginPath(); ctx.moveTo(fx0, fy);
+      ctx.quadraticCurveTo(fx0 + (fx1 - fx0) * 0.55, fy + kf * fh * spread * 0.72 + wob * 0.4, fx1, fy + kf * fh * spread + wob);
+      ctx.strokeStyle = fi === 3 ? C.gold : (fi < 3 ? C.cyan : C.emer); ctx.globalAlpha = fi === 3 ? 0.9 : 0.5; ctx.lineWidth = fi === 3 ? 3 : 1.6;
+      if (fi === 3) { ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 10; }
+      ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+    for (var fj = 0; fj < 7; fj++) {
+      var k2 = fj / 6 * 2 - 1;
+      ctx.fillStyle = fj === 3 ? C.gold : '#bff5e2';
+      ctx.beginPath(); ctx.arc(fx1, fy + k2 * fh * spread + Math.sin(t * 1.4 + fj * 0.9) * 3.5, fj === 3 ? 4.5 : 3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    /* ── 가장자리 페이드 — 사각 경계를 없애고 오라로 자연스럽게 녹인다 ── */
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    var fd = 34;
+    var fgL = ctx.createLinearGradient(0, 0, fd, 0); fgL.addColorStop(0, 'rgba(0,0,0,1)'); fgL.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fgL; ctx.fillRect(0, 0, fd, H);
+    var fgR = ctx.createLinearGradient(W, 0, W - fd, 0); fgR.addColorStop(0, 'rgba(0,0,0,1)'); fgR.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fgR; ctx.fillRect(W - fd, 0, fd, H);
+    var fgT = ctx.createLinearGradient(0, 0, 0, fd); fgT.addColorStop(0, 'rgba(0,0,0,1)'); fgT.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fgT; ctx.fillRect(0, 0, W, fd);
+    var fgB = ctx.createLinearGradient(0, H, 0, H - fd); fgB.addColorStop(0, 'rgba(0,0,0,1)'); fgB.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fgB; ctx.fillRect(0, H - fd, W, fd);
+    ctx.restore();
+
+    HOLO.lastTexts = T;
   }
 
   function buildHallHologram() {
     if (HOLO.group) return;
+    holoPullData();
     var g = new THREE.Group();
     g.position.set(HOLO.x, HOLO.y, HOLO.z);
     state.scene.add(g);
     HOLO.group = g;
 
-    var pcv = document.createElement('canvas'); pcv.width = 960; pcv.height = 540;
-    holoPaintPoster(pcv);
-    var ptex = new THREE.CanvasTexture(pcv);
-    ptex.encoding = THREE.sRGBEncoding; ptex.anisotropy = maxAniso;
-    ptex.minFilter = THREE.LinearFilter; ptex.generateMipmaps = false;
-    HOLO.posterTex = ptex;
-
-    /* ── <video> — 무음·반복·자동 재생(브라우저가 막으면 updateHallHologram 이 다시 시도) ── */
-    var v = document.createElement('video');
-    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.autoplay = true; v.loop = true;
-    v.preload = 'auto';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
-    v.style.cssText = 'position:fixed;left:-8px;bottom:-8px;width:2px;height:2px;opacity:.001;pointer-events:none;z-index:-1';
-    v.src = HOLO.SRC;
-    document.body.appendChild(v);
-    HOLO.video = v;
-
-    var tex = new THREE.VideoTexture(v);
+    /* ── 실시간 텔레메트리 캔버스(1536×864) ── */
+    var cv = document.createElement('canvas'); cv.width = HOLO.CW; cv.height = HOLO.CH;
+    HOLO.dashCv = cv; HOLO.dashCtx = cv.getContext('2d');
+    var tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
-    tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = false;
+    tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
+    tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    HOLO.tex = tex;
+    HOLO.dashTex = tex;
+    holoPaintDash(); tex.needsUpdate = true; HOLO.ready = true;
+    HOLO.lastPaint = performance.now();
 
-    /* ── 은은한 타원 비네트(판 뒤) — 밝은 중앙홀에서도 가산 합성 빛이 또렷하게 · 사각 경계 없음 ──
-       ✨ (?v=134) 바닥 밀착에 맞춰 중심 y 1.25m(로컬 +0.16)·높이 2.40m — 바닥 아래(y<0)를 파고들지 않는다 */
-    var vignette = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 2.4, 2.40),
+    /* ── 깊고 부드러운 타원 다크 오라(사각 경계 0 · 기존보다 크게) — 밝은 대리석 위에서도 빛이 또렷하게 ── */
+    var aura = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 3.4, 4.6),
       new THREE.MeshBasicMaterial({ map: holoVignetteTexture(), transparent: true, opacity: 1.0,
         depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-    vignette.position.set(0, 0.16, 0); vignette.renderOrder = 8;
-    g.add(vignette);
+    aura.position.set(0, 0.34, -0.05); aura.renderOrder = 8;
+    g.add(aura); HOLO.aura = aura;
 
-    /* ── 후광(판 뒤) ── ✨ (?v=134) 중심 y 1.29m(로컬 +0.20)·높이 2.30m — 바닥 위에 머문다 ── */
-    var glow = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 1.2, 2.30),
-      new THREE.MeshBasicMaterial({ map: holoGlowTexture(), transparent: true, opacity: 0.10,
+    var glow = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w + 1.8, 3.9),
+      new THREE.MeshBasicMaterial({ map: holoGlowTexture(), transparent: true, opacity: 0.12,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-    glow.position.set(0, 0.20, -0.03); glow.renderOrder = 9;
-    g.add(glow);
+    glow.position.set(0, 0.02, -0.04); glow.renderOrder = 9;
+    g.add(glow); HOLO.glow = glow;
 
-    /* ── 영상 판 앞·뒤 두 장 — 커스텀 셰이더로 빛만 남긴다(양쪽 어느 쪽에서 봐도 글자가 뒤집히지 않는다) ── */
+    /* ── 텔레메트리 판 앞·뒤 두 장 (같은 캔버스 · 뒤에서도 글자가 뒤집히지 않는다) ── */
     function addFace(rotY) {
       var mat = new THREE.ShaderMaterial({
-        uniforms: { map: { value: ptex }, uTime: { value: 0 }, uOpacity: { value: 0.96 } },
+        uniforms: { map: { value: tex }, uTime: { value: 0 }, uOpacity: { value: 0.98 } },
         vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG,
-        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
-        side: THREE.FrontSide, toneMapped: false, fog: false
+        transparent: true, depthWrite: false, side: THREE.FrontSide, toneMapped: false, fog: false
       });
       var mesh = new THREE.Mesh(new THREE.PlaneGeometry(HOLO.w, HOLO.h), mat);
       mesh.rotation.y = rotY;
       mesh.position.z = rotY === 0 ? 0.012 : -0.012;
-      mesh.renderOrder = 12;
+      mesh.renderOrder = 14;
       mesh.userData.hit = { kind: 'hologram' };
       g.add(mesh);
       HOLO.mats.push(mat);
       state.pickable.push(mesh);
     }
     addFace(0); addFace(Math.PI);
+    HOLO.mat = HOLO.mats[0];
 
-    v.addEventListener('loadeddata', function () {
-      HOLO.ready = true;
-      for (var i = 0; i < HOLO.mats.length; i++) {
-        var mu = HOLO.mats[i].uniforms;
-        if (mu && mu.map.value !== tex) mu.map.value = tex;
-      }
-    });
-    v.addEventListener('error', function () { HOLO.failed = true; });
-    try { var pr0 = v.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); } catch (e0) {}
+    /* ── 중앙 코어: 와이어프레임 다면체 + 금빛 펄스 오브 ── */
+    var core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.50, 1),
+      new THREE.MeshBasicMaterial({ color: 0x6fe3ff, wireframe: true, transparent: true, opacity: 0.18,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    core.position.set(0, 0, 0.08); core.renderOrder = 13;
+    g.add(core); HOLO.core = core;
+    var orb = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    orb.position.set(0, 0, 0.10); orb.renderOrder = 16;
+    g.add(orb); HOLO.coreOrb = orb;
 
-    /* ── 기울어진 3중 에너지 링(금·청록) 회전 ── ✨ (?v=134) 바닥(0.05m)에서 홀로그램 위쪽(y≈2.2m)을 감싼다 */
-    function addEnergyRing(radius, tube, color, opacity, tiltX, tiltZ, speed, yOff) {
+    /* ── 서로 다른 축으로 도는 3중 궤도 링(시안·골드·에메랄드) + 펄스 노드 구체 ── */
+    function addOrbitRing(R, tube, color, tiltX, tiltZ, speed, opacity) {
       var holder = new THREE.Group();
-      holder.position.y = yOff || 0;
-      var tilt = new THREE.Group();
-      tilt.rotation.x = tiltX; tilt.rotation.z = tiltZ;
+      var tilt = new THREE.Group(); tilt.rotation.x = tiltX; tilt.rotation.z = tiltZ;
       holder.add(tilt);
-      var ring = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 8, 96),
-        new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: opacity,
-          blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      ring.rotation.x = Math.PI / 2;
+      var mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: opacity,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 8, 128), mat);
+      ring.rotation.x = Math.PI / 2; ring.renderOrder = 12;
       tilt.add(ring);
-      var bead = new THREE.Mesh(new THREE.SphereGeometry(tube * 3.0, 10, 8),
-        new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: Math.min(1, opacity + 0.32),
-          blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      bead.position.set(radius, 0, 0);
-      tilt.add(bead);
+      var beadMat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: Math.min(1, opacity + 0.35),
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      var b1 = new THREE.Mesh(new THREE.SphereGeometry(tube * 4.2, 12, 10), beadMat); b1.position.set(R, 0, 0); b1.renderOrder = 13;
+      var b2 = new THREE.Mesh(new THREE.SphereGeometry(tube * 3.0, 12, 10), beadMat); b2.position.set(-R, 0, 0); b2.renderOrder = 13;
+      tilt.add(b1); tilt.add(b2);
       g.add(holder);
-      HOLO.rings.push({ holder: holder, speed: speed });
+      HOLO.rings.push({ holder: holder, mat: mat, base: opacity, speed: speed, ph: HOLO.rings.length * 1.9 });
     }
-    addEnergyRing(2.15, 0.013, 0xe7c665, 0.62, 0.46, 0.10, 0.42, 0);     // y 0.09~2.09m
-    addEnergyRing(1.82, 0.010, 0x6fe3ff, 0.58, -0.58, 0.24, -0.62, 0.06); // y 0.06~2.24m (바닥 아래로 안 내려가게 +0.06m)
-    addEnergyRing(2.42, 0.009, 0xe7c665, 0.50, 0.16, -0.36, 0.30, 0);    // y 0.14~2.04m
+    addOrbitRing(2.55, 0.016, 0x6fe3ff, 0.42, 0.10, 0.30, 0.55);    // 시안
+    addOrbitRing(2.95, 0.014, 0xe7c665, -0.30, 0.22, -0.22, 0.50);  // 골드
+    addOrbitRing(3.30, 0.012, 0x4de3a2, 0.20, -0.26, 0.15, 0.45);   // 에메랄드
 
-    /* ── 3D 빛 입자 900개 — 금빛·청록 혼합, 천천히 상승·회전 (THREE.Points · AdditiveBlending) ── */
-    var PN = 900;
-    var ppos = new Float32Array(PN * 3), pcol = new Float32Array(PN * 3);
-    var seeds = new Float32Array(PN * 4);   // 각도, 반지름, 시작 높이, 상승 속도
-    var cGold = new THREE.Color(0xffd77a), cCyan = new THREE.Color(0x6fe3ff);
+    /* ── 좌·우 노드 구체 + 좌↔중↔우 에너지 파동 아크 (앞·뒤 두 벌 · 코어 원 중심과 정렬) ── */
+    var NX = 2.015;
+    function addNode(x, z, color, ph) {
+      var m = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12),
+        new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.95,
+          blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      m.position.set(x, 0, z); m.renderOrder = 15;
+      g.add(m);
+      HOLO.nodes.push({ mesh: m, ph: ph });
+    }
+    addNode(-NX, 0.10, 0x6fe3ff, 0.0); addNode(NX, 0.10, 0x4de3a2, 1.6);
+    addNode(NX, -0.10, 0x6fe3ff, 0.8); addNode(-NX, -0.10, 0x4de3a2, 2.4);
+    var ARC_DEF = [
+      { a: [-NX, 0.02, 0.13], m: [-1.0, 0.66, 0.20], b: [0, 0.02, 0.13], c: 0x6fe3ff, sp: 0.55, ph: 0.0 },
+      { a: [-NX, -0.02, 0.13], m: [-1.0, -0.58, 0.18], b: [0, -0.02, 0.13], c: 0xe7c665, sp: 0.48, ph: 0.45 },
+      { a: [NX, 0.02, 0.13], m: [1.0, 0.66, 0.20], b: [0, 0.02, 0.13], c: 0xe7c665, sp: 0.52, ph: 0.2 },
+      { a: [NX, -0.02, 0.13], m: [1.0, -0.58, 0.18], b: [0, -0.02, 0.13], c: 0x4de3a2, sp: 0.50, ph: 0.7 }
+    ];
+    function addArcSet(zSign) {
+      for (var ai = 0; ai < ARC_DEF.length; ai++) {
+        var d = ARC_DEF[ai];
+        var s = new THREE.Vector3(d.a[0] * zSign, d.a[1], d.a[2] * zSign);
+        var mid = new THREE.Vector3(d.m[0] * zSign, d.m[1], d.m[2] * zSign);
+        var e = new THREE.Vector3(d.b[0] * zSign, d.b[1], d.b[2] * zSign);
+        var curve = new THREE.QuadraticBezierCurve3(s, mid, e);
+        var tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 26, 0.012, 6, false),
+          new THREE.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.50,
+            blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+        tube.renderOrder = 15;
+        g.add(tube);
+        var bead = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8),
+          new THREE.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.9,
+            blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+        bead.renderOrder = 16;
+        g.add(bead);
+        HOLO.arcs.push({ curve: curve, bead: bead, sp: d.sp, ph: d.ph + (zSign < 0 ? 0.25 : 0) });
+      }
+    }
+    addArcSet(1); addArcSet(-1);
+
+    /* ── 부유 빛 입자 800개 (시안·골드·에메랄드 · 천천히 상승·회전) ── */
+    var PN = 800;
+    var ppos = new Float32Array(PN * 3), pcol = new Float32Array(PN * 3), seeds = new Float32Array(PN * 4);
+    var cCF = new THREE.Color(0x6fe3ff), cGF = new THREE.Color(0xffd77a), cEF = new THREE.Color(0x4de3a2);
     for (var pi = 0; pi < PN; pi++) {
       var pa = Math.random() * Math.PI * 2;
-      var pr = 1.35 + Math.pow(Math.random(), 0.72) * 1.30;      // 1.35 ~ 2.65m (홀로그램 둘레)
-      var py0 = Math.random() * 2.15;                            // ✨ (?v=134) 0 ~ 2.15 → -1.01 ~ +1.14 (바닥 0.055m ~ 위 2.2m)
+      var pr = 1.9 + Math.pow(Math.random(), 0.72) * 1.9;      // 1.9 ~ 3.8m (홀로그램 둘레)
+      var py0 = Math.random() * 3.30;                          // 0 ~ 3.30 → -1.65 ~ +1.65 (바닥 0.15 ~ 위 3.45)
       seeds[pi * 4] = pa; seeds[pi * 4 + 1] = pr; seeds[pi * 4 + 2] = py0;
-      seeds[pi * 4 + 3] = 0.045 + Math.random() * 0.11;          // 상승 속도 m/s
+      seeds[pi * 4 + 3] = 0.05 + Math.random() * 0.13;
       ppos[pi * 3] = Math.cos(pa) * pr;
-      ppos[pi * 3 + 1] = py0 - 1.01;
+      ppos[pi * 3 + 1] = py0 - 1.65;
       ppos[pi * 3 + 2] = Math.sin(pa) * pr * 0.62;
-      var cc = Math.random() < 0.62 ? cGold : cCyan;
-      var br = 0.32 + Math.random() * 0.38;
+      var r0 = Math.random();
+      var cc = r0 < 0.42 ? cCF : (r0 < 0.76 ? cGF : cEF);
+      var br = 0.32 + Math.random() * 0.42;
       pcol[pi * 3] = cc.r * br; pcol[pi * 3 + 1] = cc.g * br; pcol[pi * 3 + 2] = cc.b * br;
     }
     var pgeo = new THREE.BufferGeometry();
     pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
     pgeo.setAttribute('color', new THREE.BufferAttribute(pcol, 3));
-    var pmat = new THREE.PointsMaterial({ size: 0.026, map: holoPointTexture(), vertexColors: true,
-      transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false,
+    var pmat = new THREE.PointsMaterial({ size: 0.030, map: holoPointTexture(), vertexColors: true,
+      transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false,
       sizeAttenuation: true, toneMapped: false });
     var pts = new THREE.Points(pgeo, pmat);
-    pts.frustumCulled = false;
-    pts.renderOrder = 16;
+    pts.frustumCulled = false; pts.renderOrder = 16;
     g.add(pts);
     HOLO.particles = pts; HOLO.partSeeds = seeds; HOLO.partGeo = pgeo; HOLO.partN = PN;
 
-    /* ── 바닥(y=0.03) 투영 동심원 스캔 링 + 퍼져 나가는 스캔 펄스 — 충돌·동선 방해 없음 ── */
+    /* ── 바닥(y=0.035) 투영 동심원 스캔 링 + 퍼져 나가는 스캔 펄스 (충돌·동선 방해 없음) ── */
     var floorGroup = new THREE.Group();
     floorGroup.position.set(HOLO.x, 0.035, HOLO.z);
     floorGroup.rotation.x = -Math.PI / 2;
     state.scene.add(floorGroup);
-    var floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 5.0),
+    var floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 7.6),
       new THREE.MeshBasicMaterial({ map: holoFloorTexture(), transparent: true, opacity: 0.82,
         depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     floorMesh.renderOrder = 4;
     floorGroup.add(floorMesh);
     var pulse = new THREE.Mesh(new THREE.RingGeometry(0.965, 1.0, 96),
-      new THREE.MeshBasicMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.45,
+      new THREE.MeshBasicMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.42,
         depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-    pulse.position.z = 0.004;
-    pulse.renderOrder = 5;
+    pulse.position.z = 0.004; pulse.renderOrder = 5;
     floorGroup.add(pulse);
     HOLO.floorGroup = floorGroup; HOLO.floorMesh = floorMesh; HOLO.floorPulse = pulse;
 
-    /* ── ✨ (?v=134) 바닥 스캔 링(y=0.035)에서 바로 피어오르는 얕은 투사 빛기둥 — 홀로그램을 감싸고 꼭대기(2.115m)까지 · 충돌 없음 ── */
+    /* ── 바닥에서 피어오르는 얕은 투사 빛기둥 (최대 y ≈ 3.35m · 충돌 없음) ── */
     var ccv = document.createElement('canvas'); ccv.width = 8; ccv.height = 128;
     var cctx = ccv.getContext('2d');
-    var cg = cctx.createLinearGradient(0, 0, 0, 128);
-    cg.addColorStop(0, 'rgba(90,200,255,0)');
-    cg.addColorStop(0.22, 'rgba(90,200,255,.42)');
-    cg.addColorStop(0.70, 'rgba(80,170,240,.30)');
-    cg.addColorStop(1, 'rgba(80,170,240,0)');
-    cctx.fillStyle = cg; cctx.fillRect(0, 0, 8, 128);
+    var cg2 = cctx.createLinearGradient(0, 0, 0, 128);
+    cg2.addColorStop(0, 'rgba(90,200,255,0)');
+    cg2.addColorStop(0.22, 'rgba(90,200,255,.42)');
+    cg2.addColorStop(0.70, 'rgba(80,170,240,.30)');
+    cg2.addColorStop(1, 'rgba(80,170,240,0)');
+    cctx.fillStyle = cg2; cctx.fillRect(0, 0, 8, 128);
     var ctex = new THREE.CanvasTexture(ccv);
-    var beamH = 2.08;
-    var beam = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 2.08, beamH, 48, 1, true),
-      new THREE.MeshBasicMaterial({ map: ctex, transparent: true, opacity: 0.14, depthWrite: false,
+    var beamH = 3.30;
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.95, beamH, 56, 1, true),
+      new THREE.MeshBasicMaterial({ map: ctex, transparent: true, opacity: 0.11, depthWrite: false,
         side: THREE.DoubleSide, toneMapped: false }));
     beam.position.set(HOLO.x, 0.035 + beamH / 2, HOLO.z);
     beam.renderOrder = 6;
     state.scene.add(beam);
     HOLO.beam = beam;
-    /* ✨ (?v=134) 상단 라벨(「✨ 독도국제무역 · DOKDO TRADE」 앞·뒤 2장)은 제거 — 위에 간판 없음 */
+
+    /* 3F 연구실 요약은 부팅을 막지 않게 5초 뒤 백그라운드로 1회만 읽는다(10분 캐시) */
+    setTimeout(function () { if (HOLO.group) holoFetchLab(); }, 5000);
   }
 
   function updateHallHologram(dt) {
     if (!HOLO.group) return;
     var t = state.elapsed || 0;
-    /* ✨ (?v=134) 바닥 밀착 부유 — 위아래로 2.5cm 만, 최하점이 바닥(0.05m)을 파고들지 않게 */
-    HOLO.group.position.y = HOLO.y + Math.sin(t * 0.85) * HOLO.bob;
-    /* 기울어진 3중 에너지 링 회전 */
+    HOLO.group.position.y = HOLO.y + Math.sin(t * 0.8) * HOLO.bob;
+    /* 3중 궤도 링 — 서로 다른 축·속도로 천천히 */
     for (var i = 0; i < HOLO.rings.length; i++) {
-      HOLO.rings[i].holder.rotation.y += dt * HOLO.rings[i].speed;
+      var rg = HOLO.rings[i];
+      rg.holder.rotation.y += dt * rg.speed;
+      rg.mat.opacity = rg.base + 0.12 * Math.sin(t * 1.3 + rg.ph);
     }
-    /* 셰이더 시간 + 아주 미세한 홀로그램 숨쉬기 */
-    var op = 0.94 + Math.sin(t * 10.6) * 0.02 + Math.sin(t * 2.7) * 0.03;
+    /* 중앙 코어 회전 + 펄스 오브 */
+    if (HOLO.core) { HOLO.core.rotation.y += dt * 0.30; HOLO.core.rotation.x += dt * 0.12; }
+    if (HOLO.coreOrb) { var cs = 1 + 0.16 * Math.sin(t * 2.6); HOLO.coreOrb.scale.set(cs, cs, cs); }
+    /* 노드 구체 펄스 */
+    for (var n = 0; n < HOLO.nodes.length; n++) {
+      var nd = HOLO.nodes[n], ns = 1 + 0.22 * Math.sin(t * 2.3 + nd.ph);
+      nd.mesh.scale.set(ns, ns, ns);
+    }
+    /* 좌↔중↔우 파동 아크 — 빛 구슬이 곡선을 따라 흐른다 */
+    for (var a = 0; a < HOLO.arcs.length; a++) {
+      var ar = HOLO.arcs[a];
+      var u = (t * ar.sp + ar.ph) % 1;
+      ar.bead.position.copy(ar.curve.getPoint(u));
+      ar.bead.material.opacity = 0.5 + 0.45 * Math.sin(u * Math.PI);
+    }
+    /* 캔버스 셰이더 시간 + 숨쉬기 */
+    var op = 0.97 + Math.sin(t * 2.4) * 0.02;
     for (var m = 0; m < HOLO.mats.length; m++) {
       var mu = HOLO.mats[m].uniforms;
       if (mu) { mu.uTime.value = t; mu.uOpacity.value = op; }
     }
-    /* 빛 입자 900개 — 천천히 상승 + 회전 */
+    /* 입자 800개 — 천천히 상승 + 회전 */
     var pgeo = HOLO.partGeo, seeds = HOLO.partSeeds;
     if (pgeo && seeds) {
       var arr = pgeo.attributes.position.array, N = HOLO.partN;
       for (var k = 0; k < N; k++) {
         var a0 = seeds[k * 4], rr = seeds[k * 4 + 1], y0 = seeds[k * 4 + 2], sp = seeds[k * 4 + 3];
-        var ang = a0 + t * (0.06 + sp * 0.55);
+        var ang = a0 + t * (0.05 + sp * 0.45);
         arr[k * 3] = Math.cos(ang) * rr;
-        arr[k * 3 + 1] = ((y0 + t * sp) % 2.15) - 1.01;   // ✨ (?v=134) 바닥 0.055m ~ 위 2.2m
+        arr[k * 3 + 1] = ((y0 + t * sp) % 3.30) - 1.65;
         arr[k * 3 + 2] = Math.sin(ang) * rr * 0.62;
       }
       pgeo.attributes.position.needsUpdate = true;
     }
     /* 바닥 동심원 스캔 링 — 아주 느린 회전 + 퍼져 나가는 스캔 펄스 */
-    if (HOLO.floorMesh) HOLO.floorMesh.rotation.z += dt * 0.10;
+    if (HOLO.floorMesh) HOLO.floorMesh.rotation.z += dt * 0.08;
     if (HOLO.floorPulse) {
-      var ph = (t * 0.20) % 1;
-      var sc = 0.55 + ph * 2.05;
+      var ph = (t * 0.16) % 1;
+      var sc = 0.85 + ph * 2.65;
       HOLO.floorPulse.scale.set(sc, sc, 1);
-      HOLO.floorPulse.material.opacity = 0.46 * (1 - ph) * (1 - ph);
+      HOLO.floorPulse.material.opacity = 0.42 * (1 - ph) * (1 - ph);
     }
-    /* 자동 재생 보장 — 큰 창이 열려 있으면 3D 영상은 멈춰 둔다 */
-    var v = HOLO.video;
-    if (v && !HOLO.modalOpen && !HOLO.failed && v.paused && performance.now() - HOLO.lastPlayTry > 2500) {
-      HOLO.lastPlayTry = performance.now();
-      try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    /* 실시간 텔레메트리 캔버스 — 약 8fps 로만 다시 그린다(부드러운 3D 링은 60fps) */
+    var now = performance.now();
+    if (!document.hidden && (state.floor === 1 || HOLO.modalOpen) && now - HOLO.lastPaint >= HOLO.paintMs) {
+      HOLO.lastPaint = now;
+      holoPaintDash();
+      if (HOLO.dashTex) HOLO.dashTex.needsUpdate = true;
+      if (HOLO.modalOpen) holoMirrorModal();
     }
   }
 
-  /* ── 크게 보기 창(소리 켬) ── */
+  /* ── 크게 보기 창 — 같은 대시보드를 실시간 미러링(소리 없는 데이터 화면) ── */
+  function holoFootText() {
+    var D = HOLO.data, lab = D.lab;
+    var parts = ['실시간 데이터'];
+    parts.push('positions.json ' + (D.asof || '—'));
+    parts.push(lab && lab.gen ? ('3F 연구실 ' + lab.gen) : '3F 연구실 자료 대기');
+    parts.push('가짜 수익 수치 없음 · 시각화 연출 포함');
+    return parts.join(' · ');
+  }
+  function holoMirrorModal() {
+    var c = $('holo-live'); if (!c) return;
+    if (HOLO.dashCv) {
+      var x = c.getContext('2d');
+      x.clearRect(0, 0, c.width, c.height);
+      x.drawImage(HOLO.dashCv, 0, 0, c.width, c.height);
+    }
+    var f = $('holo-foot'); if (f) f.textContent = holoFootText();
+  }
   function holoOpenModal() {
     var ov = $('holoModal'); if (!ov) return;
-    var p = $('holo-player'), main = HOLO.video;
-    if (p) {
-      try { if (main && main.readyState >= 2 && main.currentTime > 0) p.currentTime = main.currentTime; } catch (e0) {}
-      p.muted = false; p.volume = 1;
-      try {
-        var pr = p.play();
-        if (pr && pr.catch) pr.catch(function () { toast('🔊 소리는 영상 아래 🔊 단추를 눌러 켜 주세요', 2800); });
-      } catch (e1) {}
-    }
     HOLO.modalOpen = true;
-    if (main) { try { main.pause(); } catch (e2) {} }
+    holoPullData(); holoPaintDash(); if (HOLO.dashTex) HOLO.dashTex.needsUpdate = true;
+    HOLO.lastPaint = performance.now();
+    holoMirrorModal();
     showOverlay('holoModal');
+    holoFetchLab();
   }
   function holoCloseModal() {
-    var p = $('holo-player');
-    if (p) { try { p.pause(); } catch (e0) {} try { p.muted = true; } catch (e0b) {} }
     HOLO.modalOpen = false;
     hideOverlay('holoModal');
-    var main = HOLO.video;
-    if (main && !HOLO.failed) {
-      try { main.muted = true; } catch (e1) {}
-      try { var pr = main.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e2) {}
-    }
   }
   function bindHallHologramUi() {
     var ov = $('holoModal'); if (!ov) return;
@@ -47961,8 +48369,6 @@ function ddlInfo() {
       /* 탭 직후 합성 click 이 곧바로 overlay 배경에 닿아 창이 닫히지 않게 400ms 가드 */
       if (e.target === ov && performance.now() - state.modalOpenedAt > 400) holoCloseModal();
     });
-    var p = $('holo-player');
-    if (p) p.addEventListener('error', function () { toast('⚠️ 홍보 영상을 불러오지 못했습니다', 2600); });
   }
 
   function boot() {
