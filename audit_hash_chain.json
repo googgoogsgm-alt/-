@@ -9,11 +9,11 @@
   "signal_hash_rule": "sha256_hex(canonical_json({seq, entry_type, anchored_at, prev_hash, core}))",
   "snapshot_hash_rule": "sha256_hex(canonical_json({seq, entry_type, prev_hash, core}))",
   "created_at": "2026-12-17 10:14 KST",
-  "updated_at": "2026-12-25 09:41 KST",
-  "record_count": 57,
-  "head_hash": "f7faec52835d0050eb730b8915b932b6589a6ca7f4ab8d34e02d49237baf5a7f",
-  "snapshot_count": 9,
-  "snapshot_head_hash": "c795752c21b40ad377a9286d83b3c8d70dba47afa720059d32b811e849ce4dc0",
+  "updated_at": "2026-12-26 09:42 KST",
+  "record_count": 59,
+  "head_hash": "98cc023995e7ebee5700fba345652b4181bd50ebef67bb9a14e582506fe75da9",
+  "snapshot_count": 10,
+  "snapshot_head_hash": "3456fe0420f1a8287cce915dcd68a127ee6a36a9e4d46bec994d6be0a871f4db",
   "entries": [
     {
       "seq": 1,
@@ -5242,6 +5242,188 @@
         "sealed_at": "2026-12-25 09:41 KST",
         "backfilled": false
       }
+    },
+    {
+      "seq": 58,
+      "id": "2026-12-24|^HSI|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-24",
+      "symbol": "^HSI",
+      "side": "buy",
+      "sealed_at": "2026-12-26 09:42 KST",
+      "anchored_at": "2026-12-26 09:42 KST",
+      "prev_hash": "f7faec52835d0050eb730b8915b932b6589a6ca7f4ab8d34e02d49237baf5a7f",
+      "entry_hash": "c69fb107424baed8acb643c782e182126309bfffc8b1c3b7b0f8e746f33bc642",
+      "core": {
+        "id": "2026-12-24|^HSI|buy",
+        "signal_date": "2026-12-24",
+        "symbol": "^HSI",
+        "name": "항생 (홍콩 항셍지수 Hang Seng Index)",
+        "side": "buy",
+        "score": 4.0,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 22697.41,
+        "levels": {
+          "support": 21892.99,
+          "resistance": 22805.4,
+          "stop": 21711.0
+        },
+        "tags": [
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스",
+          "주봉 다중확인·12주 스윕"
+        ],
+        "tag_scores": {
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0,
+          "주봉 다중확인·12주 스윕": 1.0
+        },
+        "codes": [
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI",
+          "WEEKLY_BULL_ALIGNED"
+        ],
+        "evidence": [
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)",
+          "WEEKLY_BULL_ALIGNED (+1.0 주봉 모멘텀 동조)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-24",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-24",
+              "close": 106.06,
+              "chg_1d_pct": -0.29,
+              "ret_20d_pct": 2.31,
+              "sma20": 105.42,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-24",
+              "close": 5.028,
+              "chg_1d_pct": 0.0,
+              "ret_20d_pct": 3.71,
+              "sma20": 4.973,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-24",
+              "close": 14.82,
+              "chg_1d_pct": -5.48,
+              "ret_20d_pct": -44.7,
+              "sma20": 20.76,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.06 · 미국 10년물 5.028% · VIX 14.82 (2026-12-24 기준)"
+        },
+        "sealed_at": "2026-12-26 09:42 KST",
+        "backfilled": false
+      }
+    },
+    {
+      "seq": 59,
+      "id": "2026-12-26|BTC=F|buy",
+      "entry_type": "inflection_signal_sealed",
+      "signal_date": "2026-12-26",
+      "symbol": "BTC=F",
+      "side": "buy",
+      "sealed_at": "2026-12-26 09:42 KST",
+      "anchored_at": "2026-12-26 09:42 KST",
+      "prev_hash": "c69fb107424baed8acb643c782e182126309bfffc8b1c3b7b0f8e746f33bc642",
+      "entry_hash": "98cc023995e7ebee5700fba345652b4181bd50ebef67bb9a14e582506fe75da9",
+      "core": {
+        "id": "2026-12-26|BTC=F|buy",
+        "signal_date": "2026-12-26",
+        "symbol": "BTC=F",
+        "name": "비트코인 (CME Bitcoin Futures)",
+        "side": "buy",
+        "score": 4.5,
+        "threshold": 3.0,
+        "other_side_score": 0.0,
+        "high_purity": false,
+        "grade": "일반 변곡",
+        "price": 49810.0,
+        "levels": {
+          "support": 44035.0,
+          "resistance": 62040.0,
+          "stop": 43018.0
+        },
+        "tags": [
+          "MACD 교차·0선",
+          "MACD·CCI 다이버전스",
+          "RSI 다이버전스"
+        ],
+        "tag_scores": {
+          "MACD 교차·0선": 1.5,
+          "MACD·CCI 다이버전스": 2.0,
+          "RSI 다이버전스": 1.0
+        },
+        "codes": [
+          "MACD_GOLDEN_CROSS",
+          "BULLISH_DIVERGENCE_MACD_CCI",
+          "BULLISH_DIVERGENCE_RSI"
+        ],
+        "evidence": [
+          "MACD_GOLDEN_CROSS (+1.5 매수: 시그널 상향 돌파)",
+          "BULLISH_DIVERGENCE_MACD_CCI (+2.0 매수: CCI·MACD 동반 상승)",
+          "BULLISH_DIVERGENCE_RSI (+1.0 매수: RSI14 저점 상승 반전)"
+        ],
+        "macro": {
+          "data_as_of": "2026-12-24",
+          "series": {
+            "dxy": {
+              "name": "달러인덱스",
+              "symbol": "DX-Y.NYB",
+              "available": true,
+              "date": "2026-12-24",
+              "close": 106.06,
+              "chg_1d_pct": -0.29,
+              "ret_20d_pct": 2.31,
+              "sma20": 105.42,
+              "trend_20": "20일선 위(상승)"
+            },
+            "us10y": {
+              "name": "미국 10년물",
+              "symbol": "^TNX",
+              "available": true,
+              "date": "2026-12-24",
+              "close": 5.028,
+              "chg_1d_pct": 0.0,
+              "ret_20d_pct": 3.71,
+              "sma20": 4.973,
+              "trend_20": "20일선 위(상승)"
+            },
+            "vix": {
+              "name": "VIX",
+              "symbol": "^VIX",
+              "available": true,
+              "date": "2026-12-24",
+              "close": 14.82,
+              "chg_1d_pct": -5.48,
+              "ret_20d_pct": -44.7,
+              "sma20": 20.76,
+              "trend_20": "20일선 아래(하락)"
+            }
+          },
+          "summary": "달러인덱스 106.06 · 미국 10년물 5.028% · VIX 14.82 (2026-12-24 기준)"
+        },
+        "sealed_at": "2026-12-26 09:42 KST",
+        "backfilled": false
+      }
     }
   ],
   "snapshots": [
@@ -6020,6 +6202,96 @@
         },
         "signal_chain_count": 57,
         "signal_chain_head": "f7faec52835d0050eb730b8915b932b6589a6ca7f4ab8d34e02d49237baf5a7f",
+        "note": "그날 09:30 루틴 직후 27층 매매일지와 적중률 보고서의 지문(sha256)입니다. 원본 파일은 이후에도 갱신되지만 이 스냅샷 값은 바뀌지 않습니다."
+      }
+    },
+    {
+      "seq": 10,
+      "date": "2026-12-26",
+      "entry_type": "daily_snapshot",
+      "prev_hash": "c795752c21b40ad377a9286d83b3c8d70dba47afa720059d32b811e849ce4dc0",
+      "entry_hash": "3456fe0420f1a8287cce915dcd68a127ee6a36a9e4d46bec994d6be0a871f4db",
+      "core": {
+        "date": "2026-12-26",
+        "captured_at": "2026-12-26 09:42 KST",
+        "journal_file": "metaverse-gallery/journal_2027.json",
+        "journal_generated_at": "2026-12-26 09:42 KST",
+        "journal_canonical_sha256": "ced99d468da8fa739d0f3ac0d00a93029ba9bdaf051b0fef0be7c894b988d3de",
+        "journal_active_watching": 5,
+        "journal_active_ids": [
+          "PAH27",
+          "ZWH27",
+          "BTCG27",
+          "HSH27",
+          "6CH27"
+        ],
+        "journal_entries_count": 2,
+        "journal_stats": {
+          "closed": 2,
+          "win": 1,
+          "loss": 1,
+          "hold": 0,
+          "win_rate_pct": 50.0,
+          "pnl_usd": 969.0,
+          "avg_return_pct": 2.29,
+          "best": {
+            "no": 2,
+            "symbol": "NGF27",
+            "return_pct": 7.08
+          },
+          "worst": {
+            "no": 1,
+            "symbol": "6AH27",
+            "return_pct": -2.5
+          },
+          "by_symbol": [
+            {
+              "symbol": "NGF27",
+              "name": "천연가스",
+              "n": 1,
+              "win": 1,
+              "loss": 0,
+              "pnl_usd": 2610.0,
+              "win_rate_pct": 100.0
+            },
+            {
+              "symbol": "6AH27",
+              "name": "호주달러",
+              "n": 1,
+              "win": 0,
+              "loss": 1,
+              "pnl_usd": -1641.0,
+              "win_rate_pct": 0.0
+            }
+          ]
+        },
+        "accuracy_file": "trading/signal_accuracy_report.json",
+        "accuracy_generated_at": "2026-12-26 09:42 KST",
+        "accuracy_canonical_sha256": "c3a988e51b4e978cc551e128d50db3a02e9f854eb1bd01edcba198d3770f2a50",
+        "accuracy_overall": {
+          "1주": {
+            "n": 59,
+            "win": 12,
+            "loss": 11,
+            "flat": 0,
+            "pending": 36,
+            "decided": 23,
+            "hit_rate_pct": 52.2,
+            "avg_return_pct": 0.61
+          },
+          "1개월": {
+            "n": 59,
+            "win": 0,
+            "loss": 0,
+            "flat": 0,
+            "pending": 59,
+            "decided": 0,
+            "hit_rate_pct": null,
+            "avg_return_pct": null
+          }
+        },
+        "signal_chain_count": 59,
+        "signal_chain_head": "98cc023995e7ebee5700fba345652b4181bd50ebef67bb9a14e582506fe75da9",
         "note": "그날 09:30 루틴 직후 27층 매매일지와 적중률 보고서의 지문(sha256)입니다. 원본 파일은 이후에도 갱신되지만 이 스냅샷 값은 바뀌지 않습니다."
       }
     }
