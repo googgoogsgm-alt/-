@@ -909,7 +909,7 @@ function dkInjectCss() {
   if (document.getElementById('dkStyle')) return;
   var st = document.createElement('style'); st.id = 'dkStyle';
   st.textContent = [
-    '#dkChips{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));z-index:13;display:none;flex-wrap:nowrap;gap:5px;justify-content:center;width:max-content;max-width:96vw;pointer-events:none}',
+    '#dkChips{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(142px + env(safe-area-inset-bottom));z-index:13;display:none;flex-wrap:nowrap;gap:5px;justify-content:center;width:max-content;max-width:96vw;pointer-events:none}',
     '#dkChips.show{display:flex}',
     '#dkChips button{pointer-events:auto;border:1px solid rgba(240,210,122,.8);background:rgba(9,22,38,.86);color:#f6e3a3;font-family:inherit;font-size:10.5px;font-weight:900;border-radius:999px;padding:5px 9px;line-height:1.25;box-shadow:0 4px 12px rgba(4,10,20,.30);white-space:nowrap;-webkit-tap-highlight-color:transparent}',
     '#dkChips button:active{transform:scale(.96)}',
