@@ -233,14 +233,22 @@
   #near #near-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 
   /* ── 조이스틱 ─────────────────────────────── */
+  /* 🛠️ (?v=160) 삼성 인터넷(안드로이드)에서 조이스틱을 길게 누르면 가운데 글자(구 ✥)가 일반 텍스트로
+     선택돼 파란 핸들과 '복사 | 번역 | 모두 선택' 팝업이 뜨던 문제 — 선택·콜아웃을 끄고, knob 안의 ✥ 는
+     텍스트가 없는 인라인 SVG(십자 화살표 · pointer-events:none · aria-hidden)로 교체했다. */
   #stick{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));
     width:82px;height:82px;border-radius:50%;z-index:12;touch-action:none;display:none;
+    -webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;
     background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.34), rgba(255,255,255,.16) 70%);
     border:1.5px solid rgba(255,255,255,.7);box-shadow:inset 0 2px 12px rgba(9,15,28,.12),0 6px 18px rgba(9,15,28,.16);
     backdrop-filter:blur(6px)}
   #stick .knob{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
     background:linear-gradient(160deg,#fff,#dbe3f0);box-shadow:0 4px 14px rgba(9,15,28,.26);
-    display:grid;place-items:center;color:var(--ink-2);font-size:13px}
+    display:grid;place-items:center;color:var(--ink-2);font-size:13px;
+    touch-action:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+  #stick .knob svg{display:block;width:18px;height:18px;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
   body.touch #stick{display:block}
 
   /* ── 오른쪽 버튼 ─────────────────────────── */
@@ -4413,6 +4421,26 @@
   @media (max-height:520px){
     #lang-toggle{padding:5px 9px;font-size:11px;min-height:26px}
   }
+  /* ══ 🛠️ (?v=160) 조이스틱·HUD 조작 버튼 — 길게 눌러도 텍스트 선택·복사/번역 팝업이 뜨지 않게 ══
+     본점·달 분점·화성 분점 공통. 조작 UI(버튼·조이스틱·HUD 바·패드) 전체에 선택과 콜아웃을 끄고,
+     입력칸·읽고 복사해야 하는 본문 글(채팅 기록·판넬 본문·공지)은 선택 가능(user-select:text)을 유지한다. */
+  button, summary, #stick, #stick .knob, #stick svg,
+  #top, #zones, #hint, #legal-bar, #near, #fabs, #greet, #zoom-pill, #tw-floor, #tw-lift-btn,
+  #vista-bar, #meeting-voice, #chat-toggle, #shBar, #cfBar, #lcBar, #lcFsBar,
+  #ddlTv, #ddlShowBar, #pg-music-deck,
+  #spaceHud, #spb-fly-ctl, #space-prompt, #spb-dome-bar, #pgHud, #pg-tools, #pgRight,
+  #fhBar, #kr-mini, #kr-listen, #art-fab, #art-sound, #spb-chip, #heal-chip {
+    -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* 입력칸·글자 복사가 필요한 곳은 선택 유지 */
+  input, textarea, select, [contenteditable], [contenteditable="true"],
+  #chat-list, .chat-item, .chat-item *, #chat-text, #chat-name,
+  .sheet p, .sheet li, .sheet h2, .sheet h3, .sheet h4, .sheet td, .sheet th,
+  .mwx-note, .mwx-list li, .nt-list li, .nt-foot {
+    -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text;
+    -webkit-touch-callout: default;
+  }
 </style>
 </head>
 <body>
@@ -4536,7 +4564,9 @@
 <!-- ══ (?v=108) 필수 고지 3종 — 화면 상시 한 줄 · 누르면 3문장 전체(표준안 A) ══ -->
 <button type="button" id="legal-bar" aria-haspopup="dialog" title="정보 제공 안내 — 눌러서 자세히" data-i18n-html="legal_bar" data-i18n-title="legal_bar_title"><span class="lb-i">ⓘ </span>정보 제공용 · <b>투자 권유 아님</b> · 원금 손실 가능<span class="lb-p">(본인 귀속)</span> · 정식 금융투자업자 아님</button>
 
-<div id="stick"><div class="knob">✥</div></div>
+<!-- 🛠️ (?v=160) 조이스틱 knob — ✥ 텍스트 문자 대신 텍스트가 없는 인라인 SVG(십자 화살표 · aria-hidden · pointer-events:none).
+     삼성 인터넷이 어떤 경우에도 문자를 텍스트 선택 대상으로 잡지 못하게 한다. -->
+<div id="stick" aria-label="이동 조이스틱"><div class="knob" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" pointer-events="none"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="M9.2 5.8 12 3l2.8 2.8M9.2 18.2 12 21l2.8-2.8M5.8 9.2 3 12l2.8 2.8M18.2 9.2 21 12l-2.8 2.8"/></g></svg></div></div>
 
 <div id="fabs">
   <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 가운데 · 잔액을 늘 보여 준다 (?v=70) -->
@@ -31563,10 +31593,33 @@
       e.preventDefault();
     }, { passive: false });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    /* 🛠️ (?v=160) 조작 UI(조이스틱·HUD·버튼)에서는 길게 눌러도 컨텍스트 메뉴(복사·번역)가 뜨지 않게.
+       입력칸·채팅 기록·판넬 본문 글은 제외 — 그곳의 선택·복사는 그대로 둔다. */
+    document.addEventListener('contextmenu', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('input, textarea, select, [contenteditable], #chat-list, .sheet p, .sheet li')) return;
+      if (t.closest('button, #stick, #top, #zones, #hint, #legal-bar, #near, #fabs, #greet, #zoom-pill, #tw-floor, #tw-lift-btn, #vista-bar, #meeting-voice, #chat-toggle, #shBar, #cfBar, #lcBar, #lcFsBar, #ddlTv, #ddlShowBar, #pg-music-deck, #spaceHud, #spb-fly-ctl, #space-prompt, #spb-dome-bar, #pgHud, #pg-tools, #pgRight, #fhBar, #kr-mini, #kr-listen, #art-fab, #art-sound, #spb-chip, #heal-chip')) {
+        e.preventDefault();
+      }
+    });
 
     $('zoom-pill').addEventListener('click', function () { resetZoom(); });
 
     var stick = $('stick'), knob = stick.querySelector('.knob');
+    /* 🛠️ (?v=160) 조이스틱 — 길게 누르기·드래그에도 텍스트 선택·복사/번역 팝업이 절대 뜨지 않게.
+       CSS(user-select:none · touch-callout:none · touch-action:none)와 함께 터치 기본동작·컨텍스트 메뉴를 막는다.
+       기존 pointerdown/pointermove 이동 조작은 그대로 동작한다. */
+    stick.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+    stick.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    stick.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    stick.addEventListener('selectstart', function (e) { e.preventDefault(); });
+    stick.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    if (knob) {
+      knob.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+      knob.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      knob.addEventListener('selectstart', function (e) { e.preventDefault(); });
+    }
     var stickRect = null;
     function stickMove(e) {
       if (!stickRect) return;
