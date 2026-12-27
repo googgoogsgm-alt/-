@@ -1,4 +1,4 @@
-/* dokdo_walk.js — ?v=165 1단계-B 지연 로딩 청크 · 원본 src/dokdo_walk.js · build.py 가 생성(직접 수정하지 말 것) */
+/* dokdo_walk.js — ?v=166 1단계-B 지연 로딩 청크 · 원본 src/dokdo_walk.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -795,11 +795,15 @@ function dkBuildFerry(g) {
   var roof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.1, 3.7), hullM); roof.position.set(0, 1.80, -0.7); grp.add(roof);
   var wheel = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.62, 0.9), whiteM); wheel.position.set(0, 2.16, 0.7); grp.add(wheel);
   var wheelW = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.24, 0.92), darkM); wheelW.position.set(0, 2.24, 0.7); grp.add(wheelW);
-  /* 연돌 · 돛대 · 뱃머리 깃발(정치 문양 없음 — 남색 삼각기) */
+  /* 연돌 · 돛대 · 뱃머리 깃발(정치 문양 없음 — 남색 삼각기)
+     🛠️ (?v=166) 뱃머리 깃대가 0.7m 공중에 떠 있었다(회장님 제보 16964) — 밑동이 y 1.45, 뱃머리 윗면은 y 0.75.
+     깃대 중심을 1.62 로 내려 밑동(0.47)을 뱃머리 선체 안에 0.28m 박고, 깃대 받침(금장 칼라)을 뱃머리 윗면에 얹는다.
+     깃발도 깃대 꼭대기(2.77) 바로 아래(2.52)로 내려 깃대에 단단히 붙인다. */
   var funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.8, 10), goldM); funnel.position.set(0, 2.25, -1.9); grp.add(funnel);
-  var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.3, 6), darkM); mast.position.set(0, 2.6, 3.12); grp.add(mast);
+  var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.3, 6), darkM); mast.position.set(0, 1.62, 3.12); grp.add(mast);
+  var mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.14, 8), goldM); mastBase.position.set(0, 0.80, 3.12); grp.add(mastBase);
   var flag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.26), new THREE.MeshBasicMaterial({ color: dkSrgb(0x2a5f9e), side: THREE.DoubleSide, toneMapped: false }));
-  flag.position.set(0.3, 3.5, 3.12); grp.add(flag);
+  flag.position.set(0.3, 2.52, 3.12); grp.add(flag);
   /* 구명튜브 2개 */
   [0.9, 2.1].forEach(function (zz) {
     var ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.055, 6, 12), redM);

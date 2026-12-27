@@ -1590,6 +1590,21 @@ function buildLiftPads() {
   twLiftPad({ floor: 108, x: 0, z: 21.62, ry: Math.PI });            // (?v=94) 108F 마음 수련원 남쪽 벽
   twLiftPad({ floor: 120, x: -44.2, z: TW.MAIN_CZ, ry: Math.PI / 2 }); // 브릿지 서쪽 끝
   twLiftPad({ floor: 200, x: 15.4, z: -25.0, ry: -Math.PI / 2 });      // 집무실 동쪽 벽
+  twSyncLiftPads(state.floor || 1);
+}
+
+/* 🛗 (?v=166) 엘리베이터 패드 표시 — 자기 층이 화면에 그려질 때만 보인다.
+   ㉗F·108F 패드는 두 날개 타워 사이 허공에 문틀·층 표시등만 남아, 밖(연락선·해변 데크)에서
+   보면 하늘에 뜬 액자 2개로 보였다(회장님 제보 16966 "건물 사이 위 1개 아래 1개 액자 같은개").
+   3F·27F·108F 안쪽(labGroup·journalGroup·healGroup)은 그 층에 있을 때만 켜지므로 패드도 같은 조건,
+   120F·200F 패드는 브릿지·집무실(tower)과 같은 조건으로 맞춘다. 1F·2F 패드는 그대로 보인다. */
+function twSyncLiftPads(f) {
+  var tower = (f === 120 || f === 200);
+  var vis = { 3: (f === 3), 27: (f === 27), 108: (f === 108), 120: tower, 200: tower };
+  for (var k in vis) {
+    var pd = TW.pads[k];
+    if (pd && pd.group) pd.group.visible = vis[k];
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1899,6 +1914,8 @@ function towerApplyFloor(f) {
   if (f === 27 && typeof j27OnEnter === 'function') { try { j27OnEnter(); } catch (e) {} }
   /* 🕊️ (?v=94) 108F 마음 수련원 — 안쪽은 108F 에 있을 때만, 나가면 소리를 정리한다 */
   if (TW.healGroup) TW.healGroup.visible = (f === 108);
+  /* 🛗 (?v=166) 같은 층 엘리베이터 패드만 표시 — 27F·108F 패드가 건물 밖 하늘에 "공중 액자"로 떠 보이던 것 수정 */
+  if (typeof twSyncLiftPads === 'function') twSyncLiftPads(f);
   if (f === 108 && typeof h108OnEnter === 'function') { try { h108OnEnter(); } catch (e) {} }
   else if (typeof h108OnLeave === 'function') { try { h108OnLeave(); } catch (e) {} }
   var badge = $('tw-floor');
