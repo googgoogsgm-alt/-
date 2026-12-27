@@ -1,8 +1,8 @@
-/* dokdo_walk.js — ?v=168 1단계-B 지연 로딩 청크 · 원본 src/dokdo_walk.js · build.py 가 생성(직접 수정하지 말 것) */
+/* dokdo_walk.js — ?v=169 1단계-B 지연 로딩 청크 · 원본 src/dokdo_walk.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
-var $ = G.$; var state = G.state; var toast = G.toast; var I18N = G.I18N; var setLayerDeep = G.setLayerDeep; var OUT_LAYER = G.OUT_LAYER; var SEA_Y = G.SEA_Y; var teleport = G.teleport; var updateCamera = G.updateCamera; var fontOf = G.fontOf; var maxAniso = G.maxAniso; var DECK_SURF = G.DECK_SURF; var TW = G.TW; var twTextTexture = G.twTextTexture; var animateFigure = G.animateFigure;
+var $ = G.$; var state = G.state; var toast = G.toast; var I18N = G.I18N; var setLayerDeep = G.setLayerDeep; var OUT_LAYER = G.OUT_LAYER; var SEA_Y = G.SEA_Y; var teleport = G.teleport; var updateCamera = G.updateCamera; var fontOf = G.fontOf; var maxAniso = G.maxAniso; var DECK_SURF = G.DECK_SURF; var TW = G.TW; var twTextTexture = G.twTextTexture; var animateFigure = G.animateFigure; var makeGull = G.makeGull;
 /* ══════════════════════════════════════════════════════════════════════════
    ⛴ (?v=164) 독도 연락선 — 탑승 가능한 외곽 일주 유람선
    ──────────────────────────────────────────────────────────────────────────
@@ -186,12 +186,18 @@ function dkRideBoard() {
 }
 function dkRideDisembark() {
   var R = DK.RIDE; if (!R.on) return false;
-  R.on = false; R.state = 'docked'; R.berth = 0; R.s = 0; R.dir = 1; R.paused = false; R.speed = 0; R.autoAt = 0; R.dockWait = 0;
+  /* ⛴ (?v=169) 한 바퀴를 마치고 선착장에 정박한 배에서 내릴 때는 배를 그 정박 자리(동·서)에 그대로 둔다 —
+     내린 뒤 다시 「⛴ 배 타기 · 독도 연락선」을 누르면 그 자리에서 반대 방향으로 다음 한 바퀴를 돈다.
+     항해 도중에 내리는 경우에만 선착장 앞 기본 정박 자리(berth 0)로 되돌린다. */
+  var atBerth = R.state === 'docked';
+  R.on = false; R.paused = false; R.speed = 0; R.autoAt = 0; R.dockWait = 0;
+  if (!atBerth) { R.state = 'docked'; R.berth = 0; R.s = 0; R.dir = 1; R.yawCur = dkRideHeadingAt(0, 1); }
   if (R.camDist0) { state.camDist = R.camDist0; R.camDist0 = 0; }
-  R.yawCur = dkRideHeadingAt(0, 1); R.lastYaw = R.yawCur; R.yawOff = 0;
+  R.lastYaw = R.yawCur; R.yawOff = 0;
   /* 선착장 안전 좌표 — 내려서 바라보면 연락선이 정박 중인 자리를 향한다 */
   var sx = DK.DOCK.x0 + 5.6, sz = DK.DOCK.z0 + 4.4;
-  var face = Math.atan2(DK_ROUTE[0][0] - sx, DK_ROUTE[0][1] - sz);
+  var bp = DK_ROUTE[R.berth === 0 ? 0 : DK_ROUTE.length - 1];
+  var face = Math.atan2(bp[0] - sx, bp[1] - sz);
   dkGo(sx, sz, face, 0.08);
   toast(I18N.t('dk_ride_off'), 2600);
   dkApplyLang();
@@ -217,10 +223,10 @@ function dkRideDock(b) {
   R.state = 'docked'; R.berth = b; R.s = b === 0 ? 0 : R.len; R.dir = b === 0 ? 1 : -1;
   R.paused = false; R.lap++; R.speed = 0;
   R.lastLapMs = Math.round((R.lapClock || 0) * 1000); R.lapClock = 0;
-  /* ⛴ (?v=167) 「⏸ 정지 / ▶ 다시 운항」 단추를 없앤 대신, 탑승 중 한 바퀴를 마치면
-     잠시(3.2초) 정박했다가 저절로 다시 출항해 외곽 일주를 계속 돈다(정박 자리 번갈아 · 방향 반전). */
+  /* ⛴ (?v=169) 한 바퀴를 완주해 선착장에 도착하면 그대로 정박(정지 상태 유지)한다 — 자동 재출항 금지.
+     다음 항해는 사용자가 배 위(또는 내린 뒤 선착장)에서 「⛴ 배 타기 · 독도 연락선」을 눌러야만 출발한다. */
   R.dockWait = 0;
-  if (R.on) toast(I18N.t('dk_ride_done'), 3400);
+  if (R.on) toast(I18N.t('dk_ride_done'), 4600);
   dkApplyLang();
 }
 /* updateMovement 맨 앞 훅 — 탑승 중이면 자유 이동 대신 배를 따라간다 */
@@ -776,47 +782,284 @@ function dkBuildLighthouse(g) {
   plq.position.set(0, top + 0.62, 1.28); plq.rotation.y = 0; gy.add(plq);
 }
 
+/* ⛴ (?v=169) 독도 연락선 3D 업그레이드 — 유선형 단면 선체(도장 띠·판 이음매 텍스처) ·
+   목재 갑판 · 스테인리스 난간 · 유리창 객실/조타실 · 레이더 돛대 · 항해등(좌현 홍·우현 녹·마스트 백) ·
+   깔때기 · 구명튜브 4개 · 뱃머리 깃대(+기존 착지 y 그대로) · 뱃머리 포말.
+   · 외형 치수는 그대로(길이 8.2 · 최대폭 2.9) — 외곽 항로 충돌 판정·탑승 자리(0.62, 0.72, 1.85) 불변.
+   · 텍스처는 모두 캔버스 절차 생성(추가 다운로드 0 · 라이선스 이슈 0). */
 function dkBuildFerry(g) {
   var grp = new THREE.Group(); grp.name = 'dk-ferry'; g.add(grp);
-  var hullM = dkStd(0x1b3a5c, 0.62, 0.16), whiteM = dkStd(0xeef0ea, 0.66, 0.06), deckM = dkStd(0xa9855c, 0.86, 0.02);
-  var darkM = dkStd(0x1a2736, 0.5, 0.2), redM = dkStd(0xc0462f, 0.6, 0.08), goldM = dkStd(0xe8c66a, 0.4, 0.4);
-  /* 선체 — 뾰족한 뱃머리(+z 쪽이 뱃머리) */
-  var hullGeo = new THREE.BoxGeometry(2.9, 0.86, 8.2);
-  var hp = hullGeo.attributes.position;
-  for (var i = 0; i < hp.count; i++) {
-    var z = hp.getZ(i), y = hp.getY(i), x = hp.getX(i);
-    if (z > 2.4) { var k = 1 - ((z - 2.4) / 1.7) * 0.82; hp.setX(i, x * k); }
-    if (z < -2.6) { var k2 = 1 - ((-2.6 - z) / 1.5) * 0.35; hp.setX(i, x * k2); }
-    if (y > 0.1) hp.setY(i, y + 0.12);
+
+  /* ── 치수 함수 — 뱃머리 +z, 물결/착지 기준 유지 ── */
+  function sheerY(z) { return 0.72 + 0.30 * Math.pow(Math.max(0, z - 2.15) / 1.95, 2) + 0.05 * Math.pow(Math.max(0, -z - 2.6) / 1.5, 2); }
+  function keelY(z) { return -0.52 + 0.50 * Math.pow(Math.max(0, z - 0.9) / 3.2, 2); }
+  function halfW(z) {
+    if (z <= 0.5) { var t = dkClamp((z + 4.1) / 1.8, 0, 1); return 1.45 - 0.14 * (1 - t); }
+    var u = (z - 0.5) / 3.6; return 1.45 * Math.pow(Math.max(0, 1 - u * u), 0.62);
   }
-  hullGeo.computeVertexNormals();
-  var hull = new THREE.Mesh(hullGeo, hullM); hull.position.y = 0.20; grp.add(hull);
-  var stripe = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.14, 8.0), whiteM); stripe.position.y = 0.56; grp.add(stripe);
-  /* 갑판 · 객실 · 지붕 */
-  var deck = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, 6.4), deckM); deck.position.y = 0.66; grp.add(deck);
-  var cabin = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.05, 3.4), whiteM); cabin.position.set(0, 1.22, -0.7); grp.add(cabin);
-  var win = new THREE.Mesh(new THREE.BoxGeometry(2.10, 0.36, 3.0), darkM); win.position.set(0, 1.34, -0.7); grp.add(win);
-  var roof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.1, 3.7), hullM); roof.position.set(0, 1.80, -0.7); grp.add(roof);
-  var wheel = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.62, 0.9), whiteM); wheel.position.set(0, 2.16, 0.7); grp.add(wheel);
-  var wheelW = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.24, 0.92), darkM); wheelW.position.set(0, 2.24, 0.7); grp.add(wheelW);
-  /* 연돌 · 돛대 · 뱃머리 깃발(정치 문양 없음 — 남색 삼각기)
-     🛠️ (?v=166) 뱃머리 깃대가 0.7m 공중에 떠 있었다(회장님 제보 16964) — 밑동이 y 1.45, 뱃머리 윗면은 y 0.75.
-     깃대 중심을 1.62 로 내려 밑동(0.47)을 뱃머리 선체 안에 0.28m 박고, 깃대 받침(금장 칼라)을 뱃머리 윗면에 얹는다.
-     깃발도 깃대 꼭대기(2.77) 바로 아래(2.52)로 내려 깃대에 단단히 붙인다. */
-  var funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.8, 10), goldM); funnel.position.set(0, 2.25, -1.9); grp.add(funnel);
+
+  /* ── 캔버스 텍스처(절차 생성 · 공유) ── */
+  var hullTex = dkCanvasTex(512, 256, function (c, w, h) {
+    function band(v0, v1, col) { c.fillStyle = col; c.fillRect(0, h * (1 - v1), w, h * (v1 - v0)); }
+    band(0, 0.14, '#7f261c');            // 수면 아래 방오 도장
+    band(0.14, 0.185, '#eef2ee');         // 흘수선 흰 띠
+    band(0.185, 0.80, '#17385c');         // 선체 남색
+    band(0.80, 0.90, '#f2f4ef');          // 상단 흰 띠
+    band(0.90, 1.0, '#0f2946');           // 건현 위 남색 캡
+    c.strokeStyle = 'rgba(4,14,28,0.30)'; c.lineWidth = 1;
+    for (var x = 24; x < w; x += 42) { c.beginPath(); c.moveTo(x, h * 0.20); c.lineTo(x, h * 0.10); c.stroke(); }
+    c.strokeStyle = 'rgba(255,255,255,0.07)';
+    for (var x2 = 45; x2 < w; x2 += 42) { c.beginPath(); c.moveTo(x2, h * 0.20); c.lineTo(x2, h * 0.10); c.stroke(); }
+    var seed = 11; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < 140; i++) {
+      c.fillStyle = 'rgba(255,255,255,' + (0.015 + rnd() * 0.035).toFixed(3) + ')';
+      c.fillRect(rnd() * w, h * (0.12 + rnd() * 0.70), 1.2, 6 + rnd() * 26);
+    }
+  });
+  hullTex.wrapS = THREE.RepeatWrapping; hullTex.repeat.set(3, 1);
+  var woodTex = dkCanvasTex(256, 256, function (c, w, h) {
+    c.fillStyle = '#b98d5f'; c.fillRect(0, 0, w, h);
+    var seed = 5; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < 8; i++) {
+      c.fillStyle = (i % 2) ? 'rgba(90,58,30,0.18)' : 'rgba(255,225,180,0.10)';
+      c.fillRect(0, i * h / 8, w, h / 8);
+      c.fillStyle = 'rgba(60,38,18,0.45)'; c.fillRect(0, i * h / 8, w, 1.5);
+    }
+    for (var j = 0; j < 160; j++) {
+      c.fillStyle = 'rgba(70,45,22,' + (0.04 + rnd() * 0.10).toFixed(3) + ')';
+      c.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 4 + rnd() * 16);
+    }
+  });
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+  var glassTex = dkCanvasTex(128, 64, function (c, w, h) {
+    var gr = c.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#bfe3f5'); gr.addColorStop(0.42, '#4d7d9c'); gr.addColorStop(0.46, '#1d3346'); gr.addColorStop(1, '#0e1c2a');
+    c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,255,255,0.32)';
+    c.beginPath(); c.moveTo(w * 0.14, 0); c.lineTo(w * 0.36, 0); c.lineTo(w * 0.14, h); c.lineTo(0, h); c.closePath(); c.fill();
+  });
+  var winTex = dkCanvasTex(128, 80, function (c, w, h) {
+    c.fillStyle = '#12283b'; c.fillRect(0, 0, w, h);                 // 짙은 남색 창틀
+    var b = 7;
+    var gr = c.createLinearGradient(0, b, 0, h - b);
+    gr.addColorStop(0, '#c3e6f7'); gr.addColorStop(0.40, '#5b8baa'); gr.addColorStop(0.46, '#233a4f'); gr.addColorStop(1, '#0f1e2c');
+    c.fillStyle = gr; c.fillRect(b, b, w - b * 2, h - b * 2);
+    c.fillStyle = 'rgba(255,255,255,0.34)';
+    c.beginPath(); c.moveTo(b + w * 0.08, b); c.lineTo(b + w * 0.30, b); c.lineTo(b + w * 0.10, h - b); c.lineTo(b, h - b); c.closePath(); c.fill();
+  });
+  var ringTex = dkCanvasTex(64, 16, function (c, w, h) {
+    c.fillStyle = '#e8ece9'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#cf412f';
+    for (var i = 0; i < 8; i += 2) c.fillRect(i * w / 8, 0, w / 8, h);
+  });
+
+  var hullM = new THREE.MeshStandardMaterial({ map: hullTex, roughness: 0.42, metalness: 0.30 });
+  var whiteM = dkStd(0xf0f3ef, 0.55, 0.08);
+  var navyM = dkStd(0x143252, 0.55, 0.22);
+  var deckM = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.80, metalness: 0.02 });
+  var winM = new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.10, metalness: 0.72, emissive: 0x0e2333, emissiveIntensity: 0.30 });
+  var metalM = dkStd(0xd5dde4, 0.28, 0.85);
+  var darkM = dkStd(0x1a2736, 0.5, 0.2);
+  var goldM = dkStd(0xe8c66a, 0.35, 0.55);
+  var ringM = new THREE.MeshStandardMaterial({ map: ringTex, roughness: 0.6, metalness: 0.05 });
+  var flagM = new THREE.MeshBasicMaterial({ color: dkSrgb(0x2a5f9e), side: THREE.DoubleSide, toneMapped: false });
+  var navRed = new THREE.MeshBasicMaterial({ color: 0xff4136, toneMapped: false });
+  var navGreen = new THREE.MeshBasicMaterial({ color: 0x37e06a, toneMapped: false });
+  var navWhite = new THREE.MeshBasicMaterial({ color: 0xfff3c4, toneMapped: false });
+
+  /* ── ① 선체 — 단면 20곳을 이은 유선형 (뱃머리로 갈수록 좁고 들린다) ── */
+  var ZS = [-4.1, -3.6, -3.0, -2.4, -1.8, -1.2, -0.6, 0.0, 0.5, 1.0, 1.5, 2.0, 2.4, 2.8, 3.1, 3.4, 3.65, 3.85, 4.0, 4.1];
+  var R = 11, stations = [], si, j;
+  for (si = 0; si < ZS.length; si++) {
+    var z = ZS[si], w = halfW(z), yb = keelY(z), yt = sheerY(z), H = yt - yb;
+    stations.push({ z: z, yb: yb, yt: yt, pts: [
+      [0, yb], [0.52 * w, yb + 0.04 * H], [0.86 * w, yb + 0.18 * H], [w, yb + 0.48 * H], [0.99 * w, yt - 0.12 * H], [0.94 * w, yt],
+      [-0.94 * w, yt], [-0.99 * w, yt - 0.12 * H], [-w, yb + 0.48 * H], [-0.86 * w, yb + 0.18 * H], [-0.52 * w, yb + 0.04 * H]
+    ] });
+  }
+  var vtx = [], uvs = [], idx = [];
+  for (si = 0; si < stations.length; si++) {
+    var st = stations[si];
+    for (j = 0; j < R; j++) {
+      var pt = st.pts[j];
+      vtx.push(pt[0], pt[1], st.z);
+      uvs.push(si / (stations.length - 1), (pt[1] - st.yb) / (st.yt - st.yb));
+    }
+  }
+  for (si = 0; si < stations.length - 1; si++) {
+    for (j = 0; j < R - 1; j++) {
+      if (j === 5) continue;                             // 갑판 위(양현 사이)는 비운다
+      var ia = si * R + j, ib = (si + 1) * R + j, ic = (si + 1) * R + j + 1, id = si * R + j + 1;
+      idx.push(ia, ic, ib, ia, id, ic);
+    }
+  }
+  var hullGeo = new THREE.BufferGeometry();
+  hullGeo.setAttribute('position', new THREE.Float32BufferAttribute(vtx, 3));
+  hullGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  hullGeo.setIndex(idx); hullGeo.computeVertexNormals();
+  var hull = new THREE.Mesh(hullGeo, hullM); hull.name = 'dk-ferry-hull'; grp.add(hull);
+
+  /* ── ② 갑판 — 목재 판자 텍스처, 뱃머리로 오르는 시어(sheer)를 따라간다 ── */
+  var deckShape = new THREE.Shape();
+  deckShape.moveTo(halfW(ZS[0]) * 0.995, -ZS[0]);
+  for (si = 1; si < ZS.length; si++) deckShape.lineTo(halfW(ZS[si]) * 0.995, -ZS[si]);
+  for (si = ZS.length - 1; si >= 0; si--) deckShape.lineTo(-halfW(ZS[si]) * 0.995, -ZS[si]);
+  var deckGeo = new THREE.ShapeGeometry(deckShape, 1);
+  deckGeo.rotateX(-Math.PI / 2);
+  var dpa = deckGeo.attributes.position, duv = deckGeo.attributes.uv;
+  for (si = 0; si < dpa.count; si++) {
+    var dz = dpa.getZ(si);
+    dpa.setY(si, sheerY(dz) - 0.012);
+    duv.setXY(si, dpa.getX(si) * 0.45, dz * 0.85);
+  }
+  deckGeo.computeVertexNormals();
+  grp.add(new THREE.Mesh(deckGeo, deckM));
+
+  /* ── ③ 건현재(난간 밑 테두리) — 선체 위 가장자리를 따라가는 튜브 ── */
+  var rimPts = [];
+  for (si = 0; si < ZS.length; si++) rimPts.push(new THREE.Vector3(halfW(ZS[si]) * 0.95, sheerY(ZS[si]) + 0.015, ZS[si]));
+  for (si = ZS.length - 2; si >= 0; si--) rimPts.push(new THREE.Vector3(-halfW(ZS[si]) * 0.95, sheerY(ZS[si]) + 0.015, ZS[si]));
+  var rimCurve = new THREE.CatmullRomCurve3(rimPts, true, 'catmullrom', 0.5);
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(rimCurve, 90, 0.052, 6, true), navyM));
+
+  /* ── ④ 난간 — 스테인리스 상·중 레일(튜브) + 기둥(InstancedMesh) ── */
+  function railCurve(side, hgt, z0, z1) {
+    var ps = [];
+    for (var k = 0; k < 13; k++) {
+      var zz = z0 + (z1 - z0) * k / 12;
+      ps.push(new THREE.Vector3(side * halfW(zz) * 0.84, sheerY(zz) + hgt, zz));
+    }
+    return new THREE.CatmullRomCurve3(ps, false, 'catmullrom', 0.5);
+  }
+  [-1, 1].forEach(function (sd) {
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve(sd, 0.55, -3.85, 3.2), 46, 0.024, 5, false), metalM));
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve(sd, 0.30, -3.85, 3.2), 46, 0.018, 5, false), metalM));
+  });
+  var postZ = [-3.85, -3.0, -2.15, -1.3, -0.45, 0.4, 1.25, 2.1, 2.85, 3.2];
+  var posts = [];
+  postZ.forEach(function (zz) { posts.push([halfW(zz) * 0.84, sheerY(zz) + 0.275, zz]); posts.push([-halfW(zz) * 0.84, sheerY(zz) + 0.275, zz]); });
+  [-0.85, 0, 0.85].forEach(function (xx) { posts.push([xx * halfW(-3.92) * 0.84, sheerY(-3.92) + 0.275, -3.92]); });
+  var postMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.022, 0.024, 0.56, 5), metalM, posts.length);
+  var pm4 = new THREE.Matrix4();
+  posts.forEach(function (pp, pi) { pm4.makeTranslation(pp[0], pp[1], pp[2]); postMesh.setMatrixAt(pi, pm4); });
+  postMesh.instanceMatrix.needsUpdate = true; grp.add(postMesh);
+  /* 선미 난간 (가로 레일) */
+  var sternRail = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-halfW(-3.92) * 0.84, sheerY(-3.92) + 0.55, -3.92),
+    new THREE.Vector3(0, sheerY(-3.92) + 0.57, -3.94),
+    new THREE.Vector3(halfW(-3.92) * 0.84, sheerY(-3.92) + 0.55, -3.92)
+  ]);
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(sternRail, 12, 0.024, 5, false), metalM));
+
+  /* ── ⑤ 둥근 모서리 박스 도우미 (객실·조타실) ── */
+  function roundRect(hx, hz, zc, r) {
+    var s = new THREE.Shape(), cy = -zc;
+    s.moveTo(-hx + r, cy - hz); s.lineTo(hx - r, cy - hz); s.quadraticCurveTo(hx, cy - hz, hx, cy - hz + r);
+    s.lineTo(hx, cy + hz - r); s.quadraticCurveTo(hx, cy + hz, hx - r, cy + hz);
+    s.lineTo(-hx + r, cy + hz); s.quadraticCurveTo(-hx, cy + hz, -hx, cy + hz - r);
+    s.lineTo(-hx, cy - hz + r); s.quadraticCurveTo(-hx, cy - hz, -hx + r, cy - hz);
+    return s;
+  }
+  function extrudeUp(shape, h, bevel) {
+    var geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelSize: bevel || 0.001, bevelThickness: bevel || 0.001, bevelSegments: 2, curveSegments: 6 });
+    geo.rotateX(-Math.PI / 2);   // extrude +z → +y · shape (x, -z) → 월드 (x, 0, z)
+    return geo;
+  }
+  /* 객실 — 흰 유선형 블록 */
+  var cabinH = 1.0;
+  var cabin = new THREE.Mesh(extrudeUp(roundRect(0.95, 1.55, -0.68, 0.18), cabinH, 0.035), whiteM);
+  cabin.position.y = 0.71; grp.add(cabin);
+  var roof1 = new THREE.Mesh(extrudeUp(roundRect(1.02, 1.63, -0.68, 0.2), 0.075, 0.018), whiteM);
+  roof1.position.y = 1.72; grp.add(roof1);
+  /* 조타실(브리지) — 객실 위 작은 블록 + 지붕 */
+  var bridge = new THREE.Mesh(extrudeUp(roundRect(0.68, 0.60, 0.05, 0.12), 0.58, 0.025), whiteM);
+  bridge.position.y = 1.80; grp.add(bridge);
+  var roof2 = new THREE.Mesh(extrudeUp(roundRect(0.76, 0.68, 0.05, 0.14), 0.065, 0.015), whiteM);
+  roof2.position.y = 2.385; grp.add(roof2);
+  var roofTrim = new THREE.Mesh(extrudeUp(roundRect(0.72, 0.64, 0.05, 0.13), 0.045, 0.008), navyM);
+  roofTrim.position.y = 2.40; grp.add(roofTrim);
+
+  /* ── ⑥ 유리창 — 객실 양현 4칸·앞 2칸, 조타실 정면 3칸·양옆 2칸 ── */
+  function winPlane(w, h) { return new THREE.PlaneGeometry(w, h); }
+  var sideWinGeo = winPlane(0.58, 0.38), frontWinGeo = winPlane(0.5, 0.34), brFrontGeo = winPlane(0.33, 0.27), brSideGeo = winPlane(0.42, 0.27);
+  /* 베벨(0.035/0.025) 바깥면에 바짝 붙여야 창이 객실 벽에 묻히지 않는다 */
+  [-1, 1].forEach(function (sd) {
+    [-1.72, -1.05, -0.38, 0.29].forEach(function (zz) {
+      var m = new THREE.Mesh(sideWinGeo, winM);
+      m.position.set(sd * 0.988, 1.36, zz); m.rotation.y = sd * Math.PI / 2; grp.add(m);
+    });
+  });
+  [-0.43, 0.43].forEach(function (xx) {
+    var m = new THREE.Mesh(frontWinGeo, winM); m.position.set(xx, 1.32, 0.910); grp.add(m);
+  });
+  [-0.41, 0, 0.41].forEach(function (xx) {
+    var m = new THREE.Mesh(brFrontGeo, winM); m.position.set(xx, 2.13, 0.679); grp.add(m);
+  });
+  [-1, 1].forEach(function (sd) {
+    [-0.22, 0.27].forEach(function (zz) {
+      var m = new THREE.Mesh(brSideGeo, winM);
+      m.position.set(sd * 0.709, 2.13, zz); m.rotation.y = sd * Math.PI / 2; grp.add(m);
+    });
+  });
+  /* 선미 쪽(탑승 중 3인칭 카메라가 가장 오래 보는 면) — 객실 뒤 유리창 2칸 · 조타실 뒤 창 2칸 · 뒤 출입문 */
+  [-0.43, 0.43].forEach(function (xx) {
+    var m = new THREE.Mesh(frontWinGeo, winM); m.position.set(xx, 1.32, -2.268); m.rotation.y = Math.PI; grp.add(m);
+  });
+  [-0.2, 0.2].forEach(function (xx) {
+    var m = new THREE.Mesh(brFrontGeo, winM); m.position.set(xx, 2.13, -0.578); m.rotation.y = Math.PI; grp.add(m);
+  });
+  var rearDoor = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.86, 0.03), dkStd(0xd9dfe2, 0.6, 0.1));
+  rearDoor.position.set(0, 1.16, -2.272); grp.add(rearDoor);
+  var rearDoorWin = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), winM);
+  rearDoorWin.position.set(0, 1.36, -2.290); rearDoorWin.rotation.y = Math.PI; grp.add(rearDoorWin);
+
+  /* ── ⑦ 레이더 돛대 · 안테나 · 항해등 ── */
+  var mastPole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.74, 6), darkM); mastPole.position.set(0, 2.78, 0.02); grp.add(mastPole);
+  var radarBar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.055, 0.075), whiteM); radarBar.position.set(0, 2.90, 0.02); grp.add(radarBar);
+  var radarDome = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 7), whiteM); radarDome.position.set(0, 2.63, 0.06); grp.add(radarDome);
+  var ant = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.56, 4), darkM); ant.position.set(0.27, 2.72, -0.2); grp.add(ant);
+  var ant2 = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.44, 4), darkM); ant2.position.set(-0.27, 2.66, -0.2); grp.add(ant2);
+  var topLight = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), navWhite); topLight.position.set(0, 3.17, 0.02); grp.add(topLight);
+  /* 좌현(+x) 홍색 · 우현(-x) 녹색 · 선미 백색 */
+  var navHousing = new THREE.BoxGeometry(0.05, 0.13, 0.11);
+  var portL = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), navRed); portL.position.set(0.71, 2.06, 0.16); grp.add(portL);
+  var portH = new THREE.Mesh(navHousing, darkM); portH.position.set(0.685, 2.06, 0.16); grp.add(portH);
+  var stbdL = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), navGreen); stbdL.position.set(-0.71, 2.06, 0.16); grp.add(stbdL);
+  var stbdH = new THREE.Mesh(navHousing, darkM); stbdH.position.set(-0.685, 2.06, 0.16); grp.add(stbdH);
+  var sternL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6), navWhite); sternL.position.set(0, 1.86, -2.26); grp.add(sternL);
+
+  /* ── ⑧ 깔때기(연돌) — 살짝 뒤로 기운 남색 + 흰 띠 + 금장 테 ── */
+  var funG = new THREE.Group(); funG.position.set(0, 1.76, -1.55); funG.rotation.x = -0.10; grp.add(funG);
+  var fun = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.235, 0.84, 14), navyM); fun.position.y = 0.42; funG.add(fun);
+  var funBand = new THREE.Mesh(new THREE.CylinderGeometry(0.202, 0.208, 0.15, 14), whiteM); funBand.position.y = 0.60; funG.add(funBand);
+  var funRim = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.055, 14), goldM); funRim.position.y = 0.855; funG.add(funRim);
+  var funCap = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 12), darkM); funCap.position.y = 0.885; funG.add(funCap);
+
+  /* ── ⑨ 구명튜브 4개 (줄무늬 텍스처 토러스) ── */
+  var ringGeo = new THREE.TorusGeometry(0.165, 0.055, 8, 18);
+  [[1, -1.70], [1, -0.05], [-1, -1.70], [-1, -0.05]].forEach(function (rp) {
+    var ring = new THREE.Mesh(ringGeo, ringM);
+    ring.position.set(rp[0] * 1.02, 1.04, rp[1]); ring.rotation.y = Math.PI / 2; grp.add(ring);
+  });
+
+  /* ── ⑩ 뱃머리 — 깃대(기존 착지 y 그대로: 받침 0.80 · 깃대 중심 1.62 · 깃발 2.52) · 깃발 · 계선주 ── */
   var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.3, 6), darkM); mast.position.set(0, 1.62, 3.12); grp.add(mast);
   var mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.14, 8), goldM); mastBase.position.set(0, 0.80, 3.12); grp.add(mastBase);
-  var flag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.26), new THREE.MeshBasicMaterial({ color: dkSrgb(0x2a5f9e), side: THREE.DoubleSide, toneMapped: false }));
-  flag.position.set(0.3, 2.52, 3.12); grp.add(flag);
-  /* 구명튜브 2개 */
-  [0.9, 2.1].forEach(function (zz) {
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.055, 6, 12), redM);
-    ring.position.set(1.02, 0.98, zz); ring.rotation.y = Math.PI / 2; grp.add(ring);
+  var flag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.26, 4, 2), flagM); flag.position.set(0.3, 2.52, 3.12); grp.add(flag);
+  DK.flag = flag;
+  var bollGeo = new THREE.CylinderGeometry(0.045, 0.05, 0.16, 7);
+  [[0.26, 2.7], [-0.26, 2.7], [0.34, 1.1], [-0.34, 1.1]].forEach(function (bp) {
+    var bl = new THREE.Mesh(bollGeo, darkM);
+    bl.position.set(bp[0], sheerY(bp[1]) + 0.07, bp[1]); grp.add(bl);
+    var bh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.03, 7), darkM);
+    bh.position.set(bp[0], sheerY(bp[1]) + 0.15, bp[1]); grp.add(bh);
   });
-  /* 이름 표지 — 갑판 앞(뱃머리)을 보는 사람의 시선을 막지 않도록 지휘실 앞 윗면에 단 판 */
-  var nm = dkPlaqueMesh('dk_sign_ferry', { w: 384, h: 96, pw: 1.5, ph: 0.375 });
-  nm.position.set(0, 2.0, 1.18); nm.rotation.y = 0; grp.add(nm);
-  /* ⛴ (?v=164) 자세 — 뱃머리(+z) 진행 방향 회전(Y) 뒤에 앞뒤 기울기(X)·좌우 흔들림(Z) */
+
+  /* ── ⑪ 이름 표지 — 객실 앞 윗면(뱃머리 쪽) ── */
+  var nm = dkPlaqueMesh('dk_sign_ferry', { w: 384, h: 96, pw: 1.04, ph: 0.245 });
+  nm.position.set(0, 1.59, 0.913); nm.rotation.y = 0; grp.add(nm);
+
+  /* ── ⑫ 자세 — 뱃머리(+z) 진행 방향 회전(Y) 뒤에 앞뒤 기울기(X)·좌우 흔들림(Z) ── */
   grp.rotation.order = 'YXZ';
   DK.ship = grp;
   /* 물가 포말 — 배를 따라다니는 고리(그룹으로 감싸 진행 방향에 맞춰 회전) */
@@ -840,13 +1083,20 @@ function dkBuildFerry(g) {
     wm.rotation.x = -Math.PI / 2; wm.visible = false; wm.renderOrder = 2;
     g.add(wm); DK.RIDE.wake.push(wm);
   }
+  /* 뱃머리 포말 — 항해 중에만 뱃머리 양옆에 하얗게 이는 물보라 */
+  var bowFoam = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.7), new THREE.MeshBasicMaterial({ map: DK.wakeTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+  bowFoam.rotation.x = -Math.PI / 2; bowFoam.position.set(0, -0.20, 3.75); bowFoam.renderOrder = 2; bowFoam.visible = false;
+  grp.add(bowFoam); DK.shipBowFoam = bowFoam;
+
   dkBuildRide();
   grp.position.set(DK_ROUTE[0][0], dkWaterY() + 0.26, DK_ROUTE[0][1]);
   grp.rotation.y = DK.RIDE.yawCur;
 }
 
+/* ⛴ (?v=169) 괭이갈매기 5마리 — 본관 갈매기와 같은 고디테일 모델(2단 관절 날개 · 깃털 텍스처)을
+   공유한다(makeGull, index.template.html). 만 위를 천천히 선회하며 손목이 한 박자 늦게 꺾인다. */
 function dkBuildGulls(g) {
-  var bodyM = dkStd(0xf6f8fa, 0.86, 0.02), wingM = dkStd(0xc3ccd6, 0.86, 0.02), tipM = dkStd(0x2a3038, 0.82, 0.04), beakM = dkStd(0xf2c130, 0.5, 0.08);
+  if (typeof makeGull !== 'function') return;
   var courses = [
     { cx: 58, cz: -338, r: 15, y: 8.5, sp: 1.9 },
     { cx: 62, cz: -337, r: 22, y: 12.5, sp: 2.0 },
@@ -855,20 +1105,10 @@ function dkBuildGulls(g) {
     { cx: 50, cz: -336, r: 24, y: 10.0, sp: 1.8 }
   ];
   for (var i = 0; i < courses.length; i++) {
-    var c = courses[i], bird = new THREE.Group();
-    var body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), bodyM); body.scale.set(1.55, 0.42, 0.5); bird.add(body);
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 7, 5), bodyM); head.position.set(0.52, 0.07, 0); bird.add(head);
-    var beak = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 5), beakM); beak.rotation.z = -Math.PI / 2; beak.position.set(0.68, 0.05, 0); bird.add(beak);
-    var wl = new THREE.Group(), wr = new THREE.Group();
-    var wlg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.025, 0.95), wingM); wlg.position.set(0, 0, 0.48);
-    var wlt = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.03, 0.3), tipM); wlt.position.set(0, 0, 1.06);
-    wl.add(wlg); wl.add(wlt); wl.position.set(0.02, 0.06, 0.18); bird.add(wl);
-    var wrg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.025, 0.95), wingM); wrg.position.set(0, 0, 0.48);
-    var wrt = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.03, 0.3), tipM); wrt.position.set(0, 0, 1.06);
-    wr.add(wrg); wr.add(wrt); wr.position.set(0.02, 0.06, -0.18); wr.scale.z = -1; bird.add(wr);
-    bird.scale.setScalar(0.85 + (i % 3) * 0.12);
+    var c = courses[i];
+    var bird = makeGull(0.62 + (i % 3) * 0.09, true);
     g.add(bird);
-    DK.gulls.push({ g: bird, wl: wl, wr: wr, cx: c.cx, cz: c.cz, r: c.r, y: c.y, sp: c.sp, az: i * 1.37, ph: i * 0.9 });
+    DK.gulls.push({ g: bird, cx: c.cx, cz: c.cz, r: c.r, y: c.y, sp: c.sp, az: i * 1.37, ph: i * 0.9 });
   }
 }
 
@@ -1411,6 +1651,8 @@ function dkDynamicZone() { var a = state.avatar; return !!(a && dkInZone(a.posit
 /* ── 가까운 상호작용 ── */
 function dkFindNear() {
   var a = state.avatar; if (!a || state.floor !== 1) return null;
+  /* ⛴ (?v=169) 정박 중인 배 위 — E 「⛴ 배 타기 · 독도 연락선」을 누르면 다음 항해(반대 방향)를 출발한다 */
+  if (DK.RIDE.on && DK.RIDE.state === 'docked') return { kind: 'board', key: 'dk_ride_board', dist: 0 };
   if (dkRideCanBoard()) return { kind: 'board', key: 'dk_ride_board', dist: 0 };   /* ⛴ 선착장 · 다리 끝 — 배 타기 */
   var x = a.position.x, z = a.position.z, out = null, best = 99;
   for (var i = 0; i < DK.signs.length; i++) {
@@ -1427,7 +1669,7 @@ function dkFindNear() {
 }
 function dkNearAction() {
   var n = DK.near; if (!n) return;
-  if (n.kind === 'board') dkRideBoard();
+  if (n.kind === 'board') { if (DK.RIDE.on) dkRideContinue(); else dkRideBoard(); }
   else if (n.kind === 'card') dkOpenCard(n.id);
   else if (n.kind === 'wind') dkOpenCard('wind');
   else if (n.kind === 'postcard') dkMakePostcard();
@@ -1573,9 +1815,13 @@ function dkApplyLang() {
     E.chipShot.style.display = '';
     E.chipZen.style.display = 'none';
   } else if (E.chipShot) {
-    E.chipFast.style.display = '';
+    /* 🧹 (?v=169) 독도 섬에서는 「🏖️ 해변데크로」·「🚶 자동 산책」 단추 삭제 — 캐릭터를 정면으로 가렸다(회장님 제보 16986).
+       섬을 이동할 때는 상단 구역 탭 「🏖️ 해변데크」를 그대로 쓴다. */
+    var onIsland0 = dkIslandZone();
+    E.chipFast.style.display = onIsland0 ? 'none' : '';
+    E.chipAuto.style.display = 'none';
     E.chipShot.style.display = 'none';
-    E.chipZen.style.display = dkIslandZone() ? 'none' : '';   /* 🧘 파도 소리만 — (?v=167) 독도 섬 하단 바에서 삭제 */
+    E.chipZen.style.display = onIsland0 ? 'none' : '';   /* 🧘 파도 소리만 — (?v=167) 독도 섬 하단 바에서 삭제 */
   }
   if (E.zenTxt) E.zenTxt.textContent = I18N.t('dk_zen_tip');
   if (E.cardX) E.cardX.textContent = I18N.t('dk_close');
@@ -1600,8 +1846,8 @@ function dkApplyLang() {
 /* ⛴ (?v=164) 매 프레임 — 연락선 진행 · 자세(파도 흔들림) · 선미 포말 · 탑승 아바타 */
 function dkRideTick(dt, seaLv, t) {
   var R = DK.RIDE, ship = DK.ship; if (!ship || !R.len) return;
-  /* ⛴ (?v=167) 자동 순환 — 탑승 중 한 바퀴를 마치면 3.2초 정박 뒤 저절로 다음 바퀴 출항 */
-  if (R.state === 'docked' && R.on) { R.dockWait = (R.dockWait || 0) + dt; if (R.dockWait >= 3.2) { dkRideContinue(); } }
+  /* ⛴ (?v=169) 정박 중에는 저절로 다시 출항하지 않는다 — 한 바퀴 완주 후 정박 유지,
+     다음 출항은 E 「⛴ 배 타기 · 독도 연락선」(dkNearAction → dkRideContinue/dkRideBoard)으로만 */
   /* ① 진행 (정박 중에는 멈춤, 출발·입항 24m 구간은 부드럽게 가감속) */
   if (R.state === 'sailing' && !R.paused) {
     var dEnd = R.dir > 0 ? (R.len - R.s) : R.s;
@@ -1628,6 +1874,13 @@ function dkRideTick(dt, seaLv, t) {
   ship.rotation.y = R.yawCur;
   ship.rotation.x = Math.sin(t * 0.5 + 1.1) * 0.016 + (R.state === 'sailing' ? Math.min(0.018, R.speed * 0.002) : 0);
   ship.rotation.z = Math.sin(t * 0.62) * 0.026;
+  /* ⛴ (?v=169) 깃발 펄럭임 · 뱃머리 포말(항해 중에만) */
+  if (DK.flag) DK.flag.rotation.y = Math.sin(t * 5.2) * 0.30 + Math.sin(t * 2.3) * 0.10;
+  if (DK.shipBowFoam) {
+    var sailingNow = R.state === 'sailing' && !R.paused;
+    DK.shipBowFoam.visible = sailingNow;
+    if (sailingNow) DK.shipBowFoam.material.opacity = 0.30 + 0.28 * Math.min(1, R.speed / 6) + 0.07 * Math.sin(t * 6.5);
+  }
   if (DK.shipFoam) { DK.shipFoam.position.set(p.x, seaLv + 0.04, p.z); DK.shipFoam.rotation.y = R.yawCur; }
   if (DK.shipFoamRing) DK.shipFoamRing.material.opacity = (R.state === 'sailing' ? 0.30 : 0.18) + 0.08 * Math.sin(t * 1.1);
 
@@ -1689,7 +1942,7 @@ function dkTick(dt) {
     dkRideTick(dt, seaLv, t);
   }
 
-  /* ④ 괭이갈매기 5마리 — 만 위를 천천히 선회 */
+  /* ④ (?v=169) 괭이갈매기 5마리 — 만 위를 천천히 선회 · 2단 관절 날개(손목이 늦게 꺾임) */
   for (var gi = 0; gi < DK.gulls.length; gi++) {
     var b = DK.gulls[gi], az = b.az + t * (b.sp / b.r);
     var rr = b.r + Math.sin(t * 0.21 + b.ph) * 1.6;
@@ -1699,7 +1952,15 @@ function dkTick(dt) {
     var fl = Math.sin(t * 3.1 + b.ph), glide = 0.10 + 0.04 * Math.sin(t * 0.3 + b.ph);
     var w = (Math.sin(t * 0.5 + b.ph) > -0.2) ? fl * 0.5 : 0;
     var ang = glide + w;
-    b.wl.rotation.x = ang; b.wr.rotation.x = -ang;
+    var lag = Math.sin(t * 3.1 - 0.9 + b.ph) * 0.20 * (w !== 0 ? 1 : 0);
+    var gw = b.g.userData.wings;
+    if (gw) {
+      for (var gk = 0; gk < 2; gk++) {
+        var wg = gw[gk], sg = wg.userData.sign || 1;
+        wg.rotation.x = ang * sg;
+        if (wg.userData.outer) wg.userData.outer.rotation.x = (ang * 0.55 + lag) * sg;
+      }
+    }
   }
 
   /* ⑤ 구역 · 칩 · 미니맵 · 알약 */
@@ -1726,7 +1987,8 @@ function dkTick(dt) {
 
   var E = DK.el;
   var riding = DK.RIDE.on;
-  var showChips = riding || (zoneKey !== '');
+  /* 🧹 (?v=169) 독도 섬(걷기·정박 중)에서는 하단 칩 바를 통째로 숨긴다 — 해변데크로·자동 산책 단추가 캐릭터를 가렸다 */
+  var showChips = riding || (zoneKey !== '' && !island);
   E.chips.classList.toggle('show', showChips && !DK.zen);
   if (showChips) {
     var fastKey = zoneKey === 'entry' ? 'dk_chip_fast_to_island' : (zoneKey === 'island' ? 'dk_chip_back_deck' : (a.position.z > -186 ? 'dk_chip_fast_bridge' : 'dk_chip_fast_off'));
@@ -1750,7 +2012,8 @@ function dkTick(dt) {
       } else {
         E.chipFast.textContent = I18N.t(fastKey);
         E.chipFast.style.display = '';
-        E.chipAuto.style.display = island ? '' : 'none';
+        /* 🧹 (?v=169) 「🚶 자동 산책」 단추 삭제 — 칩 바는 다리 위·입구의 빠른 이동과 Zen 만 남는다 */
+        E.chipAuto.style.display = 'none';
         E.chipAuto.textContent = DK.auto.on ? I18N.t('dk_chip_auto_stop') : I18N.t('dk_chip_auto');
         E.chipAuto.classList.toggle('on', DK.auto.on);
         E.chipShot.style.display = 'none';
@@ -1758,6 +2021,11 @@ function dkTick(dt) {
         E.chipZen.style.display = island ? 'none' : '';
       }
     }
+  } else if (DK.lastChips !== 'off') {
+    /* 🧹 (?v=169) 칩 바가 숨는 구역(독도 섬 등)에서도 단추 표시 상태는 꺼 둔다 — 다음 구역에서 옛 단추가 남지 않게 */
+    DK.lastChips = 'off';
+    E.chipFast.style.display = 'none'; E.chipAuto.style.display = 'none';
+    E.chipShot.style.display = 'none'; E.chipZen.style.display = 'none';
   }
 
   var miniOn = inZone && !DK.zen;

@@ -58,7 +58,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "168"
+LAZY_VER = "169"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -122,12 +122,12 @@ LAZY_DEPS = {
     },
     "dokdo_walk": {
         "main": ["$", "state", "toast", "I18N", "setLayerDeep", "OUT_LAYER", "SEA_Y", "teleport", "updateCamera",
-                 "fontOf", "maxAniso", "DECK_SURF", "TW", "twTextTexture", "animateFigure"],
+                 "fontOf", "maxAniso", "DECK_SURF", "TW", "twTextTexture", "animateFigure", "makeGull"],
         "tower": [],
     },
     "fishing": {
         "main": ["$", "DKD", "RANK", "dkdFmt", "dkdReward", "hideOverlay", "showOverlay", "state", "toast",
-                 "trKstDate"],
+                 "trKstDate", "I18N"],
         "tower": ["twBox", "twCyl", "twTextTexture"],
         # fishMats() → farmMats() (farm.js) — same-file 래퍼 지역 변수 대신 호출 시점 전역 위임
         # (데크 진입 시 farm → fishing 순서로 빌드되므로 호출 시 window.farmMats 는 항상 있다)

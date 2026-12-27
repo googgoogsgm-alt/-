@@ -1,8 +1,8 @@
-/* fishing.js — ?v=168 1단계-B 지연 로딩 청크 · 원본 src/fishing.js · build.py 가 생성(직접 수정하지 말 것) */
+/* fishing.js — ?v=169 1단계-B 지연 로딩 청크 · 원본 src/fishing.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
-var $ = G.$; var DKD = G.DKD; var RANK = G.RANK; var dkdFmt = G.dkdFmt; var dkdReward = G.dkdReward; var hideOverlay = G.hideOverlay; var showOverlay = G.showOverlay; var state = G.state; var toast = G.toast; var trKstDate = G.trKstDate; var twBox = G.twBox; var twCyl = G.twCyl; var twTextTexture = G.twTextTexture;
+var $ = G.$; var DKD = G.DKD; var RANK = G.RANK; var dkdFmt = G.dkdFmt; var dkdReward = G.dkdReward; var hideOverlay = G.hideOverlay; var showOverlay = G.showOverlay; var state = G.state; var toast = G.toast; var trKstDate = G.trKstDate; var I18N = G.I18N; var twBox = G.twBox; var twCyl = G.twCyl; var twTextTexture = G.twTextTexture;
 function farmMats() { return window.farmMats.apply(this, arguments); }
 /* ══════════════════════════════════════════════════════════════════════════
    🎣 (?v=75) 1층 해변 데크 · 농장 부두 낚시터 10곳
@@ -232,11 +232,14 @@ function buildFishingSpot(g, d, i) {
   [-1.72, -0.08].forEach(function (x) {
     grp.add(twBox(0.09, 2.1, 0.09, x, 1.05, 0.02, M.woodDark));
   });
+  /* 🎣 (?v=169) 게시판 — 해변데크 낚시는 「독도 바다낚시 대회」 미니앱으로 교체 (전시관 DKD · 하루 10회 아님) */
+  var signTitle = I18N.t('fish_sign_title') || '🎣 독도 바다낚시 대회';
+  var signSub = I18N.t('fish_sign_sub') || '눌러서 참가 · 60초 스피드 대회';
   var board = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.78),
     new THREE.MeshBasicMaterial({
       map: twTextTexture([
-        { text: '🎣 낚시터 ' + (i + 1), size: 96, color: '#12303c', glow: false },
-        { text: '눌러서 낚시 · 하루 10회', size: 40, color: '#2b4b2e', glow: false }
+        { text: signTitle, size: 76, color: '#12303c', glow: false },
+        { text: signSub, size: 40, color: '#2b4b2e', glow: false }
       ], { W: 900, H: 350, bg: '#f2d470', glow: false }),
       toneMapped: false, side: THREE.DoubleSide
     }));
@@ -306,7 +309,47 @@ function fishTry(i) {
     toast('🎣 낚시터 ' + (i + 1) + ' 가까이 가서 눌러 주세요', 2600);
     return;
   }
-  fishOpen(i);
+  /* 🎣 (?v=169) 해변데크 낚시 → 「독도 바다낚시 대회」 미니앱(fishing_derby.html) 오버레이로 교체 */
+  fishDerbyOpen(i);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   🏆 (?v=169) 독도 바다낚시 대회 — 미니앱 오버레이(iframe)
+   ──────────────────────────────────────────────────────────────────────
+   · 스토어 출시작 「독도 바다낚시 대회」(mini-apps/dokdo-fishing-derby)의 사본
+     루트 fishing_derby.html 을 전시관 안에서 전체 화면 오버레이 iframe 으로 연다.
+   · 전시관 DKD 지갑과 미니앱 전용 pt 는 섞지 않는다 — 포인트는 오직 미니앱
+     localStorage(dfd_*) 에만 저장되고, 전시관은 dkdReward() 를 부르지 않는다.
+   · 전시관의 현재 언어(KO·EN·JA)를 ?lang= 으로 전달한다.
+   ══════════════════════════════════════════════════════════════════════ */
+function fishDerbyLang() {
+  try { return (I18N && I18N.get) ? I18N.get() : 'ko'; } catch (e) { return 'ko'; }
+}
+function fishDerbyOpen(i) {
+  var m = $('derbyModal'); if (!m) return false;
+  var t = $('derbyBarT'), s = $('derbyBarS'), x = $('derbyClose'), f = $('derbyFrame');
+  if (t) t.textContent = I18N.t('derby_bar_title') || '🎣 독도 바다낚시 대회';
+  if (s) s.textContent = I18N.t('derby_bar_sub') || '';
+  if (x) x.textContent = I18N.t('derby_close') || '✕ 전시장으로';
+  if (f) {
+    var src = 'fishing_derby.html?lang=' + encodeURIComponent(fishDerbyLang()) + '&embed=1&v=169&spot=' + ((i == null ? 0 : i) + 1);
+    if (f.getAttribute('data-src') !== src) { f.setAttribute('data-src', src); f.src = src; }
+  }
+  FISH.cur = (i == null ? 0 : i);
+  FISH.derbyOpen = true;
+  showOverlay('derbyModal');
+  try { if (window.DK && window.DK.auto && window.DK.auto.on && typeof window.dkAutoWalkToggle === 'function') window.dkAutoWalkToggle(false); } catch (e) {}
+  try { if (window.DK && window.DK.zen && typeof window.dkZenToggle === 'function') window.dkZenToggle(false); } catch (e2) {}
+  return true;
+}
+function fishDerbyClose() {
+  var m = $('derbyModal'); if (!m) return false;
+  FISH.derbyOpen = false;
+  hideOverlay('derbyModal');
+  /* iframe 을 내려 소리·타이머를 즉시 멈춘다 — 다음에 열면 새로 불러온다(진행 기록은 localStorage 에 남는다) */
+  var f = $('derbyFrame');
+  if (f) { f.removeAttribute('data-src'); f.src = 'about:blank'; }
+  return true;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -478,6 +521,22 @@ function fishRender(pop) {
 }
 
 function fishBind() {
+  /* 🏆 (?v=169) 독도 바다낚시 대회 오버레이 — 닫기 단추 · 바깥 탭 · Esc · 미니앱의 close 메시지 */
+  var dm = $('derbyModal');
+  if (dm && !dm.__derbyBound) {
+    dm.__derbyBound = true;
+    var dx = $('derbyClose');
+    if (dx) dx.addEventListener('click', function (ev) { ev.stopPropagation(); fishDerbyClose(); });
+    dm.addEventListener('click', function (e) { if (e.target === dm) fishDerbyClose(); });
+    window.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !dm.classList.contains('hidden')) fishDerbyClose();
+    });
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'dfd-close') return;
+      var f = $('derbyFrame');
+      if (f && f.contentWindow && ev.source === f.contentWindow) fishDerbyClose();
+    });
+  }
   var m = $('fishModal');
   if (!m || m.__fsBound) return;
   m.__fsBound = true;
@@ -500,6 +559,7 @@ function fishBind() {
 /* ── 전역 공개 — template(__gallery·tower·로더)이 이 이름으로 읽는다 ── */
 window.FISH = FISH; window.fishVibrate = fishVibrate; window.fishVib = fishVib; window.fishHitFx = fishHitFx; window.fishSpecies = fishSpecies; window.fishSecsToMidnight = fishSecsToMidnight;
 window.fishLeft = fishLeft; window.fishMats = fishMats; window.buildDokdoFishing = buildDokdoFishing; window.buildFishingSpot = buildFishingSpot; window.updateFishing = updateFishing; window.fishNearest = fishNearest;
-window.fishDistTo = fishDistTo; window.fishTry = fishTry; window.fishClearTimers = fishClearTimers; window.fishLater = fishLater; window.fishSetPhase = fishSetPhase; window.fishOpen = fishOpen;
-window.fishClose = fishClose; window.fishCast = fishCast; window.fishRoll = fishRoll; window.fishResolve = fishResolve; window.fishRender = fishRender; window.fishBind = fishBind;
+window.fishDistTo = fishDistTo; window.fishTry = fishTry; window.fishDerbyLang = fishDerbyLang; window.fishDerbyOpen = fishDerbyOpen; window.fishDerbyClose = fishDerbyClose; window.fishClearTimers = fishClearTimers;
+window.fishLater = fishLater; window.fishSetPhase = fishSetPhase; window.fishOpen = fishOpen; window.fishClose = fishClose; window.fishCast = fishCast; window.fishRoll = fishRoll;
+window.fishResolve = fishResolve; window.fishRender = fishRender; window.fishBind = fishBind;
 })();
