@@ -601,6 +601,10 @@
   body.dk-island #spb-chip, body.dk-riding #spb-chip{display:none!important}
   body.dk-island #btn-dokdolight, body.dk-riding #btn-dokdolight{display:none!important}
   body.dk-island #zoom-pill, body.dk-riding #zoom-pill{top:calc(204px + env(safe-area-inset-top))}
+  /* ⚓ (?v=170) 회장님 지시 "내리기 엽서 버튼을 밑으로 내려 배치" — 연락선 탑승 중( body.dk-riding )에는 데스크톱 하단
+     「WASD 이동 · 마우스 드래그 시점 · E/클릭으로 판넬 열기」 힌트 알약(#hint)을 숨긴다. 맨 아래로 내린
+     「⚓ 내리기 · 📸 엽서」 두 단추와 하단 고지 줄(#legal-bar)을 가리지 않게(탑승 중 WASD 이동은 동작하지 않는다). */
+  body.dk-riding #hint{display:none!important}
   .info h3{margin:14px 0 6px;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
   .info .lead{margin:0 0 4px;font-size:14.5px;line-height:1.55;font-weight:600;color:var(--ink-2)}
   .info ul{margin:0;padding-left:17px;font-size:13.5px;line-height:1.65;color:var(--ink-2)}

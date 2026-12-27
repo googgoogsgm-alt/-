@@ -1273,6 +1273,12 @@ function dkInjectCss() {
     '#dkChips button{pointer-events:auto;border:1px solid rgba(240,210,122,.8);background:rgba(9,22,38,.86);color:#f6e3a3;font-family:inherit;font-size:10.5px;font-weight:900;border-radius:999px;padding:5px 9px;line-height:1.25;box-shadow:0 4px 12px rgba(4,10,20,.30);white-space:nowrap;-webkit-tap-highlight-color:transparent}',
     '#dkChips button:active{transform:scale(.96)}',
     '#dkChips button.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00}',
+    /* ⚓ (?v=170) 회장님 지시 "내리기 엽서 버튼을 밑으로 내려 배치" — 연락선 탑승 중(body.dk-riding) 「⚓ 내리기 · 📸 엽서」 두 단추를
+       맨 아래(왼쪽 조이스틱 ↔ 오른쪽 1인칭 단추 사이 · 하단 고지 줄 위 24px)로 내린다. 선실·유리창을 가리지 않고,
+       정박 중 「E ⛴ 배 타기 · 독도 연락선」 알약(58px)과도 세로 간격을 둔다. 다리 위·입구의 칩 바(142px)는 그대로. */
+    'body.dk-riding #dkChips{bottom:calc(24px + env(safe-area-inset-bottom))}',
+    /* 좁은 폰(≤400px)에서는 두 단추를 살짝 조여 좌우 조이스틱·1인칭 단추와 여유 간격을 남긴다(특히 일본어 「ポストカード」) */
+    '@media (max-width:400px){body.dk-riding #dkChips{gap:4px}body.dk-riding #dkChips button{padding:5px 7px;font-size:10px}}',
     '#dkNear{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom));z-index:13;display:none;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.95);color:#12213a;font-family:inherit;font-size:11.5px;font-weight:900;line-height:1.2;box-shadow:0 4px 14px rgba(9,15,28,.20);white-space:nowrap;max-width:min(92vw,460px);overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}',
     '#dkNear.show{display:flex}',
     '#dkNear .k{flex:0 0 auto;font-size:10.5px;font-weight:900;background:#e8c66a;color:#241c00;border-radius:5px;padding:1px 6px}',

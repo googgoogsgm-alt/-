@@ -601,6 +601,10 @@
   body.dk-island #spb-chip, body.dk-riding #spb-chip{display:none!important}
   body.dk-island #btn-dokdolight, body.dk-riding #btn-dokdolight{display:none!important}
   body.dk-island #zoom-pill, body.dk-riding #zoom-pill{top:calc(204px + env(safe-area-inset-top))}
+  /* ⚓ (?v=170) 회장님 지시 "내리기 엽서 버튼을 밑으로 내려 배치" — 연락선 탑승 중( body.dk-riding )에는 데스크톱 하단
+     「WASD 이동 · 마우스 드래그 시점 · E/클릭으로 판넬 열기」 힌트 알약(#hint)을 숨긴다. 맨 아래로 내린
+     「⚓ 내리기 · 📸 엽서」 두 단추와 하단 고지 줄(#legal-bar)을 가리지 않게(탑승 중 WASD 이동은 동작하지 않는다). */
+  body.dk-riding #hint{display:none!important}
   .info h3{margin:14px 0 6px;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
   .info .lead{margin:0 0 4px;font-size:14.5px;line-height:1.55;font-weight:600;color:var(--ink-2)}
   .info ul{margin:0;padding-left:17px;font-size:13.5px;line-height:1.65;color:var(--ink-2)}
@@ -41270,7 +41274,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '169', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '170', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide', 'dokdo_walk'];
   var LAZY_PRESENT_FN = {
@@ -47870,17 +47874,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=169) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=169) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=169) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -48516,28 +48520,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=169) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=169) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=169) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=169) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=169) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=170) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════
      ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)
