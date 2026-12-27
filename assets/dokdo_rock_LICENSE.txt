@@ -1,0 +1,28 @@
+독도 지형 PBR 텍스처 출처·라이선스 (?v=168 독도 암석·이끼)
+================================================================
+
+모두 Poly Haven(https://polyhaven.com)의 CC0(퍼블릭 도메인) 3D 텍스처입니다.
+CC0 — 저작권자가 모든 권리를 포기, 출처 표기 없이 자유 사용·수정·재배포 가능
+(https://polyhaven.com/license).
+
+1) 암석 절벽 — 「Rock Face 04」 (Dimitrios Savva)
+   · 원본: https://polyhaven.com/a/rock_face_04  (Rock Face 04, 1K JPG)
+   · 받은 시각: 2026-12-27
+   · 1K 원본 3장: Diffuse 954,689 B · nor_gl 1,152,864 B · arm 635,406 B (JPG)
+   · 이 저장소 파일(1024×1024 WebP · 합 728,434 B):
+     - assets/dokdo_rock_diff.webp  324,714 B  (Diffuse — 채도 42% 로 낮추고 1.42배 밝게: 회색 절벽 톤)
+     - assets/dokdo_rock_nor.webp   355,232 B  (nor_gl — OpenGL 노멀맵)
+     - assets/dokdo_rock_arm.webp    48,488 B  (ARM — R=AO · G=Roughness · B=Metalness)
+
+2) 능선 이끼·지의 — 「Mossy Rock」
+   · 원본: https://polyhaven.com/a/mossy_rock  (Mossy Rock, 1K JPG)
+   · 받은 시각: 2026-12-27
+   · 1K 원본 2장: Diffuse 1,124,438 B · nor_gl 995,727 B (JPG)
+   · 이 저장소 파일(512×512 WebP · 합 131,584 B):
+     - assets/dokdo_moss_diff.webp    74,478 B  (Diffuse)
+     - assets/dokdo_moss_nor.webp     57,106 B  (nor_gl — OpenGL 노멀맵)
+
+합계: 추가 에셋 5개 파일 · 860,018 B (약 0.82 MiB)
+
+변환 방법: Python(Pillow) resize/WEBP 인코딩. 원본 파일은 저장소에 넣지 않았다.
+적용 코드: src/index.template.html — dkRockPBRLoad() · dkRockPBRUpgrade() (?v=168)

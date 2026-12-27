@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🪨 (?v=168) 독도 지형 무료 3D 에셋(PBR) 적용 — 회장님 지시(2026-12-27) "독도 지형을 무료 3D 에셋 활용 재시행 하고 독도국제무역 빌딩에도 활용 가능한지 검토 현재보다 낳으면 바꿔" ① 원인: (?v=149) 지연 청크 분리 뒤 paraglide 의 pgEnhanceDokdo 가 buildDokdo 시점에 아직 없어 한 번도 불리지 않았다(isl.userData.pgEnhanced=false) → 독도 암석 31개는 정점 색 + flatShading 뿐(맵·노멀·러프니스 0 · 9,820 삼각형) — 가까이서 보면 회색 다면체 ② 조사: 실제 독도 DEM — 국토지리정보원·VWorld 공개 DEM/3D 는 제한(로그인·공개제한) · AWS Terrain Tiles(Terrarium) z15 최고 92.5m(실제 서도 168.5m) · Copernicus GLO-30 37.6m → 실루엣이 오히려 나빠져 미채택 · Sketchfab/3D Warehouse 독도 모델은 라이선스 불명확·로그인 필요로 제외 · Poly Haven CC0 암석 GLB(coast/cliff 26~37MB)는 용량 과다·실루엣 불일치로 미채택 ③ 적용: Poly Haven CC0 「Rock Face 04」 1K 3장(알베도·노멀 GL·ARM) + 「Mossy Rock」 512 2장 → assets/dokdo_rock_*.webp · dokdo_moss_*.webp(합 860,018 B) — 지오메트리 위치·높이·암석 목록(userData.rocks)·걷기·연락선 항로·해국/나무/등대 레이캐스트는 그대로, 재질만 PBR(map+normalMap+roughnessMap · 정점 색 층리 밴딩을 0.62~1.08 배율로 유지 · flatShading 해제) ④ UV: 비인덱스 이코사 암석은 면별 탄젠트 평면 UV(늘어남 0 · 로컬 8m 타일) · Cone 암봉은 원래 둘레 UV 를 타일 배수로 확대 — 원통·구·박스 UV 에서 생기던 극·경사면 "나무결" 늘어남 제거 ⑤ 분할: 밑동 3개 Icosahedron detail 3→9(320→2,000 삼각형) · 암봉 Cone 9×5→18×10(90→360) — 독도 삼각형 9,820→16,534 · 독도 1× 화면 71,966→77,084(+7%) ⑥ 능선 이끼 구체 2재질(단색 녹색) → Mossy Rock 알베도+노멀(녹색 틴트) ⑦ 트윈타워: 200층 내부(3F·27F·108F·120F·200F)·스카이 브리지·엘리베이터·미디어파사드(사진 레이저 쇼)가 절차 코드(src/tower.js)와 결합 → 외부 무료 빌딩 GLB 본체 교체 부적합 · 로비·데크 소품도 이미 설치됨 → 본체·구조 무변경 ⑧ 검증(로컬 390×844): 독도 암석 31개 PBR 31/31 · 나무 16그루 착지 · 등대 -2.93m 묻힘 · 해국 잎 9·꽃 27 부유 0 · 걷기 7,218점 전부 상판 위 · 연락선 외곽 항로 충돌 0(최소 측면 3.5m) · 콘솔 에러 0 · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 167→168 · 텍스처 출처·라이선스 assets/dokdo_rock_LICENSE.txt -->
 <!-- 🛠️ (?v=167) 독도 해국 꽃송이 잎 착지 + 독도 섬·연락선 화면 단추 정리 — 회장님 실기기 캡처 제보(2026-12-27 14:17 · 2장: 16972 "바위 위 하얀것 뭐야 하늘에 떠 있네 / 필요 없는 단추 삭제 / 달,화성 분점.정지.파도소리만.독도라이트 등") ① 해국(갯국) 군락: 꽃송이(Icosahedron 0.085)를 잎 중심 위 0.22~0.40m · 가로 ±0.3m 에 줄기 없이 띄워 잎 윗면(중심 +0.17m) 위 허공에 흰 덩어리가 둥둥 떠 보였다 → 초록 잎을 먼저 배치한 뒤 잎 메시에 위→아래 Raycaster 를 쏴 실제 잎 윗면을 찾고 꽃 중심을 그 표면에 0.02m 묻어 박음(발자국 반지름 0.05~0.27m 안쪽 · 못 찾으면 중심 위) — 허공 부유 0개(DK.flowers.floating · __gallery.dokdo.state().flowers 로 수치 공개) ② 독도 섬·연락선 탑승 화면(body.dk-island · body.dk-riding, dokdo_walk.js 가 매 프레임 갱신): 상단 「🚀 달·화성 분점」(#spb-chip) · 「✨ 독도라이트」(#btn-dokdolight) 숨김 · 연락선 칩 바는 ⚓ 내리기 · 📸 엽서만(⏸ 정지/▶ 다시 운항 삭제 → 한 바퀴 완주 후 3.2초 정박 뒤 자동 재출항 R.autoAt) · 🧘 파도 소리만은 독도 섬 하단 바·연락선 바에서 숨김(다리 위·입구에서는 유지) · 🔍 줌 알약은 미니맵 바로 아래(top 204px)로 비켜 이름표와 겹침 회피 ③ 유지: KO/EN/JA · 관리 · 전체(중앙홀) · 해변데크 · 채팅 · 조이스틱 · 1인칭/3인칭 · 배 타기/내리기 · 해변데크로 · 자동 산책 · 📸 엽서 · 미니맵 · 중앙홀·해변데크의 달·화성 분점 칩·독도라이트 단추 ④ ?v=166 깃발 금장 받침·27F/108F 패드 숨김·암석 착지·연락선 항로 무변경 · 데이터 파일·apps/ 무수정 · build.py LAZY_VER 166→167 -->
 <!-- 🛠️ (?v=166) 연락선 뱃머리 깃발 공중 부유 수정 + 트윈타워 사이 "공중 액자" 2개 제거 — 회장님 실기기 캡처 제보(2026-12-27 09:52 · 2장: 16964 "뱃머리 깃발이 공중에 떠 있어" · 16966 "독도국제무역 건물 사이 위 1개 아래 1개 액자 같은개 있는데 뭐야?") ① 뱃머리 깃대(dokdo_walk.js dkBuildFerry): 깃대 밑동 y 1.45 · 뱃머리 윗면 y 0.75 → 0.70m 공중 부유. 깃대 중심 2.6→1.62(밑동 0.47, 선체 속 0.28m 박힘) · 금장 깃대 받침(칼라) 추가 · 깃발 3.5→2.52 로 내려 깃대 꼭대기(2.77)에 붙임 ② 트윈타워 사이 공중 액자 2개 = 108F(387m)·27F(103.5m) 엘리베이터 패드(tower.js twLiftPad · buildLiftPads). 27F·108F·3F 안쪽(labGroup·journalGroup·healGroup)은 그 층에 있을 때만 켜지는데 패드 그룹은 scene 에 늘 보이게 붙어 있어, 건물 밖에서는 문틀·층 표시등만 하늘에 떠 보였다. tower.js twSyncLiftPads 신설 — towerApplyFloor 에서 3F=3F일 때 · 27F=27F일 때 · 108F=108F일 때 · 120F/200F=타워(브릿지·집무실)일 때만 패드 표시(1F·2F 패드는 그대로) · buildLiftPads 끝에서 초기 상태(1F) 적용 ③ ?v=165 수정(독도 바위·식생·끊긴 다리·연락선 항로) · ?v=164 연락선 · 데이터 파일·apps/·vendor/ 무변경 · build.py LAZY_VER 165→166 -->
 <!-- 🛠️ (?v=165) 독도 공중 부유 바위·나무·해국·끊긴 다리 수정 — 회장님 실기기 캡처 제보(2026-12-27 06:47 · 3장: 16956 "바위가 공중에 떠있어" · 16960 "하늘위 파란 것들이 많이 떠 있는데 뭐야?" · 16962 "다리가 끊어져 있는데 내가 공중에 떠있네") ① 원인: 2층 창밖 바다(SEA_Y 9m) 기준으로 지은 독도 섬을 1층 해변 데크·다리·선착장에서도 그대로 보여 데크 바다(-0.35m) 위 9.35m 에 동도·서도·바깥 암초 22곳·포말 평면이 떠 있었다 → updateDokdoVista 에서 데크에 있을 때만 섬 전체를 SEA_DECK 에 내려 앉히고 포말 평면도 수면 바로 위(로컬 y 0.10)로 내려 옅게(0.24/0.20) 깖 · 2층·타워 층은 원래대로 SEA_Y · 암봉 밑동 5.5(섬 단위) 내림(최저점 데크 해수면 아래 -3.4m · 2층에서도 3.2m 잠김) · 항구 암초 i=4 남서 (52,-324)로 옮겨 0.5배 — 일주 탐방로 노드3~7과 겹침 해소(회전 선체 네 모서리 기준 외곽 항로 충돌 0·중심선→암초 최소 3.0m 실측) ② 능선 나무 16그루: 고정 y 54~70 낙하 배치 → 실제 암석(본섬·안부·암봉)에 위→아래 Raycaster 표면 높이에만 심음(급경사·무표면 제외, 뿌리 0.4 묻음) · 동도 등대도 봉우리 표면에 앉힘(예전 봉우리 위 16m 공중) · isl.userData.rocks 공개 ③ 해국(갯국) 군락: DK_HW_SPOTS 고정 y 12~25 → 레이캐스트로 실제 바위 표면 높이에만 심음(물 위· 급경사·발치 제외) ④ 선착장↔일주 탐방로 끊김: 선착장 서쪽 가장자리(x64.6)와 탐방로 첫 판자(61.2,-334.1) 사이 3.3m 빈 물을 걷기 캡슐이 통과 → 노드1→2 구간을 선착장 가장자리에서 잘라 판자·난간·기둥·파일로 이어 붙이고, 선착장 난간을 실제 출입구(남쪽 다리 폭 67.54~70.86 · 동쪽 탐방로 출구 · 서쪽 탐방로 출구)에 맞게 다시 세움(북쪽 2.2m 틈 막고 남쪽 다리 입구 1m 침범 수정) · 선착장에 완전히 들어오는 루프 3구간(25→26·26→0·0→1)은 걷기 판정에서 제외(난간 밖 물 위 슬리버 제거) ⑤ 기존 데크·타워·활공장·독도라이트·중앙홀·?v=164 연락선 항로·?v=163 채팅 번역·?v=161 홀로그램·?v=160 조이스틱 무변경 · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 164→165 -->
@@ -18182,8 +18183,8 @@
     return tex;
   }
 
-  function makeRockMesh(radius, seed, sx, sy, sz, colorA, colorB) {
-    var geo = new THREE.IcosahedronGeometry(radius, 3);
+  function makeRockMesh(radius, seed, sx, sy, sz, colorA, colorB, detail) {
+    var geo = new THREE.IcosahedronGeometry(radius, detail == null ? 3 : detail);
     var pos = geo.attributes.position;
     var colors = new Float32Array(pos.count * 3);
     var cA = new THREE.Color(colorA), cB = new THREE.Color(colorB), tmp = new THREE.Color();
@@ -18203,9 +18204,10 @@
     return new THREE.Mesh(geo, mat);
   }
 
-  /* 뾰족한 화산 암봉 — 밑동은 넓고 정상은 날카롭게, 층진 현무암 색 */
+  /* 뾰족한 화산 암봉 — 밑동은 넓고 정상은 날카롭게, 층진 현무암 색
+     (?v=168) PBR 텍스처·노멀맵이 보이도록 분할 상향: 9×5 → 18×10 (삼각형 90 → 360) */
   function makeSpire(radius, height, seed, cA, cB) {
-    var geo = new THREE.ConeGeometry(radius, height, 9, 5);
+    var geo = new THREE.ConeGeometry(radius, height, 18, 10);
     geo.translate(0, height / 2, 0);
     var pos = geo.attributes.position;
     var colors = new Float32Array(pos.count * 3);
@@ -18226,6 +18228,169 @@
     }));
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     🪨 (?v=168) 독도 지형 암석 PBR — Poly Haven CC0 「Rock Face 04」
+     ──────────────────────────────────────────────────────────────
+     · 원인: (?v=149) 지연 청크 분리 뒤 paraglide 의 pgEnhanceDokdo 가
+       buildDokdo 시점에 아직 없어 한 번도 불리지 않았다(isl.userData.pgEnhanced=false).
+       그래서 독도 암석 31개는 정점 색 + flatShading 뿐 — 맵·노멀·러프니스가
+       전부 없어 가까이서 보면 회색 다면체로 보였다.
+     · 해결: Poly Haven(CC0) 「Rock Face 04」 1K 3장(diff·nor_gl·arm)을
+       assets/ 에 두고, 지오메트리·위치·높이는 그대로 둔 채 재질만 PBR 로 바꾼다.
+       (암석 목록 userData.rocks·걷기·연락선 항로·해국/나무/등대 레이캐스트·
+        물보라·등대 모두 그대로 — 시각 재질만 바뀐다.)
+     · UV: 면별 탄젠트 평면(1:1 등방) · 암봉 콘은 원래 둘레 UV 를 타일(로컬 8m) 배수로 확대.
+     · 파일: assets/dokdo_rock_diff.webp(알베도) · dokdo_rock_nor.webp(노멀 GL)
+             · dokdo_rock_arm.webp(R=AO · G=러프니스 · B=메탈) — 합 약 66만 바이트
+             · 이끼·지의 능선 상판용 assets/dokdo_moss_diff.webp · dokdo_moss_nor.webp(512px · 약 13만 바이트)
+     · 출처: https://polyhaven.com/a/rock_face_04 · https://polyhaven.com/a/mossy_rock (Poly Haven · CC0)
+     ══════════════════════════════════════════════════════════════ */
+  var DK_ROCK_PBR = null;
+  var DK_ROCK_TILE = 8.0;              // 로컬 1타일 ≈ 8m (섬 스케일 1.18 → 바다 위 약 9.4m)
+  var DK_ROCK_BRIGHT = 1.30;           // 알베도 밝기 보정(원본 평균 RGB 85·71·57 → 맑은 낮 회색 절벽)
+  var DK_ROCK_TINT = [1.0, 0.975, 0.93];   // 살짝 따뜻한 회갈색
+  var DK_MOSS_TINT = [0.60, 0.72, 0.42];   // 능선 이끼·지의(녹색) — 같은 0.62 바깥 감광 포함
+  function dkRockPBRLoad() {
+    if (DK_ROCK_PBR) return DK_ROCK_PBR;
+    var P = { diff: null, nor: null, arm: null, mdiff: null, mnor: null, ok: false, tried: 0, wait: [] };
+    DK_ROCK_PBR = P;
+    if (typeof THREE === 'undefined' || !THREE.TextureLoader) return P;
+    var loader = new THREE.TextureLoader();
+    var aniso = (typeof maxAniso === 'number') ? Math.min(8, maxAniso) : 4;
+    function finish(tex, slot, srgb) {
+      P.tried++;
+      if (tex) {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        if (srgb && THREE.sRGBEncoding != null) tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = aniso;
+        tex.needsUpdate = true;
+        P[slot] = tex;
+      }
+      if (P.tried < 5) return;
+      P.ok = !!(P.diff && P.nor && P.arm);
+      var q = P.wait; P.wait = [];
+      for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+    }
+    loader.load('assets/dokdo_rock_diff.webp', function (t) { finish(t, 'diff', true); }, undefined, function () { finish(null, 'diff', true); });
+    loader.load('assets/dokdo_rock_nor.webp', function (t) { finish(t, 'nor', false); }, undefined, function () { finish(null, 'nor', false); });
+    loader.load('assets/dokdo_rock_arm.webp', function (t) { finish(t, 'arm', false); }, undefined, function () { finish(null, 'arm', false); });
+    loader.load('assets/dokdo_moss_diff.webp', function (t) { finish(t, 'mdiff', true); }, undefined, function () { finish(null, 'mdiff', true); });
+    loader.load('assets/dokdo_moss_nor.webp', function (t) { finish(t, 'mnor', false); }, undefined, function () { finish(null, 'mnor', false); });
+    return P;
+  }
+  function dkRockPBRUpgrade(isl) {
+    if (!isl || isl.userData.rockPBR) return;
+    isl.userData.rockPBR = true;
+    var P = dkRockPBRLoad();
+    function apply() {
+      if (!P.ok) return;
+      var rocks = isl.userData.rocks || [];
+      for (var i = 0; i < rocks.length; i++) {
+        var mesh = rocks[i], m = mesh.material, g = mesh.geometry;
+        if (!m || !g) continue;
+        if (!mesh.userData.rockUV) {
+          mesh.userData.rockUV = true;
+          var tile0 = DK_ROCK_TILE;
+          var uv0 = g.attributes.uv;
+          if (g.index && uv0) {
+            /* 뾰족한 암봉(ConeGeometry · 인덱스 지오메트리) — 원래 UV(둘레 u · 높이 v)가 이미 등방이라
+               타일 크기에 맞춰 정수배만 확대한다(지오메트리 타입·파라미터 보존). */
+            g.computeBoundingBox();
+            var bb0 = g.boundingBox;
+            var hh0 = Math.max(0.001, bb0.max.y - bb0.min.y);
+            var ww0 = Math.max(0.001, bb0.max.x - bb0.min.x, bb0.max.z - bb0.min.z);
+            var ru0 = Math.max(1, Math.round((Math.PI * ww0) / tile0));
+            var rv0 = Math.max(1, Math.round(hh0 / tile0));
+            for (var k0 = 0; k0 < uv0.count; k0++) uv0.setXY(k0, uv0.getX(k0) * ru0, uv0.getY(k0) * rv0);
+            uv0.needsUpdate = true;
+          } else {
+          /* 탄젠트 평면(면별 직교) UV — 삼각형의 수직 법선으로 접평면 기저(t,b)를 만들어
+             그 평면 위에 그대로 1:1 로 펀다. 어떤 각도의 면도 늘어남 0(등방).
+             이전의 원통형·구형·박스(축 투영) UV 는 극·경사면에서 텍스처가 1.7~5배
+             길게 늘어 "나뭇결" 같은 줄무늬를 만들었다. */
+          var pos = g.attributes.position, nv = pos.count;
+          var uv = g.attributes.uv;
+          if (!uv) { uv = new THREE.BufferAttribute(new Float32Array(nv * 2), 2); g.setAttribute('uv', uv); }
+          var tile = DK_ROCK_TILE;
+          for (var t = 0; t + 2 < nv; t += 3) {
+            var ax = pos.getX(t), ay = pos.getY(t), az = pos.getZ(t);
+            var bx = pos.getX(t + 1), by = pos.getY(t + 1), bz = pos.getZ(t + 1);
+            var cx = pos.getX(t + 2), cy = pos.getY(t + 2), cz = pos.getZ(t + 2);
+            var e1x = bx - ax, e1y = by - ay, e1z = bz - az;
+            var e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
+            var nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+            var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+            /* 기준축: 위(0,1,0) — 거의 수평인 면(n.y≈±1)만 x축으로 바꿔 기저가 죽지 않게 */
+            var rx = 0, ry = 1, rz = 0;
+            if (ny > 0.95 || ny < -0.95) { rx = 1; ry = 0; rz = 0; }
+            var tx = ry * nz - rz * ny, ty = rz * nx - rx * nz, tz = rx * ny - ry * nx;
+            var tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+            tx /= tl; ty /= tl; tz /= tl;
+            var b0x = ny * tz - nz * ty, b0y = nz * tx - nx * tz, b0z = nx * ty - ny * tx;
+            uv.setXY(t, (ax * tx + ay * ty + az * tz) / tile, (ax * b0x + ay * b0y + az * b0z) / tile);
+            uv.setXY(t + 1, (bx * tx + by * ty + bz * tz) / tile, (bx * b0x + by * b0y + bz * b0z) / tile);
+            uv.setXY(t + 2, (cx * tx + cy * ty + cz * tz) / tile, (cx * b0x + cy * b0y + cz * b0z) / tile);
+          }
+          uv.needsUpdate = true;
+          }
+        }
+        if (!mesh.userData.rockVC) {
+          mesh.userData.rockVC = true;
+          /* 정점 색(층리 밴딩)을 0.62~1.08 배율의 곱셈 마스크로 정규화 — 텍스처 밝기를 해치지 않게 */
+          var col = g.attributes.color;
+          if (col && col.count) {
+            for (var c = 0; c < col.count; c++) {
+              var lum = col.getX(c) * 0.30 + col.getY(c) * 0.59 + col.getZ(c) * 0.11;
+              var t = Math.max(0, Math.min(1, (lum - 0.085) / 0.155));
+              var f = 0.62 + 0.46 * t;
+              col.setXYZ(c, f, f * 0.985, f * 0.945);
+            }
+            col.needsUpdate = true;
+          }
+        }
+        m.map = P.diff;
+        m.normalMap = P.nor;
+        m.roughnessMap = P.arm;
+        m.vertexColors = true;
+        m.flatShading = false;
+        m.roughness = 1.0; m.metalness = 0.0;
+        if (m.normalScale && m.normalScale.set) m.normalScale.set(1.0, 1.0);
+        /* buildDokdoVista 가 바깥 레이어 재질 색을 0.62 로 감광하므로 같은 배율을 여기서도 곱한다 */
+        var b = DK_ROCK_BRIGHT * 0.62;
+        m.color.setRGB(DK_ROCK_TINT[0] * b, DK_ROCK_TINT[1] * b, DK_ROCK_TINT[2] * b);
+        m.needsUpdate = true;
+      }
+      /* 🌿 능선 이끼·지의 상판 — 단색 녹색 구체 → Poly Haven CC0 「Mossy Rock」 알베도+노멀 */
+      if (P.mdiff && P.mnor) {
+        var mossM = isl.userData.mossMats || [];
+        for (var mi = 0; mi < isl.children.length; mi++) {
+          var mm = isl.children[mi];
+          if (!mm.isMesh || !mm.material || mossM.indexOf(mm.material) < 0) continue;
+          if (!mm.userData.mossUV) {
+            mm.userData.mossUV = true;
+            var mg = mm.geometry, muv = mg.attributes.uv, mpar = (mg.parameters || {});
+            var mr = mpar.radius || 10;
+            var mru = Math.max(1, Math.round((Math.PI * 2 * mr) / 4));
+            var mrv = Math.max(1, Math.round((2 * mr) / 4));
+            for (var q = 0; q < muv.count; q++) muv.setXY(q, muv.getX(q) * mru, muv.getY(q) * mrv);
+            muv.needsUpdate = true;
+          }
+          mm.material.map = P.mdiff;
+          mm.material.normalMap = P.mnor;
+          mm.material.roughness = 1.0; mm.material.metalness = 0.0;
+          mm.material.needsUpdate = true;
+        }
+        for (var s = 0; s < mossM.length; s++) {
+          mossM[s].color.setRGB(DK_MOSS_TINT[0], DK_MOSS_TINT[1], DK_MOSS_TINT[2]);
+          mossM[s].needsUpdate = true;
+        }
+      }
+      isl.userData.rockPBRApplied = true;
+    }
+    if (P.ok) apply(); else P.wait.push(apply);
+  }
+
   function buildDokdo(group) {
     var isl = new THREE.Group();
     var az = VISTA.azIsland, dist = VISTA.distIsland;
@@ -18239,6 +18404,7 @@
 
     var mossMatA = new THREE.MeshStandardMaterial({ color: 0x1e3519, roughness: 1.0 });
     var mossMatB = new THREE.MeshStandardMaterial({ color: 0x2a4722, roughness: 1.0 });
+    isl.userData.mossMats = [mossMatA, mossMatB];   /* (?v=168) PBR 이끼·지의 텍스처 대상 */
     /* 🪨 (?v=165) 암봉 밑동 내림(PEAK_SINK 5.5 섬 단위) — 예전에는 암봉 밑면 원판이 데크 해수면 위 3.3m 에 떠 있어
        밑에서 올려다보면 뾰족한 바위가 공중에 붙은 것처럼 보였다. 5.5 내려 최저점을 데크 해수면 아래 -3.4m
        (2층 바다 9m 기준으로도 3.2m 잠김)로 만들어 바다에 뿌리내린다. 봉우리 높이는 6.7m 낮아진다. */
@@ -18258,21 +18424,21 @@
       return sp;
     }
 
-    // 서도 — 큰 섬, 넓은 밑동 위에 여러 봉우리
-    var seoBase = makeRockMesh(52, 2.3, 0.55, 1.05, 0.85, 0x1b1d22, 0x413f3a);
+    // 서도 — 큰 섬, 넓은 밑동 위에 여러 봉우리 (본섬 3개 밑동은 detail 9 = 2,000 삼각형 — ?v=168 PBR)
+    var seoBase = makeRockMesh(52, 2.3, 0.55, 1.05, 0.85, 0x1b1d22, 0x413f3a, 9);
     seoBase.position.set(-30, 11, 0); isl.add(seoBase); rockMeshes.push(seoBase);
     addPeak(-38, 2, 42, 44, 1.3, 1);
     addPeak(-16, -3, 29, 60, 3.1, 2);
     addPeak(-54, 4, 19, 37, 5.7, 0);
 
     // 동도 — 가운데가 뾰족한 화산 암봉
-    var dongBase = makeRockMesh(42, 4.4, 0.62, 0.95, 0.75, 0x1c1e23, 0x46443e);
+    var dongBase = makeRockMesh(42, 4.4, 0.62, 0.95, 0.75, 0x1c1e23, 0x46443e, 9);
     dongBase.position.set(32, 9, -2); isl.add(dongBase); rockMeshes.push(dongBase);
     addPeak(34, -2, 27, 56, 7.7, 2);
     addPeak(22, 0, 12, 68, 9.2, 0);
 
     // 사이 안부 — 두 섬을 잇는 낮은 암릉
-    var saddle = makeRockMesh(24, 6.6, 1.55, 0.55, 0.9, 0x1d1f24, 0x3f3d38);
+    var saddle = makeRockMesh(24, 6.6, 1.55, 0.55, 0.9, 0x1d1f24, 0x3f3d38, 9);
     saddle.position.set(2, 7, 1); isl.add(saddle); rockMeshes.push(saddle);
     addPeak(4, 1, 14, 26, 11.4, 1);
 
@@ -18372,6 +18538,9 @@
 
     /* 🌸 해국(갯국)이 레이캐스트로 실제 바위 표면을 찾을 수 있게 암석 목록을 넘긴다(?v=165) */
     isl.userData.rocks = rockMeshes.concat(outerRocks);
+
+    /* 🪨 (?v=168) 독도 암석 PBR(CC0 Poly Haven Rock Face 04) — 텍스처는 비동기 로드 */
+    try { dkRockPBRUpgrade(isl); } catch (eRp) {}
 
     /* 🪨 (?v=144) 독도 질감·물보라·선착장·등대·표지 보강 (paraglide.js) */
     try { if (typeof pgEnhanceDokdo === 'function') pgEnhanceDokdo(isl); } catch (eDk) {}
