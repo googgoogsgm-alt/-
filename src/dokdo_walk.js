@@ -66,8 +66,9 @@ var DK = {
     on: false, state: 'docked', berth: 0, s: 0, dir: 1, paused: false, lap: 0,
     len: 0, curve: [], cum: [], pts: [], yawOff: 0, lastYaw: 0, yawCur: 0, deckY: 0.62,
     cruise: 9.3, seat: { x: 0.62, y: 0.72, z: 1.85 }, wake: [], wakeN: 18, camDist0: 0,
-    speed: 0, shipX: 0, shipY: 0, shipZ: 0, lapT0: 0, lapClock: 0, lastLapMs: 0
-  }
+    speed: 0, shipX: 0, shipY: 0, shipZ: 0, lapT0: 0, lapClock: 0, lastLapMs: 0, autoAt: 0, dockWait: 0
+  },
+  flowers: null
 };
 
 /* ── 작은 유틸 ─────────────────────────────────────────────── */
@@ -165,7 +166,7 @@ function dkRideCanBoard() {
 function dkRideBoard() {
   if (!dkRideCanBoard()) return false;
   var R = DK.RIDE, b = R.berth;
-  R.on = true; R.paused = false; R.state = 'sailing';
+  R.on = true; R.paused = false; R.state = 'sailing'; R.autoAt = 0; R.dockWait = 0;
   R.s = b === 0 ? 0 : R.len; R.dir = b === 0 ? 1 : -1;
   R.lapT0 = state.elapsed;
   var yaw = dkRideHeadingAt(R.s, R.dir);
@@ -180,7 +181,7 @@ function dkRideBoard() {
 }
 function dkRideDisembark() {
   var R = DK.RIDE; if (!R.on) return false;
-  R.on = false; R.state = 'docked'; R.berth = 0; R.s = 0; R.dir = 1; R.paused = false; R.speed = 0;
+  R.on = false; R.state = 'docked'; R.berth = 0; R.s = 0; R.dir = 1; R.paused = false; R.speed = 0; R.autoAt = 0; R.dockWait = 0;
   if (R.camDist0) { state.camDist = R.camDist0; R.camDist0 = 0; }
   R.yawCur = dkRideHeadingAt(0, 1); R.lastYaw = R.yawCur; R.yawOff = 0;
   /* 선착장 안전 좌표 — 내려서 바라보면 연락선이 정박 중인 자리를 향한다 */
@@ -200,7 +201,7 @@ function dkRidePauseToggle() {
 }
 function dkRideContinue() {
   var R = DK.RIDE; if (!R.on || R.state !== 'docked') return false;
-  R.state = 'sailing'; R.paused = false; R.dir = R.berth === 0 ? 1 : -1;
+  R.state = 'sailing'; R.paused = false; R.dir = R.berth === 0 ? 1 : -1; R.autoAt = 0; R.dockWait = 0;
   R.lapT0 = state.elapsed; R.lapClock = 0;
   toast(I18N.t('dk_ride_go'), 3000);
   dkApplyLang();
@@ -211,7 +212,10 @@ function dkRideDock(b) {
   R.state = 'docked'; R.berth = b; R.s = b === 0 ? 0 : R.len; R.dir = b === 0 ? 1 : -1;
   R.paused = false; R.lap++; R.speed = 0;
   R.lastLapMs = Math.round((R.lapClock || 0) * 1000); R.lapClock = 0;
-  if (R.on) toast(I18N.t('dk_ride_done'), 3800);
+  /* ⛴ (?v=167) 「⏸ 정지 / ▶ 다시 운항」 단추를 없앤 대신, 탑승 중 한 바퀴를 마치면
+     잠시(3.2초) 정박했다가 저절로 다시 출항해 외곽 일주를 계속 돈다(정박 자리 번갈아 · 방향 반전). */
+  R.dockWait = 0;
+  if (R.on) toast(I18N.t('dk_ride_done'), 3400);
   dkApplyLang();
 }
 /* updateMovement 맨 앞 훅 — 탑승 중이면 자유 이동 대신 배를 따라간다 */
@@ -927,20 +931,50 @@ function dkBuildFlowers(g) {
   var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), e = new THREE.Euler();
   var cols = [new THREE.Color(dkSrgb(0xc7b4ea)), new THREE.Color(dkSrgb(0xe7dbf7)), new THREE.Color(dkSrgb(0xd9a9cf))];
   var bi = 0;
+  /* ① 초록 잎을 먼저 모두 배치한다 */
   for (var i = 0; i < spots.length; i++) {
     var sp = spots[i], sx = sp[0], sz = sp[1], sy = sp[2] + 0.06;   // 잎 아랫면이 바위에 0.14m 정도 묻혀 빈틈 없음
     p.set(sx, sy, sz); q.setFromEuler(e.set(0, rnd() * 6.3, 0)); s.set(1.0 + rnd() * 0.5, 0.55, 1.0 + rnd() * 0.5);
     m4.compose(p, q, s); leaf.setMatrixAt(i, m4);
+  }
+  leaf.instanceMatrix.needsUpdate = true;
+  g.add(leaf); g.add(bloom);
+  leaf.updateMatrixWorld(true);
+  /* ② 🌸 (?v=167) 회장님 실기기 제보(16972 "바위 위 하얀것 뭐야 하늘에 떠 있네") —
+     예전에는 꽃송이를 잎 중심에서 위 0.22~0.40m · 옆으로 ±0.3m 띄워 줄기 없이 놓아
+     잎 윗면(중심 +0.17m)보다 높이 떠 있는 꽃이 태반이었다.
+     이제 잎 메시에 위→아래 레이캐스트를 쏘아 실제 잎 윗면을 찾고, 꽃 중심을 그 표면에 0.02m 묻어 박는다 —
+     잎이 어느 각도로 돌아가 있고 옆으로 늘어나 있어도 허공에 뜬 꽃송이는 0개. */
+  var rcF = new THREE.Raycaster(); rcF.layers.enableAll();
+  var downF = new THREE.Vector3(0, -1, 0), fromF = new THREE.Vector3();
+  var fFloat = 0, fMiss = 0, fMinOverlap = 0;
+  for (var fi = 0; fi < spots.length; fi++) {
+    var fp = spots[fi], fx = fp[0], fz = fp[1], fy = fp[2] + 0.06;
     for (var k = 0; k < 3; k++) {
-      p.set(sx + (rnd() - 0.5) * 0.6, sy + 0.22 + rnd() * 0.18, sz + (rnd() - 0.5) * 0.6);
-      q.setFromEuler(e.set(rnd() * 3, rnd() * 3, 0)); s.set(1 + rnd() * 0.4, 0.8, 1 + rnd() * 0.4);
+      var hitF = null;
+      for (var tryN = 0; tryN < 4 && !hitF; tryN++) {
+        /* 잎 발자국(반지름 0.36~0.54m) 안쪽에서만 찾는다 — 4번째에는 중심 바로 위 */
+        var ang = rnd() * 6.2832, rad = tryN === 3 ? 0 : (0.05 + rnd() * 0.22) * (tryN === 2 ? 0.4 : 1);
+        fromF.set(fx + Math.cos(ang) * rad, fy + 3.0, fz + Math.sin(ang) * rad);
+        rcF.set(fromF, downF);
+        var hhF = rcF.intersectObject(leaf, false);
+        if (hhF.length) hitF = hhF[0];
+      }
+      var by = hitF ? hitF.point.y - 0.02 : fy + 0.12;
+      var ysF = 0.85 + rnd() * 0.3, halfH = 0.085 * ysF;
+      if (hitF) { var overlap = (hitF.point.y + halfH) - by; if (overlap < fMinOverlap || fMinOverlap === 0) fMinOverlap = overlap; }
+      else fMiss++;
+      /* 꽃 아랫면이 잎 윗면 위로 완전히 떠 있으면 부유 — 빌드 때 수치로 센다(검증용) */
+      if (hitF && (by - halfH) > hitF.point.y + 0.005) fFloat++;
+      p.set(hitF ? hitF.point.x : fx, by, hitF ? hitF.point.z : fz);
+      q.setFromEuler(e.set(rnd() * 3, rnd() * 3, 0)); s.set(1 + rnd() * 0.4, ysF, 1 + rnd() * 0.4);
       m4.compose(p, q, s); bloom.setMatrixAt(bi, m4);
-      bloom.setColorAt(bi, cols[(i + k) % 3]); bi++;
+      bloom.setColorAt(bi, cols[(fi + k) % 3]); bi++;
     }
   }
-  leaf.instanceMatrix.needsUpdate = true; bloom.instanceMatrix.needsUpdate = true;
+  bloom.instanceMatrix.needsUpdate = true;
   if (bloom.instanceColor) bloom.instanceColor.needsUpdate = true;
-  g.add(leaf); g.add(bloom);
+  DK.flowers = { leaves: spots.length, blooms: bi, floating: fFloat, miss: fMiss, sink: 0.02, minOverlap: +fMinOverlap.toFixed(3) };
 }
 
 /* ── 표지석 · 도감 포인트 (눈높이 작은 돌 + 나무 기둥 + 작은 판) ── */
@@ -1527,10 +1561,17 @@ function dkApplyLang() {
     var R = DK.RIDE;
     E.chipFast.textContent = R.state === 'docked' ? I18N.t('dk_chip_ride_again') : (R.paused ? I18N.t('dk_chip_ride_go') : I18N.t('dk_chip_ride_stop'));
     E.chipFast.classList.toggle('on', R.state === 'docked' || R.paused);
+    /* ⛴ (?v=167) 연락선 탑승 바에는 ⚓ 내리기 · 📸 엽서만 — 정지/다시 운항·파도 소리만 숨김 */
+    E.chipFast.style.display = 'none';
     E.chipAuto.textContent = I18N.t('dk_chip_ride_off');
     E.chipAuto.style.display = '';
     E.chipShot.style.display = '';
-  } else if (E.chipShot) E.chipShot.style.display = 'none';
+    E.chipZen.style.display = 'none';
+  } else if (E.chipShot) {
+    E.chipFast.style.display = '';
+    E.chipShot.style.display = 'none';
+    E.chipZen.style.display = dkIslandZone() ? 'none' : '';   /* 🧘 파도 소리만 — (?v=167) 독도 섬 하단 바에서 삭제 */
+  }
   if (E.zenTxt) E.zenTxt.textContent = I18N.t('dk_zen_tip');
   if (E.cardX) E.cardX.textContent = I18N.t('dk_close');
   if (E.posterX) E.posterX.textContent = I18N.t('dk_close');
@@ -1554,6 +1595,8 @@ function dkApplyLang() {
 /* ⛴ (?v=164) 매 프레임 — 연락선 진행 · 자세(파도 흔들림) · 선미 포말 · 탑승 아바타 */
 function dkRideTick(dt, seaLv, t) {
   var R = DK.RIDE, ship = DK.ship; if (!ship || !R.len) return;
+  /* ⛴ (?v=167) 자동 순환 — 탑승 중 한 바퀴를 마치면 3.2초 정박 뒤 저절로 다음 바퀴 출항 */
+  if (R.state === 'docked' && R.on) { R.dockWait = (R.dockWait || 0) + dt; if (R.dockWait >= 3.2) { dkRideContinue(); } }
   /* ① 진행 (정박 중에는 멈춤, 출발·입항 24m 구간은 부드럽게 가감속) */
   if (R.state === 'sailing' && !R.paused) {
     var dEnd = R.dir > 0 ? (R.len - R.s) : R.s;
@@ -1658,6 +1701,12 @@ function dkTick(dt) {
   var a = state.avatar;
   var inZone = !!(a && dkInZone(a.position.x, a.position.z));
   var island = dkIslandZone();
+  /* 🧹 (?v=167) 독도 섬·연락선 화면 단추 정리 — 몸통 클래스로 상단 「🚀 달·화성 분점」(#spb-chip)과
+     「✨ 독도라이트」(#btn-dokdolight) 를 숨긴다(index.template.html CSS 가 받는다 — 회장님 지시 16972).
+     섬을 벗어나거나 배에서 내리면 바로 해제된다. */
+  var bclDK = document.body.classList, ridingCls = DK.RIDE.on;
+  if (bclDK.contains('dk-island') !== island) bclDK.toggle('dk-island', island);
+  if (bclDK.contains('dk-riding') !== ridingCls) bclDK.toggle('dk-riding', ridingCls);
   /* ⛴ 먼바다 풍경 배(해변데크 동쪽 바다·2층 창밖용)는 섬·다리·연락선 구역에서 잠시 감춘다 —
      먼바다 배가 섬과 항로 사이를 지나가지 않게(해변데크로 돌아가면 updateShips 가 다시 보인다) */
   if (state.floor === 1 && state.vistaShips && (inZone || DK.RIDE.on)) {
@@ -1684,20 +1733,24 @@ function dkTick(dt) {
         var RR = DK.RIDE;
         E.chipFast.textContent = RR.state === 'docked' ? I18N.t('dk_chip_ride_again') : (RR.paused ? I18N.t('dk_chip_ride_go') : I18N.t('dk_chip_ride_stop'));
         E.chipFast.classList.toggle('on', RR.state === 'docked' || RR.paused);
-        E.chipFast.style.display = '';
+        /* ⛴ (?v=167) 「⏸ 정지 / ▶ 다시 운항」 단추 삭제 — 배는 자동으로 자연스럽게 외곽 일주 순환 */
+        E.chipFast.style.display = 'none';
         E.chipAuto.textContent = I18N.t('dk_chip_ride_off');
         E.chipAuto.style.display = '';
         E.chipAuto.classList.remove('on');
         E.chipShot.textContent = I18N.t('dk_chip_shot');
         E.chipShot.style.display = '';
-        E.chipZen.style.display = '';
+        /* 🧘 파도 소리만 — (?v=167) 연락선 탑승 바에서 삭제 */
+        E.chipZen.style.display = 'none';
       } else {
         E.chipFast.textContent = I18N.t(fastKey);
+        E.chipFast.style.display = '';
         E.chipAuto.style.display = island ? '' : 'none';
         E.chipAuto.textContent = DK.auto.on ? I18N.t('dk_chip_auto_stop') : I18N.t('dk_chip_auto');
         E.chipAuto.classList.toggle('on', DK.auto.on);
         E.chipShot.style.display = 'none';
-        E.chipZen.style.display = '';
+        /* 🧘 파도 소리만 — (?v=167) 독도 섬 하단 바에서 삭제 (다리 위·입구에서는 그대로) */
+        E.chipZen.style.display = island ? 'none' : '';
       }
     }
   }
@@ -1805,7 +1858,7 @@ function dkApiObject() {
         tideOff: +DK.tideOff.toFixed(3), waterY: +dkWaterY().toFixed(3), stoneTop: +dkStoneTop().toFixed(3),
         loopLen: +DK.loopLen.toFixed(1), bridgeLen: +Math.hypot(DK.BR1.x - DK.BR0.x, DK.BR1.z - DK.BR0.z).toFixed(1),
         postcard: DK.postcard.last, plaques: DK.plaques.length, signs: DK.signs.map(function (s) { return s.id; }),
-        gulls: DK.gulls.length, stones: DK.stones.length, shapes: DK.shapes.length,
+        gulls: DK.gulls.length, stones: DK.stones.length, shapes: DK.shapes.length, flowers: DK.flowers,
         ride: { on: DK.RIDE.on, state: DK.RIDE.state, berth: DK.RIDE.berth, s: +DK.RIDE.s.toFixed(1), dir: DK.RIDE.dir,
           paused: DK.RIDE.paused, lap: DK.RIDE.lap, len: +DK.RIDE.len.toFixed(1), speed: +DK.RIDE.speed.toFixed(2),
           yaw: +DK.RIDE.yawCur.toFixed(3), ship: [+DK.RIDE.shipX.toFixed(2), +DK.RIDE.shipY.toFixed(2), +DK.RIDE.shipZ.toFixed(2)],
@@ -1830,6 +1883,7 @@ function dkApiObject() {
     postcard: dkMakePostcard,
     closePoster: function () { DK.el.poster.classList.remove('show'); document.body.classList.remove('modal-open'); },
     zen: dkZenToggle, auto: dkAutoWalkToggle, fast: dkFastTravel,
+    flowers: function () { return DK.flowers; },
     board: dkRideBoard, disembark: dkRideDisembark, ridePause: dkRidePauseToggle, rideContinue: dkRideContinue,
     canBoard: dkRideCanBoard,
     rideSeek: function (s) { var R = DK.RIDE; R.s = dkClamp(s, 0, R.len); R.state = 'sailing'; R.lapT0 = state.elapsed; return +R.s.toFixed(1); },
