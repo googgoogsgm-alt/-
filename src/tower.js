@@ -2864,8 +2864,10 @@ function buildSeasideDeck() {
      천천히 선회하며 날갯짓/활공을 번갈아 한다.
    · 앉은 갈매기 2마리 — 난간 기둥 꼭대기(y = DECK_Y + 1.2)에 발을 딛고 앉아
      고개를 두리번거리고, 몸통이 숨쉬듯 오르내리며, 가끔 날개를 털어 움직인다.
-   · 둘 다 실제 갈매기 형태: 유선형 흰 몸통 · 회색 윗날개 · 검은 날개 끝 ·
-     노란 부리 · 눈 · 주황빛 다리.
+   · 🕊️ (?v=171) 교감·착지·새우깡 — 가까이 가면 고개를 돌려 바라보고 끄덕·갸웃·
+     폴짝·날개퍼덕·울음 몸짓으로 반긴다. 하늘의 갈매기도 난간·데크 바닥에
+     내려앉고, 한쪽 새우깡 준비대에서 챙겨 던져 주면 다가와 쪼아 먹은 뒤
+     하트·음표로 화답한다. 외부 파일 0 · 드로우콜 최소(InstancedMesh·mergeGeos).
    ══════════════════════════════════════════════════════════════ */
 function deckGullMats() {
   if (TW._gullMats) return TW._gullMats;
@@ -2989,7 +2991,765 @@ function makePerchedGull(scale) {
   g.userData.body = bodyG;
   g.userData.neck = neck;
   g.userData.wings = wings;
+  g.userData.beak = beak;             // (?v=171) 우는 몸짓 — 부리를 살짝 벌린다
   return g;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🕊️ (?v=171) 해변 데크 갈매기 교감 · 착지 · 새우깡 준비대
+   ══════════════════════════════════════════════════════════════ */
+var GULL_K = {
+  PERCH_NEAR: 6.2,                     // 앉은 갈매기가 플레이어를 알아보는 거리(m)
+  TAKE_R: 3.3,                         // 새우깡 준비대 앞에서 버튼이 뜨는 거리(m)
+  GIVE_R: 3.8,                         // '갈매기에게 주기' 로 바뀌는 거리(m)
+  STAND: { x: 62.3, z: 51.0, ry: -Math.PI / 2, r: 0.55 },   // 동쪽 난간 안쪽 — 앉은 갈매기 옆
+  RAIL_Y: 1.20,                        // 난간 손잡이 윗면 (DECK_Y 기준)
+  TERR: { x0: 25.2, x1: 65.2, z0: 42.8, z1: 79.2 }
+};
+var GULL_ACTS = { nod: { dur: 0.95 }, tilt: { dur: 1.15 }, hop: { dur: 0.55 }, flap: { dur: 0.95 }, call: { dur: 0.85 } };
+
+function gullMakeTex(w, h, draw) {
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var c = cv.getContext('2d');
+  draw(c, w, h);
+  var t = new THREE.CanvasTexture(cv);
+  t.encoding = THREE.sRGBEncoding;
+  try { t.anisotropy = maxAniso || 4; } catch (e) {}
+  return t;
+}
+
+function gullSnackMats() {
+  if (TW._gullSnackMats) return TW._gullSnackMats;
+  var L = twLuxMats();
+  var signTex = gullMakeTex(1024, 256, function (c, w, h) {
+    var g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#ff8a1f'); g.addColorStop(0.55, '#e8451a'); g.addColorStop(1, '#b8200e');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(255,232,170,.92)'; c.lineWidth = 10; c.strokeRect(14, 14, w - 28, h - 28);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '900 112px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.lineWidth = 12; c.strokeStyle = 'rgba(84,18,4,.85)';
+    c.strokeText('🦐 새우깡', w / 2, 94); c.fillStyle = '#fff6d8'; c.fillText('🦐 새우깡', w / 2, 94);
+    c.font = '800 42px "Pretendard","Apple SD Gothic Neo",sans-serif';
+    c.fillStyle = '#ffe7a6'; c.fillText('Shrimp Snacks · かっぱえびせん', w / 2, 198);
+  });
+  var bagTex = gullMakeTex(256, 256, function (c, w, h) {
+    var g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#ffa32a'); g.addColorStop(0.45, '#f25a1c'); g.addColorStop(1, '#c22810');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,243,205,.96)'; c.fillRect(0, 0, w, 24); c.fillRect(0, h - 24, w, 24);
+    c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(w / 2, 116, 56, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#c83a14'; c.lineWidth = 7; c.beginPath(); c.arc(w / 2, 116, 56, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = '#c42410'; c.font = '900 46px "Pretendard","Malgun Gothic",sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('새우깡', w / 2, 118);
+    c.font = '800 20px sans-serif'; c.fillStyle = '#fff3d0'; c.fillText('SHRIMP SNACK', w / 2, 210);
+  });
+  var weaveTex = gullMakeTex(128, 128, function (c, w, h) {
+    c.fillStyle = '#b9864a'; c.fillRect(0, 0, w, h);
+    for (var y = 0; y < h; y += 16) {
+      for (var x = 0; x < w; x += 16) {
+        c.fillStyle = (((x + y) / 16) % 2) ? 'rgba(92,58,22,.42)' : 'rgba(255,226,172,.34)';
+        c.fillRect(x, y, 15, 13);
+        c.fillStyle = 'rgba(72,42,14,.38)'; c.fillRect(x + 7, y, 2, 13);
+      }
+      c.fillStyle = 'rgba(60,34,10,.45)'; c.fillRect(0, y + 14, w, 2);
+    }
+  });
+  weaveTex.wrapS = weaveTex.wrapT = THREE.RepeatWrapping; weaveTex.repeat.set(3, 1);
+  TW._gullSnackMats = {
+    wood: L.walnut, brass: L.brass, champagne: L.champagne,
+    sign: new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false }),
+    signBack: new THREE.MeshBasicMaterial({ color: 0x7c2212 }),
+    bag: new THREE.MeshStandardMaterial({ map: bagTex, roughness: 0.52, metalness: 0.04 }),
+    basket: new THREE.MeshStandardMaterial({ map: weaveTex, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide }),
+    basketRim: new THREE.MeshStandardMaterial({ color: 0x8f6332, roughness: 0.86, metalness: 0.02 }),
+    snack: new THREE.MeshStandardMaterial({ color: 0xf7a12e, roughness: 0.58, metalness: 0.02, emissive: 0x4a2000, emissiveIntensity: 0.32 })
+  };
+  return TW._gullSnackMats;
+}
+
+/* 해변 데크 한쪽(동쪽 난간 안쪽) 새우깡 준비대 — 낮은 나무 테이블 + 바구니 + 봉지 + 작은 팻말 */
+function buildGullSnackStand(deckGroup, DECK_Y) {
+  if (TW.gullStand) return TW.gullStand;
+  var SM = gullSnackMats(), S = GULL_K.STAND;
+  var g = new THREE.Group(); g.name = 'gull-snack-stand';
+  g.position.set(S.x, DECK_Y, S.z); g.rotation.y = S.ry;
+
+  /* ① 낮은 나무 테이블 — 상판·선반·다리 4개를 mergeGeos 로 1메시(드로우콜 1) */
+  var tbl = new THREE.Mesh(mergeGeos([
+    { geo: new THREE.BoxGeometry(1.22, 0.06, 0.64), pos: [0, 0.63, 0] },
+    { geo: new THREE.BoxGeometry(1.08, 0.045, 0.5), pos: [0, 0.2, 0] },
+    { geo: new THREE.BoxGeometry(0.06, 0.6, 0.06), pos: [-0.55, 0.3, -0.26] },
+    { geo: new THREE.BoxGeometry(0.06, 0.6, 0.06), pos: [0.55, 0.3, -0.26] },
+    { geo: new THREE.BoxGeometry(0.06, 0.6, 0.06), pos: [-0.55, 0.3, 0.26] },
+    { geo: new THREE.BoxGeometry(0.06, 0.6, 0.06), pos: [0.55, 0.3, 0.26] },
+    { geo: new THREE.BoxGeometry(1.22, 0.026, 0.03), pos: [0, 0.612, 0.33] }
+  ]), SM.wood);
+  g.add(tbl);
+
+  /* ② 바구니 — 짜임 텍스처 원통 + 바닥 + 테두리 링 */
+  var bskX = -0.3, bskZ = 0.02, bskY = 0.66;
+  var bsk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.24, 16, 1, true), SM.basket);
+  bsk.position.set(bskX, bskY + 0.12, bskZ); g.add(bsk);
+  var bskB = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), SM.basketRim);
+  bskB.rotation.x = -Math.PI / 2; bskB.position.set(bskX, bskY + 0.012, bskZ); g.add(bskB);
+  var rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.022, 6, 18), SM.basketRim);
+  rim.rotation.x = Math.PI / 2; rim.position.set(bskX, bskY + 0.24, bskZ); g.add(rim);
+
+  /* ③ 새우깡 봉지 5개 — InstancedMesh 1콜(바구니 안 3 + 테이블 위 2) */
+  var bags = new THREE.InstancedMesh(new THREE.BoxGeometry(0.17, 0.235, 0.055), SM.bag, 5);
+  var dm = new THREE.Object3D();
+  var bagDefs = [
+    [bskX - 0.08, bskY + 0.19, bskZ + 0.02, 0.16, -0.22, 0.25],
+    [bskX + 0.07, bskY + 0.22, bskZ - 0.03, -0.12, 0.2, -0.3],
+    [bskX + 0.0, bskY + 0.25, bskZ + 0.06, 0.1, 0.05, 0.12],
+    [0.18, bskY + 0.118, 0.08, -0.12, 0.3, 0.06],
+    [0.34, bskY + 0.118, -0.08, 0.1, -0.22, -0.08]
+  ];
+  for (var bi = 0; bi < bagDefs.length; bi++) {
+    var bd = bagDefs[bi];
+    dm.position.set(bd[0], bd[1], bd[2]); dm.rotation.set(bd[3], bd[4], bd[5]); dm.scale.set(1, 1, 1);
+    dm.updateMatrix(); bags.setMatrixAt(bi, dm.matrix);
+  }
+  bags.instanceMatrix.needsUpdate = true; g.add(bags);
+
+  /* ④ 새우깡 조각 9개 — Torus 조각 InstancedMesh 1콜 (테이블에 흘린 것 + 바구니 위) */
+  var sticks = new THREE.InstancedMesh(new THREE.TorusGeometry(0.065, 0.021, 6, 10, 2.1), SM.snack, 9);
+  var stickDefs = [
+    [0.06, bskY + 0.026, 0.24, Math.PI / 2, 0, 0.4], [0.2, bskY + 0.026, 0.26, Math.PI / 2, 0, -0.8],
+    [0.32, bskY + 0.026, 0.2, Math.PI / 2, 0, 1.5], [0.42, bskY + 0.026, 0.06, Math.PI / 2, 0, 2.2],
+    [0.11, bskY + 0.026, 0.12, Math.PI / 2, 0, 0.9], [0.38, bskY + 0.026, -0.2, Math.PI / 2, 0, 0.1],
+    [bskX + 0.05, bskY + 0.285, bskZ + 0.02, 0.9, 0.4, 0.3], [bskX - 0.1, bskY + 0.275, bskZ + 0.08, 1.1, -0.3, 1.2],
+    [bskX + 0.12, bskY + 0.27, bskZ - 0.08, 0.8, 0.8, 0.5]
+  ];
+  for (var si = 0; si < stickDefs.length; si++) {
+    var sd = stickDefs[si];
+    dm.position.set(sd[0], sd[1], sd[2]); dm.rotation.set(sd[3], sd[4], sd[5]); dm.scale.set(1.15, 1.15, 1.15);
+    dm.updateMatrix(); sticks.setMatrixAt(si, dm.matrix);
+  }
+  sticks.instanceMatrix.needsUpdate = true; g.add(sticks);
+
+  /* ⑤ 작은 팻말 — 준비대 안쪽에 낮게 붙은 간판 (KO·EN·JA) */
+  var posts = new THREE.Mesh(mergeGeos([
+    { geo: new THREE.BoxGeometry(0.04, 0.46, 0.04), pos: [-0.4, 0.89, -0.275] },
+    { geo: new THREE.BoxGeometry(0.04, 0.46, 0.04), pos: [0.4, 0.89, -0.275] }
+  ]), SM.wood);
+  g.add(posts);
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.24), SM.sign);
+  sign.position.set(0, 1.03, -0.252); g.add(sign);
+  var signBack = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.24), SM.signBack);
+  signBack.position.set(0, 1.03, -0.256); signBack.rotation.y = Math.PI; g.add(signBack);
+
+  deckGroup.add(g);
+  TW.gullStand = g;
+  state.colliders.push({ type: 'circle', x: S.x, z: S.z, r: S.r, level: 1 });
+  return g;
+}
+
+/* 던지는 새우깡 조각·손에 든 조각·하트/음표 파티클 풀 + 버튼 DOM */
+function gullBuildExtras(g, DECK_Y) {
+  var G = TW.gullPlay, SM = gullSnackMats();
+  var fg = new THREE.TorusGeometry(0.085, 0.03, 6, 10, 2.05);
+  for (var i = 0; i < 3; i++) {
+    var m = new THREE.Mesh(fg, SM.snack);
+    m.visible = false; m.rotation.order = 'YXZ';
+    g.add(m); G.foodPool.push(m);
+  }
+  var hm = new THREE.Mesh(fg, SM.snack);
+  hm.visible = false; hm.scale.setScalar(1.15); hm.rotation.order = 'YXZ';
+  g.add(hm); G.heldMesh = hm;
+
+  var heartTex = gullMakeTex(64, 64, function (c, w, h) {
+    c.clearRect(0, 0, w, h); c.font = '900 48px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#ff5d7a'; c.fillText('\u2665', w / 2, h / 2 + 2);
+  });
+  var noteTex = gullMakeTex(64, 64, function (c, w, h) {
+    c.clearRect(0, 0, w, h); c.font = '900 46px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#ffe07a'; c.fillText('\u266a', w / 2, h / 2 + 2);
+  });
+  for (var j = 0; j < 4; j++) {
+    var hMat = new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false, toneMapped: false });
+    var nMat = new THREE.SpriteMaterial({ map: noteTex, transparent: true, depthWrite: false, toneMapped: false });
+    var sp = new THREE.Sprite(hMat);
+    sp.visible = false; sp.scale.set(0.3, 0.3, 1);
+    g.add(sp);
+    G.fx.push({ sp: sp, heartMat: hMat, noteMat: nMat, t0: 0, dur: 1.35, on: false, x: 0, y0: 0, z: 0 });
+  }
+}
+
+function gullInjectCss() {
+  if (document.getElementById('gullSnackCss')) return;
+  var st = document.createElement('style'); st.id = 'gullSnackCss';
+  st.textContent = [
+    '#gullSnackBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));z-index:14;display:none;align-items:center;gap:5px;border:1.5px solid rgba(255,214,122,.9);background:linear-gradient(140deg,rgba(122,38,12,.92),rgba(70,20,8,.92));color:#fff1cf;font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.2px;border-radius:999px;padding:9px 15px;line-height:1.2;box-shadow:0 8px 22px rgba(4,10,20,.42);white-space:nowrap;-webkit-tap-highlight-color:transparent;cursor:pointer;backdrop-filter:blur(6px)}',
+    '#gullSnackBtn.show{display:inline-flex}',
+    '#gullSnackBtn:active{transform:translateX(-50%) scale(.95)}',
+    'body.modal-open #gullSnackBtn,body.tower-view #gullSnackBtn,body.dk-zen #gullSnackBtn,body.dk-riding #gullSnackBtn,body.dk-island #gullSnackBtn,body.pg-fly #gullSnackBtn,body.ddl-show-active #gullSnackBtn{display:none!important}',
+    '@media (max-width:400px){#gullSnackBtn{font-size:12px;padding:8px 13px}}'
+  ].join('\n');
+  document.head.appendChild(st);
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'gullSnackBtn'; btn.setAttribute('aria-live', 'polite');
+  btn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); gullButtonClick(); });
+  document.body.appendChild(btn);
+  TW.gullPlay.btn = btn;
+}
+
+/* ── 🕊️ (?v=171) 공용 도우미 ── */
+function gullTurn(cur, target, maxStep) {
+  var d = target - cur;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  if (Math.abs(d) <= maxStep) return target;
+  return cur + (d > 0 ? maxStep : -maxStep);
+}
+function gullClampTerrace(x, z) {
+  var T = GULL_K.TERR;
+  return { x: Math.max(T.x0 + 0.3, Math.min(T.x1 - 0.3, x)), z: Math.max(T.z0 + 0.3, Math.min(T.z1 - 0.3, z)) };
+}
+/* 2차 베지어 — 출발 → 위로 솟은 제어점 → 도착 */
+function gullArcPos(from, to, up, k) {
+  var cx = (from.x + to.x) * 0.5, cz = (from.z + to.z) * 0.5;
+  var cy = Math.max(from.y, to.y) + up;
+  var u = 1 - k;
+  return {
+    x: u * u * from.x + 2 * u * k * cx + k * k * to.x,
+    y: u * u * from.y + 2 * u * k * cy + k * k * to.y,
+    z: u * u * from.z + 2 * u * k * cz + k * k * to.z
+  };
+}
+/* 나는 갈매기 날개 자세 — ang: 양력(+)·하강(-) 각, fold: 0(펌침)~1(접음) */
+function gullWingsPose(b, ang, fold) {
+  var wg = b.g.userData.wings;
+  if (!wg || wg.length !== 2) return;
+  var f = fold || 0;
+  for (var i = 0; i < 2; i++) {
+    var w = wg[i], sd = w.userData.sign;
+    w.rotation.x = ang * sd;
+    w.rotation.y = sd * 1.15 * f;            // 접을 때는 날개를 뒤로 접어 몸통 옆에 붙인다
+    w.scale.z = sd * (1 - 0.58 * f);
+  }
+}
+function gullSpotTaken(x, z) {
+  var D = TW.deckGulls;
+  for (var i = 0; i < D.fly.length; i++) {
+    var b = D.fly[i]; if (b.mode === 'circle') continue;
+    var tx = b.spot ? b.spot.x : b.g.position.x, tz = b.spot ? b.spot.z : b.g.position.z;
+    if (Math.hypot(tx - x, tz - z) < 0.85) return true;
+  }
+  return false;
+}
+function gullFreeSpotNear(fx, fz, t) {
+  var offs = [[1.35, 0.35], [-1.3, 0.5], [0.35, 1.4], [0.3, -1.35], [1.7, -0.7], [-1.55, -0.75],
+              [1.1, 1.1], [-1.0, 1.05], [2.25, 0.55], [-2.15, 0.8], [0.6, 2.3], [-0.55, -2.25]];
+  var T = GULL_K.TERR, n = offs.length, st = Math.floor(Math.random() * n);
+  for (var k = 0; k < n; k++) {
+    var o = offs[(st + k) % n];
+    var x = fx + o[0], z = fz + o[1];
+    if (x < T.x0 || x > T.x1 || z < T.z0 || z > T.z1) continue;
+    if (Math.hypot(x - GULL_K.STAND.x, z - GULL_K.STAND.z) < 1.0) continue;
+    if (gullSpotTaken(x, z)) continue;
+    return { x: x, z: z, rail: false, ry: 0 };
+  }
+  return null;
+}
+function gullPickFreeSpot(t) {
+  var G = TW.gullPlay, n = G.spots.length, st = Math.floor(Math.random() * n);
+  for (var k = 0; k < n; k++) {
+    var s = G.spots[(st + k) % n];
+    if (gullSpotTaken(s.x, s.z)) continue;
+    return { x: s.x, z: s.z, rail: s.rail, ry: s.ry };
+  }
+  return null;
+}
+function gullPickCircleGull(t, nearPos) {
+  var D = TW.deckGulls, best = null, bs = 1e9;
+  for (var i = 0; i < D.fly.length; i++) {
+    var b = D.fly[i];
+    if (b.mode !== 'circle' || t < b.restUntil) continue;
+    var s = nearPos ? Math.hypot(b.g.position.x - nearPos.x, b.g.position.z - nearPos.z) : Math.random() * 100;
+    if (s < bs) { bs = s; best = b; }
+  }
+  return best;
+}
+function gullLandAt(b, spot, t, stay) {
+  var G = TW.gullPlay;
+  b.mode = 'approach'; b.t0 = t; b.dur = 2.1 + Math.random() * 0.7;
+  b.from = { x: b.g.position.x, y: b.g.position.y, z: b.g.position.z };
+  b.to = { x: spot.x, y: (spot.rail ? G.DECK_Y + GULL_K.RAIL_Y : G.DECK_Y) + b.landLo, z: spot.z };
+  b.spot = spot; b.stay = stay || 10;
+  b.leaveAt = t + b.dur + b.stay;
+  b.food = null; b.eatT0 = 0;
+}
+function gullTakeOff(b, t) {
+  if (b.food && b.food.claim === b) b.food.claim = null;
+  b.food = null;
+  b.mode = 'takeoff'; b.t0 = t; b.dur = 1.85;
+  b.from = { x: b.g.position.x, y: b.g.position.y, z: b.g.position.z };
+  var tRes = t + b.dur;
+  var azT = b.az + tRes * b.sp;
+  b.resumeAz = azT;
+  var rr = b.r + Math.sin(tRes * 0.19 + b.ph) * b.dr;
+  b.to = { x: b.cx + Math.sin(azT) * rr, y: b.y + Math.sin(tRes * 0.31 + b.ph) * 0.9, z: b.cz - Math.cos(azT) * rr };
+}
+function gullNearestGull(a, maxD) {
+  var D = TW.deckGulls;
+  if (!D) return null;
+  var best = null, bd = maxD || 1e9;
+  D.perch.forEach(function (p) {
+    if (p.mode !== 'post') return;
+    var d = Math.hypot(a.x - p.home.x, a.z - p.home.z);
+    if (d < bd) { bd = d; best = { kind: 'perch', o: p, d: d }; }
+  });
+  D.fly.forEach(function (b) {
+    if (b.mode === 'circle' || b.mode === 'approach' || b.mode === 'takeoff') return;
+    var d = Math.hypot(a.x - b.g.position.x, a.z - b.g.position.z);
+    if (d < bd) { bd = d; best = { kind: 'fly', o: b, d: d }; }
+  });
+  return best;
+}
+function gullThrowTarget(a) {
+  var near = gullNearestGull(a, 6.0), tx, tz, intended = null;
+  /* 바라보는 쪽에 앉은 갈매기가 있으면 그 갈매기에게 우선 준다 */
+  var fx0 = Math.sin(state.yaw), fz0 = Math.cos(state.yaw), aimPerch = null, ad = 5.6;
+  TW.deckGulls.perch.forEach(function (p) {
+    if (p.mode !== 'post') return;
+    var qx = p.home.x - a.x, qz = p.home.z - a.z, ql = Math.hypot(qx, qz) || 1;
+    var facing = (qx / ql) * fx0 + (qz / ql) * fz0;
+    if (ql < ad && facing > 0.55) { ad = ql; aimPerch = p; }
+  });
+  if (aimPerch) near = { kind: 'perch', o: aimPerch, d: ad };
+  if (near) {
+    if (near.kind === 'perch') {
+      var hx = near.o.home.x, hz = near.o.home.z;
+      var dx = a.x - hx, dz = a.z - hz, dl = Math.hypot(dx, dz) || 1;
+      tx = hx + dx / dl * 1.15; tz = hz + dz / dl * 1.15;
+      if (near.d <= GULL_K.GIVE_R) intended = near.o;
+    } else {
+      var gp = near.o.g.position;
+      var dx2 = a.x - gp.x, dz2 = a.z - gp.z, dl2 = Math.hypot(dx2, dz2) || 1;
+      tx = gp.x + dx2 / dl2 * 0.6; tz = gp.z + dz2 / dl2 * 0.6;
+      if (near.d <= GULL_K.GIVE_R) intended = near.o;
+    }
+  } else {
+    tx = a.x + Math.sin(state.yaw) * 2.3; tz = a.z + Math.cos(state.yaw) * 2.3;
+  }
+  var p = gullClampTerrace(tx, tz);
+  if (Math.hypot(p.x - GULL_K.STAND.x, p.z - GULL_K.STAND.z) < 0.85) {   // 준비대 안에는 떨어지지 않게
+    p.x += (p.x >= GULL_K.STAND.x ? 0.8 : -0.8);
+  }
+  return { x: p.x, z: p.z, intended: intended };
+}
+function gullClaimValid(f, t) {
+  var c = f.claim;
+  if (!c) return false;
+  if ((t - f.claimT) > 20) return false;
+  if (c.home) return c.mode === 'post' || c.mode === 'flutterDown' || c.mode === 'ground';
+  return c.mode === 'landed' || c.mode === 'linger' || c.mode === 'walk' || c.mode === 'eat';
+}
+function gullFindFood(who, pos, maxD, t) {
+  var G = TW.gullPlay, best = null, bd = maxD;
+  for (var i = 0; i < G.foods.length; i++) {
+    var f = G.foods[i];
+    if (f.state !== 'landed') continue;
+    if (f.claim && f.claim !== who) {
+      if (gullClaimValid(f, t)) continue;
+      f.claim = null;                       // 떠났거나 오래된 우선권은 풀어 준다
+    }
+    var d = Math.hypot(pos.x - f.to.x, pos.z - f.to.z);
+    if (d < bd) { bd = d; best = f; }
+  }
+  if (best) { best.claim = who; best.claimT = t; }
+  return best;
+}
+/* 조각이 떨어지면 가장 가까운(또는 '주기'로 지목된) 갈매기에게 우선권 */
+function gullAssignFood(f, t) {
+  var D = TW.deckGulls, best = null, bd = 1e9;
+  if (f.intended) best = f.intended;
+  else {
+    D.perch.forEach(function (p) {
+      if (p.mode !== 'post') return;
+      var d = Math.hypot(p.home.x - f.to.x, p.home.z - f.to.z);
+      if (d < bd && d < 7) { bd = d; best = p; }
+    });
+    D.fly.forEach(function (b) {
+      if (b.mode !== 'landed' && b.mode !== 'linger') return;
+      var d = Math.hypot(b.g.position.x - f.to.x, b.g.position.z - f.to.z);
+      if (d < bd && d < 9) { bd = d; best = b; }
+    });
+  }
+  f.intended = null;
+  if (best) { f.claim = best; f.claimT = t; }
+}
+function gullRemoveFood(f) {
+  var G = TW.gullPlay;
+  if (!f) return;
+  f.state = 'gone'; f.mesh.visible = false; f.claim = null;
+  var i = G.foods.indexOf(f); if (i >= 0) G.foods.splice(i, 1);
+}
+function gullEatDone(f, t) {
+  var G = TW.gullPlay;
+  gullRemoveFood(f);
+  if (t - G.lastEatToast > 5) {
+    G.lastEatToast = t;
+    if (typeof toast === 'function') toast(I18N.t('dk_shrimp_ate'), 2600);
+  }
+}
+function gullSpawnFx(x, y, z, kind) {
+  var G = TW.gullPlay; if (!G) return;
+  var slot = null;
+  for (var i = 0; i < G.fx.length; i++) { if (!G.fx[i].on) { slot = G.fx[i]; break; } }
+  if (!slot) slot = G.fx[0];
+  slot.sp.material = kind === 'heart' ? slot.heartMat : slot.noteMat;
+  slot.sp.material.opacity = 1;
+  slot.sp.position.set(x, y, z); slot.sp.scale.set(0.3, 0.3, 1);
+  slot.sp.visible = true; slot.on = true; slot.t0 = state.elapsed; slot.dur = 1.35;
+  slot.x = x; slot.y0 = y; slot.z = z;
+}
+/* 아주 작은 갈매기 울음(Web Audio 합성) — 창밖 소리 토글(VISTA_STATE.sound)·Zen 모드 존중 */
+function gullChirp(kind) {
+  try {
+    if (document.body.classList.contains('dk-zen')) return;
+    if (typeof VISTA_STATE !== 'undefined' && VISTA_STATE && !VISTA_STATE.sound) return;
+    var G = TW.gullPlay, AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !G) return;
+    var c = G.audio.ctx || (G.audio.ctx = new AC());
+    if (c.state === 'suspended') { try { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e0) {} }
+    if (c.state !== 'running') return;
+    var t0 = c.currentTime + 0.02;
+    var seq = kind === 'happy'
+      ? [[1500, 1850, 0.00, 0.09, 0.030], [1700, 1450, 0.11, 0.12, 0.026]]
+      : [[1650, 1250, 0.00, 0.13, 0.034], [1850, 1350, 0.15, 0.12, 0.028]];
+    for (var i = 0; i < seq.length; i++) {
+      var s = seq[i], o = c.createOscillator(), gg = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(s[0], t0 + s[2]);
+      o.frequency.exponentialRampToValueAtTime(s[1], t0 + s[2] + s[3]);
+      gg.gain.setValueAtTime(0.0001, t0 + s[2]);
+      gg.gain.linearRampToValueAtTime(s[4], t0 + s[2] + 0.025);
+      gg.gain.exponentialRampToValueAtTime(0.0001, t0 + s[2] + s[3]);
+      o.connect(gg); gg.connect(c.destination);
+      o.start(t0 + s[2]); o.stop(t0 + s[2] + s[3] + 0.02);
+    }
+  } catch (e) {}
+}
+
+/* 버튼 동작 — 안 들었으면 챙기기, 들었으면 던지기(가까운 갈매기에게 주기) */
+function gullButtonClick() {
+  var G = TW.gullPlay; if (!G || !state.avatar) return;
+  if (document.body.classList.contains('modal-open')) return;
+  var a = state.avatar.position, t = state.elapsed;
+  if (!G.held) {
+    if (state.floor !== 1 || Math.hypot(a.x - G.stand.x, a.z - G.stand.z) > GULL_K.TAKE_R + 0.6) return;
+    G.held = true; G.heldAt = t; G.holdCrowd = false;
+    if (typeof toast === 'function') toast(I18N.t('dk_shrimp_took'), 3000);
+  } else {
+    gullThrowSnack();
+  }
+}
+function gullThrowSnack() {
+  var G = TW.gullPlay, a = state.avatar.position, t = state.elapsed;
+  if (!G.held) return false;
+  G.held = false;
+  var tgt = gullThrowTarget(a);
+  var mesh = null;
+  for (var i = 0; i < G.foodPool.length; i++) { if (!G.foodPool[i].visible) { mesh = G.foodPool[i]; break; } }
+  if (!mesh && G.foods.length) { gullRemoveFood(G.foods[0]); for (var k = 0; k < G.foodPool.length; k++) { if (!G.foodPool[k].visible) { mesh = G.foodPool[k]; break; } } }
+  if (!mesh) return false;
+  var dx = tgt.x - a.x, dz = tgt.z - a.z, dist = Math.hypot(dx, dz);
+  var from = { x: a.x, y: a.y + 1.15, z: a.z };
+  var to = { x: tgt.x, y: G.DECK_Y + 0.035, z: tgt.z };
+  mesh.visible = true; mesh.position.set(from.x, from.y, from.z);
+  mesh.rotation.set(Math.PI / 2, state.yaw, 0); mesh.scale.setScalar(1.3);
+  G.foods.push({
+    mesh: mesh, state: 'fly', t0: t, dur: 0.62 + Math.min(0.5, dist * 0.07),
+    from: from, to: to, apex: 0.55 + Math.min(1.1, dist * 0.16),
+    claim: null, claimT: 0, landAt: 0, intended: tgt.intended || null, spin: (Math.random() < 0.5 ? 1 : -1)
+  });
+  return true;
+}
+/* 새우깡이 데크에 떨어지면 하늘의 갈매기 최대 2마리가 주변 빈 자리로 내려앉는다 */
+function gullOnFoodLanded(f, t) {
+  var G = TW.gullPlay, D = TW.deckGulls;
+  gullAssignFood(f, t);
+  var active = 0; for (var i = 0; i < D.fly.length; i++) if (D.fly[i].mode !== 'circle') active++;
+  var want = Math.min(2, Math.max(0, 3 - active));
+  for (var n = 0; n < want; n++) {
+    var sp = gullFreeSpotNear(f.to.x, f.to.z, t);
+    if (!sp) break;
+    var b = gullPickCircleGull(t, f.to);
+    if (!b) break;
+    gullLandAt(b, sp, t, 14 + Math.random() * 5);
+  }
+}
+
+/* 화면 하단 상황 버튼 1개 — 준비대 근처 또는 새우깡을 들었을 때만 보인다 */
+function gullUiTick(a, t) {
+  var G = TW.gullPlay, btn = G && G.btn;
+  if (!btn) return;
+  var show = false, mode = '';
+  if (a && state.floor === 1) {
+    var T = GULL_K.TERR;
+    var inTerr = a.x > T.x0 - 0.6 && a.x < T.x1 + 0.6 && a.z > T.z0 - 0.6 && a.z < T.z1 + 0.6;
+    if (inTerr) {
+      if (!G.held) {
+        if (Math.hypot(a.x - G.stand.x, a.z - G.stand.z) < GULL_K.TAKE_R) { show = true; mode = 'take'; }
+      } else {
+        show = true;
+        mode = gullNearestGull(a, GULL_K.GIVE_R) ? 'give' : 'throw';
+      }
+    }
+  }
+  var bcl = document.body.classList;
+  if (bcl.contains('modal-open') || bcl.contains('dk-zen') || bcl.contains('dk-riding') || bcl.contains('dk-island') ||
+      bcl.contains('tower-view') || bcl.contains('ddl-show-active') || bcl.contains('pg-fly')) show = false;
+  if (btn.classList.contains('show') !== show) btn.classList.toggle('show', show);
+  if (show && mode !== G.btnMode) {
+    G.btnMode = mode;
+    btn.textContent = I18N.t(mode === 'take' ? 'dk_shrimp_take' : (mode === 'give' ? 'dk_shrimp_give' : 'dk_shrimp_throw'));
+  }
+  if (!show) G.btnMode = '';
+}
+
+/* 난간 위 앉은 갈매기 한 마리 — 근접 교감 몸짓·새우깡 받아먹기 */
+function gullPerchTick(p, j, D, G, a, t, dt) {
+  var g = p.g, ud = g.userData, DECK_Y = G.DECK_Y;
+  var s0 = ud.wings[0].userData.sd, s1 = ud.wings[1].userData.sd;
+
+  /* ── 새우깡을 향해 날아 내려가기 ── */
+  if (p.mode === 'flutterDown') {
+    var k = Math.min(1, (t - p.t0) / p.dur);
+    var to = { x: p.to.x, y: DECK_Y, z: p.to.z };
+    var pos = gullArcPos(p.from, to, 0.85, k);
+    var pos2 = gullArcPos(p.from, to, 0.85, Math.min(1, k + 0.04));
+    g.position.set(pos.x, pos.y, pos.z);
+    var hx = pos2.x - pos.x, hz = pos2.z - pos.z;
+    if (Math.abs(hx) + Math.abs(hz) > 1e-4) g.rotation.y = Math.atan2(-hz, hx);
+    g.rotation.z = 0; g.rotation.x = 0;
+    ud.body.rotation.x = 0; ud.body.rotation.z = 0;
+    ud.neck.rotation.set(0, 0, 0.12);
+    if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06;
+    var wa = 0.55 + Math.sin(t * 22 + j) * 0.36;
+    ud.wings[0].rotation.x = -s0 * wa; ud.wings[1].rotation.x = -s1 * wa;
+    ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0;
+    if (k >= 1) {
+      p.mode = 'ground'; p.phase = 'walk';
+      g.position.set(p.to.x, DECK_Y, p.to.z);
+      ud.wings[0].rotation.x = -s0 * 0.16; ud.wings[1].rotation.x = -s1 * 0.16;
+    }
+    return;
+  }
+  /* ── 다 먹고 제 난간 기둥으로 날아 오르기 ── */
+  if (p.mode === 'flutterUp') {
+    var k2 = Math.min(1, (t - p.t0) / p.dur);
+    var to2 = { x: p.home.x, y: p.baseY, z: p.home.z };
+    var pos3 = gullArcPos(p.from, to2, 1.0, k2);
+    var pos4 = gullArcPos(p.from, to2, 1.0, Math.min(1, k2 + 0.04));
+    g.position.set(pos3.x, pos3.y, pos3.z);
+    var hx2 = pos4.x - pos3.x, hz2 = pos4.z - pos3.z;
+    if (Math.abs(hx2) + Math.abs(hz2) > 1e-4) g.rotation.y = Math.atan2(-hz2, hx2);
+    g.rotation.z = 0; g.rotation.x = 0;
+    ud.body.rotation.x = 0; ud.body.rotation.z = 0;
+    var wa2 = 0.55 + Math.sin(t * 22 + j) * 0.36;
+    ud.wings[0].rotation.x = -s0 * wa2; ud.wings[1].rotation.x = -s1 * wa2;
+    ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0;
+    ud.neck.rotation.set(0, 0, 0.12);
+    if (k2 >= 1) {
+      if (p.food && p.food.claim === p) p.food.claim = null;
+      p.mode = 'post'; p.phase = ''; p.act = null; p.wasNear = false; p.food = null; p.nextAct = t + 1.0;
+      p.lookYaw = 0; p.bodyYaw = 0;
+      g.position.set(p.home.x, p.baseY, p.home.z);
+      g.rotation.set(0, p.face, 0);
+      ud.wings[0].rotation.x = 0; ud.wings[1].rotation.x = 0;
+      ud.neck.rotation.set(0, 0, 0);
+      if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06;
+    }
+    return;
+  }
+  /* ── 데크 바닥 — 종종걸음으로 다가가 쪼아 먹기 ── */
+  if (p.mode === 'ground') {
+    var f = p.food;
+    if (p.phase === 'walk') {
+      if (!f || f.state !== 'landed') { if (f && f.claim === p) f.claim = null; p.phase = 'toPost'; }
+      else {
+        var dx = f.to.x - g.position.x, dz = f.to.z - g.position.z, dl = Math.hypot(dx, dz);
+        if (dl < 0.46) {
+          p.phase = 'eat'; p.eatT0 = t;
+          g.rotation.set(0, Math.atan2(-dz, dx), 0);
+        } else {
+          var mv = Math.min(dl - 0.38, dt * 0.9);
+          g.position.x += dx / dl * mv; g.position.z += dz / dl * mv;
+          g.position.y = DECK_Y + Math.abs(Math.sin((t + p.ph) * Math.PI / 0.4)) * 0.085;
+          g.rotation.set(0, Math.atan2(-dz, dx), 0);
+          ud.body.rotation.set(0, 0, 0);
+          ud.wings[0].rotation.x = -s0 * 0.18; ud.wings[1].rotation.x = -s1 * 0.18;
+          ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0;
+          ud.neck.rotation.y = 0; ud.neck.rotation.x = 0; ud.neck.rotation.z = 0.14 + Math.sin(t * 10) * 0.05;
+          if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06;
+        }
+      }
+    }
+    if (p.phase === 'eat') {
+      if (!f || f.state !== 'landed') { p.phase = 'happy'; p.happyT0 = t - 0.95; }
+      else {
+        var ek = t - p.eatT0, pd = 0.4, tot = 4 * pd;
+        if (ek >= tot) {
+          gullEatDone(f, t);
+          p.phase = 'happy'; p.happyT0 = t; p.food = null;
+          gullSpawnFx(g.position.x, g.position.y + 0.52, g.position.z, 'heart');
+          gullChirp('happy');
+        } else {
+          var pi = Math.floor(ek / pd), pk = (ek % pd) / pd, down = Math.sin(pk * Math.PI);
+          ud.neck.rotation.y = 0; ud.neck.rotation.x = 0;
+          ud.neck.rotation.z = 0.1 - 1.0 * down;          // 목을 푹 숙여 쪼기
+          ud.body.rotation.z = -0.2 * down;
+          ud.body.rotation.x = 0;
+          g.position.y = DECK_Y - 0.004 * down;
+          ud.wings[0].rotation.x = -s0 * 0.16; ud.wings[1].rotation.x = -s1 * 0.16;
+          f.mesh.scale.setScalar(1.3 * Math.max(0.03, 1 - (pi + down) / 4));
+          if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06 + 0.35 * down;
+        }
+      }
+    }
+    if (p.phase === 'happy') {
+      var hk = (t - p.happyT0) / 0.95;
+      if (hk >= 1) { p.phase = 'wait'; p.waitT0 = t; }
+      else {
+        g.position.y = DECK_Y + Math.sin(hk * Math.PI) * 0.16;
+        ud.body.rotation.z = 0; ud.body.rotation.x = 0;
+        ud.neck.rotation.set(0, 0, 0.25);
+        if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06;
+        var ha = 0.28 + Math.abs(Math.sin(t * 16)) * 0.78 * Math.sin(hk * Math.PI);
+        ud.wings[0].rotation.x = -s0 * ha; ud.wings[1].rotation.x = -s1 * ha;
+      }
+    } else if (p.phase === 'wait') {
+      g.position.y = DECK_Y;
+      ud.body.rotation.z = 0; ud.body.rotation.x = 0;
+      ud.wings[0].rotation.x = -s0 * 0.16; ud.wings[1].rotation.x = -s1 * 0.16;
+      ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0;
+      ud.neck.rotation.set(0, Math.sin(t * 1.8 + p.ph) * 0.5, 0.1);
+      if (t - p.waitT0 > 1.0) {
+        p.mode = 'flutterUp'; p.t0 = t; p.dur = 1.2;
+        p.from = { x: g.position.x, y: DECK_Y, z: g.position.z };
+      }
+    } else if (p.phase === 'toPost') {
+      if (p.food && p.food.claim === p) p.food.claim = null; p.food = null;
+      p.mode = 'flutterUp'; p.t0 = t; p.dur = 1.2;
+      p.from = { x: g.position.x, y: DECK_Y, z: g.position.z };
+    }
+    return;
+  }
+
+  /* ── p.mode === 'post' : 난간 위 기본 자세 + 근접 교감 몸짓 ── */
+  var dxp = (a ? a.x : 0) - p.home.x, dzp = (a ? a.z : 0) - p.home.z;
+  var dPl = (a && state.floor === 1) ? Math.hypot(dxp, dzp) : 999;
+  var near = dPl < GULL_K.PERCH_NEAR;
+  var neckYaw = 0, neckPitch = 0, neckRoll = 0, hopY = 0, wingLift = 0, beakOpen = 0, bodyPitch = 0;
+
+  if (!near) {
+    p.wasNear = false;
+    if (p.act) p.act = null;
+    p.lookYaw = 0;
+    p.bodyYaw = (p.bodyYaw || 0) * (1 - Math.min(1, dt * 4));
+    var look = Math.sin(t * 0.52 + p.lookPh);
+    neckYaw = look * 0.62 + Math.sin(t * 1.7 + p.ph) * 0.05;
+    var peck = Math.max(0, Math.sin(t * 0.31 + p.ph) - 0.86) * 2.2;
+    neckPitch = -peck * 0.25; neckRoll = peck * 0.55;
+  } else {
+    var beta = Math.atan2(-dzp, dxp);
+    var localY = beta - p.face;
+    while (localY > Math.PI) localY -= Math.PI * 2;
+    while (localY < -Math.PI) localY += Math.PI * 2;
+    localY = Math.max(-1.15, Math.min(1.15, localY));
+    p.lookYaw = (p.lookYaw == null) ? localY : p.lookYaw + (localY - p.lookYaw) * Math.min(1, dt * 6.5);
+    neckYaw = p.lookYaw;
+    var bodyT = Math.max(-0.3, Math.min(0.3, localY * 0.26));
+    p.bodyYaw = (p.bodyYaw == null) ? bodyT : p.bodyYaw + (bodyT - p.bodyYaw) * Math.min(1, dt * 3.4);
+
+    if (!p.wasNear) {                       // 다가오면 반가운 첫 인사 — 폴짝 + 날개 퍼덕 + 끄덕
+      p.wasNear = true;
+      p.act = { kind: 'welcome', t0: t, dur: 1.75 };
+      p.nextAct = t + 2.7 + Math.random() * 0.8;
+      gullChirp('call');
+      gullSpawnFx(p.home.x, p.baseY + 0.62, p.home.z, 'note');
+    } else if (!p.act && t > p.nextAct) {
+      var kinds = ['nod', 'tilt', 'hop', 'flap', 'call', 'nod', 'hop', 'tilt', 'flap'];
+      var kk = kinds[Math.floor(Math.random() * kinds.length)];
+      p.act = { kind: kk, t0: t, dur: GULL_ACTS[kk].dur, repeat: Math.random() < 0.5 };
+      p.nextAct = t + p.act.dur + 0.8 + Math.random() * 1.7;
+      if (kk === 'call') { gullChirp('call'); gullSpawnFx(p.home.x, p.baseY + 0.6, p.home.z, 'note'); }
+    }
+    if (p.act) {
+      var ak = (t - p.act.t0) / p.act.dur;
+      if (ak >= 1) p.act = null;
+      else {
+        var sn = Math.sin(ak * Math.PI), kd = p.act.kind;
+        if (kd === 'nod') {
+          var reps = p.act.repeat ? 3 : 2;
+          neckPitch += -0.46 * Math.abs(Math.sin(ak * Math.PI * reps));
+          bodyPitch += 0.05 * Math.abs(Math.sin(ak * Math.PI * reps));
+        } else if (kd === 'tilt') {
+          neckRoll += 0.62 * sn; neckPitch += 0.06 * sn;
+        } else if (kd === 'hop') {
+          hopY += sn * 0.16; wingLift += sn * 0.22; bodyPitch += 0.1 * sn;
+        } else if (kd === 'flap') {
+          wingLift += sn * (0.62 + 0.36 * Math.sin(ak * Math.PI * 3));
+          hopY += sn * 0.035;
+        } else if (kd === 'call') {
+          neckPitch += 0.55 * sn;
+          beakOpen = Math.abs(Math.sin(ak * Math.PI * 3)) * 0.55 * sn;
+          neckRoll += 0.12 * Math.sin(ak * Math.PI * 2);
+          wingLift += sn * 0.12;
+        } else if (kd === 'welcome') {
+          hopY += Math.sin(Math.min(1, ak / 0.24) * Math.PI) * 0.17;
+          var fl = Math.min(1, Math.max(0, (ak - 0.12) / 0.48));
+          wingLift += Math.sin(fl * Math.PI) * (0.66 + 0.34 * Math.sin(ak * Math.PI * 6));
+          var nd = Math.max(0, (ak - 0.55) / 0.45);
+          if (nd > 0) neckPitch += -0.42 * Math.abs(Math.sin(nd * Math.PI * 2));
+        }
+      }
+    }
+  }
+
+  /* 자세 적용 */
+  g.position.x = p.home.x; g.position.z = p.home.z;
+  g.position.y = p.baseY + Math.sin(t * 1.25 + p.ph) * 0.006 + hopY;
+  g.rotation.y = p.face + (p.bodyYaw || 0);
+  g.rotation.x = 0; g.rotation.z = 0;
+  ud.body.rotation.z = -bodyPitch;
+  ud.body.rotation.x = 0;
+  ud.neck.rotation.y = neckYaw;
+  ud.neck.rotation.z = neckPitch;
+  ud.neck.rotation.x = neckRoll;
+  if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06 + beakOpen;
+  ud.wings[0].rotation.x = -s0 * wingLift; ud.wings[1].rotation.x = -s1 * wingLift;
+  ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0;
+
+  /* 가끔 날개를 살짝 털어 다듬는다(기존 유지) */
+  if (t > p.ruffleAt) { p.ruffleAt = t + 8.5 + (j * 3.7); p.ruffle = 0.001; }
+  if (p.ruffle > 0) {
+    p.ruffle += dt;
+    var rk = p.ruffle / 0.85;
+    if (rk >= 1) { p.ruffle = 0; ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0; ud.body.rotation.x = 0; }
+    else {
+      var amp = Math.sin(rk * Math.PI) * 0.42;
+      ud.wings[0].rotation.z = amp * s0; ud.wings[1].rotation.z = amp * s1;
+      ud.body.rotation.x = Math.sin(rk * Math.PI * 2) * 0.05;
+    }
+  }
+
+  /* 새우깡이 가까이 떨어지면 앉은 갈매기도 내려가 먹는다 */
+  if (!p.act || p.act.kind !== 'welcome') {
+    var ffd = gullFindFood(p, p.home, 6.4, t);
+    if (ffd) {
+      var fdx = p.home.x - ffd.to.x, fdz = p.home.z - ffd.to.z, fdl = Math.hypot(fdx, fdz) || 1;
+      var tc = gullClampTerrace(ffd.to.x + fdx / fdl * 0.9, ffd.to.z + fdz / fdl * 0.9);
+      p.mode = 'flutterDown'; p.t0 = t; p.dur = 1.15; p.food = ffd;
+      p.from = { x: p.home.x, y: p.baseY, z: p.home.z };
+      p.to = { x: tc.x, z: tc.z };
+      p.act = null; p.wasNear = false;
+    }
+  }
 }
 
 function buildDeckGulls(deckGroup, DECK_Y) {
@@ -3013,8 +3773,10 @@ function buildDeckGulls(deckGroup, DECK_Y) {
     var bird = makeGull(s);
     bird.userData.wings = bird.userData.wings || [];
     g.add(bird);
+    bird.updateMatrixWorld(true);
+    var lo = -new THREE.Box3().setFromObject(bird).min.y;      // 발끝이 지면에 닿는 높이(착지 보정)
     fly.push({
-      g: bird, cx: c.cx, cz: c.cz, r: c.r, y: c.y,
+      idx: i, g: bird, cx: c.cx, cz: c.cz, r: c.r, y: c.y,
       az: (i * 1.31) % (Math.PI * 2),
       sp: (2.0 + (i % 4) * 0.35) / c.r,       // 2.0~3.05 m/s — 실제 갈매기 유영 속도
       ph: i * 0.9,
@@ -3023,7 +3785,10 @@ function buildDeckGulls(deckGroup, DECK_Y) {
       glideOn: 3.2 + (i % 3) * 1.1,
       rw: 0.46 + (i % 3) * 0.05,
       glide: 0.15 + (i % 3) * 0.03,
-      dr: 1.1 + (i % 4) * 0.5
+      dr: 1.1 + (i % 4) * 0.5,
+      /* 🕊️ (?v=171) 착지 상태 — 하늘에선 큰 날개, 내려앉으면 앉은 갈매기와 비슷한 몸집으로 */
+      mode: 'circle', lo: lo, landLo: lo * 0.5, baseScale: s, landScale: s * 0.5, restUntil: 0, spot: null, food: null, leaveAt: 0,
+      faceRest: 0, phase: '', eatT0: 0, happyT0: 0, hopPh: i * 1.7, resumeAz: 0
     });
   }
 
@@ -3038,74 +3803,272 @@ function buildDeckGulls(deckGroup, DECK_Y) {
     bird.rotation.y = p.face;
     g.add(bird);
     perch.push({
-      g: bird, baseY: postTop, ph: k * 2.7,
-      lookPh: k * 1.9, ruffleAt: 3.4 + k * 4.1, ruffle: 0
+      idx: k, g: bird, baseY: postTop, ph: k * 2.7,
+      lookPh: k * 1.9, ruffleAt: 3.4 + k * 4.1, ruffle: 0,
+      home: { x: p.x, z: p.z }, face: p.face,
+      mode: 'post', phase: '', act: null, nextAct: 0, wasNear: false,
+      lookYaw: 0, bodyYaw: 0, food: null, eatT0: 0, happyT0: 0, waitT0: 0
     });
   });
 
+  buildGullSnackStand(g, DECK_Y);
+
+  var G = TW.gullPlay = {
+    DECK_Y: DECK_Y, deck: g, stand: GULL_K.STAND,
+    held: false, heldAt: 0, holdCrowd: false,
+    foods: [], foodPool: [], fx: [], nextPeriodic: state.elapsed + 7,
+    lastEatToast: -99, btn: null, btnMode: '', audio: { ctx: null },
+    spots: [
+      /* 난간 손잡이 위 (표면 y = DECK_Y + 1.20) */
+      { x: 66, z: 44.8, rail: true, ry: Math.PI },
+      { x: 66, z: 53.4, rail: true, ry: Math.PI },
+      { x: 66, z: 56.6, rail: true, ry: Math.PI },
+      { x: 66, z: 58.6, rail: true, ry: Math.PI },
+      { x: 55.6, z: 80, rail: true, ry: Math.PI / 2 },
+      { x: 58.6, z: 80, rail: true, ry: Math.PI / 2 },
+      { x: 61.4, z: 80, rail: true, ry: Math.PI / 2 },
+      /* 데크 바닥 빈 자리 */
+      { x: 62.8, z: 53.6, rail: false, ry: 2.4 },
+      { x: 60.4, z: 49.4, rail: false, ry: 2.9 },
+      { x: 63.6, z: 47.9, rail: false, ry: 2.1 },
+      { x: 59.0, z: 52.8, rail: false, ry: 2.7 },
+      { x: 64.0, z: 56.4, rail: false, ry: 1.9 },
+      { x: 56.2, z: 51.6, rail: false, ry: 0.0 }
+    ]
+  };
+  gullBuildExtras(g, DECK_Y);
+  gullInjectCss();
   TW.deckGulls = { fly: fly, perch: perch };
+  TW.gullState = gullPlayState;      // 검증용 — __G.TW.gullState()
 }
 
-/* 매 프레임 — 나는 갈매기 선회·날갯짓, 앉은 갈매기 두리번·숨쉬기·날개 털기 */
+/* 검증용 — 교감·착지·새우깡 상태 스냅샷 */
+function gullPlayState() {
+  var G = TW.gullPlay, D = TW.deckGulls;
+  if (!G || !D) return null;
+  var counts = {};
+  D.fly.forEach(function (b) { counts[b.mode] = (counts[b.mode] || 0) + 1; });
+  return {
+    held: !!G.held, stand: { x: G.stand.x, z: G.stand.z },
+    btn: G.btn ? { shown: G.btn.classList.contains('show'), text: G.btn.textContent } : null,
+    foods: G.foods.map(function (f) { return { state: f.state, x: +f.to.x.toFixed(2), z: +f.to.z.toFixed(2), scale: +f.mesh.scale.x.toFixed(2), claim: f.claim ? (f.claim.home ? 'perch' : 'fly') : null }; }),
+    fxOn: G.fx.filter(function (x) { return x.on; }).length,
+    counts: counts,
+    perch: D.perch.map(function (p) {
+      return { x: p.home.x, z: p.home.z, mode: p.mode, phase: p.phase || '', act: p.act ? p.act.kind : null,
+        y: +p.g.position.y.toFixed(3), neckYaw: +p.g.userData.neck.rotation.y.toFixed(2),
+        neckPitch: +p.g.userData.neck.rotation.z.toFixed(2), wingX: +p.g.userData.wings[0].rotation.x.toFixed(2),
+        near: !!p.wasNear, gx: +p.g.position.x.toFixed(2), gz: +p.g.position.z.toFixed(2) };
+    }),
+    fly: D.fly.map(function (b) {
+      return { mode: b.mode, x: +b.g.position.x.toFixed(2), y: +b.g.position.y.toFixed(2), z: +b.g.position.z.toFixed(2), lo: +b.lo.toFixed(3), landLo: +b.landLo.toFixed(3),
+        spot: b.spot ? { x: b.spot.x, z: b.spot.z, rail: !!b.spot.rail } : null };
+    })
+  };
+}
+
+/* 매 프레임 — 나는 갈매기 선회·접근·착지·먹기, 앉은 갈매기 교감, 새우깡 조각·파티클·버튼 */
 function updateDeckGulls(dt) {
   var D = TW.deckGulls;
   if (!D) return;
+  var G = TW.gullPlay;
   var t = state.elapsed;
-  for (var i = 0; i < D.fly.length; i++) {
-    var b = D.fly[i];
-    var az = b.az + t * b.sp;
-    var rr = b.r + Math.sin(t * 0.19 + b.ph) * b.dr;
-    var y = b.y + Math.sin(t * 0.31 + b.ph) * 0.9;
-    b.g.position.set(b.cx + Math.sin(az) * rr, y, b.cz - Math.cos(az) * rr);
-    /* 진행 방향을 보고, 원 안쪽으로 살짝 기운다 */
-    b.g.rotation.y = Math.atan2(-Math.sin(az), Math.cos(az));
-    b.g.rotation.z = 0.10 + Math.sin(t * 0.4 + b.ph) * 0.02;
-    b.g.rotation.x = Math.sin(t * 0.5 + b.ph) * 0.03;
-    /* 날갯짓 ↔ 활공 */
-    var P = b.flapOn + b.glideOn;
-    var u = ((t + b.ph) % P + P) % P;
-    var w = 0;
-    if (u < b.flapOn) {
-      var d = Math.min(u, b.flapOn - u);
-      var e = d >= 0.5 ? 1 : d / 0.5;
-      w = e * e * (3 - 2 * e);
-    }
-    var flapAng = Math.sin(t * b.flap + b.ph) * b.rw;
-    var glideAng = b.glide + Math.sin(t * 0.4 + b.ph) * 0.02;
-    var ang = glideAng + w * (flapAng - glideAng);
-    var wg = b.g.userData.wings;
-    if (wg && wg.length === 2) {
-      wg[0].rotation.x = ang * wg[0].userData.sign;
-      wg[1].rotation.x = ang * wg[1].userData.sign;
+  var a = (state.floor === 1 && state.avatar) ? state.avatar.position : null;
+
+  /* ── ⓪ 화면 하단 상황 버튼 · 손에 든 새우깡 ── */
+  gullUiTick(a, t);
+  if (G.heldMesh) {
+    if (G.held && a && state.floor === 1 && !state.firstPerson) {
+      var ry = state.yaw, fwx = Math.sin(ry), fwz = Math.cos(ry), rgx = -Math.cos(ry), rgz = Math.sin(ry);
+      G.heldMesh.visible = true;
+      G.heldMesh.position.set(a.x + rgx * 0.28 + fwx * 0.2, a.y + 0.86 + Math.sin(t * 2.1) * 0.012, a.z + rgz * 0.28 + fwz * 0.2);
+      G.heldMesh.rotation.set(Math.PI / 2.6, ry, 0.3);
+    } else G.heldMesh.visible = false;
+  }
+
+  /* ── ① 던진 새우깡 조각 포물선 ── */
+  for (var fi = G.foods.length - 1; fi >= 0; fi--) {
+    var f = G.foods[fi];
+    if (f.state === 'fly') {
+      var fk = (t - f.t0) / f.dur;
+      if (fk >= 1) {
+        f.state = 'landed'; f.landAt = t;
+        f.mesh.position.set(f.to.x, f.to.y, f.to.z);
+        f.mesh.rotation.set(Math.PI / 2, 0, f.spin * 1.2);
+        f.mesh.scale.setScalar(1.3);
+        gullOnFoodLanded(f, t);
+      } else {
+        f.mesh.position.set(
+          f.from.x + (f.to.x - f.from.x) * fk,
+          f.from.y + (f.to.y - f.from.y) * fk + Math.sin(fk * Math.PI) * f.apex,
+          f.from.z + (f.to.z - f.from.z) * fk);
+        f.mesh.rotation.x = Math.PI / 2 + Math.sin(fk * Math.PI) * 0.9;
+        f.mesh.rotation.z += dt * 10 * f.spin;
+      }
+    } else if (f.state === 'landed' && t - f.landAt > 40) {
+      gullRemoveFood(f);
     }
   }
-  for (var j = 0; j < D.perch.length; j++) {
-    var p = D.perch[j], ud = p.g.userData;
-    /* 숨쉬듯 몸통이 아주 조금 오르내린다 */
-    p.g.position.y = p.baseY + Math.sin(t * 1.25 + p.ph) * 0.006;
-    /* 고개 두리번 — 좌우로 천천히 돌아보고, 가끔 아래를 쪼아 본다 */
-    var look = Math.sin(t * 0.52 + p.lookPh);
-    var turn = look * 0.62 + Math.sin(t * 1.7 + p.ph) * 0.05;
-    var peck = Math.max(0, Math.sin(t * 0.31 + p.ph) - 0.86) * 2.2;
-    ud.neck.rotation.y = turn;
-    ud.neck.rotation.x = peck * 0.55;
-    ud.neck.rotation.z = -peck * 0.25;
-    /* 가끔 날개를 살짝 털어 다듬는다 */
-    if (t > p.ruffleAt) {
-      p.ruffleAt = t + 8.5 + (j * 3.7);
-      p.ruffle = 0.001;
-    }
-    if (p.ruffle > 0) {
-      p.ruffle += dt;
-      var k = p.ruffle / 0.85;
-      if (k >= 1) { p.ruffle = 0; ud.wings[0].rotation.z = 0; ud.wings[1].rotation.z = 0; }
-      else {
-        var amp = Math.sin(k * Math.PI) * 0.42;
-        ud.wings[0].rotation.z = amp * ud.wings[0].userData.sd;
-        ud.wings[1].rotation.z = amp * ud.wings[1].userData.sd;
-        ud.body.rotation.x = Math.sin(k * Math.PI * 2) * 0.05;
+
+  /* ── ② 하늘을 나는 갈매기 ── */
+  for (var i = 0; i < D.fly.length; i++) {
+    var b = D.fly[i];
+    if (b.mode === 'circle') {
+      var az = b.az + t * b.sp;
+      var rr = b.r + Math.sin(t * 0.19 + b.ph) * b.dr;
+      var y = b.y + Math.sin(t * 0.31 + b.ph) * 0.9;
+      b.g.position.set(b.cx + Math.sin(az) * rr, y, b.cz - Math.cos(az) * rr);
+      b.g.rotation.y = Math.atan2(-Math.sin(az), Math.cos(az));
+      b.g.rotation.z = 0.10 + Math.sin(t * 0.4 + b.ph) * 0.02;
+      b.g.rotation.x = Math.sin(t * 0.5 + b.ph) * 0.03;
+      var P = b.flapOn + b.glideOn;
+      var u = ((t + b.ph) % P + P) % P;
+      var w = 0;
+      if (u < b.flapOn) {
+        var d = Math.min(u, b.flapOn - u);
+        var e = d >= 0.5 ? 1 : d / 0.5;
+        w = e * e * (3 - 2 * e);
+      }
+      var flapAng = Math.sin(t * b.flap + b.ph) * b.rw;
+      var glideAng = b.glide + Math.sin(t * 0.4 + b.ph) * 0.02;
+      var ang = glideAng + w * (flapAng - glideAng);
+      gullWingsPose(b, ang, 0);
+    } else if (b.mode === 'approach') {
+      var ak = Math.min(1, (t - b.t0) / b.dur);
+      var ke = ak * ak * (3 - 2 * ak) * 0.35 + ak * 0.65;
+      var upA = 2.1 + Math.hypot(b.from.x - b.to.x, b.from.z - b.to.z) * 0.12;
+      var pos = gullArcPos(b.from, b.to, upA, ke);
+      var posN = gullArcPos(b.from, b.to, upA, Math.min(1, ke + 0.02));
+      b.g.scale.setScalar(b.baseScale * (1 - 0.5 * ke));
+      b.g.position.set(pos.x, pos.y, pos.z);
+      var hx = posN.x - pos.x, hz = posN.z - pos.z, hy = posN.y - pos.y;
+      if (Math.abs(hx) + Math.abs(hz) > 1e-5) b.g.rotation.y = Math.atan2(-hz, hx);
+      b.g.rotation.z = Math.max(-0.5, Math.min(0.3, hy * 6));
+      b.g.rotation.x = 0;
+      var flare = ak > 0.78 ? (ak - 0.78) / 0.22 : 0;
+      gullWingsPose(b, 0.32 + Math.sin(t * 15 + b.ph) * 0.5 * (1 - flare) + flare * 0.8, 0.15 + flare * 0.45);
+      if (ak >= 1) {
+        b.mode = 'landed'; b.phase = 'idle';
+        b.g.scale.setScalar(b.landScale);
+        b.g.position.set(b.to.x, b.to.y, b.to.z);
+        b.g.rotation.set(0, b.g.rotation.y, 0);
+        b.faceRest = b.g.rotation.y;
+        b.eatT0 = 0;
+        b.leaveAt = Math.max(b.leaveAt || 0, t + b.stay);
+      }
+    } else if (b.mode === 'landed' || b.mode === 'linger') {
+      /* 자리 잡고 쉬기 — 플레이어가 가까우면 슬쩍 바라보고, 음식이 보이면 다가간다 */
+      var bob = Math.max(0, Math.sin(t * 0.9 + b.ph) - 0.93) * 0.35;
+      b.g.position.y = b.to.y + Math.sin(t * 1.5 + b.ph) * 0.004 + bob * 0.04;
+      gullWingsPose(b, 1.1, 1);
+      var want = b.faceRest;
+      if (a) {
+        var ddx = a.x - b.to.x, ddz = a.z - b.to.z;
+        if (Math.hypot(ddx, ddz) < 6.5) want = Math.atan2(-ddz, ddx);
+      }
+      b.g.rotation.y = gullTurn(b.g.rotation.y, want, dt * 2.6);
+      b.g.rotation.z = 0.012 * Math.sin(t * 0.8 + b.ph) - 0.22 * bob;
+      b.g.rotation.x = 0;
+      if (!b.food) {
+        var fnd = gullFindFood(b, b.g.position, 8.5, t);
+        if (fnd) { b.food = fnd; b.mode = 'walk'; b.g.rotation.z = 0; continue; }
+      }
+      if (t > b.leaveAt) { gullTakeOff(b, t); continue; }
+    } else if (b.mode === 'walk') {
+      var fw = b.food;
+      if (!fw || fw.state !== 'landed') { if (fw && fw.claim === b) fw.claim = null; b.food = null; b.mode = 'landed'; b.leaveAt = Math.max(b.leaveAt, t + 5); continue; }
+      var wdx = fw.to.x - b.g.position.x, wdz = fw.to.z - b.g.position.z, wd = Math.hypot(wdx, wdz);
+      b.g.rotation.set(0, Math.atan2(-wdz, wdx), 0);
+      if (wd < 0.55) { b.mode = 'eat'; b.eatT0 = t; continue; }
+      var mv = Math.min(wd - 0.42, dt * 1.0);
+      b.g.position.x += wdx / wd * mv; b.g.position.z += wdz / wd * mv;
+      b.g.position.y = b.to.y + Math.abs(Math.sin((t + b.hopPh) * Math.PI / 0.36)) * 0.085;
+      gullWingsPose(b, 1.05, 0.95);
+    } else if (b.mode === 'eat') {
+      var fe = b.food;
+      if (!fe || fe.state !== 'landed') { b.mode = 'linger'; b.food = null; b.g.rotation.z = 0; b.leaveAt = Math.max(b.leaveAt, t + 2.4); continue; }
+      var ek = t - b.eatT0, pd = 0.4, tot = 4 * pd;
+      if (ek >= tot) {
+        gullEatDone(fe, t); b.food = null;
+        b.mode = 'happy'; b.happyT0 = t;
+        gullSpawnFx(fe.to.x, fe.to.y + 0.45, fe.to.z, 'heart');
+        gullChirp('happy');
+      } else {
+        var pi = Math.floor(ek / pd), pk = (ek % pd) / pd, down = Math.sin(pk * Math.PI);
+        b.g.rotation.z = -0.6 * down;
+        b.g.position.y = b.to.y - 0.015 * down;
+        gullWingsPose(b, 1.05, 0.95);
+        fe.mesh.scale.setScalar(1.3 * Math.max(0.03, 1 - (pi + down) / 4));
+      }
+    } else if (b.mode === 'happy') {
+      var hk = (t - b.happyT0) / 0.95;
+      if (hk >= 1) {
+        b.mode = 'linger'; b.g.rotation.z = 0; b.g.position.y = b.to.y;
+        b.leaveAt = t + 2.4 + Math.random() * 1.8;
+      } else {
+        b.g.position.y = b.to.y + Math.sin(hk * Math.PI) * 0.15;
+        b.g.rotation.z = 0.12 * Math.sin(hk * Math.PI);
+        gullWingsPose(b, 0.3 + Math.abs(Math.sin(t * 16)) * 0.75 * Math.sin(hk * Math.PI), 0.15 * Math.sin(hk * Math.PI));
+      }
+    } else if (b.mode === 'takeoff') {
+      var tk = Math.min(1, (t - b.t0) / b.dur);
+      b.g.scale.setScalar(b.baseScale * (0.5 + 0.5 * tk));
+      var tp = gullArcPos(b.from, b.to, 1.8, tk);
+      var tp2 = gullArcPos(b.from, b.to, 1.8, Math.min(1, tk + 0.02));
+      b.g.position.set(tp.x, tp.y, tp.z);
+      var thx = tp2.x - tp.x, thz = tp2.z - tp.z;
+      if (Math.abs(thx) + Math.abs(thz) > 1e-5) b.g.rotation.y = Math.atan2(-thz, thx);
+      b.g.rotation.z = 0.12; b.g.rotation.x = 0;
+      gullWingsPose(b, 0.35 + Math.sin(t * 16 + b.ph) * 0.55, Math.max(0, tk - 0.55) * 2.2);
+      if (tk >= 1) {
+        b.az = b.resumeAz - t * b.sp; b.mode = 'circle'; b.spot = null; b.food = null; b.restUntil = t + 5;
+        b.g.scale.setScalar(b.baseScale);
       }
     }
+  }
+
+  /* ── ③ 앉은 갈매기 ── */
+  for (var j = 0; j < D.perch.length; j++) gullPerchTick(D.perch[j], j, D, G, a, t, dt);
+
+  /* ── ④ 새우깡을 들면 다른 갈매기도 모여들듯 내려앉는다(챙길 때 1회) ── */
+  if (G.held && a && !G.holdCrowd) {
+    var TT = GULL_K.TERR;
+    if (a.x > TT.x0 - 0.6 && a.x < TT.x1 + 0.6 && a.z > TT.z0 - 0.6 && a.z < TT.z1 + 0.6) {
+      G.holdCrowd = true;
+      var act0 = 0; for (var q0 = 0; q0 < D.fly.length; q0++) if (D.fly[q0].mode !== 'circle') act0++;
+      var add = Math.min(2, Math.max(0, 3 - act0));
+      for (var q1 = 0; q1 < add; q1++) {
+        var sp1 = gullFreeSpotNear(a.x, a.z, t);
+        if (!sp1) break;
+        var b1 = gullPickCircleGull(t, a);
+        if (!b1) break;
+        gullLandAt(b1, sp1, t, 12 + Math.random() * 6);
+      }
+    }
+  }
+
+  /* ── ⑤ 주기적으로 한 마리가 난간·빈 자리에 내려앉아 쉬다 이륙 ── */
+  if (a && t > G.nextPeriodic) {
+    if (Math.hypot(a.x - 44, a.z - 58) < 42) {
+      G.nextPeriodic = t + 12 + Math.random() * 11;
+      var actN = 0; for (var pn = 0; pn < D.fly.length; pn++) if (D.fly[pn].mode !== 'circle') actN++;
+      if (actN < 3) {
+        var spP = gullPickFreeSpot(t);
+        var bP = gullPickCircleGull(t, null);
+        if (spP && bP) gullLandAt(bP, spP, t, 9 + Math.random() * 7);
+      }
+    } else G.nextPeriodic = t + 4;
+  }
+
+  /* ── ⑥ 하트·음표 파티클 ── */
+  for (var q = 0; q < G.fx.length; q++) {
+    var fx = G.fx[q]; if (!fx.on) continue;
+    var kq = (t - fx.t0) / fx.dur;
+    if (kq >= 1) { fx.on = false; fx.sp.visible = false; continue; }
+    fx.sp.position.set(fx.x + Math.sin(kq * 6 + q) * 0.06, fx.y0 + kq * 0.55, fx.z);
+    var sc = 0.24 + 0.14 * Math.sin(Math.min(1, kq * 3) * Math.PI * 0.5);
+    fx.sp.scale.set(sc, sc, 1);
+    fx.sp.material.opacity = Math.max(0, 1 - kq * kq);
   }
 }
 
