@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🕊️ (?v=173) 해변 데크 갈매기 실물풍 3D 업그레이드 — 회장님 제보(2026-12-29 01:7x · 사진 17028 "잘 먹어 헌데 갈매기가 좀더 갈매기 다운 모습으로 만들어 봐 / 화면에서는 실뭉치 처럼 보여 / 3D로 좀더 실물 처럼 만들어") ① 원인: v171 모델은 흰 구(몸통·가슴·목·머리)·회색 타원(등·날개)·검은 원뿔(꼬리끝)을 겹친 캡슐 덩어리라 앉은 자세에서 날개가 접혀 실뭉치처럼 보이고, 검은 날개끝만 얼룩처럼 튀어나왔다 ② 새 부품(tower.js gullRealMats·gullLatheBody·gullWingGeo·gullTailGeo·gullBeak·gullFootGeo·gullFoldedWingGeo — 앉은 갈매기 makePerchedGull·나는 갈매기 makeGull 공용, 외부 파일 0·캔버스 텍스처 5장 공유): 유선형 몸통 LatheGeometry(가슴 풍만→꼬리로 매끈하게 좁아짐 · UV=(길이,둘레) 재매핑으로 등 은회청색 #68798a~#738596 ↔ 배 순백 그라데이션 깃털 캔버스 텍스처) · 머리·가는 목 · 머리에 묻힌 작은 반짝이는 눈+붉은 눈가 테 · 살짝 휜 노란 부리(아랫부리 끝 붉은 반점) · 부채꼴 순백 꼬리(ExtrudeGeometry 쐐기판) ③ 날개: 실뭉치 구·타원체 제거 → 얇은 칼날형 ExtrudeGeometry(캐머 아치) 안쪽(팔)+바깥쪽(손) 2단 관절 · 손목이 앞으로 꺾인 M자 · 한 장 텍스처(안쪽 은회색 덮깃→바깥쪽 검은 첫째날개깃+흰 반점 2개+둘째날개 흰 테) · 날 때는 넓게 펴지고 내려앉으면(fold>0.8) 몸통 둘레 곡면을 따라 등·옆구리를 감싸며 뒤로 뾰족하게 모이는 '접힌 날개 껍질'(gullFoldedWingGeo · 검은 끝깃+흰 반점)로 바꿔 입는다 ④ 다리: 붉은주황 다리 + 삼각형 물갈퀴 발(ExtrudeGeometry 세 발가락 막) — 앉은 갈매기는 난간 기둥 윗면(y=0)에 접지, 나는 갈매기는 날 때 뒤로 접고 착지 직전 펴며(userData.legs·gullLegsPose) 착지하면 몸집 비례(landLo=lo*0.5)로 발이 데크에 닿는다(접지 오차 <0.005m) ⑤ 기존 ?v=171/?v=172 동작 보존: 교감(welcome·hop·tilt·nod·call·flap·♪) · 하늘 갈매기 착지·비행·이륙 · 새우깡 준비대·던지기·먹기·하트·토스트 100% 유지 ⑥ eat 최하점 재실측(전 프레임 모니터 · 새우깡 윗면=데크+0.074m): 앉은 갈매기 몸통 -0.70rad·목 -0.30rad + 0.012m 들며 쪼기 → 최하점 min.y-DECK = +0.0117m · 부리 끝 0.1096m(새우깡 위 +0.036m) / 착지 갈매기 발바닥 접지 피벗으로 몸을 숙임(각도 자동 풀이)·물갈퀴 발은 데크에 납작 · 0.014m 들며 쪼기 → 최하점 min.y-DECK = +0.017m · 부리 끝 0.1060m(새우깡 위 +0.032m) · 전 프레임 데크 아래 0 ⑦ 성능: 갈매기 9마리(비행 7·앉은 2) 추가 드로우콜 53 · 10,220 삼각형(기존과 같은 수준 · 텍스처 5장 1회 생성 공유 · 외부 요청 0) ⑧ 검증(로컬 390×844): 콘솔·페이지 에러 0 · HTTP 실패 0 · 기존 교감·착지·먹기 체크 전부 통과 · build.py LAZY_VER 172→173 · 데이터 JSON 무수정 -->
 <!-- 🪨 (?v=168) 독도 지형 무료 3D 에셋(PBR) 적용 — 회장님 지시(2026-12-27) "독도 지형을 무료 3D 에셋 활용 재시행 하고 독도국제무역 빌딩에도 활용 가능한지 검토 현재보다 낳으면 바꿔" ① 원인: (?v=149) 지연 청크 분리 뒤 paraglide 의 pgEnhanceDokdo 가 buildDokdo 시점에 아직 없어 한 번도 불리지 않았다(isl.userData.pgEnhanced=false) → 독도 암석 31개는 정점 색 + flatShading 뿐(맵·노멀·러프니스 0 · 9,820 삼각형) — 가까이서 보면 회색 다면체 ② 조사: 실제 독도 DEM — 국토지리정보원·VWorld 공개 DEM/3D 는 제한(로그인·공개제한) · AWS Terrain Tiles(Terrarium) z15 최고 92.5m(실제 서도 168.5m) · Copernicus GLO-30 37.6m → 실루엣이 오히려 나빠져 미채택 · Sketchfab/3D Warehouse 독도 모델은 라이선스 불명확·로그인 필요로 제외 · Poly Haven CC0 암석 GLB(coast/cliff 26~37MB)는 용량 과다·실루엣 불일치로 미채택 ③ 적용: Poly Haven CC0 「Rock Face 04」 1K 3장(알베도·노멀 GL·ARM) + 「Mossy Rock」 512 2장 → assets/dokdo_rock_*.webp · dokdo_moss_*.webp(합 860,018 B) — 지오메트리 위치·높이·암석 목록(userData.rocks)·걷기·연락선 항로·해국/나무/등대 레이캐스트는 그대로, 재질만 PBR(map+normalMap+roughnessMap · 정점 색 층리 밴딩을 0.62~1.08 배율로 유지 · flatShading 해제) ④ UV: 비인덱스 이코사 암석은 면별 탄젠트 평면 UV(늘어남 0 · 로컬 8m 타일) · Cone 암봉은 원래 둘레 UV 를 타일 배수로 확대 — 원통·구·박스 UV 에서 생기던 극·경사면 "나무결" 늘어남 제거 ⑤ 분할: 밑동 3개 Icosahedron detail 3→9(320→2,000 삼각형) · 암봉 Cone 9×5→18×10(90→360) — 독도 삼각형 9,820→16,534 · 독도 1× 화면 71,966→77,084(+7%) ⑥ 능선 이끼 구체 2재질(단색 녹색) → Mossy Rock 알베도+노멀(녹색 틴트) ⑦ 트윈타워: 200층 내부(3F·27F·108F·120F·200F)·스카이 브리지·엘리베이터·미디어파사드(사진 레이저 쇼)가 절차 코드(src/tower.js)와 결합 → 외부 무료 빌딩 GLB 본체 교체 부적합 · 로비·데크 소품도 이미 설치됨 → 본체·구조 무변경 ⑧ 검증(로컬 390×844): 독도 암석 31개 PBR 31/31 · 나무 16그루 착지 · 등대 -2.93m 묻힘 · 해국 잎 9·꽃 27 부유 0 · 걷기 7,218점 전부 상판 위 · 연락선 외곽 항로 충돌 0(최소 측면 3.5m) · 콘솔 에러 0 · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 167→168 · 텍스처 출처·라이선스 assets/dokdo_rock_LICENSE.txt -->
 <!-- 🛠️ (?v=167) 독도 해국 꽃송이 잎 착지 + 독도 섬·연락선 화면 단추 정리 — 회장님 실기기 캡처 제보(2026-12-27 14:17 · 2장: 16972 "바위 위 하얀것 뭐야 하늘에 떠 있네 / 필요 없는 단추 삭제 / 달,화성 분점.정지.파도소리만.독도라이트 등") ① 해국(갯국) 군락: 꽃송이(Icosahedron 0.085)를 잎 중심 위 0.22~0.40m · 가로 ±0.3m 에 줄기 없이 띄워 잎 윗면(중심 +0.17m) 위 허공에 흰 덩어리가 둥둥 떠 보였다 → 초록 잎을 먼저 배치한 뒤 잎 메시에 위→아래 Raycaster 를 쏴 실제 잎 윗면을 찾고 꽃 중심을 그 표면에 0.02m 묻어 박음(발자국 반지름 0.05~0.27m 안쪽 · 못 찾으면 중심 위) — 허공 부유 0개(DK.flowers.floating · __gallery.dokdo.state().flowers 로 수치 공개) ② 독도 섬·연락선 탑승 화면(body.dk-island · body.dk-riding, dokdo_walk.js 가 매 프레임 갱신): 상단 「🚀 달·화성 분점」(#spb-chip) · 「✨ 독도라이트」(#btn-dokdolight) 숨김 · 연락선 칩 바는 ⚓ 내리기 · 📸 엽서만(⏸ 정지/▶ 다시 운항 삭제 → 한 바퀴 완주 후 3.2초 정박 뒤 자동 재출항 R.autoAt) · 🧘 파도 소리만은 독도 섬 하단 바·연락선 바에서 숨김(다리 위·입구에서는 유지) · 🔍 줌 알약은 미니맵 바로 아래(top 204px)로 비켜 이름표와 겹침 회피 ③ 유지: KO/EN/JA · 관리 · 전체(중앙홀) · 해변데크 · 채팅 · 조이스틱 · 1인칭/3인칭 · 배 타기/내리기 · 해변데크로 · 자동 산책 · 📸 엽서 · 미니맵 · 중앙홀·해변데크의 달·화성 분점 칩·독도라이트 단추 ④ ?v=166 깃발 금장 받침·27F/108F 패드 숨김·암석 착지·연락선 항로 무변경 · 데이터 파일·apps/ 무수정 · build.py LAZY_VER 166→167 -->
 <!-- 🛠️ (?v=166) 연락선 뱃머리 깃발 공중 부유 수정 + 트윈타워 사이 "공중 액자" 2개 제거 — 회장님 실기기 캡처 제보(2026-12-27 09:52 · 2장: 16964 "뱃머리 깃발이 공중에 떠 있어" · 16966 "독도국제무역 건물 사이 위 1개 아래 1개 액자 같은개 있는데 뭐야?") ① 뱃머리 깃대(dokdo_walk.js dkBuildFerry): 깃대 밑동 y 1.45 · 뱃머리 윗면 y 0.75 → 0.70m 공중 부유. 깃대 중심 2.6→1.62(밑동 0.47, 선체 속 0.28m 박힘) · 금장 깃대 받침(칼라) 추가 · 깃발 3.5→2.52 로 내려 깃대 꼭대기(2.77)에 붙임 ② 트윈타워 사이 공중 액자 2개 = 108F(387m)·27F(103.5m) 엘리베이터 패드(tower.js twLiftPad · buildLiftPads). 27F·108F·3F 안쪽(labGroup·journalGroup·healGroup)은 그 층에 있을 때만 켜지는데 패드 그룹은 scene 에 늘 보이게 붙어 있어, 건물 밖에서는 문틀·층 표시등만 하늘에 떠 보였다. tower.js twSyncLiftPads 신설 — towerApplyFloor 에서 3F=3F일 때 · 27F=27F일 때 · 108F=108F일 때 · 120F/200F=타워(브릿지·집무실)일 때만 패드 표시(1F·2F 패드는 그대로) · buildLiftPads 끝에서 초기 상태(1F) 적용 ③ ?v=165 수정(독도 바위·식생·끊긴 다리·연락선 항로) · ?v=164 연락선 · 데이터 파일·apps/·vendor/ 무변경 · build.py LAZY_VER 165→166 -->
@@ -18989,105 +18990,138 @@
     return out;
   }
   function makeGull(scale, lit) {
-    var M = gullMats(lit);   // lit=true: 2층 창밖 풍경(어둡게 보정되는 그룹) 밖 — 독도 섬 갈매기용 밝은 재질
+    /* 🕊️ (?v=173) 실물풍 갈매기 — 유선형 몸통(LatheGeometry)·칼날형 2단 관절 날개(검은 첫째날개깃+흰 반점)·
+       부채꼴 흰 꼬리·머리에 묻힌 눈(붉은 눈가 테·반짝임)·살짝 휜 노란 부리·접었다 펴는 물갈퀴 다리.
+       부품·재질은 tower.js 의 gullRealMats / gullLatheBody / gullWingGeo / gullTailGeo / gullBeak / gullFootGeo 공용. */
+    var M = gullRealMats();
     var g = new THREE.Group();
     g.rotation.order = 'YXZ';   // 진행 방향(yaw) → 선회 기울임(roll) 순으로 자연스럽게
 
-    /* 흰 몸통 파츠 — 몸통·가슴·목·머리·꼬리를 한 메시로 */
-    var bodyGeo = mergeGeos([
-      { geo: new THREE.SphereGeometry(0.5, 14, 10), scale: [1.50, 0.37, 0.34] },
-      { geo: new THREE.SphereGeometry(0.34, 12, 8), scale: [1.08, 0.36, 0.31], pos: [0.24, -0.03, 0] },
-      { geo: new THREE.SphereGeometry(0.155, 10, 8), scale: [1.2, 0.95, 0.95], pos: [0.56, 0.065, 0] },
-      { geo: new THREE.SphereGeometry(0.165, 12, 9), pos: [0.73, 0.12, 0] },
-      { geo: new THREE.ConeGeometry(0.23, 0.52, 6), rot: [0, 0, Math.PI / 2], scale: [0.24, 1, 1], pos: [-0.82, 0.03, 0] }
-    ]);
-    g.add(new THREE.Mesh(bodyGeo, M.body));
-    /* 등 회색 맨틀 */
-    var back = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 9), M.mantle);
-    back.scale.set(1.20, 0.22, 0.33); back.position.set(-0.10, 0.135, 0); g.add(back);
-    /* 꼬리 검은 띠 — 괭이갈매기의 표식 */
-    var tailBand = new THREE.Mesh(new THREE.ConeGeometry(0.185, 0.11, 6), M.tailBand);
-    tailBand.rotation.z = Math.PI / 2; tailBand.position.set(-0.905, 0.02, 0); tailBand.scale.set(0.25, 1, 1); g.add(tailBand);
-    /* 눈 두 개 — 한 메시 */
+    /* ① 유선형 몸통 — 가슴 풍만 · 꼬리로 매끈하게 좁아지는 LatheGeometry + 등 회청색↔배 순백 텍스처 */
+    var bodyProf = [
+      [-0.968, 0.002], [-0.930, 0.036], [-0.850, 0.080], [-0.700, 0.136], [-0.500, 0.178],
+      [-0.260, 0.198], [-0.020, 0.202], [0.180, 0.192], [0.360, 0.166], [0.520, 0.124],
+      [0.660, 0.086], [0.760, 0.068], [0.820, 0.036], [0.842, 0.002]
+    ];
+    var body = new THREE.Mesh(gullLatheBody(bodyProf, 26), M.body);
+    g.add(body);
+
+    /* ② 머리·눈·부리 — 몸통·목과 매끄럽게 이어지는 둥근 흰 머리 */
+    var head = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), M.white);
+    head.scale.set(0.118, 0.108, 0.100);
+    head.position.set(0.805, 0.088, 0);
+    g.add(head);
     var eyeGeo = mergeGeos([
-      { geo: new THREE.SphereGeometry(0.027, 6, 5), pos: [0.80, 0.155, 0.105] },
-      { geo: new THREE.SphereGeometry(0.027, 6, 5), pos: [0.80, 0.155, -0.105] }
+      { geo: new THREE.SphereGeometry(0.0175, 10, 8), pos: [0.852, 0.106, 0.0812] },
+      { geo: new THREE.SphereGeometry(0.0175, 10, 8), pos: [0.852, 0.106, -0.0812] }
     ]);
     g.add(new THREE.Mesh(eyeGeo, M.eye));
-    /* 부리 — 노란 원뿔 + 붉은 끝점 */
-    var beak = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.26, 7), M.beak);
-    beak.rotation.z = -Math.PI / 2; beak.position.set(0.945, 0.105, 0); g.add(beak);
-    var beakTip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 6, 5), M.beakTip);
-    beakTip.position.set(1.065, 0.095, 0); g.add(beakTip);
-    /* 접어 넣은 다리 두 개 — 한 메시 */
-    var legGeo = mergeGeos([
-      { geo: new THREE.CylinderGeometry(0.016, 0.016, 0.22, 5), rot: [0, 0, Math.PI / 2 + 0.35], pos: [-0.20, -0.135, 0.085] },
-      { geo: new THREE.CylinderGeometry(0.016, 0.016, 0.22, 5), rot: [0, 0, Math.PI / 2 + 0.35], pos: [-0.20, -0.135, -0.085] }
+    var ringGeo = mergeGeos([
+      { geo: new THREE.TorusGeometry(0.0186, 0.0032, 6, 14), pos: [0.852, 0.106, 0.0845], rot: [0, 0.34, 0] },
+      { geo: new THREE.TorusGeometry(0.0186, 0.0032, 6, 14), pos: [0.852, 0.106, -0.0845], rot: [0, -0.34, 0] }
     ]);
-    g.add(new THREE.Mesh(legGeo, M.leg));
+    g.add(new THREE.Mesh(ringGeo, M.eyeRing));
+    var glintGeo = mergeGeos([
+      { geo: new THREE.SphereGeometry(0.0046, 6, 5), pos: [0.858, 0.112, 0.0932] },
+      { geo: new THREE.SphereGeometry(0.0046, 6, 5), pos: [0.858, 0.112, -0.0932] }
+    ]);
+    g.add(new THREE.Mesh(glintGeo, M.glint));
+    var beak = gullBeak(0.255, 0.036, 0.050, M);
+    beak.position.set(0.878, 0.076, 0);
+    g.add(beak);
 
-    /* 날개 — 안쪽(팔) + 바깥쪽(손) 2단 관절, 캐머(아치) 단면 */
-    function camber(geo, off) {
-      var pos = geo.attributes.position;
-      for (var i = 0; i < pos.count; i++) {
-        var sy = pos.getY(i), sz = pos.getZ(i);      // shape: x=코드(앞날개 +), y=날개 길이(바깥 +)
-        pos.setZ(i, sz + off + 0.14 * Math.sin(Math.PI * Math.min(1, sy / 1.95)));
-      }
-      pos.needsUpdate = true; geo.computeVertexNormals();
-      return geo;
-    }
+    /* ③ 부채꼴 순백 꼬리 — 뒤로 납작하게 퍼진 쐐기판 */
+    var tail = new THREE.Mesh(gullTailGeo(0.300, 0.058, 0.215, 0.014), M.tail);
+    tail.position.set(-0.870, 0.030, 0);
+    tail.rotation.z = -0.05;
+    g.add(tail);
+
+    /* ④ 날개 — 안쪽(팔)+바깥쪽(손) 2단 관절 · 얇고 긴 칼날형 (손목에서 앞쪽으로 살짝 꺾인 M자) */
     function wing(sign) {
-      var pivot = new THREE.Group();              // 어깨 관절 (비행축 x 회전)
-      /* 안쪽 날개 — 길이 0.98 */
-      var s1 = new THREE.Shape();
-      s1.moveTo(0.30, 0.0);
-      s1.quadraticCurveTo(0.34, 0.52, 0.25, 0.98);
-      s1.lineTo(-0.34, 0.98);
-      s1.quadraticCurveTo(-0.40, 0.50, -0.24, 0.0);
-      s1.lineTo(0.30, 0.0);
-      var g1 = new THREE.ExtrudeGeometry(s1, { depth: 0.035, bevelEnabled: false, curveSegments: 14 });
-      g1.translate(0, 0, -0.0175);
-      var inner = new THREE.Mesh(camber(g1, 0), M.wing);
-      inner.rotation.x = -Math.PI / 2;
+      var pivot = new THREE.Group();              // 어깨 관절 — rotation.x 날갯짓 · rotation.y 접기
+      pivot.position.set(0.060, 0.118, 0);
+      var innerGeo = gullWingGeo(function (s) {
+        s.moveTo(0.255, 0.0);
+        s.quadraticCurveTo(0.310, 0.34, 0.262, 0.66);
+        s.quadraticCurveTo(0.235, 0.82, 0.190, 0.930);
+        s.lineTo(-0.205, 0.930);
+        s.quadraticCurveTo(-0.290, 0.60, -0.265, 0.34);
+        s.quadraticCurveTo(-0.245, 0.13, -0.205, 0.0);
+        s.lineTo(0.255, 0.0);
+      }, 0.020, -0.32, 0.32, [0.930, 0.5], 0, 0.030);
+      var inner = new THREE.Mesh(innerGeo, M.wing);
+      inner.rotation.x = -Math.PI / 2;            // shape +y(날개 길이) → 로컬 -z
       pivot.add(inner);
 
-      /* 바깥쪽 날개(손목 관절) — 길이 0.98, 뾰족한 끝. inner.rotation.x=-π/2 로 shape +y → 로컬 -z */
-      var outerP = new THREE.Group();
-      outerP.position.set(0, 0, -0.985);
-      var s2 = new THREE.Shape();
-      s2.moveTo(0.25, 0.0);
-      s2.quadraticCurveTo(0.24, 0.52, 0.06, 0.85);
-      s2.quadraticCurveTo(0.01, 0.94, -0.02, 0.98);
-      s2.quadraticCurveTo(-0.20, 0.76, -0.34, 0.52);
-      s2.quadraticCurveTo(-0.36, 0.24, -0.32, 0.0);
-      s2.lineTo(0.25, 0.0);
-      var g2 = new THREE.ExtrudeGeometry(s2, { depth: 0.03, bevelEnabled: false, curveSegments: 14 });
-      g2.translate(0, 0, -0.015);
-      var outer = new THREE.Mesh(camber(g2, 0), M.wingOuter);
+      var outerP = new THREE.Group();              // 손목 관절 — rotation.x 로 손목이 한 박자 늦게 꺾인다
+      outerP.position.set(0, 0, -0.930);
+      outerP.rotation.y = -0.17;                   // 갈매기 날개의 M자 — 손목에서 앞쪽으로 꺾임
+      var outerGeo = gullWingGeo(function (s) {
+        s.moveTo(0.190, 0.0);
+        s.quadraticCurveTo(0.175, 0.22, 0.085, 0.47);
+        s.quadraticCurveTo(0.010, 0.68, -0.105, 0.945);
+        s.quadraticCurveTo(-0.135, 0.68, -0.180, 0.45);
+        s.quadraticCurveTo(-0.245, 0.22, -0.205, 0.0);
+        s.lineTo(0.190, 0.0);
+      }, 0.016, -0.32, 0.32, [0.945, 0.5], 0.5, 0.028);
+      var outer = new THREE.Mesh(outerGeo, M.wing);
       outer.rotation.x = -Math.PI / 2;
       outerP.add(outer);
-      /* 검은 끝깃 — 위·아래 양쪽에 두어 아래에서 올려다봐도 보인다 */
-      var t = new THREE.Shape();
-      t.moveTo(0.08, 0.66);
-      t.quadraticCurveTo(0.01, 0.94, -0.02, 0.98);
-      t.quadraticCurveTo(-0.18, 0.78, -0.30, 0.60);
-      t.lineTo(0.08, 0.66);
-      var tg1 = new THREE.Mesh(camber(new THREE.ShapeGeometry(t, 10), 0.021), M.tip);
-      tg1.rotation.x = -Math.PI / 2; outerP.add(tg1);
-      var tg2 = new THREE.Mesh(camber(new THREE.ShapeGeometry(t, 10), -0.021), M.tip);
-      tg2.rotation.x = -Math.PI / 2; outerP.add(tg2);
       pivot.add(outerP);
 
       pivot.scale.z = sign;              // 좌우 날개 거울상
-      pivot.position.set(0.10, 0.055, 0);
       pivot.userData.sign = sign;
       pivot.userData.outer = outerP;
+      pivot.userData.py = 0.118;         // 어깨 기본 위치(접을 때 gullWingsPose 가 등 위로 올린다)
+      pivot.userData.pz = 0.0;
       return pivot;
     }
     var wl = wing(1), wr = wing(-1);
     g.add(wl); g.add(wr);
+
+    /* ④-b 착지하면 펼친 날개 대신 입는 '접힌 날개 껍질' — 등 곡면을 따라 옆구리까지 감싸고
+       꼬리 위로 뾰족하게 모인다(gullWingsPose 가 fold>0.8 일 때 펼친 날개와 바꿔 보여 준다) */
+    var foldShell = new THREE.Group();
+    var shellGeo = gullFoldedWingGeo(bodyProf, 0.095, 0.930, 0.355, 0.08, 0.007, 20, 7, 0.075);
+    [1, -1].forEach(function (sd) {
+      var sp = new THREE.Group();
+      sp.scale.z = sd;
+      sp.add(new THREE.Mesh(shellGeo, M.fold));
+      foldShell.add(sp);
+    });
+    foldShell.visible = false;
+    g.add(foldShell);
+
+    /* ⑤ 다리·물갈퀴 발 — 엉덩이 피벗: 서면 아래로(착지·먹기) · 날면 뒤로 접는다(userData.legs) */
+    var legsP = new THREE.Group();
+    legsP.position.set(-0.020, -0.120, 0);
+    var footGeo = gullFootGeo(0.115, 0.052, 0.012);
+    var feet = [];
+    [-1, 1].forEach(function (sd) {
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.235, 8), M.leg);
+      leg.position.set(0.000, -0.118, sd * 0.050);
+      legsP.add(leg);
+      var foot = new THREE.Mesh(footGeo, M.leg);
+      foot.position.set(0.000, -0.250, sd * 0.052);
+      foot.rotation.y = -sd * 0.16;
+      legsP.add(foot);
+      feet.push(foot);
+    });
+    g.add(legsP);
+
     g.scale.setScalar(scale || 0.9);
     g.userData.wings = [wl, wr];
+    g.userData.body = body;
+    g.userData.head = head;
+    g.userData.beak = beak;                       // (?v=173) 내부에 beakTip(Object3D) 보유
+    g.userData.beakTip = beak.userData.tip;
+    g.userData.tail = tail;
+    g.userData.legs = legsP;
+    g.userData.feet = feet;
+    g.userData.foldShell = foldShell;
+    g.userData.legsRestY = -0.120;
+    g.userData.footLocal = { x: 0.020, y: -0.370 };           // 서 있을 때 발바닥 접지점(로컬)
+    g.userData.beakTipLocal = { x: 0.878 + 0.255, y: 0.076 - 0.050 };   // 서 있을 때 부리 끝(로컬)
     return g;
   }
 

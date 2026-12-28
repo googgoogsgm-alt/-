@@ -2869,129 +2869,467 @@ function buildSeasideDeck() {
      내려앉고, 한쪽 새우깡 준비대에서 챙겨 던져 주면 다가와 쪼아 먹은 뒤
      하트·음표로 화답한다. 외부 파일 0 · 드로우콜 최소(InstancedMesh·mergeGeos).
    ══════════════════════════════════════════════════════════════ */
-function deckGullMats() {
-  if (TW._gullMats) return TW._gullMats;
-  function m(c, r, mt) {
-    var x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: mt || 0 });
-    x.color.convertSRGBToLinear();
-    return x;
+/* ══════════════════════════════════════════════════════════════
+   🕊️ (?v=173) 실물풍 갈매기 3D — 유선형 몸통(LatheGeometry · 등 회청색↔배 순백 캔버스
+   깃털 텍스처) · 칼날형 날개(ExtrudeGeometry · 은회색 덮깃 → 검은 첫째날개깃 + 흰 반점) ·
+   부채꼴 흰 꼬리 · 머리에 묻힌 반짝이는 눈 + 눈가 테 · 살짝 휜 노란 부리 + 아랫부리
+   붉은 반점(괭이갈매기) · 붉은주황 다리 + 삼각형 물갈퀴 발.
+   앉은 갈매기(makePerchedGull) · 나는 갈매기(makeGull, index.template.html) 공용 부품.
+   외부 파일 0 · 캔버스 텍스처 5장(몸통·흰깃·날개·접은날개·꼬리) 1회 생성 후 공유.
+   ══════════════════════════════════════════════════════════════ */
+function gullPaintTex(w, h, draw) {
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var c = cv.getContext('2d'); draw(c, w, h);
+  var t = new THREE.CanvasTexture(cv);
+  t.encoding = THREE.sRGBEncoding;
+  t.flipY = false;                         // 캔버스 첫 줄 = uv v 0
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  try { t.anisotropy = maxAniso || 4; } catch (e) {}
+  return t;
+}
+function gullRng(seed) {
+  var s = seed || 17301;
+  return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+function gullRealMats() {
+  if (TW._gullReal) return TW._gullReal;
+
+  /* ① 몸통 깃털 — 가로(u)=꼬리→목 길이, 세로(v)=둘레(0 등 · 0.5 배 · 1 등)
+     괭이갈매기: 가슴·배·목은 순백, 어깨~허리 등만 은회청색(#8c9baa~#a6b3bf) 맨틀 */
+  var bodyTex = gullPaintTex(256, 256, function (c, W, H) {
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0.00, '#68798a'); g.addColorStop(0.10, '#738596');
+    g.addColorStop(0.24, '#bcc8d3'); g.addColorStop(0.40, '#f2f6f9');
+    g.addColorStop(0.50, '#f8fafc');
+    g.addColorStop(0.60, '#f2f6f9'); g.addColorStop(0.76, '#bcc8d3');
+    g.addColorStop(0.90, '#738596'); g.addColorStop(1.00, '#68798a');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    /* 앞쪽(목·가슴)과 꼬리 뿌리는 흰빛으로 — 회색 맨틀은 어깨에서 꼬리 앞까지만 */
+    var g1 = c.createLinearGradient(W * 0.58, 0, W, 0);
+    g1.addColorStop(0, 'rgba(249,251,252,0)'); g1.addColorStop(0.5, 'rgba(249,251,252,0.86)');
+    g1.addColorStop(1, 'rgba(249,251,252,1)');
+    c.fillStyle = g1; c.fillRect(W * 0.58, 0, W * 0.42, H);
+    var g0 = c.createLinearGradient(0, 0, W * 0.15, 0);
+    g0.addColorStop(0, 'rgba(249,251,252,0.96)'); g0.addColorStop(1, 'rgba(249,251,252,0)');
+    c.fillStyle = g0; c.fillRect(0, 0, W * 0.15, H);
+    /* 깃털 비늘 결 — 작은 반원 겹침 */
+    var rnd = gullRng(17301);
+    for (var i = 0; i < 520; i++) {
+      var x = rnd() * W, y = rnd() * H, rw = 2.5 + rnd() * 3.5;
+      var top = Math.min(1, Math.abs(y / H - 0.5) * 2);
+      var str = top > 0.60 ? '90,104,118' : '170,182,194';
+      c.strokeStyle = 'rgba(' + str + ',' + (0.045 + rnd() * 0.075).toFixed(3) + ')';
+      c.lineWidth = 0.7 + rnd() * 0.7;
+      c.beginPath(); c.arc(x, y, rw, 0.12 * Math.PI, 0.88 * Math.PI); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,' + (0.02 + rnd() * 0.035).toFixed(3) + ')';
+      c.beginPath(); c.ellipse(x, y - rw * 0.35, rw * 0.85, rw * 0.55, 0, 0, Math.PI * 2); c.fill();
+    }
+  });
+
+  /* ② 흰 깃(머리·목·가슴) — 미세한 솜깃 결 */
+  var whiteTex = gullPaintTex(128, 128, function (c, W, H) {
+    c.fillStyle = '#f9fbfc'; c.fillRect(0, 0, W, H);
+    var rnd = gullRng(17302);
+    for (var i = 0; i < 280; i++) {
+      var x = rnd() * W, y = rnd() * H, l = 4 + rnd() * 7;
+      c.strokeStyle = 'rgba(176,188,200,' + (0.07 + rnd() * 0.11).toFixed(3) + ')';
+      c.lineWidth = 0.8 + rnd() * 0.8;
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 2, y + l * 0.5, x, y + l); c.stroke();
+    }
+    for (var j = 0; j < 70; j++) {
+      var xx = rnd() * W, yy = rnd() * H, r = 3 + rnd() * 4;
+      c.strokeStyle = 'rgba(170,184,196,0.11)'; c.lineWidth = 0.9;
+      c.beginPath(); c.arc(xx, yy, r, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    }
+  });
+
+  /* ③ 날개 한 장 텍스처(256×512) — 가로(u)=코드(0 뒤 가장자리 → 1 앞날개), 세로(v)=길이
+     위 절반 v 0~0.5 = 안쪽 날개(어깨→손목) · 아래 절반 v 0.5~1 = 바깥 날개(손목→날개끝) */
+  var wingTex = gullPaintTex(256, 512, function (c, W, H) {
+    var rnd = gullRng(17303);
+    /* 안쪽 날개 — 등과 이어지는 은회청색 덮깃, 뒤 가장자리는 흰빛 테 */
+    var gi = c.createLinearGradient(0, 0, W, 0);
+    gi.addColorStop(0.00, '#e4eaf0'); gi.addColorStop(0.09, '#aebcc9');
+    gi.addColorStop(0.30, '#7c8d9c'); gi.addColorStop(0.62, '#6b7c8b');
+    gi.addColorStop(0.92, '#58697a'); gi.addColorStop(1.00, '#75879a');
+    c.fillStyle = gi; c.fillRect(0, 0, W, H * 0.5);
+    /* 바깥 날개 — 은회색 → 끝쪽은 검은 첫째날개깃 */
+    var go = c.createLinearGradient(0, H * 0.5, 0, H);
+    go.addColorStop(0.00, '#6b7c8b'); go.addColorStop(0.26, '#5f7180');
+    go.addColorStop(0.42, '#3f4c58'); go.addColorStop(0.56, '#1d242b');
+    go.addColorStop(0.78, '#161c22'); go.addColorStop(1.00, '#0f1418');
+    c.fillStyle = go; c.fillRect(0, H * 0.5, W, H * 0.5);
+    /* 깃털 비늘 결 — 안쪽 날개 전체 + 바깥 날개의 회색 구간 */
+    for (var i = 0; i < 900; i++) {
+      var x = rnd() * W, y = rnd() * (H * 0.82);
+      var spanFrac = y < H * 0.5 ? y / (H * 0.5) : (y - H * 0.5) / (H * 0.5);
+      var rw = 4 + rnd() * 5;
+      var dark = spanFrac < 0.42 || y < H * 0.5;
+      c.strokeStyle = dark ? 'rgba(60,74,88,' + (0.05 + rnd() * 0.08).toFixed(3) + ')'
+                           : 'rgba(8,10,13,' + (0.16 + rnd() * 0.14).toFixed(3) + ')';
+      c.lineWidth = 0.7 + rnd() * 0.8;
+      c.beginPath(); c.arc(x, y, rw, 0.12 * Math.PI, 0.88 * Math.PI); c.stroke();
+      if (dark) {
+        c.fillStyle = 'rgba(255,255,255,' + (0.02 + rnd() * 0.04).toFixed(3) + ')';
+        c.beginPath(); c.ellipse(x, y - rw * 0.35, rw * 0.85, rw * 0.55, 0, 0, Math.PI * 2); c.fill();
+      }
+    }
+    /* 덮깃 줄 — 날개 길이를 따라 반복되는 깃털 겹침 줄 (안쪽·바깥쪽 회색 구간) */
+    for (var rr = 0; rr < 16; rr++) {
+      var ry = H * (0.035 + rr * 0.0305);
+      if (ry > H * 0.76) break;
+      c.strokeStyle = 'rgba(58,72,86,0.16)'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(W * 0.04, ry); c.quadraticCurveTo(W * 0.5, ry + 7, W * 0.97, ry + 2); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(W * 0.05, ry + 2.4); c.quadraticCurveTo(W * 0.5, ry + 9.4, W * 0.96, ry + 4.4); c.stroke();
+    }
+    /* 바깥 날개 회색 구간 뒤 가장자리(왼쪽) 흰 테 — 둘째날개 끝 무늬 */
+    var gw = c.createLinearGradient(0, 0, W * 0.24, 0);
+    gw.addColorStop(0, 'rgba(250,252,253,0.95)'); gw.addColorStop(1, 'rgba(250,252,253,0)');
+    c.save(); c.beginPath(); c.rect(0, H * 0.5, W * 0.24, H * 0.5 * 0.50); c.clip();
+    c.fillStyle = gw; c.fillRect(0, H * 0.5, W * 0.24, H * 0.5 * 0.50); c.restore();
+    /* 검은 첫째날개깃 갈래 — 손끝 쪽으로 뻗은 깃가닥 선 */
+    for (var k = 0; k < 7; k++) {
+      var qx = W * (0.10 + k * 0.115), qy0 = H * (0.52 + 0.02 * (k % 3));
+      var qx1 = W * (0.06 + k * 0.128), qy1 = H * (0.93 + 0.012 * (k % 2));
+      c.strokeStyle = k % 2 ? 'rgba(70,80,92,0.42)' : 'rgba(6,8,11,0.55)';
+      c.lineWidth = 2.2; c.beginPath(); c.moveTo(qx, qy0);
+      c.quadraticCurveTo((qx + qx1) / 2 + 6, (qy0 + qy1) / 2, qx1, qy1); c.stroke();
+    }
+    /* 흰 반점(미러) — 괭이갈매기 첫째날개깃 끝의 작은 흰 점 2개 */
+    c.fillStyle = 'rgba(247,250,252,0.96)';
+    c.beginPath(); c.ellipse(W * 0.58, H * 0.5 + H * 0.5 * 0.70, 27, 10, -0.22, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(W * 0.44, H * 0.5 + H * 0.5 * 0.885, 15, 5.5, -0.28, 0, Math.PI * 2); c.fill();
+  });
+
+  /* ④ 접은 날개 텍스처(256×128) — 가로(u)=어깨→날개끝, 세로(v)=등 중심선→옆구리 가장자리 */
+  var foldTex = gullPaintTex(256, 128, function (c, W, H) {
+    var g = c.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0.00, '#748595'); g.addColorStop(0.40, '#6a7b8b');
+    g.addColorStop(0.60, '#5e6f7f'); g.addColorStop(0.70, '#3a4653');
+    g.addColorStop(0.82, '#1b2229'); g.addColorStop(1.00, '#0f1418');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    /* 등 중심선 쪽(v 0)은 밝게 — 어깨 덮깃이 겹친 빛 */
+    var gt = c.createLinearGradient(0, 0, 0, H * 0.30);
+    gt.addColorStop(0, 'rgba(206,218,228,0.30)'); gt.addColorStop(1, 'rgba(206,218,228,0)');
+    c.fillStyle = gt; c.fillRect(0, 0, W, H * 0.30);
+    /* 옆구리 가장자리(v 1) 쪽은 짙게 */
+    var gv = c.createLinearGradient(0, H * 0.66, 0, H);
+    gv.addColorStop(0, 'rgba(52,64,78,0)'); gv.addColorStop(1, 'rgba(52,64,78,0.52)');
+    c.fillStyle = gv; c.fillRect(0, H * 0.66, W * 0.72, H * 0.34);
+    /* 깃털 겹침 — 길이 방향으로 이어지는 둥근 비늘 결 + 덮깃 줄무늬 */
+    var rnd = gullRng(17304);
+    for (var i = 0; i < 520; i++) {
+      var x = rnd() * W * 0.86, y = rnd() * H, rw = 4 + rnd() * 4.5;
+      var dark = x < W * 0.66;
+      c.strokeStyle = dark ? 'rgba(52,66,80,' + (0.07 + rnd() * 0.10).toFixed(3) + ')'
+                           : 'rgba(6,8,11,' + (0.22 + rnd() * 0.14).toFixed(3) + ')';
+      c.lineWidth = 0.7 + rnd() * 0.8;
+      c.beginPath(); c.arc(x, y, rw, 0.12 * Math.PI, 0.88 * Math.PI); c.stroke();
+      if (dark) {
+        c.fillStyle = 'rgba(255,255,255,' + (0.025 + rnd() * 0.04).toFixed(3) + ')';
+        c.beginPath(); c.ellipse(x, y - rw * 0.35, rw * 0.85, rw * 0.55, 0, 0, Math.PI * 2); c.fill();
+      }
+    }
+    /* 접힌 둘째날개 깃줄 — 길이를 따라 흐르는 옅은 줄 3개 */
+    for (var k = 1; k <= 3; k++) {
+      var yy = H * (0.18 + k * 0.2);
+      c.strokeStyle = 'rgba(60,74,88,0.16)'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(0, yy); c.quadraticCurveTo(W * 0.42, yy + 8, W * 0.72, yy + 16); c.stroke();
+    }
+    /* 흰 반점(미러) + 첫째날개깃 흰 끝 테 */
+    c.fillStyle = 'rgba(247,250,252,0.94)';
+    c.beginPath(); c.ellipse(W * 0.80, H * 0.34, 17, 5.5, 0.12, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(W * 0.70, H * 0.62, 10, 4, 0.1, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(238,242,246,0.55)'; c.fillRect(0, H * 0.93, W * 0.74, 2.5);
+  });
+
+  /* ⑤ 꼬리 텍스처(128×128) — 순백 부채꼴 · 깃대결 옅은 회색 줄 */
+  var tailTex = gullPaintTex(128, 128, function (c, W, H) {
+    c.fillStyle = '#f9fbfc'; c.fillRect(0, 0, W, H);
+    var rnd = gullRng(17305);
+    for (var i = 0; i < 200; i++) {
+      var x = rnd() * W, y = rnd() * H, l = 6 + rnd() * 10;
+      c.strokeStyle = 'rgba(168,180,192,' + (0.08 + rnd() * 0.10).toFixed(3) + ')';
+      c.lineWidth = 0.8 + rnd();
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + (x - W / 2) * 0.06, y + l); c.stroke();
+    }
+    /* 꼬리 끝 살짝 회색 빛 테 */
+    var g = c.createLinearGradient(0, H * 0.86, 0, H);
+    g.addColorStop(0, 'rgba(176,188,200,0)'); g.addColorStop(1, 'rgba(158,170,184,0.34)');
+    c.fillStyle = g; c.fillRect(0, H * 0.86, W, H * 0.14);
+  });
+
+  function std(o) {
+    var m = new THREE.MeshStandardMaterial(o);
+    if (o.color != null) m.color.convertSRGBToLinear();
+    return m;
   }
-  TW._gullMats = {
-    body: m(0xf7f9fb, 0.86, 0.02),      // 흰 가슴·몸통
-    back: m(0xc3ccd6, 0.88, 0.02),      // 회색 등·윗날개
-    tip: m(0x23282e, 0.80, 0.04),       // 검은 날개 끝
-    beak: m(0xf2c130, 0.45, 0.10),      // 노란 부리
-    leg: m(0xe8913a, 0.60, 0.05),       // 주황빛 다리·발
-    eye: m(0x11161c, 0.35, 0.20),
-    ring: m(0xd94b3a, 0.60, 0.0)        // 부리 끝 작은 붉은 점
+  TW._gullReal = {
+    body: new THREE.MeshStandardMaterial({ map: bodyTex, roughness: 0.86, metalness: 0.02 }),
+    white: new THREE.MeshStandardMaterial({ map: whiteTex, roughness: 0.86, metalness: 0.02 }),
+    wing: new THREE.MeshStandardMaterial({ map: wingTex, roughness: 0.82, metalness: 0.02, side: THREE.DoubleSide }),
+    fold: new THREE.MeshStandardMaterial({ map: foldTex, roughness: 0.84, metalness: 0.02, side: THREE.DoubleSide }),
+    tail: new THREE.MeshStandardMaterial({ map: tailTex, roughness: 0.86, metalness: 0.02, side: THREE.DoubleSide }),
+    beak: std({ color: 0xf2b22c, roughness: 0.42, metalness: 0.08 }),
+    beakRed: std({ color: 0xd6352a, roughness: 0.50, metalness: 0.02 }),
+    eye: std({ color: 0x10151a, roughness: 0.12, metalness: 0.30 }),
+    eyeRing: std({ color: 0xc0462c, roughness: 0.50, metalness: 0.04 }),
+    leg: std({ color: 0xea9a3a, roughness: 0.55, metalness: 0.04 }),
+    glint: new THREE.MeshBasicMaterial({ color: 0xffffff })
   };
-  return TW._gullMats;
+  return TW._gullReal;
+}
+
+/* 유선형 몸통 — 프로파일 [x(꼬리→목), r] 을 X축 둘레로 회전(LatheGeometry).
+   UV = (길이 u 0→1, 둘레 v: 등 0/1 · 옆 0.25/0.75 · 배 0.5) 로 다시 매핑 */
+function gullLatheBody(profile, seg) {
+  var pts = [], i;
+  for (i = 0; i < profile.length; i++) pts.push(new THREE.Vector2(Math.max(0.0006, profile[i][1]), profile[i][0]));
+  var geo = new THREE.LatheGeometry(pts, seg || 22);
+  geo.rotateZ(-Math.PI / 2);
+  var pos = geo.attributes.position, uv = geo.attributes.uv;
+  var x0 = profile[0][0], x1 = profile[profile.length - 1][0];
+  for (i = 0; i < pos.count; i++) {
+    var px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    var u = Math.min(1, Math.max(0, (px - x0) / (x1 - x0)));
+    var ang = Math.atan2(py, pz);
+    var v = ((Math.PI / 2 - ang) / (Math.PI * 2) + 1) % 1;
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+/* 칼날형 날개 한 장 — shape(x=코드: 앞+, y=날개 길이) → ExtrudeGeometry(두께 thin)
+   UV=(코드 u, 길이 v) 재매핑(vBase 0 안쪽날개 · 0.5 바깥날개 → 한 장 텍스처 512) · 캐머 아치 */
+function gullWingGeo(buildShape, thick, xmin, xmax, span, vBase, arch) {
+  var sh = new THREE.Shape(); buildShape(sh);
+  var geo = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false, curveSegments: 12 });
+  geo.translate(0, 0, -thick / 2);
+  var pos = geo.attributes.position, uv = geo.attributes.uv, i;
+  var spanW = (typeof span === 'number') ? span : (span[0] || 1);
+  var vSpan = (typeof span === 'number') ? 0.5 : (span[1] || 0.5);
+  for (i = 0; i < pos.count; i++) {
+    var x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    var ct = Math.min(1, Math.max(0, (x - xmin) / (xmax - xmin)));
+    if (arch) pos.setZ(i, z + arch * Math.sin(Math.PI * ct) * (0.35 + 0.65 * Math.min(1, y / spanW)));
+    var uu = Math.min(1, Math.max(0, (x - xmin) / (xmax - xmin)));
+    var vv = vBase + vSpan * Math.min(1, Math.max(0, y / spanW));
+    uv.setXY(i, uu, vv);
+  }
+  pos.needsUpdate = true; uv.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* 부채꼴 꼬리 — 납작한 쐐기판(ExtrudeGeometry). 로컬 -X(뒤)로 뻗고 Z 좌우 대칭 */
+function gullTailGeo(len, halfRoot, halfTip, thick) {
+  var sh = new THREE.Shape();
+  sh.moveTo(0, halfRoot);
+  sh.quadraticCurveTo(len * 0.55, halfRoot * 0.9 + halfTip * 0.55, len, halfTip);
+  sh.quadraticCurveTo(len * 1.03, 0, len, -halfTip);
+  sh.quadraticCurveTo(len * 0.55, -(halfRoot * 0.9 + halfTip * 0.55), 0, -halfRoot);
+  sh.lineTo(0, halfRoot);
+  var geo = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false, curveSegments: 10 });
+  geo.translate(0, 0, -thick / 2);
+  geo.rotateX(Math.PI / 2);           // (x,y,z) → (x,-z,y)
+  geo.rotateY(Math.PI);               // → (-x,-z,-y) : 뒤(-X)로 뻗고 두께는 Y
+  var pos = geo.attributes.position, uv = geo.attributes.uv;
+  for (var i = 0; i < pos.count; i++) {
+    var u = Math.min(1, Math.max(0, (-pos.getZ(i) + halfTip) / (2 * halfTip)));
+    var v = Math.min(1, Math.max(0, (-pos.getX(i)) / len));
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* 부리 — 살짝 아래로 휜 노란 윗부리 + 짧은 아랫부리 + 아랫부리 끝 붉은 반점.
+   로컬 +X 로 뻗는다 · beak.userData.tip(Object3D) = 부리 끝 */
+function gullBeak(len, r0, hook, M) {
+  var g = new THREE.Group();
+  function mand(lenK, rK, yOff, hookK) {
+    var L = len * lenK, pts = [], n = 8, i;
+    for (i = 0; i <= n; i++) {
+      var t = i / n;
+      var r = r0 * rK * (t < 0.5 ? 1 - 0.36 * (t / 0.5) : 0.64 * Math.pow(Math.max(0, 1 - (t - 0.5) / 0.5), 0.9) + 0.015);
+      pts.push(new THREE.Vector2(Math.max(0.0025, r), t * L));
+    }
+    var geo = new THREE.LatheGeometry(pts, 10);
+    geo.rotateZ(-Math.PI / 2);                   // +Y 축 → +X
+    var p = geo.attributes.position;
+    for (i = 0; i < p.count; i++) {
+      var x = p.getX(i), t2 = Math.max(0, Math.min(1, x / L));
+      p.setY(i, p.getY(i) * 0.84 + yOff - hook * hookK * Math.pow(t2, 2.3));
+      p.setZ(i, p.getZ(i) * 0.9);
+    }
+    p.needsUpdate = true; geo.computeVertexNormals();
+    return geo;
+  }
+  var upper = new THREE.Mesh(mand(1.0, 1.0, 0, 1.0), M.beak); g.add(upper);
+  var lower = new THREE.Mesh(mand(0.88, 0.70, -r0 * 0.40, 0.62), M.beak); g.add(lower);
+  var spot = new THREE.Mesh(new THREE.SphereGeometry(r0 * 0.42, 8, 6), M.beakRed);
+  spot.position.set(len * 0.79, -r0 * 0.44 - hook * 0.30, 0);
+  spot.scale.set(1.7, 0.9, 1.15);
+  g.add(spot);
+  var tip = new THREE.Object3D();
+  tip.position.set(len, -hook, 0);
+  g.add(tip);
+  g.userData.tip = tip; g.userData.upper = upper; g.userData.lower = lower;
+  return g;
+}
+
+/* 삼각형 물갈퀴 발 — heel(0,0) 에서 +X 로 세 발가락 · 막은 안쪽으로 오목(ExtrudeGeometry) */
+function gullFootGeo(len, spread, thick) {
+  var sh = new THREE.Shape();
+  sh.moveTo(0, 0.010);
+  sh.quadraticCurveTo(len * 0.45, spread * 0.30, len * 0.86, spread * 0.94);
+  sh.quadraticCurveTo(len * 0.80, spread * 0.52, len, 0.013);
+  sh.lineTo(len, -0.013);
+  sh.quadraticCurveTo(len * 0.80, -spread * 0.52, len * 0.86, -spread * 0.94);
+  sh.quadraticCurveTo(len * 0.45, -spread * 0.30, 0, -0.010);
+  sh.lineTo(0, 0.010);
+  var geo = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false, curveSegments: 8 });
+  geo.rotateX(Math.PI / 2);          // (x,y,z) → (x,-z,y): shape y → Z, 두께 z → -Y(0~-thick)
+  geo.translate(0, thick, 0);        // 발바닥(y=0) ~ 윗면(y=thick)
+  return geo;
+}
+
+/* 몸통 프로파일 [x, r] 에서 x 위치의 몸통 반지름(선형 보간 · 꼬리 뒤는 가늘게) */
+function gullBodyRadiusAt(profile, x) {
+  if (x <= profile[0][0]) return Math.max(0.018, profile[0][1] * 0.6);
+  for (var i = 1; i < profile.length; i++) {
+    if (x <= profile[i][0]) {
+      var a = profile[i - 1], b = profile[i], k = (x - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * k;
+    }
+  }
+  return profile[profile.length - 1][1];
+}
+/* 접힌 날개 껍질 — 몸통 둘레 곡면을 따라 등 양옆을 감싸며 뒤로 뾰족하게 모이는 날개(검은 끝깃).
+   uv: u = 어깨→날개끝(0→1), v = 등 중심선→옆구리 가장자리(0→1). 몸통 로컬 좌표계 그대로 만든다. */
+function gullFoldedWingGeo(profile, x0, len, w0, phi0, gap, nS, nT, lead) {
+  var n = nS || 16, m = nT || 5, pos = [], uv = [], idx = [], i, j;
+  var ld = lead || 0;
+  for (i = 0; i <= n; i++) {
+    var s = i / n;
+    var W = w0 * Math.pow(1 - s, 0.70) + 0.010;              // 어깨 아래 폭 → 끝은 뾰족
+    for (j = 0; j <= m; j++) {
+      var t = j / m;
+      var x = x0 - len * s - ld * t * t;                    // 앞 가장자리는 옆구리로 갈수록 부드럽게 뒤로 휜다
+      var R = Math.max(0.020, gullBodyRadiusAt(profile, x)) + gap;
+      var phi = phi0 + (W * t) / R;
+      pos.push(x, R * Math.cos(phi), R * Math.sin(phi));
+      uv.push(s, t);
+    }
+  }
+  for (i = 0; i < n; i++) {
+    for (j = 0; j < m; j++) {
+      var a = i * (m + 1) + j, b = a + m + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
 }
 
 /* 난간 기둥 위에 앉은 갈매기 — 발바닥이 로컬 y=0 에 닿는다(서 있는 자세) */
 function makePerchedGull(scale) {
-  var M = deckGullMats();
+  var M = gullRealMats();
   var g = new THREE.Group();
   var S = scale || 1;
 
-  /* ① 다리·발 — 기둥 꼭대기에 딛는다(y 0~0.10) */
+  /* ① 다리·물갈퀴 발 — 기둥 꼭대기에 딛는다(y 0~0.16), 몸통 아랫배에 빈틈없이 연결 */
+  var footGeo = gullFootGeo(0.082, 0.038, 0.010);
   [-1, 1].forEach(function (sd) {
-    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.009, 0.10, 7), M.leg);
-    leg.position.set(0.015, 0.05, sd * 0.052);
+    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0115, 0.165, 8), M.leg);
+    leg.position.set(0.006, 0.083, sd * 0.036);
+    leg.rotation.z = 0.07; leg.rotation.x = -sd * 0.08;
     g.add(leg);
-    var foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.014, 0.050), M.leg);
-    foot.position.set(0.045, 0.007, sd * 0.052);
+    var foot = new THREE.Mesh(footGeo, M.leg);
+    foot.position.set(0.010, 0, sd * 0.039);
+    foot.rotation.y = -sd * 0.20;
     g.add(foot);
-    [-1, 1].forEach(function (toe) {
-      var t = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.010, 0.012), M.leg);
-      t.position.set(0.075, 0.006, sd * 0.052 + toe * 0.014);
-      t.rotation.y = toe * 0.25;
-      g.add(t);
-    });
   });
 
-  /* ② 몸통 — 유선형 흰 몸(가슴이 앞으로 나오고 꼬리는 뒤로 처진다) */
+  /* ② 유선형 몸통 — 가슴 풍만 · 뒤로 매끈하게 좁아지는 LatheGeometry + 깃털 텍스처 */
   var bodyG = new THREE.Group();
-  bodyG.position.y = 0.235;
+  bodyG.position.y = 0.222;
   g.add(bodyG);
-  var body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 16), M.body);
-  body.scale.set(0.36, 0.20, 0.185);
-  body.rotation.z = 0.11;
+  var bodyProf = [
+    [-0.244, 0.002], [-0.228, 0.030], [-0.195, 0.058], [-0.130, 0.078], [-0.040, 0.086],
+    [0.045, 0.086], [0.105, 0.078], [0.150, 0.062], [0.180, 0.042], [0.190, 0.020], [0.193, 0.002]
+  ];
+  var body = new THREE.Mesh(gullLatheBody(bodyProf, 22), M.body);
   bodyG.add(body);
-  /* 회색 윗등·어깨 덮개깃 */
-  var back = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 14), M.back);
-  back.scale.set(0.315, 0.135, 0.17);
-  back.position.set(-0.045, 0.042, 0);
-  back.rotation.z = 0.11;
-  bodyG.add(back);
-  /* 꼬리 — 뒤로 뻗어 살짝 내려간 깃 */
-  var tail = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.20, 6), M.back);
-  tail.rotation.z = Math.PI / 2 + 0.42;
-  tail.position.set(-0.245, -0.005, 0);
-  tail.scale.set(0.5, 1, 1.35);
-  bodyG.add(tail);
-  var tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.075, 6), M.tip);
-  tailTip.rotation.z = Math.PI / 2 + 0.42;
-  tailTip.position.set(-0.325, -0.035, 0);
-  tailTip.scale.set(0.42, 1, 1.2);
-  bodyG.add(tailTip);
 
-  /* ③ 접은 날개 — 몸통 옆에 붙은 회색 판, 끝은 검정 날개깃 */
+  /* ③ 부채꼴 순백 꼬리 — 뒤로 살짝 내려가며 퍼진 쐐기판 */
+  var tail = new THREE.Mesh(gullTailGeo(0.215, 0.042, 0.105, 0.012), M.tail);
+  tail.position.set(-0.205, 0.012, 0);
+  tail.rotation.z = 0.10;
+  bodyG.add(tail);
+
+  /* ④ 접은 날개 — 등 둘레 곡면을 따라 옆구리까지 감싸며 뒤로 뾰족하게 모이는 날개(검은 끝깃+흰 반점)
+     피벗이 몸통 중심(0,0,0)이라 rotation.x 로 날개를 몸통 축 둘레로 들어 올린다(퍼덕·환영 몸짓) */
   var wings = [];
+  var foldGeo = gullFoldedWingGeo(bodyProf, 0.070, 0.470, 0.150, 0.10, 0.006, 18, 6, 0.050);
   [-1, 1].forEach(function (sd) {
     var wp = new THREE.Group();
-    wp.position.set(-0.005, 0.028, sd * 0.088);
-    var w = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), M.back);
-    w.scale.set(0.285, 0.090, 0.042);
-    w.rotation.z = 0.13;
-    wp.add(w);
-    var wt = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), M.tip);
-    wt.scale.set(0.105, 0.042, 0.036);
-    wt.position.set(-0.225, -0.032, 0);
-    wp.add(wt);
+    wp.scale.z = sd;
+    wp.add(new THREE.Mesh(foldGeo, M.fold));
     wp.userData.sd = sd;
     bodyG.add(wp);
     wings.push(wp);
   });
 
-  /* ④ 목·머리 — 따로 묶어 두리번거리게 한다(몸통 위로 목을 세운다) */
+  /* ⑤ 목·머리 — 몸통과 매끄럽게 이어지는 가는 목 + 둥글고 단정한 머리 */
   var neck = new THREE.Group();
-  neck.position.set(0.105, 0.100, 0);
+  neck.position.set(0.105, 0.052, 0);
   bodyG.add(neck);
-  var neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.052, 0.115, 10), M.body);
-  neckMesh.position.set(0.012, 0.045, 0);
-  neckMesh.rotation.z = -0.16;
+  var neckMesh = new THREE.Mesh(gullLatheBody([[-0.020, 0.052], [0.010, 0.043], [0.040, 0.032], [0.075, 0.029], [0.108, 0.033]], 14), M.white);
+  neckMesh.rotation.z = Math.PI / 2;             // +X → +Y : 목이 위로 선다
   neck.add(neckMesh);
-  var head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 14), M.body);
-  head.scale.set(0.115, 0.112, 0.104);
-  head.position.set(0.030, 0.118, 0);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), M.white);
+  head.scale.set(0.060, 0.058, 0.056);
+  head.position.set(0.038, 0.120, 0);
   neck.add(head);
-  var crown = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 12), M.back);
-  crown.scale.set(0.100, 0.072, 0.098);
-  crown.position.set(0.018, 0.145, 0);
-  neck.add(crown);
-  var beak = new THREE.Mesh(new THREE.ConeGeometry(0.030, 0.115, 8), M.beak);
-  beak.rotation.z = -Math.PI / 2 - 0.06;
-  beak.position.set(0.125, 0.112, 0);
-  neck.add(beak);
-  var beakDot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 5), M.ring);
-  beakDot.position.set(0.163, 0.104, 0);
-  neck.add(beakDot);
+  /* 눈 — 머리 측면에 자연스럽게 묻힌 작고 반짝이는 어두운 눈 + 붉은빛 눈가 테 + 작은 반짝임 */
   [-1, 1].forEach(function (sd) {
-    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 8, 6), M.eye);
-    eye.position.set(0.070, 0.128, sd * 0.062);
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 10, 8), M.eye);
+    eye.position.set(0.067, 0.132, sd * 0.0440);
     neck.add(eye);
-    var eyeRing = new THREE.Mesh(new THREE.TorusGeometry(0.0175, 0.004, 6, 10), M.tip);
-    eyeRing.position.set(0.070, 0.128, sd * 0.062);
-    eyeRing.rotation.y = Math.PI / 2;
-    neck.add(eyeRing);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.0112, 0.0019, 6, 14), M.eyeRing);
+    ring.position.set(0.067, 0.132, sd * 0.0458);
+    ring.rotation.y = sd * 0.34;
+    neck.add(ring);
+    var glint = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 6, 5), M.glint);
+    glint.position.set(0.0705, 0.1355, sd * 0.0522);
+    neck.add(glint);
   });
+  /* 부리 — 노란 살짝 휜 부리(+아랫부리 붉은 반점) · rotation.z 로 벌린다(기존 규약 유지) */
+  var beakPivot = new THREE.Group();
+  beakPivot.position.set(0.082, 0.110, 0);
+  var beakInner = new THREE.Group();
+  beakInner.rotation.z = Math.PI / 2;            // 부리 +X → +Y
+  var beakObj = gullBeak(0.135, 0.026, 0.032, M);
+  beakInner.add(beakObj);
+  beakPivot.add(beakInner);
+  beakPivot.rotation.z = -Math.PI / 2 - 0.06;
+  neck.add(beakPivot);
 
   g.scale.setScalar(S);
   g.userData.body = bodyG;
   g.userData.neck = neck;
   g.userData.wings = wings;
-  g.userData.beak = beak;             // (?v=171) 우는 몸짓 — 부리를 살짝 벌린다
+  g.userData.beak = beakPivot;          // (?v=171) 우는 몸짓 — 부리를 살짝 벌린다
+  g.userData.beakObj = beakObj;
+  g.userData.beakTip = beakObj.userData.tip;
   return g;
 }
 
@@ -3218,16 +3556,31 @@ function gullArcPos(from, to, up, k) {
     z: u * u * from.z + 2 * u * k * cz + k * k * to.z
   };
 }
-/* 나는 갈매기 날개 자세 — ang: 양력(+)·하강(-) 각, fold: 0(펌침)~1(접음) */
+/* (?v=173) 나는 갈매기 다리 자세 — tuck 0: 서기(물갈퀴 발이 데크에 닿음) ~ 1: 날 때 뒤로 접기 */
+function gullLegsPose(b, tuck) {
+  var L = b.g.userData.legs; if (!L) return;
+  var tk = tuck || 0;
+  L.rotation.z = -1.45 * tk;
+  var ft = b.g.userData.feet;                      // 물갈퀴 발끝은 뒤(-X)로 나란히 접힌다
+  if (ft) for (var i = 0; i < ft.length; i++) ft[i].rotation.z = -1.57 * tk;
+}
+/* 나는 갈매기 날개 자세 — ang: 활공·날갯짓 각(양수=위로 V), fold: 0(펼침)~1(등에 접기)
+   (?v=173) 새 칼날형 날개는 접을 때 어깨에서 뒤로 90° 가까이 돌리고 폭·길이를 줄여 등 위에 얹는다 */
 function gullWingsPose(b, ang, fold) {
   var wg = b.g.userData.wings;
   if (!wg || wg.length !== 2) return;
-  var f = fold || 0;
+  var f = fold || 0, fly = 1 - f;
+  var shell = b.g.userData.foldShell, useShell = f > 0.8;     // (?v=173) 착지 자세에선 접힌 날개 껍질로 바꿔 입는다
+  if (shell) shell.visible = useShell;
   for (var i = 0; i < 2; i++) {
     var w = wg[i], sd = w.userData.sign;
-    w.rotation.x = ang * sd;
-    w.rotation.y = sd * 1.15 * f;            // 접을 때는 날개를 뒤로 접어 몸통 옆에 붙인다
-    w.scale.z = sd * (1 - 0.58 * f);
+    w.visible = !useShell;
+    w.rotation.x = ang * sd * fly;
+    w.rotation.y = sd * 1.42 * fly;
+    w.rotation.z = 0;
+    w.scale.x = 1; w.scale.z = sd;
+    w.position.y = w.userData.py || 0.118; w.position.z = 0;
+    if (w.userData.outer) w.userData.outer.rotation.y = -0.17 * fly;   // 펼치면 손목이 앞으로 꺾인 M자
   }
 }
 function gullSpotTaken(x, z) {
@@ -3602,12 +3955,13 @@ function gullPerchTick(p, j, D, G, a, t, dt) {
         } else {
           var pi = Math.floor(ek / pd), pk = (ek % pd) / pd, down = Math.sin(pk * Math.PI);
           ud.neck.rotation.y = 0; ud.neck.rotation.x = 0;
-          /* (?v=172) ?v=171 은 목만 -0.9rad 젖혀 부리 끝이 데크 위 0.28m 허공에서 헛쪼기 했다.
-             몸통을 함께 숙여(body -1.1rad·목 -0.3rad) 부리 끝이 새우깡 위(≈0.04m)에서 멈춘다 — 머리 0.16m·몸통 0.10m 유지 */
-          ud.neck.rotation.z = 0.1 - 0.4 * down;          // 목을 숙여 쪼기
-          ud.body.rotation.z = -1.1 * down;               // 몸통을 앞으로 숙여 부리를 데크 가까이
+          /* (?v=173) 새 실물형 몸통·부리 비율로 재실측 — 몸통 -0.62rad·목 -0.35rad 숙임 + 0.012m 살짝 들며 쪼면
+             부리 끝이 새우깡 윗면(데크 +0.074) 위 ≈0.03m(데크 +0.105)에서 멈추고, 몸 어느 부분도
+             데크 아래로 내려가지 않는다(발바닥 +0.012 → min.y - DECK_Y > 0) */
+          ud.neck.rotation.z = 0.1 - 0.40 * down;         // 목을 숙여 쪼기
+          ud.body.rotation.z = -0.70 * down;              // 몸통을 앞으로 숙여 부리를 데크 가까이
           ud.body.rotation.x = 0;
-          g.position.y = DECK_Y;
+          g.position.y = DECK_Y + 0.012 * down;
           ud.wings[0].rotation.x = -s0 * 0.16; ud.wings[1].rotation.x = -s1 * 0.16;
           f.mesh.scale.setScalar(1.3 * Math.max(0.03, 1 - (pi + down) / 4));
           if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06 + 0.35 * down;
@@ -3843,8 +4197,25 @@ function buildDeckGulls(deckGroup, DECK_Y) {
   gullInjectCss();
   TW.deckGulls = { fly: fly, perch: perch };
   TW.gullState = gullPlayState;      // 검증용 — __G.TW.gullState()
+  /* (?v=173) 검증용 키트 — 갈매기 부품·자세 함수를 단독으로 그려 볼 수 있게 공개 */
+  TW.gullKit = { mats: gullRealMats, lathe: gullLatheBody, wing: gullWingGeo, tail: gullTailGeo,
+    beak: gullBeak, foot: gullFootGeo, wingsPose: gullWingsPose, legsPose: gullLegsPose, perched: makePerchedGull };
 }
 
+/* (?v=173) 검증용 — 갈매기 메시 최저점·부리 끝 월드 높이 (DECK_Y 기준 상대값, m) */
+function gullMeasure(g, tipObj, DECK_Y) {
+  g.updateMatrixWorld(true);
+  var v = new THREE.Vector3(), m = 1e9;
+  g.traverse(function (o) {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+    for (var q = o; q; q = q.parent) if (!q.visible) return;
+    var pos = o.geometry.attributes.position;
+    for (var i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (v.y < m) m = v.y; }
+  });
+  var ty = null;
+  if (tipObj) ty = tipObj.getWorldPosition(v).y;
+  return { minY: +(m - DECK_Y).toFixed(4), tipY: ty == null ? null : +(ty - DECK_Y).toFixed(4) };
+}
 /* 검증용 — 교감·착지·새우깡 상태 스냅샷 */
 function gullPlayState() {
   var G = TW.gullPlay, D = TW.deckGulls;
@@ -3858,13 +4229,17 @@ function gullPlayState() {
     fxOn: G.fx.filter(function (x) { return x.on; }).length,
     counts: counts,
     perch: D.perch.map(function (p) {
+      var pm = gullMeasure(p.g, p.g.userData.beakTip, G.DECK_Y);
       return { x: p.home.x, z: p.home.z, mode: p.mode, phase: p.phase || '', act: p.act ? p.act.kind : null,
         y: +p.g.position.y.toFixed(3), neckYaw: +p.g.userData.neck.rotation.y.toFixed(2),
         neckPitch: +p.g.userData.neck.rotation.z.toFixed(2), wingX: +p.g.userData.wings[0].rotation.x.toFixed(2),
-        near: !!p.wasNear, gx: +p.g.position.x.toFixed(2), gz: +p.g.position.z.toFixed(2) };
+        near: !!p.wasNear, gx: +p.g.position.x.toFixed(2), gz: +p.g.position.z.toFixed(2),
+        minY: pm.minY, beakTipY: pm.tipY, bodyZ: +p.g.userData.body.rotation.z.toFixed(3) };
     }),
     fly: D.fly.map(function (b) {
+      var fm = (b.mode !== 'circle' && b.mode !== 'takeoff') ? gullMeasure(b.g, b.g.userData.beakTip, G.DECK_Y) : { minY: null, tipY: null };
       return { mode: b.mode, x: +b.g.position.x.toFixed(2), y: +b.g.position.y.toFixed(2), z: +b.g.position.z.toFixed(2), lo: +b.lo.toFixed(3), landLo: +b.landLo.toFixed(3),
+        scale: +b.g.scale.x.toFixed(3), rotZ: +b.g.rotation.z.toFixed(3), minY: fm.minY, beakTipY: fm.tipY,
         spot: b.spot ? { x: b.spot.x, z: b.spot.z, rail: !!b.spot.rail } : null };
     })
   };
@@ -3936,6 +4311,7 @@ function updateDeckGulls(dt) {
       var glideAng = b.glide + Math.sin(t * 0.4 + b.ph) * 0.02;
       var ang = glideAng + w * (flapAng - glideAng);
       gullWingsPose(b, ang, 0);
+      gullLegsPose(b, 1);                        // (?v=173) 날 때는 다리를 뒤로 접는다
     } else if (b.mode === 'approach') {
       var ak = Math.min(1, (t - b.t0) / b.dur);
       var ke = ak * ak * (3 - 2 * ak) * 0.35 + ak * 0.65;
@@ -3950,6 +4326,7 @@ function updateDeckGulls(dt) {
       b.g.rotation.x = 0;
       var flare = ak > 0.78 ? (ak - 0.78) / 0.22 : 0;
       gullWingsPose(b, 0.32 + Math.sin(t * 15 + b.ph) * 0.5 * (1 - flare) + flare * 0.8, 0.15 + flare * 0.45);
+      gullLegsPose(b, ak < 0.55 ? 1 : Math.max(0, 1 - (ak - 0.55) / 0.35));   // 착지 직전 다리를 내민다
       if (ak >= 1) {
         b.mode = 'landed'; b.phase = 'idle';
         b.g.scale.setScalar(b.landScale);
@@ -3964,6 +4341,7 @@ function updateDeckGulls(dt) {
       var bob = Math.max(0, Math.sin(t * 0.9 + b.ph) - 0.93) * 0.35;
       b.g.position.y = b.to.y + Math.sin(t * 1.5 + b.ph) * 0.004 + bob * 0.04;
       gullWingsPose(b, 1.1, 1);
+      gullLegsPose(b, 0);
       var want = b.faceRest;
       if (a) {
         var ddx = a.x - b.to.x, ddz = a.z - b.to.z;
@@ -3989,6 +4367,7 @@ function updateDeckGulls(dt) {
       b.g.position.x += wdx / wd * mv; b.g.position.z += wdz / wd * mv;
       b.g.position.y = b.to.y + Math.abs(Math.sin((t + b.hopPh) * Math.PI / 0.36)) * 0.085;
       gullWingsPose(b, 1.05, 0.95);
+      gullLegsPose(b, 0);
     } else if (b.mode === 'eat') {
       var fe = b.food;
       if (!fe || fe.state !== 'landed') { b.mode = 'linger'; b.food = null; b.g.rotation.z = 0; b.g.position.set(b.eatX != null ? b.eatX : b.to.x, b.to.y, b.eatZ != null ? b.eatZ : b.to.z); b.leaveAt = Math.max(b.leaveAt, t + 2.4); continue; }
@@ -4001,19 +4380,27 @@ function updateDeckGulls(dt) {
         gullChirp('happy');
       } else {
         var pi = Math.floor(ek / pd), pk = (ek % pd) / pd, down = Math.sin(pk * Math.PI);
-        /* (?v=172) ?v=171 은 몸통 중심을 기준으로 -0.6rad 젖혀 머리·부리 끝이 데크 아래 0.16~0.20m 파묻혔다.
-           배 밑면 피벗(로컬 0.30, -0.185)을 축으로 최대 -0.24rad 만 숙이고 0.03(로컬) 들어올려
-           부리 끝이 새우깡 바로 위(≈0.04m)에서 멈춘다 — 머리 0.03m·몸통 0.02m·다리 위로 유지 */
-        var th = -0.24 * down, cth = Math.cos(th), sth = Math.sin(th);
-        var sc = b.g.scale.x, PX = 0.30, PY = -0.185;
-        var pdx = sc * (PX - (PX * cth - PY * sth));
-        var pdy = sc * (PY - (PX * sth + PY * cth)) + 0.03 * sc * down;
-        var psi = b.g.rotation.y;
-        b.g.position.x = (b.eatX != null ? b.eatX : b.to.x) + pdx * Math.cos(psi);
-        b.g.position.z = (b.eatZ != null ? b.eatZ : b.to.z) - pdx * Math.sin(psi);
-        b.g.position.y = b.to.y + pdy;
+        /* (?v=173) 새 실물형 몸통·다리(발바닥 로컬 y=-0.372)에 맞춰 재실측 — 발바닥 접지점을 축으로
+           몸을 앞으로만 숙여(θ) 부리 끝이 새우깡 윗면(데크 +0.074) 위 ≈0.03m(데크 +0.106)에서 멈추고
+           깃·발 어느 부분도 데크 아래로 내려가지 않는다(발바닥 +0.010·down 살짝 들림 → min.y - DECK_Y > 0) */
+        var sc = b.g.scale.x;
+        var FL = b.g.userData.footLocal, TL = b.g.userData.beakTipLocal;
+        var dxT = TL.x - FL.x, dyT = TL.y - FL.y;
+        var RR = Math.sqrt(dxT * dxT + dyT * dyT), PHI = Math.atan2(dyT, dxT);
+        var lift = 0.014 * down;
+        var want = Math.max(-0.6, Math.min(0.35, (0.106 - lift) / sc / RR));
+        var th = down * (Math.asin(Math.min(1, want)) - PHI);
+        var cth = Math.cos(th), sth = Math.sin(th);
+        var rfx = FL.x * cth - FL.y * sth, rfy = FL.x * sth + FL.y * cth;
+        var psi = b.g.rotation.y, ex = (b.eatX != null ? b.eatX : b.to.x), ez = (b.eatZ != null ? b.eatZ : b.to.z);
+        b.g.position.x = ex - sc * rfx * Math.cos(psi);
+        b.g.position.z = ez + sc * rfx * Math.sin(psi);
+        b.g.position.y = (b.to.y + sc * FL.y) + lift - sc * rfy;   // b.to.y + sc*FL.y = 데크
         b.g.rotation.z = th;
         gullWingsPose(b, 1.05, 0.95);
+        gullLegsPose(b, 0);
+        var ft2 = b.g.userData.feet;                 // (?v=173) 몸을 숙여도 물갈퀴 발은 데크에 납작하게 붙는다
+        if (ft2) for (var fi2 = 0; fi2 < ft2.length; fi2++) ft2[fi2].rotation.z = -th;
         fe.mesh.scale.setScalar(1.3 * Math.max(0.03, 1 - (pi + down) / 4));
       }
     } else if (b.mode === 'happy') {
@@ -4025,6 +4412,7 @@ function updateDeckGulls(dt) {
         b.g.position.y = b.to.y + Math.sin(hk * Math.PI) * 0.15;
         b.g.rotation.z = 0.12 * Math.sin(hk * Math.PI);
         gullWingsPose(b, 0.3 + Math.abs(Math.sin(t * 16)) * 0.75 * Math.sin(hk * Math.PI), 0.15 * Math.sin(hk * Math.PI));
+        gullLegsPose(b, 0);
       }
     } else if (b.mode === 'takeoff') {
       var tk = Math.min(1, (t - b.t0) / b.dur);
@@ -4036,6 +4424,7 @@ function updateDeckGulls(dt) {
       if (Math.abs(thx) + Math.abs(thz) > 1e-5) b.g.rotation.y = Math.atan2(-thz, thx);
       b.g.rotation.z = 0.12; b.g.rotation.x = 0;
       gullWingsPose(b, 0.35 + Math.sin(t * 16 + b.ph) * 0.55, Math.max(0, tk - 0.55) * 2.2);
+      gullLegsPose(b, Math.min(1, tk * 2.2));
       if (tk >= 1) {
         b.az = b.resumeAz - t * b.sp; b.mode = 'circle'; b.spot = null; b.food = null; b.restUntil = t + 5;
         b.g.scale.setScalar(b.baseScale);
