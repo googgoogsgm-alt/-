@@ -3374,6 +3374,7 @@ function gullAssignFood(f, t) {
     });
     D.fly.forEach(function (b) {
       if (b.mode !== 'landed' && b.mode !== 'linger') return;
+      if (b.spot && b.spot.rail) return;          // (?v=172) 난간에 앉은 갈매기는 데크의 새우깡 우선권에서 제외
       var d = Math.hypot(b.g.position.x - f.to.x, b.g.position.z - f.to.z);
       if (d < bd && d < 9) { bd = d; best = b; }
     });
@@ -3601,10 +3602,12 @@ function gullPerchTick(p, j, D, G, a, t, dt) {
         } else {
           var pi = Math.floor(ek / pd), pk = (ek % pd) / pd, down = Math.sin(pk * Math.PI);
           ud.neck.rotation.y = 0; ud.neck.rotation.x = 0;
-          ud.neck.rotation.z = 0.1 - 1.0 * down;          // 목을 푹 숙여 쪼기
-          ud.body.rotation.z = -0.2 * down;
+          /* (?v=172) ?v=171 은 목만 -0.9rad 젖혀 부리 끝이 데크 위 0.28m 허공에서 헛쪼기 했다.
+             몸통을 함께 숙여(body -1.1rad·목 -0.3rad) 부리 끝이 새우깡 위(≈0.04m)에서 멈춘다 — 머리 0.16m·몸통 0.10m 유지 */
+          ud.neck.rotation.z = 0.1 - 0.4 * down;          // 목을 숙여 쪼기
+          ud.body.rotation.z = -1.1 * down;               // 몸통을 앞으로 숙여 부리를 데크 가까이
           ud.body.rotation.x = 0;
-          g.position.y = DECK_Y - 0.004 * down;
+          g.position.y = DECK_Y;
           ud.wings[0].rotation.x = -s0 * 0.16; ud.wings[1].rotation.x = -s1 * 0.16;
           f.mesh.scale.setScalar(1.3 * Math.max(0.03, 1 - (pi + down) / 4));
           if (ud.beak) ud.beak.rotation.z = -Math.PI / 2 - 0.06 + 0.35 * down;
@@ -3969,7 +3972,7 @@ function updateDeckGulls(dt) {
       b.g.rotation.y = gullTurn(b.g.rotation.y, want, dt * 2.6);
       b.g.rotation.z = 0.012 * Math.sin(t * 0.8 + b.ph) - 0.22 * bob;
       b.g.rotation.x = 0;
-      if (!b.food) {
+      if (!b.food && !(b.spot && b.spot.rail)) {      // (?v=172) 난간에 앉은 갈매기는 공중 걷기로 새우깡을 쫓지 않는다
         var fnd = gullFindFood(b, b.g.position, 8.5, t);
         if (fnd) { b.food = fnd; b.mode = 'walk'; b.g.rotation.z = 0; continue; }
       }
@@ -3979,24 +3982,37 @@ function updateDeckGulls(dt) {
       if (!fw || fw.state !== 'landed') { if (fw && fw.claim === b) fw.claim = null; b.food = null; b.mode = 'landed'; b.leaveAt = Math.max(b.leaveAt, t + 5); continue; }
       var wdx = fw.to.x - b.g.position.x, wdz = fw.to.z - b.g.position.z, wd = Math.hypot(wdx, wdz);
       b.g.rotation.set(0, Math.atan2(-wdz, wdx), 0);
-      if (wd < 0.55) { b.mode = 'eat'; b.eatT0 = t; continue; }
-      var mv = Math.min(wd - 0.42, dt * 1.0);
+      /* (?v=172) 부리 끝 도달거리는 착지 몸집(0.50~0.68배)에 따라 0.56~0.76m — 몸집에 맞는 자리에서 멈춘다 */
+      var reach = 1.12 * b.g.scale.x;
+      if (wd < reach + 0.05) { b.mode = 'eat'; b.eatT0 = t; b.eatX = b.g.position.x; b.eatZ = b.g.position.z; continue; }
+      var mv = Math.min(wd - (reach - 0.02), dt * 1.0);
       b.g.position.x += wdx / wd * mv; b.g.position.z += wdz / wd * mv;
       b.g.position.y = b.to.y + Math.abs(Math.sin((t + b.hopPh) * Math.PI / 0.36)) * 0.085;
       gullWingsPose(b, 1.05, 0.95);
     } else if (b.mode === 'eat') {
       var fe = b.food;
-      if (!fe || fe.state !== 'landed') { b.mode = 'linger'; b.food = null; b.g.rotation.z = 0; b.leaveAt = Math.max(b.leaveAt, t + 2.4); continue; }
+      if (!fe || fe.state !== 'landed') { b.mode = 'linger'; b.food = null; b.g.rotation.z = 0; b.g.position.set(b.eatX != null ? b.eatX : b.to.x, b.to.y, b.eatZ != null ? b.eatZ : b.to.z); b.leaveAt = Math.max(b.leaveAt, t + 2.4); continue; }
       var ek = t - b.eatT0, pd = 0.4, tot = 4 * pd;
       if (ek >= tot) {
         gullEatDone(fe, t); b.food = null;
         b.mode = 'happy'; b.happyT0 = t;
+        b.g.rotation.z = 0; b.g.position.set(b.eatX != null ? b.eatX : b.to.x, b.to.y, b.eatZ != null ? b.eatZ : b.to.z);
         gullSpawnFx(fe.to.x, fe.to.y + 0.45, fe.to.z, 'heart');
         gullChirp('happy');
       } else {
         var pi = Math.floor(ek / pd), pk = (ek % pd) / pd, down = Math.sin(pk * Math.PI);
-        b.g.rotation.z = -0.6 * down;
-        b.g.position.y = b.to.y - 0.015 * down;
+        /* (?v=172) ?v=171 은 몸통 중심을 기준으로 -0.6rad 젖혀 머리·부리 끝이 데크 아래 0.16~0.20m 파묻혔다.
+           배 밑면 피벗(로컬 0.30, -0.185)을 축으로 최대 -0.24rad 만 숙이고 0.03(로컬) 들어올려
+           부리 끝이 새우깡 바로 위(≈0.04m)에서 멈춘다 — 머리 0.03m·몸통 0.02m·다리 위로 유지 */
+        var th = -0.24 * down, cth = Math.cos(th), sth = Math.sin(th);
+        var sc = b.g.scale.x, PX = 0.30, PY = -0.185;
+        var pdx = sc * (PX - (PX * cth - PY * sth));
+        var pdy = sc * (PY - (PX * sth + PY * cth)) + 0.03 * sc * down;
+        var psi = b.g.rotation.y;
+        b.g.position.x = (b.eatX != null ? b.eatX : b.to.x) + pdx * Math.cos(psi);
+        b.g.position.z = (b.eatZ != null ? b.eatZ : b.to.z) - pdx * Math.sin(psi);
+        b.g.position.y = b.to.y + pdy;
+        b.g.rotation.z = th;
         gullWingsPose(b, 1.05, 0.95);
         fe.mesh.scale.setScalar(1.3 * Math.max(0.03, 1 - (pi + down) / 4));
       }
