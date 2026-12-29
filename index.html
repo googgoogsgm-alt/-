@@ -36784,7 +36784,7 @@
     cache: [], CACHE_MAX: 20, TTS_TIMEOUT: 2500,   // 단독 /tts 가 2.5초 안에 못 오면 브라우저 음성으로 바로 넘어간다(말풍선과 음성의 시차 제거)
     /* (?v=177) 끊김 없는 전체 읽기 — 서버 withTts 목소리는 앞 180자까지만 담겨 오므로 짧은 문장에만 쓰고,
        긴 답변은 문장 조각(자연 목소리 ≤240자 · 브라우저 음성 ≤80자)으로 나눠 끝까지 잇는다. */
-    INLINE_TTS_SAFE: 170, INLINE_TTS_CHARS: 180, AUDIO_CHUNK_MAX: 240, BROWSER_CHUNK_MAX: 80, FIRST_CHUNK_TIMEOUT: 4200, PREFETCH_TIMEOUT: 8000,
+    INLINE_TTS_SAFE: 170, INLINE_TTS_CHARS: 180, AUDIO_CHUNK_MAX: 240, BROWSER_CHUNK_MAX: 80, FIRST_CHUNK_TIMEOUT: 4200, PREFETCH_TIMEOUT: 15000,
     q: null, utt: null, log: [], onTrace: null,
     lastVoiceMode: '', lastEnd: '',
     init: function () {
@@ -36929,7 +36929,6 @@
       SPEAK.q = SPEAK.newQ(seq, who, chunks, tts, onDone, natural);
       SPEAK.trace('say', { who: who || 'lua', len: clean.length, chunks: chunks.length, natural: natural, inline: false, head: clean.slice(0, 28) });
       SPEAK.step();
-      if (natural && SPEAK.q && SPEAK.q.chunks.length > 1) SPEAK.prefetchQ(SPEAK.q, 1);   // 첫 조각을 기다리는 동안 다음 조각 미리 받기
       return true;
     },
 
