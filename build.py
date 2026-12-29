@@ -58,7 +58,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "174"
+LAZY_VER = "175"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -106,7 +106,8 @@ LAZY_DEPS = {
                  "animateSeatedAny", "chairmanRemembered", "chatName", "cnFetchJson", "cnFmtDur", "dkdLoad",
                  "dkdReward", "exchClose", "exchOpen", "exchPaintKiosk", "hideOverlay", "makeFigure",
                  "makeRabbitFigure", "maxAniso", "pnlLoad", "setActiveZone", "showOverlay", "state",
-                 "teleport", "toast", "trKstDate", "updateBlink"],
+                 "teleport", "toast", "trKstDate", "updateBlink", "makeVisitorFigure", "savedAvatarShape",
+                 "savedAvatarColor"],
         "tower": ["twLuxMats"],
     },
     "paraglide": {

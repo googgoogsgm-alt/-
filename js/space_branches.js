@@ -1,8 +1,8 @@
-/* space_branches.js — ?v=174 1단계-B 지연 로딩 청크 · 원본 src/space_branches.js · build.py 가 생성(직접 수정하지 말 것) */
+/* space_branches.js — ?v=175 1단계-B 지연 로딩 청크 · 원본 src/space_branches.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
-var $ = G.$; var CN_PIPED = G.CN_PIPED; var DKD = G.DKD; var MAT = G.MAT; var PANELS = G.PANELS; var PNL = G.PNL; var SPACE_AUDIO = G.SPACE_AUDIO; var animateFigure = G.animateFigure; var animateSeatedAny = G.animateSeatedAny; var chairmanRemembered = G.chairmanRemembered; var chatName = G.chatName; var cnFetchJson = G.cnFetchJson; var cnFmtDur = G.cnFmtDur; var dkdLoad = G.dkdLoad; var dkdReward = G.dkdReward; var exchClose = G.exchClose; var exchOpen = G.exchOpen; var exchPaintKiosk = G.exchPaintKiosk; var hideOverlay = G.hideOverlay; var makeFigure = G.makeFigure; var makeRabbitFigure = G.makeRabbitFigure; var maxAniso = G.maxAniso; var pnlLoad = G.pnlLoad; var setActiveZone = G.setActiveZone; var showOverlay = G.showOverlay; var state = G.state; var teleport = G.teleport; var toast = G.toast; var trKstDate = G.trKstDate; var updateBlink = G.updateBlink; var twLuxMats = G.twLuxMats;
+var $ = G.$; var CN_PIPED = G.CN_PIPED; var DKD = G.DKD; var MAT = G.MAT; var PANELS = G.PANELS; var PNL = G.PNL; var SPACE_AUDIO = G.SPACE_AUDIO; var animateFigure = G.animateFigure; var animateSeatedAny = G.animateSeatedAny; var chairmanRemembered = G.chairmanRemembered; var chatName = G.chatName; var cnFetchJson = G.cnFetchJson; var cnFmtDur = G.cnFmtDur; var dkdLoad = G.dkdLoad; var dkdReward = G.dkdReward; var exchClose = G.exchClose; var exchOpen = G.exchOpen; var exchPaintKiosk = G.exchPaintKiosk; var hideOverlay = G.hideOverlay; var makeFigure = G.makeFigure; var makeRabbitFigure = G.makeRabbitFigure; var maxAniso = G.maxAniso; var pnlLoad = G.pnlLoad; var setActiveZone = G.setActiveZone; var showOverlay = G.showOverlay; var state = G.state; var teleport = G.teleport; var toast = G.toast; var trKstDate = G.trKstDate; var updateBlink = G.updateBlink; var makeVisitorFigure = G.makeVisitorFigure; var savedAvatarShape = G.savedAvatarShape; var savedAvatarColor = G.savedAvatarColor; var twLuxMats = G.twLuxMats;
 /* ══════════════════════════════════════════════════════════════════════════
    🚀 (?v=100) 우주 포털 · 🌙 달 분점 · 🔴 화성 분점 · 1~2초 시간 터널
    ──────────────────────────────────────────────────────────────────────────
@@ -53,7 +53,7 @@ var SPB = {
      · 로봇: 골반 아래(0.525)가 판에 닿도록 y=1.20 → 발(회전 뒤 y +0.50)이 판 위 1.70 에 닿는다
      · 토끼: 골반 아래(0.402)가 판에 닿도록 y=1.32 (복셀 비율이 달라 따로 둔다) */
   seat: { x: 0, z: 0.16 },
-  seatY: { robot: 1.20, rabbit: 1.32 },
+  seatY: { robot: 1.20, rabbit: 1.32, gull: 1.28, researcher: 1.20, trader: 1.20 },
   rideRv: null,            // 타고 있는 로버 기록
   face: 0,                 // 아바타가 바라보는 방향
   known: {},               // 이번 방문에서 이미 만든 아바타
@@ -2686,7 +2686,10 @@ function spbFigure(kind) {
   try { isChair = chairmanRemembered(); } catch (e) {}
   var nm = '';
   try { nm = chatName(); } catch (e) {}
-  var fig = isChair ? makeRabbitFigure({ name: nm }) : makeFigure({ accent: 0x56c8f0, name: nm });
+  var fig;
+  if (isChair) fig = makeRabbitFigure({ name: nm });
+  else if (typeof makeVisitorFigure === 'function' && typeof savedAvatarShape === 'function') fig = makeVisitorFigure(savedAvatarShape(), savedAvatarColor(), nm);   // 🎭 (?v=175) 방문자가 고른 4종 캐릭터·6색
+  else fig = makeFigure({ accent: 0x56c8f0, name: nm });
   fig.group.visible = false;
   fig.group.rotation.y = isFinite(SPB.face) ? SPB.face : 0;
   sc.add(fig.group);
