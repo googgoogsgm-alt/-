@@ -35839,10 +35839,13 @@
     var body = (fromVoice || DESK_CHAT.convo) ? text : text.split('\n')[0];
     extra = extra || {};
     /* (?v=177) 서버 인라인 목소리(withTts)는 앞 180자까지만 담겨 온다 —
-       답변 전체가 그 안에 들어올 때만 그대로 쓰고, 더 길면 잘린 소리를 트는 대신
-       SPEAK 이 문장 단위 조각으로 끝까지 읽는다. */
+       짧은 답변(≤170자)은 그대로 0초 재생, 긴 답변은 앞 180자를 그 소리로 즉시 읽고 나머지를 이어 읽는다
+       (inlinePrefix — 말로 듣는 대화에서 읽는 본문이 답변 전체일 때만. 첫 줄만 읽는 경우엔 잘린 소리를 쓰지 않는다). */
     var audio = extra.audio || null;
-    if (audio && audio.audioBase64 && cleanForSpeech(text).length > SPEAK.INLINE_TTS_SAFE) audio = null;
+    if (audio && audio.audioBase64 && cleanForSpeech(text).length > SPEAK.INLINE_TTS_SAFE) {
+      if (cleanForSpeech(body) === cleanForSpeech(text)) audio = { audioBase64: audio.audioBase64, mimeType: audio.mimeType, inlinePrefix: true };
+      else audio = null;
+    }
     var started = SPEAK.say(body, who, {
       mode: fromVoice ? 'voice' : '',
       onDone: function () { deskAutoListen(); },
@@ -36543,7 +36546,7 @@
     cache: [], CACHE_MAX: 20, TTS_TIMEOUT: 2500,   // 단독 /tts 가 2.5초 안에 못 오면 브라우저 음성으로 바로 넘어간다(말풍선과 음성의 시차 제거)
     /* (?v=177) 끊김 없는 전체 읽기 — 서버 withTts 목소리는 앞 180자까지만 담겨 오므로 짧은 문장에만 쓰고,
        긴 답변은 문장 조각(자연 목소리 ≤240자 · 브라우저 음성 ≤80자)으로 나눠 끝까지 잇는다. */
-    INLINE_TTS_SAFE: 170, AUDIO_CHUNK_MAX: 240, BROWSER_CHUNK_MAX: 80, PREFETCH_TIMEOUT: 6000,
+    INLINE_TTS_SAFE: 170, INLINE_TTS_CHARS: 180, AUDIO_CHUNK_MAX: 240, BROWSER_CHUNK_MAX: 80, FIRST_CHUNK_TIMEOUT: 4200, PREFETCH_TIMEOUT: 8000,
     q: null, utt: null, log: [], onTrace: null,
     lastVoiceMode: '', lastEnd: '',
     init: function () {
@@ -36652,6 +36655,8 @@
       var seq = ++SPEAK.seq;
       SPEAK.lastVoiceMode = who || 'lua';
       SPEAK.speaking = true;
+      /* 문장 단위 조각 — 자연 목소리(/tts)는 240자, 브라우저 음성은 80자 */
+      var natural = (opts.preferNatural !== false && !isLocalFile() && !!deskEndpoint());
       /* 0순위 — 짧은 문장 + 인라인 목소리(또는 같은 문장 캐시): 0초 지연으로 바로 재생 */
       var pre = (opts.audio && opts.audio.audioBase64) ? opts.audio : SPEAK.cached(who, clean);
       if (pre && pre.audioBase64 && clean.length <= SPEAK.INLINE_TTS_SAFE) {
@@ -36663,8 +36668,22 @@
         SPEAK.step();
         return true;
       }
-      /* 문장 단위 조각 — 자연 목소리(/tts)는 240자, 브라우저 음성은 80자 */
-      var natural = (opts.preferNatural !== false && !isLocalFile() && !!deskEndpoint());
+      /* 0.5순위 — 긴 답변 + 인라인 목소리(서버 withTts 는 앞 180자까지): 앞 180자는 받은 소리로 즉시(0초) 재생하고,
+         나머지 문장은 그 소리가 나는 동안 /tts 로 미리 받아 이어 읽는다 — 잘린 소리만 틀고 끝나지 않는다. */
+      if (pre && pre.audioBase64 && opts.audio && opts.audio.inlinePrefix) {
+        var preText = clean.slice(0, SPEAK.INLINE_TTS_CHARS).replace(/[\s,.;:]+$/, '');
+        var rest = clean.slice(SPEAK.INLINE_TTS_CHARS).replace(/^\s+/, '');
+        var restChunks = rest ? SPEAK.chunkText(rest, natural ? SPEAK.AUDIO_CHUNK_MAX : SPEAK.BROWSER_CHUNK_MAX) : [];
+        var qchunks = [preText].concat(restChunks);
+        var qtts = [true];
+        for (var qi = 0; qi < restChunks.length; qi++) qtts.push(natural);
+        var qp = SPEAK.newQ(seq, who, qchunks, qtts, onDone, natural);
+        qp.audio[0] = { mimeType: pre.mimeType || 'audio/wav', audioBase64: String(pre.audioBase64) };
+        SPEAK.q = qp;
+        SPEAK.trace('say', { who: who || 'lua', len: clean.length, chunks: qchunks.length, natural: natural, inline: true, prefix: true, head: clean.slice(0, 28) });
+        SPEAK.step();
+        return true;
+      }
       var chunks = SPEAK.chunkText(clean, natural ? SPEAK.AUDIO_CHUNK_MAX : SPEAK.BROWSER_CHUNK_MAX);
       if (!chunks.length) { SPEAK.speaking = false; return false; }
       var tts = [];
@@ -36672,6 +36691,7 @@
       SPEAK.q = SPEAK.newQ(seq, who, chunks, tts, onDone, natural);
       SPEAK.trace('say', { who: who || 'lua', len: clean.length, chunks: chunks.length, natural: natural, inline: false, head: clean.slice(0, 28) });
       SPEAK.step();
+      if (natural && SPEAK.q && SPEAK.q.chunks.length > 1) SPEAK.prefetchQ(SPEAK.q, 1);   // 첫 조각을 기다리는 동안 다음 조각 미리 받기
       return true;
     },
 
@@ -36763,7 +36783,7 @@
       var url = deskEndpoint();
       if (!cfg || !url || typeof fetch !== 'function') { q.failed[i] = true; SPEAK.flushQ(q, i); return; }
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var waitMs = (i === 0) ? SPEAK.TTS_TIMEOUT : SPEAK.PREFETCH_TIMEOUT;
+      var waitMs = (i === 0) ? SPEAK.FIRST_CHUNK_TIMEOUT : SPEAK.PREFETCH_TIMEOUT;
       var timer = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} }, waitMs);
       fetch(url, {
         method: 'POST',
@@ -36806,6 +36826,12 @@
       if (!q.tts[j] || q.audio[j] || q.failed[j] || q.waiters[j]) return;
       SPEAK.fetchAudioQ(q, j, null);
     },
+    /* 지금 재생 중인 조각 다음의 '자연 목소리' 조각 하나를 미리 받아 둔다(브라우저 음성 조각은 건너뜀) */
+    prefetchAheadQ: function (q, i) {
+      for (var j = i + 1; j < q.chunks.length; j++) {
+        if (q.tts[j]) { SPEAK.prefetchQ(q, j); return; }
+      }
+    },
 
     /* Gemini 목소리 조각 재생 — 끝나면(또는 실패하면) 다음 조각으로 */
     playAudioQ: function (q, i) {
@@ -36834,7 +36860,7 @@
       a.onended = function () { fin('done'); };
       a.onerror = function () { fin('error'); };
       SPEAK.armGuard(q.seq, q.chunks[i], fin);
-      SPEAK.prefetchQ(q, i + 1);
+      SPEAK.prefetchAheadQ(q, i);
       try {
         var p = a.play();
         if (p && typeof p.catch === 'function') p.catch(function () { fin('error'); });
@@ -36892,6 +36918,7 @@
         });
         SPEAK.trace('browser', { i: i, len: text.length });
         SPEAK.armGuard(q.seq, text, fin);
+        SPEAK.prefetchAheadQ(q, i);      // 이 조각을 말하는 동안 다음 자연 목소리 조각을 미리 받는다
         speechSynthesis.speak(u);
       } catch (e) {
         fin('error');
