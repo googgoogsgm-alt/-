@@ -3519,7 +3519,9 @@ function gullInjectCss() {
   if (document.getElementById('gullSnackCss')) return;
   var st = document.createElement('style'); st.id = 'gullSnackCss';
   st.textContent = [
-    '#gullSnackBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));z-index:14;display:none;align-items:center;gap:5px;border:1.5px solid rgba(255,214,122,.9);background:linear-gradient(140deg,rgba(122,38,12,.92),rgba(70,20,8,.92));color:#fff1cf;font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.2px;border-radius:999px;padding:9px 15px;line-height:1.2;box-shadow:0 8px 22px rgba(4,10,20,.42);white-space:nowrap;-webkit-tap-highlight-color:transparent;cursor:pointer;backdrop-filter:blur(6px)}',
+    /* 📱 (?v=174) 회장님 지시 "캐릭터 가리는 단추는 항상 제일밑으로" — 새우깡 챙기기/주기/던지기 단추가 bottom 98px 에서 캐릭터 다리를 가리던 것을
+       맨 아래(고지 줄 바로 위 24px · 조이스틱 ↔ 오른쪽 단추 줄 사이 안전 칸 가운데 = left calc(50% - 10px))로 내렸다. */
+    '#gullSnackBtn{position:fixed;left:calc(50% - 10px);transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:14;display:none;align-items:center;gap:5px;border:1.5px solid rgba(255,214,122,.9);background:linear-gradient(140deg,rgba(122,38,12,.92),rgba(70,20,8,.92));color:#fff1cf;font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.2px;border-radius:999px;padding:9px 15px;line-height:1.2;box-shadow:0 8px 22px rgba(4,10,20,.42);white-space:nowrap;-webkit-tap-highlight-color:transparent;cursor:pointer;backdrop-filter:blur(6px)}',
     '#gullSnackBtn.show{display:inline-flex}',
     '#gullSnackBtn:active{transform:translateX(-50%) scale(.95)}',
     'body.modal-open #gullSnackBtn,body.tower-view #gullSnackBtn,body.dk-zen #gullSnackBtn,body.dk-riding #gullSnackBtn,body.dk-island #gullSnackBtn,body.pg-fly #gullSnackBtn,body.ddl-show-active #gullSnackBtn{display:none!important}',

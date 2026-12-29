@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 📱 (?v=174) 캐릭터 가림 버튼 하단 이동·크기 정렬 — 회장님 실기기 캡처 2장(2026-12-29 10:20~10:21 · 17036 해변 데크 "⚡ 독도 선착장으로 · 🧘 파도 소리만"이 캐릭터 몸통을 가림 · 17038 "🦐 새우깡 챙기기"가 다리를 가림) + 지시 "캐릭터 가리는 단추는 항상 제일밑으로 하고 부득이 한 경우 항상 작은 버튼이 위로 큰 버튼은 아래에 배치해" ① 해변데크·다리 위 칩 바(#dkChips, dokdo_walk.js 인라인 CSS): bottom 142px → 24px(고지 줄 위 · 조이스틱 끝 96px↔오른쪽 단추 줄 사이 안전 칸 가운데 left calc(50% - 10px)) · 390px 폭 안전 칸(약 178px)보다 두 단추 합(208px)이 넓어 세로 쌓기 — 작은 🧘 파도 소리만(92px) 위(order 1) · 큰 ⚡ 빠른 이동(107px) 아래(order 2) · 패딩 5px 9px → 4px 8px ② 🦐 새우깡 챙기기/주기/던지기(#gullSnackBtn, tower.js): bottom 98px → 24px · left calc(50% - 10px) (폭 119px → 좌우 조이스틱·1인칭·독도라이트와 겹침 0) ③ 오른쪽 단추 줄 피라미드: ✨ 독도라이트(order 0, 102px)가 1인칭(59px) 위에 있던 것을 뒤집어 — #btn-view order 0(위) · #btn-dokdolight order 1(맨 아래) ④ 다리 끝 선착장에서 「E ⛴ 배 타기」 알약(#dkNear, 58px)이 함께 뜨면 body.dk-near-on 으로 칩 바를 66px 로 올려 겹침 0 (탑승 중 가로 칩 바는 ?v=170 그대로 24px) ⑤ 토스트(#toast) word-break:keep-all — "갈매기가 새우깡을 맛 / 있게 먹었어요!" 어색한 줄바꿈 수정 ⑥ ?v=173 갈매기·기존 단추 기능·데이터 JSON 무수정 · build.py LAZY_VER 173→174 -->
 <!-- 🕊️ (?v=173) 해변 데크 갈매기 실물풍 3D 업그레이드 — 회장님 제보(2026-12-29 01:7x · 사진 17028 "잘 먹어 헌데 갈매기가 좀더 갈매기 다운 모습으로 만들어 봐 / 화면에서는 실뭉치 처럼 보여 / 3D로 좀더 실물 처럼 만들어") ① 원인: v171 모델은 흰 구(몸통·가슴·목·머리)·회색 타원(등·날개)·검은 원뿔(꼬리끝)을 겹친 캡슐 덩어리라 앉은 자세에서 날개가 접혀 실뭉치처럼 보이고, 검은 날개끝만 얼룩처럼 튀어나왔다 ② 새 부품(tower.js gullRealMats·gullLatheBody·gullWingGeo·gullTailGeo·gullBeak·gullFootGeo·gullFoldedWingGeo — 앉은 갈매기 makePerchedGull·나는 갈매기 makeGull 공용, 외부 파일 0·캔버스 텍스처 5장 공유): 유선형 몸통 LatheGeometry(가슴 풍만→꼬리로 매끈하게 좁아짐 · UV=(길이,둘레) 재매핑으로 등 은회청색 #68798a~#738596 ↔ 배 순백 그라데이션 깃털 캔버스 텍스처) · 머리·가는 목 · 머리에 묻힌 작은 반짝이는 눈+붉은 눈가 테 · 살짝 휜 노란 부리(아랫부리 끝 붉은 반점) · 부채꼴 순백 꼬리(ExtrudeGeometry 쐐기판) ③ 날개: 실뭉치 구·타원체 제거 → 얇은 칼날형 ExtrudeGeometry(캐머 아치) 안쪽(팔)+바깥쪽(손) 2단 관절 · 손목이 앞으로 꺾인 M자 · 한 장 텍스처(안쪽 은회색 덮깃→바깥쪽 검은 첫째날개깃+흰 반점 2개+둘째날개 흰 테) · 날 때는 넓게 펴지고 내려앉으면(fold>0.8) 몸통 둘레 곡면을 따라 등·옆구리를 감싸며 뒤로 뾰족하게 모이는 '접힌 날개 껍질'(gullFoldedWingGeo · 검은 끝깃+흰 반점)로 바꿔 입는다 ④ 다리: 붉은주황 다리 + 삼각형 물갈퀴 발(ExtrudeGeometry 세 발가락 막) — 앉은 갈매기는 난간 기둥 윗면(y=0)에 접지, 나는 갈매기는 날 때 뒤로 접고 착지 직전 펴며(userData.legs·gullLegsPose) 착지하면 몸집 비례(landLo=lo*0.5)로 발이 데크에 닿는다(접지 오차 <0.005m) ⑤ 기존 ?v=171/?v=172 동작 보존: 교감(welcome·hop·tilt·nod·call·flap·♪) · 하늘 갈매기 착지·비행·이륙 · 새우깡 준비대·던지기·먹기·하트·토스트 100% 유지 ⑥ eat 최하점 재실측(전 프레임 모니터 · 새우깡 윗면=데크+0.074m): 앉은 갈매기 몸통 -0.70rad·목 -0.30rad + 0.012m 들며 쪼기 → 최하점 min.y-DECK = +0.0117m · 부리 끝 0.1096m(새우깡 위 +0.036m) / 착지 갈매기 발바닥 접지 피벗으로 몸을 숙임(각도 자동 풀이)·물갈퀴 발은 데크에 납작 · 0.014m 들며 쪼기 → 최하점 min.y-DECK = +0.017m · 부리 끝 0.1060m(새우깡 위 +0.032m) · 전 프레임 데크 아래 0 ⑦ 성능: 갈매기 9마리(비행 7·앉은 2) 추가 드로우콜 53 · 10,220 삼각형(기존과 같은 수준 · 텍스처 5장 1회 생성 공유 · 외부 요청 0) ⑧ 검증(로컬 390×844): 콘솔·페이지 에러 0 · HTTP 실패 0 · 기존 교감·착지·먹기 체크 전부 통과 · build.py LAZY_VER 172→173 · 데이터 JSON 무수정 -->
 <!-- 🪨 (?v=168) 독도 지형 무료 3D 에셋(PBR) 적용 — 회장님 지시(2026-12-27) "독도 지형을 무료 3D 에셋 활용 재시행 하고 독도국제무역 빌딩에도 활용 가능한지 검토 현재보다 낳으면 바꿔" ① 원인: (?v=149) 지연 청크 분리 뒤 paraglide 의 pgEnhanceDokdo 가 buildDokdo 시점에 아직 없어 한 번도 불리지 않았다(isl.userData.pgEnhanced=false) → 독도 암석 31개는 정점 색 + flatShading 뿐(맵·노멀·러프니스 0 · 9,820 삼각형) — 가까이서 보면 회색 다면체 ② 조사: 실제 독도 DEM — 국토지리정보원·VWorld 공개 DEM/3D 는 제한(로그인·공개제한) · AWS Terrain Tiles(Terrarium) z15 최고 92.5m(실제 서도 168.5m) · Copernicus GLO-30 37.6m → 실루엣이 오히려 나빠져 미채택 · Sketchfab/3D Warehouse 독도 모델은 라이선스 불명확·로그인 필요로 제외 · Poly Haven CC0 암석 GLB(coast/cliff 26~37MB)는 용량 과다·실루엣 불일치로 미채택 ③ 적용: Poly Haven CC0 「Rock Face 04」 1K 3장(알베도·노멀 GL·ARM) + 「Mossy Rock」 512 2장 → assets/dokdo_rock_*.webp · dokdo_moss_*.webp(합 860,018 B) — 지오메트리 위치·높이·암석 목록(userData.rocks)·걷기·연락선 항로·해국/나무/등대 레이캐스트는 그대로, 재질만 PBR(map+normalMap+roughnessMap · 정점 색 층리 밴딩을 0.62~1.08 배율로 유지 · flatShading 해제) ④ UV: 비인덱스 이코사 암석은 면별 탄젠트 평면 UV(늘어남 0 · 로컬 8m 타일) · Cone 암봉은 원래 둘레 UV 를 타일 배수로 확대 — 원통·구·박스 UV 에서 생기던 극·경사면 "나무결" 늘어남 제거 ⑤ 분할: 밑동 3개 Icosahedron detail 3→9(320→2,000 삼각형) · 암봉 Cone 9×5→18×10(90→360) — 독도 삼각형 9,820→16,534 · 독도 1× 화면 71,966→77,084(+7%) ⑥ 능선 이끼 구체 2재질(단색 녹색) → Mossy Rock 알베도+노멀(녹색 틴트) ⑦ 트윈타워: 200층 내부(3F·27F·108F·120F·200F)·스카이 브리지·엘리베이터·미디어파사드(사진 레이저 쇼)가 절차 코드(src/tower.js)와 결합 → 외부 무료 빌딩 GLB 본체 교체 부적합 · 로비·데크 소품도 이미 설치됨 → 본체·구조 무변경 ⑧ 검증(로컬 390×844): 독도 암석 31개 PBR 31/31 · 나무 16그루 착지 · 등대 -2.93m 묻힘 · 해국 잎 9·꽃 27 부유 0 · 걷기 7,218점 전부 상판 위 · 연락선 외곽 항로 충돌 0(최소 측면 3.5m) · 콘솔 에러 0 · 데이터 파일·apps/·vendor/ 무수정 · build.py LAZY_VER 167→168 · 텍스처 출처·라이선스 assets/dokdo_rock_LICENSE.txt -->
 <!-- 🛠️ (?v=167) 독도 해국 꽃송이 잎 착지 + 독도 섬·연락선 화면 단추 정리 — 회장님 실기기 캡처 제보(2026-12-27 14:17 · 2장: 16972 "바위 위 하얀것 뭐야 하늘에 떠 있네 / 필요 없는 단추 삭제 / 달,화성 분점.정지.파도소리만.독도라이트 등") ① 해국(갯국) 군락: 꽃송이(Icosahedron 0.085)를 잎 중심 위 0.22~0.40m · 가로 ±0.3m 에 줄기 없이 띄워 잎 윗면(중심 +0.17m) 위 허공에 흰 덩어리가 둥둥 떠 보였다 → 초록 잎을 먼저 배치한 뒤 잎 메시에 위→아래 Raycaster 를 쏴 실제 잎 윗면을 찾고 꽃 중심을 그 표면에 0.02m 묻어 박음(발자국 반지름 0.05~0.27m 안쪽 · 못 찾으면 중심 위) — 허공 부유 0개(DK.flowers.floating · __gallery.dokdo.state().flowers 로 수치 공개) ② 독도 섬·연락선 탑승 화면(body.dk-island · body.dk-riding, dokdo_walk.js 가 매 프레임 갱신): 상단 「🚀 달·화성 분점」(#spb-chip) · 「✨ 독도라이트」(#btn-dokdolight) 숨김 · 연락선 칩 바는 ⚓ 내리기 · 📸 엽서만(⏸ 정지/▶ 다시 운항 삭제 → 한 바퀴 완주 후 3.2초 정박 뒤 자동 재출항 R.autoAt) · 🧘 파도 소리만은 독도 섬 하단 바·연락선 바에서 숨김(다리 위·입구에서는 유지) · 🔍 줌 알약은 미니맵 바로 아래(top 204px)로 비켜 이름표와 겹침 회피 ③ 유지: KO/EN/JA · 관리 · 전체(중앙홀) · 해변데크 · 채팅 · 조이스틱 · 1인칭/3인칭 · 배 타기/내리기 · 해변데크로 · 자동 산책 · 📸 엽서 · 미니맵 · 중앙홀·해변데크의 달·화성 분점 칩·독도라이트 단추 ④ ?v=166 깃발 금장 받침·27F/108F 패드 숨김·암석 착지·연락선 항로 무변경 · 데이터 파일·apps/ 무수정 · build.py LAZY_VER 166→167 -->
@@ -275,7 +276,7 @@
   /* (?v=70) 오른쪽 단추 줄은 위에서 아래로 작은 것 → 큰 것 순서(피라미드)로 쌓는다.
      1인칭(가장 좁음) → 앉기 → DKD → 보물찾기(가장 넓음) → 인사 줄.
      층·방과 상관없이 같은 순서를 유지해 들쭉날쭉하지 않게 한다. */
-  #fabs > #btn-view{order:1}
+  #fabs > #btn-view{order:0}
   /* 🔮 (?v=110) 3F 반대 변곡 단추 — 피라미드 두 번째(1인칭 바로 아래). 3층에서만 보인다. */
   #fabs > #btn-fi{order:2}
   /* 🔮 (?v=137) 3F 유리 돔 미래관 단추 — 3층+PIN 인증에서만. 반대 변곡 아래·제일 넓게(피라미드) */
@@ -306,7 +307,8 @@
      (?v=161) 회장님 지시 "화면에 필요없는 단추 독도라이트 삭제" — 1층 실내(중앙홀·전시실)에서는
      숨기고, 200층 타워가 실제로 보이는 야외 해변데크(body.ddl-deck · twOnDeck())에서만 보인다.
      타워 전경(드론 뷰)은 기존 #ddlTv 단추로 그대로 조작한다. */
-  #fabs > #btn-dokdolight{order:0}
+  /* (?v=174) 작은 단추 위 · 큰 단추 아래 — 1인칭(59px)이 위(order 0), ✨ 독도라이트(102px)가 맨 아래(order 1) */
+  #fabs > #btn-dokdolight{order:1}
   #btn-dokdolight{display:none;pointer-events:auto;border:1.2px solid rgba(201,162,39,.85);background:linear-gradient(140deg,#0c1a2c,#19304a);
     color:#f6e3a3;font-size:11.5px;padding:8px 11px;border-radius:13px;box-shadow:var(--shadow);white-space:nowrap}
   body.ddl-deck #btn-dokdolight{display:flex}
@@ -1057,7 +1059,8 @@
 
   #toast{position:fixed;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translate(-50%,-8px);
     z-index:35;background:var(--navy-solid);color:#fff;font-size:13px;font-weight:700;padding:11px 17px;border-radius:12px;
-    opacity:0;transition:all .24s ease;pointer-events:none;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+    opacity:0;transition:all .24s ease;pointer-events:none;box-shadow:var(--shadow);max-width:88vw;text-align:center;
+    word-break:keep-all;overflow-wrap:break-word}   /* (?v=174) 「맛 / 있게」처럼 낱말 가운데서 줄이 바뀌지 않게 */
   #toast.show{opacity:1;transform:translate(-50%,0)}
   /* 2층에서는 회의 바·창밖 전환 바 아래로 — 바를 가리지 않게 */
   body.floor-2 #toast{top:calc(176px + env(safe-area-inset-top))}

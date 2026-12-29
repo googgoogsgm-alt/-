@@ -1268,15 +1268,24 @@ function dkInjectCss() {
   if (document.getElementById('dkStyle')) return;
   var st = document.createElement('style'); st.id = 'dkStyle';
   st.textContent = [
-    '#dkChips{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(142px + env(safe-area-inset-bottom));z-index:13;display:none;flex-wrap:nowrap;gap:5px;justify-content:center;width:max-content;max-width:96vw;pointer-events:none}',
+    /* 📱 (?v=174) 회장님 지시 "캐릭터 가리는 단추는 항상 제일밑으로 하고 부득이 한 경우 항상 작은 버튼이 위로 큰 버튼은 아래에 배치해"
+       — 해변데크·다리 위 칩(⚡ 빠른 이동 · 🧘 파도 소리만)이 bottom 142px 에서 캐릭터 몸통·다리를 가리던 것을
+       맨 아래(하단 고지 줄 바로 위 24px · 왼쪽 조이스틱 끝 96px ↔ 오른쪽 단추 줄 시작까지의 안전 칸 가운데)로 내렸다.
+       390px 폭에서 두 단추를 나란히 두면 안전 칸(약 178px)보다 넓어(208px) 겹치므로 세로로 쌓는다 —
+       작은 단추(🧘 파도 소리만 92px)가 위(order 1) · 큰 단추(⚡ 독도 선착장으로 등 107px)가 아래(order 2). */
+    '#dkChips{position:fixed;left:calc(50% - 10px);transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:13;display:none;flex-direction:column;align-items:center;flex-wrap:nowrap;gap:4px;justify-content:center;width:max-content;max-width:96vw;pointer-events:none}',
     '#dkChips.show{display:flex}',
-    '#dkChips button{pointer-events:auto;border:1px solid rgba(240,210,122,.8);background:rgba(9,22,38,.86);color:#f6e3a3;font-family:inherit;font-size:10.5px;font-weight:900;border-radius:999px;padding:5px 9px;line-height:1.25;box-shadow:0 4px 12px rgba(4,10,20,.30);white-space:nowrap;-webkit-tap-highlight-color:transparent}',
+    '#dkChips button{pointer-events:auto;border:1px solid rgba(240,210,122,.8);background:rgba(9,22,38,.86);color:#f6e3a3;font-family:inherit;font-size:10.5px;font-weight:900;border-radius:999px;padding:4px 8px;line-height:1.25;box-shadow:0 4px 12px rgba(4,10,20,.30);white-space:nowrap;-webkit-tap-highlight-color:transparent}',
     '#dkChips button:active{transform:scale(.96)}',
     '#dkChips button.on{background:linear-gradient(140deg,#f6e3a3,#d9bd63);color:#241c00}',
-    /* ⚓ (?v=170) 회장님 지시 "내리기 엽서 버튼을 밑으로 내려 배치" — 연락선 탑승 중(body.dk-riding) 「⚓ 내리기 · 📸 엽서」 두 단추를
-       맨 아래(왼쪽 조이스틱 ↔ 오른쪽 1인칭 단추 사이 · 하단 고지 줄 위 24px)로 내린다. 선실·유리창을 가리지 않고,
-       정박 중 「E ⛴ 배 타기 · 독도 연락선」 알약(58px)과도 세로 간격을 둔다. 다리 위·입구의 칩 바(142px)는 그대로. */
-    'body.dk-riding #dkChips{bottom:calc(24px + env(safe-area-inset-bottom))}',
+    '#dkChipZen{order:1}#dkChipFast{order:2}#dkChipAuto{order:1}#dkChipShot{order:2}',
+    /* ⚓ (?v=170) 회장님 지시 "내리기 엽서 버튼을 밑으로 내려 배치" — 연락선 탑승 중(body.dk-riding) 「⚓ 내리기 · 📸 엽서」 두 단추는
+       가로 한 줄 그대로 맨 아래(고지 줄 위 24px · 가운데). 선실·유리창을 가리지 않고, 정박 중 「E ⛴ 배 타기 · 독도 연락선」 알약(58px)과도 세로 간격을 둔다. */
+    'body.dk-riding #dkChips{left:50%;flex-direction:row;bottom:calc(24px + env(safe-area-inset-bottom))}',
+    /* 📱 (?v=174) 다리 끝 선착장처럼 「E ⛴ 배 타기 · 독도 연락선」 알약(#dkNear, bottom 58px · 높이 28.6px)이 함께 뜨는 자리에서는
+       칩 두 단추를 알약 위(bottom 92px = 58 + 28.6 + 5)에 쌓아 겹침을 없앤다 — 작은 🧘 파도 소리만(92) 위 · 큰 ⚡ 빠른 이동(85~107) 아래.
+       연락선 탑승 중(body.dk-riding)에는 알약(58px)과 가로 칩 바(?v=170, 24px)가 세로로 이미 분리되어 있어 그대로 둔다. */
+    'body.dk-near-on:not(.dk-riding) #dkChips{bottom:calc(92px + env(safe-area-inset-bottom))}',
     /* 좁은 폰(≤400px)에서는 두 단추를 살짝 조여 좌우 조이스틱·1인칭 단추와 여유 간격을 남긴다(특히 일본어 「ポストカード」) */
     '@media (max-width:400px){body.dk-riding #dkChips{gap:4px}body.dk-riding #dkChips button{padding:5px 7px;font-size:10px}}',
     '#dkNear{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom));z-index:13;display:none;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.95);color:#12213a;font-family:inherit;font-size:11.5px;font-weight:900;line-height:1.2;box-shadow:0 4px 14px rgba(9,15,28,.20);white-space:nowrap;max-width:min(92vw,460px);overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}',
@@ -2045,7 +2054,8 @@ function dkTick(dt) {
       E.nearTxt.textContent = label;
       E.near.classList.add('show');
       E.near.style.display = '';
-    } else E.near.classList.remove('show');
+      document.body.classList.add('dk-near-on');           /* (?v=174) 칩 바를 알약 위로 올림 */
+    } else { E.near.classList.remove('show'); document.body.classList.remove('dk-near-on'); }
   } else if (nr && nr.kind === 'postcard') {
     /* 엽서 알약 문구는 고정 — 언어 변경은 dkApplyLang 에서 lastNearKey 초기화로 처리 */
   }
