@@ -33817,6 +33817,31 @@
     return { x: HEEMANG.home200.x, z: HEEMANG.home200.z };
   }
 
+  /* 🩷 (?v=177) 희망이 인사는 이번 방문(세션)에 딱 한 번만 —
+     근접 이동·층 이동·대화창 열기·답변이 불려도 두 번째부터는 조용하다.
+     window.__heemangGreetedOnce(메모리) + sessionStorage(새로고침해도 같은 방문 유지) 이중 가드. */
+  var HEEMANG_GREET_STORE = 'mg_heemang_greeted_v1';
+  function heemangGreetedOnce() {
+    if (window.__heemangGreetedOnce) return true;
+    try { if (sessionStorage.getItem(HEEMANG_GREET_STORE) === '1') { window.__heemangGreetedOnce = true; return true; } } catch (e) {}
+    return false;
+  }
+  function markHeemangGreeted() {
+    window.__heemangGreetedOnce = true;
+    try { sessionStorage.setItem(HEEMANG_GREET_STORE, '1'); } catch (e) {}
+  }
+  function resetHeemangGreeted() {
+    window.__heemangGreetedOnce = false;
+    try { sessionStorage.removeItem(HEEMANG_GREET_STORE); } catch (e) {}
+  }
+  /* 희망이 인사 한 줄을 '이번 방문 첫 1회'에만 말한다 — 이미 했으면 false */
+  function heemangGreetOnce(text) {
+    if (heemangGreetedOnce()) return false;
+    markHeemangGreeted();
+    try { SPEAK.say(text, 'heemang'); } catch (e) {}
+    return true;
+  }
+
   function heemangSay(text, speak) {
     var fig = HEEMANG.fig;
     if (!fig) return;
@@ -33869,12 +33894,15 @@
   /* 🩷 200층 회장실에서 반기는 인사 — 말풍선 + 손 흔들기 + 목소리 */
   function heemangGreet(chairman) {
     var fig = HEEMANG.fig;
-    if (!fig || state.floor !== 200) return;
+    if (!fig || state.floor !== 200) return false;
+    if (heemangGreetedOnce()) return false;      // (?v=177) 이번 방문에 이미 인사했다 — 다시 다가와도 반복하지 않는다
+    markHeemangGreeted();
     var line = chairman
       ? '회장님, 오셨습니까! 200층 회장실에서 대기하고 있었습니다.'
       : '안녕하세요! 희망이입니다. 200층 회장실에서 회장님을 기다리고 있었어요.';
     try { if (fig.parts) fig.parts.emote = { kind: 'wave', t: 0, dur: 2.2 }; } catch (e) {}
     heemangSay(line);
+    return true;
   }
 
   /* 회장님 맞이 — 이제 따라다니지 않고 200층 회장실에서 반긴다 */
@@ -34076,10 +34104,11 @@
     h.fig.group.rotation.y = h.yaw;
     animatePickle(h.fig, dt, state.elapsed + 1.3, speed);
 
-    // 🩷 회장실로 다가오면 반긴다 — 4.6m 안 · 20초 쿨다운(올라온 첫 순간은 위에서 이미 인사했다)
-    if (aP && !h.fig.bubbleState) {
+    // 🩷 회장실로 다가오면 반긴다 — (?v=177) 이번 방문에 처음 한 번만
+    //    (예전엔 4.6m 안에서 20초마다 같은 인사를 되풀이해 '회장님, 오셨습니까!'가 계속 반복됐다)
+    if (aP && !heemangGreetedOnce()) {
       var nearH = Math.hypot(aP.x - h.pos.x, aP.z - h.pos.z);
-      if (nearH < 4.6 && state.elapsed - (h.lastGreetAt == null ? -1e9 : h.lastGreetAt) > 20) {
+      if (nearH < 4.6) {
         h.lastGreetAt = state.elapsed;
         heemangGreet(h.isChairman);
       }
@@ -34115,7 +34144,7 @@
           showBubble(it.fig, '희망이', doorLine);
           // 말풍선과 동시에 짧은 인사 목소리 — 사람 목소리가 이미 나고 있으면 끼어들지 않는다
           if (SPEAK.on && SPEAK.unlocked && !SPEAK.speaking) {
-            SPEAK.browserSay(cleanForSpeech(doorLine), 'heemang', ++SPEAK.seq, null);
+            SPEAK.say(doorLine, 'heemang', { preferNatural: false, auto: true });
           }
         }
       }
@@ -35688,8 +35717,12 @@
     if (inp && !document.body.classList.contains('touch')) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
     if (DESK_CHAT.who !== 'heemang') hostGesture(DESK_CHAT.who, DESK_CHAT.who === 'lua' ? 'wave' : 'nod');
     // 인사도 목소리로 — 첫 터치 전이면 대기했다가 터치 직후 재생된다
+    // (?v=177) 희망이 인사는 이번 방문 첫 만남에 딱 1번만 — 대화창을 다시 열어도 반복하지 않는다
     var first = DESK_CHAT.log[DESK_CHAT.who][0];
-    if (first && first.role === 'host') SPEAK.say(first.text.split('\n')[0], DESK_CHAT.who);
+    if (first && first.role === 'host') {
+      if (DESK_CHAT.who === 'heemang') heemangGreetOnce(first.text.split('\n')[0]);
+      else SPEAK.say(first.text.split('\n')[0], DESK_CHAT.who);
+    }
   }
 
   /* 방 입구 피클·희망이를 눌렀을 때 — 희망이 모드(방 지정 가능)로 상담 창 */
@@ -35747,7 +35780,7 @@
     DESK_CHAT.noSpeech = 0;
     if (DESK_CHAT.convo) { DESK_CHAT.convo = false; renderDeskConvo(); }
     if (dmListening) { try { dmRecog.stop(); } catch (e) {} }
-    SPEAK.stop();
+    SPEAK.stop('close');
     hideOverlay('desk-modal');
   }
 
@@ -35780,7 +35813,7 @@
     clearTimeout(DESK_CHAT.listenTimer);
     DESK_CHAT.listenTimer = 0;
     if (dmListening) { try { dmRecog.stop(); } catch (e) {} }
-    SPEAK.stop();
+    SPEAK.stop('convo-stop');
     renderDeskConvo();
     if (byVoice && was) toast('연속 음성 대화를 끝냈어요. 필요하면 🗣️ 연속 대화를 다시 눌러 주세요', 3200);
   }
@@ -35805,10 +35838,15 @@
     if (!text) return;
     var body = (fromVoice || DESK_CHAT.convo) ? text : text.split('\n')[0];
     extra = extra || {};
+    /* (?v=177) 서버 인라인 목소리(withTts)는 앞 180자까지만 담겨 온다 —
+       답변 전체가 그 안에 들어올 때만 그대로 쓰고, 더 길면 잘린 소리를 트는 대신
+       SPEAK 이 문장 단위 조각으로 끝까지 읽는다. */
+    var audio = extra.audio || null;
+    if (audio && audio.audioBase64 && cleanForSpeech(text).length > SPEAK.INLINE_TTS_SAFE) audio = null;
     var started = SPEAK.say(body, who, {
       mode: fromVoice ? 'voice' : '',
       onDone: function () { deskAutoListen(); },
-      audio: extra.audio || null,
+      audio: audio,
       preferNatural: extra.preferNatural !== false
     });
     // 목소리를 끈 상태·음성 미지원이면 기다리지 않고 바로 다시 듣는다(대기 중 터치 대기는 제외)
@@ -35834,7 +35872,10 @@
     renderDeskWho(); renderDeskBadge(); renderDeskLog(); renderDeskChips();
     if (who !== 'heemang') hostGesture(who, who === 'lua' ? 'wave' : 'nod');
     var first = DESK_CHAT.log[who][0];
-    if (first && first.role === 'host') SPEAK.say(first.text.split('\n')[0], who);
+    if (first && first.role === 'host') {
+      if (who === 'heemang') heemangGreetOnce(first.text.split('\n')[0]);
+      else SPEAK.say(first.text.split('\n')[0], who);
+    }
   }
 
   function deskMove(m) {
@@ -36382,7 +36423,7 @@
   function dmMicStart(o) {
     var auto = !!(o && o.auto);        // 자동 재청취(연속 대화)인지 — 클릭 이벤트는 o.auto 가 없다
     var barge = !!SPEAK.speaking;      // AI 가 말하는 중에 눌렀는가(끼어들기)
-    if (barge) SPEAK.stop();           // 말을 즉시 끊고 바로 듣는다
+    if (barge) SPEAK.stop('barge');    // 말을 즉시 끊고 바로 듣는다
     clearTimeout(DESK_CHAT.listenTimer);
     DESK_CHAT.listenTimer = 0;
     // 자동 재청취(auto)는 이미 듣고 있으면 그대로 둔다(예약이 늦게 와도 방금 연 마이크를 끊지 않게).
@@ -36500,6 +36541,10 @@
     mode: 'idle',               // 'gemini-tts' | 'browser-tts' | 'idle'
     speaking: false, audio: null, seq: 0, guard: 0,
     cache: [], CACHE_MAX: 20, TTS_TIMEOUT: 2500,   // 단독 /tts 가 2.5초 안에 못 오면 브라우저 음성으로 바로 넘어간다(말풍선과 음성의 시차 제거)
+    /* (?v=177) 끊김 없는 전체 읽기 — 서버 withTts 목소리는 앞 180자까지만 담겨 오므로 짧은 문장에만 쓰고,
+       긴 답변은 문장 조각(자연 목소리 ≤240자 · 브라우저 음성 ≤80자)으로 나눠 끝까지 잇는다. */
+    INLINE_TTS_SAFE: 170, AUDIO_CHUNK_MAX: 240, BROWSER_CHUNK_MAX: 80, PREFETCH_TIMEOUT: 6000,
+    q: null, utt: null, log: [], onTrace: null,
     lastVoiceMode: '', lastEnd: '',
     init: function () {
       try { SPEAK.on = localStorage.getItem('mg_voice_on_v1') !== '0'; } catch (e) {}
@@ -36583,45 +36628,143 @@
     /* ── 말하기 ──────────────────────────────────────────────────
        say(text, who, opts) — opts.onDone(끝나면), opts.preferNatural(false 면 기본 음성만),
        opts.audio({audioBase64,mimeType} — 채팅 응답에 함께 온 목소리, /tts 다시 부르지 않음),
-       opts.mode('voice' 면 연속 대화용 긴 문장도 끝까지). 어떤 경우든 직전 말은 즉시 끊는다. */
+       opts.auto(true 면 재생 중인 말에 끼어들지 않는 자동 인사), opts.mode('voice' 등).
+       어떤 경우든 새 말이면 직전 말은 즉시 끊는다.
+
+       (?v=177) 중간 끊김 수정:
+       · 서버 withTts 목소리는 앞 180자까지만 담겨 온다 → 짧은 문장(≤ INLINE_TTS_SAFE)에만 그대로 쓰고,
+         더 긴 답변은 잘린 소리를 트는 대신 문장 경계로 나눠 조각마다 /tts 로 받아 끝까지 읽는다.
+       · 브라우저 speechSynthesis 는 긴 문장을 한 번에 넣으면 안드로이드(삼성 인터넷)에서 중간에 끊기므로
+         80자 이하 조각으로 나눠 onend 로 이어 읽는다 — 조각 사이에는 cancel() 을 부르지 않는다. */
     say: function (text, who, opts) {
       opts = opts || {};
       var onDone = typeof opts.onDone === 'function' ? opts.onDone : null;
       var clean = cleanForSpeech(text);
       if (!clean) return false;
       if (!SPEAK.on) return false;
-      SPEAK.stop();                        // 새 말·끼어들기에서 목소리가 겹치지 않게
+      if (opts.auto && SPEAK.speaking) return false;      // 자동 인사는 재생 중인 말에 끼어들지 않는다
+      SPEAK.stop('new-say');                              // 새 말·끼어들기에서 목소리가 겹치지 않게
       if (!SPEAK.unlocked) {
         SPEAK.pending = { text: text, who: who, opts: opts };
         toast('화면을 한 번 터치하면 목소리로도 안내해 드려요 🔊', 3200);
         return false;
       }
       var seq = ++SPEAK.seq;
-      var limit = opts.mode === 'voice' ? 300 : 240;
-      var body = clean.slice(0, limit);
       SPEAK.lastVoiceMode = who || 'lua';
       SPEAK.speaking = true;
-      // 0순위 — 채팅 응답에 목소리(audioBase64)가 함께 왔거나, 같은 문장의 목소리가 캐시에 있으면 바로 재생(0초 지연)
-      var pre = (opts.audio && opts.audio.audioBase64) ? opts.audio : SPEAK.cached(who, body);
-      if (pre && pre.audioBase64) {
-        SPEAK.remember(who, body, pre);         // 다음 같은 말은 바로 재생(캐시)
-        return SPEAK.play(pre.mimeType || 'audio/wav', pre.audioBase64, who, seq, onDone, body);
-      }
-      // 1순위 — Gemini 사람 목소리(별도 /tts · 2.5초 안에 못 오면 브라우저 음성)
-      if (opts.preferNatural !== false && !isLocalFile() && deskEndpoint()) {
-        SPEAK.fetchVoice(body, who, seq, onDone);
+      /* 0순위 — 짧은 문장 + 인라인 목소리(또는 같은 문장 캐시): 0초 지연으로 바로 재생 */
+      var pre = (opts.audio && opts.audio.audioBase64) ? opts.audio : SPEAK.cached(who, clean);
+      if (pre && pre.audioBase64 && clean.length <= SPEAK.INLINE_TTS_SAFE) {
+        SPEAK.remember(who, clean, pre);
+        var one = SPEAK.newQ(seq, who, [clean], [true], onDone, true);
+        one.audio[0] = { mimeType: pre.mimeType || 'audio/wav', audioBase64: String(pre.audioBase64) };
+        SPEAK.q = one;
+        SPEAK.trace('say', { who: who || 'lua', len: clean.length, chunks: 1, natural: true, inline: true, head: clean.slice(0, 28) });
+        SPEAK.step();
         return true;
       }
-      // 2순위 — 브라우저 기본 음성(무음 없이 바로)
-      return SPEAK.browserSay(body, who, seq, onDone);
+      /* 문장 단위 조각 — 자연 목소리(/tts)는 240자, 브라우저 음성은 80자 */
+      var natural = (opts.preferNatural !== false && !isLocalFile() && !!deskEndpoint());
+      var chunks = SPEAK.chunkText(clean, natural ? SPEAK.AUDIO_CHUNK_MAX : SPEAK.BROWSER_CHUNK_MAX);
+      if (!chunks.length) { SPEAK.speaking = false; return false; }
+      var tts = [];
+      for (var ci = 0; ci < chunks.length; ci++) tts.push(natural);
+      SPEAK.q = SPEAK.newQ(seq, who, chunks, tts, onDone, natural);
+      SPEAK.trace('say', { who: who || 'lua', len: clean.length, chunks: chunks.length, natural: natural, inline: false, head: clean.slice(0, 28) });
+      SPEAK.step();
+      return true;
     },
 
-    fetchVoice: function (body, who, seq, onDone) {
+    newQ: function (seq, who, chunks, tts, onDone, natural) {
+      return { seq: seq, who: who, chunks: chunks, tts: tts, idx: 0, onDone: onDone,
+               natural: !!natural, state: 'idle', audio: {}, failed: {}, waiters: {}, total: chunks.length };
+    },
+    queueInfo: function () {
+      var q = SPEAK.q;
+      if (!q) return null;
+      return { seq: q.seq, idx: q.idx, total: q.total, state: q.state, who: q.who, natural: q.natural,
+               texts: q.chunks.slice() };
+    },
+    trace: function (ev, d) {
+      var row = { ev: ev, t: Date.now() };
+      if (d) for (var k in d) row[k] = d[k];
+      SPEAK.log.push(row);
+      if (SPEAK.log.length > 400) SPEAK.log.shift();
+      try { if (typeof SPEAK.onTrace === 'function') SPEAK.onTrace(row); } catch (e) {}
+    },
+
+    /* 말을 문장 경계로 maxLen 이하 조각으로 나눈다 — 소수점(3.5)은 문장 끝으로 자르지 않는다 */
+    chunkText: function (text, maxLen) {
+      var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+      if (!s) return [];
+      maxLen = Math.max(20, maxLen || 80);
+      var sents = [], curS = '';
+      for (var ci = 0; ci < s.length; ci++) {
+        var ch = s.charAt(ci);
+        curS += ch;
+        if (ch === '.' || ch === '!' || ch === '?' || ch === '…') {
+          var nxt = s.charAt(ci + 1);
+          if (nxt === '' || nxt === ' ') { sents.push(curS); curS = ''; }
+        }
+      }
+      if (curS.trim()) sents.push(curS);
+      var out = [], cur = '';
+      function flush() { cur = cur.replace(/\s+/g, ' ').trim(); if (cur) out.push(cur); cur = ''; }
+      for (var pi = 0; pi < sents.length; pi++) {
+        var sen = sents[pi].replace(/\s+/g, ' ').trim();
+        if (!sen) continue;
+        if (sen.length > maxLen) {
+          flush();
+          var rest = sen;
+          while (rest.length > maxLen) {
+            var cut = rest.lastIndexOf(', ', maxLen);
+            var sep = 2;
+            if (cut < Math.floor(maxLen * 0.4)) { cut = rest.lastIndexOf(' ', maxLen); sep = 1; }
+            if (cut < Math.floor(maxLen * 0.25)) { cut = maxLen; sep = 0; }
+            var piece = rest.slice(0, cut).trim();
+            if (piece) out.push(piece);
+            rest = rest.slice(cut + sep).trim();
+          }
+          if (rest) cur = rest;
+          continue;
+        }
+        if ((cur ? cur + ' ' + sen : sen).length > maxLen) flush();
+        cur = cur ? cur + ' ' + sen : sen;
+      }
+      flush();
+      return out;
+    },
+
+    /* 다음 조각 재생 — 조각 사이에는 cancel()·stop() 을 부르지 않는다 */
+    step: function () {
+      var q = SPEAK.q;
+      if (!q || q.seq !== SPEAK.seq || !SPEAK.speaking) return;
+      if (q.state !== 'idle') return;
+      if (q.idx >= q.chunks.length) { SPEAK.finishQ(q, 'done'); return; }
+      var i = q.idx;
+      if (!q.tts[i]) { SPEAK.speakBrowserQ(q, i); return; }
+      if (q.audio[i]) { SPEAK.playAudioQ(q, i); return; }
+      if (q.failed[i]) { SPEAK.browserFallbackQ(q, i); return; }
+      q.state = 'fetching';
+      SPEAK.trace('fetch', { i: i, len: q.chunks[i].length });
+      SPEAK.fetchAudioQ(q, i, function () {
+        if (SPEAK.q !== q || q.seq !== SPEAK.seq) return;
+        q.state = 'idle';
+        SPEAK.step();
+      });
+    },
+
+    /* 조각 하나를 /tts(Gemini 사람 목소리)로 요청 — 실패하면 failed[i] 로 표시하고 브라우저 음성으로 넘어간다 */
+    fetchAudioQ: function (q, i, cb) {
+      if (q.audio[i] || q.failed[i]) { if (cb) cb(); return; }
+      if (q.waiters[i]) { if (cb) q.waiters[i].push(cb); return; }
+      q.waiters[i] = cb ? [cb] : [];
       var cfg = deskCfg();
       var url = deskEndpoint();
-      if (!cfg || !url || typeof fetch !== 'function') return SPEAK.browserSay(body, who, seq, onDone);
+      if (!cfg || !url || typeof fetch !== 'function') { q.failed[i] = true; SPEAK.flushQ(q, i); return; }
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} }, SPEAK.TTS_TIMEOUT);
+      var waitMs = (i === 0) ? SPEAK.TTS_TIMEOUT : SPEAK.PREFETCH_TIMEOUT;
+      var timer = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} }, waitMs);
       fetch(url, {
         method: 'POST',
         headers: {
@@ -36629,97 +36772,129 @@
           apikey: cfg.key,
           Authorization: 'Bearer ' + cfg.key
         },
-        body: JSON.stringify({ action: 'tts', character: who, text: body }),
+        body: JSON.stringify({ action: 'tts', character: q.who, text: q.chunks[i] }),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (r) {
         clearTimeout(timer);
         if (!r.ok) return { ok: false, error: 'HTTP ' + r.status };
         return r.json();
       }).then(function (d) {
-        if (seq !== SPEAK.seq) return;                  // 그 사이 새 말이 나왔다
+        if (q.seq !== SPEAK.seq) return;
         if (d && d.ok === true && d.audioBase64) {
-          SPEAK.remember(who, body, d);
-          SPEAK.play(d.mimeType || 'audio/wav', d.audioBase64, who, seq, onDone, body);
+          q.audio[i] = { mimeType: d.mimeType || 'audio/wav', audioBase64: String(d.audioBase64) };
+          SPEAK.trace('fetchOk', { i: i });
         } else {
-          SPEAK.browserSay(body, who, seq, onDone);     // 2순위 — 소리 없이 넘어가지 않는다
+          q.failed[i] = true;
+          SPEAK.trace('fetchFail', { i: i, why: (d && d.error) || 'no-audio' });
         }
+        SPEAK.flushQ(q, i);
       }).catch(function () {
         clearTimeout(timer);
-        if (seq !== SPEAK.seq) return;
-        SPEAK.browserSay(body, who, seq, onDone);
+        if (q.seq !== SPEAK.seq) return;
+        q.failed[i] = true;
+        SPEAK.trace('fetchFail', { i: i, why: 'net' });
+        SPEAK.flushQ(q, i);
       });
     },
-
-    /* Gemini 가 준 오디오 재생 — 끝나면 onDone */
-    play: function (mimeType, b64, who, seq, onDone, body) {
-      try {
-        var a = new Audio('data:' + (mimeType || 'audio/wav') + ';base64,' + b64);
-        SPEAK.audio = a;
-        SPEAK.mode = 'gemini-tts';
-        SPEAK.speaking = true;
-        var finish = function (why) {
-          if (seq !== SPEAK.seq) return;
-          SPEAK.endSpeak(why);
-          if (onDone) onDone(why);
-        };
-        a.onended = function () { finish('done'); };
-        a.onerror = function () { finish('error'); };
-        SPEAK.state(who, body, 'gemini-tts');
-        SPEAK.armGuard(seq, body, finish);
-        var p = a.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(function () {              // 자동재생 차단 등 — 기본 음성으로 이어 읽는다
-            if (seq !== SPEAK.seq) return;
-            SPEAK.clearGuard();
-            try { a.pause(); } catch (e) {}
-            if (SPEAK.audio === a) SPEAK.audio = null;
-            SPEAK.browserSay(body, who, seq, onDone);
-          });
-        }
-        return true;
-      } catch (e) {
-        return SPEAK.browserSay(body, who, seq, onDone);
-      }
+    flushQ: function (q, i) {
+      var list = (q.waiters && q.waiters[i]) || [];
+      if (q.waiters) delete q.waiters[i];
+      for (var k = 0; k < list.length; k++) { try { list[k](); } catch (e) {} }
+    },
+    prefetchQ: function (q, j) {
+      if (!q || j >= q.chunks.length) return;
+      if (!q.tts[j] || q.audio[j] || q.failed[j] || q.waiters[j]) return;
+      SPEAK.fetchAudioQ(q, j, null);
     },
 
-    /* 2순위 — 브라우저 기본 음성. onend·onerror·안전 타임아웃 어느 쪽이든 한 번만 끝낸다. */
-    browserSay: function (body, who, seq, onDone) {
-      var finish = function (why) {
-        if (seq !== SPEAK.seq) return;
-        SPEAK.endSpeak(why);
-        if (onDone) onDone(why);
-      };
-      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
-        finish('unsupported');
-        return false;
-      }
+    /* Gemini 목소리 조각 재생 — 끝나면(또는 실패하면) 다음 조각으로 */
+    playAudioQ: function (q, i) {
+      q.state = 'playing';
+      var d = q.audio[i];
+      var a;
       try {
-        speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(body.slice(0, 240));
+        a = new Audio('data:' + (d.mimeType || 'audio/wav') + ';base64,' + d.audioBase64);
+      } catch (e) {
+        q.state = 'idle'; q.tts[i] = false; SPEAK.step(); return;
+      }
+      SPEAK.audio = a;
+      SPEAK.mode = 'gemini-tts';
+      SPEAK.state(q.who, q.chunks[i], 'gemini-tts');
+      SPEAK.trace('audio', { i: i, len: q.chunks[i].length });
+      var done = false;
+      var fin = function (why) {
+        if (done) return; done = true;
+        if (SPEAK.q !== q || q.seq !== SPEAK.seq) return;
+        SPEAK.clearGuard();
+        if (SPEAK.audio === a) { try { a.pause(); } catch (e) {} SPEAK.audio = null; }
+        SPEAK.trace('chunkEnd', { i: i, why: why, mode: 'gemini-tts' });
+        if (why === 'error') { q.state = 'idle'; q.tts[i] = false; SPEAK.step(); return; }
+        q.state = 'idle'; q.idx = i + 1; SPEAK.step();
+      };
+      a.onended = function () { fin('done'); };
+      a.onerror = function () { fin('error'); };
+      SPEAK.armGuard(q.seq, q.chunks[i], fin);
+      SPEAK.prefetchQ(q, i + 1);
+      try {
+        var p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(function () { fin('error'); });
+      } catch (e2) { fin('error'); }
+    },
+
+    /* 자연 목소리 조각이 실패하면 그 조각만 80자 이하 브라우저 음성 조각으로 쪼개 이어 읽는다 */
+    browserFallbackQ: function (q, i) {
+      var parts = SPEAK.chunkText(q.chunks[i], SPEAK.BROWSER_CHUNK_MAX);
+      if (!parts.length) { q.idx = i + 1; SPEAK.step(); return; }
+      var tts = [];
+      for (var k = 0; k < parts.length; k++) tts.push(false);
+      q.chunks.splice.apply(q.chunks, [i, 1].concat(parts));
+      q.tts.splice.apply(q.tts, [i, 1].concat(tts));
+      q.total = q.chunks.length;
+      SPEAK.trace('fallback', { i: i, parts: parts.length });
+      SPEAK.step();
+    },
+
+    /* 브라우저 기본 음성 — 조각(≤80자) 하나만 말하고 onend 로 다음 조각을 잇는다 */
+    speakBrowserQ: function (q, i) {
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+        SPEAK.finishQ(q, 'unsupported');
+        return;
+      }
+      var text = q.chunks[i];
+      q.state = 'playing';
+      var done = false;
+      var fin = function (why) {
+        if (done) return; done = true;
+        if (SPEAK.q !== q || q.seq !== SPEAK.seq) return;
+        SPEAK.clearGuard();
+        SPEAK.trace('chunkEnd', { i: i, why: why, mode: 'browser-tts' });
+        q.state = 'idle'; q.idx = i + 1; SPEAK.step();
+      };
+      try {
+        var u = new SpeechSynthesisUtterance(text);
         u.lang = 'ko-KR';
-        var pv = SPEAK.pick(who);
+        var pv = SPEAK.pick(q.who);
         var isMale = !!(pv && pv.isMale);
         if (pv && pv.voice) u.voice = pv.voice;
         // 도현이 여자 목소리로 들리지 않게 — 기기에 남성 음성이 없으면 음정을 크게 낮춘다
         var pitch, rate;
-        if (who === 'lua' || who === 'heemang') { pitch = 1.12; rate = 1.04; }   // 밝고 친근한 여성 톤(희망이 포함)
+        if (q.who === 'lua' || q.who === 'heemang') { pitch = 1.12; rate = 1.04; }   // 밝고 친근한 여성 톤(희망이 포함)
         else if (isMale) { pitch = 0.90; rate = 0.94; }            // 실제 남성 음성이 잡힌 경우
         else { pitch = 0.62; rate = 0.93; }                        // 여성 음성뿐 — 확실히 낮고 굵게
         u.pitch = pitch;
         u.rate = rate;
-        u.onend = function () { finish('done'); };
-        u.onerror = function () { finish('error'); };
+        u.onend = function () { fin('done'); };
+        u.onerror = function () { fin('error'); };
+        SPEAK.utt = u;                    // GC 방지 — 조각이 수거돼 중간에 끊기는 일을 막는다
         SPEAK.mode = 'browser-tts';
-        SPEAK.speaking = true;
-        SPEAK.state(who, body, 'browser-tts', {
+        SPEAK.state(q.who, text, 'browser-tts', {
           pitch: pitch, rate: rate, voiceName: pv ? pv.name : '', isMale: isMale
         });
-        SPEAK.armGuard(seq, body, finish);
+        SPEAK.trace('browser', { i: i, len: text.length });
+        SPEAK.armGuard(q.seq, text, fin);
         speechSynthesis.speak(u);
-        return true;
       } catch (e) {
-        finish('error');
-        return false;
+        fin('error');
       }
     },
 
@@ -36731,7 +36906,7 @@
         at: performance.now()
       };
     },
-    /* 말이 끝나지 않아도(이벤트 유실) 다음 단계로 넘어가게 하는 안전장치 */
+    /* 말이 끝나지 않아도(이벤트 유실) 다음 조각으로 넘어가게 하는 안전장치 */
     armGuard: function (seq, body, finish) {
       SPEAK.clearGuard();
       var ms = Math.min(30000, Math.max(6000, String(body || '').length * 320));
@@ -36739,6 +36914,18 @@
     },
     clearGuard: function () {
       if (SPEAK.guard) { clearTimeout(SPEAK.guard); SPEAK.guard = 0; }
+    },
+    finishQ: function (q, why) {
+      if (SPEAK.q !== q || q.seq !== SPEAK.seq) return;
+      SPEAK.q = null;
+      SPEAK.clearGuard();
+      SPEAK.speaking = false;
+      SPEAK.mode = 'idle';
+      SPEAK.audio = null;
+      SPEAK.utt = null;
+      SPEAK.lastEnd = why || 'done';
+      SPEAK.trace('end', { why: why || 'done', total: q.total });
+      if (q.onDone) { try { q.onDone(why); } catch (e) {} }
     },
     endSpeak: function (why) {
       SPEAK.clearGuard();
@@ -36764,20 +36951,23 @@
       while (SPEAK.cache.length > SPEAK.CACHE_MAX) SPEAK.cache.shift();
     },
 
-    stop: function () {
+    stop: function (why) {
+      SPEAK.trace('stop', { why: why || '' });
       SPEAK.seq++;                       // 지난 말의 콜백(onend·타임아웃)은 무시한다
+      SPEAK.q = null;
       SPEAK.clearGuard();
       SPEAK.speaking = false;
       SPEAK.mode = 'idle';
       var a = SPEAK.audio;
       SPEAK.audio = null;
+      SPEAK.utt = null;
       if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
     },
     setOn: function (on) {
       SPEAK.on = !!on;
       state.voiceOn = SPEAK.on;
-      if (!SPEAK.on) SPEAK.stop();
+      if (!SPEAK.on) SPEAK.stop('off');
       try { localStorage.setItem('mg_voice_on_v1', SPEAK.on ? '1' : '0'); } catch (e) {}
       var b = $('dm-voice');
       if (b) {
@@ -36793,7 +36983,8 @@
         mode: SPEAK.mode, speaking: !!SPEAK.speaking, on: SPEAK.on, unlocked: SPEAK.unlocked,
         cache: SPEAK.cache.length, lastEnd: SPEAK.lastEnd, lastVoiceMode: SPEAK.lastVoiceMode,
         hasAudio: !!SPEAK.audio,
-        lastVoiceName: ls.voiceName || '', lastIsMale: ls.isMale, lastPitch: ls.pitch, lastRate: ls.rate
+        lastVoiceName: ls.voiceName || '', lastIsMale: ls.isMale, lastPitch: ls.pitch, lastRate: ls.rate,
+        queue: SPEAK.queueInfo(), traceN: SPEAK.log.length
       };
     }
   };
@@ -36859,7 +37050,7 @@
     hostGesture(who, who === 'lua' ? 'wave' : 'nod');
     var fig = HOSTS[who];
     if (fig) showBubble(fig, who === 'lua' ? '루아' : '도현', text);
-    var spoke = SPEAK.say(text, who);
+    var spoke = SPEAK.say(text, who, { auto: true });   // (?v=177) 재생 중인 답변에 끼어들지 않는다
     state.lastGreet = { who: who, text: text, spoke: spoke, at: now, count: DESK_GREET.count };
     DESK_GREET.lastEvent = state.lastGreet;
   }
@@ -37685,7 +37876,7 @@
     var dv = $('dm-voice');
     if (dv) dv.addEventListener('click', function () { SPEAK.setOn(!SPEAK.on); });
     var ds = $('dm-stop');
-    if (ds) ds.addEventListener('click', function () { SPEAK.stop(); });
+    if (ds) ds.addEventListener('click', function () { SPEAK.stop('button'); });
     // 답변 말풍선의 다시 듣기
     var dl = $('dm-log');
     if (dl) dl.addEventListener('click', function (e) {
@@ -44148,6 +44339,8 @@ function labLockBind() {
           context: heemangBriefContext,
           local: heemangLocalAnswer,
           remembered: chairmanRemembered,
+          greeted: function () { return heemangGreetedOnce(); },
+          resetGreet: function () { resetHeemangGreeted(); return heemangGreetedOnce(); },
           pos: function () {
             var g = HEEMANG.fig && HEEMANG.fig.group;
             return g ? { x: +g.position.x.toFixed(2), y: +g.position.y.toFixed(2), z: +g.position.z.toFixed(2), ry: +g.rotation.y.toFixed(2) } : null;
@@ -45442,8 +45635,11 @@ function labLockBind() {
           module: SPEAK, say: function (t, w, o) { return SPEAK.say(t, w, o); },
           last: function () { return state.lastSpeech; },
           setOn: function (on) { SPEAK.setOn(on); }, on: function () { return SPEAK.on; },
-          unlocked: function () { return SPEAK.unlocked; }, stop: function () { SPEAK.stop(); },
+          unlocked: function () { return SPEAK.unlocked; }, stop: function () { SPEAK.stop('api'); },
           status: function () { return SPEAK.status(); },
+          trace: function () { return SPEAK.log.slice(); },
+          resetTrace: function () { SPEAK.log.length = 0; },
+          queue: function () { return SPEAK.queueInfo(); },
           pickVoice: function (who) { return SPEAK.pick(who); },
           voiceList: function () { return SPEAK.korean().map(function (v) { return String(v.name || '') + ' | ' + String(v.voiceURI || ''); }); },
           clean: cleanForSpeech,
