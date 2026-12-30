@@ -1390,7 +1390,9 @@ function waveComp(w){
 }
 function makeEnemy(k,i){
   var d=ENEMY[k], boss=!!d.boss;
-  var lane=boss?1:(i%3), row=Math.floor(i/3);
+  var bossThere = boss || G.enemies.some(function(e){ return e.boss; });
+  var lane = boss ? 1 : (bossThere ? (((i-1)%2===0)?0:2) : (i%3));
+  var row=Math.floor(i/3);
   var u=(boss?0.72:0.82)-lane*0.045+row*0.26;
   var hp=boss?bossHp(G.wave):Math.round(d.hp*hpMul(G.wave));
   var targetU=boss?0.46:0.34;
