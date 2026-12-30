@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <!-- 🧠 (?v=176) 오락실 6번 🐍 스네이크 → 「1분 두뇌 체조(Brain Spark)」 교체 — 회장님 지시 "오락실 스네이크 께임을 미니앱 1분 두뇌 체조로 바꿔" ① 1층 복합문화공간 오락실(10종) 6번 게임: id 'snake' → 'brainspark'(🧠 1분 두뇌 체조 · BRAIN SPARK · 60초 동안 반응·기억·순발력에 도전하세요) ② 우리 미니앱 mini-apps/contest-pickle-brainspark/index.html 을 apps/brainspark/index.html 로 바이트 동일 배치(GitHub Pages /-/apps/brainspark/) ③ #arcadeModal 안 전용 iframe(#ar-bs-frame) — arcadeStart('brainspark') → arBsOpen(true) 로 src 로드, 게임 고르기·다른 게임 선택·모달 닫기 → about:blank 로 비워 소리·타이머 정리. .playing + .bs 클래스로 점수/레벨 HUD·캔버스·AR_PAD 숨기고 상단 ✕·📋 게임 고르기만 남긴 채 iframe 이 남은 세로 자리를 꽉 채운다 ④ 3D 6번 캐비닛 어트랙트 화면: 스네이크 픽셀 → 🧠 네온 두뇌 + 60초 타이머 링 프리뷰(마키는 🧠 1분 두뇌 체조 / BRAIN SPARK 자동) ⑤ AR_SNAKE 캔버스 엔진·AR_PAD 항목·AR_GAMES 등록 제거 ⑥ 다른 9종 게임·AR_PAD·캔버스 로직 무변경 · 트레이딩 내부 로직 0 · build.py LAZY_VER 175→176 -->
+<!-- 🍱 (?v=180) 물개 셀프 식당 — 회장님 지시 "물개 셀프 식당에서 DKD로 음식 사서 / 식탁에 앉아 먹고 / 빈 그릇은 배식구에 반납하는 것으로 해" ① 배식구(진열대) 앞 #near 「🍽️ 음식 주문 (DKD)」→ #bistroMenuModal (기존 요리 4종 · 5/8/10/12 DKD · 내 잔액 · 💡 DKD 모으는 방법 실제 지급 활동만 · 🧭 보물 찾으러 가기 / 🌾 농장 가기 바로가기) · 구매는 dkdSpend 차감 → 한 쟁반만(중복 차단) · 부족 시 안내 ② 유리 바닥 위 식탁 3개·6석(CHAIRS kind:'bistro') — 🪑 앉아서 먹기 → 착석 카메라(식탁 음식 + 유리 바닥 물고기) · 식탁 위 3D 쟁반·접시 · 김 스프라이트 · 약 5.6초에 걸쳐 음식이 줄어듦(🥄 한 입 더 먹기로 가속) → 빈 그릇 ③ 🚶 일어나기(빈 그릇 들기) → 카운터 서쪽 ♻️ 퇴식구 「♻️ 빈 그릇 반납」→ dkdReward(+2) · 연타 방지 · 빈 그릇 들고 나가면 안내 토스트 · 식당 입구 간판·방향표·메뉴판 「물개 셀프 식당 · Seal Self-Bistro · KO·EN·JA」 · BISTRO3D.active/document.hidden 게이팅 유지 · build.py LAZY_VER 179→180 · 데이터 JSON 무변경 -->
 <!-- 🍽️ (?v=178) 1층 바다 위 「물개 셰프 식당 | Seal Chef Bistro」 — 회장님 지시 "식당 위치는 해변을 바라 볼수 있게 데크를 길게 연장해서 만들어" · "식당 바닥은 투명 유리로 만들어서 바닷속 물고기가 노니는걸 볼수 있게 해" · "물고기는 애니메이션 컬리티 보다 낫게해서 실제 물고기를 보는듯 하게 만들어" ① 해변 데크 동쪽 난간(x=69?) x=66 을 z 56.5~63.5 에서 열어 입구 통로 x 66~72 × z 56.5~63.5 → 식당 데크 x 72~108(36m) × z 56.5~79(22.5m) (농장·부두·낚시터·갈매기·독도다리·착지패드·독도라이트 스피어와 겹침 0 · 가로등 (62,60)→(61.5,66.5)) ② 바닥 = 투명 강화유리 30.5×17m (x 76~106.5 · z 59.5~76.5) — tower.js 바다 셰이더 uHole 로 수면을 discard, 그 아래 수중(모래밭 -3.55 · 암초·산호·해초·기포·caustic·그림자·실제 물고기 사진 4종 20마리 = 둥근 몸통 BufferGeometry + 무조명 셰이더 S자 유영 + 가슴지느러미) ③ 입구 「먹을까? 버릴까! 반전 퀴즈」 키오스크 → #bistroQuizModal (apps/eat-or-toss/index.html iframe · 닫으면 about:blank) ④ 🦭 물개 셰프 홀로그램 9:16 (videos/seal_chef_promo.mp4 무음 반복 · 포스터 hero_mascot.webp) → #bistroFilmModal (재생/소리/닫기) ⑤ 북쪽 로우 오픈 키친 + 유리 진열대 4접시(assets/bistro/dish_*.webp) → #bistroDishModal (KO·EN·JA) ⑥ 상주 HUD 단추 0 · KO·EN·JA · build.py LAZY_VER 177→178 · 데이터 JSON 무변경 -->
 <!-- 🎭 (?v=175) 방문자 캐릭터 4종 × 6색 — 회장님 지시 "내건 풀지마 내 전용이니 / 만들어" ① 방문자 전용 프로시저럴 3D 캐릭터 3종 신설 + 기존 탐험 로봇 = 4종: 🤖 탐험 로봇(makeFigure · 안테나·백팩·발광 눈) · 🐦 독도 갈매기(makeGullFigure · 흰 둥근 몸·회색 접힌 날개 팔·스카프·노란 부리+붉은 끝·주황 물갈퀴 발) · ⛑️ 해양 연구원(makeResearcherFigure · 안전모·흰 조끼·남색 작업복·부츠) · 💼 트레이더(makeTraderFigure · 네이비 정장·흰 셔츠·넥타이·헤드셋) — 외부 파일 0 ② 6색 팔레트: 스카이 #56c8f0(기본) · 민트 #2ec4b6 · 코랄 #f06464 · 골드 #f0b429 · 인디고 #4a6cf7 · 라벤더 #9b72f2 — 로봇은 포인트·눈·백팩 램프, 갈매기는 스카프·포인트, 연구원은 안전모·부츠·램프, 트레이더는 넥타이·행커치프·헤드셋 LED ③ 회장님 전용 힙한 토끼(makeRabbitFigure · avatarKind 'rabbit')는 방문자 목록·팔레트에 절대 넣지 않고 회장님 PIN 인증 기기(chairmanRemembered)에서만 자동 적용 — 방문자 선택 UI 에서 잠금 표시 ④ 고른 캐릭터·색은 localStorage(mg_avatar_shape_v1 · mg_avatar_color_v1) 저장 → 재접속 유지 · 입장 닉네임 창과 방문자 채팅 닉네임 줄의 🎭 단추로 여는 「내 캐릭터」 창(#char-modal)에서 고른다(본관 상시 단추 추가 0) ⑤ state.avatarParts 규격(rig·head·armL·armR·legL·legR·shadow·eyeL/R·glintL/R) 맞춰 걷기·인사·앉기·1인칭/3인칭·패러글라이딩 하네스/이어폰·연락선·달/화성 분점·다른 방문자 동기화 유지 ⑥ 멀티플레이 state/hello 에 av(모양)·ac(색 hex) 전파 — 구버전 클라이언트는 av!=='rabbit' → 기본 로봇 폴백 ⑦ KO·EN·JA 라벨(i18n) 병기 ⑧ ?v=174 단추 배치·갈매기·데이터 JSON 무수정 · build.py LAZY_VER 174→175 -->
 <!-- 📱 (?v=174) 캐릭터 가림 버튼 하단 이동·크기 정렬 — 회장님 실기기 캡처 2장(2026-12-29 10:20~10:21 · 17036 해변 데크 "⚡ 독도 선착장으로 · 🧘 파도 소리만"이 캐릭터 몸통을 가림 · 17038 "🦐 새우깡 챙기기"가 다리를 가림) + 지시 "캐릭터 가리는 단추는 항상 제일밑으로 하고 부득이 한 경우 항상 작은 버튼이 위로 큰 버튼은 아래에 배치해" ① 해변데크·다리 위 칩 바(#dkChips, dokdo_walk.js 인라인 CSS): bottom 142px → 24px(고지 줄 위 · 조이스틱 끝 96px↔오른쪽 단추 줄 사이 안전 칸 가운데 left calc(50% - 10px)) · 390px 폭 안전 칸(약 178px)보다 두 단추 합(208px)이 넓어 세로 쌓기 — 작은 🧘 파도 소리만(92px) 위(order 1) · 큰 ⚡ 빠른 이동(107px) 아래(order 2) · 패딩 5px 9px → 4px 8px ② 🦐 새우깡 챙기기/주기/던지기(#gullSnackBtn, tower.js): bottom 98px → 24px · left calc(50% - 10px) (폭 119px → 좌우 조이스틱·1인칭·독도라이트와 겹침 0) ③ 오른쪽 단추 줄 피라미드: ✨ 독도라이트(order 0, 102px)가 1인칭(59px) 위에 있던 것을 뒤집어 — #btn-view order 0(위) · #btn-dokdolight order 1(맨 아래) ④ 다리 끝 선착장에서 「E ⛴ 배 타기」 알약(#dkNear, 58px)이 함께 뜨면 body.dk-near-on 으로 칩 바를 66px 로 올려 겹침 0 (탑승 중 가로 칩 바는 ?v=170 그대로 24px) ⑤ 토스트(#toast) word-break:keep-all — "갈매기가 새우깡을 맛 / 있게 먹었어요!" 어색한 줄바꿈 수정 ⑥ ?v=173 갈매기·기존 단추 기능·데이터 JSON 무수정 · build.py LAZY_VER 173→174 -->
@@ -691,6 +692,43 @@
   .bs-dish-dko{margin:0 0 6px;font-size:13.5px;line-height:1.55;font-weight:700;color:#3a2616}
   .bs-dish-den,.bs-dish-dja{margin:0 0 4px;font-size:11.5px;line-height:1.5;font-weight:600;color:#7c654a}
   .bs-btns{display:flex;gap:8px;margin-top:12px}
+  /* ── 🍱 (?v=180) 물개 셀프 식당 — 배식구 DKD 주문 메뉴 카드 + 💡 DKD 모으는 방법 ── */
+  #bistroMenuModal{z-index:36;background:rgba(14,8,3,.78);backdrop-filter:blur(10px);
+    padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+  #bistroMenuModal .bs-menu-sheet{max-width:560px;width:100%;padding:14px 13px 12px;
+    max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .bsm-bal{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0 10px;padding:9px 12px;border-radius:14px;
+    background:#101c30;color:#f0d88f;font-size:12px;font-weight:900}
+  .bsm-bal b{font-size:19px;font-weight:900;color:#ffe9a8;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .bsm-bal em{font-style:normal;font-size:10.5px;font-weight:900;color:#c9b06a}
+  .bsm-list{display:grid;gap:8px}
+  .bsm-row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:9px;align-items:center;
+    padding:8px;border-radius:14px;background:#fffdf7;border:1.2px solid rgba(201,162,39,.42)}
+  .bsm-row.lack{background:#fbf6ec}
+  .bsm-img{width:58px;height:58px;border-radius:12px;object-fit:cover;background:#2a1c10;border:1px solid rgba(201,162,39,.45)}
+  .bsm-info{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .bsm-ko{font-size:13.5px;font-weight:900;color:#3a2616;line-height:1.25;word-break:keep-all}
+  .bsm-sub{font-size:10px;font-weight:700;color:#8a6a44;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .bsm-buy{min-height:46px;padding:0 10px;border-radius:12px;border:1px solid #e0b04a;cursor:pointer;font-family:inherit;
+    font-size:12px;font-weight:900;color:#2a1608;background:linear-gradient(180deg,#f3d47c,#d9a83a);white-space:nowrap;
+    box-shadow:0 2px 8px rgba(120,80,10,.22)}
+  .bsm-buy:active{transform:scale(.97)}
+  .bsm-buy.off{background:#eef1f6;color:#8a94a6;border-color:#d6dbe4;box-shadow:none}
+  .bsm-note{margin:8px 2px 0;font-size:10px;font-weight:700;color:#8a6a44;line-height:1.45}
+  .bsm-earn{margin:11px 0 0;padding:10px 11px 9px;border-radius:14px;background:#fff6dd;border:1.3px solid #e7cd77}
+  .bsm-earn.bsm-flash{animation:bsmFlash .9s ease}
+  @keyframes bsmFlash{0%,100%{box-shadow:0 0 0 0 rgba(224,150,40,0)}30%{box-shadow:0 0 0 4px rgba(224,150,40,.45)}}
+  .bsm-earn h3{margin:0 0 6px;font-size:13px;font-weight:900;color:#5a3a10;letter-spacing:-.2px}
+  .bsm-earn ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+  .bsm-earn li{position:relative;padding-left:11px;font-size:11px;font-weight:700;color:#4a3418;line-height:1.5}
+  .bsm-earn li::before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;background:#c9a227}
+  .bsm-earn li b{color:#0f1724;font-weight:900}
+  .bsm-go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .bsm-gobtn{min-height:46px;padding:6px 8px;border-radius:12px;border:1.3px solid #7fb6a0;cursor:pointer;font-family:inherit;
+    font-size:12px;font-weight:900;color:#12402e;background:linear-gradient(180deg,#e9f7ef,#c9ead9);line-height:1.25}
+  .bsm-gobtn:active{transform:scale(.97)}
+  #bistroMenuModal .bs-btn{min-height:46px}
+  @media (max-width:360px){ .bsm-row{grid-template-columns:52px minmax(0,1fr) auto} .bsm-img{width:52px;height:52px} .bsm-buy{font-size:11px;padding:0 8px} }
 
   /* ── 🎤 1층 문화공간 노래방 (3D 기기 · 모달) ─────────────────
      밝은 전시관 UI 와 달리 무대처럼 어두운 남색 + 금빛 조명으로 잡는다.
@@ -5039,6 +5077,38 @@
   </div>
 </div>
 
+<!-- 🍱 (?v=180) 물개 셀프 식당 — 배식구 DKD 주문 메뉴 카드 (+ 💡 DKD 모으는 방법 안내 · 바로가기) -->
+<div id="bistroMenuModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+  <div class="sheet bs-sheet bs-menu-sheet">
+    <button class="x bs-x" id="bm-close" aria-label="닫기" data-i18n-aria="bistro_close">✕</button>
+    <div class="bs-head">
+      <span class="chip bs-chip" data-i18n="bistro_menu_chip">🍱 물개 셀프 식당 · 배식구</span>
+      <h2 id="bm-title" data-i18n="bistro_menu_title">DKD로 음식 주문</h2>
+      <p class="bs-sub" data-i18n="bistro_menu_step">① 배식구에서 주문 → ② 식탁에 앉아 식사 → ③ 빈 그릇을 배식구에 반납하면 +2 DKD</p>
+    </div>
+    <div class="bsm-bal"><span data-i18n="bistro_menu_balance">🪙 내 DKD 잔액</span><b id="bm-bal">0</b><em>DKD</em></div>
+    <div class="bsm-list" id="bm-list"></div>
+    <p class="bsm-note" data-i18n="bistro_menu_note">가격은 DKD(독도코인) — 전시관 활동으로 모으는 체험용 포인트입니다 (현금 환전·외부 전송 없음)</p>
+    <section class="bsm-earn" id="bm-earn" aria-labelledby="bm-earn-t">
+      <h3 id="bm-earn-t" data-i18n="bistro_earn_title">💡 DKD 모으는 방법</h3>
+      <ul>
+        <li data-i18n-html="bistro_earn_1">💎 <b>보물찾기</b> — 1층 중앙홀·6개 종목방에 매번 새로 숨는 보물 20곳 · 1회 <b>10~50 DKD</b> · 하루 10회</li>
+        <li data-i18n-html="bistro_earn_2">🎁 <b>일일 출석</b> — 1층 중앙홀의 🪙 DKD 지갑에서 <b>+10 DKD</b> · 하루 1회</li>
+        <li data-i18n-html="bistro_earn_3">🌾 <b>해변 농장</b> — 수확 판매 1건 <b>+8 DKD</b>(황금 작물 +18) · 하루 10회 · 도감 5종 완성 +15 DKD</li>
+        <li data-i18n-html="bistro_earn_4">🕹️ <b>오락실</b>(1층 문화공간) — 그날 첫 레벨 클리어 <b>+20 DKD</b> · 하루 1회</li>
+        <li data-i18n-html="bistro_earn_5">🪂 <b>200F 패러글라이딩</b> — 착지 성공 하루 1회 · PERFECT <b>+30</b> · GREAT +25 · GOOD +20 DKD</li>
+        <li data-i18n-html="bistro_earn_6">🌊 <b>120F 힐링존</b> — 선베드에서 1분 누워 있으면 <b>+10 DKD</b> · 하루 1회</li>
+        <li data-i18n-html="bistro_earn_7">🕰️ <b>타임캡슐</b>(1층) — 그날 첫 봉인 <b>+5 DKD</b></li>
+      </ul>
+    </section>
+    <div class="bsm-go">
+      <button type="button" class="bsm-gobtn" id="bm-go-treasure" data-i18n="bistro_go_treasure">🧭 보물 찾으러 가기</button>
+      <button type="button" class="bsm-gobtn" id="bm-go-farm" data-i18n="bistro_go_farm">🌾 농장 가기</button>
+    </div>
+    <div class="bs-btns"><button type="button" class="bs-btn pri" id="bm-close2" data-i18n="bistro_close_btn">닫기</button></div>
+  </div>
+</div>
+
 <div id="boot">
   <div class="boot-card">
     <div class="ring" id="boot-ring"></div>
@@ -6435,6 +6505,39 @@
     D.bistro_near_quiz = { ko: '🍽️ 먹을까? 버릴까! 반전 퀴즈 · 눌러서 풀기', en: '🍽️ Eat or Toss? Reversal Quiz · tap to play', ja: '🍽️ 食べる？捨てる？逆転クイズ・タップで挑戦' };
     D.bistro_near_holo = { ko: '🦭 물개 셰프 홀로그램 · 눌러서 영상 보기(소리)', en: '🦭 Seal Chef hologram · tap to watch with sound', ja: '🦭 アザラシシェフのホログラム・タップで音声付き再生' };
     D.bistro_near_dish = { ko: '눌러서 크게 보기', en: 'tap to view', ja: 'タップで拡大' };
+    /* 🍱 (?v=180) 물개 셀프 식당 — DKD 주문 · 식탁 식사 · 빈 그릇 반납 (+2 DKD) · DKD 모으는 방법 */
+    D.bistro_menu_chip = { ko: '🍱 물개 셀프 식당 · 배식구', en: '🍱 Seal Self-Bistro · Counter', ja: '🍱 アザラシ セルフ食堂・配膳口' };
+    D.bistro_menu_title = { ko: 'DKD로 음식 주문', en: 'Order food with DKD', ja: 'DKDで料理を注文' };
+    D.bistro_menu_step = { ko: '① 배식구에서 주문 → ② 식탁에 앉아 식사 → ③ 빈 그릇을 배식구에 반납하면 +2 DKD', en: '① Order at the counter → ② Sit at a table and eat → ③ Return the empty tray for +2 DKD', ja: '① 配膳口で注文 → ② 席に座って食事 → ③ 空の食器を配膳口に返すと +2 DKD' };
+    D.bistro_menu_balance = { ko: '🪙 내 DKD 잔액', en: '🪙 My DKD balance', ja: '🪙 私のDKD残高' };
+    D.bistro_menu_note = { ko: '가격은 DKD(독도코인) — 전시관 활동으로 모으는 체험용 포인트입니다 (현금 환전·외부 전송 없음)', en: 'Prices are in DKD (Dokdo Coin) — an in-gallery experience point (no cash exchange or transfers out)', ja: '価格はDKD（ドクドコイン）— 展示場の活動で貯まる体験用ポイントです（現金換金・外部送金なし）' };
+    D.bistro_buy_btn = { ko: '주문 · {p} DKD', en: 'Order · {p} DKD', ja: '注文 · {p} DKD' };
+    D.bistro_earn_title = { ko: '💡 DKD 모으는 방법', en: '💡 How to earn DKD', ja: '💡 DKDの集め方' };
+    D.bistro_earn_1 = { ko: '💎 <b>보물찾기</b> — 1층 중앙홀·6개 종목방에 매번 새로 숨는 보물 20곳 · 1회 <b>10~50 DKD</b> · 하루 10회', en: '💎 <b>Treasure hunt</b> — 20 treasures hidden anew in the 1F Main Hall & 6 rooms · <b>10~50 DKD</b> each · up to 10 a day', ja: '💎 <b>宝探し</b> — 1階メインホール・6展示室に毎回新しく現れる宝20か所・1回 <b>10~50 DKD</b>・1日10回まで' };
+    D.bistro_earn_2 = { ko: '🎁 <b>일일 출석</b> — 1층 중앙홀의 🪙 DKD 지갑에서 <b>+10 DKD</b> · 하루 1회', en: '🎁 <b>Daily attendance</b> — tap the 🪙 DKD wallet in the 1F Main Hall · <b>+10 DKD</b> · once a day', ja: '🎁 <b>毎日の出席</b> — 1階メインホールの 🪙 DKD ウォレットで <b>+10 DKD</b>・1日1回' };
+    D.bistro_earn_3 = { ko: '🌾 <b>해변 농장</b> — 수확 판매 1건 <b>+8 DKD</b>(황금 작물 +18) · 하루 10회 · 도감 5종 완성 +15 DKD', en: '🌾 <b>Beach farm</b> — <b>+8 DKD</b> per harvest sale (golden crop +18) · up to 10 a day · 5-crop collection +15 DKD', ja: '🌾 <b>海辺の農場</b> — 収穫の販売1件 <b>+8 DKD</b>（黄金作物 +18）・1日10回・図鑑5種完成 +15 DKD' };
+    D.bistro_earn_4 = { ko: '🕹️ <b>오락실</b>(1층 문화공간) — 그날 첫 레벨 클리어 <b>+20 DKD</b> · 하루 1회', en: '🕹️ <b>Arcade</b> (1F Culture Hall) — first level clear of the day <b>+20 DKD</b> · once a day', ja: '🕹️ <b>ゲームセンター</b>（1階カルチャースペース） — その日の初クリア <b>+20 DKD</b>・1日1回' };
+    D.bistro_earn_5 = { ko: '🪂 <b>200F 패러글라이딩</b> — 착지 성공 하루 1회 · PERFECT <b>+30</b> · GREAT +25 · GOOD +20 DKD', en: '🪂 <b>200F Paragliding</b> — land safely once a day · PERFECT <b>+30</b> · GREAT +25 · GOOD +20 DKD', ja: '🪂 <b>200階パラグライダー</b> — 着地成功で1日1回・PERFECT <b>+30</b>・GREAT +25・GOOD +20 DKD' };
+    D.bistro_earn_6 = { ko: '🌊 <b>120F 힐링존</b> — 선베드에서 1분 누워 있으면 <b>+10 DKD</b> · 하루 1회', en: '🌊 <b>120F Healing Zone</b> — rest 1 minute on a sunbed · <b>+10 DKD</b> · once a day', ja: '🌊 <b>120階ヒーリングゾーン</b> — サンベッドで1分休むと <b>+10 DKD</b>・1日1回' };
+    D.bistro_earn_7 = { ko: '🕰️ <b>타임캡슐</b>(1층) — 그날 첫 봉인 <b>+5 DKD</b>', en: '🕰️ <b>Time Capsule</b> (1F) — first seal of the day <b>+5 DKD</b>', ja: '🕰️ <b>タイムカプセル</b>（1階） — その日の初封印 <b>+5 DKD</b>' };
+    D.bistro_go_treasure = { ko: '🧭 보물 찾으러 가기', en: '🧭 Go treasure hunting', ja: '🧭 宝探しへ行く' };
+    D.bistro_go_farm = { ko: '🌾 농장 가기', en: '🌾 Go to the farm', ja: '🌾 農場へ行く' };
+    D.bistro_go_treasure_toast = { ko: '🧭 1층 중앙홀 도착 — 반짝이는 보물을 찾아보세요! (1회 10~50 DKD · 하루 10회)', en: '🧭 1F Main Hall — look for the sparkling treasures! (10~50 DKD each · up to 10 a day)', ja: '🧭 1階メインホールに到着 — 光る宝を探してみましょう！（1回 10~50 DKD・1日10回）' };
+    D.bistro_go_farm_toast = { ko: '🌾 해변 농장 입구 — 밭에서 수확해 판매하면 1건 +8 DKD (하루 10회)', en: '🌾 Beach farm gate — harvest and sell for +8 DKD each (up to 10 a day)', ja: '🌾 海辺の農場入口 — 収穫して販売すると1件 +8 DKD（1日10回）' };
+    D.bistro_near_order = { ko: '🍽️ 음식 주문 (DKD)', en: '🍽️ Order food (DKD)', ja: '🍽️ 料理を注文 (DKD)' };
+    D.bistro_near_seat = { ko: '🪑 앉아서 먹기', en: '🪑 Sit & eat', ja: '🪑 座って食べる' };
+    D.bistro_near_bite = { ko: '🥄 한 입 더 먹기 · {p}%', en: '🥄 One more bite · {p}%', ja: '🥄 もう一口 · {p}%' };
+    D.bistro_near_stand = { ko: '🚶 일어나기 (빈 그릇 들기)', en: '🚶 Stand up (carry empty tray)', ja: '🚶 立つ（空のトレーを持つ）' };
+    D.bistro_near_return = { ko: '♻️ 빈 그릇 반납', en: '♻️ Return tray', ja: '♻️ 空の食器を返却' };
+    D.bistro_order_ok = { ko: '🍽️ {n} 주문 완료! −{p} DKD · 식탁에 앉아 드세요 (잔액 {b} DKD)', en: '🍽️ {n} ordered! −{p} DKD · take a seat and enjoy (balance {b} DKD)', ja: '🍽️ {n} を注文しました！−{p} DKD・席に座って召し上がれ（残高 {b} DKD）' };
+    D.bistro_lack = { ko: '🪙 DKD가 부족해요! (보물찾기·농장·일일 출석으로 모아 보세요)', en: '🪙 Not enough DKD! (Earn more with treasure hunting, the farm or daily attendance)', ja: '🪙 DKDが足りません！（宝探し・農場・毎日の出席で集めましょう）' };
+    D.bistro_one_tray = { ko: '🍽️ 쟁반을 이미 들고 있어요 — 먼저 드신 뒤 반납해 주세요', en: '🍽️ You are already carrying a tray — please eat first, then return it', ja: '🍽️ すでにトレーを持っています — 先に食べて返却してください' };
+    D.bistro_sit_toast = { ko: '🪑 앉았습니다 — 음식을 드세요! 🥄 한 입 더 먹기를 누르면 빨리 먹을 수 있어요', en: '🪑 Seated — enjoy your meal! Tap 🥄 One more bite to eat faster', ja: '🪑 着席 — どうぞ召し上がれ！🥄 もう一口で早く食べられます' };
+    D.bistro_eat_done_toast = { ko: '🍽️ 다 먹었어요! 🚶 일어나기로 빈 그릇을 들어 배식구 「빈 그릇 반납」에 가져다주세요 (+2 DKD)', en: '🍽️ All done! Tap 🚶 Stand up and return the empty tray at the counter (+2 DKD)', ja: '🍽️ 完食！🚶 立つを押して空の食器を配膳口「返却口」へ（+2 DKD）' };
+    D.bistro_stand_empty_toast = { ko: '🧺 빈 그릇을 들었어요 — 북쪽 배식구 「빈 그릇 반납」에 가져다주세요 (+2 DKD)', en: '🧺 Carrying the empty tray — bring it to the Return Tray spot at the counter (+2 DKD)', ja: '🧺 空の食器を持ちました — 北の配膳口「返却口」へお持ちください（+2 DKD）' };
+    D.bistro_stand_meal_toast = { ko: '🍜 남은 음식을 들고 일어났어요 — 식탁에 다시 앉아 이어서 드세요', en: '🍜 You stood up with food left — sit at a table again to keep eating', ja: '🍜 残った料理を持って立ちました — もう一度席に座って続きをどうぞ' };
+    D.bistro_return_toast = { ko: '🦭 물개 셰프: 최고예요! 빈 그릇 반납 감사합니다 · +{n} DKD 보너스', en: '🦭 Seal Chef: Wonderful! Thanks for returning the tray · +{n} DKD bonus', ja: '🦭 アザラシシェフ：最高です！返却ありがとうございます・+{n} DKD ボーナス' };
+    D.bistro_leave_remind = { ko: '♻️ 빈 그릇을 들고 식당을 나가고 있어요 — 배식구 「빈 그릇 반납」에 반납하면 +2 DKD!', en: '♻️ Leaving with an empty tray — return it at the counter for +2 DKD!', ja: '♻️ 空の食器を持って食堂を出ています — 配膳口「返却口」に返すと +2 DKD！' };
     var cur = 'ko';
     var originals = null;
     var bound = false;
@@ -6528,6 +6631,7 @@
       } catch (e7) {}
       try { applyBoothSum(); } catch (e8) {}
       try { if (typeof dkApplyLang === 'function') dkApplyLang(); } catch (eDk0) {}
+      try { if (typeof bistroMenuRender === 'function') bistroMenuRender(); } catch (eBm) {}   // 🍱 (?v=180) 셀프 식당 주문 카드 KO·EN·JA
       try { if (typeof syncCharPickerUI === 'function') syncCharPickerUI(); } catch (eCh0) {}
     }
     function set(lang, save) {
@@ -23834,6 +23938,8 @@
     /* 🚀 (?v=100) 달·화성 분점 — 하늘에 뜬 푸른 지구·두 위성까지 올려다본다 */
     if (typeof spbActive === 'function' && spbActive()) return spbPitchRange();
     if (isFreeSeat(state.seated ? CHAIRS[state.seated.index] : null)) return [-0.95, 1.05];
+    /* 🍱 (?v=180) 셀프 식당 식탁 — 위아래로 넉넉히 둘러 식탁·유리 바닥·물고기·홀로그램을 본다 */
+    if (state.seated && CHAIRS[state.seated.index] && CHAIRS[state.seated.index].kind === 'bistro') return [-0.35, 1.05];
     /* 🏖️ 야외 데크·1인칭에서는 200층 꼭대기까지 고개를 들 수 있다 */
     if (state.firstPerson && state.avatar && typeof twOnDeck === 'function' && twOnDeck(state.avatar.position)) return [-1.45, 1.0];
     /* ⛶ (?v=141) 풀 돔 뷰 · 돔 안 1인칭 — 돔 천정(제니스)까지 올려다본다 */
@@ -23888,11 +23994,15 @@
       state.pitch = 0.16;
       state.camPos.set(c.x, state.floorY + 1.70, c.z + 0.80);
       state.camLook.set(c.x, state.floorY + 1.05, c.z + 4.8);
+    } else if (c.kind === 'bistro') {
+      /* 🍱 (?v=180) 물개 셀프 식당 — 식탁의 음식과 유리 바닥 물고기가 함께 보이는 구도로
+         부드럽게 전환한다(카메라는 지금 자리에서 다음 프레임부터 lerp · updateCamera 의 bistroSeat 분기) */
+      state.pitch = 0.50;
     } else {
       state.camLook.set(c.x + Math.sin(c.ry) * 1.9, state.floorY + 1.0, c.z + Math.cos(c.ry) * 1.9);
     }
-    updateCamera(1);
-    toast(state.floor === 2 ? '🪑 2층 회의실 좌석에 앉았습니다 — 움직이면 일어납니다'
+    if (c.kind !== 'bistro') updateCamera(1);
+    if (c.kind !== 'bistro') toast(state.floor === 2 ? '🪑 2층 회의실 좌석에 앉았습니다 — 움직이면 일어납니다'
                             : (c.kind === 'cinema' ? '🎬 영화관 좌석에 앉았습니다 — 스크린을 누르면 영화가 열립니다'
                                                    : (c.kind === 'office' ? '👑 회장님 회전의자에 앉았습니다 — 눈앞에 책상과 스카이워크가 탁 트입니다'
                                                    : (c.kind === 'shelter' ? '🛋️ 소파에 앉았습니다 — 화면을 끌어 주위를 둘러보고, 아래 단추로 클래식·빗소리를 골라 보세요'
@@ -23905,6 +24015,8 @@
   function standUp() {
     if (!state.seated) return false;
     var c = CHAIRS[state.seated.index];
+    /* 🍱 (?v=180) 셀프 식당 좌석 — 일어나기 전에 먹던 음식을 계산해 쟁반(빈 그릇/남은 음식)을 손에 쥔다 */
+    if (c && c.kind === 'bistro' && typeof bistroSelfOnStand === 'function') { try { bistroSelfOnStand(state.seated.index); } catch (eBs) {} }
     state.seated = null;
     if (typeof HEAL !== 'undefined') HEAL.end();
     if (c && state.avatar) {
@@ -24034,6 +24146,7 @@
         if (state.avatar && ch) { state.avatar.position.y = state.floorY; state.avatar.rotation.y = ch.ry; }
         state.vel.set(0, 0, 0);
         animateSeatedAny(state.avatarParts, dt, state.elapsed);
+        if (typeof bistroSeatAnim === 'function') bistroSeatAnim(state.avatarParts, dt, state.elapsed);   // 🍱 (?v=180) 한 입 먹는 팔 동작
         return;
       }
     }
@@ -24218,7 +24331,8 @@
     /* ✨ (?v=159) 3인칭 올려다보기 — 위로 드래그한 각(−pitch)만큼 시선점을 카메라 위로 올려
        200층 타워 꼭대기·옥탑·밤하늘까지 올려다본다. 예전에는 카메라가 바닥 높이(camLow)에 닿으면
        시선점이 늘 1.44m 에 고정돼 수평 언저리에서 더 올라가지 못했다. */
-    if (!sitFree && !cinemaSeat && !officeSeat && state.pitch < 0) {
+    var bsSeatNow = !!(state.seated && CHAIRS[state.seated.index] && CHAIRS[state.seated.index].kind === 'bistro');
+    if (!sitFree && !cinemaSeat && !officeSeat && !bsSeatNow && state.pitch < 0) {
       var upA = Math.min(1.38, -state.pitch);
       var hDist = Math.hypot(focus.x - desired.x, focus.z - desired.z);
       var upY = desired.y + Math.tan(upA) * Math.max(0.6, hDist);
@@ -24240,6 +24354,21 @@
                 a.y + 1.70 - osn * 4.8,
                 desired.z + Math.cos(oyaw) * ocs * 4.8);
       if (focus.y < a.y + 0.35) focus.y = a.y + 0.35;
+    }
+    /* 🍱 (?v=180) 물개 셀프 식당 — 식탁 위 음식·쟁반과 유리 바닥 바닷속 물고기가 함께 보이는 착석 구도
+       (state.yaw 로 식탁 둘레를 돌고, state.pitch 로 내려다보는 각을 바꾼다) */
+    var bistroSeat = !!(seatC && seatC.kind === 'bistro' && !state.firstPerson);
+    if (bistroSeat) {
+      var bsYaw = state.yaw, bsPit = clamp(state.pitch, -0.30, 1.05);
+      var bsCp = Math.cos(bsPit), bsR = 3.0, bsSh = 1.15;   // 식탁 위를 비스듬히 옆에서 — 아바타는 왼쪽, 음식·물고기는 가운데
+      desired.set(seatC.tableX - Math.sin(bsYaw) * bsCp * bsR - Math.cos(bsYaw) * bsSh,
+                  a.y + 1.50 + Math.sin(bsPit) * bsR * 0.95,
+                  seatC.tableZ - Math.cos(bsYaw) * bsCp * bsR + Math.sin(bsYaw) * bsSh);
+      focus.set(seatC.tableX + Math.sin(bsYaw) * 0.55,
+                a.y + 0.80 + (0.50 - bsPit) * 1.6,
+                seatC.tableZ + Math.cos(bsYaw) * 0.55);
+      if (desired.y < a.y + 0.85) desired.y = a.y + 0.85;
+      if (focus.y < a.y + 0.18) focus.y = a.y + 0.18;
     }
     /* 📚 쉼터 소파 · ☕ 카페 의자 — 소파 등받이·테이블에 가리지 않게 앉은 자리 눈높이에서
        앞을 바라보는 시점(카메라는 몸 앞쪽, 아바타는 화면 뒤로) */
@@ -24265,7 +24394,7 @@
       focus.set(S1.x, S1.y + a.y, S1.z);
     }
     /* 앉아서 볼 때는 극장 렌즈처럼 화각을 조금 넓혀 스크린이 잘리지 않게 */
-    var wantFov = (state.baseFov || 58) / (state.zoom || 1) + (cinemaSeat ? 6 : 0) + (officeSeat ? 10 : 0);
+    var wantFov = (state.baseFov || 58) / (state.zoom || 1) + (cinemaSeat ? 6 : 0) + (officeSeat ? 10 : 0) + (bistroSeat ? 5 : 0);
     if (Math.abs(cam.fov - wantFov) > 0.15) { cam.fov = wantFov; cam.updateProjectionMatrix(); }
 
     var f = 1 - Math.exp(-9 * dt);
@@ -24511,7 +24640,7 @@
       state.nearLiveCam = null; state.nearShelter = false; state.nearCafe = false;
       state.nearFame = false; state.nearKiosk = false; state.nearCapsule = false;
       /* 🍽️ (?v=178) 바다 위 물개 셰프 식당 — 입구 반전 퀴즈 · 홀로그램 · 주방 진열대 앞에서만 동작 알약 */
-      if (inBistro(p.x, p.z)) {
+      if (inBistro(p.x, p.z) && !document.hidden) {        // 🍱 (?v=180) 탭 숨김 중에는 식당 알약·상호작용 숨김
         state.nearBistro = bistroNearest(p.x, p.z);
         if (state.nearBistro) {
           var btxt = bistroNearText(state.nearBistro);
@@ -24916,12 +25045,14 @@
     if (state.avatar) {   // 1인칭에서도 가까운 의자에 앉을 수 있다(앉은 뒤 드래그로 둘러본다)
       for (var i = 0; i < CHAIRS.length; i++) {
         if ((CHAIRS[i].y || 0) !== state.floorY) continue;      // 지금 층의 의자만
+        if (CHAIRS[i].kind === 'bistro') continue;              // 🍱 (?v=180) 셀프 식당 좌석은 #near 알약으로만 앉는다
         var d = Math.hypot(state.avatar.position.x - CHAIRS[i].x, state.avatar.position.z - CHAIRS[i].z);
         if (d < bestD) { bestD = d; best = i; }
       }
     }
     state.sitCandidate = best;
-    var show = !!state.seated || best != null;
+    var bistroSeated = !!(state.seated && CHAIRS[state.seated.index] && CHAIRS[state.seated.index].kind === 'bistro');
+    var show = (!!state.seated && !bistroSeated) || best != null;
     btn.style.display = show ? 'flex' : 'none';
     if (lab) lab.textContent = state.seated ? I18N.t('btn_stand') : I18N.t('btn_sit');
   }
@@ -44107,22 +44238,22 @@ function labLockBind() {
   };
 
   var BISTRO_DISHES = [
-    { id: 'ramen', emoji: '🍜', img: 'assets/bistro/dish_seafood_ramen.webp',
+    { id: 'ramen', emoji: '🍜', price: 5, img: 'assets/bistro/dish_seafood_ramen.webp',
       ko: '독도 해물 라멘', en: 'Dokdo Seafood Ramen', ja: '独島海鮮ラーメン',
       dko: '황금빛 육수에 통새우·홍합·반숙 계란을 올린, 김이 모락모락 피어오르는 한 그릇.',
       den: 'Steaming ramen in golden broth topped with whole shrimp, mussels and a soft-boiled egg.',
       dja: '黄金スープに海老・ムール貝・半熟卵をのせた、湯気の立つ一杯。' },
-    { id: 'katsu', emoji: '🍛', img: 'assets/bistro/dish_golden_katsu.webp',
+    { id: 'katsu', emoji: '🍛', price: 8, img: 'assets/bistro/dish_golden_katsu.webp',
       ko: '황금 등심 돈까스 카레', en: 'Golden Pork Katsu Curry', ja: '黄金ロースカツカレー',
       dko: '바삭한 빵가루 옷을 입은 두툼한 등심 돈까스와 걸쭉한 황금 카레, 반짝이는 밥 한 공기.',
       den: 'Crispy golden breaded pork cutlet with glossy rich curry and shiny steamed rice.',
       dja: 'サクサクの衣の厚切りロースカツと、とろりとした黄金カレー。' },
-    { id: 'bibimbap', emoji: '🍲', img: 'assets/bistro/dish_bulgogi_bibimbap.webp',
+    { id: 'bibimbap', emoji: '🍲', price: 10, img: 'assets/bistro/dish_bulgogi_bibimbap.webp',
       ko: '지글지글 불고기 비빔밥', en: 'Sizzling Bulgogi Bibimbap', ja: 'ジュージュー焼肉ビビンバ',
       dko: '뜨거운 돌솥 위에 윤기 나는 불고기와 다섯 가지 나물, 노른자 반숙 계란을 올렸습니다.',
       den: 'Sizzling stone-pot bibimbap with glossy bulgogi, five colorful vegetables and a runny egg.',
       dja: '熱い石鍋に照り焼きカルビと五色ナムル、半熟卵をのせて。' },
-    { id: 'sushi', emoji: '🍣', img: 'assets/bistro/dish_shrimp_sushi.webp',
+    { id: 'sushi', emoji: '🍣', price: 12, img: 'assets/bistro/dish_shrimp_sushi.webp',
       ko: '독도 도새우 초밥', en: 'Dokdo Spot-Prawn Sushi', ja: '独島ドセエビ寿司',
       dko: '독도 앞바다 도새우를 살짝 데쳐 윤기 나게 올린 초밥 한 모둠, 초생강과 고추냉이 곁들임.',
       den: 'Glistening nigiri of Dokdo spot-prawn over warm rice, with pickled ginger and wasabi.',
@@ -44357,10 +44488,16 @@ function labLockBind() {
       var d = BISTRO_DISHES[i], y = 162 + i * 86;
       ctx.textAlign = 'left';
       bistroFitText(ctx, d.emoji + '  ' + d.ko, 78, y - 8, 420, 40, 900, '#3f2a18');
-      bistroFitText(ctx, d.en + '  ·  ' + d.ja, 78, y + 26, W - 170, 25, 700, '#8a6a44');
+      bistroFitText(ctx, d.en + '  ·  ' + d.ja, 78, y + 26, W - 250, 25, 700, '#8a6a44');
+      /* 🍱 (?v=180) 셀프 식당 — 메뉴판에 DKD 가격 표시 */
+      var ptxt = (d.price || 0) + ' DKD';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#b3541e'; ctx.font = '900 34px ' + fontOf();
+      ctx.fillText(ptxt, W - 46, y + 8);
+      var ptw = ctx.measureText(ptxt).width;
+      ctx.beginPath(); ctx.arc(W - 46 - ptw - 28, y + 6, 15, 0, 6.3);
+      ctx.fillStyle = '#e0b04a'; ctx.fill(); ctx.strokeStyle = '#a8781c'; ctx.lineWidth = 3; ctx.stroke();
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#c9a227'; ctx.font = '800 30px ' + fontOf();
-      ctx.fillText('✦', W - 66, y + 8);
     }
     var tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
@@ -44896,7 +45033,7 @@ function labLockBind() {
       group.add(twBox(0.14, 3.95, 0.14, gcx0, Y + 1.975, pz, gold));
       state.colliders.push({ type: 'circle', x: gcx0, z: pz, r: 0.16 });
     });
-    var archTex = makeWarmSignTexture('🦭 물개 셰프 식당', 'SEAL CHEF BISTRO · アザラシシェフ食堂', '#2a1c12', '#4a2f1c', '#ffd98a');
+    var archTex = makeWarmSignTexture('🦭 물개 셀프 식당', 'SEAL SELF-BISTRO · アザラシ セルフ食堂', '#2a1c12', '#4a2f1c', '#ffd98a');
     var archW = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.585),
       new THREE.MeshBasicMaterial({ map: archTex, toneMapped: false }));
     archW.rotation.y = -Math.PI / 2;                 // 서쪽(해변 데크)을 본다
@@ -44909,7 +45046,7 @@ function labLockBind() {
     group.add(archE);
     group.add(twBox(0.12, 0.10, 7.4, gcx0, Y + 5.40, gcz0, gold));
     /* 해변 데크 쪽 방향 표지 — 기존 난간 앞 */
-    var dirTex = makeWarmSignTexture('🍽️ 물개 셰프 식당 →', 'SEAL CHEF BISTRO · 透明ガラス床', '#2a1c12', '#4a2f1c', '#ffd98a');
+    var dirTex = makeWarmSignTexture('🍽️ 물개 셀프 식당 →', 'SEAL SELF-BISTRO · 透明ガラス床', '#2a1c12', '#4a2f1c', '#ffd98a');
     var dirSign = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.62), new THREE.MeshBasicMaterial({ map: dirTex, toneMapped: false }));
     dirSign.rotation.y = -Math.PI / 2;
     dirSign.position.set(64.85, Y + 2.05, 55.75);
@@ -45018,6 +45155,77 @@ function labLockBind() {
       state.colliders.push({ type: 'circle', x: tx, z: tz, r: 1.0 });
     });
 
+    /* ⑬ 🍱 (?v=180) 물개 셀프 식당 — 유리 바닥 위 식탁 3개(의자 6석) · ♻️ 퇴식구 표지 · 쟁반/김 */
+    var SELF = BISTRO_SELF;
+    var marbleMat = new THREE.MeshStandardMaterial({ color: bistroLin(0xf7efdd), roughness: 0.32, metalness: 0.08 });
+    var cushionMat = new THREE.MeshStandardMaterial({ color: bistroLin(0x9fd3c3), roughness: 0.62, metalness: 0.06 });
+    [[82.3, 68.6], [93.7, 68.6], [88.0, 73.6]].forEach(function (tp, ti) {
+      var tx = tp[0], tz = tp[1];
+      var ttop = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 26), marbleMat);
+      ttop.position.set(tx, Y + 0.78, tz); group.add(ttop);
+      var ttrim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.022, 8, 30), gold);
+      ttrim.rotation.x = Math.PI / 2; ttrim.position.set(tx, Y + 0.812, tz); group.add(ttrim);
+      group.add(twCyl(tx, tz, 0.055, Y + 0.04, 0.72, 10, woodDark, 0.07));
+      group.add(twCyl(tx, tz, 0.30, Y, 0.05, 18, woodDark, 0.3));
+      state.colliders.push({ type: 'circle', x: tx, z: tz, r: 0.72 });
+      SELF.tables.push({ x: tx, z: tz });
+      [-1, 1].forEach(function (side) {
+        /* 서·동좌석 — 앉으면 식탁(중앙)을 바라보고 그 너머로 유리 바닥 긴 vista(물고기)가 펼쳐진다 */
+        var sx = tx + side * 1.12, sz = tz;
+        var sry = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        var seat = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.07, 16), cushionMat);
+        seat.position.set(sx, Y + 0.46, sz); group.add(seat);
+        var back = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.20, 0.36), cushionMat);
+        back.position.set(sx + side * 0.19, Y + 0.70, sz); group.add(back);
+        var btrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.38), gold);
+        btrim.position.set(sx + side * 0.19, Y + 0.81, sz); group.add(btrim);
+        [-0.15, 0.15].forEach(function (bz) { group.add(twBox(0.03, 0.26, 0.03, sx + side * 0.19, Y + 0.60, sz + bz, gold)); });
+        group.add(twCyl(sx, sz, 0.045, Y, 0.43, 8, woodDark, 0.05));
+        CHAIRS.push({ x: sx, z: sz, y: 0, ry: sry, kind: 'bistro', tableX: tx, tableZ: tz, tableIdx: ti, side: side });
+        SELF.seats.push(CHAIRS.length - 1);
+      });
+    });
+    /* ♻️ 퇴식구 — 카운터 서쪽 끝(진열대 왼편) 빈 그릇 반납함 + 표지판 2개 */
+    var tubX = 83.8, tubZ = 57.95;
+    var tub = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.28, 20, 1, true),
+      new THREE.MeshStandardMaterial({ color: bistroLin(0x7a5a36), roughness: 0.6, metalness: 0.2, side: THREE.DoubleSide }));
+    tub.position.set(tubX, Y + KT + 0.16, tubZ); group.add(tub);
+    var tubBase = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 20), woodDark);
+    tubBase.position.set(tubX, Y + KT + 0.03, tubZ); group.add(tubBase);
+    var tubRim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.03, 8, 24), gold);
+    tubRim.rotation.x = Math.PI / 2; tubRim.position.set(tubX, Y + KT + 0.30, tubZ); group.add(tubRim);
+    var retTex = makeWarmSignTexture('♻️ 빈 그릇 반납 · RETURN TRAY', '返却口 · 비운 접시와 쟁반을 여기에', '#123a2a', '#1d5a40', '#9ff0c4');
+    var retSign = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 0.44), new THREE.MeshBasicMaterial({ map: retTex, toneMapped: false }));
+    retSign.position.set(tubX, Y + 2.02, 57.62); group.add(retSign);
+    group.add(twBox(0.05, 0.62, 0.05, tubX - 0.9, Y + 1.70, 57.66, gold));
+    group.add(twBox(0.05, 0.62, 0.05, tubX + 0.9, Y + 1.70, 57.66, gold));
+    /* 유리 바닥 위 퇴식구 안내 스탠드 (남쪽 = 손님 쪽) */
+    var stTex2 = makeWarmSignTexture('♻️ 빈 그릇 반납 · RETURN TRAY', '返却口 · +2 DKD 매너 보너스', '#14301f', '#1f4a33', '#9ff0c4');
+    var stSign2 = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.26), new THREE.MeshBasicMaterial({ map: stTex2, toneMapped: false }));
+    stSign2.position.set(82.0, Y + 1.24, 59.55); group.add(stSign2);
+    group.add(twBox(0.05, 1.2, 0.05, 81.46, Y + 0.6, 59.55, gold));
+    group.add(twBox(0.05, 1.2, 0.05, 82.54, Y + 0.6, 59.55, gold));
+    group.add(twBox(1.24, 0.05, 0.28, 82.0, Y + 0.03, 59.55, woodDark));
+    state.colliders.push({ type: 'circle', x: 82.0, z: 59.55, r: 0.22 });
+    /* 쟁반 2종 — 손에 드는 쟁반(캐릭터 rig 에 붙인다) · 식탁 위 쟁반 + 김 스프라이트 5개 */
+    var handT = bistroMakeTray();
+    SELF.hand = handT.group; SELF.handDish = handT.dish;
+    SELF.hand.visible = false;
+    SELF.hand.position.set(0, 0.70, 0.345);
+    SELF.hand.rotation.x = -0.14;
+    var tableT = bistroMakeTray();
+    SELF.tableG = tableT.group; SELF.tableDish = tableT.dish;
+    SELF.tableG.visible = false;
+    SELF.tableG.scale.set(1.35, 1.35, 1.35);        // 식탁 위 쟁반은 조금 크게 — 멀리서도 음식이 또렷하게
+    group.add(SELF.tableG);
+    var stmTex = bistroSteamTexture();
+    for (var si = 0; si < 5; si++) {
+      var sm = new THREE.SpriteMaterial({ map: stmTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+      var sp = new THREE.Sprite(sm); sp.visible = false;
+      sp.renderOrder = 20;      // 유리 바닥·물빛 틴트·caustic(renderOrder 1~6) 위에 그려야 김으로 보인다
+      SELF.tableG.add(sp); SELF.steam.push(sp);
+    }
+
     /* ⑫ 데크 조명 3개 — 주방 따뜻한 빛 · 홀로그램 시안 · 입구 */
     [[kcx, K.counter.z1 - 0.4, 0xffe2b4, 0.62, 18], [H.x, H.z, 0x8fe6ff, 0.42, 13], [74.6, 60.6, 0xffe9c8, 0.5, 15]].forEach(function (l) {
       var pl = new THREE.PointLight(l[2], l[3], l[4], 2);
@@ -45115,16 +45323,22 @@ function labLockBind() {
         BISTRO3D.holoMat.map = BISTRO3D.holoPoster; BISTRO3D.holoMat.needsUpdate = true;
       }
       BISTRO3D.videoLive = false;
+      /* 🍱 (?v=180) 식당 밖·정지 — 주문 창·안내 알약·김 즉시 닫기(새 상호작용 숨김) */
+      if (BISTRO_SELF.orderOpen || ($('bistroMenuModal') && !$('bistroMenuModal').classList.contains('hidden'))) bistroOrderClose();
+      if (state.nearBistro) { state.nearBistro = null; var nbz = $('near'); if (nbz) nbz.classList.remove('show'); }
+      bistroSteamHide();
     }
   }
   /* 수중·홀로그램 프레임 갱신 — 식당 데크 안(bistroActive)일 때만! 밖에서는 첫 줄에서 즉시 return(비용 0) */
   function updateBistro(dt) {
     if (!BISTRO3D.built) return;
+    bistroSelfSync();            // 🍱 (?v=180) 손에 든 쟁반 · 앉은 자리 정합(밖에서도 가벼운 확인)
     var want = bistroShouldActive();
     if (want !== BISTRO3D.active) bistroSetActive(want);
     if (!BISTRO3D.active) return;
     BISTRO3D.clock += dt;
     var tt = BISTRO3D.clock;
+    bistroSelfTick(dt, tt);      // 🍱 (?v=180) 식사 진행·김·빈 그릇 퇴장 안내(식당 안 active 에서만)
     if (BISTRO3D.holoGroup) {
       BISTRO3D.holoGroup.position.y = BISTRO.holo.y + Math.sin(tt * 1.1) * 0.06;
       if (BISTRO3D.holoOverlayMat) BISTRO3D.holoOverlayMat.uniforms.uTime.value = tt;
@@ -45166,16 +45380,46 @@ function labLockBind() {
 
   /* ── 식당 상호작용 — 가까운 대상 · 안내 문구 · 동작 ── */
   function bistroNearest(px, pz) {
-    var B = BISTRO;
+    var B = BISTRO, S = BISTRO_SELF;
+    /* 🍱 (?v=180) 물개 셀프 식당 3단계 루프 — 앉아서 먹기(🥄/🚶) · ♻️ 반납 · 🪑 착석 · 🍽️ 주문 */
+    if (state.seated) {
+      var sc = CHAIRS[state.seated.index];
+      if (sc && sc.kind === 'bistro') {
+        if (S.eating && S.eating.seat === state.seated.index && S.eating.t < S.eating.dur - 0.001) return { kind: 'bistro-bite' };
+        return { kind: 'bistro-stand' };
+      }
+    }
+    if (S.has && S.has.kind === 'empty' && Math.hypot(px - S.ret.x, pz - S.ret.z) < S.ret.r) return { kind: 'bistro-return' };
+    if (S.has && S.has.kind === 'meal' && !S.eating) {
+      var best = -1, bd = 1.95;
+      for (var k = 0; k < S.seats.length; k++) {
+        var ci = S.seats[k], c2 = CHAIRS[ci];
+        if (!c2) continue;
+        var dd = Math.hypot(px - c2.x, pz - c2.z);
+        if (dd < bd) { bd = dd; best = ci; }
+      }
+      if (best >= 0) return { kind: 'bistro-seat', seat: best };
+    }
+    if (!S.has && !S.eating) {
+      for (var i = 0; i < B.dishX.length; i++) {
+        if (Math.hypot(px - B.dishX[i], pz - 59.4) < 2.4) return { kind: 'bistro-order', idx: i };
+      }
+    }
     if (Math.hypot(px - B.quiz.x, pz - B.quiz.z) < 2.9) return { kind: 'bistro-quiz' };
     if (Math.hypot(px - B.holo.x, pz - B.holo.z) < 3.4) return { kind: 'bistro-holo' };
-    for (var i = 0; i < B.dishX.length; i++) {
-      if (Math.hypot(px - B.dishX[i], pz - 59.4) < 2.4) return { kind: 'bistro-dish', idx: i };
-    }
     return null;
   }
   function bistroNearText(h) {
     if (!h) return '';
+    if (h.kind === 'bistro-order') return I18N.t('bistro_near_order');
+    if (h.kind === 'bistro-seat') return I18N.t('bistro_near_seat');
+    if (h.kind === 'bistro-bite') {
+      var E = BISTRO_SELF.eating;
+      var p = E ? Math.round(100 * Math.min(1, E.t / E.dur)) : 0;
+      return I18N.t('bistro_near_bite').replace('{p}', String(Math.max(0, Math.min(100, p))));
+    }
+    if (h.kind === 'bistro-stand') return I18N.t('bistro_near_stand');
+    if (h.kind === 'bistro-return') return I18N.t('bistro_near_return');
     if (h.kind === 'bistro-quiz') return I18N.t('bistro_near_quiz');
     if (h.kind === 'bistro-holo') return I18N.t('bistro_near_holo');
     var d = BISTRO_DISHES[h.idx];
@@ -45185,7 +45429,12 @@ function labLockBind() {
   }
   function bistroAct(h) {
     if (!h) return;
-    if (h.kind === 'bistro-quiz') bistroQuizOpen();
+    if (h.kind === 'bistro-order') bistroOrderOpen();
+    else if (h.kind === 'bistro-seat') bistroSelfSit(h.seat);
+    else if (h.kind === 'bistro-bite') bistroSelfBite();
+    else if (h.kind === 'bistro-stand') bistroSelfStand();
+    else if (h.kind === 'bistro-return') bistroSelfReturn();
+    else if (h.kind === 'bistro-quiz') bistroQuizOpen();
     else if (h.kind === 'bistro-holo') bistroFilmOpen();
     else if (h.kind === 'bistro-dish') bistroDishOpen(h.idx);
   }
@@ -45240,6 +45489,388 @@ function labLockBind() {
   }
   function bistroDishClose() { hideOverlay('bistroDishModal'); BISTRO3D.dishOpen = null; }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🍱 (?v=180) 물개 셀프 식당 — DKD 주문 → 식탁에서 식사 → 빈 그릇 반납(+2 DKD)
+     ──────────────────────────────────────────────────────────────
+     · 회장님 지시: "물개 셀프 식당에서 DKD로 음식 사서 / 식탁에 앉아 먹고 / 빈 그릇은 배식구에 반납하는 것으로 해"
+     · 배식구(주방 진열대) 앞 #near 알약 「🍽️ 음식 주문 (DKD)」 → #bistroMenuModal (4종 · 5/8/10/12 DKD · 잔액 · 💡 DKD 모으는 방법)
+     · 결제는 기존 지갑(dkdLoad → 잔액 확인 → dkdSpend) · 반납 보너스는 dkdReward(2, …) — 중복 지급 방지(쟁반 소멸 + 500ms 락)
+     · 한 번에 쟁반 1개: 손에 3D 쟁반+음식 → 유리 바닥 위 식탁(3개·6석)에 앉아 식사(김 · 음식이 줄어듬 · 🥄 한 입 더 먹기)
+     · 다 먹으면 빈 그릇이 되어 「🚶 일어나기 (빈 그릇 들기)」 → 카운터 서쪽 ♻️ 퇴식구 「♻️ 빈 그릇 반납」
+     · 애니메이션·진행은 BISTRO3D.active(식당 안 + 탭 표시 중)에서만 · document.hidden 이면 즉시 정지·숨김
+     ══════════════════════════════════════════════════════════════════ */
+  var BISTRO_SELF = {
+    eatDur: 5.6, biteStep: 0.9, bonus: 2,
+    orderOpen: false,
+    has: null,          // null | { dish: 0..3, kind: 'meal' | 'empty', frac: 남은 음식 비율 }
+    eating: null,       // null | { seat: CHAIRS index, dish, frac0, t, dur, done, lastFrac, autoBiteT, biteAt }
+    lastRemind: 0, lastReturn: 0, buyLock: false,
+    tex: [null, null, null, null], texKey: ['', '', '', ''], texCv: [null, null, null, null], plateImg: [],
+    tables: [], seats: [],
+    ret: { x: 83.8, z: 59.2, r: 2.4 },
+    hand: null, handDish: null, tableG: null, tableDish: null, steam: []
+  };
+
+  /* ── canvas 헬퍼 — 김 · 접시 위 음식(줄어드는 모습) · 빈 그릇 ── */
+  function bistroSteamTexture() {
+    var S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var ctx = cv.getContext('2d');
+    var g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    g.addColorStop(0, 'rgba(224,242,255,0.98)'); g.addColorStop(0.40, 'rgba(232,246,255,0.64)'); g.addColorStop(0.75, 'rgba(240,250,255,0.20)'); g.addColorStop(1, 'rgba(240,250,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    var tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+  function bistroMakeTray() {
+    var G = new THREE.Group();
+    var trayMat = new THREE.MeshStandardMaterial({ color: bistroLin(0x6e4a2a), roughness: 0.55, metalness: 0.15 });
+    var rimMat = new THREE.MeshStandardMaterial({ color: bistroLin(0xd8b04a), roughness: 0.3, metalness: 0.8 });
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.205, 0.022, 28), trayMat);
+    base.position.y = 0.011; G.add(base);
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.014, 8, 32), rimMat);
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.024; G.add(rim);
+    var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.15, 0.014, 26),
+      new THREE.MeshStandardMaterial({ color: bistroLin(0xf7f0e2), roughness: 0.35, metalness: 0.05 }));
+    plate.position.y = 0.030; G.add(plate);
+    var dish = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34),
+      new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+    dish.rotation.x = -Math.PI / 2; dish.position.y = 0.041; dish.renderOrder = 7; dish.visible = false;
+    G.add(dish);
+    return { group: G, dish: dish };
+  }
+  function bistroPlateImgLoad(dishIdx) {
+    var S = BISTRO_SELF, d = BISTRO_DISHES[dishIdx];
+    if (!d) return null;
+    if (S.plateImg[dishIdx]) return S.plateImg[dishIdx];
+    var im = new Image();
+    im.onload = function () {
+      try {
+        if (S.has && S.has.dish === dishIdx) { S.texKey[dishIdx] = ''; bistroTrayPaint(); }
+        if (S.eating && S.eating.dish === dishIdx) { S.texKey[dishIdx] = ''; bistroTrayPaint(); }
+      } catch (e) {}
+    };
+    im.src = d.img + '?v=178';
+    S.plateImg[dishIdx] = im;
+    return im;
+  }
+  /* 접시 위 음식 그리기 — frac 1 = 가득 · 0 = 빈 그릇(숟가락만) */
+  function bistroPlateDrawInto(ctx, dishIdx, frac) {
+    var SZ = 256, c = SZ / 2;
+    ctx.clearRect(0, 0, SZ, SZ);
+    var pg = ctx.createRadialGradient(c - 26, c - 30, 8, c, c, 124);
+    pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.72, '#f6efe0'); pg.addColorStop(0.9, '#e2d4b8'); pg.addColorStop(1, '#c9b68f');
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(c, c, 122, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(190,160,100,.55)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(c, c, 112, 0, 6.3); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(c - 44, c - 56, 26, 12, -0.6, 0, 6.3); ctx.fill();
+    var im = BISTRO_SELF.plateImg[dishIdx];
+    if (frac > 0.001 && im && im.complete && im.naturalWidth) {
+      var r = Math.max(7, 106 * (0.08 + 0.92 * Math.pow(frac, 0.85)));   // 먹을수록 음식 원이 줄어든다
+      ctx.save(); ctx.beginPath(); ctx.arc(c, c, r, 0, 6.3); ctx.clip();
+      var side = Math.min(im.naturalWidth, im.naturalHeight);
+      var sx = (im.naturalWidth - side) / 2, sy = (im.naturalHeight - side) / 2;
+      ctx.drawImage(im, sx, sy, side, side, c - 122, c - 122, 244, 244);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(90,60,30,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c, c, r, 0, 6.3); ctx.stroke();
+    } else if (frac <= 0.001) {
+      /* 빈 그릇 — 접시 안쪽 그림자 · 작은 부스러기 · 숟가락(은빛) */
+      var hg = ctx.createRadialGradient(c - 14, c - 16, 6, c, c, 96);
+      hg.addColorStop(0, 'rgba(255,255,255,.9)'); hg.addColorStop(1, 'rgba(196,170,120,.22)');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(c, c, 96, 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(170,140,90,.28)';
+      [[-42, -34, 5], [12, -58, 3], [48, 8, 4], [-22, 42, 3], [66, -38, 3], [-6, 6, 2]].forEach(function (p) {
+        ctx.beginPath(); ctx.arc(c + p[0], c + p[1], p[2], 0, 6.3); ctx.fill();
+      });
+      ctx.save(); ctx.translate(c + 52, c + 48); ctx.rotate(-0.72);
+      ctx.fillStyle = '#cfd6de'; ctx.beginPath(); ctx.ellipse(0, 0, 17, 25, 0, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = '#9aa4b0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 17, 25, 0, 0, 6.3); ctx.stroke();
+      ctx.fillStyle = '#d9dfe6'; ctx.fillRect(-5, 22, 10, 56);
+      ctx.strokeStyle = '#9aa4b0'; ctx.lineWidth = 2; ctx.strokeRect(-5, 22, 10, 56);
+      ctx.restore();
+    }
+  }
+  function bistroPlateTex(dishIdx, frac) {
+    var S = BISTRO_SELF;
+    var key = dishIdx + ':' + (frac <= 0.001 ? '0' : frac.toFixed(2));
+    if (S.texKey[dishIdx] === key && S.tex[dishIdx]) return S.tex[dishIdx];
+    S.texKey[dishIdx] = key;
+    var tex = S.tex[dishIdx];
+    if (!tex) {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = Math.max(1, Math.min(8, maxAniso || 1));
+      S.tex[dishIdx] = tex; S.texCv[dishIdx] = cv;
+    }
+    bistroPlateDrawInto(S.texCv[dishIdx].getContext('2d'), dishIdx, frac);
+    tex.needsUpdate = true;
+    return tex;
+  }
+  /* 지금 상태(식사 중 / 손에 든 쟁반)에 맞게 접시 그림을 다시 칠한다 */
+  function bistroTrayPaint() {
+    var S = BISTRO_SELF;
+    if (S.eating) {
+      var E = S.eating;
+      var frac = Math.max(0, E.frac0 * (1 - E.t / E.dur));
+      var tex = bistroPlateTex(E.dish, frac);
+      if (S.tableDish) { S.tableDish.material.map = tex; S.tableDish.material.needsUpdate = true; S.tableDish.visible = true; }
+    } else if (S.has) {
+      var f2 = S.has.kind === 'empty' ? 0 : (S.has.frac != null ? S.has.frac : 1);
+      var tex2 = bistroPlateTex(S.has.dish, f2);
+      if (S.handDish) { S.handDish.material.map = tex2; S.handDish.material.needsUpdate = true; S.handDish.visible = true; }
+    }
+  }
+  function bistroSelfAttach() {
+    var S = BISTRO_SELF, rig = state.avatarParts && state.avatarParts.rig;
+    if (!S.hand || !rig) return;
+    if (S.hand.parent !== rig) rig.add(S.hand);
+  }
+  /* 먹는 동안에는 머리 위 이름표를 잠시 숨겨 식탁 위 음식을 가리지 않게 한다 */
+  function bistroNameTag(on) {
+    try { if (state.fig && state.fig.tag) state.fig.tag.visible = !!on; } catch (e) {}
+  }
+  function bistroSteamHide() {
+    var S = BISTRO_SELF;
+    for (var i = 0; i < S.steam.length; i++) S.steam[i].visible = false;
+  }
+  /* 매 프레임 상태 맞춤 — 앉았던 자리가 아니게 되면(이동·층 이동 등) 먹던 것을 들고 일어난 것으로 처리 */
+  function bistroSelfSync() {
+    var S = BISTRO_SELF;
+    if (!S.hand) return;
+    if (S.eating) {
+      var ok = !!(state.seated && CHAIRS[state.seated.index] && CHAIRS[state.seated.index].kind === 'bistro' && state.seated.index === S.eating.seat);
+      if (!ok) {
+        var E = S.eating, frac = Math.max(0, E.frac0 * (1 - E.t / E.dur));
+        S.eating = null;
+        S.has = { dish: E.dish, kind: frac <= 0.001 ? 'empty' : 'meal', frac: frac };
+        if (S.tableG) S.tableG.visible = false;
+        bistroSteamHide();
+        bistroNameTag(true);
+        bistroTrayPaint();
+      }
+    }
+    if (S.has) {
+      bistroSelfAttach();
+      if (!S.hand.visible) S.hand.visible = true;
+      if (S.tableG && S.tableG.visible) S.tableG.visible = false;
+      bistroTrayPaint();
+    } else if (!S.eating) {
+      if (S.hand.visible) S.hand.visible = false;
+      if (S.tableG && S.tableG.visible) S.tableG.visible = false;
+    }
+  }
+  /* 일어나기(standUp) 직전 — 빈 그릇이면 들고 나와 퇴식구로, 먹는 중이면 남은 음식을 들고 나온다 */
+  function bistroSelfOnStand(seatIdx) {
+    var S = BISTRO_SELF;
+    if (!S.eating || S.eating.seat !== seatIdx) return;
+    var E = S.eating;
+    var frac = Math.max(0, E.frac0 * (1 - E.t / E.dur));
+    S.eating = null;
+    S.has = { dish: E.dish, kind: frac <= 0.001 ? 'empty' : 'meal', frac: frac };
+    if (S.tableG) S.tableG.visible = false;
+    bistroSteamHide();
+    bistroNameTag(true);
+    bistroSelfAttach();
+    if (S.hand) S.hand.visible = true;
+    S.texKey[E.dish] = '';
+    bistroTrayPaint();
+    toast(I18N.t(frac <= 0.001 ? 'bistro_stand_empty_toast' : 'bistro_stand_meal_toast'), 3800);
+  }
+  /* 식탁에 앉아 먹기 — 쟁반을 식탁 위에 내려놓고 식사 시작 */
+  function bistroSelfSit(seatIdx) {
+    var S = BISTRO_SELF;
+    if (!S.has || S.has.kind !== 'meal' || S.eating) return false;
+    var c = CHAIRS[seatIdx];
+    if (!c || c.kind !== 'bistro') return false;
+    sitOn(seatIdx);
+    if (!state.seated || state.seated.index !== seatIdx) return false;
+    var f0 = (S.has.frac != null ? S.has.frac : 1);
+    S.eating = { seat: seatIdx, dish: S.has.dish, frac0: f0, t: 0, dur: Math.max(1.2, S.eatDur * f0), done: false,
+                 lastFrac: f0, autoBiteT: 0, biteAt: -99 };
+    S.has = null;
+    if (S.hand) S.hand.visible = false;
+    if (S.tableG) {
+      S.tableG.position.set(c.tableX - Math.sin(c.ry) * 0.18, BISTRO.y + 0.813, c.tableZ - Math.cos(c.ry) * 0.18);
+      S.tableG.rotation.y = 0;
+      S.tableG.visible = true;
+    }
+    S.texKey[S.eating.dish] = '';
+    bistroTrayPaint();
+    bistroNameTag(false);
+    toast(I18N.t('bistro_sit_toast'), 3400);
+    return true;
+  }
+  function bistroSelfFinishEat() {
+    var S = BISTRO_SELF, E = S.eating;
+    if (!E || E.done) return;
+    E.done = true; E.t = E.dur; E.lastFrac = 0;
+    bistroTrayPaint();
+    bistroSteamHide();
+    toast(I18N.t('bistro_eat_done_toast'), 4200);
+  }
+  function bistroSelfBite() {
+    var S = BISTRO_SELF, E = S.eating;
+    if (!E || E.done) return false;
+    E.t = Math.min(E.dur, E.t + S.biteStep);
+    E.biteAt = state.elapsed;
+    var frac = Math.max(0, E.frac0 * (1 - E.t / E.dur));
+    E.lastFrac = frac;
+    bistroTrayPaint();
+    if (E.t >= E.dur - 0.0001) bistroSelfFinishEat();
+    return true;
+  }
+  function bistroSelfStand() {
+    if (!state.seated) return false;
+    var c = CHAIRS[state.seated.index];
+    if (!c || c.kind !== 'bistro') return false;
+    return standUp();
+  }
+  /* ♻️ 빈 그릇 반납 — 쟁반을 먼저 비워 중복 지급(연타)을 막고 +2 DKD */
+  function bistroSelfReturn() {
+    var S = BISTRO_SELF;
+    if (!S.has || S.has.kind !== 'empty') return false;
+    var now = Date.now();
+    if (now - (S.lastReturn || 0) < 600) return false;
+    S.lastReturn = now;
+    S.has = null;
+    if (S.hand) S.hand.visible = false;
+    var got = dkdReward(S.bonus, '♻️ 물개 셀프 식당 · 빈 그릇 반납 매너 보너스', true) || S.bonus;
+    toast(I18N.t('bistro_return_toast').replace('{n}', dkdFmt(got)), 4400);
+    if (state.nearBistro && state.nearBistro.kind === 'bistro-return') state.nearBistro = null;
+    var nb = $('near'); if (nb) nb.classList.remove('show');
+    return true;
+  }
+  /* 식당 안(BISTRO3D.active)에서만 도는 식사·김·퇴장 안내 */
+  function bistroSelfTick(dt, tt) {
+    var S = BISTRO_SELF;
+    if (S.eating) {
+      var E = S.eating;
+      if (E.t < E.dur) {
+        E.t = Math.min(E.dur, E.t + dt);
+        if (E.t - (E.autoBiteT || 0) > 1.25) { E.autoBiteT = E.t; E.biteAt = state.elapsed; }
+        var frac = Math.max(0, E.frac0 * (1 - E.t / E.dur));
+        if (Math.abs(frac - (E.lastFrac == null ? 1 : E.lastFrac)) > 0.04) { E.lastFrac = frac; bistroTrayPaint(); }
+        if (E.t >= E.dur) bistroSelfFinishEat();
+      }
+      var fracNow = Math.max(0, E.frac0 * (1 - E.t / E.dur));
+      for (var i = 0; i < S.steam.length; i++) {
+        var sp = S.steam[i];
+        if (fracNow <= 0.02) { sp.visible = false; continue; }
+        var cyc = ((tt * 0.36) + i / S.steam.length) % 1;
+        sp.visible = true;
+        sp.position.set(Math.sin(tt * 1.1 + i * 1.7) * 0.06 + (i - 2) * 0.05, 0.20 + cyc * 0.80, Math.cos(tt * 0.9 + i) * 0.06);
+        var sc = 0.12 + cyc * 0.42;
+        sp.scale.set(sc, sc, 1);
+        sp.material.opacity = (cyc < 0.16 ? cyc / 0.16 : 1 - (cyc - 0.16) / 0.84) * 0.96;
+      }
+    }
+    /* 빈 그릇을 들고 식당 문턱을 나서려 할 때 — 부드럽게 안내(이동 자체는 막지 않음 · 20초 쿨다운) */
+    if (S.has && S.has.kind === 'empty' && state.avatar) {
+      var ap = state.avatar.position;
+      if (!inBistro(ap.x, ap.z)) {
+        var now = Date.now();
+        if (now - (S.lastRemind || 0) > 20000) { S.lastRemind = now; toast(I18N.t('bistro_leave_remind'), 4400); }
+      }
+    }
+  }
+  /* document.hidden · 식당 밖 — 주문 창·안내 알약 즉시 닫기 */
+  function bistroSelfOnHidden() {
+    if (BISTRO_SELF.orderOpen || ($('bistroMenuModal') && !$('bistroMenuModal').classList.contains('hidden'))) bistroOrderClose();
+    if (state.nearBistro) { state.nearBistro = null; var nb = $('near'); if (nb) nb.classList.remove('show'); }
+    bistroSteamHide();
+  }
+  /* 앉아서 한 입 먹는 팔 동작 — animateSeated 뒤에 덮어쓴다 */
+  function bistroSeatAnim(parts, dt, elapsed) {
+    var S = BISTRO_SELF, E = S.eating;
+    if (!E || E.done || !parts || !parts.armR) return;
+    if (!(state.seated && state.seated.index === E.seat)) return;
+    var since = (typeof elapsed === 'number' ? elapsed : 0) - (E.biteAt == null ? -9 : E.biteAt);
+    var lift = (since >= 0 && since < 0.9) ? Math.sin(Math.PI * (since / 0.9)) * 0.85 : Math.abs(Math.sin(elapsed * 1.8)) * 0.05;
+    parts.armR.rotation.x = -0.62 - lift;
+    if (parts.armL) parts.armL.rotation.x = -0.62 - lift * 0.35;
+  }
+  /* ── #bistroMenuModal — 요리 4종 + DKD 가격 + 잔액 (+ 💡 DKD 모으는 방법 정적 섹션) ── */
+  function bistroMenuRender() {
+    var box = $('bm-list'); if (!box) return;
+    var lang = I18N.get ? I18N.get() : 'ko';
+    dkdLoad();
+    var bal = DKD.balance;
+    var b = $('bm-bal'); if (b) b.textContent = dkdFmt(bal);
+    var html = '';
+    BISTRO_DISHES.forEach(function (d, i) {
+      var p = d.price || 0, can = bal >= p;
+      var nm = d[lang] || d.ko;
+      var sub = (lang === 'ko') ? (d.en + ' · ' + d.ja) : ((lang === 'en') ? (d.ko + ' · ' + d.ja) : (d.ko + ' · ' + d.en));
+      html += '<div class="bsm-row' + (can ? '' : ' lack') + '">' +
+        '<img class="bsm-img" src="' + d.img + '?v=178" alt="" loading="lazy">' +
+        '<div class="bsm-info"><b class="bsm-ko">' + d.emoji + ' ' + dkdEsc(nm) + '</b>' +
+        '<span class="bsm-sub">' + dkdEsc(sub) + '</span></div>' +
+        '<button type="button" class="bsm-buy' + (can ? '' : ' off') + '" data-buy="' + i + '"' + (can ? '' : ' aria-disabled="true"') + '>' +
+        dkdEsc(I18N.t('bistro_buy_btn').replace('{p}', String(p))) + '</button>' +
+      '</div>';
+    });
+    box.innerHTML = html;
+  }
+  function bistroOrderOpen() {
+    var S = BISTRO_SELF;
+    if (document.hidden) return false;                    // 🍱 (?v=180) 탭 숨김 중에는 주문 창도 열지 않는다
+    if (S.has || S.eating) { toast(I18N.t('bistro_one_tray'), 3200); return false; }
+    bistroMenuRender();
+    S.orderOpen = true;
+    showOverlay('bistroMenuModal');
+    return true;
+  }
+  function bistroOrderClose() {
+    var m = $('bistroMenuModal');
+    if (m && !m.classList.contains('hidden')) hideOverlay('bistroMenuModal');
+    BISTRO_SELF.orderOpen = false;
+  }
+  function bistroLackFlash() {
+    var g = $('bm-earn');
+    if (g) { g.classList.remove('bsm-flash'); void g.offsetWidth; g.classList.add('bsm-flash'); }
+  }
+  function bistroSelfBuy(idx) {
+    var S = BISTRO_SELF, d = BISTRO_DISHES[idx];
+    if (!d) return false;
+    if (S.has || S.eating) { toast(I18N.t('bistro_one_tray'), 3200); return false; }
+    if (S.buyLock) return false;
+    var price = d.price || 0;
+    dkdLoad();
+    if (DKD.balance < price) {
+      toast(I18N.t('bistro_lack'), 4200);
+      bistroLackFlash();
+      bistroMenuRender();
+      return false;
+    }
+    S.buyLock = true;
+    var ok = dkdSpend(price, '🍽️ 물개 셀프 식당 · ' + d.ko + ' 주문', true);
+    S.buyLock = false;
+    if (!ok) { toast(I18N.t('bistro_lack'), 4200); bistroLackFlash(); bistroMenuRender(); return false; }
+    bistroPlateImgLoad(idx);
+    S.has = { dish: idx, kind: 'meal', frac: 1 };
+    bistroOrderClose();
+    bistroSelfAttach();
+    if (S.hand) S.hand.visible = true;
+    if (S.tableG) S.tableG.visible = false;
+    S.texKey[idx] = '';
+    bistroTrayPaint();
+    var lang = I18N.get ? I18N.get() : 'ko';
+    toast(I18N.t('bistro_order_ok').replace('{n}', (d[lang] || d.ko)).replace('{p}', String(price)).replace('{b}', dkdFmt(DKD.balance)), 3800);
+    return true;
+  }
+  /* 🧭 보물 찾으러 가기 / 🌾 농장 가기 — 주문 창의 가벼운 이동 도움말(기존 동선·teleport 그대로) */
+  function bistroGoTreasure() {
+    bistroOrderClose();
+    if (typeof goEntrance === 'function') goEntrance();
+    toast(I18N.t('bistro_go_treasure_toast'), 4200);
+  }
+  function bistroGoFarm() {
+    bistroOrderClose();
+    teleport({ x: 46.0, z: 86.2, yaw: 0, pitch: 0.08 });
+    state.activeTicker = null;
+    if (typeof setActiveZone === 'function') setActiveZone(null);
+    if (typeof window.__lazyDeck === 'function') { try { window.__lazyDeck(); } catch (eDk) {} }
+    toast(I18N.t('bistro_go_farm_toast'), 4200);
+  }
+
   function bindBistroUi() {
     var qc = $('bq-close'); if (qc) qc.addEventListener('click', bistroQuizClose);
     var qm = $('bistroQuizModal');
@@ -45269,8 +45900,25 @@ function labLockBind() {
     window.addEventListener('pointerdown', function () {
       if (BISTRO3D.active && BISTRO3D.videoTag && BISTRO3D.videoTag.paused && !document.body.classList.contains('modal-open')) bistroVideoTryPlay();
     }, { passive: true });
+    /* 🍱 (?v=180) 물개 셀프 식당 — 배식구 주문 메뉴 모달 · 바로가기 연결 */
+    var mc = $('bm-close'); if (mc) mc.addEventListener('click', bistroOrderClose);
+    var mc2 = $('bm-close2'); if (mc2) mc2.addEventListener('click', bistroOrderClose);
+    var mm = $('bistroMenuModal');
+    if (mm) mm.addEventListener('click', function (e) { if (e.target === mm && performance.now() - state.modalOpenedAt > 400) bistroOrderClose(); });
+    var ml = $('bm-list');
+    if (ml) ml.addEventListener('click', function (e) {
+      var bb = e.target && e.target.closest ? e.target.closest('[data-buy]') : null;
+      if (!bb) return;
+      e.preventDefault();
+      bistroSelfBuy(+bb.getAttribute('data-buy'));
+    });
+    var gt = $('bm-go-treasure'); if (gt) gt.addEventListener('click', bistroGoTreasure);
+    var gf = $('bm-go-farm'); if (gf) gf.addEventListener('click', bistroGoFarm);
     /* 탭이 백그라운드로 가면 즉시 정지 — 돌아오면 다음 프레임에 다시 활성 */
-    document.addEventListener('visibilitychange', function () { if (document.hidden && BISTRO3D.active) bistroSetActive(false); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && BISTRO3D.active) bistroSetActive(false);
+      if (document.hidden) bistroSelfOnHidden();
+    });
   }
 
   /* 🍽️ 식당 입구(통로 안쪽)로 순간이동 — 검증·디버그용 */
@@ -45278,7 +45926,7 @@ function labLockBind() {
     teleport({ x: 73.6, z: 60.4, yaw: Math.PI / 2, pitch: 0.03 });
     state.activeTicker = null;
     setActiveZone(null);
-    toast('🍽️ 물개 셰프 식당 — 투명 유리 바닥 아래 물고기가 헤엄칩니다 · 입구 반전 퀴즈 · 🦭 홀로그램 · 주방 진열대 4접시', 4200);
+    toast('🍱 물개 셀프 식당 — 배식구에서 DKD로 주문 → 유리 바닥 위 식탁에서 식사 → 빈 그릇은 배식구에 반납(+2 DKD)', 4200);
   }
 
   function boot() {
@@ -45996,6 +46644,55 @@ function labLockBind() {
             return out;
           },
           near: function () { return state.nearBistro; },
+          /* 🍱 (?v=180) 물개 셀프 식당 — 검증용 상태·동작 */
+          self: function () {
+            var S = BISTRO_SELF;
+            return {
+              orderOpen: S.orderOpen,
+              has: S.has ? { dish: S.has.dish, kind: S.has.kind, frac: S.has.frac } : null,
+              eating: S.eating ? { seat: S.eating.seat, dish: S.eating.dish, t: +S.eating.t.toFixed(3), dur: +S.eating.dur.toFixed(3), done: !!S.eating.done, frac: +Math.max(0, S.eating.frac0 * (1 - S.eating.t / S.eating.dur)).toFixed(3) } : null,
+              near: state.nearBistro, nearText: ($('near-text') || {}).textContent || '', nearShown: !!($('near') && $('near').classList.contains('show')),
+              handVisible: !!(S.hand && S.hand.visible), handParentIsRig: !!(S.hand && state.avatarParts && S.hand.parent === state.avatarParts.rig),
+              handPos: S.hand ? S.hand.getWorldPosition(new THREE.Vector3()).toArray().map(function (v) { return +v.toFixed(2); }) : null,
+              tableVisible: !!(S.tableG && S.tableG.visible), tablePos: S.tableG ? [+S.tableG.position.x.toFixed(2), +S.tableG.position.y.toFixed(2), +S.tableG.position.z.toFixed(2)] : null,
+              steamVisible: S.steam.filter(function (x) { return x.visible; }).length,
+              steamOpacity: S.steam.map(function (x) { return +x.material.opacity.toFixed(2); }),
+              steamWorld: S.steam.map(function (x) { var v = x.getWorldPosition(new THREE.Vector3()); var pr = v.clone().project(state.camera); return { vis: x.visible, op: +x.material.opacity.toFixed(2), sc: +x.scale.x.toFixed(2), w: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], sx: Math.round((pr.x * 0.5 + 0.5) * window.innerWidth), sy: Math.round((-pr.y * 0.5 + 0.5) * window.innerHeight), z: +pr.z.toFixed(3), map: !!x.material.map }; }),
+              tableTexKey: S.texKey[S.eating ? S.eating.dish : (S.has ? S.has.dish : 0)] || '',
+              seats: S.seats.map(function (ci) { var c = CHAIRS[ci]; return { idx: ci, x: c.x, z: c.z, ry: c.ry, tx: c.tableX, tz: c.tableZ }; }),
+              ret: S.ret, prices: BISTRO_DISHES.map(function (d) { return d.price; }),
+              seated: state.seated ? state.seated.index : null,
+              cam: { x: +state.camera.position.x.toFixed(2), y: +state.camera.position.y.toFixed(2), z: +state.camera.position.z.toFixed(2), fov: +state.camera.fov.toFixed(1), yaw: +state.yaw.toFixed(2), pitch: +state.pitch.toFixed(2) },
+              es: { has: !!S.has, eating: !!S.eating }
+            };
+          },
+          selfAct: function (what, arg) {
+            if (what === 'order') return bistroOrderOpen();
+            if (what === 'close') { bistroOrderClose(); return true; }
+            if (what === 'buy') return bistroSelfBuy(arg);
+            if (what === 'sit') return bistroSelfSit(arg);
+            if (what === 'bite') return bistroSelfBite();
+            if (what === 'stand') return bistroSelfStand();
+            if (what === 'return') return bistroSelfReturn();
+            if (what === 'treasure') { bistroGoTreasure(); return true; }
+            if (what === 'farm') { bistroGoFarm(); return true; }
+            return false;
+          },
+          selfMenu: function () {
+            var m = $('bistroMenuModal');
+            return {
+              open: !!(m && !m.classList.contains('hidden')),
+              balance: ($('bm-bal') || {}).textContent || '',
+              rows: Array.prototype.map.call(document.querySelectorAll('#bm-list .bsm-row'), function (r) {
+                return { text: r.textContent.replace(/\s+/g, ' ').trim(), btn: r.querySelector('.bsm-buy') ? r.querySelector('.bsm-buy').textContent : '', off: !!(r.querySelector('.bsm-buy') && r.querySelector('.bsm-buy').classList.contains('off')) };
+              }),
+              earnTitle: ($('bm-earn-t') || {}).textContent || '',
+              earnItems: Array.prototype.map.call(document.querySelectorAll('#bm-earn li'), function (li) { return li.textContent.replace(/\s+/g, ' ').trim(); }),
+              goBtns: ['bm-go-treasure', 'bm-go-farm', 'bm-close2'].map(function (id) { var e = $(id); return e ? { id: id, text: e.textContent.trim(), h: Math.round(e.getBoundingClientRect().height), w: Math.round(e.getBoundingClientRect().width) } : null; }),
+              buys: Array.prototype.map.call(document.querySelectorAll('#bm-list .bsm-buy'), function (b) { var r = b.getBoundingClientRect(); return { text: b.textContent.trim(), h: Math.round(r.height), w: Math.round(r.width) }; })
+            };
+          },
+          toastText: function () { var t = $('toast'); return t ? t.textContent : ''; },
           active: function () { return !!BISTRO3D.active; },
           activeChanges: function () { return BISTRO3D.activeChanges || 0; },
           video: function () { var v = BISTRO3D.videoTag; return { created: !!v, paused: v ? v.paused : null, muted: v ? v.muted : null, readyState: v ? v.readyState : -1, currentTime: v ? +v.currentTime.toFixed(2) : null, loop: v ? v.loop : null, err: BISTRO3D.videoErr || 0 }; },
