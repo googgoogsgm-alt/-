@@ -86,6 +86,8 @@ button:focus-visible{outline:3px solid #7fd3ff;outline-offset:2px}
 .sound-btn.muted .slash{display:block}
 .sound-btn.muted .wave{display:none}
 .sound-btn.muted .spk{fill:#7d92ab}
+.top-r{flex:none;display:flex;align-items:center;gap:6px}
+.help-btn{font:400 24px/1 var(--f-title);color:#ffd86b}
 
 /* ---- title screen ---- */
 #scTitle .t-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px 14px calc(6px + var(--sab))}
@@ -227,6 +229,37 @@ button:focus-visible{outline:3px solid #7fd3ff;outline-offset:2px}
 .share-box{width:100%;margin-top:2px;padding:10px 12px;border-radius:14px;background:rgba(4,14,30,.6);border:1px dashed rgba(130,180,240,.3);
   font:600 11.5px/1.5 var(--f-body);color:#bfd4ea;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
 
+/* ---- how-to-play modal ---- */
+.help-wrap{position:absolute;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(2,8,18,.72);backdrop-filter:blur(4px)}
+.help-card{width:100%;max-width:352px;max-height:86dvh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg, rgba(22,54,98,.98), rgba(8,24,48,.99));
+  border:1px solid rgba(140,190,255,.32);border-radius:26px;
+  box-shadow:0 18px 44px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.16);
+  padding:12px 12px 12px;animation:helpIn .28s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes helpIn{0%{transform:scale(.9) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+.help-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 4px 6px}
+.help-head h3{margin:0;font:400 21px/1.2 var(--f-title);color:#ffe08a;text-shadow:0 0 14px rgba(255,200,61,.35)}
+.help-head .icon-btn{width:44px;height:44px}
+.help-sub{margin:0 6px 6px;font:700 11.5px/1.35 var(--f-body);color:#9fbcd8;flex:none}
+.help-body{overflow-y:auto;padding:2px 2px 4px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.hg-sec{flex:none;background:rgba(6,20,42,.6);border:1px solid rgba(120,170,230,.2);border-radius:16px;padding:9px 11px}
+.hg-sec h4{margin:0 0 5px;font:400 14.5px/1.25 var(--f-title);color:#fff;display:flex;align-items:center;gap:5px}
+.hg-sec p{margin:0;font:600 12.5px/1.5 var(--f-body);color:#c6d8ec}
+.hg-sec p + p{margin-top:4px}
+.hg-judge{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 0}
+.hg-pill{display:inline-block;font:700 11.5px/1.65 var(--f-body);padding:0 8px;border-radius:999px;border:1px solid rgba(140,190,255,.28);background:rgba(10,32,62,.7);color:#eaf4ff}
+.hg-pill.p{color:#ffe066;border-color:rgba(255,200,61,.5)}
+.hg-pill.g{color:#7df2dd;border-color:rgba(63,224,197,.5)}
+.hg-pill.o{color:#dbe9f7}
+.hg-item{padding:4px 0;border-bottom:1px dashed rgba(130,180,240,.16)}
+.hg-item:last-child{border-bottom:0;padding-bottom:0}
+.hg-item b{display:block;font:400 13.5px/1.3 var(--f-title);color:#fff}
+.hg-item span{display:block;font:600 12px/1.45 var(--f-body);color:#b9cfe6}
+.help-ok{flex:none;margin-top:8px;min-height:50px;border-radius:16px;font:400 17px/1.2 var(--f-title);color:#3a2400;
+  background:linear-gradient(180deg,#FFDD7A,#F0A500);box-shadow:inset 0 -4px 0 #A66C00}
+.help-ok:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #A66C00}
+
 /* ---- toast ---- */
 #toast{position:absolute;left:50%;bottom:calc(84px + var(--sab));transform:translate(-50%,14px);max-width:88%;padding:10px 16px;border-radius:14px;
   background:rgba(8,22,44,.96);border:1px solid rgba(140,190,255,.32);color:#eaf4ff;font:600 13px/1.35 var(--f-body);text-align:center;
@@ -254,13 +287,16 @@ button:focus-visible{outline:3px solid #7fd3ff;outline-offset:2px}
         <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
         <button class="lang-btn" type="button" data-lang="ja" aria-pressed="false">JA</button>
       </div>
-      <button class="icon-btn sound-btn" type="button" aria-label="sound" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
-          <path class="spk" d="M4 9.4h3.2L12 5.5v13L7.2 14.6H4z" fill="#dbe9f7"/>
-          <path class="wave" d="M15 8.6a4.8 4.8 0 0 1 0 6.8M17.7 6.1a8.2 8.2 0 0 1 0 11.8" fill="none" stroke="#dbe9f7" stroke-width="1.8" stroke-linecap="round"/>
-          <path class="slash" d="M4.5 4.5l15 15" fill="none" stroke="#FF7A8A" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
-      </button>
+      <div class="top-r">
+        <button class="icon-btn help-btn" type="button" aria-label="게임 설명서" aria-haspopup="dialog">?</button>
+        <button class="icon-btn sound-btn" type="button" aria-label="sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
+            <path class="spk" d="M4 9.4h3.2L12 5.5v13L7.2 14.6H4z" fill="#dbe9f7"/>
+            <path class="wave" d="M15 8.6a4.8 4.8 0 0 1 0 6.8M17.7 6.1a8.2 8.2 0 0 1 0 11.8" fill="none" stroke="#dbe9f7" stroke-width="1.8" stroke-linecap="round"/>
+            <path class="slash" d="M4.5 4.5l15 15" fill="none" stroke="#FF7A8A" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
     </header>
     <div class="t-scroll">
       <div class="hero">
@@ -317,6 +353,7 @@ button:focus-visible{outline:3px solid #7fd3ff;outline-offset:2px}
         <span id="pRound">1/5</span>
       </div>
       <div class="hearts hidden" id="hearts"></div>
+      <button class="icon-btn help-btn" type="button" aria-label="게임 설명서" aria-haspopup="dialog">?</button>
       <button class="icon-btn sound-btn" type="button" aria-label="sound" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
           <path class="spk" d="M4 9.4h3.2L12 5.5v13L7.2 14.6H4z" fill="#dbe9f7"/>
@@ -417,6 +454,19 @@ button:focus-visible{outline:3px solid #7fd3ff;outline-offset:2px}
     </div>
   </section>
 
+  <!-- ===================== HOW TO PLAY ===================== -->
+  <div id="helpWrap" class="help-wrap hidden">
+    <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-head">
+        <h3 id="helpTitle">게임 설명서</h3>
+        <button id="helpClose" class="icon-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="help-sub" id="helpSub">독도 등대 시그널 · 한눈에 보는 플레이 안내</p>
+      <div class="help-body" id="helpBody"></div>
+      <button id="helpOk" class="help-ok" type="button">알겠어요!</button>
+    </div>
+  </div>
+
   <div id="fxLayer" aria-hidden="true"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -511,7 +561,16 @@ ko:{
   shareRounds:'5라운드 중 {n}라운드 통과',
   shareEndless:'{n}라운드 돌파 · 점수 {s}점',
   shareAccGrade:'정확도 {a}% · 등급 {g}',
-  shareLab:'평균 반응 {v}초 · 정확도 {a}% · 등급 {g}'
+  shareLab:'평균 반응 {v}초 · 정확도 {a}% · 등급 {g}',
+  helpAria:'게임 설명서', helpCloseAria:'닫기', helpTitle:'게임 설명서', helpSub:'독도 등대 시그널 · 한눈에 보는 플레이 안내', helpOk:'알겠어요!',
+  hg_rule_t:'기본 규칙', hg_rule_b:'등대의 빛 · 소리 · 박자 간격을 보고 듣고, 똑같은 순서와 리듬으로 4색 버튼을 탭!',
+  hg_score_t:'판정 점수', hg_score_b:'타이밍이 정확할수록 높은 점수!', hg_perfect:'PERFECT! 150점', hg_good:'GOOD 125점', hg_ok:'OK 100점',
+  hg_combo_b:'연속으로 맞히면 콤보 보너스 (+5%씩, 최대 10콤보)',
+  hg_mode_t:'3가지 모드',
+  hg_m_daily:'오늘의 시그널', hg_m_daily_d:'매일 같은 5라운드 → 등급(S/A/B/C) & 결과 복사·공유',
+  hg_m_endless:'무한 챌린지', hg_m_endless_d:'하트 3개로 길어지는 시그널 도전',
+  hg_m_lab:'타이밍 연습', hg_m_lab_d:'반짝이는 순간 누르는 0.01초 반사신경 측정',
+  hg_tip_t:'색약 친화 팁', hg_tip_b:'빨강 ● · 민트 ◆ · 황금 ★ · 파랑 ▲ 모양과 음계(C5·E5·G5·C6)가 각각 짝을 이뤄요.'
 },
 en:{
   title:'Dokdo Signal', sub:'LIGHTHOUSE RHYTHM PUZZLE',
@@ -562,7 +621,16 @@ en:{
   shareRounds:'{n}/5 rounds cleared',
   shareEndless:'Round {n} cleared · Score {s}',
   shareAccGrade:'Accuracy {a}% · Grade {g}',
-  shareLab:'Avg reaction {v}s · Accuracy {a}% · Grade {g}'
+  shareLab:'Avg reaction {v}s · Accuracy {a}% · Grade {g}',
+  helpAria:'How to play', helpCloseAria:'Close', helpTitle:'How to Play', helpSub:'Dokdo Signal · quick guide', helpOk:'Got it!',
+  hg_rule_t:'The basics', hg_rule_b:'Watch the lighthouse light and listen to the sound and beat gaps — then tap the 4 colour buttons in the same order and rhythm!',
+  hg_score_t:'Judgement & score', hg_score_b:'The more accurate the timing, the higher the score!', hg_perfect:'PERFECT! 150', hg_good:'GOOD 125', hg_ok:'OK 100',
+  hg_combo_b:'Consecutive hits give a combo bonus (+5% each, up to 10 combos)',
+  hg_mode_t:'3 modes',
+  hg_m_daily:'Daily Signal', hg_m_daily_d:'The same 5 rounds every day → grade (S/A/B/C) & copy/share result',
+  hg_m_endless:'Endless Challenge', hg_m_endless_d:'3 hearts, ever-longer signals',
+  hg_m_lab:'Rhythm Lab', hg_m_lab_d:'Tap the moment it lights — 0.01s reflex test',
+  hg_tip_t:'Colour-blind friendly tip', hg_tip_b:'Red ● · Mint ◆ · Gold ★ · Blue ▲ — each shape pairs with a note (C5·E5·G5·C6).'
 },
 ja:{
   title:'独島 灯台シグナル', sub:'DOKDO SIGNAL',
@@ -613,7 +681,16 @@ ja:{
   shareRounds:'5ラウンド中 {n}ラウンドクリア',
   shareEndless:'{n}ラウンド突破 · スコア {s}点',
   shareAccGrade:'正確度 {a}% · 等級 {g}',
-  shareLab:'平均反応 {v}秒 · 正確度 {a}% · 等級 {g}'
+  shareLab:'平均反応 {v}秒 · 正確度 {a}% · 等級 {g}',
+  helpAria:'遊び方', helpCloseAria:'閉じる', helpTitle:'あそびかた', helpSub:'独島 灯台シグナル · かんたんガイド', helpOk:'わかりました！',
+  hg_rule_t:'基本ルール', hg_rule_b:'灯台の光・音・拍の間隔を見て聞いて、同じ順番とリズムで4色のボタンをタップ！',
+  hg_score_t:'判定と得点', hg_score_b:'タイミングが正確なほど高得点！', hg_perfect:'PERFECT! 150点', hg_good:'GOOD 125点', hg_ok:'OK 100点',
+  hg_combo_b:'連続で当てるとコンボボーナス（+5%ずつ、最大10コンボ）',
+  hg_mode_t:'3つのモード',
+  hg_m_daily:'今日のシグナル', hg_m_daily_d:'毎日同じ5ラウンド → 等級(S/A/B/C)＆結果コピー・共有',
+  hg_m_endless:'無限チャレンジ', hg_m_endless_d:'ハート3つで長くなるシグナルに挑戦',
+  hg_m_lab:'タイミング練習', hg_m_lab_d:'光った瞬間に押す 0.01秒の反射神経測定',
+  hg_tip_t:'色覚にやさしいヒント', hg_tip_b:'赤 ● · ミント ◆ · ゴールド ★ · ブルー ▲ の形と音階(C5・E5・G5・C6)がそれぞれ対応しています。'
 }
 };
 function t(k, v){
@@ -730,7 +807,8 @@ var G = {
   score:0, accSum:0, judged:0, combo:0, maxCombo:0, hearts:3, roundsCleared:0,
   labIdx:0, labTarget:-1, labLitAt:0, labReact:[], labHits:0, labStepId:0,
   lastResult:null, resultMode:null, lastShareText:'', lastJudge:'', judgeLog:[],
-  lateTimer:0, labWaitTimer:0, labGoTimer:0, judgeT:0, toastT:0, copyCount:0
+  lateTimer:0, labWaitTimer:0, labGoTimer:0, judgeT:0, toastT:0, copyCount:0,
+  paused:false, pauseAt:0, pausePhase:'', labWaitEnd:0, labGoEnd:0, nextTimer:0
 };
 
 var stage, judgeEl, comboEl, toastEl, fxLayer;
@@ -768,6 +846,12 @@ function applyLang(){
   var hi = $('#heroImg'); if(hi) hi.alt = t('heroAlt');
   var $langs = $('.langs'); if($langs) $langs.setAttribute('aria-label', t('langAria'));
   var $back = $('#btnBack'); if($back) $back.setAttribute('aria-label', t('backAria'));
+  $$('.help-btn').forEach(function(b){ b.setAttribute('aria-label', t('helpAria')); });
+  var hc = $('#helpClose'); if(hc) hc.setAttribute('aria-label', t('helpCloseAria'));
+  var ht = $('#helpTitle'); if(ht) ht.textContent = t('helpTitle');
+  var hs = $('#helpSub'); if(hs) hs.textContent = t('helpSub');
+  var ho = $('#helpOk'); if(ho) ho.textContent = t('helpOk');
+  renderHelp();
   $('#pStatus').textContent = t(G.statusKey);
   updateSoundUI();
   updateRoundLabel();
@@ -902,6 +986,8 @@ function pressBeacon(c, silent){
 function startMode(mode){
   ensureAudio();
   G.token++;
+  G.paused = false; G.pausePhase = '';
+  clearTimeout(G.nextTimer);
   G.mode = mode;
   G.score = 0; G.accSum = 0; G.judged = 0; G.combo = 0; G.maxCombo = 0;
   G.roundsCleared = 0; G.hearts = 3; G.lastResult = null; G.lastShareText = '';
@@ -1064,7 +1150,7 @@ function handleInputTap(c){
     G.roundsCleared++;
     sfx('clear');
     setStatus('statusClear');
-    setTimeout(function(){ if(tk === G.token) roundClearedNext(tk); }, 860);
+    G.nextTimer = setTimeout(function(){ if(tk === G.token) roundClearedNext(tk); }, 860);
   } else {
     if(dots[G.stepIdx]) dots[G.stepIdx].classList.add('cur');
     scheduleLateMiss(tk, G.stepIdx);
@@ -1093,7 +1179,7 @@ function failRound(tk){
     renderHearts();
     if(G.hearts > 0){
       setStatus('statusTryAgain');
-      setTimeout(function(){
+      G.nextTimer = setTimeout(function(){
         if(tk !== G.token) return;
         G.roundIdx++;
         G.round = makeEndlessRound(G.roundIdx + 1, G.endlessRng);
@@ -1101,11 +1187,11 @@ function failRound(tk){
       }, 950);
     } else {
       setStatus('statusNoHearts');
-      setTimeout(function(){ if(tk === G.token) finish('endless'); }, 1050);
+      G.nextTimer = setTimeout(function(){ if(tk === G.token) finish('endless'); }, 1050);
     }
   } else if(G.mode === 'daily'){
     setStatus('statusRoundFail');
-    setTimeout(function(){
+    G.nextTimer = setTimeout(function(){
       if(tk !== G.token) return;
       G.roundIdx++;
       if(G.roundIdx >= G.daily.rounds.length){ finish('daily'); }
@@ -1152,6 +1238,7 @@ function labScheduleNext(){
   if(dots[G.labIdx]) dots[G.labIdx].classList.add('cur');
   var delay = 700 + Math.random() * 1100;
   clearTimeout(G.labWaitTimer);
+  G.labWaitEnd = performance.now() + delay;
   G.labWaitTimer = setTimeout(function(){
     if(tk !== G.token || sid !== G.labStepId || G.phase !== 'labWait') return;
     labLight(tk, sid);
@@ -1167,6 +1254,7 @@ function labLight(tk, sid){
   chime(G.labTarget);
   var d = $('#pDots').children[G.labIdx]; if(d) d.classList.add('beat');
   clearTimeout(G.labGoTimer);
+  G.labGoEnd = performance.now() + 1500;
   G.labGoTimer = setTimeout(function(){
     if(tk !== G.token || sid !== G.labStepId || G.phase !== 'labGo') return;
     labMiss(t('tooSlow'), null);
@@ -1186,7 +1274,7 @@ function labMiss(label, pressedC){
   G.labIdx++;
   var d = $('#pDots').children[G.labIdx-1]; if(d) d.classList.remove('cur','beat');
   updateRoundLabel();
-  setTimeout(function(){ if(tk === G.token && G.mode === 'lab') labScheduleNext(); }, 640);
+  G.nextTimer = setTimeout(function(){ if(tk === G.token && G.mode === 'lab') labScheduleNext(); }, 640);
 }
 function labFalseStart(){
   clearTimeout(G.labWaitTimer);
@@ -1220,7 +1308,7 @@ function labTap(c){
   var d = $('#pDots').children[G.labIdx]; if(d) d.classList.remove('cur','beat');
   G.labIdx++;
   updateRoundLabel();
-  setTimeout(function(){ if(tk === G.token && G.mode === 'lab') labScheduleNext(); }, 640);
+  G.nextTimer = setTimeout(function(){ if(tk === G.token && G.mode === 'lab') labScheduleNext(); }, 640);
 }
 
 /* =====================================================================
@@ -1228,7 +1316,8 @@ function labTap(c){
    ===================================================================== */
 function finish(mode){
   G.token++;
-  clearTimeout(G.lateTimer); clearTimeout(G.labWaitTimer); clearTimeout(G.labGoTimer);
+  G.paused = false; G.pausePhase = '';
+  clearTimeout(G.lateTimer); clearTimeout(G.labWaitTimer); clearTimeout(G.labGoTimer); clearTimeout(G.nextTimer);
   G.phase = 'result';
   clearStageGlow();
   $$('.beacon.lit').forEach(function(b){ b.classList.remove('lit'); });
@@ -1362,10 +1451,112 @@ function copyResult(){
 }
 
 /* =====================================================================
+   8.5 how-to-play modal + game pause
+   ===================================================================== */
+function escHelp(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function renderHelp(){
+  var e = escHelp, h = '';
+  h += '<div class="hg-sec"><h4>💡 ' + e(t('hg_rule_t')) + '</h4><p>' + e(t('hg_rule_b')) + '</p></div>';
+  h += '<div class="hg-sec"><h4>🎯 ' + e(t('hg_score_t')) + '</h4><p>' + e(t('hg_score_b')) + '</p>' +
+       '<div class="hg-judge"><span class="hg-pill p">' + e(t('hg_perfect')) + '</span>' +
+       '<span class="hg-pill g">' + e(t('hg_good')) + '</span>' +
+       '<span class="hg-pill o">' + e(t('hg_ok')) + '</span></div>' +
+       '<p>🔥 ' + e(t('hg_combo_b')) + '</p></div>';
+  h += '<div class="hg-sec"><h4>🎮 ' + e(t('hg_mode_t')) + '</h4>' +
+       '<div class="hg-item"><b>🌅 ' + e(t('hg_m_daily')) + '</b><span>' + e(t('hg_m_daily_d')) + '</span></div>' +
+       '<div class="hg-item"><b>♾️ ' + e(t('hg_m_endless')) + '</b><span>' + e(t('hg_m_endless_d')) + '</span></div>' +
+       '<div class="hg-item"><b>⚡ ' + e(t('hg_m_lab')) + '</b><span>' + e(t('hg_m_lab_d')) + '</span></div></div>';
+  h += '<div class="hg-sec"><h4>🎨 ' + e(t('hg_tip_t')) + '</h4><p>' + e(t('hg_tip_b')) + '</p></div>';
+  $('#helpBody').innerHTML = h;
+}
+function pauseGame(){
+  if(G.paused) return;
+  var ph = G.phase;
+  if(ph === 'idle' || ph === 'result' || ph === 'paused') return;
+  G.paused = true;
+  G.pauseAt = performance.now();
+  G.pausePhase = ph;
+  G.phase = 'paused';
+  clearTimeout(G.lateTimer); clearTimeout(G.labWaitTimer); clearTimeout(G.labGoTimer); clearTimeout(G.nextTimer);
+  for(var c=0;c<4;c++){ clearTimeout(litTimers[c]); }
+  $$('.beacon.lit').forEach(function(b){ b.classList.remove('lit'); });
+  releaseGlowIfDark();
+}
+function resumeBetween(){
+  if(G.mode === 'daily'){
+    G.roundIdx++;
+    if(G.roundIdx >= G.daily.rounds.length){ finish('daily'); return; }
+    G.round = G.daily.rounds[G.roundIdx];
+    startRound();
+  } else if(G.mode === 'endless'){
+    if(G.hearts > 0){
+      commitEndlessBest();
+      G.roundIdx++;
+      G.round = makeEndlessRound(G.roundIdx + 1, G.endlessRng);
+      startRound();
+    } else {
+      setStatus('statusNoHearts');
+      finish('endless');
+    }
+  }
+}
+function resumeGame(){
+  if(!G.paused) return;
+  var ph = G.pausePhase, tk = G.token, sid = G.labStepId;
+  var delta = performance.now() - G.pauseAt;
+  G.paused = false; G.pausePhase = '';
+  if(ph === 'ready' || ph === 'playing'){
+    G.playStart += delta; G.lastStepTime += delta;
+    G.phase = ph;
+    requestAnimationFrame(function(){ playTick(tk); });
+  } else if(ph === 'input'){
+    G.inputStart += delta;
+    G.expectedTimes = G.expectedTimes.map(function(t){ return t + delta; });
+    G.phase = 'input';
+    scheduleLateMiss(tk, G.stepIdx);
+    requestAnimationFrame(function(){ inputTick(tk); });
+  } else if(ph === 'between'){
+    resumeBetween();
+  } else if(ph === 'labBetween'){
+    labScheduleNext();
+  } else if(ph === 'labWait'){
+    var remW = Math.max(40, G.labWaitEnd - G.pauseAt);
+    G.phase = 'labWait';
+    G.labWaitTimer = setTimeout(function(){
+      if(tk !== G.token || sid !== G.labStepId || G.phase !== 'labWait') return;
+      labLight(tk, sid);
+    }, remW);
+  } else if(ph === 'labGo'){
+    var remG = Math.max(0, G.labGoEnd - G.pauseAt);
+    G.phase = 'labGo';
+    G.labLitAt += delta;
+    setStatus('statusLabGo');
+    lightBeacon(G.labTarget, Math.max(150, remG));
+    G.labGoTimer = setTimeout(function(){
+      if(tk !== G.token || sid !== G.labStepId || G.phase !== 'labGo') return;
+      labMiss(t('tooSlow'), null);
+    }, remG);
+  }
+}
+function openHelp(){
+  if(G.screen === 'Play') pauseGame();
+  var w = $('#helpWrap');
+  w.classList.remove('hidden');
+  $('#helpBody').scrollTop = 0;
+  try{ $('#helpClose').focus({preventScroll:true}); }catch(e){}
+}
+function closeHelp(){
+  var w = $('#helpWrap');
+  if(w.classList.contains('hidden')) return;
+  w.classList.add('hidden');
+  if(G.paused) resumeGame();
+}
+
+/* =====================================================================
    9. input wiring
    ===================================================================== */
 function onBeacon(c){
-  if(G.screen !== 'Play' || !G.mode) return;
+  if(G.screen !== 'Play' || !G.mode || G.paused) return;
   ensureAudio();
   if(G.phase === 'ready' || G.phase === 'playing'){
     pressBeacon(c, true);
@@ -1380,7 +1571,8 @@ function onBeacon(c){
 function goHome(){
   if(G.mode === 'endless' && (G.phase === 'input' || G.phase === 'playing' || G.phase === 'between')) commitEndlessBest();
   G.token++;
-  clearTimeout(G.lateTimer); clearTimeout(G.labWaitTimer); clearTimeout(G.labGoTimer);
+  G.paused = false; G.pausePhase = '';
+  clearTimeout(G.lateTimer); clearTimeout(G.labWaitTimer); clearTimeout(G.labGoTimer); clearTimeout(G.nextTimer);
   G.phase = 'idle'; G.mode = null; G.round = null; G.labTarget = -1;
   clearStageGlow(); hideJudge(); updateCombo(true);
   $$('.beacon.lit').forEach(function(b){ b.classList.remove('lit'); });
@@ -1410,6 +1602,10 @@ function init(){
   $('#btnCopy').addEventListener('click', copyResult);
 
   $$('.sound-btn').forEach(function(b){ b.addEventListener('click', toggleSound); });
+  $$('.help-btn').forEach(function(b){ b.addEventListener('click', openHelp); });
+  $('#helpClose').addEventListener('click', closeHelp);
+  $('#helpOk').addEventListener('click', closeHelp);
+  $('#helpWrap').addEventListener('click', function(e){ if(e.target === this) closeHelp(); });
   $$('.lang-btn').forEach(function(b){
     b.addEventListener('click', function(){
       var l = b.getAttribute('data-lang');
@@ -1421,6 +1617,8 @@ function init(){
   });
 
   document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !$('#helpWrap').classList.contains('hidden')){ closeHelp(); return; }
+    if(!$('#helpWrap').classList.contains('hidden')) return;
     if(G.screen === 'Play' && e.key >= '1' && e.key <= '4' && !e.repeat){ ensureAudio(); onBeacon(+e.key - 1); }
   });
 
@@ -1433,6 +1631,7 @@ function init(){
 window.__ds = {
   state: function(){
     return {screen:G.screen, mode:G.mode, phase:G.phase, roundIdx:G.roundIdx, stepIdx:G.stepIdx,
+      paused:G.paused, pausePhase:G.pausePhase,
       score:G.score, combo:G.combo, maxCombo:G.maxCombo, hearts:G.hearts, roundsCleared:G.roundsCleared,
       accSum:G.accSum, judged:G.judged, lang:S.lang, sound:S.sound, best:S.best, daily:S.daily,
       lastJudge:G.lastJudge, judgeLog:G.judgeLog.slice(), copyCount:G.copyCount, copySelected:!!G.copySelected, statusKey:G.statusKey};
