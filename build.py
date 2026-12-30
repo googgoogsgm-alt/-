@@ -58,7 +58,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "178"
+LAZY_VER = "179"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -107,12 +107,12 @@ LAZY_DEPS = {
                  "dkdReward", "exchClose", "exchOpen", "exchPaintKiosk", "hideOverlay", "makeFigure",
                  "makeRabbitFigure", "maxAniso", "pnlLoad", "setActiveZone", "showOverlay", "state",
                  "teleport", "toast", "trKstDate", "updateBlink", "makeVisitorFigure", "savedAvatarShape",
-                 "savedAvatarColor"],
+                 "savedAvatarColor", "POWER"],
         "tower": ["twLuxMats"],
     },
     "paraglide": {
         "main": ["AMBIENCE", "DECK_SURF", "DOKDO_LIVE", "OUT_LAYER", "dkdReward", "maxAniso", "setLayerDeep",
-                 "standUp", "state", "teleport", "toast", "trKstDate", "updateCamera"],
+                 "standUp", "state", "teleport", "toast", "trKstDate", "updateCamera", "POWER"],
         "tower": ["TW", "towerFloorY", "towerRide", "towerSpawn", "towerView", "twBox", "twCyl",
                   "twLuxMats", "twRoomMats", "twTextTexture"],
     },
@@ -123,7 +123,7 @@ LAZY_DEPS = {
     },
     "dokdo_walk": {
         "main": ["$", "state", "toast", "I18N", "setLayerDeep", "OUT_LAYER", "SEA_Y", "teleport", "updateCamera",
-                 "fontOf", "maxAniso", "DECK_SURF", "TW", "twTextTexture", "animateFigure", "makeGull"],
+                 "fontOf", "maxAniso", "DECK_SURF", "TW", "twTextTexture", "animateFigure", "makeGull", "POWER"],
         "tower": [],
     },
     "fishing": {

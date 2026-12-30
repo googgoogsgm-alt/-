@@ -1,8 +1,8 @@
-/* paraglide.js — ?v=178 1단계-B 지연 로딩 청크 · 원본 src/paraglide.js · build.py 가 생성(직접 수정하지 말 것) */
+/* paraglide.js — ?v=179 1단계-B 지연 로딩 청크 · 원본 src/paraglide.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
-var AMBIENCE = G.AMBIENCE; var DECK_SURF = G.DECK_SURF; var DOKDO_LIVE = G.DOKDO_LIVE; var OUT_LAYER = G.OUT_LAYER; var dkdReward = G.dkdReward; var maxAniso = G.maxAniso; var setLayerDeep = G.setLayerDeep; var standUp = G.standUp; var state = G.state; var teleport = G.teleport; var toast = G.toast; var trKstDate = G.trKstDate; var updateCamera = G.updateCamera; var TW = G.TW; var towerFloorY = G.towerFloorY; var towerRide = G.towerRide; var towerSpawn = G.towerSpawn; var towerView = G.towerView; var twBox = G.twBox; var twCyl = G.twCyl; var twLuxMats = G.twLuxMats; var twRoomMats = G.twRoomMats; var twTextTexture = G.twTextTexture;
+var AMBIENCE = G.AMBIENCE; var DECK_SURF = G.DECK_SURF; var DOKDO_LIVE = G.DOKDO_LIVE; var OUT_LAYER = G.OUT_LAYER; var dkdReward = G.dkdReward; var maxAniso = G.maxAniso; var setLayerDeep = G.setLayerDeep; var standUp = G.standUp; var state = G.state; var teleport = G.teleport; var toast = G.toast; var trKstDate = G.trKstDate; var updateCamera = G.updateCamera; var POWER = G.POWER; var TW = G.TW; var towerFloorY = G.towerFloorY; var towerRide = G.towerRide; var towerSpawn = G.towerSpawn; var towerView = G.towerView; var twBox = G.twBox; var twCyl = G.twCyl; var twLuxMats = G.twLuxMats; var twRoomMats = G.twRoomMats; var twTextTexture = G.twTextTexture;
 /* ══════════════════════════════════════════════════════════════════════════
    🪂 (?v=145) 200층 꼭대기 활공장 + 패러글라이딩 활강 — 내 캐릭터가 직접 탑승
    ──────────────────────────────────────────────────────────────────────────
@@ -1599,6 +1599,9 @@ function pgTickDeck(dt) {
     if (mp && !mp.classList.contains('hidden') && !document.body.classList.contains('pg-fly') && !document.body.classList.contains('pg-ready')) mp.classList.add('hidden');
     pgmTick();
   } catch (ePgMusic) {}
+  /* ⚡ (?v=179) 200F 활공장 구역 절전 — 활공 중이거나 활공장(도약 패드 주변)일 때만 깃발·바람자루·패드·착륙 패드·링을 움직인다 */
+  var pwOn = (typeof POWER !== 'undefined' && POWER) ? !!POWER.paraglide.active : true;
+  if (pwOn) {
   /* 깃발 펄럭임 — 정점 사인파 */
   if (PG.flag) {
     var pos = PG.flag.mesh.geometry.attributes.position;
@@ -1661,6 +1664,7 @@ function pgTickDeck(dt) {
       else R.torus.rotation.z += dt * 4.0;
     }
   }
+  }   /* end if (pwOn) — ⚡ (?v=179) 활공장 절전 */
   /* 200F 활공장 도약 버튼 표시 */
   if (state.avatar && typeof document !== 'undefined') {
     var on = pgOnLaunchDeck(state.avatar.position) && !PG.active && !document.body.classList.contains('modal-open');
@@ -2302,6 +2306,11 @@ function pgUpdateCamera(dt) {
 /* ── 매 프레임 (animate 에서 호출) — 비행 중이면 true 반환(기존 카메라·이동 대체) ── */
 function pgFrame(dt) {
   if (!PG.active) return false;
+  /* ⚡ (?v=179) 탭 숨김 — 활공 구역 즉시 정지(업데이트·렌더·바람 소리) */
+  if (typeof POWER !== 'undefined' && POWER && !POWER.paraglide.active) {
+    if (PG.audio) pgAudioSilence(PG.audio);
+    return true;
+  }
   var now = performance.now();
   var wdt = pgClamp((now - (PG.lastNow || now)) / 1000, 0, 0.34);
   PG.lastNow = now;

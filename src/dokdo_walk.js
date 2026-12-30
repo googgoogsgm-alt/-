@@ -1932,6 +1932,8 @@ function dkRideTick(dt, seaLv, t) {
 function dkTick(dt) {
   if (!DK.built) return;
   var t = state.elapsed || 0;
+  /* ⚡ (?v=179) 독도 배타기 구역 절전 — 탑승 중이거나 선착장/섬 근처 시야일 때만 연락선·등대·섬 갈매기를 움직인다 */
+  var pwFerry = (typeof POWER !== 'undefined' && POWER) ? !!POWER.ferry.active : true;
 
   /* ① 수위 연출 (±0.13m · 12.4시간 주기) — 해변데크 바다면·돌 포말도 함께 오르내림 */
   var kst = dkKst(), hours = kst.getHours() + kst.getMinutes() / 60 + kst.getSeconds() / 3600;
@@ -1942,18 +1944,21 @@ function dkTick(dt) {
     for (var f = 0; f < DK.stoneFoam.length; f++) DK.stoneFoam[f].position.y = dkWaterY() + 0.03;
   }
 
-  /* ② 등대 불빛 · 회전 원뿔광 1개 */
-  if (DK.cone) DK.cone.rotation.y = t * 0.26;
-  if (DK.glow) { var gp = 0.72 + 0.28 * Math.abs(Math.sin(t * 0.9)); DK.glow.material.opacity = gp; DK.glow.scale.set(3.0 + 0.6 * gp, 3.0 + 0.6 * gp, 1); }
+  /* ② 등대 불빛 · 회전 원뿔광 1개 — ⚡ (?v=179) 배타기 구역일 때만 */
+  if (pwFerry) {
+    if (DK.cone) DK.cone.rotation.y = t * 0.26;
+    if (DK.glow) { var gp = 0.72 + 0.28 * Math.abs(Math.sin(t * 0.9)); DK.glow.material.opacity = gp; DK.glow.scale.set(3.0 + 0.6 * gp, 3.0 + 0.6 * gp, 1); }
+  }
 
-  /* ③ ⛴ 연락선 — 외곽 일주 항로 주행 · 파도 흔들림 · 선미 포말 · 탑승 아바타 동기화 */
-  if (DK.ship) {
+  /* ③ ⛴ 연락선 — 외곽 일주 항로 주행 · 파도 흔들림 · 선미 포말 · 탑승 아바타 동기화
+     ⚡ (?v=179) 탑승 중이거나 선착장/섬 근처일 때만(정박 중 멀리 있으면 정지) */
+  if (DK.ship && pwFerry) {
     var seaLv = (state.floor === 1 && TW && TW.deckMode) ? TW.SEA_DECK : SEA_Y;
     dkRideTick(dt, seaLv, t);
   }
 
-  /* ④ (?v=169) 괭이갈매기 5마리 — 만 위를 천천히 선회 · 2단 관절 날개(손목이 늦게 꺾임) */
-  for (var gi = 0; gi < DK.gulls.length; gi++) {
+  /* ④ (?v=169) 괭이갈매기 5마리 — 만 위를 천천히 선회 · 2단 관절 날개(손목이 늦게 꺾임) — ⚡ (?v=179) 배타기 구역일 때만 */
+  if (pwFerry) for (var gi = 0; gi < DK.gulls.length; gi++) {
     var b = DK.gulls[gi], az = b.az + t * (b.sp / b.r);
     var rr = b.r + Math.sin(t * 0.21 + b.ph) * 1.6;
     b.g.position.set(b.cx + Math.sin(az) * rr, b.y + Math.sin(t * 0.33 + b.ph) * 0.8, b.cz - Math.cos(az) * rr);

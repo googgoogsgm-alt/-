@@ -1814,8 +1814,9 @@ function updateTower(dt) {
   /* 🕊️ (?v=94) 108F 마음 수련원 — 염주·촛불·별빛·숨결 */
   if (typeof h108Update === 'function') h108Update(dt);
 
-  /* 🌾 (?v=71) 해변 농장 — 작물이 바람에 살랑이고 수확 표시가 떠오른다 */
-  if (typeof updateFarm === 'function') updateFarm(dt);
+  /* 🌾 (?v=71) 해변 농장 — 작물이 바람에 살랑이고 수확 표시가 떠오른다
+     ⚡ (?v=179) 해변 데크 구역일 때만 */
+  if (POWER.beachDeck.active && typeof updateFarm === 'function') updateFarm(dt);
 
   /* 📺 (?v=70) 120F 유튜브 — 재생 중이면 [🔊 유튜브 소리 켜기] 단추를 늘 보이게 유지한다.
      (다른 코드가 style 을 건드려도 매 프레임 한 번 맞춰 둔다) */
@@ -1826,8 +1827,9 @@ function updateTower(dt) {
     else if (!wantShow && disp !== 'none') TW_YT_AUDIO.soundBtn.style.display = 'none';
   }
 
-  /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다 */
-  if (TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
+  /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다
+     ⚡ (?v=179) 해변 데크 구역일 때만 셰이더 시간을 올린다(구역 밖 절전) */
+  if (POWER.beachDeck.active && TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
     TW.lowerSea.material.uniforms.uTime.value = t;
   }
 
@@ -4228,6 +4230,14 @@ function gullMeasure(g, tipObj, DECK_Y) {
   if (tipObj) ty = tipObj.getWorldPosition(v).y;
   return { minY: +(m - DECK_Y).toFixed(4), tipY: ty == null ? null : +(ty - DECK_Y).toFixed(4) };
 }
+/* ⚡ (?v=179) 갈매기 구역 절전 해제 — 구역 밖으로 나가면 새우깡 단추·손에 든 새우깡 표시를 숨긴다 */
+function gullPowerOff() {
+  var G = TW.gullPlay;
+  if (!G) return;
+  if (G.btn) G.btn.classList.remove('show');
+  if (G.heldMesh) G.heldMesh.visible = false;
+  G.btnMode = '';
+}
 /* 검증용 — 교감·착지·새우깡 상태 스냅샷 */
 function gullPlayState() {
   var G = TW.gullPlay, D = TW.deckGulls;
@@ -4261,6 +4271,8 @@ function gullPlayState() {
 function updateDeckGulls(dt) {
   var D = TW.deckGulls;
   if (!D) return;
+  /* ⚡ (?v=179) 갈매기 구역 밖 절전 — 교감·착지·비행·새우깡·파티클 업데이트 정지 */
+  if (typeof POWER !== 'undefined' && POWER && !POWER.seagulls.active) return;
   var G = TW.gullPlay;
   var t = state.elapsed;
   var a = (state.floor === 1 && state.avatar) ? state.avatar.position : null;

@@ -11711,6 +11711,7 @@
   function tickLiveCamScreens(now) {
     var R = LIVE_ROOM;
     if (!R.faces.length) return;
+    if (!POWER.cultureHall.active) return;   // ⚡ (?v=179) 복합문화관(라이브캠 라운지) 밖 절전
     // 🎧 내 시야(yaw·pitch)와 자리에 맞춰 AudioListener 회전 — 돔 안에서만
     if (state.avatar && state.floor !== 2) {
       var ax = state.avatar.position.x, az = state.avatar.position.z;
@@ -12035,6 +12036,7 @@
   function updateWarmFire(dt) {
     var F = WARM_FIRE;
     if (!F.light && !F.flames.length) return;
+    if (!POWER.cultureHall.active) return;   // ⚡ (?v=179) 복합문화관(쉼터) 밖 절전
     F.t += dt;
     if (F.light) {
       F.light.intensity = 0.72 + Math.sin(F.t * 7.3) * 0.10 + Math.sin(F.t * 13.1) * 0.06;
@@ -14640,6 +14642,7 @@
   /* 매 프레임 — 1층 문화공간에 있을 때만. 화면은 재생·마이크 중에만 다시 그린다. */
   function updateKaraoke(dt) {
     if (!KARAOKE.group || state.floor !== 1) return;
+    if (!POWER.cultureHall.active) return;   // ⚡ (?v=179) 복합문화관 밖 절전
     var t = state.elapsed;
     for (var i = 0; i < KARAOKE.neon.length; i++) {
       var n = KARAOKE.neon[i];
@@ -18072,6 +18075,7 @@
   /* 매 프레임 — 캐비닛 네온 숨쉬기(가볍게) */
   function updateArcade(dt) {
     if (!ARCADE_3D.built || state.floor !== 1) return;
+    if (!POWER.cultureHall.active) return;   // ⚡ (?v=179) 복합문화관 밖 절전
     var t = state.elapsed;
     for (var i = 0; i < ARCADE_3D.neons.length; i++) {
       var n = ARCADE_3D.neons[i];
@@ -18227,6 +18231,7 @@
   /* 매 프레임 — 반주가 도는 동안만 볼 회전·LED 번쩍임·빛 반사 점 */
   function updateMirrorball(dt) {
     if (!MIRRORBALL.group || state.floor !== 1) return;
+    if (!POWER.cultureHall.active) return;   // ⚡ (?v=179) 복합문화관 밖 절전
     var t = state.elapsed;
     /* 반주 재생 · 마이크 · 유튜브 MR 검색(새 창) 중 어느 것으로 노래가 시작돼도 켜진다 */
     var mrOn = karaokeMrOn();
@@ -20725,7 +20730,7 @@
         || (typeof SPB !== 'undefined' && (SPB.mode || SPB.phase === 'warp')));
       /* ✨ (?v=153) 사진 레이저 쇼(몰입 감상) 중에는 데크 잔파도를 멈춘다 — 끝내면 tick 이 스스로 다시 켠다 */
       var showOn = (typeof ddlShowActive === 'function') && ddlShowActive();
-      var want = !!(onDeck && !state.seated && !space && !showOn);
+      var want = !!(onDeck && !document.hidden && !state.seated && !space && !showOn);
       if (want !== DECK_SURF.want) {
         DECK_SURF.want = want;
         if (want) DECK_SURF.start(); else DECK_SURF.stop();
@@ -21096,7 +21101,8 @@
 
     /* 매 프레임 — 분점 상태를 보고 켜고 끈다 */
     tick: function () {
-      var want = SPACE_AUDIO.want();
+      /* ⚡ (?v=179) 탭 숨김 — 분점 구역 즉시 정지(소리도 멈춤) */
+      var want = document.hidden ? null : SPACE_AUDIO.want();
       var inSpace = !!want || (typeof SPB !== 'undefined' && (SPB.phase === 'warp' || !!SPB.mode));
       if (inSpace) {
         /* 분점에서는 본점 소리가 절대 울리지 않는다 — 워프 시작과 동시에 밀어 낸다 */
@@ -21560,7 +21566,7 @@
         __fo2.material.opacity = __islDeck ? 0.20 : 0.55;
       }
     }
-    if (!on && !deck) return;
+    if (!on && !(deck && POWER.beachDeck.active)) return;   // ⚡ (?v=179) 해변 데크 구역일 때만 먼바다 배·갈매기 갱신
     var t = state.elapsed;
     if (state.vistaShips) updateShips(state.vistaShips, dt, t);
     if (state.vistaBirds) updateBirds(state.vistaBirds, dt, t);
@@ -34001,10 +34007,140 @@
     updateHallVoice();
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     ⚡ (?v=179) 구역별 절전 (Power gating) — "방문자 진입 시에만 작동"
+     ──────────────────────────────────────────────────────────────
+     · 회장님 확정 7개 무거운 구역(해변 데크 · 달/화성 분점 · 독도 배타기 · 패러글라이딩 ·
+       복합문화관 · 갈매기 새우깡 교감)은 방문자가 그 구역 안(여유 3~4m 히스테리시스)에 있을 때만
+       프레임별 업데이트(애니메이션·파티클·영상·물리·소리)를 돌린다. 구역 밖에서는 첫 줄 return.
+     · 탭이 숨겨지면(document.hidden) 7개 구역 + 기존 ?v=178 물개 셰프 식당(bistro)까지 즉시 정지.
+     · 판정은 animate() 첫머리의 POWER.tick() 한 곳에서 하고, 각 모듈은 POWER.<구역>.active 를 읽는다.
+     · 검증용 읽기 전용: window.__gallery.powerState()
+     ══════════════════════════════════════════════════════════════ */
+  var POWER = {
+    hidden: false,
+    ver: 179,
+    keys: ['beachDeck', 'moonBranch', 'marsBranch', 'ferry', 'paraglide', 'cultureHall', 'seagulls'],
+    beachDeck:   { active: false, changes: 0, since: 0 },   // 1F 동쪽 야외 해변 데크(+농장·부두+물개 셰프 식당 데크)
+    moonBranch:  { active: false, changes: 0, since: 0 },   // 달 분점
+    marsBranch:  { active: false, changes: 0, since: 0 },   // 화성 분점
+    ferry:       { active: false, changes: 0, since: 0 },   // 독도 연락선 · 선착장/섬
+    paraglide:   { active: false, changes: 0, since: 0 },   // 200F 활공장 · 패러글라이딩
+    cultureHall: { active: false, changes: 0, since: 0 },   // 1F 남쪽 복합문화관(영화관·노래방·오락실·미술관·라이브캠 라운지·쉼터·카페·현황실)
+    seagulls:    { active: false, changes: 0, since: 0 },   // 해변 데크 갈매기 교감 · 새우깡
+    set: function (k, on) {
+      var z = this[k];
+      if (!z || z.active === !!on) return false;
+      z.active = !!on;
+      z.changes++;
+      z.since = +((state && state.elapsed) || 0).toFixed(2);
+      return true;
+    },
+    /* 문서 숨김 — 7개 구역 강제 false + ?v=178 식당 게이팅 + 데크/우주/활공 소리·영상 정지 */
+    hideAll: function () {
+      for (var i = 0; i < this.keys.length; i++) this.set(this.keys[i], false);
+      try { if (typeof bistroSetActive === 'function' && BISTRO3D.active) bistroSetActive(false); } catch (eB) {}
+      try { if (typeof DECK_SURF !== 'undefined' && (DECK_SURF.want || DECK_SURF.running)) DECK_SURF.stop(); } catch (eD) {}
+      try { if (typeof SPACE_AUDIO !== 'undefined' && (SPACE_AUDIO.running || SPACE_AUDIO.mode)) SPACE_AUDIO.stop(); } catch (eS) {}
+      try { if (window.PG && window.PG.audio && window.PG.soundOn && typeof window.pgAudioSilence === 'function') window.pgAudioSilence(window.PG.audio); } catch (eP) {}
+      try { if (LIVE_ROOM && LIVE_ROOM.video && !LIVE_ROOM.video.paused) LIVE_ROOM.video.pause(); } catch (eV) {}
+    },
+    tick: function () {
+      var hid = !!document.hidden;
+      if (hid) {
+        if (!this.hidden) { this.hidden = true; this.hideAll(); }
+        return;
+      }
+      this.hidden = false;
+      var f = state.floor, a = (state.avatar && state.avatar.position) || null;
+
+      /* ① 해변 데크 — 1F 동쪽 야외 x 24.4..66 · z -43.6..134.4(데크·농장·부두)
+            + 물개 셰프 식당 데크 x 65.6..108.6 · z 55.6..79.6 · 여유 3m */
+      var deck = false;
+      if (f === 1 && a) {
+        var dm = this.beachDeck.active ? 3.0 : 0;
+        deck = (a.x > 24.4 - dm && a.x < 66.0 + dm && a.z > -43.6 - dm && a.z < 134.4 + dm) ||
+               (a.x > 65.6 - dm && a.x < 108.6 + dm && a.z > 55.6 - dm && a.z < 79.6 + dm);
+      }
+      this.set('beachDeck', deck);
+
+      /* ②③ 달·화성 분점 — 분점 씬 안(SPB.mode)일 때만 */
+      var spb = window.SPB;
+      var smode = spb ? spb.mode : null;
+      this.set('moonBranch', smode === 'moon');
+      this.set('marsBranch', smode === 'mars');
+
+      /* ④ 독도 배타기 — 연락선 탑승 중이거나 선착장/섬 근처 시야(z < -285 · 여유 3m) */
+      var dk = window.DK;
+      var fer = false;
+      if (dk && dk.built) {
+        if (dk.RIDE && dk.RIDE.on) fer = true;
+        else if (f === 1 && a) {
+          var fm = this.ferry.active ? 3.0 : 0;
+          fer = a.x > 28 && a.x < 112 && a.z < -285 - fm;
+        }
+      }
+      this.set('ferry', fer);
+
+      /* ⑤ 패러글라이딩 — 활공 중이거나 200F 활공장 전체(여유 3m) */
+      var pg = window.PG;
+      var pgon = false;
+      if (pg) {
+        if (pg.active) pgon = true;
+        else if (f === 200 && a) {
+          var pm = this.paraglide.active ? 3.0 : 0;
+          var pd = pg.deck;
+          pgon = a.x > pd.x0 - 0.4 - pm && a.x < pd.x1 + 0.4 + pm && a.z > pd.z0 - 0.6 - pm && a.z < pd.z1 + 0.4 + pm;
+        }
+      }
+      this.set('paraglide', pgon);
+
+      /* ⑥ 복합문화관 — 1F 남쪽 문화공간(영화관·노래방·오락실·미술관·라이브캠 라운지·쉼터·카페·현황실) · 여유 3m */
+      var cul = false;
+      if (f === 1 && a) {
+        var cm = this.cultureHall.active ? 3.0 : 0;
+        var rs = [CINEMA, KARAOKE_ROOM, CORRIDOR, ARCADE_ROOM, ART_GALLERY, LIVE_LOUNGE, EAST_WING, SHELTER, CAFE, PNL_ROOM, PNL_ROOM.corridor];
+        for (var ri = 0; ri < rs.length; ri++) {
+          var r = rs[ri];
+          if (a.x > r.x0 + 0.2 - cm && a.x < r.x1 - 0.2 + cm && a.z > r.z0 + 0.2 - cm && a.z < r.z1 - 0.2 + cm) { cul = true; break; }
+        }
+      }
+      this.set('cultureHall', cul);
+
+      /* ⑦ 갈매기 새우깡 교감 — 해변 데크 갈매기 구역(GULL_K.TERR) 안 · 여유 4m */
+      var gul = false;
+      if (f === 1 && a && deck) {
+        var gm = this.seagulls.active ? 4.0 : 0;
+        var T = GULL_K.TERR;
+        gul = a.x > T.x0 - gm && a.x < T.x1 + gm && a.z > T.z0 - gm && a.z < T.z1 + gm;
+      }
+      if (this.set('seagulls', gul) && !gul) { try { gullPowerOff(); } catch (eG) {} }
+    }
+  };
+  /* ⚡ (?v=179) 검증용 — 구역별 절전 상태 읽기 전용 스냅샷 (탭 숨김이면 전부 false) */
+  function powerState() {
+    var hid = !!document.hidden;
+    var out = { hidden: hid, ver: POWER.ver };
+    for (var i = 0; i < POWER.keys.length; i++) {
+      var k = POWER.keys[i], z = POWER[k];
+      out[k] = { active: hid ? false : !!z.active, changes: z.changes, since: z.since };
+    }
+    var bOn = !!(typeof BISTRO3D !== 'undefined' && BISTRO3D.active);
+    out.bistro = { active: hid ? false : bOn, changes: (typeof BISTRO3D !== 'undefined' && BISTRO3D.activeChanges) || 0 };
+    return out;
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { POWER.hidden = true; try { POWER.hideAll(); } catch (eH) {} }
+    else POWER.hidden = false;
+  });
+
   function animate() {
     requestAnimationFrame(animate);
     var dt = Math.min(state.clock.getDelta(), 0.1);
     state.elapsed += dt;
+
+    /* ⚡ (?v=179) 구역별 절전 판정 — 탭 숨김이면 7개 구역(+식당) 즉시 정지 */
+    try { POWER.tick(); } catch (ePw) {}
 
     /* ✨ (?v=146) 독도라이트 — 기본 OFF 면 ddlTick 첫 줄에서 끝(매 프레임 uniform 갱신 없음) */
     if (typeof ddlTick === 'function') ddlTick(dt);
@@ -34050,7 +34186,7 @@
     liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
     syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
     updateTreasures(dt);  // 💎 반짝이는 보물 회전·발광·스파클·줍기 연출
-    if (typeof updateFishing === 'function') updateFishing(dt);    // 🎣 낚시터 — ⚠️ ?v=149 지연 모듈
+    if (POWER.beachDeck.active && typeof updateFishing === 'function') updateFishing(dt);    // 🎣 낚시터 — ⚡ (?v=179) 해변 데크 구역일 때만
     if (typeof updateLab === 'function') updateLab(dt);        // 🔬 (?v=76) 3F 연구실 — ⚠️ ?v=149 지연 모듈
     if (typeof updateJ27 === 'function') updateJ27(dt);        // 📜 (?v=81) 27F 매매일지 — ⚠️ ?v=149 지연 모듈
     updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
@@ -42413,7 +42549,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '178', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '179', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide', 'dokdo_walk'];
   var LAZY_PRESENT_FN = {
@@ -42560,6 +42696,7 @@ function labLockBind() {
   /* ── 브리지 — 외부 js/*.js 래퍼(build.py 생성)가 읽는 main 스코프 심볼. getter 라 boot 이후 값 변경도 최신 ── */
   window.__G = {
     get $() { return $; },
+    get POWER() { return POWER; },
     get state() { return state; },
     get toast() { return toast; },
     get maxAniso() { return maxAniso; },
@@ -44460,8 +44597,9 @@ function updateTower(dt) {
   /* 🕊️ (?v=94) 108F 마음 수련원 — 염주·촛불·별빛·숨결 */
   if (typeof h108Update === 'function') h108Update(dt);
 
-  /* 🌾 (?v=71) 해변 농장 — 작물이 바람에 살랑이고 수확 표시가 떠오른다 */
-  if (typeof updateFarm === 'function') updateFarm(dt);
+  /* 🌾 (?v=71) 해변 농장 — 작물이 바람에 살랑이고 수확 표시가 떠오른다
+     ⚡ (?v=179) 해변 데크 구역일 때만 */
+  if (POWER.beachDeck.active && typeof updateFarm === 'function') updateFarm(dt);
 
   /* 📺 (?v=70) 120F 유튜브 — 재생 중이면 [🔊 유튜브 소리 켜기] 단추를 늘 보이게 유지한다.
      (다른 코드가 style 을 건드려도 매 프레임 한 번 맞춰 둔다) */
@@ -44472,8 +44610,9 @@ function updateTower(dt) {
     else if (!wantShow && disp !== 'none') TW_YT_AUDIO.soundBtn.style.display = 'none';
   }
 
-  /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다 */
-  if (TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
+  /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다
+     ⚡ (?v=179) 해변 데크 구역일 때만 셰이더 시간을 올린다(구역 밖 절전) */
+  if (POWER.beachDeck.active && TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
     TW.lowerSea.material.uniforms.uTime.value = t;
   }
 
@@ -46874,6 +47013,14 @@ function gullMeasure(g, tipObj, DECK_Y) {
   if (tipObj) ty = tipObj.getWorldPosition(v).y;
   return { minY: +(m - DECK_Y).toFixed(4), tipY: ty == null ? null : +(ty - DECK_Y).toFixed(4) };
 }
+/* ⚡ (?v=179) 갈매기 구역 절전 해제 — 구역 밖으로 나가면 새우깡 단추·손에 든 새우깡 표시를 숨긴다 */
+function gullPowerOff() {
+  var G = TW.gullPlay;
+  if (!G) return;
+  if (G.btn) G.btn.classList.remove('show');
+  if (G.heldMesh) G.heldMesh.visible = false;
+  G.btnMode = '';
+}
 /* 검증용 — 교감·착지·새우깡 상태 스냅샷 */
 function gullPlayState() {
   var G = TW.gullPlay, D = TW.deckGulls;
@@ -46907,6 +47054,8 @@ function gullPlayState() {
 function updateDeckGulls(dt) {
   var D = TW.deckGulls;
   if (!D) return;
+  /* ⚡ (?v=179) 갈매기 구역 밖 절전 — 교감·착지·비행·새우깡·파티클 업데이트 정지 */
+  if (typeof POWER !== 'undefined' && POWER && !POWER.seagulls.active) return;
   var G = TW.gullPlay;
   var t = state.elapsed;
   var a = (state.floor === 1 && state.avatar) ? state.avatar.position : null;
@@ -50396,17 +50545,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=178) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=178) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=178) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -51042,28 +51191,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=178) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=178) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=178) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=178) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=178) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=179) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════
      ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)
@@ -53241,6 +53390,8 @@ function ddlInfo() {
       window.__gallery = {
         state: state,
         data: data,
+        /* ⚡ (?v=179) 구역별 절전 상태 — 검증용 읽기 전용(탭 숨김이면 전부 false) */
+        powerState: powerState,
         /* 🪄 (?v=149) 1단계-B 지연 로딩 상태 — 검증용 */
         lazy: {
           ver: function () { return LAZY.ver; },

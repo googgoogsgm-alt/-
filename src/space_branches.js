@@ -2549,6 +2549,8 @@ function spbEnsure(kind) {
 }
 
 function spbFrame(dt) {
+  /* ⚡ (?v=179) 탭 숨김 — 분점·워프 업데이트 즉시 정지(마지막 화면 유지) */
+  if (typeof POWER !== 'undefined' && POWER && POWER.hidden) return !!(SPB.mode || SPB.phase === 'warp');
   spbFps();
   if (SPB.phase === 'warp') return spbWarpFrame(dt);
   if (!SPB.mode) return false;
@@ -3244,6 +3246,8 @@ function spbWorldFrame(dt, noRender) {
   if (!kind) return false;
   var scene = SPB.scenes[kind], cam = SPB.cams[kind];
   if (!scene || !cam) return false;
+  /* ⚡ (?v=179) 구역별 절전 — 이 분점(달/화성)이 활성이 아니면(탭 숨김) 업데이트·렌더를 건너뛴다 */
+  if (typeof POWER !== 'undefined' && POWER && !POWER[kind === 'moon' ? 'moonBranch' : 'marsBranch'].active) return true;
   if (state.renderer && SPB.shadowFrames < 5) {
     state.renderer.shadowMap.needsUpdate = true;
     SPB.shadowFrames++;
@@ -4635,6 +4639,8 @@ function spbMainTick() {
   if (SPB.mode || SPB.phase === 'warp') return;
   var t = state.elapsed;
   if (!SPB.chipAt || t - SPB.chipAt > 4) { SPB.chipAt = t; spbChipInstall(); }
+  /* ⚡ (?v=179) 해변 데크 구역 밖 — 포털 회전·궤도·근접 안내 연출 정지 */
+  if (typeof POWER !== 'undefined' && POWER && !POWER.beachDeck.active) return;
   if (SPB.swirl) SPB.swirl.offset.x = (SPB.swirl.offset.x + 0.0016) % 1;
   if (SPB.gateRing) SPB.gateRing.material.opacity = 0.6 + 0.3 * Math.sin(t * 2.2);
   if (SPB.gateDisc) SPB.gateDisc.rotation.z = t * 0.35;
