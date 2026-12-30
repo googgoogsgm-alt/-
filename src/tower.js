@@ -2632,7 +2632,9 @@ function buildSeasideDeck() {
         uMid: { value: new THREE.Color(0x14739b) },
         uCrest: { value: new THREE.Color(0x55c3d8) },
         uHorizon: { value: new THREE.Color(0xb9d7e6) },
-        uSunXZ: { value: new THREE.Vector2(Math.sin(TW_SUN_AZ), -Math.cos(TW_SUN_AZ)).normalize() }
+        uSunXZ: { value: new THREE.Vector2(Math.sin(TW_SUN_AZ), -Math.cos(TW_SUN_AZ)).normalize() },
+        /* 🍽️ (?v=178) 물개 셰프 식당 투명 유리 바닥 아래 — 바다 수면을 비워 수중이 보이게 (discard) */
+        uHole: { value: new THREE.Vector4(0, 0, 0, 0) }, uHoleOn: { value: 0 }
       },
       vertexShader: [
         'varying vec3 vWorld;',
@@ -2650,6 +2652,8 @@ function buildSeasideDeck() {
         'uniform float uTime;',
         'uniform vec3 uDeep, uMid, uCrest, uHorizon;',
         'uniform vec2 uSunXZ;',
+        'uniform vec4 uHole;',
+        'uniform float uHoleOn;',
         'varying vec3 vWorld;',
         'float boxD(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }',
         'void main() {',
@@ -2697,7 +2701,8 @@ function buildSeasideDeck() {
         '  float dT = boxD(p, vec2(45.2, 61.0), vec2(20.8, 19.0));',
         '  float dC = boxD(p, vec2(35.2, 27.6), vec2(10.8, 14.4));',
         '  float dP = boxD(p, vec2(56.0, -0.5), vec2(10.0, 42.5));',
-        '  float dD = min(min(dT, dC), dP);',
+        '  float dE = boxD(p, vec2(87.0, 67.75), vec2(21.0, 11.25));',   // (?v=178) 물개 셰프 식당 데크(입구 통로 + 36×22.5m)
+        '  float dD = min(min(dT, dC), min(dP, dE));',
         '  float band = smoothstep(2.6, 0.0, dD) * step(-0.4, dD);',
         '  float foamN = sin(p.x * 1.9 + p.y * 1.2 + t * 1.35) * sin(p.x * 0.9 - p.y * 1.7 + t * 1.05);',
         '  float foam = band * smoothstep(0.05, 0.85, foamN * 0.5 + 0.5);',
@@ -2705,6 +2710,8 @@ function buildSeasideDeck() {
         '  col = mix(col, vec3(0.94, 0.98, 1.0), clamp(foam * 0.85 + edge * 0.55 * (0.6 + 0.4 * sin(t * 1.6 + p.x * 0.8)), 0.0, 0.92));',
         '  // 먼 바다는 수평선 안개로 잦아든다',
         '  col = mix(col, uHorizon, smoothstep(260.0, 2200.0, dist) * 0.92);',
+        '  // (?v=178) 물개 셰프 식당 투명 유리 바닥 아래 — 바다 표면을 비워 수중(물고기·산호·모래)을 그대로 보여 준다',
+        '  if (uHoleOn > 0.5) { float hq = max(abs(p.x - uHole.x) - uHole.z, abs(p.y - uHole.y) - uHole.w); if (hq < 0.0) discard; }',
         '  gl_FragColor = vec4(col, 1.0);',
         '}',
       ].join('\n'),
@@ -2741,7 +2748,9 @@ function buildSeasideDeck() {
     }
     state.colliders.push({ type: 'box', x: cx, z: cz, hw: Math.abs(x1 - x0) / 2 + 0.12, hd: Math.abs(z1 - z0) / 2 + 0.12, level: 1 });
   }
-  rail(66, -43, 66, 80);      // 동쪽 끝
+  /* 🍽️ (?v=178) 동쪽 난간 — 물개 셰프 식당 데크 입구 통로(z 56.5~63.5) 자리를 열어 두 토막으로 나눈다 */
+  rail(66, -43, 66, 56.5);    // 동쪽 끝 — 식당 입구 북쪽까지
+  rail(66, 63.5, 66, 80);     // 식당 입구 남쪽 ~ 남쪽 끝(낚시터 8번 z=64 앞 난간 유지)
   /* (?v=71) 남쪽 끝 난간은 농장 부두(x 41.6~50.4) 자리를 비워 두고 두 토막으로 나눈다 */
   rail(24.4, 80, 41.2, 80);   // 남쪽 끝 — 부두 왼쪽
   rail(50.8, 80, 66, 80);     // 남쪽 끝 — 부두 오른쪽
@@ -2772,7 +2781,8 @@ function buildSeasideDeck() {
   sealDeckEdge(11.2, 35.2, 17.2, 35.2);   // 영화관·노래방 사이 빈 틈
 
   /* ④ 가로등 6개 · 벤치 3개 · 화분 · 파라솔 테이블 */
-  [[30, 46], [30, 74], [50, 70], [62, 60], [62, 20], [54, -38]].forEach(function (p) {
+  /* (?v=178) (62,60) 가로등은 물개 셰프 식당 입구 통로 정면을 막아 (61.5,66.5)로 비켰다 */
+  [[30, 46], [30, 74], [50, 70], [61.5, 66.5], [62, 20], [54, -38]].forEach(function (p) {
     g.add(twCyl(p[0], p[1], 0.09, DECK_Y, 3.1, 8, M.brass, 0.07));
     g.add(twCyl(p[0], p[1], 0.24, DECK_Y, 0.14, 12, M.brass, 0.24));
     var gl = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), M.glow);

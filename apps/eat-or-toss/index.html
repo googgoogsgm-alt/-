@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E6">
+<meta name="color-scheme" content="light">
+<title>먹을까? 버릴까! | Eat or Toss?</title>
+<link rel="icon" href="data:,">
+<style>
+/* ==========================================================================
+   먹을까? 버릴까! | Eat or Toss?  —  a glossy clay-toy kitchen quiz
+   Palette: warm cream kitchen (#FFF6E6), butter yellow (#FFC83D), fridge mint,
+   EAT green (#0C7C56) / TOSS tomato (#C93030), cocoa ink (#3A2415).
+   Everything is chunky glossy 3D clay: thick rounded cards sitting on a solid
+   offset shadow (like a toy block), buttons that press down into their shadow,
+   and a rubber-stamp that slams onto the food photo after every answer.
+   ========================================================================== */
+:root{
+  color-scheme: light;
+  --cream:#FFF6E6; --cream2:#FFEACB; --ink:#3A2415; --ink2:#5E3F28; --muted:#7A5A40;
+  --card:#FFFDF7; --line:#F0DCC0; --lineD:#E4CBA6;
+  --yellow:#FFC83D; --yellowD:#C98C0C;
+  --green:#0C7C56; --greenD:#075239; --greenL:#149468;
+  --red:#C93030; --redD:#8E1B1B; --redL:#DD4A42;
+  --brown:#53321A; --brownD:#2A170A;
+  --f-title:'Jua','Pretendard','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic','Hiragino Sans','WenQuanYi Zen Hei',sans-serif;
+  --f-body:'Pretendard','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic','Hiragino Sans','WenQuanYi Zen Hei',sans-serif;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#F6E3C4;color:var(--ink);
+  font-family:var(--f-body);font-size:16px;line-height:1.4;font-kerning:normal;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{display:flex;justify-content:center}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1B6FD1;outline-offset:2px}
+.hidden{display:none !important}
+
+#app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  overflow:hidden;background:var(--cream)}
+#app::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(190,140,80,.16) 1.6px, transparent 0) 0 0/24px 24px,
+    radial-gradient(120% 70% at 50% 110%, #FFE3B4 0%, rgba(255,227,180,0) 60%),
+    linear-gradient(180deg,#FFF8EA 0%, #FFF2DC 100%)}
+@media (min-width:520px){
+  #app{box-shadow:0 0 70px rgba(120,70,20,.28), 0 0 0 1px rgba(190,140,80,.25)}
+}
+
+/* ---------------- top bar ---------------- */
+#topbar{flex:none;position:relative;z-index:30;height:calc(54px + var(--sat));padding:var(--sat) 12px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.langs{display:flex;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:16px;
+  padding:1px;box-shadow:0 3px 0 var(--lineD)}
+.lang-btn{min-width:44px;height:44px;border-radius:12px;font-family:var(--f-body);font-weight:800;font-size:13px;
+  letter-spacing:.3px;color:var(--muted);transition:background .12s,color .12s}
+.lang-btn.on{background:var(--ink);color:#FFF6E6}
+.top-tools{display:flex;gap:6px}
+.tool-btn{width:44px;height:44px;border-radius:14px;background:var(--card);border:2px solid var(--line);
+  box-shadow:0 3px 0 var(--lineD);display:flex;align-items:center;justify-content:center;font-size:20px;
+  transition:transform .08s, box-shadow .08s, opacity .12s}
+.tool-btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--lineD)}
+.tool-btn.off{opacity:.5}
+.tool-btn.off::after{content:'';position:absolute;width:26px;height:3px;border-radius:2px;background:currentColor;transform:rotate(-38deg);opacity:.55}
+.tool-btn{position:relative}
+.tool-btn.off span{opacity:.55}
+
+/* ---------------- stage & screens ---------------- */
+#stage{position:relative;flex:1;min-height:0;z-index:1}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;
+  transform:translateY(10px);transition:opacity .22s ease, transform .22s ease}
+.screen.active{opacity:1;pointer-events:auto;transform:none}
+
+/* ================= HOME ================= */
+.home-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 14px calc(14px + var(--sab));
+  display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.home-scroll::-webkit-scrollbar{display:none}
+.home-head{text-align:center;padding-top:2px}
+.title{margin:0;font-family:var(--f-title);font-weight:400;font-size:clamp(34px,10vw,44px);line-height:1.16;letter-spacing:-.5px;
+  -webkit-text-stroke:4px #FFFDF7;paint-order:stroke fill;
+  filter:drop-shadow(0 2px 0 #FFFDF7) drop-shadow(0 5px 0 rgba(90,50,15,.18))}
+.title .tEat{color:#0C7C56}
+.title .tToss{color:#C93030}
+.subtitle{margin:6px 0 0;font-family:var(--f-title);font-size:14px;color:var(--ink2);letter-spacing:.2px}
+
+.hero{position:relative;flex:none;height:clamp(190px,36vh,320px);border-radius:30px;overflow:hidden;
+  background:#F6ECDB;border:4px solid #FFFDF7;
+  box-shadow:0 9px 0 #E7CFAC, 0 18px 28px rgba(120,70,20,.16)}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 26%;display:block;pointer-events:none}
+.bubble{position:absolute;top:10px;right:10px;max-width:58%;background:#FFFDF7;border:3px solid var(--ink);
+  border-radius:18px 18px 6px 18px;padding:6px 11px;font-family:var(--f-title);font-size:14px;line-height:1.25;
+  color:var(--ink);box-shadow:0 4px 0 rgba(58,36,21,.22);text-align:center}
+
+.home-btns{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.btn{position:relative;width:100%;min-height:64px;border-radius:24px;padding:10px 14px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
+  font-family:var(--f-title);transition:transform .08s, box-shadow .08s}
+.btn::before{content:'';position:absolute;left:6%;right:6%;top:4px;height:34%;border-radius:18px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0))}
+.btn .bl-main{position:relative;font-size:22px;line-height:1.15}
+.btn .bl-sub{position:relative;font-family:var(--f-body);font-size:12px;font-weight:700;opacity:.88}
+.btn:active{transform:translateY(5px)}
+.btn-daily{background:linear-gradient(180deg,#FFD75E 0%,#FFC83D 48%,#F2AE1C 100%);color:#3A2415;
+  box-shadow:0 7px 0 var(--yellowD), 0 12px 20px rgba(160,110,10,.22), inset 0 2px 0 rgba(255,255,255,.55)}
+.btn-daily:active{box-shadow:0 2px 0 var(--yellowD), inset 0 2px 0 rgba(255,255,255,.55)}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1;min-width:0;min-height:66px}
+.btn-row .bl-main{font-size:20px}
+.btn-random{background:linear-gradient(180deg,#149468 0%,#0C7C56 48%,#0A6B4A 100%);color:#fff;
+  box-shadow:0 7px 0 var(--greenD), 0 12px 18px rgba(10,80,50,.22), inset 0 2px 0 rgba(255,255,255,.28)}
+.btn-random:active{box-shadow:0 2px 0 var(--greenD), inset 0 2px 0 rgba(255,255,255,.28)}
+.btn-surv{background:linear-gradient(180deg,#6B4427 0%,#53321A 48%,#452813 100%);color:#FFF6E6;
+  box-shadow:0 7px 0 var(--brownD), 0 12px 18px rgba(50,25,5,.25), inset 0 2px 0 rgba(255,255,255,.18)}
+.btn-surv:active{box-shadow:0 2px 0 var(--brownD), inset 0 2px 0 rgba(255,255,255,.18)}
+
+.home-chips{display:flex;gap:10px}
+.chip-btn{flex:1;min-width:0;min-height:48px;border-radius:18px;background:var(--card);border:2px solid var(--line);
+  box-shadow:0 4px 0 #E8D2B2;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-weight:800;font-size:14px;color:var(--ink);padding:4px 8px;white-space:nowrap}
+button.chip-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #E8D2B2}
+.chip-btn b{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;line-height:1.5}
+.chip-btn b.zero{background:var(--green)}
+
+.home-foot{text-align:center;padding:4px 0 2px;line-height:1.45;margin-top:auto}
+.brand{font-size:12.5px;font-weight:800;letter-spacing:.4px;color:var(--ink2)}
+.note{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ================= QUIZ ================= */
+#scr-quiz{padding:0}
+.quiz-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 14px 0}
+.qh-left,.qh-right{display:flex;align-items:center;gap:6px;min-width:0}
+.mode-chip{background:var(--ink);color:#FFF6E6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.q-count{font-family:var(--f-title);font-size:15px;color:var(--ink2);white-space:nowrap}
+.score-chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+.combo-chip{background:linear-gradient(180deg,#FFD75E,#FFB01F);color:#3A2415;border-radius:999px;padding:4px 10px;
+  font-family:var(--f-title);font-size:14px;white-space:nowrap;box-shadow:0 2px 0 var(--yellowD)}
+.combo-chip.pop{animation:pop .32s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.28) rotate(-4deg)}100%{transform:scale(1)}}
+.segbar{flex:none;display:flex;gap:4px;padding:7px 14px 2px}
+.segbar.hidden{display:none !important}
+.seg{flex:1;height:8px;border-radius:99px;background:#EAD6B8;transition:background .2s, transform .2s}
+.seg.cur{background:#FF9A2E;transform:scaleY(1.25)}
+.seg.ok{background:var(--greenL)}
+.seg.bad{background:var(--redL)}
+
+.quiz-body{flex:1;min-height:0;display:flex;padding:8px 14px 4px}
+.qcard{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--card);border-radius:30px;border:3px solid #fff;
+  box-shadow:0 8px 0 #E7CFAC, 0 18px 30px rgba(120,70,20,.15);
+  touch-action:pan-y;will-change:transform}
+.qcard.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-1.2deg)}45%{transform:translateX(8px) rotate(1deg)}70%{transform:translateX(-5px)}}
+.qimg-wrap{position:relative;flex:0 0 42%;min-height:140px;background:#F4EBDA;overflow:hidden}
+.qimg-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.qcat{position:absolute;left:10px;top:10px;background:rgba(255,253,247,.94);border-radius:999px;padding:5px 10px;
+  font-size:12.5px;font-weight:800;color:var(--ink);box-shadow:0 2px 0 rgba(58,36,21,.14)}
+.timer{position:absolute;right:10px;top:10px;width:48px;height:48px;transition:opacity .15s}
+.timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.timer .ring-bg{fill:none;stroke:rgba(58,36,21,.16);stroke-width:5}
+.timer .ring-fg{fill:none;stroke:var(--greenL);stroke-width:5;stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:0}
+.timer span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-title);font-size:17px;color:var(--ink)}
+.timer::before{content:'';position:absolute;inset:4px;border-radius:50%;background:rgba(255,253,247,.9)}
+.timer.off{opacity:0;pointer-events:none}
+.timer.warn .ring-fg{stroke:#E8A114}
+.timer.danger .ring-fg{stroke:#D03A32}
+.timer.danger span{color:#C93030}
+
+.swipe-glow{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .06s;
+  display:flex;align-items:center;justify-content:center;font-family:var(--f-title);font-size:40px;color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,.25);letter-spacing:2px}
+.swipe-glow.eat{background:rgba(12,124,86,.62)}
+.swipe-glow.toss{background:rgba(201,48,48,.62)}
+
+.stamp{position:absolute;left:50%;top:50%;width:136px;height:136px;margin:-68px 0 0 -68px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-family:var(--f-title);pointer-events:none;opacity:0;transform:scale(2.6) rotate(-30deg);
+  background:rgba(255,253,247,.94);border:6px double currentColor;
+  box-shadow:0 5px 0 rgba(58,36,21,.16), inset 0 0 0 3px rgba(255,255,255,.7)}
+.stamp .st1{font-size:23px;line-height:1.05}
+.stamp .st2{font-size:15px;line-height:1.05;letter-spacing:.5px}
+.stamp.ok{color:#0C7C56}
+.stamp.bad{color:#C12020}
+.stamp.show{animation:stampIn .42s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.4) rotate(-28deg)}55%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-11deg)}}
+
+.qcontent{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;
+  padding:12px 16px 28px;gap:8px;overflow:hidden}
+.qtext{flex:none;font-family:var(--f-title);font-weight:400;font-size:19px;line-height:1.48;text-align:center;
+  color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.qtext.long{font-size:17.5px}
+.swipe-hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.2px}
+.qcard.answered .swipe-hint{display:none}
+.qcard.answered .qcontent{padding:10px 16px 14px}
+
+.reveal{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;scrollbar-width:none}
+.reveal::-webkit-scrollbar{display:none}
+.fb-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.fb-chip{font-family:var(--f-title);font-size:18px;padding:3px 12px;border-radius:999px;color:#fff;white-space:nowrap}
+.fb-chip.ok{background:var(--green);box-shadow:0 3px 0 var(--greenD)}
+.fb-chip.bad{background:var(--red);box-shadow:0 3px 0 var(--redD)}
+.fb-pick{font-size:12.5px;font-weight:800;color:var(--ink2);background:#FFF3DC;border-radius:999px;padding:4px 10px}
+.fb-grad{font-size:12.5px;font-weight:800;color:#0C7C56;background:#E4F5EC;border-radius:999px;padding:4px 10px}
+.verdict{text-align:center;font-family:var(--f-title);font-size:16px;color:var(--ink)}
+.verdict b.eat{color:var(--green)}
+.verdict b.toss{color:var(--red)}
+.explain{background:#FFF4DF;border:2px solid #F2DDBC;border-radius:16px;padding:10px 12px;
+  font-size:14px;line-height:1.52;font-weight:600;color:#40291A;word-break:keep-all;overflow-wrap:anywhere}
+
+.actions,.actions-next{flex:none;display:flex;gap:10px;padding:6px 14px calc(10px + var(--sab));
+  height:calc(100px + var(--sab));align-items:stretch}
+.act{position:relative;flex:1;min-width:0;min-height:80px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;
+  color:#fff;overflow:hidden;transition:transform .07s, box-shadow .07s}
+.act::before{content:'';position:absolute;left:8%;right:8%;top:5px;height:32%;border-radius:18px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0))}
+.act .act-ico{font-size:26px;position:relative;line-height:1}
+.act .act-txt{position:relative;display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+.act .act-txt b{font-family:var(--f-title);font-weight:400;font-size:25px}
+.act .act-txt small{font-size:11px;font-weight:800;letter-spacing:2px;opacity:.9;margin-top:2px}
+.act.eat{background:linear-gradient(180deg,#149468 0%,#0C7C56 48%,#0A6B4A 100%);
+  box-shadow:0 7px 0 var(--greenD), 0 12px 18px rgba(10,80,50,.24), inset 0 2px 0 rgba(255,255,255,.3)}
+.act.eat:active{transform:translateY(5px);box-shadow:0 2px 0 var(--greenD), inset 0 2px 0 rgba(255,255,255,.3)}
+.act.toss{background:linear-gradient(180deg,#DD4A42 0%,#C93030 48%,#B32626 100%);
+  box-shadow:0 7px 0 var(--redD), 0 12px 18px rgba(120,20,20,.24), inset 0 2px 0 rgba(255,255,255,.3)}
+.act.toss:active{transform:translateY(5px);box-shadow:0 2px 0 var(--redD), inset 0 2px 0 rgba(255,255,255,.3)}
+.act.picked-eat{outline:4px solid #FFE07A;outline-offset:-4px}
+.act.picked-toss{outline:4px solid #FFE07A;outline-offset:-4px}
+.act.dim{filter:saturate(.55) brightness(.82)}
+.act:disabled{pointer-events:none}
+
+.btn-next{position:relative;flex:1;min-height:62px;border-radius:22px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(180deg,#6B4427 0%,#53321A 48%,#452813 100%);color:#FFF6E6;
+  font-family:var(--f-title);font-size:21px;
+  box-shadow:0 7px 0 var(--brownD), 0 12px 18px rgba(50,25,5,.25), inset 0 2px 0 rgba(255,255,255,.18);
+  transition:transform .08s, box-shadow .08s}
+.btn-next::before{content:'';position:absolute;left:6%;right:6%;top:4px;height:32%;border-radius:16px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0))}
+.btn-next:active{transform:translateY(5px);box-shadow:0 2px 0 var(--brownD), inset 0 2px 0 rgba(255,255,255,.18)}
+
+#comboToast{position:absolute;left:50%;top:calc(112px + var(--sat));transform:translate(-50%,-14px);z-index:25;
+  background:linear-gradient(180deg,#FFD75E,#FFB01F);color:#3A2415;font-family:var(--f-title);font-size:16px;
+  padding:8px 16px;border-radius:999px;box-shadow:0 4px 0 var(--yellowD);opacity:0;pointer-events:none;white-space:nowrap}
+#comboToast.show{animation:toast 1.15s ease both}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,4px) scale(.8)}15%{opacity:1;transform:translate(-50%,-14px) scale(1.06)}80%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.96)}}
+
+/* ================= RESULT ================= */
+.res-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 14px 8px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.res-scroll::-webkit-scrollbar{display:none}
+.res-top{display:flex;align-items:center;justify-content:center;gap:8px}
+.res-mode{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;color:var(--ink2)}
+.res-title{margin:0;font-family:var(--f-title);font-weight:400;font-size:26px;color:var(--ink)}
+.res-hero{display:flex;align-items:center;gap:14px;background:var(--card);border:3px solid #fff;border-radius:28px;
+  padding:16px;box-shadow:0 8px 0 #E7CFAC, 0 16px 26px rgba(120,70,20,.13)}
+.score-ring{flex:none;width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(var(--ringc, #0C7C56) calc(var(--p,0) * 1%), #EAD6B8 0);position:relative}
+.score-ring::before{content:'';position:absolute;inset:10px;border-radius:50%;background:#FFFDF7;box-shadow:inset 0 3px 0 rgba(58,36,21,.06)}
+.sr-in{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1}
+.sr-in b{font-family:var(--f-title);font-size:38px;color:var(--ink)}
+.sr-in span{font-family:var(--f-title);font-size:14px;color:var(--ink2);margin-top:3px}
+.rank-box{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rank-emoji{font-size:28px;line-height:1.1}
+.rank-name{font-family:var(--f-title);font-weight:400;font-size:clamp(18px,4.6vw,22px);line-height:1.25;letter-spacing:-.2px;color:var(--ink);
+  word-break:keep-all;overflow-wrap:normal;max-width:100%}
+.rank-desc{font-size:13px;font-weight:600;color:var(--ink2);line-height:1.42;word-break:keep-all;overflow-wrap:anywhere}
+
+.res-stats{display:flex;gap:8px}
+.stat{flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 6px;text-align:center;box-shadow:0 4px 0 #E8D2B2}
+.stat span{display:block;font-size:11.5px;font-weight:800;color:var(--muted)}
+.stat b{display:block;font-family:var(--f-title);font-size:18px;color:var(--ink);margin-top:2px;white-space:nowrap}
+.res-note{align-self:center;background:linear-gradient(180deg,#FFD75E,#FFB01F);color:#3A2415;font-family:var(--f-title);
+  font-size:15px;padding:6px 16px;border-radius:999px;box-shadow:0 3px 0 var(--yellowD);text-align:center}
+.res-wrong{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 12px;box-shadow:0 4px 0 #E8D2B2}
+.rw-head{font-family:var(--f-title);font-size:15px;color:var(--ink);margin-bottom:6px}
+.rw-list{display:flex;flex-direction:column;gap:8px}
+.rw-item{display:flex;gap:8px;align-items:flex-start}
+.rw-emoji{font-size:22px;line-height:1.3;flex:none}
+.rw-q{font-size:13.5px;font-weight:700;line-height:1.42;color:var(--ink);word-break:keep-all}
+.rw-a{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.rw-pick{font-size:11.5px;font-weight:800;background:#FFF0E8;color:#8E3A12;border-radius:999px;padding:2px 8px}
+.rw-right{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;color:#fff}
+.rw-right.eat{background:var(--green)}
+.rw-right.toss{background:var(--red)}
+.rw-perfect{text-align:center;font-family:var(--f-title);font-size:15px;color:#0C7C56;padding:6px 0}
+.res-foot{text-align:center;font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.3px;padding:2px 0 6px}
+.res-actions{flex:none;display:flex;flex-direction:column;gap:8px;padding:6px 14px calc(10px + var(--sab))}
+.res-row{display:flex;gap:10px}
+.btn-soft{flex:1;min-height:48px;border-radius:18px;background:var(--card);border:2px solid var(--line);
+  box-shadow:0 4px 0 #E8D2B2;font-weight:800;font-size:15px;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.btn-soft:active{transform:translateY(3px);box-shadow:0 1px 0 #E8D2B2}
+
+/* ================= FIELD GUIDE (BOOK) ================= */
+.book-head{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 8px}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card);border:2px solid var(--line);
+  box-shadow:0 3px 0 var(--lineD);font-size:20px;display:flex;align-items:center;justify-content:center}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--lineD)}
+.book-head h2{margin:0;font-family:var(--f-title);font-weight:400;font-size:23px;line-height:1.25;color:var(--ink)}
+.book-head p{margin:2px 0 0;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.book-scroll{flex:1;min-height:0;overflow-y:auto;padding:0 14px 10px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.book-scroll::-webkit-scrollbar{display:none}
+.bcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 5px 0 #E8D2B2}
+.bcard-top{display:flex;gap:8px;align-items:flex-start}
+.bcard-emoji{font-size:26px;line-height:1.2;flex:none}
+.bcard-q{font-size:14.5px;font-weight:800;line-height:1.42;color:var(--ink);word-break:keep-all}
+.bcard-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.bcard-exp{margin-top:8px;background:#FFF4DF;border:2px solid #F2DDBC;border-radius:14px;padding:8px 10px;
+  font-size:13px;line-height:1.5;font-weight:600;color:#40291A;word-break:keep-all}
+.book-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:20px}
+.book-empty img{width:170px;height:170px;object-fit:cover;object-position:50% 24%;border-radius:50%;border:5px solid #fff;
+  box-shadow:0 8px 0 #E7CFAC;background:#F6ECDB}
+.book-empty h3{margin:8px 0 0;font-family:var(--f-title);font-weight:400;font-size:21px;color:var(--ink)}
+.book-empty p{margin:0;font-size:14px;font-weight:600;color:var(--ink2)}
+.book-foot{flex:none;padding:6px 14px calc(10px + var(--sab));display:flex}
+.book-foot .btn-next{min-height:60px}
+
+/* Japanese line breaking: break normally (keep-all leaves no break points in CJK runs) */
+html[lang="ja"] .qtext, html[lang="ja"] .explain, html[lang="ja"] .bcard-q, html[lang="ja"] .bcard-exp,
+html[lang="ja"] .rw-q, html[lang="ja"] .rank-name, html[lang="ja"] .rank-desc{word-break:normal;overflow-wrap:break-word;line-break:strict}
+
+/* small-height phones: keep the reveal readable */
+@media (max-height:700px){
+  .qcard.answered .qtext{display:none}
+  .qimg-wrap{flex-basis:38%}
+  .title{font-size:34px}
+  .hero{height:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="langs" role="group" aria-label="Language">
+      <button class="lang-btn on" data-lang="ko">KO</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="ja">JA</button>
+    </div>
+    <div class="top-tools">
+      <button class="tool-btn" id="btnTimer" aria-label="timer"><span>⏱️</span></button>
+      <button class="tool-btn" id="btnSound" aria-label="sound"><span>🔊</span></button>
+    </div>
+  </div>
+  <div id="comboToast"></div>
+
+  <main id="stage">
+
+    <!-- ============ HOME ============ -->
+    <section id="scr-home" class="screen active">
+      <div class="home-scroll">
+        <div class="home-head">
+          <h1 class="title"><span class="tEat">먹을까?</span> <span class="tToss">버릴까!</span></h1>
+          <p class="subtitle" data-i18n="sub"></p>
+        </div>
+        <div class="hero">
+          <img id="heroImg" src="images/hero_mascot.webp" alt="Fridge-guard seal chef mascot">
+          <div class="bubble" data-i18n="bubble"></div>
+        </div>
+        <div class="home-btns">
+          <button class="btn btn-daily" id="btnDaily">
+            <span class="bl-main" data-i18n="daily"></span>
+            <span class="bl-sub" id="dailySubLabel" data-i18n="dailySub"></span>
+          </button>
+          <div class="btn-row">
+            <button class="btn btn-random" id="btnRandom">
+              <span class="bl-main" data-i18n="random"></span>
+              <span class="bl-sub" data-i18n="randomSub"></span>
+            </button>
+            <button class="btn btn-surv" id="btnSurvival">
+              <span class="bl-main" data-i18n="survival"></span>
+              <span class="bl-sub" data-i18n="survivalSub"></span>
+            </button>
+          </div>
+          <div class="home-chips">
+            <button class="chip-btn" id="btnBook">📖 <span data-i18n="book"></span> <b id="bookBadge">0</b></button>
+            <div class="chip-btn" id="bestChip">🏆 <span id="bestLabel"></span></div>
+          </div>
+        </div>
+        <div class="home-foot">
+          <div class="brand" data-i18n="footerBrand"></div>
+          <div class="note" data-i18n="footerNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section id="scr-quiz" class="screen">
+      <div class="quiz-head">
+        <div class="qh-left">
+          <span class="mode-chip" id="modeChip"></span>
+          <span class="q-count" id="qCount"></span>
+        </div>
+        <div class="qh-right">
+          <span class="combo-chip hidden" id="comboChip"></span>
+          <span class="score-chip" id="scoreChip"></span>
+        </div>
+      </div>
+      <div class="segbar" id="segbar"></div>
+      <div class="quiz-body">
+        <div class="qcard" id="qcard">
+          <div class="qimg-wrap">
+            <img id="qimg" alt="" draggable="false">
+            <div class="qcat" id="qcat"></div>
+            <div class="timer off" id="timer">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle class="ring-bg" cx="24" cy="24" r="18"></circle>
+                <circle class="ring-fg" cx="24" cy="24" r="18"></circle>
+              </svg>
+              <span id="timerNum">10</span>
+            </div>
+            <div class="swipe-glow eat" id="glowEat">EAT</div>
+            <div class="swipe-glow toss" id="glowToss">TOSS</div>
+            <div class="stamp" id="stamp"><span class="st1" id="stamp1"></span><span class="st2" id="stamp2"></span></div>
+          </div>
+          <div class="qcontent">
+            <div class="qtext" id="qtext"></div>
+            <div class="swipe-hint" id="swipeHint"></div>
+            <div class="reveal hidden" id="reveal">
+              <div class="fb-row" id="fbRow"></div>
+              <div class="verdict" id="verdict"></div>
+              <div class="explain" id="explain"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="actions" id="actions">
+        <button class="act eat" id="btnEat">
+          <span class="act-ico">😋</span>
+          <span class="act-txt"><b data-i18n="eat"></b><small data-i18n="eatSub"></small></span>
+        </button>
+        <button class="act toss" id="btnToss">
+          <span class="act-ico">🗑️</span>
+          <span class="act-txt"><b data-i18n="toss"></b><small data-i18n="tossSub"></small></span>
+        </button>
+      </div>
+      <div class="actions-next hidden" id="actionsNext">
+        <button class="btn-next" id="btnNext"></button>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section id="scr-result" class="screen">
+      <div class="res-scroll">
+        <div class="res-top">
+          <span class="res-mode" id="resMode"></span>
+          <h2 class="res-title" data-i18n="resultTitle"></h2>
+        </div>
+        <div class="res-hero">
+          <div class="score-ring" id="scoreRing">
+            <div class="sr-in"><b id="resScore">0</b><span id="resTotal"></span></div>
+          </div>
+          <div class="rank-box">
+            <div class="rank-emoji" id="rankEmoji"></div>
+            <div class="rank-name" id="rankName"></div>
+            <div class="rank-desc" id="rankDesc"></div>
+          </div>
+        </div>
+        <div class="res-stats">
+          <div class="stat"><span data-i18n="bestCombo"></span><b id="stat1"></b></div>
+          <div class="stat"><span data-i18n="correctCount"></span><b id="stat2"></b></div>
+          <div class="stat"><span data-i18n="wrongCount"></span><b id="stat3"></b></div>
+        </div>
+        <div class="res-note hidden" id="resNote"></div>
+        <div class="res-wrong">
+          <div class="rw-head" data-i18n="resWrongHead"></div>
+          <div class="rw-list" id="rwList"></div>
+        </div>
+        <div class="res-foot" data-i18n="footerBrand"></div>
+      </div>
+      <div class="res-actions">
+        <button class="btn-next" id="btnRetry" data-i18n="retry"></button>
+        <div class="res-row">
+          <button class="btn-soft" id="btnResBook" data-i18n="openBook"></button>
+          <button class="btn-soft" id="btnResHome" data-i18n="goHome"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FIELD GUIDE ============ -->
+    <section id="scr-book" class="screen">
+      <div class="book-head">
+        <button class="icon-btn" id="btnBookBack" aria-label="back">←</button>
+        <div>
+          <h2 data-i18n="bookTitle"></h2>
+          <p id="bookSub"></p>
+        </div>
+      </div>
+      <div class="book-scroll" id="bookScroll"></div>
+      <div class="book-foot" id="bookFoot">
+        <button class="btn-next" id="btnReview"></button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================ i18n ============================ */
+var I18N = {
+  ko:{
+    sub:"Eat or Toss? · 식생활 안전 3D 퀴즈", bubble:"냄새만으론 못 믿어요!",
+    modeDaily:"오늘의 10문제", modeRandom:"랜덤 10문제", modeSurvival:"연속 서바이벌", modeReview:"오답 복습",
+    daily:"오늘의 10문제", dailySub:"매일 같은 10문제", dailyDone:"오늘 도전 완료 · {s}/10",
+    random:"랜덤 10문제", randomSub:"새 문제 10개가 랜덤!", survival:"연속 서바이벌", survivalSub:"한 번 틀리면 끝!",
+    book:"냉장고 도감", bookBadge:"오답 {n}", bookBadgeZero:"완벽!",
+    noBest:"아직 기록 없음", best:"최고 {s}/10",
+    footerBrand:"독도국제무역 · Dokdo International Trade",
+    footerNote:"식품의약품안전처 식품안전 지침을 참고한 재미용 퀴즈예요. 실제로 의심되는 음식은 드시지 마세요!",
+    soundOn:"소리 켜짐", soundOff:"소리 꺼짐 (누르면 켜짐)", timerOn:"10초 타이머 켜짐", timerOff:"타이머 꺼짐 · 여유 모드",
+    qCount:"{i} / {n}", survCount:"도전 {n}번째", score:"정답 {s}", combo:"🔥 x{n}",
+    eat:"먹기", eatSub:"EAT", toss:"버리기", tossSub:"TOSS", swipeHint:"← 버리기   ·   먹기 →",
+    timeUp:"⏰ 시간 초과!", correct:"정답! 🎉", wrong:"앗, 반전! 😱",
+    yourPick:"내 선택: {p}", pickEat:"먹기", pickToss:"버리기", pickNone:"시간 초과",
+    answerLabel:"정답은", ansEat:"😋 먹기 · 안전 OK!", ansToss:"🗑️ 버리기 · 위험!",
+    stampEat1:"안전", stampEat2:"OK!", stampToss1:"위험!", stampToss2:"배탈 경보",
+    graduated:"🎓 도감에서 졸업!", comboToast:"🔥 {n}연속 콤보!",
+    next:"다음 문제 →", seeResult:"결과 보기 🏁", keepGoing:"계속 도전 →",
+    resultTitle:"결과", survUnit:"연속 생존", correctCount:"맞힌 문제", wrongCount:"틀린 문제", bestCombo:"최고 콤보",
+    newRecord:"🏆 신기록!", recordWas:"이전 최고 {s}",
+    resWrongHead:"이번 판 함정 다시 보기", resPerfect:"한 문제도 안 틀렸어요! 완벽해요 ✨",
+    retry:"다시 도전", goHome:"홈으로", openBook:"냉장고 도감", gradNote:"도감에서 {n}개 졸업했어요!",
+    bookTitle:"냉장고 도감", bookSub:"틀린 문제 {n}개 · 복습하고 졸업하세요!", bookSubZero:"틀린 문제 0개",
+    bookEmptyTitle:"아직 오답이 없어요!", bookEmptyDesc:"냉장고가 완벽 그 자체예요. 지금처럼만 드세요!",
+    reviewStart:"오답 복습 시작 ({n}문제)", wrongTimes:"{n}번 틀림", myPick:"내 선택", rightAns:"정답",
+    ranks:[
+      {e:"🥴",n:"배탈 단골",d:"냉장고 문을 열 때마다 경보가 울려요."},
+      {e:"🧽",n:"초보 살림꾼",d:"이제 날짜 표시는 읽을 줄 알아요."},
+      {e:"🧊",n:"냉장고 파수꾼",d:"온도와 보관 규칙을 지키는 파수꾼!"},
+      {e:"🍳",n:"주방 감별사",d:"몇 번의 함정엔 이제 안 속죠."},
+      {e:"🛡️",n:"무적의 식탁 수호자",d:"어떤 식탁 함정도 통하지 않는 전설!"}
+    ],
+    cats:{oil:"기름",side:"두부·반찬",rice:"밥",curry:"카레",egg:"계란",can:"통조림",meat:"고기",bread:"빵",chicken:"닭고기",potato:"감자",milk:"우유"}
+  },
+  en:{
+    sub:"Eat or Toss? · Food Safety 3D Quiz", bubble:"Your nose can't be trusted!",
+    modeDaily:"Daily 10", modeRandom:"Random 10", modeSurvival:"Survival Streak", modeReview:"Mistake Review",
+    daily:"Daily 10", dailySub:"Same 10 for everyone today", dailyDone:"Done today · {s}/10",
+    random:"Random 10", randomSub:"10 fresh random questions", survival:"Survival Streak", survivalSub:"One wrong answer ends it!",
+    book:"Fridge Field Guide", bookBadge:"{n} missed", bookBadgeZero:"Perfect!",
+    noBest:"No record yet", best:"Best {s}/10",
+    footerBrand:"독도국제무역 · Dokdo International Trade",
+    footerNote:"A fun quiz based on Korea MFDS food-safety guidance. If a real food looks doubtful, toss it!",
+    soundOn:"Sound on", soundOff:"Sound off (tap to unmute)", timerOn:"10-second timer on", timerOff:"Timer off · chill mode",
+    qCount:"{i} / {n}", survCount:"Question {n}", score:"Correct {s}", combo:"🔥 x{n}",
+    eat:"Eat", eatSub:"EAT", toss:"Toss", tossSub:"TOSS", swipeHint:"← Toss   ·   Eat →",
+    timeUp:"⏰ Time up!", correct:"Correct! 🎉", wrong:"Plot twist! 😱",
+    yourPick:"You picked: {p}", pickEat:"Eat", pickToss:"Toss", pickNone:"Time up",
+    answerLabel:"Answer", ansEat:"😋 EAT · Safe OK!", ansToss:"🗑️ TOSS · Danger!",
+    stampEat1:"SAFE", stampEat2:"OK!", stampToss1:"TOSS!", stampToss2:"TUMMY ALERT",
+    graduated:"🎓 Graduated from the guide!", comboToast:"🔥 {n} in a row!",
+    next:"Next →", seeResult:"See result 🏁", keepGoing:"Keep going →",
+    resultTitle:"Result", survUnit:"streak", correctCount:"Correct", wrongCount:"Missed", bestCombo:"Best combo",
+    newRecord:"🏆 New record!", recordWas:"Previous best {s}",
+    resWrongHead:"Traps from this round", resPerfect:"Flawless! Not a single miss ✨",
+    retry:"Play again", goHome:"Home", openBook:"Field Guide", gradNote:"{n} graduated from your guide!",
+    bookTitle:"Fridge Field Guide", bookSub:"{n} missed · review and graduate them!", bookSubZero:"0 missed",
+    bookEmptyTitle:"No mistakes yet!", bookEmptyDesc:"Your fridge is spotless. Keep it up!",
+    reviewStart:"Review mistakes ({n})", wrongTimes:"Missed {n}×", myPick:"You", rightAns:"Answer",
+    ranks:[
+      {e:"🥴",n:"Tummy Troublemaker",d:"The fridge alarm goes off every time you open it."},
+      {e:"🧽",n:"Rookie Kitchen Hand",d:"You can read a date label now — mostly."},
+      {e:"🧊",n:"Fridge Sentry",d:"You guard the temperature and the rules!"},
+      {e:"🍳",n:"Kitchen Connoisseur",d:"Those kitchen traps don't fool you twice."},
+      {e:"🛡️",n:"Invincible Table Guardian",d:"No tabletop trap can touch you. Legend!"}
+    ],
+    cats:{oil:"Oil",side:"Tofu & Sides",rice:"Rice",curry:"Curry",egg:"Eggs",can:"Canned",meat:"Meat",bread:"Bread",chicken:"Chicken",potato:"Potatoes",milk:"Milk"}
+  },
+  ja:{
+    sub:"Eat or Toss? · 食の安全3Dクイズ", bubble:"においだけじゃ分からない！",
+    modeDaily:"今日の10問", modeRandom:"ランダム10問", modeSurvival:"連続サバイバル", modeReview:"間違い復習",
+    daily:"今日の10問", dailySub:"毎日同じ10問", dailyDone:"今日はクリア · {s}/10",
+    random:"ランダム10問", randomSub:"毎回ランダムな10問", survival:"連続サバイバル", survivalSub:"1回間違えたら終了！",
+    book:"冷蔵庫図鑑", bookBadge:"間違い {n}", bookBadgeZero:"完璧！",
+    noBest:"記録なし", best:"最高 {s}/10",
+    footerBrand:"독도국제무역 · Dokdo International Trade",
+    footerNote:"韓国食品医薬品安全処の食品安全ガイドを参考にした楽しいクイズです。実際に怪しい食品は捨ててね！",
+    soundOn:"音声オン", soundOff:"音声オフ（押してオン）", timerOn:"10秒タイマーオン", timerOff:"タイマーオフ · のんびりモード",
+    qCount:"{i} / {n}", survCount:"{n}問目", score:"正解 {s}", combo:"🔥 x{n}",
+    eat:"食べる", eatSub:"EAT", toss:"捨てる", tossSub:"TOSS", swipeHint:"← 捨てる   ·   食べる →",
+    timeUp:"⏰ 時間切れ！", correct:"正解！🎉", wrong:"えっ、逆転！😱",
+    yourPick:"あなたの選択：{p}", pickEat:"食べる", pickToss:"捨てる", pickNone:"時間切れ",
+    answerLabel:"正解は", ansEat:"😋 食べる · 安全OK！", ansToss:"🗑️ 捨てる · 危険！",
+    stampEat1:"安全", stampEat2:"OK!", stampToss1:"危険！", stampToss2:"おなか警報",
+    graduated:"🎓 図鑑を卒業！", comboToast:"🔥 {n}連続コンボ！",
+    next:"次の問題 →", seeResult:"結果を見る 🏁", keepGoing:"続けて挑戦 →",
+    resultTitle:"結果", survUnit:"連続", correctCount:"正解", wrongCount:"間違い", bestCombo:"最高コンボ",
+    newRecord:"🏆 新記録！", recordWas:"前回の最高 {s}",
+    resWrongHead:"今回の落とし穴", resPerfect:"全問正解！パーフェクト ✨",
+    retry:"もう一度", goHome:"ホーム", openBook:"冷蔵庫図鑑", gradNote:"図鑑から{n}個卒業しました！",
+    bookTitle:"冷蔵庫図鑑", bookSub:"間違い{n}個 · 復習して卒業しよう！", bookSubZero:"間違い 0個",
+    bookEmptyTitle:"まだ間違いはありません！", bookEmptyDesc:"冷蔵庫は完璧そのもの。この調子で！",
+    reviewStart:"間違い復習スタート（{n}問）", wrongTimes:"{n}回間違い", myPick:"あなた", rightAns:"正解",
+    ranks:[
+      {e:"🥴",n:"おなかピンチ",d:"冷蔵庫を開けるたび警報が鳴ります。"},
+      {e:"🧽",n:"かけだし家事上手",d:"期限表示は読めるようになりました。"},
+      {e:"🧊",n:"冷蔵庫の番人",d:"温度とルールを守る番人！"},
+      {e:"🍳",n:"台所の目利き",d:"台所の落とし穴にもう騙されない。"},
+      {e:"🛡️",n:"無敵の食卓守護者",d:"どんな食卓の罠も通じない伝説！"}
+    ],
+    cats:{oil:"油",side:"豆腐・おかず",rice:"ご飯",curry:"カレー",egg:"卵",can:"缶詰",meat:"肉",bread:"パン",chicken:"鶏肉",potato:"じゃがいも",milk:"牛乳"}
+  }
+};
+
+/* ============================ questions (facts based on MFDS / RDA guidance) ============================ */
+var QS = [
+ {id:"q01", cat:"oil", emoji:"🫙", img:"images/food_fridge_veggies.webp", a:"eat",
+  q:{ko:"참기름 한 병, 서늘한 찬장에 상온 보관 중이에요. 이대로 두고 먹어도 될까요?",
+     en:"A bottle of sesame oil lives in a cool, dark cupboard at room temperature. Keep it there and eat it?",
+     ja:"ごま油を涼しい棚で常温保存中。このまま使って大丈夫？"},
+  exp:{ko:"OK! 참기름엔 산패를 막는 리그난이 있어 서늘한 실온 보관이 정석이에요. 반대로 들기름은 오메가-3가 많아 꼭 냉장! 개봉 후 1~2개월 안에 드세요.",
+       en:"OK! Sesame oil is rich in lignans that slow rancidity, so a cool cupboard is its classic home. Perilla oil, though, is full of omega-3 and must be refrigerated — use it within 1–2 months of opening.",
+       ja:"OK! ごま油は酸化を防ぐリグナンを含み、涼しい常温保存が基本。でもえごま油はオメガ3が多く必ず冷蔵。開封後は1〜2か月以内に使い切って。"}},
+
+ {id:"q02", cat:"side", emoji:"🧊", img:"images/food_fridge_veggies.webp", a:"eat",
+  q:{ko:"남은 두부를 찬물에 완전히 잠기게 담아 냉장 보관한 지 이틀. 먹어도 될까요?",
+     en:"Leftover tofu, fully submerged in cold water and refrigerated for two days. Eat or toss?",
+     ja:"残った豆腐を冷水にひたして冷蔵庫で2日。まだ食べられる？"},
+  exp:{ko:"OK! 두부는 5℃ 이하 냉장이 기본! 물은 매일 새로 갈아 주고 3~4일 안에 드세요. 물이 탁해지거나 두부가 미끈해지면 버리세요.",
+       en:"OK! Tofu belongs at 5°C or below. Change the water daily and finish within 3–4 days. If the water turns cloudy or the tofu feels slimy, toss it.",
+       ja:"OK! 豆腐は5℃以下の冷蔵が基本。水は毎日取り替え、3〜4日以内に。水が濁ったり、ぬめりが出たら捨てて。"}},
+
+ {id:"q03", cat:"rice", emoji:"🍚", img:"images/food_rice_pot.webp", a:"eat",
+  q:{ko:"아침에 지은 밥, 바로 식혀서 냉장고에 넣어 두고 저녁에 데워 먹으려 해요.",
+     en:"Rice cooked this morning, cooled right away and refrigerated — you'll reheat it for dinner.",
+     ja:"朝炊いたご飯をすぐ冷まして冷蔵庫へ。夕方に温め直して食べるつもり。"},
+  exp:{ko:"OK! 실온에 오래 두지 않고 빨리 식혀 냉장하면 24시간 안에는 안전해요. 데울 땐 중심까지 75℃ 이상, 한 번만 데우세요.",
+       en:"OK! Cooled quickly and refrigerated, rice is safe within 24 hours. Reheat once, until piping hot (75°C+ at the center).",
+       ja:"OK! 常温に置かず早く冷まして冷蔵すれば、24時間以内は安全。温め直しは1回だけ、中心まで75℃以上に。"}},
+
+ {id:"q04", cat:"curry", emoji:"🍛", img:"images/food_rice_pot.webp", a:"eat",
+  q:{ko:"남은 카레를 잘 식혀 소분하고 2시간 안에 냉장고에 넣었어요. 다음 날 충분히 데워 먹으려고요.",
+     en:"Leftover curry cooled, split into small containers and refrigerated within 2 hours. You'll reheat it well tomorrow.",
+     ja:"残ったカレーを小分けにして2時間以内に冷蔵。翌日しっかり温め直して食べる。"},
+  exp:{ko:"OK! 남은 음식은 2시간 안에 소분 냉장이 황금 룰! 먹을 땐 75℃ 이상 충분히 데우세요. 단, 냄비째 실온에 밤새 두면 절대 안 돼요.",
+       en:"OK! Leftovers go into small containers in the fridge within 2 hours, and get reheated to 75°C+. Just never leave the pot out overnight!",
+       ja:"OK! 残り物は2時間以内に小分けして冷蔵が鉄則。食べる時は75℃以上にしっかり温めて。お鍋のまま常温で一晩は絶対ダメ！"}},
+
+ {id:"q05", cat:"egg", emoji:"🥚", img:"images/food_egg_chicken.webp", a:"eat",
+  q:{ko:"껍질에 흙이 살짝 묻은 무세척 계란, 산 지 2주 됐지만 냉장고 안쪽에 보관해 뒀어요.",
+     en:"Unwashed eggs with a little dirt on the shells, bought two weeks ago and kept at the back of the fridge.",
+     ja:"殻に少し土がついた無洗卵。買って2週間たつけど、冷蔵庫の奥で保存していた。"},
+  exp:{ko:"OK! 무세척 계란은 냉장 3~5주는 거뜬해요. 흙이 신경 쓰이면 물로 씻지 말고 마른행주로 살짝 닦으세요. 씻는 순간 보호막이 사라져요!",
+       en:"OK! Unwashed eggs keep 3–5 weeks in the fridge. If the dirt bothers you, wipe with a dry cloth — never rinse, because water strips the protective cuticle.",
+       ja:"OK! 無洗卵は冷蔵で3〜5週間もちます。汚れが気になっても水洗いはNG。乾いた布で軽く拭くだけに。"}},
+
+ {id:"q06", cat:"can", emoji:"🥫", img:"images/food_fridge_veggies.webp", a:"eat",
+  q:{ko:"마트에서 산 통조림 캔, 뚜껑이 살짝 들어가 있어요. 이대로 먹어도 될까요?",
+     en:"A can from the store has a lid that's slightly sunken inward. Is it fine to eat?",
+     ja:"スーパーで買った缶詰、フタが少しへこんでいる。このまま食べて大丈夫？"},
+  exp:{ko:"OK! 캔 안은 진공이라 뚜껑이 살짝 들어간 게 정상이에요. 단, 뚜껑이 볼록하게 부풀었거나 심하게 찌그러지고 녹슬었다면 바로 버리세요.",
+       en:"OK! Cans are vacuum-sealed, so a slightly sunken lid is normal. But if it bulges, is deeply dented or rusted — toss it right away.",
+       ja:"OK! 缶の中は真空なので、フタが少しへこんでいるのは正常。でも膨らんでいる・ひどくへこんでいる・サビているならすぐ捨てて。"}},
+
+ {id:"q07", cat:"meat", emoji:"🥓", img:"images/food_meat.webp", a:"eat",
+  q:{ko:"소비기한이 남은 삼겹살, 냉동실(-18℃)에 꽁꽁 얼려 뒀어요. 꺼내서 구워 먹어도 될까요?",
+     en:"Pork belly still within its use-by date, kept rock-solid frozen at -18°C. Thaw and grill it?",
+     ja:"消費期限内のサムギョプサルを−18℃の冷凍庫でカチカチに凍結保存。焼いて食べてもいい？"},
+  exp:{ko:"OK! 냉동은 -18℃ 이하, 기한 내라면 안전해요. 핵심은 해동! 냉장고에서 녹이고 그날 다 드세요. 한 번 녹인 고기를 다시 얼리면 안 돼요.",
+       en:"OK! At -18°C or below and within date, frozen meat is safe. The catch is thawing: thaw in the fridge and eat it all that day — never refreeze.",
+       ja:"OK! −18℃以下・期限内なら安全。ポイントは解凍。冷蔵庫で解凍してその日のうちに食べ切って。一度解凍した肉の再冷凍はダメ。"}},
+
+ {id:"q08", cat:"side", emoji:"🥗", img:"images/food_rice_pot.webp", a:"eat",
+  q:{ko:"3일 전에 만든 반찬, 식혀서 밀폐용기에 담아 냉장 보관해 뒀어요. 오늘 먹어도 될까요?",
+     en:"A side dish made three days ago, cooled and kept in a sealed container in the fridge. Eat it today?",
+     ja:"3日前に作ったおかずを、冷まして密閉容器で冷蔵保存。今日食べても大丈夫？"},
+  exp:{ko:"OK! 5℃ 이하 냉장이면 조리 음식은 3~4일은 괜찮아요. 국·찌개는 끓여서 소분하고, 먹기 전 75℃ 이상 재가열하세요.",
+       en:"OK! At 5°C or below, cooked dishes keep 3–4 days. For soups and stews, boil, split into portions and reheat to 75°C+ before eating.",
+       ja:"OK! 5℃以下の冷蔵なら、調理したおかずは3〜4日大丈夫。スープや鍋物は分けて保存し、食べる前に75℃以上で温め直して。"}},
+
+ {id:"q09", cat:"potato", emoji:"🥔", img:"images/food_fridge_veggies.webp", a:"eat",
+  q:{ko:"감자에 아주 작은 싹이 하나 났고 껍질 일부만 살짝 푸르러요. 싹을 깊숙이 파내고 초록 껍질을 두껍게 깎았어요.",
+     en:"One potato has a tiny sprout and a small slightly green patch. You dug the sprout out deep and peeled the green skin thickly.",
+     ja:"じゃがいもに小さな芽が1つ、皮の一部が少し緑色。芽を深くくり抜き、緑の皮を厚めにむいた。"},
+  exp:{ko:"OK! 싹이 아주 작고 일부만 살짝 푸르면 도려내고 먹을 수 있어요(식약처). 단, 솔라닌은 끓여도 없어지지 않으니 전체가 초록이거나 싹이 크면 통째로 버리세요. 쓴맛이 나도 버리고요!",
+       en:"OK! With a tiny sprout and only a slight green patch, deep trimming works (KFDA). Solanine survives boiling, though — if the whole potato is green or the sprout is big, toss it. Bitter taste = toss.",
+       ja:"OK! 芽がごく小さく、一部だけ薄く緑なら深く取り除けばOK（韓国食薬処）。ただしソラニンは茹でても消えないので、全体が緑や芽が大きければ丸ごと捨てて。苦味を感じたらアウト。"}},
+
+ {id:"q10", cat:"meat", emoji:"🥩", img:"images/food_meat.webp", a:"eat",
+  q:{ko:"냉동 고기를 냉장고에서 하룻밤 해동했어요. 오늘 저녁에 전부 조리해서 먹을 거예요.",
+     en:"Frozen meat thawed overnight in the fridge. You're going to cook and eat all of it tonight.",
+     ja:"冷凍肉を冷蔵庫で一晩解凍。今夜すべて調理して食べきるつもり。"},
+  exp:{ko:"OK! 냉장 해동은 가장 안전한 방법이에요. 해동한 고기는 그날 바로 조리해 먹고, 다시 냉동하지 마세요.",
+       en:"OK! Thawing in the fridge is the safest way. Cook thawed meat the same day, and don't put it back in the freezer.",
+       ja:"OK! 冷蔵庫での解凍が一番安全。解凍した肉はその日のうちに調理し、再冷凍はしないで。"}},
+
+ {id:"q11", cat:"curry", emoji:"🍛", img:"images/food_rice_pot.webp", a:"toss",
+  q:{ko:"어제 저녁 카레를 냄비째 실온에 밤새 뒀어요. 아침에 한 번 더 끓여서 먹으려고요.",
+     en:"Last night's curry sat in the pot at room temperature overnight. You plan to boil it again this morning.",
+     ja:"昨夜のカレーを鍋ごと常温で一晩放置。朝にもう一度煮立てて食べるつもり。"},
+  exp:{ko:"TOSS! 끓여도 살아남는 퍼프린젠스 포자가 산소 없는 냄비 속에서 다시 번식해요. 조리 음식은 실온 2시간이 한계! 빨리 식혀 소분 냉장하세요.",
+       en:"TOSS! Clostridium perfringens spores survive boiling and multiply again in the oxygen-free pot. Keep cooked food at room temp at most 2 hours — cool fast, split and refrigerate.",
+       ja:"TOSS! 煮沸しても生き残るウェルシュ菌の芽胞が、酸素のない鍋の中で再び増殖。調理した料理の常温放置は2時間まで。早く冷まして小分け冷蔵を。"}},
+
+ {id:"q12", cat:"rice", emoji:"🍚", img:"images/food_rice_pot.webp", a:"toss",
+  q:{ko:"어제 저녁 밥을 실온에 그냥 뒀어요. 아침에 볶음밥을 만들어 먹으려고요.",
+     en:"Yesterday's rice was left out at room temperature. You're about to fry it up for breakfast.",
+     ja:"昨日のご飯を常温に置きっぱなし。朝、チャーハンにしようと思っている。"},
+  exp:{ko:"TOSS! '볶음밥 증후군'의 원인 바실러스 세레우스! 126℃에서 90분을 가열해도 살아남는 독소가 생길 수 있어요. 밥은 2시간 안에 냉장, 24시간 안에 드세요.",
+       en:"TOSS! Bacillus cereus — the 'fried rice syndrome' bug. Its toxin can survive 126°C for 90 minutes. Refrigerate rice within 2 hours and eat within 24.",
+       ja:"TOSS! 「チャーハン症候群」の原因菌バチルス・セレウス。126℃で90分加熱しても残る毒素を作ることがあります。ご飯は2時間以内に冷蔵し、24時間以内に。"}},
+
+ {id:"q13", cat:"bread", emoji:"🍞", img:"images/food_bread.webp", a:"toss",
+  q:{ko:"식빵 한쪽 끝에 곰팡이가 한 점 폈어요. 그 부분만 떼어 내고 나머지를 먹으려고요.",
+     en:"One spot of mold on the corner of the bread loaf. You'll just tear that bit off and eat the rest.",
+     ja:"食パンの端にカビが1点。その部分だけ取り除いて、残りを食べるつもり。"},
+  exp:{ko:"TOSS! 눈에 보이지 않는 곰팡이 뿌리가 빵 속까지 퍼져 있을 수 있고, 곰팡이 독소는 가열해도 잘 안 없어져요. 통째로 버리세요.",
+       en:"TOSS! Invisible mold threads may already run deep through soft bread, and mold toxins are heat-resistant. Throw out the whole loaf.",
+       ja:"TOSS! 目に見えないカビの根がパンの中まで広がっているかも。カビ毒は加熱でも分解されにくいので、丸ごと捨てて。"}},
+
+ {id:"q14", cat:"chicken", emoji:"🍗", img:"images/food_chicken.webp", a:"toss",
+  q:{ko:"생닭을 밀폐하지 않은 채 냉장고 맨 위 칸에 넣어 둔 탓에, 바로 아래 방울토마토에 핏물이 떨어졌어요. 씻어서 먹을까요?",
+     en:"Raw chicken sat uncovered on the top shelf, and its juices dripped onto the cherry tomatoes below. Rinse them and eat?",
+     ja:"生の鶏肉を密閉せず冷蔵庫の上段に置いたため、下段のミニトマトにドリップが垂れた。洗って食べる？"},
+  exp:{ko:"TOSS! 생닭 핏물엔 캠필로박터가 듬뿍 있어요. 교차오염된 채소는 씻어도 안심할 수 없어요. 생닭은 밀폐용기에 담아 맨 아래 칸, 씻지 말고 바로 조리(중심 75℃ 1분 이상)!",
+       en:"TOSS! Raw chicken juices can carry Campylobacter, and rinsing won't make cross-contaminated produce safe. Store raw chicken sealed on the bottom shelf — don't wash it; cook to 75°C for 1+ minute.",
+       ja:"TOSS! 生の鶏肉のドリップにはカンピロバクターがたっぷり。交差汚染した野菜は洗っても安心できません。生鶏肉は密閉して最下段へ。洗わずそのまま中心75℃・1分以上加熱。"}},
+
+ {id:"q15", cat:"meat", emoji:"🥩", img:"images/food_meat.webp", a:"toss",
+  q:{ko:"냉장고에서 해동한 고기를 다 못 먹어서 다시 냉동실에 넣어 뒀어요.",
+     en:"You thawed meat in the fridge, couldn't finish it, and put it back in the freezer.",
+     ja:"冷蔵庫で解凍した肉を食べきれず、また冷凍庫に戻した。"},
+  exp:{ko:"TOSS! 한 번 해동한 고기는 다시 얼리지 않는 게 원칙이에요. 세균이 늘기 쉬워요. 처음부터 먹을 만큼 소분해서 얼리세요.",
+       en:"TOSS! Never refreeze thawed meat — bacteria have had their chance to grow. Freeze in portions you'll use in one go.",
+       ja:"TOSS! 一度解凍した肉は再冷凍しないのが原則。細菌が増えやすくなります。最初から1回分ずつ小分けして冷凍を。"}},
+
+ {id:"q16", cat:"egg", emoji:"🥚", img:"images/food_egg_chicken.webp", a:"toss",
+  q:{ko:"계란을 사 오자마자 물에 싹 씻어 냉장고 문쪽 칸에 꽂아 두고, 일주일 뒤 반숙으로 먹으려고요.",
+     en:"You washed the eggs right after buying, parked them in the fridge door, and a week later you're having them soft-boiled.",
+     ja:"卵を買ってすぐ水洗いし、ドアポケットに。1週間後に半熟卵で食べるつもり。"},
+  exp:{ko:"TOSS! 계란을 씻으면 껍질 보호막이 벗겨져 세균이 침투해요. 문쪽 온도 변화에 반숙이면 살모넬라 위험까지! 씻지 말고 마른행주로 닦아, 뾰족한 쪽을 아래로 냉장고 안쪽에.",
+       en:"TOSS! Washing strips the shell's protective cuticle; the fridge door swings in temperature; and soft-boiled means Salmonella risk. Don't wash — dry-wipe, pointy end down, deep inside the fridge.",
+       ja:"TOSS! 洗うと殻の保護膜がはがれて細菌が侵入。ドアの温度変化に半熟はサルモネラの危険も！洗わず乾いた布で拭き、とがった方を下に冷蔵庫の奥へ。"}},
+
+ {id:"q17", cat:"oil", emoji:"🍶", img:"images/food_fridge_veggies.webp", a:"toss",
+  q:{ko:"개봉한 들기름을 찬장에 두고 6개월째 먹고 있어요.",
+     en:"An opened bottle of perilla oil has been sitting in the cupboard for six months — and you're still using it.",
+     ja:"開封したえごま油を棚に置いたまま6か月。まだ使っている。"},
+  exp:{ko:"TOSS! 들기름은 오메가-3가 많은 만큼 상온에서 산패가 빨라요(25℃면 5개월부터 급격히). 꼭 냉장 보관, 개봉 후 1~2개월 안에 드세요.",
+       en:"TOSS! Perilla oil is packed with omega-3 and goes rancid fast at room temperature (rapidly after about 5 months at 25°C). Refrigerate and finish within 1–2 months of opening.",
+       ja:"TOSS! えごま油はオメガ3が多く、常温ではすぐ酸化（25℃で5か月ごろから急激に）。必ず冷蔵し、開封後1〜2か月以内に。"}},
+
+ {id:"q18", cat:"potato", emoji:"🥔", img:"images/food_fridge_veggies.webp", a:"toss",
+  q:{ko:"감자 전체가 새파랗게 변하고 싹도 큼직하게 났어요. 삶아서 먹으면 괜찮을까요?",
+     en:"The whole potato has turned green with a big sprout. Would boiling make it safe to eat?",
+     ja:"じゃがいも全体が青っぽく変色し、芽も大きく育った。茹でれば大丈夫？"},
+  exp:{ko:"TOSS! 독소 솔라닌은 285℃ 이상에서야 분해돼요. 삶거나 튀겨도 안 없어지니 전체가 초록이면 그냥 버리세요.",
+       en:"TOSS! The toxin solanine only breaks down above about 285°C — boiling or frying won't remove it. If the whole potato is green, bin it.",
+       ja:"TOSS! 毒素ソラニンは285℃以上でないと分解されず、茹でても揚げても消えません。全体が緑なら迷わず捨てて。"}},
+
+ {id:"q19", cat:"can", emoji:"🥫", img:"images/food_fridge_veggies.webp", a:"toss",
+  q:{ko:"창고 깊숙이 있던 통조림 캔이 볼록하게 부풀어 올랐어요.",
+     en:"An old can from the back of the pantry is bulging outward.",
+     ja:"物置の奥にあった缶詰がぽっこり膨らんでいる。"},
+  exp:{ko:"TOSS! 부푼 캔은 내용물이 상해서 가스가 찬 것! 보툴리누스 같은 독소가 생겼을 수 있어요. 냄새·맛을 보지도 말고 바로 버리세요.",
+       en:"TOSS! A bulging can means spoilage gas has built up — possibly botulinum toxin. Don't taste or smell it; bin it right away.",
+       ja:"TOSS! 膨らんだ缶は中身が腐敗してガスがたまった証拠。ボツリヌス毒素の恐れもあります。味見もにおいもせず、すぐ捨てて。"}},
+
+ {id:"q20", cat:"milk", emoji:"🥛", img:"images/food_fridge_veggies.webp", a:"toss",
+  q:{ko:"유통기한이 일주일 지난 우유, 냄새가 멀쩡해서 한 번 끓여 마시려고요.",
+     en:"Milk a week past its date still smells fine, so you'll boil it and drink it.",
+     ja:"消費期限を1週間過ぎた牛乳。においは平気なので、一度沸かして飲むつもり。"},
+  exp:{ko:"TOSS! 냄새·맛이 멀쩡해도 병원성 세균은 있을 수 있고, 일부 독소는 끓여도 안 없어져요. 요즘 표시는 '소비기한'(안전하게 먹는 기한)이니 기한이 지난 식품은 드시지 마세요.",
+       en:"TOSS! Dangerous bacteria can lurk with no smell or taste, and some toxins survive boiling. Today's labels say 'use-by' (safe-to-eat date) — don't eat food past its date.",
+       ja:"TOSS! においや味に異変がなくても病原菌がいることがあり、毒素は沸騰させても残ることがあります。最近の表示は「消費期限（安全に食べられる期限）」。期限切れは食べないで。"}}
+];
+
+/* ============================ storage (per-key, write on action only) ============================ */
+var NS = "eot.v1.";
+var LS = {
+  get:function(k, d){ try{ var v = localStorage.getItem(NS+k); return v === null ? d : v; }catch(e){ return d; } },
+  set:function(k, v){ try{ localStorage.setItem(NS+k, String(v)); }catch(e){} },
+  del:function(k){ try{ localStorage.removeItem(NS+k); }catch(e){} }
+};
+function dateKey(){
+  var d = new Date();
+  return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+}
+function wrongKeys(){
+  var out = [];
+  for(var i=0;i<QS.length;i++){ if(LS.get("wrong."+QS[i].id, null) !== null) out.push(QS[i].id); }
+  return out;
+}
+
+/* ============================ helpers ============================ */
+function $(s){ return document.querySelector(s); }
+function qById(id){ for(var i=0;i<QS.length;i++){ if(QS[i].id===id) return QS[i]; } return null; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function t(k, vars){
+  var s = (I18N[state.lang] && I18N[state.lang][k]);
+  if(s === undefined) s = I18N.ko[k];
+  if(typeof s === "string" && vars){
+    for(var key in vars){ s = s.split("{"+key+"}").join(vars[key]); }
+  }
+  return s;
+}
+function catLabel(catKey){ var c = I18N[state.lang].cats; return c[catKey] || catKey; }
+
+/* ============================ state ============================ */
+var state = {
+  lang: "ko", muted: false, timerOn: true,
+  screen: "home", mode: "random",
+  queue: [], idx: 0, score: 0, combo: 0, bestCombo: 0,
+  answered: false, segStatus: [], wrongRun: [], gradCount: 0,
+  last: null, // {picked, correct, graduated, timeout}
+  prevBest: -1, newRecord: false
+};
+function loadPrefs(){
+  var l = LS.get("lang", "ko"); if(!I18N[l]) l = "ko"; state.lang = l;
+  state.muted = LS.get("mute", "0") === "1";
+  state.timerOn = LS.get("timer", "1") !== "0";
+  document.documentElement.lang = state.lang;
+}
+
+/* ============================ audio ============================ */
+var AC = null;
+function getAC(){
+  if(state.muted) return null;
+  try{
+    if(!AC){
+      var C = window.AudioContext || window.webkitAudioContext;
+      if(!C) return null;
+      AC = new C();
+    }
+    if(AC.state === "suspended" && AC.resume) AC.resume();
+    return AC;
+  }catch(e){ return null; }
+}
+function tone(freq, dur, type, gain, delay, slideTo){
+  var ac = getAC(); if(!ac) return;
+  try{
+    var t0 = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.07, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+var sfx = {
+  tap:function(){ tone(430, 0.05, "triangle", 0.035); },
+  correct:function(){ [523,659,784,1047].forEach(function(f,i){ tone(f, 0.16, "triangle", 0.07, i*0.065); }); },
+  combo:function(){ [784,988,1175,1568].forEach(function(f,i){ tone(f, 0.18, "triangle", 0.08, i*0.05); }); },
+  wrong:function(){ tone(220, 0.28, "sawtooth", 0.055, 0, 110); tone(130, 0.3, "square", 0.03, 0.02); },
+  stamp:function(){ tone(110, 0.16, "sine", 0.11, 0, 60); tone(660, 0.09, "triangle", 0.04, 0.01); },
+  timeup:function(){ tone(330, 0.16, "square", 0.05, 0); tone(247, 0.24, "square", 0.05, 0.16); },
+  grad:function(){ [659,784,988,1319].forEach(function(f,i){ tone(f, 0.15, "sine", 0.07, i*0.06); }); }
+};
+
+/* ============================ timer ============================ */
+var TIMER_MS = 10000;
+var timerRaf = null, timerEnd = 0;
+var ringFg = document.querySelector(".ring-fg");
+var RING_LEN = 113.1;
+function showTimer(on){
+  var el = $("#timer");
+  if(on) el.classList.remove("off"); else el.classList.add("off");
+}
+function stopTimer(){
+  if(timerRaf){ cancelAnimationFrame(timerRaf); timerRaf = null; }
+}
+function startTimer(){
+  stopTimer();
+  if(!state.timerOn){ showTimer(false); return; }
+  showTimer(true);
+  timerEnd = performance.now() + TIMER_MS;
+  tickTimer();
+}
+function tickTimer(){
+  var left = Math.max(0, timerEnd - performance.now());
+  var frac = left / TIMER_MS;
+  var el = $("#timer");
+  ringFg.style.strokeDashoffset = String(RING_LEN * (1 - frac));
+  $("#timerNum").textContent = String(Math.max(0, Math.ceil(left / 1000)));
+  el.classList.toggle("warn", frac <= 0.55 && frac > 0.28);
+  el.classList.toggle("danger", frac <= 0.28);
+  if(left <= 0){
+    timerRaf = null;
+    sfx.timeup();
+    answer(null, true);
+    return;
+  }
+  timerRaf = requestAnimationFrame(tickTimer);
+}
+
+/* ============================ screens ============================ */
+function show(name){
+  state.screen = name;
+  var secs = document.querySelectorAll(".screen");
+  for(var i=0;i<secs.length;i++) secs[i].classList.toggle("active", secs[i].id === "scr-" + name);
+}
+
+/* ============================ home ============================ */
+function applyStatic(){
+  var els = document.querySelectorAll("[data-i18n]");
+  for(var i=0;i<els.length;i++){ els[i].textContent = t(els[i].getAttribute("data-i18n")); }
+  document.title = state.lang === "ko" ? "먹을까? 버릴까! | Eat or Toss?"
+                : state.lang === "ja" ? "食べる？捨てる？ | Eat or Toss?"
+                : "Eat or Toss? | 먹을까? 버릴까!";
+}
+function updateHome(){
+  // daily subtitle
+  var d = LS.get("daily." + dateKey(), null);
+  var sub = $("#dailySubLabel");
+  if(d !== null && d !== "") sub.textContent = t("dailyDone", {s:d}); else sub.textContent = t("dailySub");
+  // best chip (10-question modes)
+  var b1 = parseInt(LS.get("best.daily", "-1"), 10), b2 = parseInt(LS.get("best.random", "-1"), 10);
+  var b = Math.max(isNaN(b1)?-1:b1, isNaN(b2)?-1:b2);
+  $("#bestLabel").textContent = b >= 0 ? t("best", {s:b}) : t("noBest");
+  // book badge
+  var n = wrongKeys().length, badge = $("#bookBadge");
+  badge.textContent = n > 0 ? t("bookBadge", {n:n}) : t("bookBadgeZero");
+  badge.classList.toggle("zero", n === 0);
+  // tools
+  var sb = $("#btnSound"), tb = $("#btnTimer");
+  sb.classList.toggle("off", state.muted); sb.querySelector("span").textContent = state.muted ? "🔇" : "🔊";
+  sb.setAttribute("aria-label", state.muted ? t("soundOff") : t("soundOn"));
+  tb.classList.toggle("off", !state.timerOn); tb.querySelector("span").textContent = state.timerOn ? "⏱️" : "🐢";
+  tb.setAttribute("aria-label", state.timerOn ? t("timerOn") : t("timerOff"));
+  // lang buttons
+  var lb = document.querySelectorAll(".lang-btn");
+  for(var i=0;i<lb.length;i++) lb[i].classList.toggle("on", lb[i].getAttribute("data-lang") === state.lang);
+}
+
+/* ============================ game start ============================ */
+function rngFromSeed(seed){
+  var s = seed >>> 0;
+  return function(){
+    s = (s + 0x6D2B79F5) >>> 0;
+    var t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seedFromString(str){
+  var h = 2166136261;
+  for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function shuffle(arr, rnd){
+  rnd = rnd || Math.random;
+  for(var i=arr.length-1;i>0;i--){
+    var j = Math.floor(rnd() * (i+1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+function dailyQueue(){
+  var ids = QS.map(function(q){ return q.id; });
+  shuffle(ids, rngFromSeed(seedFromString("eat-or-toss-" + dateKey())));
+  return ids.slice(0, 10);
+}
+function buildQueue(mode){
+  if(mode === "daily") return dailyQueue();
+  var all = QS.map(function(q){ return q.id; });
+  shuffle(all);
+  if(mode === "survival") return all; // continues cycling
+  if(mode === "review"){
+    var w = wrongKeys(); shuffle(w); return w;
+  }
+  return all.slice(0, 10);
+}
+
+function startGame(mode){
+  if(state.screen === "quiz") stopTimer();
+  var q = buildQueue(mode);
+  if(mode === "review" && q.length === 0){ openBook(); return; }
+  state.mode = mode;
+  state.queue = q;
+  state.idx = 0; state.score = 0; state.combo = 0; state.bestCombo = 0;
+  state.answered = false; state.wrongRun = []; state.gradCount = 0; state.last = null;
+  state.segStatus = [];
+  for(var i=0;i<q.length;i++) state.segStatus.push("wait");
+  show("quiz");
+  renderQuestion();
+}
+
+/* ============================ quiz rendering ============================ */
+function currentQ(){ return qById(state.queue[state.idx % state.queue.length]); }
+function modeLabel(mode){
+  return mode === "daily" ? t("modeDaily") : mode === "survival" ? t("modeSurvival")
+       : mode === "review" ? t("modeReview") : t("modeRandom");
+}
+function paintHud(){
+  var q = currentQ();
+  $("#modeChip").textContent = modeLabel(state.mode);
+  if(state.mode === "survival"){
+    $("#qCount").textContent = t("survCount", {n: state.idx + 1});
+    $("#segbar").classList.add("hidden");
+  } else {
+    $("#qCount").textContent = t("qCount", {i: state.idx + 1, n: state.queue.length});
+    var sb = $("#segbar");
+    sb.classList.remove("hidden");
+    sb.innerHTML = "";
+    for(var i=0;i<state.queue.length;i++){
+      var d = document.createElement("div");
+      var st = state.segStatus[i] || "wait";
+      if(i === state.idx && st === "wait") st = "cur";
+      d.className = "seg " + st;
+      sb.appendChild(d);
+    }
+  }
+  $("#scoreChip").textContent = t("score", {s: state.score});
+  var cc = $("#comboChip");
+  if(state.combo >= 2){ cc.classList.remove("hidden"); cc.textContent = t("combo", {n: state.combo}); }
+  else { cc.classList.add("hidden"); }
+  $("#comboChip").classList.remove("pop");
+}
+function paintQuestion(){
+  var q = currentQ();
+  paintHud();
+  $("#qimg").src = q.img;
+  $("#qimg").alt = "";
+  $("#qcat").textContent = q.emoji + " " + catLabel(q.cat);
+  var txt = q.q[state.lang];
+  var qt = $("#qtext");
+  qt.textContent = txt;
+  qt.style.fontSize = "";
+  qt.classList.toggle("long", txt.length > 74);
+  $("#swipeHint").textContent = t("swipeHint");
+}
+
+function renderQuestion(){
+  state.answered = false; state.last = null;
+  var card = $("#qcard");
+  card.classList.remove("answered","shake");
+  card.style.transform = ""; card.style.transition = "";
+  $("#reveal").classList.add("hidden");
+  $("#actions").classList.remove("hidden");
+  $("#actionsNext").classList.add("hidden");
+  $("#glowEat").style.opacity = "0"; $("#glowToss").style.opacity = "0";
+  var stamp = $("#stamp");
+  stamp.classList.remove("show","ok","bad");
+  var be = $("#btnEat"), bt = $("#btnToss");
+  be.classList.remove("dim","picked-eat","picked-toss"); bt.classList.remove("dim","picked-eat","picked-toss");
+  be.disabled = false; bt.disabled = false;
+  $("#swipeHint").style.visibility = "";
+  paintQuestion();
+  showTimer(state.timerOn);
+  startTimer();
+}
+
+/* ============================ answering ============================ */
+function pickLabel(p){ return p === "eat" ? t("pickEat") : p === "toss" ? t("pickToss") : t("pickNone"); }
+
+function answer(choice, timeout){
+  if(state.answered) return;
+  state.answered = true;
+  stopTimer();
+  showTimer(false);
+  var q = currentQ();
+  var correct = choice === q.a;
+  var graduated = false;
+
+  if(correct){
+    state.score++;
+    state.combo++;
+    if(state.combo > state.bestCombo) state.bestCombo = state.combo;
+    state.segStatus[state.idx] = "ok";
+    if(state.combo >= 3 && state.combo % 3 === 0 || state.combo === 5){ sfx.combo(); comboToast(t("comboToast", {n: state.combo})); }
+    else sfx.correct();
+    if(state.mode === "review"){
+      if(LS.get("wrong." + q.id, null) !== null){ LS.del("wrong." + q.id); graduated = true; state.gradCount++; }
+    }
+  } else {
+    state.combo = 0;
+    state.segStatus[state.idx] = "bad";
+    sfx.wrong();
+    state.wrongRun.push({id:q.id, picked: choice || "none"});
+    saveWrong(q, choice || "none");
+  }
+  state.last = {picked: choice || "none", timeout: !!timeout, correct: correct, graduated: graduated};
+  paintReveal();
+}
+
+function saveWrong(q, picked){
+  var key = "wrong." + q.id;
+  var cur = {n:0, picked:""};
+  try{ var raw = LS.get(key, ""); if(raw){ var p = JSON.parse(raw); if(p && typeof p === "object") cur = p; } }catch(e){}
+  cur.n = (cur.n || 0) + 1;
+  cur.picked = picked;
+  cur.ts = Date.now();
+  LS.set(key, JSON.stringify(cur));
+}
+
+function paintReveal(){
+  var q = currentQ(), last = state.last;
+  if(!last) return;
+  paintHud();
+  if(last.correct && state.combo >= 2){
+    var cc = $("#comboChip"); cc.classList.remove("pop"); void cc.offsetWidth; cc.classList.add("pop");
+  }
+  var card = $("#qcard");
+  card.classList.add("answered");
+  $("#swipeHint").style.visibility = "hidden";
+  $("#reveal").classList.remove("hidden");
+  $("#actions").classList.add("hidden");
+  $("#actionsNext").classList.remove("hidden");
+
+  // stamp
+  var stamp = $("#stamp");
+  stamp.classList.remove("show","ok","bad");
+  void stamp.offsetWidth; // restart animation
+  stamp.classList.add(q.a === "eat" ? "ok" : "bad", "show");
+  stamp.querySelector("#stamp1").textContent = q.a === "eat" ? t("stampEat1") : t("stampToss1");
+  stamp.querySelector("#stamp2").textContent = q.a === "eat" ? t("stampEat2") : t("stampToss2");
+  sfx.stamp();
+  if(!last.correct){
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    if(navigator.vibrate){ try{ navigator.vibrate(60); }catch(e){} }
+  }
+
+  // feedback row
+  var fb = [];
+  var pick = last.picked;
+  if(last.correct){
+    fb.push('<span class="fb-chip ok">' + esc(t("correct")) + '</span>');
+    if(last.graduated) fb.push('<span class="fb-grad">' + esc(t("graduated")) + '</span>');
+    else fb.push('<span class="fb-pick">' + esc(t("yourPick", {p: pickLabel(pick)})) + '</span>');
+  } else {
+    if(last.timeout) fb.push('<span class="fb-chip bad">' + esc(t("timeUp")) + '</span>');
+    else fb.push('<span class="fb-chip bad">' + esc(t("wrong")) + '</span>');
+    fb.push('<span class="fb-pick">' + esc(t("yourPick", {p: pickLabel(pick)})) + '</span>');
+  }
+  $("#fbRow").innerHTML = fb.join("");
+
+  // verdict
+  var v = t("answerLabel") + ' <b class="' + q.a + '">' + esc(q.a === "eat" ? t("ansEat") : t("ansToss")) + "</b>";
+  $("#verdict").innerHTML = v;
+
+  // explanation
+  $("#explain").textContent = q.exp[state.lang];
+
+  // dim the wrong pressed button
+  if(!last.correct && pick !== "none"){
+    var b = pick === "eat" ? $("#btnEat") : $("#btnToss");
+    b.classList.add("picked-" + pick);
+  }
+  if(!last.correct && pick !== "none"){
+    var other = pick === "eat" ? $("#btnToss") : $("#btnEat");
+    other.classList.add("dim");
+  }
+  // next button label
+  var isLast;
+  if(state.mode === "survival") isLast = !last.correct;
+  else isLast = state.idx >= state.queue.length - 1;
+  $("#btnNext").textContent = isLast ? t("seeResult") : (state.mode === "survival" ? t("keepGoing") : t("next"));
+  $("#btnNext").setAttribute("data-last", isLast ? "1" : "0");
+}
+
+var toastTimer = null;
+function comboToast(msg){
+  var el = $("#comboToast");
+  el.textContent = msg;
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1200);
+}
+
+function goNext(){
+  if(!state.answered) return;
+  var last = state.last;
+  var isLast;
+  if(state.mode === "survival") isLast = !last.correct;
+  else isLast = state.idx >= state.queue.length - 1;
+  if(isLast){ finish(); return; }
+  state.idx++;
+  if(state.mode === "survival" && state.idx >= state.queue.length){
+    // cycle the deck for an endless run
+    var all = QS.map(function(q){ return q.id; });
+    shuffle(all);
+    state.queue = state.queue.concat(all);
+    for(var i=0;i<all.length;i++) state.segStatus.push("wait");
+  }
+  $("#swipeHint").style.visibility = "";
+  renderQuestion();
+}
+
+/* ============================ result ============================ */
+function rankFor(mode, score, total){
+  var idx;
+  if(mode === "survival"){
+    idx = score >= 12 ? 4 : score >= 8 ? 3 : score >= 5 ? 2 : score >= 2 ? 1 : 0;
+  } else {
+    var p = total > 0 ? score / total : 0;
+    idx = p >= 0.9 ? 4 : p >= 0.7 ? 3 : p >= 0.5 ? 2 : p >= 0.3 ? 1 : 0;
+  }
+  return I18N[state.lang].ranks[idx];
+}
+
+function finish(){
+  stopTimer();
+  var mode = state.mode;
+  var isSurv = mode === "survival";
+  var total = isSurv ? (state.idx + 1) : state.queue.length;
+  var wrongCount = isSurv ? 1 : (total - state.score);
+  if(wrongCount < 0) wrongCount = 0;
+
+  // persist (user action only)
+  var prev = parseInt(LS.get("best." + mode, "-1"), 10); if(isNaN(prev)) prev = -1;
+  state.prevBest = prev;
+  state.newRecord = false;
+  if(mode !== "review"){
+    if(state.score > prev){ LS.set("best." + mode, state.score); state.newRecord = true; }
+  }
+  if(mode === "daily") LS.set("daily." + dateKey(), state.score);
+
+  var r = rankFor(mode, state.score, total);
+  $("#resMode").textContent = modeLabel(mode);
+  $("#resScore").textContent = String(state.score);
+  $("#resTotal").textContent = isSurv ? t("survUnit") : ("/ " + total);
+  var ring = $("#scoreRing");
+  var pct = isSurv ? Math.min(100, state.score * 10) : Math.round(state.score / total * 100);
+  ring.style.setProperty("--p", String(pct));
+  ring.style.setProperty("--ringc", pct >= 70 ? "#0C7C56" : pct >= 40 ? "#E8A114" : "#C93030");
+  $("#rankEmoji").textContent = r.e;
+  $("#rankName").textContent = r.n;
+  $("#rankDesc").textContent = r.d;
+  $("#stat1").textContent = "🔥 x" + state.bestCombo;
+  $("#stat2").textContent = String(state.score);
+  $("#stat3").textContent = String(wrongCount);
+
+  var note = $("#resNote");
+  if(mode === "review" && state.gradCount > 0){
+    note.textContent = t("gradNote", {n: state.gradCount}); note.classList.remove("hidden");
+  } else if(state.newRecord){
+    note.textContent = t("newRecord"); note.classList.remove("hidden");
+  } else { note.classList.add("hidden"); }
+
+  // wrong list
+  var list = $("#rwList"); list.innerHTML = "";
+  if(state.wrongRun.length === 0){
+    list.innerHTML = '<div class="rw-perfect">' + esc(t("resPerfect")) + "</div>";
+  } else {
+    for(var i=0;i<state.wrongRun.length;i++){
+      var w = state.wrongRun[i], q = qById(w.id); if(!q) continue;
+      var div = document.createElement("div");
+      div.className = "rw-item";
+      div.innerHTML = '<span class="rw-emoji">' + q.emoji + '</span><div style="min-width:0">' +
+        '<div class="rw-q">' + esc(q.q[state.lang]) + '</div>' +
+        '<div class="rw-a"><span class="rw-pick">' + esc(t("yourPick", {p: pickLabel(w.picked)})) + '</span>' +
+        '<span class="rw-right ' + q.a + '">' + esc(t("answerLabel") + " " + (q.a === "eat" ? t("pickEat") : t("pickToss"))) + '</span></div></div>';
+      list.appendChild(div);
+    }
+  }
+  show("result");
+  updateHome();
+}
+
+/* ============================ field guide ============================ */
+function openBook(){
+  stopTimer();
+  renderBook();
+  show("book");
+}
+function renderBook(){
+  var wrap = $("#bookScroll");
+  wrap.innerHTML = "";
+  var items = [];
+  for(var i=0;i<QS.length;i++){
+    var raw = LS.get("wrong." + QS[i].id, null);
+    if(raw === null) continue;
+    var meta = {n:1, picked:""};
+    try{ var p = JSON.parse(raw); if(p && typeof p === "object") meta = p; }catch(e){}
+    items.push({q:QS[i], n: meta.n || 1, picked: meta.picked || ""});
+  }
+  items.sort(function(a,b){ return b.n - a.n; });
+  $("#bookSub").textContent = items.length > 0 ? t("bookSub", {n: items.length}) : t("bookSubZero");
+  var foot = $("#bookFoot");
+  if(items.length === 0){
+    foot.classList.add("hidden");
+    wrap.style.display = "flex";
+    var em = document.createElement("div");
+    em.className = "book-empty";
+    em.innerHTML = '<img src="images/hero_mascot.webp" alt=""><h3>' + esc(t("bookEmptyTitle")) + '</h3><p>' + esc(t("bookEmptyDesc")) + '</p>';
+    wrap.appendChild(em);
+    return;
+  }
+  foot.classList.remove("hidden");
+  wrap.style.display = "flex";
+  for(var k=0;k<items.length;k++){
+    var it = items[k], q = it.q;
+    var card = document.createElement("div");
+    card.className = "bcard";
+    var html = '<div class="bcard-top"><span class="bcard-emoji">' + q.emoji + '</span><div style="min-width:0">' +
+      '<div class="bcard-q">' + esc(q.q[state.lang]) + '</div>' +
+      '<div class="bcard-meta">' +
+        '<span class="rw-pick">' + esc(t("myPick") + ": " + pickLabel(it.picked)) + '</span>' +
+        '<span class="rw-right ' + q.a + '">' + esc(t("rightAns") + ": " + (q.a === "eat" ? t("pickEat") : t("pickToss"))) + '</span>' +
+        '<span class="rw-pick">' + esc(t("wrongTimes", {n: it.n})) + '</span>' +
+      '</div></div></div>' +
+      '<div class="bcard-exp">' + esc(q.exp[state.lang]) + '</div>';
+    card.innerHTML = html;
+    wrap.appendChild(card);
+  }
+  $("#btnReview").textContent = t("reviewStart", {n: items.length});
+}
+
+/* ============================ language ============================ */
+function setLang(l){
+  if(!I18N[l]) return;
+  state.lang = l;
+  LS.set("lang", l);
+  document.documentElement.lang = l;
+  applyStatic();
+  updateHome();
+  if(state.screen === "quiz"){
+    paintQuestion();
+    if(state.answered) paintReveal();
+    else $("#swipeHint").style.visibility = "";
+    // explain/verdict etc. handled by paintReveal
+  } else if(state.screen === "result"){
+    // re-render same result in new language
+    finishViewOnly();
+  } else if(state.screen === "book"){
+    renderBook();
+  }
+}
+function finishViewOnly(){
+  var mode = state.mode, isSurv = mode === "survival";
+  var total = isSurv ? (state.idx + 1) : state.queue.length;
+  var wrongCount = isSurv ? 1 : Math.max(0, total - state.score);
+  var r = rankFor(mode, state.score, total);
+  $("#resMode").textContent = modeLabel(mode);
+  $("#resTotal").textContent = isSurv ? t("survUnit") : ("/ " + total);
+  $("#rankEmoji").textContent = r.e; $("#rankName").textContent = r.n; $("#rankDesc").textContent = r.d;
+  var note = $("#resNote");
+  if(mode === "review" && state.gradCount > 0) note.textContent = t("gradNote", {n: state.gradCount});
+  else if(state.newRecord) note.textContent = t("newRecord");
+  var list = $("#rwList"); list.innerHTML = "";
+  if(state.wrongRun.length === 0){
+    list.innerHTML = '<div class="rw-perfect">' + esc(t("resPerfect")) + "</div>";
+  } else {
+    for(var i=0;i<state.wrongRun.length;i++){
+      var w = state.wrongRun[i], q = qById(w.id); if(!q) continue;
+      var div = document.createElement("div");
+      div.className = "rw-item";
+      div.innerHTML = '<span class="rw-emoji">' + q.emoji + '</span><div style="min-width:0">' +
+        '<div class="rw-q">' + esc(q.q[state.lang]) + '</div>' +
+        '<div class="rw-a"><span class="rw-pick">' + esc(t("yourPick", {p: pickLabel(w.picked)})) + '</span>' +
+        '<span class="rw-right ' + q.a + '">' + esc(t("answerLabel") + " " + (q.a === "eat" ? t("pickEat") : t("pickToss"))) + '</span></div></div>';
+      list.appendChild(div);
+    }
+  }
+  void wrongCount;
+}
+
+/* ============================ swipe / pointer on the card ============================ */
+(function(){
+  var card = $("#qcard"), gEat = $("#glowEat"), gToss = $("#glowToss");
+  var dragging = false, sx = 0, sy = 0, dx = 0, axis = "";
+  var TH = 64;
+  function reset(){
+    dragging = false; axis = ""; dx = 0;
+    card.style.transition = "transform .22s cubic-bezier(.2,1.3,.4,1)";
+    card.style.transform = "";
+    gEat.style.opacity = "0"; gToss.style.opacity = "0";
+  }
+  card.addEventListener("pointerdown", function(e){
+    if(state.answered || state.screen !== "quiz") return;
+    if(e.target && e.target.closest && e.target.closest("button")) return;
+    dragging = true; axis = ""; sx = e.clientX; sy = e.clientY; dx = 0;
+    card.style.transition = "none";
+  });
+  card.addEventListener("pointermove", function(e){
+    if(!dragging) return;
+    var mx = e.clientX - sx, my = e.clientY - sy;
+    if(!axis){
+      if(Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.2) axis = "x";
+      else if(Math.abs(my) > 10) axis = "y";
+    }
+    if(axis !== "x") return;
+    if(e.cancelable) e.preventDefault();
+    dx = mx;
+    card.style.transform = "translateX(" + (dx * 0.32) + "px) rotate(" + (dx * 0.022) + "deg)";
+    var amt = Math.min(1, Math.abs(dx) / 120);
+    gEat.style.opacity = dx > 0 ? String(amt) : "0";
+    gToss.style.opacity = dx < 0 ? String(amt) : "0";
+  });
+  function end(e){
+    if(!dragging) return;
+    if(axis === "x"){
+      if(dx >= TH){ dragging = false; gEat.style.opacity = "0"; gToss.style.opacity = "0"; card.style.transform = ""; answer("eat"); return; }
+      if(dx <= -TH){ dragging = false; gEat.style.opacity = "0"; gToss.style.opacity = "0"; card.style.transform = ""; answer("toss"); return; }
+    }
+    reset();
+  }
+  card.addEventListener("pointerup", end);
+  card.addEventListener("pointercancel", end);
+  card.addEventListener("pointerleave", function(e){ if(dragging) end(e); });
+})();
+
+/* ============================ events ============================ */
+(function(){
+  // language
+  var lb = document.querySelectorAll(".lang-btn");
+  for(var i=0;i<lb.length;i++){
+    lb[i].addEventListener("click", function(){ sfx.tap(); setLang(this.getAttribute("data-lang")); });
+  }
+  // sound
+  $("#btnSound").addEventListener("click", function(){
+    state.muted = !state.muted;
+    LS.set("mute", state.muted ? "1" : "0");
+    updateHome();
+    if(!state.muted) sfx.tap();
+  });
+  // timer
+  $("#btnTimer").addEventListener("click", function(){
+    state.timerOn = !state.timerOn;
+    LS.set("timer", state.timerOn ? "1" : "0");
+    updateHome();
+    sfx.tap();
+    if(state.screen === "quiz" && !state.answered){ startTimer(); }
+    else if(state.screen !== "quiz"){ showTimer(false); }
+  });
+  // home buttons
+  $("#btnDaily").addEventListener("click", function(){ sfx.tap(); startGame("daily"); });
+  $("#btnRandom").addEventListener("click", function(){ sfx.tap(); startGame("random"); });
+  $("#btnSurvival").addEventListener("click", function(){ sfx.tap(); startGame("survival"); });
+  $("#btnBook").addEventListener("click", function(){ sfx.tap(); openBook(); });
+  // quiz answers
+  $("#btnEat").addEventListener("click", function(){ if(state.answered) return; answer("eat"); });
+  $("#btnToss").addEventListener("click", function(){ if(state.answered) return; answer("toss"); });
+  $("#btnNext").addEventListener("click", function(){ sfx.tap(); goNext(); });
+  // result
+  $("#btnRetry").addEventListener("click", function(){ sfx.tap(); startGame(state.mode); });
+  $("#btnResHome").addEventListener("click", function(){ sfx.tap(); updateHome(); show("home"); });
+  $("#btnResBook").addEventListener("click", function(){ sfx.tap(); openBook(); });
+  // book
+  $("#btnBookBack").addEventListener("click", function(){ sfx.tap(); updateHome(); show("home"); });
+  $("#btnReview").addEventListener("click", function(){ sfx.tap(); startGame("review"); });
+  // keyboard (desktop convenience)
+  document.addEventListener("keydown", function(e){
+    if(state.screen === "quiz"){
+      if(!state.answered){
+        if(e.key === "ArrowRight") answer("eat");
+        else if(e.key === "ArrowLeft") answer("toss");
+      } else if(e.key === "Enter" || e.key === " "){
+        e.preventDefault(); goNext();
+      }
+    }
+  });
+  // first gesture unlock for audio
+  document.addEventListener("pointerdown", function once(){ getAC(); document.removeEventListener("pointerdown", once); }, {once:true});
+})();
+
+/* ============================ boot ============================ */
+loadPrefs();
+applyStatic();
+updateHome();
+show("home");
+
+})();
+</script>
+</body>
+</html>
