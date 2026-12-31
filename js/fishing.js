@@ -1,4 +1,4 @@
-/* fishing.js — ?v=180 1단계-B 지연 로딩 청크 · 원본 src/fishing.js · build.py 가 생성(직접 수정하지 말 것) */
+/* fishing.js — ?v=181 1단계-B 지연 로딩 청크 · 원본 src/fishing.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -332,7 +332,7 @@ function fishDerbyOpen(i) {
   if (s) s.textContent = I18N.t('derby_bar_sub') || '';
   if (x) x.textContent = I18N.t('derby_close') || '✕ 전시장으로';
   if (f) {
-    var src = 'fishing_derby.html?lang=' + encodeURIComponent(fishDerbyLang()) + '&embed=1&v=169&spot=' + ((i == null ? 0 : i) + 1);
+    var src = 'fishing_derby.html?lang=' + encodeURIComponent(fishDerbyLang()) + '&embed=1&v=181&spot=' + ((i == null ? 0 : i) + 1);
     if (f.getAttribute('data-src') !== src) { f.setAttribute('data-src', src); f.src = src; }
   }
   FISH.cur = (i == null ? 0 : i);

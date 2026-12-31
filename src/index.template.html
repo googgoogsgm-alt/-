@@ -24540,7 +24540,9 @@
     /* 🍽️ (?v=178) 바다 위 물개 셰프 식당 — 홀로그램 영상 · 입구 반전 퀴즈 · 진열대 요리 */
     else if (hit.kind === 'bistro-holo') bistroFilmOpen();
     else if (hit.kind === 'bistro-quiz') bistroQuizOpen();
-    else if (hit.kind === 'bistro-dish') bistroDishOpen(hit.idx);
+    /* 🍱 (?v=181) 배식구 음식 사진·메뉴판 직접 터치 → 사진 보기(구) 대신 바로 DKD 주문창 */
+    else if (hit.kind === 'bistro-dish') bistroTapOrder(hit.idx);
+    else if (hit.kind === 'bistro-order') bistroTapOrder(-1);
     else if (hit.kind === 'pg-launch') { if (typeof pgStart === 'function') pgStart(); }   // 🪂 (?v=144) 200F 활공장 도약
     /* 🕊️ (?v=94) 108F 마음 수련원 — 네 공간의 중심물을 직접 눌러 마음을 쉰다 */
     else if (hit.kind === 'h108-buddha') h108Pick('buddha');
@@ -45075,6 +45077,11 @@ function labLockBind() {
     group.add(menu);
     BISTRO3D.menuMesh = menu;
     warmBox(scene, 5.7, 2.9, 0.05, woodDark, kcx - 4.6, Y + 3.32, K.backZ - 0.10);
+    /* 🍱 (?v=181) 「오늘의 메뉴」 간판도 터치 가능 — 누르면 바로 DKD 주문창 (보이지 않는 판) */
+    var menuHit = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 3.0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    menuHit.position.set(kcx - 4.6, Y + 3.32, K.backZ - 0.055);
+    menuHit.userData.hit = { kind: 'bistro-order', idx: -1 };
+    group.add(menuHit); state.pickable.push(menuHit);
     /* 카운터(대리석 상판 · 금빛 띠 · 아래 LED) */
     var cw = Cn.x1 - Cn.x0, cd = Cn.z1 - Cn.z0, ccx = (Cn.x0 + Cn.x1) / 2, ccz = (Cn.z0 + Cn.z1) / 2;
     warmBox(scene, cw, 0.98, cd, cream, ccx, Y + 0.49, ccz);
@@ -45400,13 +45407,28 @@ function labLockBind() {
       }
       if (best >= 0) return { kind: 'bistro-seat', seat: best };
     }
-    if (!S.has && !S.eating) {
-      for (var i = 0; i < B.dishX.length; i++) {
-        if (Math.hypot(px - B.dishX[i], pz - 59.4) < 2.4) return { kind: 'bistro-order', idx: i };
-      }
-    }
+    /* 🍽️ (?v=181) 반전 퀴즈·홀로그램은 예전처럼 먼저 — 주문 영역이 넓어져도 가리지 않는다 */
     if (Math.hypot(px - B.quiz.x, pz - B.quiz.z) < 2.9) return { kind: 'bistro-quiz' };
     if (Math.hypot(px - B.holo.x, pz - B.holo.z) < 3.4) return { kind: 'bistro-holo' };
+    /* 🍱 (?v=181) 배식구 주문 알약 반경 확대 — 예전엔 진열대 앞 2.4m 뿐이라 유리 바닥(z 62~64)에서
+       메뉴판을 보고 서 있으면 「🍽️ 음식 주문 (DKD)」가 아예 숨겨졌다. 이제 배식구 앞 사각 영역
+       (x 84~101 · z 56.5~66.0) 또는 진열대 5.5m 안이면 어디서든 뜬다. */
+    if (!S.has && !S.eating) {
+      var inOrderZone = (px >= 84.0 && px <= 101.0 && pz >= 56.5 && pz <= 66.0);
+      var bestI = -1, bestD = 5.5;
+      for (var i = 0; i < B.dishX.length; i++) {
+        var od = Math.hypot(px - B.dishX[i], pz - 59.4);
+        if (od < bestD) { bestD = od; bestI = i; }
+      }
+      if (inOrderZone && bestI < 0) {
+        bestI = 0; var bdx = 1e9;
+        for (var j = 0; j < B.dishX.length; j++) {
+          var adx = Math.abs(px - B.dishX[j]);
+          if (adx < bdx) { bdx = adx; bestI = j; }
+        }
+      }
+      if (bestI >= 0) return { kind: 'bistro-order', idx: bestI };
+    }
     return null;
   }
   function bistroNearText(h) {
@@ -45436,7 +45458,16 @@ function labLockBind() {
     else if (h.kind === 'bistro-return') bistroSelfReturn();
     else if (h.kind === 'bistro-quiz') bistroQuizOpen();
     else if (h.kind === 'bistro-holo') bistroFilmOpen();
-    else if (h.kind === 'bistro-dish') bistroDishOpen(h.idx);
+    else if (h.kind === 'bistro-dish') bistroTapOrder(h.idx);
+  }
+  /* 🍱 (?v=181) 배식구 음식 사진·메뉴판 직접 터치 — 음식을 들고 있지 않으면 바로 DKD 주문 모달(bistroOrderOpen).
+     이미 쟁반을 들었거나 식사 중이면 주문 대신 안내 토스트 + (사진을 눌렀을 때만) 요리 사진 창 */
+  function bistroTapOrder(idx) {
+    var S = BISTRO_SELF;
+    if (!S.has && !S.eating) return bistroOrderOpen();
+    toast(I18N.t('bistro_one_tray'), 3200);
+    if (idx != null && idx >= 0) bistroDishOpen(idx);
+    return false;
   }
 
   /* ── 모달 3종 ─────────────────────────────────────────── */

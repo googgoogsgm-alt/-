@@ -246,7 +246,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--goldD); outline
   box-shadow: 0 2px 12px rgba(0, 0, 0, .4), inset 0 1px 2px rgba(0, 0, 0, .35);
 }
 .meter.power .meter-track { background: linear-gradient(90deg, #5C7C8E 0 38%, #2FB78C 38% 85%, #FFC84A 85% 100%); }
-.meter.tension .meter-track { background: linear-gradient(90deg, #2BB79C 0 68%, #F2B23A 68% 93%, #FF5A4E 93% 100%); }
+.meter.tension .meter-track { background: linear-gradient(90deg, #144E63 0 40%, #23B574 40% 55%, #F7D34A 55% 80%, #F2A93A 80% 93%, #FF5A4E 93% 100%); transition: box-shadow .12s ease; }
+.meter .sweet-zone {
+  position: absolute; left: 40%; width: 40%; top: -5px; bottom: -5px; border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, .78); background: rgba(255, 240, 140, .10);
+  box-shadow: 0 0 8px rgba(110, 255, 180, .35); pointer-events: none;
+}
+.meter.tension.sweet .sweet-zone { border-color: #FFF3A6; box-shadow: 0 0 14px rgba(255, 232, 110, .95), inset 0 0 10px rgba(255, 244, 170, .55); }
+.meter.tension.sweet .meter-track { box-shadow: 0 0 12px rgba(255, 224, 100, .55), inset 0 1px 2px rgba(0, 0, 0, .35); }
 .meter .z {
   position: absolute; top: 50%; transform: translate(-50%, -50%);
   font-family: var(--f-num); font-size: 11px; font-weight: 700; letter-spacing: .09em;
@@ -255,8 +262,25 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--goldD); outline
 .meter .z-short { left: 19%; color: #F2FBFF; }
 .meter .z-good { left: 61.5%; color: #05261D; }
 .meter .z-perfect { left: 92.5%; color: #3A2800; }
-.meter .z-hold { left: 33%; color: #032A22; }
+.meter .z-sweet { left: 60%; color: #03301F; font-size: 10.5px; letter-spacing: .05em; }
 .meter .z-red { left: 96%; color: #3A0A06; transform: translate(-100%, -50%); }
+.sweet-chip {
+  display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 9px 1px; border-radius: 999px;
+  font-family: var(--f-num); font-size: 13px; font-weight: 700; letter-spacing: .03em; line-height: 1.25;
+  color: rgba(242, 251, 255, .5); background: rgba(3, 22, 35, .5); border: 1px solid rgba(255, 255, 255, .16);
+  white-space: nowrap; transition: background .12s ease, color .12s ease, box-shadow .12s ease;
+}
+.sweet-chip b { font-weight: 700; font-size: 11px; letter-spacing: .08em; }
+.sweet-chip.on { color: #2A1A00; background: linear-gradient(90deg, #A8F27A, #FFE066); border-color: #FFF2A0; box-shadow: 0 0 12px rgba(255, 224, 102, .7); }
+.struggle-badge {
+  position: absolute; left: 50%; top: 17%; transform: translate(-50%, 0) scale(.78); z-index: 6; pointer-events: none;
+  opacity: 0; padding: 3px 15px 4px; border-radius: 999px; font-family: var(--f-title); font-size: 18px; line-height: 1.25;
+  color: #FFFFFF; background: linear-gradient(180deg, #FF6B52, #C9261A); border: 2px solid rgba(255, 232, 170, .9);
+  box-shadow: 0 4px 16px rgba(255, 70, 50, .55); white-space: nowrap;
+  transition: opacity .1s ease, transform .16s cubic-bezier(.2, 1.5, .4, 1);
+}
+.struggle-badge.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.struggle-badge.dive { background: linear-gradient(180deg, #FF9A4A, #C2410C); }
 .meter .needle {
   position: absolute; top: -6px; bottom: -6px; width: 6px; left: 0%; border-radius: 4px;
   background: #FFFFFF; transform: translateX(-50%);
@@ -296,8 +320,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--goldD); outline
   transition: transform .06s ease, box-shadow .06s ease, background .2s ease, color .2s ease;
   -webkit-user-select: none; user-select: none;
 }
-.action-btn .a-main { font-family: var(--f-title); font-size: clamp(20px, 6.2vw, 25px); line-height: 1.15; white-space: nowrap; }
-.action-btn .a-sub { font-family: var(--f-read); font-size: 11.5px; font-weight: 700; opacity: .85; text-align: center; }
+.action-btn .a-main { position: relative; z-index: 1; font-family: var(--f-title); font-size: clamp(20px, 6.2vw, 25px); line-height: 1.15; white-space: nowrap; }
+.action-btn .a-sub { position: relative; z-index: 1; font-family: var(--f-read); font-size: 11.5px; font-weight: 700; opacity: .85; text-align: center; }
+.action-btn .a-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: inherit; background: rgba(255, 255, 255, .24); pointer-events: none; opacity: 0; transition: opacity .15s ease; }
+.action-btn[data-cls="reel"] .a-fill { opacity: 1; }
+.action-btn .a-prog { position: absolute; left: 12px; right: 12px; bottom: 3px; height: 3px; border-radius: 999px; background: rgba(0, 0, 0, .14); overflow: hidden; pointer-events: none; opacity: 0; z-index: 1; }
+.action-btn[data-cls="reel"] .a-prog { opacity: 1; }
+.action-btn .a-prog i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #FFFFFF, #FFF3A8); }
+.action-btn[data-cls="reel"].down .a-prog i { background: linear-gradient(90deg, #FFFFFF, #FFF8D0); }
 .action-btn:active, .action-btn.down { transform: translateY(4px); box-shadow: 0 3px 0 #A85E0C, 0 8px 18px rgba(0, 0, 0, .35); }
 .action-btn[data-cls="calm"] {
   background: linear-gradient(180deg, rgba(28, 84, 110, .96), rgba(12, 52, 74, .98));
@@ -569,6 +599,50 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--goldD); outline
 html[lang="ja"] .meter .z { font-size: 10px; letter-spacing: .02em; }
 html[lang="ja"] .dc-name { font-size: 15px; }
 
+/* ---------- v2.2 feel-up (tension ring · sweet badge · danger edge · version badge) ---------- */
+.brand-text .ver-badge { display: table; margin-bottom: 1px; }
+.ver-badge {
+  font-family: var(--f-num); font-size: 9px; font-weight: 700; letter-spacing: .01em;
+  color: #06241F; background: linear-gradient(90deg, #9BF2C4, #FFE066);
+  border: 1px solid rgba(255, 255, 255, .8); border-radius: 999px; padding: 0 6px; line-height: 1.45;
+  box-shadow: 0 0 8px rgba(255, 224, 102, .55); white-space: nowrap;
+}
+.tension-ring {
+  position: absolute; left: -7px; top: -7px; width: calc(100% + 14px); height: calc(100% + 14px);
+  overflow: visible; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .12s ease;
+}
+.action-btn[data-cls="reel"] .tension-ring { opacity: 1; }
+.tension-ring .tr-track { fill: none; stroke: rgba(3, 22, 35, .8); stroke-width: 9; }
+.tension-ring .tr-fill { fill: none; stroke: #38D2F2; stroke-width: 6.5; stroke-linecap: round; }
+.tension-ring.sweet .tr-fill { filter: drop-shadow(0 0 5px #FFE066) drop-shadow(0 0 12px #7DFFA0); }
+.tension-ring.hot .tr-fill { filter: drop-shadow(0 0 6px #FF9B3D) drop-shadow(0 0 12px #FF6A3D); }
+.tension-ring.danger .tr-fill { filter: drop-shadow(0 0 7px #FF4B3E) drop-shadow(0 0 16px #FF4B3E); }
+.tension-ring.surge { animation: ringSurge .2s linear infinite alternate; }
+@keyframes ringSurge { from { opacity: 1; } to { opacity: .5; } }
+.action-btn[data-cls="reel"].sweet.down { background: linear-gradient(180deg, #D8FF9A, #FFD84E); color: #201700; }
+.sweet-badge {
+  position: absolute; left: 50%; top: 17%; transform: translate(-50%, 0) scale(.7); z-index: 6; pointer-events: none;
+  opacity: 0; padding: 3px 14px 4px; border-radius: 999px; font-family: var(--f-title); font-size: 17px; line-height: 1.25;
+  color: #231A00; background: linear-gradient(180deg, #FFFBCC, #FFE15A 45%, #8FF0A0);
+  border: 2px solid #FFFBE0; box-shadow: 0 0 16px rgba(255, 224, 102, .85), 0 4px 14px rgba(0, 0, 0, .35);
+  white-space: nowrap; transition: opacity .1s ease, transform .16s cubic-bezier(.2, 1.5, .4, 1);
+}
+.sweet-badge.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.sweet-badge.max { font-size: 19px; background: linear-gradient(180deg, #FFF7B0, #FFC93C 45%, #FF9A3C); animation: sweetGlow .4s ease-in-out infinite alternate; }
+@keyframes sweetGlow {
+  from { box-shadow: 0 0 12px rgba(255, 224, 102, .7), 0 4px 14px rgba(0, 0, 0, .35); transform: translate(-50%, 0) scale(1); }
+  to { box-shadow: 0 0 26px rgba(255, 214, 80, 1), 0 0 46px rgba(255, 170, 60, .75), 0 4px 14px rgba(0, 0, 0, .35); transform: translate(-50%, 0) scale(1.09); }
+}
+.danger-edge {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .12s ease;
+  box-shadow: inset 0 0 26px 9px rgba(255, 64, 44, .8), inset 0 0 0 3px rgba(255, 96, 72, .9);
+}
+.danger-edge.show { opacity: 1; animation: dangerPulse .32s ease-in-out infinite alternate; }
+.danger-edge.crit { box-shadow: inset 0 0 46px 14px rgba(255, 54, 36, .92), inset 0 0 0 4px rgba(255, 110, 80, 1); }
+@keyframes dangerPulse { from { opacity: .4; } to { opacity: 1; } }
+.banner.tone-red .b-main { font-size: clamp(30px, 9.2vw, 50px); }
+.banner.surge { top: 41%; }
+
 /* ---------- wide ---------- */
 @media (min-width: 980px) {
   .topbar-inner { padding: 8px 20px 8px; }
@@ -601,13 +675,13 @@ html[lang="ja"] .dc-name { font-size: 15px; }
   /* Compact mobile fish view so the yellow action button always stays above the tab bar */
   .topbar-inner { padding: 5px 10px; }
   .topbar-row2 { margin-top: 3px; gap: 6px; }
-  .title-chip { min-height: 36px; padding: 0 11px; font-size: 14px; }
+  .title-chip { min-height: 44px; padding: 0 11px; font-size: 14px; }
   .brand-title { font-size: 17px; }
   .lang-seg { margin: -4px 0; }
   .lang-opt { font-size: 12.5px; }
   .stage { height: clamp(185px, 36dvh, 340px); }
   .controls { padding: 7px 12px 6px; gap: 7px; }
-  .mode-btn { min-height: 40px; }
+  .mode-btn { min-height: 44px; }
   .action-btn { min-height: 60px; padding: 7px 12px; border-radius: 18px; box-shadow: 0 5px 0 #A85E0C, 0 10px 20px rgba(0, 0, 0, .35); }
 }
 @media (max-width: 979px) and (max-height: 700px) {
@@ -662,6 +736,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
             </svg>
           </div>
           <div class="brand-text">
+            <span class="ver-badge" data-i18n="brand.ver">v2.2 손맛 UP</span>
             <div class="brand-title" data-i18n="brand.title">독도 바다낚시 대회</div>
             <div class="brand-sub" data-i18n="brand.sub">DOKDO FISHING DERBY</div>
           </div>
@@ -698,6 +773,9 @@ html[lang="ja"] .dc-name { font-size: 15px; }
           </div>
         </div>
         <div class="banner" id="banner" aria-live="polite"><div class="b-main"></div><div class="b-sub"></div></div>
+        <div class="danger-edge" id="dangerEdge" aria-hidden="true"></div>
+        <div class="sweet-badge" id="sweetBadge" aria-live="polite"></div>
+        <div class="struggle-badge" id="struggleBadge" aria-live="polite"></div>
         <div class="stage-hint" id="stageHint"></div>
         <div class="meter power" id="powerBar" aria-hidden="true">
           <div class="meter-label"><span data-i18n="meter.power">파워 캐스팅</span><span id="powerVal">0%</span></div>
@@ -707,9 +785,10 @@ html[lang="ja"] .dc-name { font-size: 15px; }
           </div>
         </div>
         <div class="meter tension" id="tensionBar" aria-hidden="true">
-          <div class="meter-label"><span id="tensLabel">장력 22%</span><span id="stamLabel">남은 거리 10.0 m</span></div>
+          <div class="meter-label"><span id="tensLabel">장력 22%</span><span class="sweet-chip" id="sweetChip"><b>SWEET</b><span id="sweetMul">×1.3</span></span><span id="stamLabel">남은 거리 10.0 m</span></div>
           <div class="meter-track">
-            <span class="z z-hold" data-i18n="meter.hold">감기</span><span class="z z-red" data-i18n="meter.red">위험!</span>
+            <span class="sweet-zone" aria-hidden="true"></span>
+            <span class="z z-sweet" data-i18n="meter.sweet">스윗</span><span class="z z-red" data-i18n="meter.red">위험!</span>
             <i class="needle" id="tensionNeedle"></i>
           </div>
           <div class="tens-hint" id="tensHint">누르면 감기 · 떼면 힘 빼기</div>
@@ -722,8 +801,14 @@ html[lang="ja"] .dc-name { font-size: 15px; }
           <button class="mode-btn" data-mode="free" type="button" aria-pressed="false" aria-label="자유 힐링 낚시 모드" data-i18n-aria="mode.freeAria"><span data-i18n="mode.free">🌊 자유 힐링 낚시</span></button>
         </div>
         <button class="action-btn" id="actionBtn" type="button" data-cls="cast">
+          <svg class="tension-ring" id="tensionRing" aria-hidden="true" focusable="false">
+            <rect class="tr-track" x="4" y="4" width="100" height="60" rx="24"></rect>
+            <rect class="tr-fill" x="4" y="4" width="100" height="60" rx="24" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></rect>
+          </svg>
+          <span class="a-fill" id="actionFill" aria-hidden="true"></span>
           <span class="a-main">🎣 낚싯대 던지기</span>
           <span class="a-sub">탭해서 캐스팅 시작</span>
+          <span class="a-prog" aria-hidden="true"><i id="actionProg"></i></span>
         </button>
         <div class="mini-row"><span id="equipMini">낚싯대 Lv.1 · 미끼 Lv.1 · 릴 Lv.1</span><span id="dexMini">도감 0/10</span></div>
       </div>
@@ -865,7 +950,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
      1.5 language (KO · EN · JA) — dfd_lang is written only when the user taps
      ====================================================================== */
   function detectLang() {
-    /* 🎣 (?v=169) 3D 전시관 오버레이 iframe — ?lang=ko|en|ja 로 전시관 언어를 받아 시작한다 */
+    /* 🎣 (?v=169·181) 3D 전시관 오버레이 iframe — ?lang=ko|en|ja 로 전시관 언어를 받아 시작한다 */
     var q = null;
     try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
     if (q === 'ko' || q === 'en' || q === 'ja') return q;
@@ -895,6 +980,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     ko: {
       'brand.title': '독도 바다낚시 대회',
       'brand.sub': 'DOKDO FISHING DERBY',
+      'brand.ver': 'v2.2 손맛 UP',
       'pts.aria': '대회 포인트',
       'sound.off': '소리 끄기', 'sound.on': '소리 켜기',
       'sound.toastOn': '소리 켜짐', 'sound.toastOff': '소리 꺼짐',
@@ -909,12 +995,17 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'hud.comboCount': function (n) { return n + '연속'; },
       'meter.power': '파워 캐스팅',
       'meter.short': 'SHORT', 'meter.good': 'GOOD', 'meter.perfect': 'PERFECT',
-      'meter.hold': '감기', 'meter.red': '위험!',
+      'meter.hold': '감기', 'meter.red': '위험!', 'meter.sweet': '스윗',
       'meter.tension': function (n) { return '장력 ' + n + '%'; },
       'meter.remain': function (r) { return '남은 거리 ' + r; },
-      'hint.reelDefault': '누르면 감기 · 떼면 힘 빼기',
-      'hint.reelHold': '감는 중… 장력이 빨간 존에 닿기 전에 떼세요!',
-      'hint.reelSurge': '쩌억! 버티는 중 — 떼어서 힘 빼세요!',
+      'hint.reelDefault': '누르면 감기 · 떼면 힘 빼기 · 초록 스윗존 콤보!',
+      'hint.reelHold': '감는 중… 빨간 존 전에 떼세요!',
+      'hint.reelSurge': '⚠️ 발악! 지금 떼면 힘 빼기 성공!',
+      'hint.reelDanger': '위험! 지금 떼세요 — 줄이 끊어져요!',
+      'hint.reelSweet': '스윗존! 지금 감으면 콤보 ×1.3~×1.5!',
+      'hint.reelFinal': '거의 다 왔다! 수면 돌파 직전!',
+      'badge.surge': '⚠️ 발악!', 'badge.dive': '⚠️ 처박기!',
+      'badge.sweetCombo': function (mul) { return '🔥 콤보 ×' + mul + '!'; },
       'mode.aria': '낚시 모드 선택',
       'mode.derby': '🏆 60초 스피드 대회',
       'mode.free': '🌊 자유 힐링 낚시',
@@ -939,7 +1030,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'act.biteMain': '⚡ 지금! 챔질!',
       'act.biteSub': '놓치기 전에 탭!',
       'act.reelMain': '누르고 있으면 감기',
-      'act.reelSub': '떼면 힘 빼기 · 빨간 존은 줄 끊김!',
+      'act.reelSub': '떼면 힘 빼기 · 초록 스윗존 콤보!',
+      'act.leapMain': '💦 물 밖으로!',
       'hint.idleDerby': '🏁 60초 대회 — 버튼을 눌러 시작!',
       'hint.idleFree': '바다를 향해 낚싯대를 던져 보세요!',
       'hint.flying': '척— 찌가 날아갑니다',
@@ -959,6 +1051,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'home.howtoHtml': '<li><b>캐스팅</b> — 오르내리는 파워 바를 <em class="hl">PERFECT</em>에서 멈추면 멀리, 그리고 희귀 확률 UP!</li>' +
         '<li><b>챔질</b> — 찌가 쪼옥! 빠질 때 <em class="hl">지금! 챔질!</em> 너무 빠르면 헛챔질, 늦으면 도망!</li>' +
         '<li><b>릴링</b> — 누르면 감기, 떼면 힘 빼기. 장력이 빨간 존에 머물면 줄이 끊겨요!</li>' +
+        '<li><b>손맛</b> — 발악할 땐 떼고, 초록 스윗스팟에서 감으면 콤보!</li>' +
         '<li><b>대회</b> — 60초 안에 콤보(×1.5 → ×2.0 → FEVER ×2.5)를 이어 점수를 불리세요!</li>',
       'dex.title': '독도 바다 도감',
       'dex.sub': '동해의 어종 10종을 모두 모아 보세요',
@@ -1012,7 +1105,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'tabs.aria': '주요 메뉴',
       'tab.fish': '낚시', 'tab.dex': '도감', 'tab.shop': '장비', 'tab.rank': '순위',
       'dl.save': '저장',
-      'float.surge': '쩌억!', 'float.nibble': '콕',
+      'float.surge': '쩌억!', 'float.nibble': '콕', 'float.letgo': '💨 힘 뺐다!', 'float.leapSplash': '첨벙!',
+      'float.sweetEnter': 'SWEET ×1.3', 'float.sweetMax': 'SWEET MAX ×1.5!', 'float.dragging': '거의 다 왔다!',
       'cast.main': function (q) { return q + '!'; },
       'cast.subPerfect': function (dist) { return 'PERFECT! ' + dist + 'm · 희귀 확률 +35%'; },
       'cast.subGood': function (dist) { return 'GOOD! ' + dist + 'm'; },
@@ -1025,6 +1119,14 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'banner.escapeSub': '타이밍을 놓쳐 물고기가 달아났어요',
       'banner.hookSub': function (name, cm) { return name + (cm > 0 ? ' · ' + cm + ' cm' : '') + ' — 줄다리기 시작!'; },
       'banner.snapSub': '줄이 끊어졌어요! 낚싯대를 강화하면 더 버틸 수 있어요',
+      'banner.leapMain': '월척!',
+      'banner.surgeMain': '✋ 잠깐 떼기!',
+      'banner.surgeSub': '⚠️ 발악! 지금 떼면 힘 빼기 성공!',
+      'banner.diveSub': '⚠️ 처박기! 지금 떼면 힘 빼기 성공!',
+      'banner.letgoMain': function (p) { return '💨 힘 뺐다! +' + p + '%'; },
+      'banner.letgoSub': '발악을 흘려보냈다! 남은 거리가 확 줄었다!',
+      'banner.finalMain': '거의 다 왔다!',
+      'banner.finalSub': '수면 직전! 마지막 힘을 쏟아라!',
       'banner.titleMain': '칭호 해금!',
       'banner.titleSub': function (ico, name, cond) { return ico + ' ' + name + ' — ' + cond; },
       'banner.derbyMain': '60초 대회 시작!',
@@ -1091,6 +1193,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     en: {
       'brand.title': 'Dokdo Fishing Derby',
       'brand.sub': 'EAST SEA · KOREA',
+      'brand.ver': 'v2.2 FEEL UP',
       'pts.aria': 'Derby points',
       'sound.off': 'Mute sound', 'sound.on': 'Unmute sound',
       'sound.toastOn': 'Sound on', 'sound.toastOff': 'Sound off',
@@ -1105,12 +1208,17 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'hud.comboCount': function (n) { return n + ' combo'; },
       'meter.power': 'Power Cast',
       'meter.short': 'SHORT', 'meter.good': 'GOOD', 'meter.perfect': 'PERFECT',
-      'meter.hold': 'Reel', 'meter.red': 'Danger!',
+      'meter.hold': 'Reel', 'meter.red': 'Danger!', 'meter.sweet': 'SWEET',
       'meter.tension': function (n) { return 'Tension ' + n + '%'; },
       'meter.remain': function (r) { return 'Left ' + r; },
-      'hint.reelDefault': 'Hold to reel · release to ease off',
-      'hint.reelHold': 'Reeling… release before tension hits the red zone!',
-      'hint.reelSurge': 'It surges! Hold on — release to ease off!',
+      'hint.reelDefault': 'Hold = reel · release = ease · green sweet spot = combo!',
+      'hint.reelHold': 'Reeling… release before the red zone!',
+      'hint.reelSurge': '⚠️ It fights! Release now to tire it out!',
+      'hint.reelDanger': 'Danger! Release now — the line is about to snap!',
+      'hint.reelSweet': 'Sweet spot! Reel now for combo ×1.3–×1.5!',
+      'hint.reelFinal': 'Almost there! About to break the surface!',
+      'badge.surge': '⚠️ Fighting!', 'badge.dive': '⚠️ Diving!',
+      'badge.sweetCombo': function (mul) { return '🔥 COMBO ×' + mul + '!'; },
       'mode.aria': 'Choose fishing mode',
       'mode.derby': '🏆 60s Speed Derby',
       'mode.free': '🌊 Free Fishing',
@@ -1135,7 +1243,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'act.biteMain': '⚡ Now! Hook it!',
       'act.biteSub': 'Tap before it gets away!',
       'act.reelMain': 'Hold to reel in',
-      'act.reelSub': 'Release to ease off · red zone snaps the line!',
+      'act.reelSub': 'Release to ease · combo in green sweet spot!',
+      'act.leapMain': '💦 Out of the water!',
       'hint.idleDerby': '🏁 60s Derby — press the button to start!',
       'hint.idleFree': 'Cast your rod out to the sea!',
       'hint.flying': 'Chuk — the bobber flies out',
@@ -1155,6 +1264,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'home.howtoHtml': '<li><b>Casting</b> — Stop the moving power bar on <em class="hl">PERFECT</em> to cast far and boost rare odds!</li>' +
         '<li><b>Hooking</b> — When the bobber dips, tap <em class="hl">Now! Hook it!</em> Too fast is an empty hook; too late and it gets away!</li>' +
         '<li><b>Reeling</b> — Hold to reel, release to ease off. If tension stays in the red zone, the line snaps!</li>' +
+        '<li><b>Feel</b> — Release when it fights, reel in the green sweet spot for a combo!</li>' +
         '<li><b>Derby</b> — Chain combos (×1.5 → ×2.0 → FEVER ×2.5) within 60 seconds to pile up points!</li>',
       'dex.title': 'Dokdo Sea Dex',
       'dex.sub': 'Collect all 10 species of the East Sea',
@@ -1208,7 +1318,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'tabs.aria': 'Main menu',
       'tab.fish': 'Fish', 'tab.dex': 'Dex', 'tab.shop': 'Gear', 'tab.rank': 'Rank',
       'dl.save': 'Save',
-      'float.surge': 'Surge!', 'float.nibble': 'nibble',
+      'float.surge': 'Surge!', 'float.nibble': 'nibble', 'float.letgo': '💨 Slack given!', 'float.leapSplash': 'SPLASH!',
+      'float.sweetEnter': 'SWEET ×1.3', 'float.sweetMax': 'SWEET MAX ×1.5!', 'float.dragging': 'Almost there!',
       'cast.main': function (q) { return q + '!'; },
       'cast.subPerfect': function (dist) { return 'PERFECT! ' + dist + 'm · rare odds +35%'; },
       'cast.subGood': function (dist) { return 'GOOD! ' + dist + 'm'; },
@@ -1221,6 +1332,14 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'banner.escapeSub': 'You missed the timing and the fish got away',
       'banner.hookSub': function (name, cm) { return name + (cm > 0 ? ' · ' + cm + ' cm' : '') + ' — the tug-of-war begins!'; },
       'banner.snapSub': 'The line snapped! Upgrade your rod to hold on longer',
+      'banner.leapMain': 'CATCH!',
+      'banner.surgeMain': '✋ Let go now!',
+      'banner.surgeSub': '⚠️ It fights! Release to tire it out!',
+      'banner.diveSub': '⚠️ Diving! Release to tire it out!',
+      'banner.letgoMain': function (p) { return '💨 Slack given! +' + p + '%'; },
+      'banner.letgoSub': 'You let it run — the line is suddenly much shorter!',
+      'banner.finalMain': 'Almost there!',
+      'banner.finalSub': 'Just before the surface! Give it everything!',
       'banner.titleMain': 'Title unlocked!',
       'banner.titleSub': function (ico, name, cond) { return ico + ' ' + name + ' — ' + cond; },
       'banner.derbyMain': '60s Derby start!',
@@ -1287,6 +1406,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     ja: {
       'brand.title': '独島 海釣り大会',
       'brand.sub': 'DOKDO FISHING DERBY',
+      'brand.ver': 'v2.2 手応えUP',
       'pts.aria': '大会ポイント',
       'sound.off': '音を消す', 'sound.on': '音を出す',
       'sound.toastOn': 'サウンドON', 'sound.toastOff': 'サウンドOFF',
@@ -1301,12 +1421,17 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'hud.comboCount': function (n) { return n + '連続'; },
       'meter.power': 'パワーキャスト',
       'meter.short': 'ショート', 'meter.good': 'グッド', 'meter.perfect': 'パーフェクト',
-      'meter.hold': '巻き', 'meter.red': '危険！',
+      'meter.hold': '巻き', 'meter.red': '危険！', 'meter.sweet': 'スイート',
       'meter.tension': function (n) { return 'テンション ' + n + '%'; },
       'meter.remain': function (r) { return '残り ' + r; },
-      'hint.reelDefault': '押すと巻き取り・離すと力抜き',
-      'hint.reelHold': '巻き取り中…テンションが赤ゾーンに届く前に離そう！',
-      'hint.reelSurge': 'ググッ！踏ん張り中 ― 離して力を抜こう！',
+      'hint.reelDefault': '押すと巻き・離すと力抜き・緑スイートでコンボ！',
+      'hint.reelHold': '巻き取り中…赤ゾーン前に離そう！',
+      'hint.reelSurge': '⚠️ 暴れ！今離すと力抜き成功！',
+      'hint.reelDanger': '危険！今離して — 糸が切れそう！',
+      'hint.reelSweet': 'スイートゾーン！今巻くとコンボ ×1.3〜×1.5！',
+      'hint.reelFinal': 'もうすぐだ！水面突破目前！',
+      'badge.surge': '⚠️ 暴れ！', 'badge.dive': '⚠️ 潜り！',
+      'badge.sweetCombo': function (mul) { return '🔥 コンボ ×' + mul + '!'; },
       'mode.aria': '釣りモード選択',
       'mode.derby': '🏆 60秒スピード大会',
       'mode.free': '🌊 自由ヒーリング釣り',
@@ -1331,7 +1456,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'act.biteMain': '⚡ 今だ！合わせ！',
       'act.biteSub': '逃げられる前にタップ！',
       'act.reelMain': '押している間は巻き取り',
-      'act.reelSub': '離すと力抜き・赤ゾーンは糸切れ！',
+      'act.reelSub': '離すと力抜き・緑スイートでコンボ！',
+      'act.leapMain': '💦 水面へ！',
       'hint.idleDerby': '🏁 60秒大会 ― ボタンを押してスタート！',
       'hint.idleFree': '海に向かって釣り竿を投げてみよう！',
       'hint.flying': 'シュッ―ウキが飛んでいきます',
@@ -1351,6 +1477,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'home.howtoHtml': '<li><b>キャスト</b> — 上下するパワーバーを <em class="hl">PERFECT</em> で止めると遠くへ、さらにレア確率 UP！</li>' +
         '<li><b>合わせ</b> — ウキがスッと沈んだら <em class="hl">今だ！合わせ！</em> 早すぎると空振り、遅れると逃げられる！</li>' +
         '<li><b>巻き取り</b> — 押すと巻き取り、離すと力抜き。テンションが赤ゾーンに留まると糸が切れます！</li>' +
+        '<li><b>手応え</b> — 暴れたら離し、緑のスイートスポットで巻くとコンボ！</li>' +
         '<li><b>大会</b> — 60秒以内にコンボ（×1.5 → ×2.0 → FEVER ×2.5）をつないでスコアを伸ばそう！</li>',
       'dex.title': '独島の海 図鑑',
       'dex.sub': '東海の魚10種をすべて集めよう',
@@ -1404,7 +1531,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'tabs.aria': 'メインメニュー',
       'tab.fish': '釣り', 'tab.dex': '図鑑', 'tab.shop': '装備', 'tab.rank': '順位',
       'dl.save': '保存',
-      'float.surge': 'ググッ！', 'float.nibble': 'コクッ',
+      'float.surge': 'ググッ！', 'float.nibble': 'コクッ', 'float.letgo': '💨 力抜き成功！', 'float.leapSplash': 'ザブーン！',
+      'float.sweetEnter': 'SWEET ×1.3', 'float.sweetMax': 'SWEET MAX ×1.5!', 'float.dragging': 'もうすぐだ！',
       'cast.main': function (q) { return ({ PERFECT: 'パーフェクト！', GOOD: 'グッド！', SHORT: 'ショート…' })[q] || (q + '！'); },
       'cast.subPerfect': function (dist) { return 'パーフェクト！' + dist + 'm・レア確率 +35%'; },
       'cast.subGood': function (dist) { return 'グッド！' + dist + 'm'; },
@@ -1417,6 +1545,14 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       'banner.escapeSub': 'タイミングを逃して魚が逃げました',
       'banner.hookSub': function (name, cm) { return name + (cm > 0 ? '・' + cm + ' cm' : '') + ' ― 綱引き開始！'; },
       'banner.snapSub': '糸が切れました！釣り竿を強化すればもっと耐えられます',
+      'banner.leapMain': '釣り上げ！',
+      'banner.surgeMain': '✋ 今すぐ離して！',
+      'banner.surgeSub': '⚠️ 暴れ！今離すと力抜き成功！',
+      'banner.diveSub': '⚠️ 潜り！今離すと力抜き成功！',
+      'banner.letgoMain': function (p) { return '💨 力抜き成功！+' + p + '%'; },
+      'banner.letgoSub': '暴れを流した！残り距離がぐっと縮んだ！',
+      'banner.finalMain': 'もうすぐだ！',
+      'banner.finalSub': '水面直前！最後の力を振り絞れ！',
       'banner.titleMain': '称号解除！',
       'banner.titleSub': function (ico, name, cond) { return ico + ' ' + name + ' ― ' + cond; },
       'banner.derbyMain': '60秒大会スタート！',
@@ -1524,6 +1660,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     hudCache.tension = -1; hudCache.rem = ''; hudCache.hold = ''; hudCache.power = -1;
     hudCache.comboOn = null; hudCache.combo = -1; hudCache.comboLabel = ''; hudCache.comboCount = '';
     hudCache.dscore = ''; hudCache.timerOn = null; hudCache.danger = null; hudCache.timer = '';
+    hudCache.sweetKey = ''; hudCache.reelPct = -1; hudCache.badge = null;
+    hudCache.ringOff = null; hudCache.ringCls = null; hudCache.swCls = null; hudCache.swTxt = null; hudCache.edgeCls = null;
     frameHud();
     $('#tensLabel').textContent = T('meter.tension')(22);
     $('#stamLabel').textContent = T('meter.remain')('10.0 m');
@@ -1717,7 +1855,11 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     biteT: 0, biteDur: 1.2,
     fish: null,
     tension: 22, stamina: 10, progress: 0, holding: false,
-    surge: false, surgeT: 0, nextSurge: 1.2, redT: 0, tickT: 0, fxT: 0,
+    surge: false, surgeT: 0, surgeDur: 0, surgeKind: 'surge', surgeAwarded: false, lungeDir: 1,
+    nextSurge: 1.2, redT: 0, tickT: 0, fxT: 0, wakeRipT: 0, dragT: 0, vibT: 0.15,
+    bend: 0, bendV: 0, shake: 0, shakeAmp: 0, kick: 0, zoom: 1, sweetFxT: 0, surgePulseT: 0,
+    sweetOn: false, sweetCombo: 0, sweetMaxed: false, sweetPulse: 0, finalPush: false,
+    leapT: 0, leapDur: 0.95, leapData: null,
     combo: 0,
     derby: { active: false, time: 60, score: 0, catches: 0, best: null, maxCombo: 0, timeUp: false, pendingEnd: false },
     sea: 'clear', nextSeaChange: 30,
@@ -1749,7 +1891,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
   function tone(freq, dur, type, vol, slideTo, delay) {
     var c = getCtx(); if (!c) return;
     try {
-      var v = Math.min(0.038, Math.max(0.0002, vol));
+      var v = Math.min(0.16, Math.max(0.0002, vol));
       var t0 = c.currentTime + (delay || 0);
       var o = c.createOscillator(), g = c.createGain();
       o.type = type || 'sine';
@@ -1762,22 +1904,67 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       o.start(t0); o.stop(t0 + dur + 0.04);
     } catch (e) {}
   }
-  /* Vibration disabled so Android motor buzz never creates noise or screen shake */
-  function vibrate() {}
+  /* short filtered-noise burst: splash, reel gear rattle, drag buzz (synthesized, no files) */
+  function noise(dur, vol, ftype, f0, f1, delay, q) {
+    var c = getCtx(); if (!c) return;
+    try {
+      if (!noiseBuf) {
+        var len = Math.max(1, Math.floor(c.sampleRate * 0.6));
+        noiseBuf = c.createBuffer(1, len, c.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var t0 = c.currentTime + (delay || 0);
+      var src = c.createBufferSource(); src.buffer = noiseBuf;
+      var flt = c.createBiquadFilter();
+      flt.type = ftype || 'bandpass';
+      flt.frequency.setValueAtTime(f0, t0);
+      if (f1) flt.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t0 + dur);
+      flt.Q.value = q || 1.1;
+      var g = c.createGain();
+      var v = Math.min(0.16, Math.max(0.0002, vol));
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(v, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(flt); flt.connect(g); g.connect(c.destination);
+      src.start(t0, Math.random() * 0.3); src.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  /* Haptics: short, rate-limited pulses only. Off when sound is muted; never spams the motor. */
+  var lastVibAt = 0;
+  function vibrate(pat, important) {
+    if (!S.sound || !navigator.vibrate) return;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!important && now - lastVibAt < 40) return;
+    lastVibAt = now;
+    try { navigator.vibrate(pat); } catch (e) {}
+  }
+  var reelTickAlt = false;
   var sfx = {
     click: function () { tone(560, 0.04, 'sine', 0.025); },
     whoosh: function () { tone(360, 0.12, 'sine', 0.028, 660); },
-    splash: function (big) { tone(big ? 280 : 340, big ? 0.16 : 0.12, 'sine', 0.03, 140); },
-    nibble: function () { tone(660, 0.035, 'sine', 0.022); },
-    bite: function () { tone(620, 0.07, 'sine', 0.035, 820); tone(820, 0.08, 'sine', 0.032, 980, 0.09); },
+    splash: function (big) { noise(big ? 0.22 : 0.14, big ? 0.06 : 0.04, 'lowpass', 950, 280, 0, 0.7); tone(big ? 280 : 340, big ? 0.16 : 0.12, 'sine', 0.045, 140); },
+    nibble: function () { tone(660, 0.035, 'sine', 0.028); },
+    bite: function () { tone(620, 0.07, 'triangle', 0.07, 820); tone(820, 0.09, 'triangle', 0.065, 1040, 0.09); },
     tick: function () {},
-    surge: function () { tone(240, 0.12, 'sine', 0.024, 160); },
-    hook: function () { tone(440, 0.08, 'sine', 0.034, 780); },
+    reelTick: function () {
+      reelTickAlt = !reelTickAlt;
+      noise(0.032, 0.055, 'bandpass', reelTickAlt ? 1550 : 1150, 0, 0, 2.4);
+      tone(reelTickAlt ? 820 : 660, 0.03, 'triangle', 0.05, 540);
+    },
+    sweetTick: function () { tone(820, 0.055, 'sine', 0.045, 1120); },
+    sweetMax: function () { tone(880, 0.09, 'triangle', 0.065, 1320); tone(1320, 0.12, 'sine', 0.055, 1760, 0.07); tone(1760, 0.16, 'sine', 0.04, null, 0.13); },
+    drag: function () { noise(0.24, 0.05, 'bandpass', 1500, 2500, 0, 3.2); tone(1250, 0.22, 'sawtooth', 0.022, 2100); },
+    letgo: function () { noise(0.18, 0.045, 'highpass', 900, 400, 0, 0.8); tone(560, 0.13, 'sine', 0.06, 260); tone(1040, 0.14, 'sine', 0.05, null, 0.08); },
+    push: function () { tone(320, 0.2, 'triangle', 0.06, 780); noise(0.24, 0.04, 'bandpass', 500, 1400, 0, 1.2); },
+    leap: function () { noise(0.5, 0.11, 'lowpass', 1500, 260, 0, 0.7); tone(520, 0.2, 'sine', 0.075, 150); tone(880, 0.1, 'triangle', 0.06, 1320, 0.06); noise(0.14, 0.07, 'bandpass', 2400, 0, 0.3, 1.6); },
+    surge: function () { tone(300, 0.12, 'triangle', 0.06, 190); tone(300, 0.12, 'triangle', 0.05, 190, 0.14); },
+    hook: function () { tone(440, 0.08, 'sine', 0.06, 880); noise(0.08, 0.035, 'bandpass', 900, 0, 0, 1.4); },
     catchFish: function (rank) {
       var notes = rank >= 4 ? [523, 659, 784, 1047] : rank >= 2 ? [523, 659, 784] : [523, 659];
-      notes.forEach(function (f, i) { tone(f, 0.13, 'sine', 0.034, null, i * 0.08); });
+      notes.forEach(function (f, i) { tone(f, 0.14, 'triangle', 0.06, null, i * 0.08); });
     },
-    snap: function () { tone(320, 0.18, 'sine', 0.03, 140); },
+    snap: function () { tone(320, 0.18, 'sine', 0.06, 140); noise(0.12, 0.05, 'highpass', 1200, 400, 0, 0.8); },
     miss: function () { tone(280, 0.12, 'sine', 0.028, 180); },
     buy: function () { tone(620, 0.07, 'sine', 0.032); tone(880, 0.12, 'sine', 0.032, null, 0.075); },
     fever: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.1, 'sine', 0.028, null, i * 0.065); }); },
@@ -1991,10 +2178,15 @@ html[lang="ja"] .dc-name { font-size: 15px; }
   /* ======================================================================
      9. drawing
      ====================================================================== */
+  function rodShakeOffset(W, H) {
+    if ((G.state !== 'reeling' && G.state !== 'bite') || G.shake < 0.01) return { x: 0, y: 0 };
+    var f = G.surge ? 1.6 : 1;
+    return { x: Math.sin(V.t * 71 * f) * G.shake * W * 0.02, y: Math.cos(V.t * 57 * f) * G.shake * H * 0.02 };
+  }
   function getRodTip(W, H) {
-    var tension = G.state === 'reeling' ? G.tension : 0;
-    var b = tension / 100;
-    return { x: W * 0.73 - b * W * 0.045, y: H * 0.14 + b * H * 0.06 };
+    var bend = (G.state === 'reeling' || G.state === 'leap' || G.state === 'bite') ? G.bend : 0;
+    var so = rodShakeOffset(W, H);
+    return { x: W * 0.73 - bend * W * 0.135 + so.x, y: H * 0.14 + bend * H * 0.15 + so.y };
   }
   function qpt(x0, y0, cx, cy, x1, y1, t) {
     var u = 1 - t;
@@ -2113,8 +2305,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       var p = clamp(r.age / r.dur, 0, 1);
       var rad = r.maxR * (0.25 + 0.75 * p);
       var a = (1 - p) * 0.6;
-      ctx.strokeStyle = 'rgba(240,250,255,' + a.toFixed(3) + ')';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = (r.color || 'rgba(240,250,255,') + a.toFixed(3) + ')';
+      ctx.lineWidth = r.w || 1.8;
       ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * 0.36, 0, 0, 6.3); ctx.stroke();
     }
   }
@@ -2213,10 +2405,10 @@ html[lang="ja"] .dc-name { font-size: 15px; }
 
   function drawRod(t, W, H, tip) {
     var sk = skins();
-    var tension = G.state === 'reeling' ? G.tension : 0;
-    var b = tension / 100;
+    var b = (G.state === 'reeling' || G.state === 'leap') ? G.bend : 0;
+    var so = rodShakeOffset(W, H);
     var hx = W - 6, hy = H + 10;
-    var cx = W * 0.90 - b * W * 0.02, cy = H * 0.42 - b * H * 0.03;
+    var cx = W * 0.90 - b * W * 0.075 + so.x * 0.5, cy = H * 0.42 - b * H * 0.085 + so.y * 0.5;
     ctx.lineCap = 'round';
     // main rod
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(cx, cy, tip.x, tip.y);
@@ -2259,6 +2451,94 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     }
   }
 
+  /* ---------- hooked fish & leap finale art ---------- */
+  var FISH_COLORS = {
+    C: { main: '#8FD3E8', belly: '#E6F6FC', dark: '#245F7C' },
+    B: { main: '#FFC95E', belly: '#FFF0C4', dark: '#9C5A0E' },
+    A: { main: '#FF9B78', belly: '#FFE0D0', dark: '#9E3520' },
+    S: { main: '#C3A2FF', belly: '#EDE2FF', dark: '#5436AE' },
+    '전설': { main: '#FFE066', belly: '#FFF7C8', dark: '#A87400' }
+  };
+  function fishPal(def) {
+    if (def && FISH_COLORS[def.grade]) return FISH_COLORS[def.grade];
+    if (def && def.id === 'chest') return { main: '#D69A5C', belly: '#F2C98F', dark: '#7A4A1B' };
+    return { main: '#9A8878', belly: '#C9BCB0', dark: '#4F4237' };
+  }
+  function drawFishBody(x, y, len, ang, def, full, alpha) {
+    var pl = fishPal(def);
+    var L = len, Hh = len * 0.3;
+    var wig = Math.sin(V.t * (G.surge ? 24 : 9)) * 0.32;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(ang);
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.fillStyle = full ? pl.dark : 'rgba(3,22,36,1)';
+    ctx.save(); ctx.translate(-L * 0.42, 0); ctx.rotate(wig);
+    ctx.beginPath(); ctx.moveTo(L * 0.05, 0); ctx.lineTo(-L * 0.3, -Hh * 1.15); ctx.quadraticCurveTo(-L * 0.2, 0, -L * 0.3, Hh * 1.15); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(L * 0.14, -Hh * 0.72); ctx.quadraticCurveTo(-L * 0.02, -Hh * 1.8, -L * 0.2, -Hh * 0.62); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(L * 0.16, Hh * 0.35); ctx.quadraticCurveTo(L * 0.02, Hh * 1.25, -L * 0.12, Hh * 0.55); ctx.closePath(); ctx.fill();
+    var bg = ctx.createLinearGradient(0, -Hh, 0, Hh);
+    if (full) { bg.addColorStop(0, pl.dark); bg.addColorStop(0.36, pl.main); bg.addColorStop(0.74, pl.belly); bg.addColorStop(1, pl.main); }
+    else { bg.addColorStop(0, 'rgba(3,22,36,1)'); bg.addColorStop(1, 'rgba(3,22,36,1)'); }
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.5, 0);
+    ctx.bezierCurveTo(L * 0.34, -Hh, -L * 0.16, -Hh * 0.98, -L * 0.44, 0);
+    ctx.bezierCurveTo(-L * 0.16, Hh * 0.98, L * 0.34, Hh, L * 0.5, 0);
+    ctx.fill();
+    if (full) {
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(L * 0.33, -Hh * 0.12, Hh * 0.24, 0, 6.3); ctx.fill();
+      ctx.fillStyle = '#0B1D2C'; ctx.beginPath(); ctx.arc(L * 0.34, -Hh * 0.12, Hh * 0.12, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = pl.dark; ctx.lineWidth = Math.max(1, len * 0.02);
+      ctx.beginPath(); ctx.arc(L * 0.2, 0, Hh * 0.5, -1.0, 1.0); ctx.stroke();
+    } else {
+      ctx.strokeStyle = 'rgba(220,248,255,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function spawnLeapFx(x, y) {
+    spawnFoam(x, y + 2, 12, 1.3);
+    spawnSplash(x, y + 2, 62, 2.3);
+    spawnRipple(x, y, 96, 1.1);
+    spawnRipple(x, y, 62, 0.75, 'rgba(255,236,170,', 2.6);
+    spawnRipple(x, y, 34, 0.5, 'rgba(255,250,220,', 2.2);
+    for (var i = 0; i < 14; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, sp = 140 + Math.random() * 230;
+      V.particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 440, life: 0.7 + Math.random() * 0.5, max: 1.2, r: 2 + Math.random() * 2.8, color: 'rgba(255,244,190,', star: Math.random() < 0.55 });
+    }
+  }
+  function drawLeap(t, W, H) {
+    var d = G.leapData; if (!d) return;
+    var def = d.f.def;
+    var p = clamp(G.leapT / G.leapDur, 0, 1);
+    var bx = V.bobber.cx || V.bobber.tx, by = V.bobber.cy || V.bobber.ty;
+    var arc = Math.sin(Math.min(1, p * 1.08) * Math.PI);
+    var x = bx - 8 + Math.sin(p * Math.PI) * 30 + p * 16;
+    var y = by - 6 - arc * H * 0.42;
+    var ang = -0.55 - arc * 1.15 + p * 2.4;
+    var sc = 0.85 + arc * 0.75;
+    // radial burst rays behind the leaping fish
+    var burst = Math.max(0, 1 - p * 1.5);
+    if (burst > 0.02) {
+      ctx.save(); ctx.translate(x, y + 14); ctx.strokeStyle = 'rgba(255,246,200,' + (0.75 * burst).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (var k = 0; k < 10; k++) {
+        var ra = k * Math.PI * 2 / 10 + t * 1.2;
+        ctx.beginPath(); ctx.moveTo(Math.cos(ra) * 34 * sc, Math.sin(ra) * 26 * sc); ctx.lineTo(Math.cos(ra) * (52 + 18 * burst) * sc, Math.sin(ra) * (40 + 14 * burst) * sc); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    var gg = ctx.createRadialGradient(x, y + 20, 2, x, y + 20, 84 * sc);
+    gg.addColorStop(0, 'rgba(255,244,200,' + (0.42 * (1 - p)).toFixed(3) + ')');
+    gg.addColorStop(1, 'rgba(255,244,200,0)');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y + 20, 84 * sc, 0, 6.3); ctx.fill();
+    drawFishBody(x, y, 58 + 34 * sc, ang, def, true, 1);
+    for (var i = 0; i < 4; i++) {
+      var sp = 0.5 + 0.5 * Math.sin(t * 14 + i * 2.1);
+      drawSparkle(x + (i % 2 ? 30 : -28) * sc, y - 18 + i * 9, 6 + 5 * sp, 1, 'rgba(255,246,190,' + (0.95 * (1 - p * 0.6) * sp).toFixed(2) + ')');
+    }
+  }
+
   function drawLineAndBobber(t, W, H, tip) {
     var B = V.bobber;
     var bx, by, bs;
@@ -2279,6 +2559,15 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(bx, by); ctx.stroke();
       drawBobber(bx, by, bs);
       B.cx = bx; B.cy = by;
+      return;
+    }
+    if (G.state === 'leap') {
+      bx = B.cx || B.tx; by = B.cy || B.ty; bs = B.scale;
+      ctx.strokeStyle = 'rgba(242,251,255,.55)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+      ctx.quadraticCurveTo((tip.x + bx) / 2, (tip.y + by) / 2 + 14, bx, by - 9);
+      ctx.stroke();
+      drawBobber(bx, by, bs);
       return;
     }
     if (G.state === 'waiting' || G.state === 'bite' || G.state === 'reeling') {
@@ -2303,21 +2592,88 @@ html[lang="ja"] .dc-name { font-size: 15px; }
         ctx.beginPath(); ctx.ellipse(bx, by + 4, br, br * 0.38, 0, 0, 6.3); ctx.stroke();
       } else {
         var pr = clamp(G.progress / G.stamina, 0, 1);
-        bx = lerp(B.tx, W * 0.86, pr);
-        by = lerp(B.ty, H * 0.80, pr) + Math.sin(t * 26) * 1.6 * (G.surge ? 2.2 : 1) + Math.sin(t * 3) * 1.5;
-        bs = lerp(B.scale, 1.15, pr);
-        ctx.strokeStyle = 'rgba(255,255,255,.9)';
-        ctx.lineWidth = 1.6 + G.tension / 100 * 1.4;
-        ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(bx, by - 9); ctx.stroke();
+        var prE = ease(pr);
+        var hz = H * 0.38;
+        var lunge = G.lungeDir || 1;
+        bx = lerp(B.tx, W * 0.84, prE);
+        by = lerp(B.ty, H * 0.56, prE) + Math.sin(t * 26) * 2 * (G.surge ? 2.8 : 1) + Math.sin(t * 3) * 1.4;
+        bs = lerp(B.scale, 1.12, pr);
+        var taut = G.holding || G.tension > 42 || G.surge;
+        var jit = G.tension > 70 ? Math.sin(t * 58) * (G.tension - 70) * 0.055 : 0;
+        ctx.lineCap = 'round';
+        // hooked fish: large dark silhouette rising to the surface, thrashing harder as progress fills
+        var fLen = 46 + 64 * prE + (G.surge ? 8 : 0);
+        var fx = lerp(B.tx + 26, bx - 26, prE) + (G.surge ? Math.sin(t * 27) * 24 * lunge : Math.sin(t * 5) * 4 + Math.sin(t * 13) * 2 * prE);
+        var fy = lerp(hz + (H - hz) * 0.5, by + 12, prE) + (G.surge && G.surgeKind === 'dive' ? 16 : 0) + Math.sin(t * (G.surge ? 19 : 8)) * (G.surge ? 7 : 2.5 + 2 * prE);
+        var fang = Math.atan2((by + 2) - fy, bx - fx) * 0.75 - 0.15 + (G.surge ? Math.sin(t * 24) * 0.32 : Math.sin(t * 6) * 0.08);
+        // soft halo so the silhouette pops against the sea
+        var fh = ctx.createRadialGradient(fx, fy, 4, fx, fy, fLen * 0.8);
+        fh.addColorStop(0, 'rgba(180,240,255,' + (0.16 + 0.14 * prE).toFixed(3) + ')');
+        fh.addColorStop(1, 'rgba(180,240,255,0)');
+        ctx.fillStyle = fh; ctx.beginPath(); ctx.arc(fx, fy, fLen * 0.8, 0, 6.3); ctx.fill();
+        ctx.strokeStyle = 'rgba(230,246,255,.42)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(bx, by + 2); ctx.lineTo(fx + fLen * 0.28, fy - fLen * 0.1); ctx.stroke();
+        drawFishBody(fx, fy, fLen, fang, G.fish ? G.fish.def : null, false, 0.5 + 0.32 * prE);
+        // white wake arcs trailing around the fish/bobber as it nears the surface
+        if (G.holding || G.surge || G.finalPush) {
+          var wA = G.surge ? 0.75 : 0.4 + 0.3 * prE;
+          ctx.strokeStyle = 'rgba(240,252,255,' + wA.toFixed(2) + ')'; ctx.lineWidth = 2.4;
+          var wy = Math.min(fy, by + 4) + 4;
+          var wr = fLen * 0.55 + Math.sin(t * 20) * 3;
+          ctx.beginPath(); ctx.ellipse(fx + 6, wy, wr * 1.25, wr * 0.36, 0, 0.15, Math.PI - 0.15); ctx.stroke();
+          ctx.strokeStyle = 'rgba(240,252,255,' + (wA * 0.5).toFixed(2) + ')'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(fx + 6, wy, wr * 1.7 + Math.sin(t * 15) * 4, wr * 0.5, 0, 0.2, Math.PI - 0.2); ctx.stroke();
+        }
+        // surface-breaking water column on the final push
+        if (G.finalPush) {
+          var colH = (30 + 16 * Math.sin(t * 21)) * (0.6 + 0.5 * pr);
+          var cg = ctx.createLinearGradient(bx, by + 4, bx, by - colH);
+          cg.addColorStop(0, 'rgba(240,252,255,.9)'); cg.addColorStop(1, 'rgba(240,252,255,0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.moveTo(bx - 8 * bs, by + 4);
+          ctx.quadraticCurveTo(bx - 12 * bs, by - colH * 0.55, bx - 2 + Math.sin(t * 24) * 3, by - colH);
+          ctx.quadraticCurveTo(bx + 10 * bs, by - colH * 0.5, bx + 8 * bs, by + 4);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.85)';
+          for (var dk = 0; dk < 4; dk++) {
+            var dky = by - colH * (0.35 + dk * 0.18) - Math.sin(t * 16 + dk) * 4;
+            ctx.beginPath(); ctx.arc(bx + Math.sin(t * 13 + dk * 2) * (10 + dk * 3), dky, 2.2 - dk * 0.3, 0, 6.3); ctx.fill();
+          }
+        }
+        if (taut) {
+          var hot = G.tension >= 80;
+          var surging = G.surge;
+          var lg = ctx.createLinearGradient(tip.x, tip.y, bx, by - 9);
+          if (surging) { lg.addColorStop(0, 'rgba(255,236,170,.98)'); lg.addColorStop(0.5, 'rgba(255,120,80,.98)'); lg.addColorStop(1, 'rgba(255,224,150,.98)'); }
+          else if (hot) { lg.addColorStop(0, 'rgba(255,246,206,.97)'); lg.addColorStop(0.5, 'rgba(255,200,86,.97)'); lg.addColorStop(1, 'rgba(255,236,170,.97)'); }
+          else { lg.addColorStop(0, 'rgba(242,251,255,.92)'); lg.addColorStop(1, 'rgba(242,251,255,.82)'); }
+          ctx.strokeStyle = lg;
+          ctx.lineWidth = 1.8 + G.tension / 100 * 2.2 + (G.surge ? 0.8 : 0);
+          if (hot || surging) { ctx.shadowColor = surging ? 'rgba(255,130,90,.95)' : 'rgba(255,214,110,.9)'; ctx.shadowBlur = surging ? 11 : 8; }
+          ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+          ctx.quadraticCurveTo((tip.x + bx) / 2 + jit, (tip.y + by) / 2 - 3 + (G.surge ? Math.sin(t * 30) * 3 : 0), bx, by - 9);
+          ctx.stroke();
+          ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+        } else {
+          ctx.strokeStyle = 'rgba(242,251,255,.6)'; ctx.lineWidth = 1.4;
+          var sag = 16 + (100 - G.tension) * 0.28;
+          ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+          ctx.quadraticCurveTo((tip.x + bx) / 2, (tip.y + by) / 2 + sag, bx, by - 9);
+          ctx.stroke();
+        }
+        // foam rings around the bobber
+        if (G.holding || G.surge || G.finalPush) {
+          var fa = G.surge ? 0.88 : 0.5 + 0.2 * pr;
+          var rr0 = (12 + (G.surge ? 10 : 0) + (G.finalPush ? 6 : 0) + Math.sin(t * 22) * 2) * bs;
+          ctx.strokeStyle = 'rgba(235,250,255,' + fa.toFixed(2) + ')'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.ellipse(bx, by + 3, rr0 * 1.6, rr0 * 0.6, 0, 0, 6.3); ctx.stroke();
+          ctx.strokeStyle = 'rgba(235,250,255,' + (fa * 0.6).toFixed(2) + ')'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.ellipse(bx, by + 3, rr0 * 2.5 + Math.sin(t * 17) * 4, rr0 * 0.92, 0, 0, 6.3); ctx.stroke();
+          ctx.strokeStyle = 'rgba(235,250,255,' + (fa * 0.32).toFixed(2) + ')'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.ellipse(bx, by + 3, rr0 * 3.6 + Math.sin(t * 13) * 6, rr0 * 1.3, 0, 0, 6.3); ctx.stroke();
+        }
         drawBobber(bx, by, bs);
-        // hooked fish shadow darting
-        ctx.save();
-        ctx.translate(bx - 20 + Math.sin(t * 18) * 8, by + 28 + Math.sin(t * 13) * 4);
-        ctx.rotate(-0.25 + Math.sin(t * 9) * 0.14);
-        ctx.fillStyle = 'rgba(3,22,36,.32)';
-        ctx.beginPath(); ctx.ellipse(0, 0, 30, 11, 0, 0, 6.3); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(25, 0); ctx.lineTo(44, -12); ctx.lineTo(44, 12); ctx.closePath(); ctx.fill();
-        ctx.restore();
       }
       B.cx = bx; B.cy = by;
     }
@@ -2329,6 +2685,16 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     var t = V.t;
     var P = V.paletteCur;
     var hz = Math.round(H * 0.38);
+
+    // camera: zoom toward the bobber + micro screen shake while the fish fights
+    var sAmp = (G.state === 'reeling' || G.state === 'bite' || G.state === 'leap') ? (G.shakeAmp + G.kick * 8) : 0;
+    var shX = sAmp > 0.05 ? (Math.sin(t * 63) * sAmp * 0.75 + Math.sin(t * 131) * sAmp * 0.35) : 0;
+    var shY = sAmp > 0.05 ? (Math.cos(t * 57) * sAmp * 0.6 + Math.sin(t * 113) * sAmp * 0.3) : 0;
+    var zx = (V.bobber.cx || W * 0.5), zy = (V.bobber.cy || H * 0.55);
+    ctx.save();
+    ctx.translate(zx + shX, zy + shY);
+    ctx.scale(G.zoom, G.zoom);
+    ctx.translate(-zx, -zy);
 
     // sky
     var skyG = ctx.createLinearGradient(0, 0, 0, hz);
@@ -2392,6 +2758,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
     }
 
+    if (G.state === 'leap') drawLeap(t, W, H);
+
     drawFloats();
     drawGulls(t, W, H, hz);
 
@@ -2406,6 +2774,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     vg.addColorStop(0, 'rgba(0,8,18,0)');
     vg.addColorStop(1, 'rgba(0,8,18,0.36)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
   }
 
   /* ======================================================================
@@ -2415,18 +2784,32 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     var sk = skins();
     for (var i = 0; i < n; i++) {
       var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-      var sp = (60 + Math.random() * 160) * (power || 1);
+      var sp = (70 + Math.random() * 190) * (power || 1);
       var gold = sk.goldSplash && Math.random() < 0.72;
       V.particles.push({
-        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 420,
-        life: 0.45 + Math.random() * 0.4, max: 0.85, r: 1.4 + Math.random() * 2.6,
-        color: gold ? 'rgba(255,214,102,' : 'rgba(226,247,255,',
+        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 440,
+        life: 0.45 + Math.random() * 0.42, max: 0.9, r: 1.7 + Math.random() * 3.2,
+        color: gold ? 'rgba(255,214,102,' : 'rgba(232,250,255,',
         star: gold && Math.random() < 0.4
       });
     }
   }
-  function spawnRipple(x, y, maxR, dur) { V.ripples.push({ x: x, y: y, maxR: maxR, dur: dur || 1.1, age: 0 }); }
+  /* white surface foam flecks: light, wide, short-lived */
+  function spawnFoam(x, y, n, power) {
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 3.0;
+      var sp = (30 + Math.random() * 90) * (power || 1);
+      V.particles.push({
+        x: x + (Math.random() - 0.5) * 18, y: y + (Math.random() - 0.5) * 4,
+        vx: Math.cos(a) * sp * 1.4, vy: Math.sin(a) * sp * 0.5 - 12, g: 90,
+        life: 0.5 + Math.random() * 0.45, max: 0.95, r: 2.2 + Math.random() * 3.4,
+        color: 'rgba(255,255,255,'
+      });
+    }
+  }
+  function spawnRipple(x, y, maxR, dur, color, w) { V.ripples.push({ x: x, y: y, maxR: maxR, dur: dur || 1.1, age: 0, color: color || null, w: w || 0 }); }
   function addFloat(text, x, y, color, size) {
+    if (V.floats.length >= 5) V.floats.shift();
     V.floats.push({ text: text, x: x, y: y, color: color, size: size || 20, life: 1.05, max: 1.05, vy: -26 });
   }
   function updateVisuals(dt) {
@@ -2499,6 +2882,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
   function setState(st) {
     G.state = st; G.stateT = 0;
     hudCache.tension = -1; hudCache.rem = ''; hudCache.hold = ''; hudCache.power = -1;
+    if (st !== 'reeling') { hudCache.ringCls = null; hudCache.swCls = null; hudCache.swTxt = null; hudCache.edgeCls = null; }
     syncAction();
   }
 
@@ -2507,6 +2891,9 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     G.power = 0; G.powerDir = 1;
     G.castQuality = ''; G.castPower = 0; G.fish = null;
     G.tension = 22; G.progress = 0; G.holding = false; G.surge = false; G.redT = 0;
+    G.sweetOn = false; G.sweetCombo = 0; G.sweetMaxed = false; G.finalPush = false; G.surgeAwarded = false;
+    G.kick = 0; G.shakeAmp = 0; G.zoom = 1.03; G.sweetFxT = 0; G.surgePulseT = 0;
+    G.leapData = null;
     hudCache.power = -1;
     syncAction();
   }
@@ -2551,9 +2938,13 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     G.state = 'bite'; G.stateT = 0; G.biteT = 0;
     G.biteDur = G.mode === 'derby' ? 1.05 : 1.25;
     showBanner(T('banner.biteMain'), T('banner.biteSub'), 'red', Math.round(G.biteDur * 1000 + 120));
-    sfx.bite(); vibrate([60, 40, 90]);
-    spawnSplash(V.bobber.tx, V.bobber.ty, 16, 1.2);
-    spawnRipple(V.bobber.tx, V.bobber.ty, 40, 0.8);
+    sfx.bite(); vibrate(120, true);
+    spawnSplash(V.bobber.tx, V.bobber.ty, 26, 1.5);
+    spawnFoam(V.bobber.tx, V.bobber.ty + 2, 8, 1.2);
+    spawnRipple(V.bobber.tx, V.bobber.ty, 52, 0.85);
+    spawnRipple(V.bobber.tx, V.bobber.ty, 30, 0.55, 'rgba(255,220,170,', 2.2);
+    G.kick = Math.max(G.kick, 0.55);
+    G.bendV += 1.6;
     syncAction();
   }
 
@@ -2581,15 +2972,47 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     G.fish = f;
     G.tension = 22; G.progress = 0; G.stamina = f.stamina; G.maxStamina = f.stamina;
     G.holding = isDown;
-    G.surge = false; G.surgeT = 0; G.nextSurge = 1.0 + Math.random() * 0.8;
-    G.redT = 0; G.tickT = 0; G.fxT = 0;
+    G.surge = false; G.surgeT = 0; G.surgeDur = 0; G.surgeAwarded = false; G.surgeKind = 'surge'; G.lungeDir = 1;
+    G.nextSurge = (f.stamina < 9 ? 0.45 : 0.8) + Math.random() * 0.5;
+    G.redT = 0; G.tickT = 0; G.fxT = 0; G.wakeRipT = 0; G.dragT = 0; G.vibT = 0.15;
+    G.sweetOn = false; G.sweetCombo = 0; G.sweetMaxed = false; G.finalPush = false;
+    G.bend = 0.15; G.bendV = 0; G.shake = 0; G.shakeAmp = 2; G.kick = 1; G.zoom = 1.03; G.sweetFxT = 0; G.surgePulseT = 0;
     hudCache.tension = -1; hudCache.rem = ''; hudCache.hold = '';
     setState('reeling');
-    sfx.hook(); vibrate(80);
-    spawnSplash(V.bobber.tx, V.bobber.ty, 20, 1.3);
-    spawnRipple(V.bobber.tx, V.bobber.ty, 46, 0.9);
+    sfx.hook(); vibrate(60, true);
+    spawnSplash(V.bobber.tx, V.bobber.ty, 28, 1.6);
+    spawnFoam(V.bobber.tx, V.bobber.ty + 2, 8, 1.2);
+    spawnRipple(V.bobber.tx, V.bobber.ty, 58, 0.95);
     addFloat('HIT!', V.bobber.tx, V.bobber.ty - 24, 'rgba(255,224,102,', 24);
     showBanner('HIT!', T('banner.hookSub')(tx(def.name), f.cm > 0 ? f.cm.toFixed(1) : 0), 'teal', 800);
+  }
+
+  var SWEET_LO = 40, SWEET_HI = 80;
+
+  function startSurge() {
+    var f = G.fish;
+    G.surge = true; G.surgeT = 0;
+    G.surgeDur = 0.62 + Math.random() * 0.42;
+    G.surgeKind = Math.random() < 0.5 ? 'surge' : 'dive';
+    G.surgeAwarded = false;
+    G.lungeDir = Math.random() < 0.5 ? -1 : 1;
+    var bx = V.bobber.cx || V.bobber.tx, by = V.bobber.cy || V.bobber.ty;
+    sfx.surge(); vibrate([45, 30, 80], true);
+    addFloat(T('float.surge'), bx, by - 26, 'rgba(255,186,120,', 22);
+    spawnSplash(bx, by + 2, 26, 1.6);
+    spawnFoam(bx, by + 3, 10, 1.3);
+    spawnRipple(bx, by, 58, 0.65, 'rgba(255,120,100,', 2.8);
+    spawnRipple(bx, by, 34, 0.45, 'rgba(255,214,160,', 2.2);
+    G.bendV += (f ? 2.6 + f.pull / 40 : 2.6);
+    G.kick = 1; G.surgePulseT = 0.34;
+    // BIG red banner: let go now!
+    showBanner(T('banner.surgeMain'), T(G.surgeKind === 'dive' ? 'banner.diveSub' : 'banner.surgeSub'), 'red', Math.round(G.surgeDur * 1000 + 60), 'surge');
+  }
+  function endSurge() {
+    G.surge = false; G.surgeT = 0;
+    G.nextSurge = 0.7 + Math.random() * 0.8;
+    // if the last-20% finale began during the struggle, bring its cue back once the fish eases
+    if (G.finalPush && G.state === 'reeling') showBanner(T('banner.finalMain'), T('banner.finalSub'), 'gold', 900);
   }
 
   function updateReel(dt) {
@@ -2598,34 +3021,139 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     var sk = skins();
     var reelSpeed = 5.0 + (S.reelLv - 1) * 0.9;
     var pullMul = ROD_PULL[S.rodLv - 1];
-    // surge rhythm
+    // surge rhythm: the fish suddenly fights (발악) or dives (처박기)
     if (!G.surge) {
       G.nextSurge -= dt;
-      if (G.nextSurge <= 0 && G.progress > 0.5) {
-        G.surge = true; G.surgeT = 0.6 + Math.random() * 0.45;
-        sfx.surge(); vibrate(30);
-        addFloat(T('float.surge'), V.bobber.cx || V.bobber.tx, (V.bobber.cy || V.bobber.ty) - 18, 'rgba(255,180,120,', 20);
-      }
+      if (G.nextSurge <= 0 && G.progress > 0.2 && G.stamina - G.progress > 0.3) startSurge();
     } else {
-      G.surgeT -= dt;
-      if (G.surgeT <= 0) { G.surge = false; G.nextSurge = 0.9 + Math.random() * 0.9; }
+      G.surgeT += dt;
+      if (G.surgeT >= G.surgeDur) endSurge();
     }
+    var inSweet = G.tension >= SWEET_LO && G.tension <= SWEET_HI;
     if (G.holding) {
-      G.progress += reelSpeed * dt;
+      var gain = inSweet ? (1.3 + 0.2 * G.sweetCombo) : 1;
+      G.progress += reelSpeed * gain * dt;
       G.tension += f.pull * pullMul * (G.surge ? 1.72 : 1) * dt;
       G.tickT += dt;
-      if (G.tickT > 0.085) { G.tickT = 0; sfx.tick(); }
+      if (G.tickT >= 0.08) { G.tickT = 0; sfx.reelTick(); }
+      G.vibT += dt;
+      if (G.vibT >= 0.14) { G.vibT = 0; vibrate(24); }
     } else {
       G.tension -= (52 + (S.rodLv - 1) * 5) * dt;
-      G.tickT = 0;
+      G.tickT = 0; G.vibT = 0.14;
     }
     G.tension = clamp(G.tension, 0, 100);
-    // splash trail (gold splash / glow bobber reward)
+    var bx = V.bobber.cx || V.bobber.tx, by = V.bobber.cy || V.bobber.ty;
+
+    // ---- sweet-spot combo gauge (×1.3 → ×1.5) ----
+    if (G.holding && inSweet && !G.surge) {
+      var wasOn = G.sweetOn;
+      if (!wasOn) {
+        if (G.sweetCombo <= 0.05) addFloat(T('float.sweetEnter'), bx, by - 30, 'rgba(190,255,210,', 18);
+        sfx.sweetTick(); vibrate(26);
+        spawnRipple(bx, by, 30, 0.45, 'rgba(170,255,190,', 2.4);
+      }
+      G.sweetOn = true;
+      G.sweetCombo = Math.min(1, G.sweetCombo + dt / 0.85);
+      // sparkling sweet particles around the bobber
+      G.sweetFxT += dt;
+      if (G.sweetFxT >= 0.05) {
+        G.sweetFxT = 0;
+        for (var sj = 0; sj < 2; sj++) {
+          var sja = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, sjsp = 46 + Math.random() * 90;
+          V.particles.push({ x: bx + (Math.random() - 0.5) * 34, y: by + 2 - Math.random() * 8, vx: Math.cos(sja) * sjsp, vy: Math.sin(sja) * sjsp, g: 140, life: 0.4 + Math.random() * 0.35, max: 0.75, r: 1.8 + Math.random() * 2.2, color: Math.random() < 0.5 ? 'rgba(255,238,140,' : 'rgba(150,255,180,', star: true });
+        }
+      }
+      if (!G.sweetMaxed && G.sweetCombo >= 1) {
+        G.sweetMaxed = true;
+        addFloat(T('float.sweetMax'), bx, by - 48, 'rgba(255,238,140,', 20);
+        sfx.sweetMax(); vibrate(45, true);
+        G.kick = Math.max(G.kick, 0.6);
+        spawnRipple(bx, by, 42, 0.55, 'rgba(255,236,140,', 2.6);
+        for (var si = 0; si < 14; si++) {
+          var sa = -Math.PI / 2 + (si - 6.5) * 0.2, ssp = 100 + Math.random() * 160;
+          V.particles.push({ x: bx, y: by - 4, vx: Math.cos(sa) * ssp, vy: Math.sin(sa) * ssp, g: 260, life: 0.5 + Math.random() * 0.4, max: 0.9, r: 2 + Math.random() * 2.6, color: si % 2 ? 'rgba(255,238,140,' : 'rgba(160,255,190,', star: true });
+        }
+      }
+    } else {
+      G.sweetOn = false;
+      if (G.sweetCombo > 0) {
+        // over-tension (holding past the sweet zone) breaks the combo fast; easing off only cools it slowly
+        var decay = (G.holding && G.tension > SWEET_HI) ? 0.7 : 0.12;
+        G.sweetCombo = Math.max(0, G.sweetCombo - dt * decay);
+        if (G.sweetCombo <= 0) G.sweetMaxed = false;
+      }
+    }
+
+    // ---- release during a struggle = let the fish run & tire it out ----
+    if (G.surge && !G.holding && !G.surgeAwarded && G.surgeT > 0.06) {
+      G.surgeAwarded = true;
+      var remain = Math.max(0, G.stamina - G.progress);
+      var cut = Math.min(remain * 0.55, 0.6 + f.pull * 0.03);
+      var before = G.stamina;
+      if (cut > 0) G.stamina -= cut;
+      var pct = Math.round(cut / Math.max(0.5, before) * 100);
+      var bigTxt = T('banner.letgoMain')(pct);
+      showBanner(bigTxt, T('banner.letgoSub'), 'teal', 950);
+      spawnRipple(bx, by, 56, 0.6, 'rgba(150,240,255,', 3);
+      spawnRipple(bx, by, 34, 0.4, 'rgba(255,255,255,', 2);
+      spawnFoam(bx, by + 3, 10, 1.2);
+      for (var lj = 0; lj < 14; lj++) {
+        var la = -Math.PI / 2 + (lj - 6.5) * 0.24, lsp = 90 + Math.random() * 130;
+        V.particles.push({ x: bx, y: by, vx: Math.cos(la) * lsp, vy: Math.sin(la) * lsp, g: 220, life: 0.45 + Math.random() * 0.35, max: 0.8, r: 2 + Math.random() * 2.4, color: 'rgba(160,246,255,', star: lj % 2 === 0 });
+      }
+      sfx.letgo(); vibrate([18, 26, 70], true);
+      G.kick = Math.max(G.kick, 0.8);
+      G.surgeT = Math.min(G.surgeT, G.surgeDur - 0.18);
+    }
+    // ---- struggle alarm pulse while still holding (drag buzz + short vibration) ----
+    if (G.surge && G.holding) {
+      G.surgePulseT -= dt;
+      if (G.surgePulseT <= 0) {
+        G.surgePulseT = 0.34;
+        sfx.drag();
+        vibrate([34, 24, 34]);
+      }
+    } else G.surgePulseT = 0;
+    // ---- drag slip sound near danger ----
+    if (G.holding && G.tension >= 88 && !G.surge) {
+      G.dragT -= dt;
+      if (G.dragT <= 0) { G.dragT = 0.42; sfx.drag(); }
+    } else if (!G.surge) G.dragT = 0;
+
+    // ---- surfacing finale: last ~20% brings slow-mo, zoom, a water column & big splash ----
+    var pr = G.progress / G.stamina;
+    if (!G.finalPush && pr >= 0.80) {
+      G.finalPush = true;
+      addFloat(T('float.dragging'), bx, by - 36, 'rgba(255,236,170,', 26);
+      if (!G.surge) showBanner(T('banner.finalMain'), T('banner.finalSub'), 'gold', 1000);
+      spawnSplash(bx, by + 2, 30, 1.6);
+      spawnFoam(bx, by + 3, 12, 1.3);
+      spawnRipple(bx, by, 64, 0.8, 'rgba(255,236,170,', 2.8);
+      spawnRipple(bx, by, 40, 0.55, 'rgba(255,255,255,', 2);
+      sfx.push(); vibrate([35, 22, 35, 22, 90], true);
+      G.kick = 1;
+    }
+
+    // ---- wake / splash trail ----
     G.fxT += dt;
-    if (G.fxT > 0.1) {
+    var wakeGap = G.surge ? 0.045 : G.finalPush ? 0.055 : 0.085;
+    if (G.fxT >= wakeGap) {
       G.fxT = 0;
+      if (G.holding || G.surge) {
+        spawnSplash(bx, by + 3, G.surge ? 7 : G.finalPush ? 6 : 3, G.surge ? 1.35 : G.finalPush ? 1.25 : 0.7);
+        if (G.surge || G.finalPush) spawnFoam(bx, by + 4, 3, G.surge ? 1.2 : 1.0);
+      }
       if (sk.goldSplash || sk.glowBobber) {
-        spawnSplash(V.bobber.cx || V.bobber.tx, (V.bobber.cy || V.bobber.ty) + 4, sk.goldSplash ? 3 : 2, 0.34);
+        spawnSplash(bx, by + 4, sk.goldSplash ? 3 : 2, 0.4);
+      }
+    }
+    G.wakeRipT += dt;
+    if (G.wakeRipT >= (G.surge ? 0.17 : G.finalPush ? 0.2 : 0.28)) {
+      G.wakeRipT = 0;
+      if (G.holding || G.surge) {
+        spawnRipple(bx, by, G.surge ? 44 : 20 + pr * 20, G.surge ? 0.55 : 0.6, G.surge ? 'rgba(255,140,110,' : G.finalPush ? 'rgba(255,236,170,' : null, G.surge ? 2.4 : G.finalPush ? 2 : 0);
+        if (G.finalPush) { spawnSplash(bx, by, 4, 1.0); spawnFoam(bx, by + 2, 2, 0.9); }
       }
     }
     // red-zone tolerance
@@ -2642,10 +3170,12 @@ html[lang="ja"] .dc-name { font-size: 15px; }
   function snapLine() {
     if (G.combo > 0) G.combo = 0;
     V.flash = 0.6;
-    spawnSplash(V.bobber.cx || V.bobber.tx, V.bobber.cy || V.bobber.ty, 14, 0.8);
-    sfx.snap(); vibrate([120, 60, 120]);
+    spawnSplash(V.bobber.cx || V.bobber.tx, V.bobber.cy || V.bobber.ty, 22, 1.1);
+    spawnFoam(V.bobber.cx || V.bobber.tx, V.bobber.cy || V.bobber.ty, 8, 1.0);
+    sfx.snap(); vibrate([120, 60, 120], true);
     showBanner('SNAP!', T('banner.snapSub'), 'red', 1700);
-    G.fish = null; G.holding = false;
+    G.fish = null; G.holding = false; G.surge = false; G.sweetOn = false; G.finalPush = true;
+    G.bendV = -2.6; G.shake = 0; G.kick = 1;
     setState('idle');
     G.lockUntil = G.time + 0.7;
   }
@@ -2725,16 +3255,35 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     if (prevCombo < 6 && G.combo >= 6) sfx.fever();
     var res = { pts: pts, mul: mul, isRecord: isRecord, prevMax: prevMax, count: count, bestNew: bestNew, newCombo: newCombo, broke: broke };
     var newly = evaluateTitles(false);
-    // fx
+    // fx — surfacing finale: the fish leaps out of the water, then the catch card opens
     V.flash = 1;
     sfx.catchFish(GRADE_RANK[def.grade] || 1);
-    spawnSplash(V.bobber.tx, V.bobber.ty, 22, 1.25);
-    spawnRipple(V.bobber.tx, V.bobber.ty, 56, 1.2);
-    addFloat('+' + pts, V.bobber.tx, V.bobber.ty - 28, 'rgba(255,224,102,', 26);
+    var bx0 = V.bobber.cx || V.bobber.tx, by0 = V.bobber.cy || V.bobber.ty;
+    spawnLeapFx(bx0, by0);
+    V.floats = V.floats.filter(function (fl) { return String(fl.text).indexOf('SWEET') !== 0; });
+    addFloat(T('float.leapSplash'), bx0, by0 - 60, 'rgba(255,255,255,', 22);
+    addFloat('+' + pts, bx0, by0 - 34, 'rgba(255,224,102,', 28);
     G.lastCatchPayload = { kind: 'catch', id: def.id, cm: f.cm, grade: def.grade, pt: pts, count: count, record: isRecord || bestNew, date: todayDot() };
     renderHeader(); renderTitleChip();
+    G.holding = false; G.surge = false; G.sweetOn = false; G.finalPush = true;
+    G.leapData = { f: f, res: res, newly: newly };
+    G.leapT = 0; G.leapDur = 0.95; G.kick = 1;
+    setState('leap');
+    showBanner(T('banner.leapMain'), tx(def.name) + (f.cm > 0 ? ' · ' + f.cm.toFixed(1) + ' cm' : ''), 'gold', 1150);
+    sfx.leap(); vibrate([70, 40, 70, 40, 180], true);
+  }
+
+  function updateLeap(dt) {
+    // brief feel-good slow motion (~0.18s) for the leap, then normal speed
+    var slow = G.leapT < 0.14 ? 0.42 : 1;
+    G.leapT += dt * slow;
+    if (G.leapT >= G.leapDur) finishCatch();
+  }
+  function finishCatch() {
+    var d = G.leapData; G.leapData = null;
+    if (!d) { setState('idle'); return; }
     setState('resolved');
-    openCatchModal(f, res, newly);
+    openCatchModal(d.f, d.res, d.newly);
   }
 
   function afterCatchClosed() {
@@ -2824,6 +3373,23 @@ html[lang="ja"] .dc-name { font-size: 15px; }
      12. DOM rendering
      ====================================================================== */
   var hudCache = {};
+  var ringSvgEl = $('#tensionRing'), ringFillEl = ringSvgEl ? ringSvgEl.querySelector('.tr-fill') : null;
+  var sweetBadgeEl = $('#sweetBadge'), dangerEdgeEl = $('#dangerEdge');
+  function layoutRing() {
+    var ab = $('#actionBtn');
+    if (!ab || !ringSvgEl) return;
+    var w = ab.offsetWidth, h = ab.offsetHeight;
+    if (!w || !h) return;
+    if (ringSvgEl._lw === w && ringSvgEl._lh === h) return;
+    ringSvgEl._lw = w; ringSvgEl._lh = h;
+    ringSvgEl.setAttribute('viewBox', '0 0 ' + (w + 14) + ' ' + (h + 14));
+    var rects = ringSvgEl.querySelectorAll('rect');
+    for (var i = 0; i < rects.length; i++) {
+      rects[i].setAttribute('x', '4'); rects[i].setAttribute('y', '4');
+      rects[i].setAttribute('width', w + 6); rects[i].setAttribute('height', h + 6);
+      rects[i].setAttribute('rx', '24');
+    }
+  }
 
   function renderHeader() { $('#ptsVal').textContent = S.points; }
 
@@ -2850,6 +3416,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     if (G.state === 'waiting') return { main: T('act.waitMain'), sub: T('act.waitSub'), cls: 'calm' };
     if (G.state === 'bite') return { main: T('act.biteMain'), sub: T('act.biteSub'), cls: 'bite' };
     if (G.state === 'reeling') return { main: T('act.reelMain'), sub: T('act.reelSub'), cls: 'reel' };
+    if (G.state === 'leap') return { main: T('act.leapMain'), sub: '', cls: 'calm' };
     return { main: '…', sub: '', cls: 'calm' };
   }
 
@@ -2868,7 +3435,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     });
     $('#powerBar').classList.toggle('show', G.state === 'casting');
     $('#tensionBar').classList.toggle('show', G.state === 'reeling');
-    if (G.state !== 'reeling') $('#tensionBar').classList.remove('warn', 'hold');
+    if (G.state !== 'reeling') $('#tensionBar').classList.remove('warn', 'hold', 'sweet');
     var hint = $('#stageHint');
     var h = '';
     if (G.state === 'idle') h = G.mode === 'derby' ? T('hint.idleDerby') : T('hint.idleFree');
@@ -2878,6 +3445,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     hint.classList.toggle('show', !!h);
     $('#equipMini').textContent = T('equipMini')(S.rodLv, S.baitLv, S.reelLv);
     $('#dexMini').textContent = T('dexMini')(deckCount());
+    layoutRing();
   }
 
   function frameHud() {
@@ -2918,6 +3486,16 @@ html[lang="ja"] .dc-name { font-size: 15px; }
         hudCache.power = p;
       }
     }
+    // struggle badge (⚠️ 발악! / ⚠️ 처박기!)
+    var badgeKey = (G.state === 'reeling' && G.surge) ? G.surgeKind : '';
+    if (hudCache.badge !== badgeKey) {
+      hudCache.badge = badgeKey;
+      var sbe = $('#struggleBadge');
+      if (sbe) {
+        sbe.className = 'struggle-badge' + (badgeKey ? ' show' : '') + (badgeKey === 'dive' ? ' dive' : '');
+        if (badgeKey) sbe.textContent = T(badgeKey === 'dive' ? 'badge.dive' : 'badge.surge');
+      }
+    }
     if (G.state === 'reeling') {
       var tn = Math.round(G.tension);
       if (hudCache.tension !== tn) {
@@ -2928,14 +3506,75 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       }
       var rem = Math.max(0, G.stamina - G.progress).toFixed(1) + ' m';
       if (hudCache.rem !== rem) { $('#stamLabel').textContent = T('meter.remain')(rem); hudCache.rem = rem; }
-      var holdState = (G.holding ? 'h' : 'r') + (G.surge ? 's' : '');
+      var mulStr = (1.3 + 0.2 * G.sweetCombo).toFixed(1);
+      var sweetKey = (G.sweetOn ? 'on' : 'off') + mulStr;
+      if (hudCache.sweetKey !== sweetKey) {
+        hudCache.sweetKey = sweetKey;
+        var sch = $('#sweetChip');
+        if (sch) sch.classList.toggle('on', G.sweetOn);
+        var smu = $('#sweetMul');
+        if (smu) smu.textContent = '×' + mulStr;
+        $('#tensionBar').classList.toggle('sweet', G.sweetOn);
+      }
+      var pp = Math.round(clamp(G.progress / G.stamina, 0, 1) * 100);
+      if (hudCache.reelPct !== pp) {
+        hudCache.reelPct = pp;
+        var ap = $('#actionProg'), af = $('#actionFill');
+        if (ap) ap.style.width = pp + '%';
+        if (af) af.style.width = pp + '%';
+      }
+      var holdState = (G.holding ? 'h' : 'r') + (G.surge ? 's' : '') + (G.tension >= 88 ? 'd' : '') + (G.sweetOn ? 'w' : '');
       if (hudCache.hold !== holdState) {
         hudCache.hold = holdState;
         $('#tensionBar').classList.toggle('hold', G.holding);
         $('#actionBtn').classList.toggle('down', G.holding);
-        $('#tensHint').textContent = G.surge ? T('hint.reelSurge') : G.holding ? T('hint.reelHold') : T('hint.reelDefault');
-        $('#tensHint').classList.toggle('alert', G.surge || G.tension >= 93);
+        $('#actionBtn').classList.toggle('sweet', G.sweetOn);
+        var hk = G.surge ? 'hint.reelSurge' : G.tension >= 88 ? 'hint.reelDanger' : G.sweetOn ? 'hint.reelSweet' : G.finalPush ? 'hint.reelFinal' : G.holding ? 'hint.reelHold' : 'hint.reelDefault';
+        $('#tensHint').textContent = T(hk);
+        $('#tensHint').classList.toggle('alert', G.surge || G.tension >= 88);
       }
+      // v2.2: thick live tension ring around the reel button
+      var tr = G.tension / 100;
+      var ringOff = (100 - tr * 100).toFixed(1);
+      if (hudCache.ringOff !== ringOff) {
+        hudCache.ringOff = ringOff;
+        if (ringFillEl) {
+          ringFillEl.setAttribute('stroke-dashoffset', ringOff);
+          ringFillEl.style.stroke = tr < 0.40 ? '#38D2F2' : tr <= 0.80 ? (tr < 0.6 ? '#4CE58C' : '#FFE15A') : tr < 0.93 ? '#FF9B3D' : '#FF4B3E';
+        }
+      }
+      var ringCls = 'tension-ring' + (G.sweetOn ? ' sweet' : G.tension > SWEET_HI ? (G.tension >= 93 ? ' danger' : ' hot') : '') + (G.surge ? ' surge' : '');
+      if (hudCache.ringCls !== ringCls) { hudCache.ringCls = ringCls; if (ringSvgEl) ringSvgEl.setAttribute('class', ringCls); }
+      // v2.2: glowing '🔥 콤보 ×1.5!' badge while holding in the sweet zone
+      var swCls = 'sweet-badge' + (G.sweetOn ? ' show' : '') + (G.sweetOn && G.sweetMaxed ? ' max' : '');
+      var swTxt = G.sweetOn ? T('badge.sweetCombo')((1.3 + 0.2 * G.sweetCombo).toFixed(1)) : '';
+      if (hudCache.swCls !== swCls || hudCache.swTxt !== swTxt) {
+        hudCache.swCls = swCls; hudCache.swTxt = swTxt;
+        if (sweetBadgeEl) { sweetBadgeEl.className = swCls; sweetBadgeEl.textContent = swTxt; }
+      }
+      // v2.2: red pulsing screen edge during a struggle / red zone
+      var edgeCls = 'danger-edge' + ((G.surge || G.tension >= 93) ? ' show' : '') + (G.tension >= 93 ? ' crit' : '');
+      if (hudCache.edgeCls !== edgeCls) { hudCache.edgeCls = edgeCls; if (dangerEdgeEl) dangerEdgeEl.setAttribute('class', edgeCls); }
+    } else {
+      if (hudCache.reelPct !== 0) {
+        hudCache.reelPct = 0;
+        var ap2 = $('#actionProg'), af2 = $('#actionFill');
+        if (ap2) ap2.style.width = '0%';
+        if (af2) af2.style.width = '0%';
+        if (hudCache.sweetKey !== 'off1.3') {
+          hudCache.sweetKey = 'off1.3';
+          var sch2 = $('#sweetChip');
+          if (sch2) sch2.classList.remove('on');
+          var smu2 = $('#sweetMul');
+          if (smu2) smu2.textContent = '×1.3';
+          $('#tensionBar').classList.remove('sweet');
+        }
+        hudCache.hold = '';
+      }
+      if (hudCache.ringCls !== '') { hudCache.ringCls = ''; hudCache.ringOff = null; if (ringSvgEl) ringSvgEl.setAttribute('class', 'tension-ring'); if (ringFillEl) ringFillEl.setAttribute('stroke-dashoffset', '100'); }
+      if (hudCache.swCls !== 'sweet-badge') { hudCache.swCls = 'sweet-badge'; hudCache.swTxt = ''; if (sweetBadgeEl) { sweetBadgeEl.className = 'sweet-badge'; sweetBadgeEl.textContent = ''; } }
+      if (hudCache.edgeCls !== 'danger-edge') { hudCache.edgeCls = 'danger-edge'; if (dangerEdgeEl) dangerEdgeEl.setAttribute('class', 'danger-edge'); }
+      $('#actionBtn').classList.remove('sweet');
     }
   }
 
@@ -3070,9 +3709,9 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     clearTimeout(showToast._t);
     showToast._t = setTimeout(function () { t.classList.remove('show'); }, 2300);
   }
-  function showBanner(main, sub, tone, ms) {
+  function showBanner(main, sub, tone, ms, extra) {
     var b = $('#banner');
-    b.className = 'banner tone-' + (tone || 'gold');
+    b.className = 'banner tone-' + (tone || 'gold') + (extra ? ' ' + extra : '');
     b.querySelector('.b-main').textContent = main;
     var s = b.querySelector('.b-sub');
     s.textContent = sub || '';
@@ -3611,6 +4250,29 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     var now = Date.now();
     if (now - lastErrAt > 500) { lastErrAt = now; try { console.error('DFD runtime error:', err && err.stack || err); } catch (e) {} }
   }
+  function updateBend(dt) {
+    var target = 0, sh = 0;
+    if (G.state === 'reeling') {
+      target = 0.3 + (G.tension / 100) * 1.15 + (G.surge ? 0.55 : 0) + (G.holding ? 0.15 : 0);
+      sh = G.tension >= 93 ? 1 : G.surge ? 0.9 : G.holding ? 0.35 + G.tension / 160 : 0.12;
+    } else if (G.state === 'bite') {
+      target = 0.5 + 0.22 * Math.sin(V.t * 30);
+      sh = 0.65;
+    }
+    G.bendV += ((target - G.bend) * 170 - G.bendV * 10) * dt;
+    G.bend += G.bendV * dt;
+    if (G.bend < -0.1) { G.bend = -0.1; G.bendV = -G.bendV * 0.35; }
+    G.shake += (sh - G.shake) * Math.min(1, dt * 12);
+    if (G.shake < 0.005) G.shake = 0;
+    // camera feel: shake amplitude + zoom target
+    var ampT = 0;
+    if (G.state === 'reeling') ampT = G.surge ? 6.5 : G.tension >= 88 ? 4.2 : G.holding ? 1.2 + G.tension * 0.028 : 0.5;
+    else if (G.state === 'bite') ampT = 2.4;
+    G.shakeAmp += (ampT - G.shakeAmp) * Math.min(1, dt * 16);
+    G.kick = Math.max(0, G.kick - dt * 4.2);
+    var zT = (G.state === 'reeling' && G.finalPush) ? 1.15 : G.state === 'leap' ? 1.1 : 1.03;
+    G.zoom += (zT - G.zoom) * Math.min(1, dt * 6);
+  }
   function update(dt) {
     V.t += dt;
     G.time += dt;
@@ -3648,26 +4310,33 @@ html[lang="ja"] .dc-name { font-size: 15px; }
       if (G.biteT >= G.biteDur) escapeBite();
     } else if (G.state === 'reeling') {
       updateReel(dt);
+    } else if (G.state === 'leap') {
+      updateLeap(dt);
     }
+    updateBend(dt);
     // derby timer
     if (G.derby.active) {
       if (!G.derby.timeUp) G.derby.time -= dt;
       if (G.derby.time <= 0 && !G.derby.timeUp) {
         G.derby.time = 0; G.derby.timeUp = true;
-        if (G.state === 'reeling' || (G.state === 'resolved' && G.modal)) G.derby.pendingEnd = true;
+        if (G.state === 'reeling' || G.state === 'leap' || (G.state === 'resolved' && G.modal)) G.derby.pendingEnd = true;
         else endDerby();
       }
     }
     // auto close derby catch card
     if (G.modal && G.modal.autoAt && G.time >= G.modal.autoAt) closeModal();
-    updateVisuals(dt);
+    updateVisuals((G.state === 'leap' && G.leapT < 0.14) ? dt * 0.42 : dt);
   }
 
   function frame(now) {
     var dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
     lastTs = now;
     if (!document.hidden) {
-      try { update(dt); frameHud(); drawFrame(); } catch (err) { reportErr(err); }
+      try {
+        // final-20% slow motion for the surfacing finale
+        var sdt = (G.state === 'reeling' && G.finalPush && !G.surge) ? dt * 0.72 : dt;
+        update(sdt); frameHud(); drawFrame();
+      } catch (err) { reportErr(err); }
     }
     requestAnimationFrame(frame);
   }
@@ -3683,6 +4352,8 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     V.paletteT = 1;
     G.nextSeaChange = G.time + 26 + Math.random() * 22;
     resizeCanvas();
+    layoutRing();
+    window.addEventListener('resize', layoutRing);
     bindEvents();
     applyLanguage(null, false);
     setTab('fish');
