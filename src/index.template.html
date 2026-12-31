@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🧹 (?v=182) 물개 식당 퇴식구 정리 + 토끼 쟁반 손에 들기 — 회장님 지시 "중복된 아래쪽 반납구 스탠드 삭제" · "손으로 들고 가게 해" ① 유리 바닥 위 남쪽(손님 쪽) 퇴식구 안내 스탠드 삭제(stTex2·stSign2·금색 기둥 2개·나무 받침·충돌체 {82.0,59.55,r0.22}) — 카운터 위 반납함(tub·retSign) 1개만 유지 ② 토끼(회장님)가 쟁반을 들면 입(y0.70)에 걸리므로 배 앞 두 손 높이(y0.455·z0.42)로 낮춰 들고 팔을 앞으로 모아 받치는 포즈(animateRabbit) ③ 기본 방문자 로봇·기타 캐릭터는 기존 위치 그대로 ④ build.py LAZY_VER 181→182 · 데이터 JSON·fishing_derby.html 무수정 -->
 <!-- 🧠 (?v=176) 오락실 6번 🐍 스네이크 → 「1분 두뇌 체조(Brain Spark)」 교체 — 회장님 지시 "오락실 스네이크 께임을 미니앱 1분 두뇌 체조로 바꿔" ① 1층 복합문화공간 오락실(10종) 6번 게임: id 'snake' → 'brainspark'(🧠 1분 두뇌 체조 · BRAIN SPARK · 60초 동안 반응·기억·순발력에 도전하세요) ② 우리 미니앱 mini-apps/contest-pickle-brainspark/index.html 을 apps/brainspark/index.html 로 바이트 동일 배치(GitHub Pages /-/apps/brainspark/) ③ #arcadeModal 안 전용 iframe(#ar-bs-frame) — arcadeStart('brainspark') → arBsOpen(true) 로 src 로드, 게임 고르기·다른 게임 선택·모달 닫기 → about:blank 로 비워 소리·타이머 정리. .playing + .bs 클래스로 점수/레벨 HUD·캔버스·AR_PAD 숨기고 상단 ✕·📋 게임 고르기만 남긴 채 iframe 이 남은 세로 자리를 꽉 채운다 ④ 3D 6번 캐비닛 어트랙트 화면: 스네이크 픽셀 → 🧠 네온 두뇌 + 60초 타이머 링 프리뷰(마키는 🧠 1분 두뇌 체조 / BRAIN SPARK 자동) ⑤ AR_SNAKE 캔버스 엔진·AR_PAD 항목·AR_GAMES 등록 제거 ⑥ 다른 9종 게임·AR_PAD·캔버스 로직 무변경 · 트레이딩 내부 로직 0 · build.py LAZY_VER 175→176 -->
 <!-- 🍱 (?v=180) 물개 셀프 식당 — 회장님 지시 "물개 셀프 식당에서 DKD로 음식 사서 / 식탁에 앉아 먹고 / 빈 그릇은 배식구에 반납하는 것으로 해" ① 배식구(진열대) 앞 #near 「🍽️ 음식 주문 (DKD)」→ #bistroMenuModal (기존 요리 4종 · 5/8/10/12 DKD · 내 잔액 · 💡 DKD 모으는 방법 실제 지급 활동만 · 🧭 보물 찾으러 가기 / 🌾 농장 가기 바로가기) · 구매는 dkdSpend 차감 → 한 쟁반만(중복 차단) · 부족 시 안내 ② 유리 바닥 위 식탁 3개·6석(CHAIRS kind:'bistro') — 🪑 앉아서 먹기 → 착석 카메라(식탁 음식 + 유리 바닥 물고기) · 식탁 위 3D 쟁반·접시 · 김 스프라이트 · 약 5.6초에 걸쳐 음식이 줄어듦(🥄 한 입 더 먹기로 가속) → 빈 그릇 ③ 🚶 일어나기(빈 그릇 들기) → 카운터 서쪽 ♻️ 퇴식구 「♻️ 빈 그릇 반납」→ dkdReward(+2) · 연타 방지 · 빈 그릇 들고 나가면 안내 토스트 · 식당 입구 간판·방향표·메뉴판 「물개 셀프 식당 · Seal Self-Bistro · KO·EN·JA」 · BISTRO3D.active/document.hidden 게이팅 유지 · build.py LAZY_VER 179→180 · 데이터 JSON 무변경 -->
 <!-- 🍽️ (?v=178) 1층 바다 위 「물개 셰프 식당 | Seal Chef Bistro」 — 회장님 지시 "식당 위치는 해변을 바라 볼수 있게 데크를 길게 연장해서 만들어" · "식당 바닥은 투명 유리로 만들어서 바닷속 물고기가 노니는걸 볼수 있게 해" · "물고기는 애니메이션 컬리티 보다 낫게해서 실제 물고기를 보는듯 하게 만들어" ① 해변 데크 동쪽 난간(x=69?) x=66 을 z 56.5~63.5 에서 열어 입구 통로 x 66~72 × z 56.5~63.5 → 식당 데크 x 72~108(36m) × z 56.5~79(22.5m) (농장·부두·낚시터·갈매기·독도다리·착지패드·독도라이트 스피어와 겹침 0 · 가로등 (62,60)→(61.5,66.5)) ② 바닥 = 투명 강화유리 30.5×17m (x 76~106.5 · z 59.5~76.5) — tower.js 바다 셰이더 uHole 로 수면을 discard, 그 아래 수중(모래밭 -3.55 · 암초·산호·해초·기포·caustic·그림자·실제 물고기 사진 4종 20마리 = 둥근 몸통 BufferGeometry + 무조명 셰이더 S자 유영 + 가슴지느러미) ③ 입구 「먹을까? 버릴까! 반전 퀴즈」 키오스크 → #bistroQuizModal (apps/eat-or-toss/index.html iframe · 닫으면 about:blank) ④ 🦭 물개 셰프 홀로그램 9:16 (videos/seal_chef_promo.mp4 무음 반복 · 포스터 hero_mascot.webp) → #bistroFilmModal (재생/소리/닫기) ⑤ 북쪽 로우 오픈 키친 + 유리 진열대 4접시(assets/bistro/dish_*.webp) → #bistroDishModal (KO·EN·JA) ⑥ 상주 HUD 단추 0 · KO·EN·JA · build.py LAZY_VER 177→178 · 데이터 JSON 무변경 -->
@@ -22763,6 +22764,14 @@
       Math.sin(elapsed * 1.1 + 1.2) * 0.028 * (1 - moving) - s1 * 0.045 * moving;
 
     applyEmote(p, dt);          // 인사 중이면 기본 자세 위에 제스처를 덮어쓴다
+
+    /* 🍱 (?v=182) 물개 셀프 식당 — 쟁반을 들고 있으면 입이 아니라 배 앞 두 손으로 받쳐 든다 */
+    if (typeof BISTRO_SELF !== 'undefined' && BISTRO_SELF && BISTRO_SELF.has &&
+        BISTRO_SELF.hand && BISTRO_SELF.hand.visible && BISTRO_SELF.hand.parent === p.rig) {
+      var wob = Math.sin(elapsed * 1.25) * 0.018;
+      p.armL.rotation.x = -1.0 + wob; p.armR.rotation.x = -1.0 + wob;
+      p.armL.rotation.z = 0.40; p.armR.rotation.z = -0.40;
+    }
   }
 
   /* 의자에 앉은 자세 — 허벅지를 앞으로 접고 팔은 무릎 위로 */
@@ -45206,14 +45215,7 @@ function labLockBind() {
     retSign.position.set(tubX, Y + 2.02, 57.62); group.add(retSign);
     group.add(twBox(0.05, 0.62, 0.05, tubX - 0.9, Y + 1.70, 57.66, gold));
     group.add(twBox(0.05, 0.62, 0.05, tubX + 0.9, Y + 1.70, 57.66, gold));
-    /* 유리 바닥 위 퇴식구 안내 스탠드 (남쪽 = 손님 쪽) */
-    var stTex2 = makeWarmSignTexture('♻️ 빈 그릇 반납 · RETURN TRAY', '返却口 · +2 DKD 매너 보너스', '#14301f', '#1f4a33', '#9ff0c4');
-    var stSign2 = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.26), new THREE.MeshBasicMaterial({ map: stTex2, toneMapped: false }));
-    stSign2.position.set(82.0, Y + 1.24, 59.55); group.add(stSign2);
-    group.add(twBox(0.05, 1.2, 0.05, 81.46, Y + 0.6, 59.55, gold));
-    group.add(twBox(0.05, 1.2, 0.05, 82.54, Y + 0.6, 59.55, gold));
-    group.add(twBox(1.24, 0.05, 0.28, 82.0, Y + 0.03, 59.55, woodDark));
-    state.colliders.push({ type: 'circle', x: 82.0, z: 59.55, r: 0.22 });
+    /* (?v=182) 유리 바닥 위 남쪽 퇴식구 안내 스탠드 삭제 — 카운터 위 반납구 1개만 유지 */
     /* 쟁반 2종 — 손에 드는 쟁반(캐릭터 rig 에 붙인다) · 식탁 위 쟁반 + 김 스프라이트 5개 */
     var handT = bistroMakeTray();
     SELF.hand = handT.group; SELF.handDish = handT.dish;
@@ -45650,9 +45652,15 @@ function labLockBind() {
     }
   }
   function bistroSelfAttach() {
-    var S = BISTRO_SELF, rig = state.avatarParts && state.avatarParts.rig;
+    var S = BISTRO_SELF, parts = state.avatarParts, rig = parts && parts.rig;
     if (!S.hand || !rig) return;
     if (S.hand.parent !== rig) rig.add(S.hand);
+    /* 🍱 (?v=182) 회장님 지시 "손으로 들고 가게 해" — 토끼(회장님)는 키가 작아 y=0.70 이면 입에 걸린다.
+       토끼는 배 앞 두 손 높이(y≈0.455 · z≈0.42)로 낮춰 들고, 기본 방문자 로봇은 기존 위치 그대로. */
+    var isRabbit = (parts && parts.kind === 'rabbit') || state.avatarKind === 'rabbit';
+    if (isRabbit) S.hand.position.set(0, 0.455, 0.42);
+    else S.hand.position.set(0, 0.70, 0.345);
+    S.hand.rotation.x = -0.14;
   }
   /* 먹는 동안에는 머리 위 이름표를 잠시 숨겨 식탁 위 음식을 가리지 않게 한다 */
   function bistroNameTag(on) {
