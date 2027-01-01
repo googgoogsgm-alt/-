@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <!-- 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 — 회장님 지시(2027-01-01 10:00~10:03) "독도에 굴을  미로 처럼 만들어서 재미 있는 게임을 한번 구성 해" · "두개를 함께 넣어"(① 보물찾기 & 스위치 탈출 · 제한시간 없음 힐링+탐험 ② 어둠 속 횃불 미로 · 손전등+야광 광석 · 스릴 가득) · "클릭 단추도  해당 위치에 맞춰 나타나게 해 나머지는 숨겨" · "스마트폰 이 버벅 거리지는 않지?" ① 입구 — 독도 섬 남쪽 해안 탐방로 바깥 바다 쪽에 야광 수정 아치·해식동굴 어귀(dokdo_walk.js dkBuildCaveEntrance) + 「🕳️ 동굴 미로 입장」 단추는 독도 섬(body.dk-island)에서만 보임(1층 중앙홀·해변데크·식당·연락선·2·3층 숨김) ② 지연 청크 js/dokdo_cave_maze.js?v=186 — 입장 단추를 눌러 동굴에 들어갈 때만 로드. 동굴이 열려 있는 동안 본관 animate() 는 caveMazeFrame() 이 화면을 맡아 본관 렌더·틱을 멈춘다(모바일 GPU 절약). 닫으면 씬·렌더러 dispose 후 본관 즉시 복귀 · 상시 루프 0 · localStorage 'dokdo_low_fx'==='1' 이면 파티클·광원·해상도 축소 ③ 자체 THREE 1인칭 3D 해식동굴 — 11×11 격자 완전 미로(재귀 백트래커 · KST 날짜 시드 = 매일 새 미로 · 고정 시드 아님) · 바위 벽 InstancedMesh 1 드로우콜 · 천장 3.15m · 야광 광석·무지개 수정 클러스터(InstancedMesh + 가산 Points 빛무리) · 손전등 SpotLight + 빛기둥 콘 · 가장 가까운 발광체에 재배치되는 다이내믹 포인트라이트 2개 · 부유 먼지 ④ 기믹 — 🔦 불빛 보통→강하게→끔 토글 · 고대 물개 스위치 3곳(근처에서만 「🔘 스위치 켜기」 문맥 단추) · 숨겨진 DKD 보물상자 3곳(근처에서만 「💎 상자 열기」 · +10 DKD 1일 1회 상자별) · 3/3 → 황금 문 개방 → 「🚪 황금 문 통과」 → 무지개 프리즘 축하 + +30 DKD(1일 1회) + clears·bestSteps 저장(localStorage 'dokdo_cave_maze_v1') + dokdo_quest_v1 '🏝️ 독도 섬·등대 탐방' 자동 완료(questEvent('dokdo')) ⑤ 미니맵(안개 걷힘 — 지나간 길·켠 스위치·연 상자만) · 좌하단 조이스틱(상하 이동·좌우 회전) + 화면 끌기 시점 · 우하단 문맥 단추(스위치/상자/출구 근접 시에만) · 우상단 「← 독도 섬으로」 · KO·EN 병기 · 「무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님」 ⑥ BFS 로 입구→스위치 3·상자 3·출구 100% 연결 검증(__gallery.cave.verify) · ?v=184 퀘스트·?v=185 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 185→186 -->
-<!-- 🪄 (?v=187) 오라 앞쪽 가림 축소 + 왕실 마법 손 소품 — 회장님 지시(2027-01-01 14:21~14:25) "화려 하기는 한데 캐릭터가 너무 가려 / 캐릭터가 확실히 보이게 앞에 오라를 줄여 봐" + "손에 단계를 상징 하는 물건을 들고 다니게 하면 어때?" → `🪄 왕실 마법 시리즈` ① 4단계 오라(실버·골드·레인보우 프리즘·신화) 전부 — 가슴·얼굴을 가로지르던 회전 링(엇갈린 X자 금빛 링·흰/시안 링)을 **발밑~무릎 아래(로컬 y 0.05~0.25) 저궤도 링 3겹**으로 내리고, 그 자리엔 **등 뒤 아크 링(2.3rad 반원 아크 · ±0.26rad 좌우 흔들림 · z 음수)**만 둬서 정면을 절대 가로지르지 않는다(링 개수는 단계별 기존과 동일: 실버 4 · 골드 5 · 프리즘 4/5 · 신화 5) ② 빛기둥은 `FrontSide`→`BackSide`(뒤벽 안쪽만 그려 정면 덧씌움 제거 · 기둥·날개·발밑 대형 룬 마법진·프리즘 파동은 100% 유지) ③ 별빛 입자(Points)는 최소 반경을 0.58~0.66 밖으로 넓히고 정면 부채꼴(±63°)에서는 머리·귀(1.63m) 위 1.8m 로 솟아오르게(부드러운 smoothstep · 순간이동 0) → 얼굴·몸통 앞 반짝임 0 · 별똥별(프리즘·신화)도 같은 방식(머리 위 1.95m) ④ 머리 위 크라운 별무리·교차 링은 귀 끝보다 위로(골드 1.70 · 프리즘 1.70 · 신화 1.78) 올려 얼굴·눈·귀를 가리지 않게 ⑤ **왕실 마법 손 소품(오른손 armL 피벗 · 팔 회전 상쇄 · 바깥쪽 -x 로 비스듬히 · 얼굴/몸통 정면 비가림)**: 🥈 실버 = 🪄 은빛 마법 지팡이(실버 완드 · 은빛 자루+다이아몬드 보석 팁+궤도 링) · 👑 골드 = 황금 왕홀(골드 셉터 · 금빛 자루+왕관 프레임+루비 보석) · 🌈 프리즘 = 프리즘 수정봉(백금 자루+무지개 팔면체 수정+프리즘 고리) · 🌟 신화 = 신화 성검(황금 가드+무지개·금빛 발광 칼날 · 위/바깥으로 비스듬히 · 머리 위로 지나가지 않음) ⑥ 물개 셀프 식당에서 쟁반을 들고 있거나 식사 중이면(BISTRO_SELF.has·hand.visible·eating 플래그만 읽기 — 식당 로직 무변경) 손 소품 자동 숨김 → 반납하면 다시 표시 ⑦ 저사양 'dokdo_low_fx=1' — 소품 형태는 유지, 궤도 회전·반짝이 스프라이트·칼날 광채만 끄기 · 오라 입자/별똥별 수는 기존 절전 수 유지 ⑧ 데이터 JSON·fishing_derby.html·dokdo_cave_maze.js(?v=186)·?v=184 퀘스트 로직·3층 연구실/미래관 무변경 · build.py LAZY_VER 186→187 -->
+<!-- 🪄 (?v=187) 오라 앞쪽 가림 축소 + 왕실 마법 손 소품 — 회장님 지시(2027-01-01 14:21~14:25) "화려 하기는 한데 캐릭터가 너무 가려 / 캐릭터가 확실히 보이게 앞에 오라를 줄여 봐" + "손에 단계를 상징 하는 물건을 들고 다니게 하면 어때?" → `🪄 왕실 마법 시리즈` ① 4단계 오라(실버·골드·레인보우 프리즘·신화) 전부 — 가슴·얼굴을 가로지르던 회전 링(엇갈린 X자 금빛 링·흰/시안 링)을 **발밑~무릎 아래(로컬 y 0.05~0.25) 저궤도 링 3겹**으로 내리고, 그 자리엔 **등 뒤 아크 링(2.3rad 반원 아크 · ±0.26rad 좌우 흔들림 · z 음수)**만 둬서 정면을 절대 가로지르지 않는다(링 개수는 단계별 기존과 동일: 실버 4 · 골드 5 · 프리즘 4/5 · 신화 5) ② 빛기둥은 `FrontSide`→`BackSide`(뒤벽 안쪽만 그려 정면 덧씌움 제거 · 기둥·날개·발밑 대형 룬 마법진·프리즘 파동은 100% 유지) ③ 별빛 입자(Points)는 궤도를 바깥 둘레(반경 0.60~1.20m · 최소 0.59)로 넓혀 돌게 하고 정면 부채꼴(±63°)에서는 머리·귀(1.63m) 위 1.8m 로 솟아오르게(부드러운 smoothstep · 순간이동 0) → 얼굴·몸통 앞 반짝임 0 · 별똥별(프리즘·신화)도 같은 방식(반경 0.62+ · 머리 위 1.98m) ④ 머리 위 크라운 별무리·교차 링은 귀 끝보다 위로(골드 1.70 · 프리즘 1.70 · 신화 1.78) 올려 얼굴·눈·귀를 가리지 않게 ⑤ **왕실 마법 손 소품(오른손 armL 피벗 · 팔 회전 상쇄 · 바깥쪽 -x 로 비스듬히 · 얼굴/몸통 정면 비가림)**: 🥈 실버 = 🪄 은빛 마법 지팡이(실버 완드 · 은빛 자루+다이아몬드 보석 팁+궤도 링) · 👑 골드 = 황금 왕홀(골드 셉터 · 금빛 자루+왕관 프레임+루비 보석) · 🌈 프리즘 = 프리즘 수정봉(백금 자루+무지개 팔면체 수정+프리즘 고리) · 🌟 신화 = 신화 성검(황금 가드+무지개·금빛 발광 칼날 · 위/바깥으로 비스듬히 · 머리 위로 지나가지 않음) ⑥ 물개 셀프 식당에서 쟁반을 들고 있거나 식사 중이면(BISTRO_SELF.has·hand.visible·eating 플래그만 읽기 — 식당 로직 무변경) 손 소품 자동 숨김 → 반납하면 다시 표시 ⑦ 저사양 'dokdo_low_fx=1' — 소품 형태는 유지, 궤도 회전·반짝이 스프라이트·칼날 광채만 끄기 · 오라 입자/별똥별 수는 기존 절전 수 유지 ⑧ 👑 **회장님 특별 지급 · 신화 성검** — 기존 회장님 판별 플래그(avatarLooksLikeChairman · CHAIRMAN_KEY 재사용, PIN 하드코딩 0) · 회장님이면 현재 오라 단계(골드 등)와 무관하게 오른손에 신화 성검 자동 지급(AURA.chairSword 기본 ON · localStorage 'dokdo_aura_pick_v1'.chairSword) · 오라 무대(발밑 마법진·날개·링)는 실제 달성 단계 그대로 · 「내 오라」 모달에 「👑 회장님 특별 지급 · 신화 성검」 박스 + 토글 버튼(끄면 그 단계 소품) · 신화 카드 「👑 회장님 특별」 표시 · 일반 방문객은 기존대로 4단계 달성 시에만 성검 ⑨ 데이터 JSON·fishing_derby.html·dokdo_cave_maze.js(?v=186)·?v=184 퀘스트 로직·3층 연구실/미래관 무변경 · build.py LAZY_VER 186→187 -->
 <!-- 🌈 (?v=185) 목표 달성 오라 진화 (실버 → 골드 → 레인보우 프리즘 → 신화) — 회장님 지시(2027-01-01) ③ 오라 진화 단계 · "단색으로 하지 말고 좀더 휘황 찬란 하게" · "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨" ① 4단계 진화(조건: 실버 1차 달성 1종 이상 · 골드 2차 1종 또는 1차 2종 · 레인보우 프리즘 1차 2종+퀘스트 배지 2개(또는 2차 1+1차 1) · 신화 2차 2종 또는 달성 점수 4점 이상) — positions.json 목표 '달성 기록'(guard_detail.hit · target1_reached_at · breakeven_applied · mfe_price) 실시간 연동 ② localStorage 'dokdo_aura_pick_v1' 호환 확장(기존 pick·earned·equipped 손실 0 · earned 4키 · equipped 4종) ③ 「✨ 내 오라」 모달에 4단계 진화 로드맵 바(실버 → 골드 → 레인보우 프리즘 → 신화) + 단계별 조건·진행률(예 1/2)·진행 바 · 해금 오라 원클릭 착용(✓ 착용 중)·해제 · 모든 단계 「✨ 미리보기 5초」(잠긴 오라도 체험, 상단 「미리보기 모드 · Preview Mode」 라벨) ④ 3D 오라 추가(SELF 캐릭터 · THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points): 🌈 레인보우 프리즘(다색 오로라 3중 회전 링 + 무지개 프리즘 파동 3겹 + 별똥별 입자 + 룬 마법진 2겹) · 🌟 신화(황금·보라·청록 대우주 마법진 + 쌍둥이 오로라 날개 2쌍 + 천상 빛기둥 3층 + 크라운 별무리 + 우주 별빛 입자) ⑤ 저사양 절전 — localStorage 'dokdo_low_fx'==='1'(또는 prefers-reduced-motion)이면 입자 수·링·기둥·파동을 자동 축소(재빌드), visible=false 면 계산 생략 ⑥ 오라 버튼은 1층 중앙홀 매매 게시판(#hallOfFameModal)과 「내 오라」 모달 안에서만 — 다른 구역 상시 버튼 0 · 무료(0 DKD · 과금·확률뽑기 없음) · 「공개 기록 체험 · 투자 권유 아님」 고지 유지 · ?v=184 퀘스트·배지·도감·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 184→185 -->
 <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 — 회장님 지시(2027-01-01 09:58) "독도국제무역을 게임 처럼 재미 잏고 흥미롭게 만들어 보자" · "스마트폰 이 버벅 거리지는 않지?" · "우리 시스템은 1~6개월 이니 1번은 제외 / 2,3번을 차례로 해" ① 1번(하루 단위 등락 예측) 제외 — 1~6개월 스윙 정체성 유지 ② localStorage 'dokdo_quest_v1' · KST YYYY-MM-DD 자정에 오늘 진행만 초기화(누적 완료·배지·칭호·연속 출석은 영구) ③ 일일 퀘스트 4종 — 전시관 실제 행동 훅에만 자동 완료(수동 체크 없음): 🍽️ 물개 식당 한 끼(bistroSelfBuy·bistroSelfFinishEat·bistroSelfReturn) · 🎣 부두 낚시 한 판(src/fishing.js fishDerbyOpen) · ✨ 오라 종목 탐험(auraPick·#aura-open) · 🏝️ 독도 섬·등대 탐방(src/dokdo_walk.js dkTick 섬·연락선 진입 또는 evtOpen 1층 매매 게시판) → 각 +5 DKD · 4/4 올클리어 +20 DKD + 연속 출석 +1 + 가벼운 CSS 프리즘 팡파르 ④ 배지·칭호 도감 8종(해금 배지 클릭 → 칭호 착용 저장) ⑤ 진입: 오른쪽 단추 줄 📜 퀘스트(#btn-quest · order 5 — 1인칭 58px → DKD 82px → 퀘스트 → 보물찾기 139px 피라미드) + 1층 매매 게시판 헤더 「📜 퀘스트」 · 모달 #questModal 탭 2개(오늘의 퀘스트 N/4 · 배지·칭호 도감 M/8) · 머리 「연속 출석 N일」·착용 칭호 · 효과 줄이기(절전) 토글 'dokdo_low_fx' ⑥ 무료 체험(0원·과금·확률뽑기 없음) · DKD는 전시관 내부 포인트 · 투자 권유 아님 · 상시 루프·새 텍스처 없음(GPU 절전) · ?v=183 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 183→184 -->
 <!-- ✨ (?v=183) 1층 매매 게시판 「목표 달성 오라」 — 회장님 지시 "1층에 매매 게시판에서 임의로 종목을 선택해 선태한 종목이 1차목표가,2차목표가 를 달성하면 각 각의 오라를 주면 어때" + 추가 지시 "단색으로 하지 말고 좀더 휘황 찬란 하게 만들어봐" ① 1층 매매 게시판(#hallOfFameModal · #pnl-list) 각 진행 중 종목 행에 「✨ 오라 도전」/「✓ 선택됨」 버튼 + 헤더 「✨ 내 오라 · My Aura」 진입 · 고정 고지 「공개 기록 체험 · 투자 권유 아님」 · 무료(0 DKD, 과금·확률뽑기 아님) ② localStorage 'dokdo_aura_pick_v1' = {id,name,picked_at,entry_price,target1,target2,stop_loss,earned,equipped} — 원하는 1종목 무료 선택·변경·해제 ③ positions.json 실시간 판정: guard_detail.hit.target2(또는 levels.target2.hit) → 👑 골드 오라 해금 · target1 → 🥈 실버 오라 해금 · stop_loss/guard_status 'stop_hit' → 벌칙 없이 「재도전 가능」 · 미도달 → 「목표가 대기 중」 + 1차·2차 남은 거리(%) ④ 「내 오라」 모달(#auraModal): 해금 오라 착용/해제 토글 + 「✨ 미리보기 5초」 — 미리보기는 화면 상단 「미리보기 모드 · Preview Mode」 라벨을 띄워 실제 달성과 구분 ⑤ 3D 오라(SELF 캐릭터 발밑·몸 주변, THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points, visible=false 면 계산 생략): 🥈 실버(프리즘 오로라 실버 — 흰·아이스시안·민트·라벤더·핑크 다색, 별·기하학 무지개 테두리 룬 2겹 역회전, 기울기 0/±25° 3겹+α 프리즘 링, 나선 다색 별빛 입자 100개) · 👑 골드(천상 크라운 무지개 골드 — 골드·앰버·루비코랄·마젠타·일렉트릭시안·백금, 2겹 역회전 마법진 룬, 엇갈린 4겹+1 궤도 링, 무지개 골드 빛의 날개 + 후광, 다층 무지개 빛기둥, 머리 위 크라운 별무리 10개, 상승 다이아몬드 별빛 160개 실시간 색 쉬머) ⑥ KO·EN 병기 라벨 · 기존 ?v=182 기능(물개 식당 퇴식구·토끼 쟁반·현황실·pnl-list·낚시) 무변경 · 3층 연구실·데이터 JSON 무수정 · build.py LAZY_VER 182→183 -->
@@ -3634,6 +3634,15 @@
   .evo-note{margin:7px 0 0;font-size:9.5px;font-weight:800;color:#6b5a8a;line-height:1.45;word-break:keep-all}
   .aura-item .own.on{background:linear-gradient(120deg,#1b1440,#4c2a8a);color:#ffe9a6}
   .aura-item.evo-prism .nm small,.aura-item.evo-mythic .nm small{color:#5b3f96}
+  /* 👑 (?v=187 추가) 회장님 특별 지급 — 신화 성검(손 소품만 · 실제 오라 단계는 그대로) */
+  .aura-chair{margin-top:9px;padding:9px 10px;border-radius:13px;border:1.4px solid #c9a227;
+    background:linear-gradient(135deg,#1b1440,#3b1d6e 52%,#0e4f55);color:#fff6d8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .aura-chair .ac-tx{flex:1 1 150px;min-width:0;font-size:11px;font-weight:900;line-height:1.4;word-break:keep-all}
+  .aura-chair .ac-tx small{display:block;font-size:9.5px;font-weight:800;color:#d8c9ff;line-height:1.4;margin-top:2px}
+  .aura-chair button{flex:0 0 auto;border:1.3px solid #ffd700;border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:900;
+    background:linear-gradient(140deg,#fff8e3,#ffe7a8);color:#5a4204;cursor:pointer;white-space:nowrap}
+  .aura-chair button.on{background:linear-gradient(140deg,#0f1724,#2b1b5e);color:#ffe9a6}
+  .aura-item.evo-mythic .own.chair{background:linear-gradient(120deg,#3b1d6e,#0e4f55);color:#ffe9a6}
   /* ══ 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 ══════════════════ */
   /* 📜 (?v=184 · 2027-01-01 10:03 지시 "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨")
      퀘스트 단추는 1층 중앙홀(매매 게시판이 있는 홀 · body.q-hall)에서만 나타난다.
@@ -41368,6 +41377,7 @@
     pick: null, earned: {}, equipped: '', status: 'none', evalInfo: null,
     preview: '', previewUntil: 0, previewTimer: null,
     loaded: false, ready: false, evo: null,
+    chairSword: true,   // 👑 (?v=187) 회장님 특별 — 손에 신화 성검(기본 ON · 회장님 판별은 기존 플래그만 재사용)
     PAL: {
       silver: ['#ffffff', '#38bdf8', '#2dd4bf', '#a78bfa', '#f472b6'],
       gold: ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#fffbeb'],
@@ -41416,7 +41426,8 @@
       if (AURA.earned.prism) AURA.earned.gold = true;
       if (AURA.earned.gold) AURA.earned.silver = true;
       AURA.equipped = auraIsKind(d.equipped) ? d.equipped : '';
-    } catch (e) { AURA.pick = null; AURA.earned = { silver: false, gold: false, prism: false, mythic: false }; AURA.equipped = ''; }
+      AURA.chairSword = (d.chairSword !== false);   // 👑 (?v=187) 회장님 특별 신화 성검 — 저장 없으면 기본 ON
+    } catch (e) { AURA.pick = null; AURA.earned = { silver: false, gold: false, prism: false, mythic: false }; AURA.equipped = ''; AURA.chairSword = true; }
   }
   function auraSave() {
     try {
@@ -41428,6 +41439,7 @@
       }
       o.earned = { silver: !!AURA.earned.silver, gold: !!AURA.earned.gold, prism: !!AURA.earned.prism, mythic: !!AURA.earned.mythic };
       o.equipped = AURA.equipped || '';
+      o.chairSword = (AURA.chairSword !== false);   // 👑 (?v=187) 회장님 특별 신화 성검 토글
       localStorage.setItem(AURA.KEY, JSON.stringify(o));
     } catch (e) {}
   }
@@ -41573,6 +41585,23 @@
     if (AURA.equipped && AURA.earned[AURA.equipped]) return AURA.equipped;
     return '';
   }
+  /* 👑 (?v=187) 회장님 특별 신화 성검 — 판별은 전시관의 기존 회장님 플래그(avatarLooksLikeChairman)를 그대로 재사용한다(PIN 하드코딩 없음).
+     오라 무대(발밑 마법진·날개·링)는 실제 달성 단계 그대로 두고, 오른손 소품만 신화 성검으로 듭니다. */
+  function auraIsChair() {
+    try { return (typeof avatarLooksLikeChairman === 'function') ? !!avatarLooksLikeChairman() : false; } catch (e) { return false; }
+  }
+  function auraWantHandKind() {
+    if (AURA.preview) return AURA.preview;                    // 미리보기 중엔 그 단계의 손 소품
+    if (auraIsChair() && AURA.chairSword !== false) return 'mythic';
+    return auraWantKind();
+  }
+  function auraChairSwordSet(on) {
+    AURA.chairSword = !!on;
+    auraSave(); auraApplySelf(); auraUpdateBadge();
+    if ($('auraModal') && !$('auraModal').classList.contains('hidden')) auraRenderModal();
+    toast(AURA.chairSword ? '👑 회장님 특별 · 신화 성검을 들었어요' : '👑 회장님 특별 · 신화 성검을 내려놓았어요', 2800);
+    return true;
+  }
   function auraDetach(fig) {
     if (fig && fig.auraGroup) {
       if (fig.auraGroup.parent) fig.auraGroup.parent.remove(fig.auraGroup);
@@ -41591,15 +41620,19 @@
     var fig = state.fig;
     if (!fig || !fig.group) return;
     var want = auraWantKind();
+    var handWant = auraWantHandKind();
     var low = auraLowFx();
-    if (fig.auraKind === want && fig.auraLow === low && (want === '' || fig.auraGroup)) return;
+    if (fig.auraKind === want && fig.auraLow === low && (want === '' || fig.auraGroup)) {
+      /* 오라 무대는 그대로 — 회장님 신화 성검 토글 등 손 소품만 바뀌면 여기서 교체 */
+      if (!handWant) { if (fig.auraHand) auraHandDetach(fig); }
+      else if (!fig.auraHand || fig.auraHand.userData.kind !== handWant || fig.auraHand.userData.low !== low) auraHandAttach(fig, handWant, low);
+      return;
+    }
     if (fig.auraGroup) auraDetach(fig);
     fig.auraKind = want; fig.auraLow = low;
-    if (!want) return;
-    var grp = auraBuild(want, low);
-    fig.group.add(grp);
-    fig.auraGroup = grp;
-    auraHandAttach(fig, want, low);   // 🪄 (?v=187) 왕실 마법 손 소품
+    if (want !== '') { var grp = auraBuild(want, low); fig.group.add(grp); fig.auraGroup = grp; }
+    if (handWant) auraHandAttach(fig, handWant, low);   // 🪄 (?v=187) 왕실 마법 손 소품 — 오라 없이 회장님 신화 성검만 들 수도 있다
+    else auraHandDetach(fig);
   }
 
   /* ── 공유 캔버스 텍스처(한 번만 만들어 재사용) ── */
@@ -42118,7 +42151,7 @@
       addArc(0.64, 0.011, 0xf472b6, 0.70, 0.66, 2.1, 0.24, 0.55, 0.4);
     }
     /* 나선형으로 떠오르는 다색 반짝 별빛 입자(경량 Points) — 절전(low)이면 수를 줄인다
-       🪄 (?v=187) 최소 반경을 캐릭터 반폭(≈0.37) 밖(0.58~0.66)으로 넓혀 바깥 둘레·등 뒤 위주로 돈다(정면 부채꼴은 auraTick 에서 머리 위로 솟아오름) */
+       🪄 (?v=187) 궤도를 바깥 둘레(반경 0.60~1.20 · 최소 0.59)로 넓혀 돌게 해 정면 정면부를 비켜 돈다(정면 부채꼴은 auraTick 에서 머리 위로 솟아오름) */
     var N = isMythic ? (low ? 44 : 150) : isPrism ? (low ? 40 : 140) : isGold ? (low ? 48 : 160) : (low ? 30 : 100);
     var positions = new Float32Array(N * 3), colors = new Float32Array(N * 3);
     var meta = [];
@@ -42127,7 +42160,7 @@
       tcol.set(pal[i % pal.length]); tcol.getHSL(hsl);
       var b = {
         a0: Math.random() * Math.PI * 2,
-        r0: isMythic ? (0.66 + Math.random() * 0.56) : isPrism ? (0.64 + Math.random() * 0.52) : isGold ? (0.64 + Math.random() * 0.52) : (0.58 + Math.random() * 0.44),
+        r0: isMythic ? (0.74 + Math.random() * 0.50) : isPrism ? (0.74 + Math.random() * 0.46) : isGold ? (0.74 + Math.random() * 0.44) : (0.74 + Math.random() * 0.40),
         h: isMythic ? (1.0 + Math.random() * 1.15) : isPrism ? (0.85 + Math.random() * 0.85) : isGold ? (0.85 + Math.random() * 0.95) : (0.70 + Math.random() * 0.75),
         turns: isMythic ? (0.35 + Math.random() * 0.95) : isPrism ? (0.5 + Math.random() * 0.95) : isGold ? (0.45 + Math.random() * 0.95) : (0.35 + Math.random() * 0.65),
         sp: isMythic ? (0.24 + Math.random() * 0.36) : isPrism ? (0.26 + Math.random() * 0.42) : isGold ? (0.26 + Math.random() * 0.36) : (0.18 + Math.random() * 0.26),
@@ -42156,7 +42189,7 @@
       var MN = low ? 8 : (isMythic ? 16 : 28);
       var mpos = new Float32Array(MN * 3), mcol = new Float32Array(MN * 3), mmeta = [];
       for (var mi = 0; mi < MN; mi++) {
-        var mb = { a0: Math.random() * Math.PI * 2, r0: 0.64 + Math.random() * 0.55, y0: 0.35 + Math.random() * 1.3,
+        var mb = { a0: Math.random() * Math.PI * 2, r0: 0.74 + Math.random() * 0.46, y0: 0.35 + Math.random() * 1.3,
           sp: 1.05 + Math.random() * 1.35, ph: Math.random() };
         mmeta.push(mb);
         mpos[mi * 3] = Math.cos(mb.a0) * mb.r0; mpos[mi * 3 + 1] = mb.y0; mpos[mi * 3 + 2] = Math.sin(mb.a0) * mb.r0;
@@ -42398,9 +42431,11 @@
   /* 매 프레임 — 회전·맥동·입자 위치(3프레임마다 색 쉬머)만 가볍게. visible=false 면 계산 생략 */
   function auraTick(dt) {
     var fig = state.fig;
-    if (!fig || !fig.auraGroup || !fig.auraGroup.visible) return;
+    if (!fig) return;
     if (state.avatar && state.avatar.visible === false) return;
     if (document.hidden) return;
+    /* 🪄 (?v=187) 오라 없이 손 소품만 들 수 있다(회장님 특별 신화 성검) — 오라 그룹이 없으면 손 소품만 틱 */
+    if (!fig.auraGroup || !fig.auraGroup.visible) { auraHandTick(fig, state.elapsed || 0); return; }
     var u = fig.auraGroup.userData, t = state.elapsed || 0, i;
     /* 🪄 (?v=187) 정면 부채꼴(중심에서 ±1.10rad ≈ ±63°) — 별빛·별똥별이 이 구역을 지날 때는 머리·귀(≈1.63) 위로 솟아올라
        얼굴·선글라스·몸통을 가리지 않는다(부드러운 smoothstep · 순간이동 없음) */
@@ -42458,7 +42493,7 @@
         var b = meta[i];
         var frac = ((t * b.sp + b.ph) % 1 + 1) % 1;
         var ang = b.a0 + frac * b.turns * 6.2832;
-        var rr = b.r0 * (1 - 0.22 * frac) + Math.sin(t * 1.6 + i * 0.9) * 0.035;
+        var rr = b.r0 * (1 - 0.12 * frac) + Math.sin(t * 1.6 + i * 0.9) * 0.035;
         var py = 0.04 + frac * b.h;
         var aN = ((ang % 6.2832) + 6.2832) % 6.2832;
         var fd = Math.abs(aN - 1.5708);                  // 정면(+z) 중심과의 각도 거리
@@ -42639,6 +42674,13 @@
       '</li>';
     }
     h += '</ol>';
+    if (auraIsChair()) {
+      /* 👑 (?v=187 추가) 회장님 특별 지급 — 신화 성검(실제 오라 단계는 그대로 · 오른손 소품만 성검) */
+      var cs = AURA.chairSword !== false;
+      var eqDef = AURA.equipped ? auraEvoDef(AURA.equipped) : null;
+      h += '<div class="aura-chair" id="aura-chair"><span class="ac-tx">👑 회장님 특별 지급 · 신화 성검<small>실제 오라 단계(' + (eqDef ? eqDef.icon + ' ' + dkdEsc(eqDef.ko) : '미착용') + ')는 그대로 · 오른손에 신화 성검을 듭니다 · 무료(0 DKD)</small></span>' +
+        '<button type="button" data-aura-chairsword="' + (cs ? 'off' : 'on') + '" class="' + (cs ? 'on' : '') + '">' + (cs ? '✓ 신화 성검 들고 있음' : '👑 신화 성검 들기') + '</button></div>';
+    }
     h += '<p class="evo-note">목표 달성은 <b>positions.json 1차·2차 목표 달성 기록</b> 기준 · 조건을 채우면 자동 해금 · 잠긴 오라도 「✨ 미리보기 5초」로 체험 가능 · 무료(0 DKD) · 공개 기록 체험 · 투자 권유 아님</p>';
     return h;
   }
@@ -42672,9 +42714,10 @@
     if (ul) {
       ul.innerHTML = AURA_EVO.map(function (it) {
         var has = !!AURA.earned[it.id], on = AURA.equipped === it.id;
+        var chairM = (it.id === 'mythic') && auraIsChair();
         return '<li class="aura-item evo-' + it.id + '" data-aura-item="' + it.id + '"><div class="top"><span class="nm">' + it.icon + ' ' + dkdEsc(it.full) +
-          '<small>' + dkdEsc(it.sub) + (it.item ? ' · 🪄 ' + dkdEsc(it.item) : '') + ' · 해금 조건: ' + dkdEsc(it.cond) + ' (' + dkdEsc(it.condEn) + ')</small></span>' +
-          '<span class="own' + (on ? ' on' : (has ? ' has' : '')) + '">' + (on ? '✓ 착용 중' : (has ? '보유' : '미보유')) + '</span></div>' +
+          '<small>' + dkdEsc(it.sub) + (it.item ? ' · 🪄 ' + dkdEsc(it.item) : '') + (chairM ? ' · 👑 회장님 특별 지급(손 소품)' : '') + ' · 해금 조건: ' + dkdEsc(it.cond) + ' (' + dkdEsc(it.condEn) + ')</small></span>' +
+          '<span class="own' + (on ? ' on' : (has ? ' has' : (chairM ? ' chair' : ''))) + '">' + (on ? '✓ 착용 중' : (has ? '보유' : (chairM ? '👑 회장님 특별' : '미보유'))) + '</span></div>' +
           '<div class="btns">' +
           '<button type="button" class="' + (on ? 'on' : '') + '" data-aura-equip="' + it.id + '"' + (has ? '' : ' disabled') + '>' + (on ? '해제' : '착용') + '</button>' +
           '<button type="button" class="prev" data-aura-prev="' + it.id + '">✨ 미리보기 5초</button>' +
@@ -42695,6 +42738,8 @@
       if (!t || !t.closest) return;
       var eq = t.closest('[data-aura-equip]');
       if (eq) { auraEquip(eq.getAttribute('data-aura-equip')); return; }
+      var csb = t.closest('[data-aura-chairsword]');
+      if (csb) { auraChairSwordSet(csb.getAttribute('data-aura-chairsword') === 'on'); return; }
       var pv = t.closest('[data-aura-prev]');
       if (pv) { var k = pv.getAttribute('data-aura-prev'); hideOverlay('auraModal'); auraPreview(k, 5000); return; }
       if (t.closest('#aura-back')) { hideOverlay('auraModal'); evtOpen('hallOfFameModal'); return; }
@@ -50048,6 +50093,7 @@ function labLockBind() {
               status: AURA.status, eval: AURA.evalInfo ? JSON.parse(JSON.stringify(AURA.evalInfo)) : null,
               earned: { silver: !!AURA.earned.silver, gold: !!AURA.earned.gold, prism: !!AURA.earned.prism, mythic: !!AURA.earned.mythic },
               equipped: AURA.equipped, preview: AURA.preview, active: auraWantKind(),
+              chair: auraIsChair(), chairSword: AURA.chairSword !== false, handKind: auraWantHandKind(),
               low: auraLowFx(),
               evo: AURA.evo ? JSON.parse(JSON.stringify(AURA.evo)) : null,
               hasGroup: !!(state.fig && state.fig.auraGroup), groupKind: (state.fig && state.fig.auraKind) || '',
