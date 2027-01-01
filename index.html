@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🌈 (?v=185) 목표 달성 오라 진화 (실버 → 골드 → 레인보우 프리즘 → 신화) — 회장님 지시(2027-01-01) ③ 오라 진화 단계 · "단색으로 하지 말고 좀더 휘황 찬란 하게" · "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨" ① 4단계 진화(조건: 실버 1차 달성 1종 이상 · 골드 2차 1종 또는 1차 2종 · 레인보우 프리즘 1차 2종+퀘스트 배지 2개(또는 2차 1+1차 1) · 신화 2차 2종 또는 달성 점수 4점 이상) — positions.json 목표 '달성 기록'(guard_detail.hit · target1_reached_at · breakeven_applied · mfe_price) 실시간 연동 ② localStorage 'dokdo_aura_pick_v1' 호환 확장(기존 pick·earned·equipped 손실 0 · earned 4키 · equipped 4종) ③ 「✨ 내 오라」 모달에 4단계 진화 로드맵 바(실버 → 골드 → 레인보우 프리즘 → 신화) + 단계별 조건·진행률(예 1/2)·진행 바 · 해금 오라 원클릭 착용(✓ 착용 중)·해제 · 모든 단계 「✨ 미리보기 5초」(잠긴 오라도 체험, 상단 「미리보기 모드 · Preview Mode」 라벨) ④ 3D 오라 추가(SELF 캐릭터 · THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points): 🌈 레인보우 프리즘(다색 오로라 3중 회전 링 + 무지개 프리즘 파동 3겹 + 별똥별 입자 + 룬 마법진 2겹) · 🌟 신화(황금·보라·청록 대우주 마법진 + 쌍둥이 오로라 날개 2쌍 + 천상 빛기둥 3층 + 크라운 별무리 + 우주 별빛 입자) ⑤ 저사양 절전 — localStorage 'dokdo_low_fx'==='1'(또는 prefers-reduced-motion)이면 입자 수·링·기둥·파동을 자동 축소(재빌드), visible=false 면 계산 생략 ⑥ 오라 버튼은 1층 중앙홀 매매 게시판(#hallOfFameModal)과 「내 오라」 모달 안에서만 — 다른 구역 상시 버튼 0 · 무료(0 DKD · 과금·확률뽑기 없음) · 「공개 기록 체험 · 투자 권유 아님」 고지 유지 · ?v=184 퀘스트·배지·도감·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 184→185 -->
 <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 — 회장님 지시(2027-01-01 09:58) "독도국제무역을 게임 처럼 재미 잏고 흥미롭게 만들어 보자" · "스마트폰 이 버벅 거리지는 않지?" · "우리 시스템은 1~6개월 이니 1번은 제외 / 2,3번을 차례로 해" ① 1번(하루 단위 등락 예측) 제외 — 1~6개월 스윙 정체성 유지 ② localStorage 'dokdo_quest_v1' · KST YYYY-MM-DD 자정에 오늘 진행만 초기화(누적 완료·배지·칭호·연속 출석은 영구) ③ 일일 퀘스트 4종 — 전시관 실제 행동 훅에만 자동 완료(수동 체크 없음): 🍽️ 물개 식당 한 끼(bistroSelfBuy·bistroSelfFinishEat·bistroSelfReturn) · 🎣 부두 낚시 한 판(src/fishing.js fishDerbyOpen) · ✨ 오라 종목 탐험(auraPick·#aura-open) · 🏝️ 독도 섬·등대 탐방(src/dokdo_walk.js dkTick 섬·연락선 진입 또는 evtOpen 1층 매매 게시판) → 각 +5 DKD · 4/4 올클리어 +20 DKD + 연속 출석 +1 + 가벼운 CSS 프리즘 팡파르 ④ 배지·칭호 도감 8종(해금 배지 클릭 → 칭호 착용 저장) ⑤ 진입: 오른쪽 단추 줄 📜 퀘스트(#btn-quest · order 5 — 1인칭 58px → DKD 82px → 퀘스트 → 보물찾기 139px 피라미드) + 1층 매매 게시판 헤더 「📜 퀘스트」 · 모달 #questModal 탭 2개(오늘의 퀘스트 N/4 · 배지·칭호 도감 M/8) · 머리 「연속 출석 N일」·착용 칭호 · 효과 줄이기(절전) 토글 'dokdo_low_fx' ⑥ 무료 체험(0원·과금·확률뽑기 없음) · DKD는 전시관 내부 포인트 · 투자 권유 아님 · 상시 루프·새 텍스처 없음(GPU 절전) · ?v=183 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 183→184 -->
 <!-- ✨ (?v=183) 1층 매매 게시판 「목표 달성 오라」 — 회장님 지시 "1층에 매매 게시판에서 임의로 종목을 선택해 선태한 종목이 1차목표가,2차목표가 를 달성하면 각 각의 오라를 주면 어때" + 추가 지시 "단색으로 하지 말고 좀더 휘황 찬란 하게 만들어봐" ① 1층 매매 게시판(#hallOfFameModal · #pnl-list) 각 진행 중 종목 행에 「✨ 오라 도전」/「✓ 선택됨」 버튼 + 헤더 「✨ 내 오라 · My Aura」 진입 · 고정 고지 「공개 기록 체험 · 투자 권유 아님」 · 무료(0 DKD, 과금·확률뽑기 아님) ② localStorage 'dokdo_aura_pick_v1' = {id,name,picked_at,entry_price,target1,target2,stop_loss,earned,equipped} — 원하는 1종목 무료 선택·변경·해제 ③ positions.json 실시간 판정: guard_detail.hit.target2(또는 levels.target2.hit) → 👑 골드 오라 해금 · target1 → 🥈 실버 오라 해금 · stop_loss/guard_status 'stop_hit' → 벌칙 없이 「재도전 가능」 · 미도달 → 「목표가 대기 중」 + 1차·2차 남은 거리(%) ④ 「내 오라」 모달(#auraModal): 해금 오라 착용/해제 토글 + 「✨ 미리보기 5초」 — 미리보기는 화면 상단 「미리보기 모드 · Preview Mode」 라벨을 띄워 실제 달성과 구분 ⑤ 3D 오라(SELF 캐릭터 발밑·몸 주변, THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points, visible=false 면 계산 생략): 🥈 실버(프리즘 오로라 실버 — 흰·아이스시안·민트·라벤더·핑크 다색, 별·기하학 무지개 테두리 룬 2겹 역회전, 기울기 0/±25° 3겹+α 프리즘 링, 나선 다색 별빛 입자 100개) · 👑 골드(천상 크라운 무지개 골드 — 골드·앰버·루비코랄·마젠타·일렉트릭시안·백금, 2겹 역회전 마법진 룬, 엇갈린 4겹+1 궤도 링, 무지개 골드 빛의 날개 + 후광, 다층 무지개 빛기둥, 머리 위 크라운 별무리 10개, 상승 다이아몬드 별빛 160개 실시간 색 쉬머) ⑥ KO·EN 병기 라벨 · 기존 ?v=182 기능(물개 식당 퇴식구·토끼 쟁반·현황실·pnl-list·낚시) 무변경 · 3층 연구실·데이터 JSON 무수정 · build.py LAZY_VER 182→183 -->
 <!-- 🧹 (?v=182) 물개 식당 퇴식구 정리 + 토끼 쟁반 손에 들기 — 회장님 지시 "중복된 아래쪽 반납구 스탠드 삭제" · "손으로 들고 가게 해" ① 유리 바닥 위 남쪽(손님 쪽) 퇴식구 안내 스탠드 삭제(stTex2·stSign2·금색 기둥 2개·나무 받침·충돌체 {82.0,59.55,r0.22}) — 카운터 위 반납함(tub·retSign) 1개만 유지 ② 토끼(회장님)가 쟁반을 들면 입(y0.70)에 걸리므로 배 앞 두 손 높이(y0.455·z0.42)로 낮춰 들고 팔을 앞으로 모아 받치는 포즈(animateRabbit) ③ 기본 방문자 로봇·기타 캐릭터는 기존 위치 그대로 ④ build.py LAZY_VER 181→182 · 데이터 JSON·fishing_derby.html 무수정 -->
@@ -3605,6 +3606,32 @@
     padding:7px 13px;border-radius:999px;background:rgba(15,23,36,.9);border:1.3px solid #e6c86a;color:#ffe6a6;
     font-size:11.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   .aura-preview-badge.hidden{display:none}
+  /* 🌈 (?v=185) 오라 진화 — 4단계 로드맵(실버 → 골드 → 레인보우 프리즘 → 신화) */
+  .aura-evo{margin-top:9px;padding:10px 10px 9px;border-radius:14px;border:1.3px solid #d9c2f0;
+    background:linear-gradient(140deg,#fbf7ff,#eef4ff 46%,#fff8e6)}
+  .evo-crumb{margin:0 0 7px;font-size:11px;font-weight:900;color:#4b2f7a;letter-spacing:-.2px;line-height:1.4;word-break:keep-all}
+  .evo-crumb span{display:inline-block;padding:2px 6px;border-radius:7px;background:#fff;border:1px solid #e0d3f3;color:#6b48a0;font-size:10px;margin-left:4px;font-weight:800}
+  .evo-bar{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .evo-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px 6px;border-radius:11px;
+    background:#fff;border:1.2px solid #e3dcef;text-align:center;min-width:0;opacity:.72}
+  .evo-step.on{opacity:1;border-color:#c9a227;background:linear-gradient(160deg,#fffdf4,#fff2cd);box-shadow:0 3px 10px rgba(201,162,39,.20)}
+  .evo-step.prism.on{border-color:#8b5cf6;background:linear-gradient(160deg,#fff,#f4ecff 55%,#e6fbff)}
+  .evo-step.mythic.on{border-color:#a855f7;background:linear-gradient(160deg,#22143f,#3b1d6e 48%,#0e4f55);color:#fff6d8}
+  .evo-step .evo-ico{font-size:19px;line-height:1.1}
+  .evo-step b{font-size:9.5px;font-weight:900;color:var(--ink);letter-spacing:-.4px;line-height:1.2;word-break:keep-all}
+  .evo-step.mythic.on b{color:#ffe9a6}
+  .evo-step em{font-style:normal;font-size:8px;font-weight:800;color:var(--muted);letter-spacing:0}
+  .evo-step.mythic.on em{color:#d8c9ff}
+  .evo-prog{display:block;width:100%;height:5px;border-radius:99px;background:#e8e3f2;overflow:hidden;margin-top:2px}
+  .evo-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd700,#ff8c00,#ff4d6d,#e879f9,#22d3ee)}
+  .evo-step.prism .evo-prog i{background:linear-gradient(90deg,#ff4d6d,#ffe066,#4ade80,#22d3ee,#818cf8,#e879f9)}
+  .evo-step small{font-size:8.5px;font-weight:800;color:#5b6b85;line-height:1.25;word-break:break-word}
+  .evo-step.mythic.on small{color:#e9dcff}
+  .evo-step .evo-st{font-size:8.5px;font-weight:900;color:#8a6d1f}
+  .evo-step:not(.on) .evo-st{color:#94a0b4}
+  .evo-note{margin:7px 0 0;font-size:9.5px;font-weight:800;color:#6b5a8a;line-height:1.45;word-break:keep-all}
+  .aura-item .own.on{background:linear-gradient(120deg,#1b1440,#4c2a8a);color:#ffe9a6}
+  .aura-item.evo-prism .nm small,.aura-item.evo-mythic .nm small{color:#5b3f96}
   /* ══ 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 ══════════════════ */
   /* 📜 (?v=184 · 2027-01-01 10:03 지시 "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨")
      퀘스트 단추는 1층 중앙홀(매매 게시판이 있는 홀 · body.q-hall)에서만 나타난다.
@@ -5474,7 +5501,7 @@
         <button type="button" class="aura-open" id="aura-open">✨ 내 오라 · My Aura</button>
         <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 진입 (무료) -->
         <button type="button" class="aura-open" id="quest-open" style="border-color:#8f7ad6;color:#e9defc">📜 퀘스트 · Quests</button>
-        <span class="aura-notice">✨ 1차 목표 → 🥈 실버 오라 · 2차 목표 → 👑 골드 오라 · 무료(0 DKD)<br>공개 기록 체험 · 투자 권유 아님 · Public record demo, not investment advice</span>
+        <span class="aura-notice">✨ 1차 달성 → 🥈 실버 · 2차 달성 → 👑 골드 · 🌈 레인보우 프리즘 · 🌟 신화 · 무료(0 DKD)<br>공개 기록 체험 · 투자 권유 아님 · Public record demo, not investment advice</span>
       </div>
     </div>
     <div class="pnl-total" id="pnl-total"><span>매매중 평가손익 합계 · 1계약 기준</span><b>—</b></div>
@@ -5497,23 +5524,24 @@
   </div>
 </div>
 
-<!-- ✨ (?v=183) 「내 오라」 — 목표 달성 오라 보관·착용·미리보기 (무료 · 공개 기록 체험 · 투자 권유 아님) -->
+<!-- ✨ (?v=183 → ?v=185 진화) 「내 오라」 — 목표 달성 오라 진화(실버 → 골드 → 레인보우 프리즘 → 신화) 보관·착용·미리보기 (무료 · 공개 기록 체험 · 투자 권유 아님) -->
 <div id="auraModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aura-title">
   <div class="sheet small ev-sheet">
     <button class="x" id="aura-close" aria-label="닫기">✕</button>
     <div class="head">
-      <span class="chip ev-chip">✨ 목표 달성 오라 · Goal Aura</span>
+      <span class="chip ev-chip">✨ 목표 달성 오라 진화 · Goal Aura Evolution</span>
       <h2 id="aura-title">✨ 내 오라 · My Aura</h2>
-      <p class="sub">1층 매매 게시판에서 진행 중 종목 <b>1개</b>를 골라 보세요 · <b>1차 목표 달성 → 🥈 실버 오라</b> · <b>2차 목표 달성 → 👑 골드 오라</b> · 무료(0 DKD)</p>
+      <p class="sub">1층 매매 게시판에서 진행 중 종목 <b>1개</b>를 골라 보세요 · 목표 달성 기록으로 오라가 <b>실버 → 골드 → 레인보우 프리즘 → 신화</b>로 진화합니다 · 무료(0 DKD)</p>
       <p class="aura-notice" id="aura-notice">공개 기록 체험 · 투자 권유 아님 · Public record demo, not investment advice</p>
     </div>
+    <div class="aura-evo" id="aura-evo"></div>
     <div class="aura-pick" id="aura-pick"></div>
     <section class="ev-sec">
-      <h3>보유 · 착용 오라 (KO · EN)</h3>
+      <h3>오라 진화 4단계 · 착용 오라 (KO · EN)</h3>
       <ul class="aura-list" id="aura-list"></ul>
     </section>
     <button type="button" class="ev-btn sm" id="aura-back">← 매매 게시판으로 · Back to board</button>
-    <p class="ev-note">※ <b>미리보기</b>는 <b>5초</b> 동안 실제 달성과 무관하게 연출만 보여 주며, 화면 위에 <b>「미리보기 모드 · Preview Mode」</b> 라벨이 붙습니다. 실제 해금은 고른 종목의 1차·2차 목표가에 도달할 때만 이뤄집니다.</p>
+    <p class="ev-note">※ <b>미리보기</b>는 <b>5초</b> 동안 실제 해금과 무관하게 연출만 보여 주며, 화면 위에 <b>「미리보기 모드 · Preview Mode」</b> 라벨이 붙습니다. 실제 해금은 고른 종목의 1차·2차 목표가 달성 기록에 도달할 때만 이뤄지며, 한 번 해금한 오라는 유지됩니다.</p>
   </div>
 </div>
 <div id="auraPreviewBadge" class="aura-preview-badge hidden">✨ 미리보기 모드 · Preview Mode</div>
@@ -41459,13 +41487,36 @@
     KEY: 'dokdo_aura_pick_v1',
     pick: null, earned: {}, equipped: '', status: 'none', evalInfo: null,
     preview: '', previewUntil: 0, previewTimer: null,
-    loaded: false, ready: false,
+    loaded: false, ready: false, evo: null,
     PAL: {
       silver: ['#ffffff', '#38bdf8', '#2dd4bf', '#a78bfa', '#f472b6'],
-      gold: ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#fffbeb']
+      gold: ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#fffbeb'],
+      prism: ['#ff4d6d', '#ff9f1c', '#ffe066', '#4ade80', '#22d3ee', '#818cf8', '#e879f9', '#ffffff'],
+      mythic: ['#ffd700', '#a855f7', '#14b8a6', '#f0abfc', '#fde047', '#ffffff', '#7c3aed', '#2dd4bf']
     },
     TEX: {}
   };
+  /* 🌈 (?v=185) 오라 진화 4단계 정의 — 실버 → 골드 → 레인보우 프리즘 → 신화 */
+  var AURA_EVO = [
+    { id: 'silver', icon: '🥈', ko: '실버', en: 'Silver', full: '실버 오라 · Silver Aura',
+      cond: '1차 목표 달성 1종 이상', condEn: '1+ first target hit',
+      sub: '은빛·하늘빛 오로라 링 + 잔잔한 별빛' },
+    { id: 'gold', icon: '👑', ko: '골드', en: 'Gold', full: '골드 오라 · Gold Aura',
+      cond: '2차 목표 달성 1종 또는 1차 달성 2종', condEn: '2nd target hit or 2 first-target hits',
+      sub: '황금·무지개 프리즘 링 + 빛의 날개' },
+    { id: 'prism', icon: '🌈', ko: '레인보우 프리즘', en: 'Prism', full: '레인보우 프리즘 오라 · Rainbow Prism Aura',
+      cond: '1차 달성 2종 + 퀘스트 배지 2개 (또는 2차 1 + 1차 1)', condEn: '2 first-target hits + 2 quest badges (or 2nd + 1st)',
+      sub: '다색 오로라 3중 회전 링 + 프리즘 파동 + 별똥별' },
+    { id: 'mythic', icon: '🌟', ko: '신화', en: 'Mythic', full: '신화 오라 · Mythic Aura',
+      cond: '2차 목표 달성 2종 또는 달성 점수 4점 이상', condEn: '2 second-target hits or score 4+',
+      sub: '황금·보라·청록 대우주 마법진 + 쌍둥이 날개 + 천상 빛기둥' }
+  ];
+  var AURA_EVO_IDS = ['silver', 'gold', 'prism', 'mythic'];
+  function auraEvoDef(id) {
+    for (var i = 0; i < AURA_EVO.length; i++) if (AURA_EVO[i].id === id) return AURA_EVO[i];
+    return null;
+  }
+  function auraIsKind(k) { return k === 'silver' || k === 'gold' || k === 'prism' || k === 'mythic'; }
   var AURA_TMPC = null;
 
   function auraLoad() {
@@ -41479,10 +41530,13 @@
           target2: (d.target2 != null && isFinite(+d.target2)) ? +d.target2 : null,
           stop_loss: (d.stop_loss != null && isFinite(+d.stop_loss)) ? +d.stop_loss : null };
       } else AURA.pick = null;
-      AURA.earned = (d.earned && typeof d.earned === 'object') ? { silver: !!d.earned.silver, gold: !!d.earned.gold } : {};
+      var e = (d.earned && typeof d.earned === 'object') ? d.earned : {};
+      AURA.earned = { silver: !!e.silver, gold: !!e.gold, prism: !!e.prism, mythic: !!e.mythic };
+      if (AURA.earned.mythic) AURA.earned.prism = true;
+      if (AURA.earned.prism) AURA.earned.gold = true;
       if (AURA.earned.gold) AURA.earned.silver = true;
-      AURA.equipped = (d.equipped === 'silver' || d.equipped === 'gold') ? d.equipped : '';
-    } catch (e) { AURA.pick = null; AURA.earned = {}; AURA.equipped = ''; }
+      AURA.equipped = auraIsKind(d.equipped) ? d.equipped : '';
+    } catch (e) { AURA.pick = null; AURA.earned = { silver: false, gold: false, prism: false, mythic: false }; AURA.equipped = ''; }
   }
   function auraSave() {
     try {
@@ -41492,7 +41546,7 @@
         o.entry_price = AURA.pick.entry_price; o.target1 = AURA.pick.target1;
         o.target2 = AURA.pick.target2; o.stop_loss = AURA.pick.stop_loss;
       }
-      o.earned = { silver: !!AURA.earned.silver, gold: !!AURA.earned.gold };
+      o.earned = { silver: !!AURA.earned.silver, gold: !!AURA.earned.gold, prism: !!AURA.earned.prism, mythic: !!AURA.earned.mythic };
       o.equipped = AURA.equipped || '';
       localStorage.setItem(AURA.KEY, JSON.stringify(o));
     } catch (e) {}
@@ -41520,42 +41574,118 @@
     if (v == null || !isFinite(+v)) return '—';
     return (v < 0 ? '−' : '') + Math.abs(+v).toFixed(1) + '%';
   }
+  /* ── 🌈 (?v=185) 오라 진화 조건 — positions.json 목표 '달성 기록' + 일일 퀘스트 배지 ── */
+  function auraLowFx() {
+    try { if (typeof QUEST !== 'undefined' && QUEST && QUEST.loaded) return !!QUEST.lowFx; } catch (e) {}
+    try { return localStorage.getItem('dokdo_low_fx') === '1'; } catch (e) { return false; }
+  }
+  function auraReachedFlags(p) {
+    if (!p) return { t1: false, t2: false };
+    var gd = p.guard_detail || {}, hit = gd.hit || {}, lv = gd.levels || {};
+    var side = String(p.side || 'buy').toLowerCase() === 'sell' ? 'sell' : 'buy';
+    var t1v = +p.target1, t2v = +p.target2;
+    var mfe = (p.mfe_price != null && p.mfe_price !== '' && isFinite(+p.mfe_price)) ? +p.mfe_price : NaN;
+    function cross(lv0) { return isFinite(lv0) && lv0 > 0 && isFinite(mfe) && mfe > 0 && (side === 'sell' ? mfe <= lv0 : mfe >= lv0); }
+    var t1 = hit.target1 === true || !!(lv.target1 && lv.target1.hit === true) ||
+             !!p.target1_reached_at || p.breakeven_applied === true || cross(t1v);
+    var t2 = hit.target2 === true || !!(lv.target2 && lv.target2.hit === true) ||
+             !!p.target2_reached_at || p.breakeven_notice_state === 'target2_hit' || cross(t2v);
+    if (t2) t1 = true;
+    return { t1: t1, t2: t2 };
+  }
+  function auraEvoStats() {
+    var list = (typeof PNL !== 'undefined' && PNL && Array.isArray(PNL.positions)) ? PNL.positions : [];
+    var t1 = 0, t2 = 0, n1 = [], n2 = [], i;
+    for (i = 0; i < list.length; i++) {
+      var f = auraReachedFlags(list[i]);
+      if (f.t1) { t1++; n1.push(String(list[i].id || list[i].name || '')); }
+      if (f.t2) { t2++; n2.push(String(list[i].id || list[i].name || '')); }
+    }
+    var badgeN = 0;
+    try {
+      if (typeof questBadgeCount === 'function' && typeof QUEST !== 'undefined' && QUEST) {
+        if (!QUEST.loaded && typeof questLoad === 'function') questLoad();
+        badgeN = questBadgeCount();
+      }
+    } catch (e) {}
+    var score = t1 + 2 * t2;
+    return { t1: t1, t2: t2, badgeN: badgeN, score: score, n1: n1, n2: n2 };
+  }
+  function auraEvoEval(stats) {
+    var s = stats || auraEvoStats();
+    var cond = {
+      silver: s.t1 >= 1,
+      gold: s.t2 >= 1 || s.t1 >= 2,
+      prism: (s.t1 >= 2 && s.badgeN >= 2) || (s.t2 >= 1 && s.t1 >= 1),
+      mythic: s.t2 >= 2 || s.score >= 4
+    };
+    var prog = {
+      silver: '1차 ' + Math.min(s.t1, 1) + '/1',
+      gold: '1차 ' + Math.min(s.t1, 2) + '/2 · 2차 ' + Math.min(s.t2, 1) + '/1',
+      prism: '1차 ' + Math.min(s.t1, 2) + '/2 · 배지 ' + Math.min(s.badgeN, 2) + '/2',
+      mythic: '2차 ' + Math.min(s.t2, 2) + '/2 · 점수 ' + Math.min(s.score, 4) + '/4'
+    };
+    var frac = {
+      silver: cond.silver ? 1 : Math.min(s.t1, 1),
+      gold: cond.gold ? 1 : Math.max(Math.min(s.t1, 2) / 2, Math.min(s.t2, 1)),
+      prism: cond.prism ? 1 : Math.max(((Math.min(s.t1, 2) / 2) + (Math.min(s.badgeN, 2) / 2)) / 2,
+                                        (Math.min(s.t2, 1) + Math.min(s.t1, 1)) / 2),
+      mythic: cond.mythic ? 1 : Math.max(Math.min(s.t2, 2) / 2, Math.min(s.score, 4) / 4)
+    };
+    return { stats: s, cond: cond, prog: prog, frac: frac };
+  }
   function auraEvalPos(p) {
     if (!p) return { status: 'gone', d1: null, d2: null };
     var gd = p.guard_detail || {};
     var hit = gd.hit || {};
     var lv = gd.levels || {};
-    var t2 = hit.target2 === true || !!(lv.target2 && lv.target2.hit === true);
-    var t1 = hit.target1 === true || !!(lv.target1 && lv.target1.hit === true);
+    var f = auraReachedFlags(p);
     var sl = hit.stop_loss === true || !!(lv.stop_loss && lv.stop_loss.hit === true) ||
              String(p.guard_status == null ? '' : p.guard_status).trim().toLowerCase() === 'stop_hit';
     var d1 = auraDistPct(p, 'target1'), d2 = auraDistPct(p, 'target2');
-    if (t2) return { status: 'gold', d1: d1, d2: d2 };
-    if (t1) return { status: 'silver', d1: d1, d2: d2 };
+    if (f.t2) return { status: 'gold', d1: d1, d2: d2 };
+    if (f.t1) return { status: 'silver', d1: d1, d2: d2 };
     if (sl) return { status: 'stopped', d1: d1, d2: d2 };
     return { status: 'wait', d1: d1, d2: d2 };
   }
   function auraEvaluate() {
     if (!AURA.loaded) auraLoad();
-    if (!AURA.pick) { AURA.status = 'none'; AURA.evalInfo = null; auraApplySelf(); return AURA.status; }
-    var p = auraFindPos(AURA.pick.id);
-    var ev = auraEvalPos(p);
-    AURA.evalInfo = ev;
-    var st = ev.status, newly = '';
-    if (st === 'gold') {
-      if (!AURA.earned.gold) { AURA.earned.gold = true; newly = 'gold'; }
-      if (!AURA.earned.silver) { AURA.earned.silver = true; if (!newly) newly = 'silver'; }
-    } else if (st === 'silver') {
-      if (!AURA.earned.silver) { AURA.earned.silver = true; newly = 'silver'; }
+    var st = 'none', newly = [];
+    if (!AURA.pick) { AURA.status = 'none'; AURA.evalInfo = null; }
+    else {
+      var p = auraFindPos(AURA.pick.id);
+      var ev = auraEvalPos(p);
+      AURA.evalInfo = ev;
+      st = ev.status; AURA.status = st;
+      if (st === 'gold') {
+        if (!AURA.earned.gold) { AURA.earned.gold = true; AURA.earned.silver = true; newly.push('gold'); }
+      } else if (st === 'silver') {
+        if (!AURA.earned.silver) { AURA.earned.silver = true; newly.push('silver'); }
+      }
     }
-    if (newly) {
-      AURA.equipped = newly;                 // 해금 즉시 착용
+    /* 🌈 (?v=185) 4단계 진화 — positions.json 달성 기록 + 일일 퀘스트 배지 */
+    var ee = auraEvoEval();
+    AURA.evo = ee;
+    for (var i = 0; i < AURA_EVO_IDS.length; i++) {
+      var k = AURA_EVO_IDS[i];
+      if (ee.cond[k] && !AURA.earned[k]) { AURA.earned[k] = true; newly.push(k); }
+    }
+    if (AURA.earned.mythic) AURA.earned.prism = true;
+    if (AURA.earned.prism) AURA.earned.gold = true;
+    if (AURA.earned.gold) AURA.earned.silver = true;
+    if (newly.length) {
+      var top = '';
+      for (var j = 0; j < AURA_EVO_IDS.length; j++) if (newly.indexOf(AURA_EVO_IDS[j]) >= 0) top = AURA_EVO_IDS[j];
+      var autoEq = false;
+      if (!AURA.equipped || !AURA.earned[AURA.equipped]) { AURA.equipped = top; autoEq = true; }
       auraSave();
-      if (AURA.ready) toast(newly === 'gold' ? '👑 골드 오라 해금! 2차 목표 달성 — 바로 착용했어요' : '🥈 실버 오라 해금! 1차 목표 달성 — 바로 착용했어요');
+      if (AURA.ready) {
+        var def = auraEvoDef(top);
+        toast(def.icon + ' ' + def.full + ' 해금! ' + (autoEq ? '바로 착용했어요' : '「✨ 내 오라」에서 착용할 수 있어요'));
+      }
     }
-    AURA.status = st;
     auraApplySelf();
-    if (newly && $('auraModal') && !$('auraModal').classList.contains('hidden')) auraRenderModal();
+    if (newly.length && $('auraModal') && !$('auraModal').classList.contains('hidden')) auraRenderModal();
     return st;
   }
   function auraWantKind() {
@@ -41580,11 +41710,12 @@
     var fig = state.fig;
     if (!fig || !fig.group) return;
     var want = auraWantKind();
-    if (fig.auraKind === want && (want === '' || fig.auraGroup)) return;
+    var low = auraLowFx();
+    if (fig.auraKind === want && fig.auraLow === low && (want === '' || fig.auraGroup)) return;
     if (fig.auraGroup) auraDetach(fig);
-    fig.auraKind = want;
+    fig.auraKind = want; fig.auraLow = low;
     if (!want) return;
-    var grp = auraBuild(want);
+    var grp = auraBuild(want, low);
     fig.group.add(grp);
     fig.auraGroup = grp;
   }
@@ -41639,18 +41770,24 @@
       }
     });
   }
-  function auraWingTex() {
-    return auraTexCanvas('wing', 512, 320, function (c, W, H) {
+  function auraWingTex(kind) {
+    kind = kind === 'mythic' ? 'mythic' : 'gold';
+    return auraTexCanvas('wing_' + kind, 512, 320, function (c, W, H) {
       var bx = W / 2, by = H * 0.88;
-      var cols = ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#fffbeb'];   // 6색 팔레트
+      var cols = kind === 'mythic'
+        ? ['#ffd700', '#f0abfc', '#a855f7', '#14b8a6', '#fde047', '#ffffff']
+        : ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#fffbeb'];
+      var nF = kind === 'mythic' ? 7 : 6;
       /* 뿌리 아주 은은한 광채 */
       var rg = c.createRadialGradient(bx, by, 2, bx, by, H * 0.20);
-      rg.addColorStop(0, 'rgba(255,244,200,.30)'); rg.addColorStop(0.5, 'rgba(255,200,80,.12)'); rg.addColorStop(1, 'rgba(255,180,0,0)');
+      rg.addColorStop(0, kind === 'mythic' ? 'rgba(240,220,255,.34)' : 'rgba(255,244,200,.30)');
+      rg.addColorStop(0.5, kind === 'mythic' ? 'rgba(168,85,247,.16)' : 'rgba(255,200,80,.12)');
+      rg.addColorStop(1, 'rgba(255,180,0,0)');
       c.fillStyle = rg; c.fillRect(0, H * 0.56, W, H * 0.44);
-      /* 좌우 대칭 날개 — 또렷한 깃 6장 × 2날개, 깃 사이 빈틈을 두어 날개 모양이 보이게 */
+      /* 좌우 대칭 날개 — 또렷한 깃 nF장 × 2날개, 깃 사이 빈틈을 두어 날개 모양이 보이게 */
       for (var side = -1; side <= 1; side += 2) {
-        for (var k = 0; k < 6; k++) {
-          var f = k / 5;
+        for (var k = 0; k < nF; k++) {
+          var f = k / (nF - 1);
           var len = H * (0.80 - 0.26 * f);
           var theta = 1.04 - 0.62 * f;
           var dx = side * Math.cos(theta), dy = -Math.sin(theta);
@@ -41674,22 +41811,70 @@
       }
     });
   }
+  /* 🌈 (?v=185) 무지개 프리즘 파동 — 발밑에서 퍼지는 동심 다색 파동 링 텍스처 */
+  function auraPrismWaveTex() {
+    return auraTexCanvas('prism_wave', 512, 512, function (c, S) {
+      var cx = S / 2, cy = S / 2, R = S * 0.48;
+      var rg = c.createRadialGradient(cx, cy, R * 0.04, cx, cy, R);
+      rg.addColorStop(0, 'rgba(255,255,255,.22)'); rg.addColorStop(.45, 'rgba(120,220,255,.10)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fill();
+      c.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < 5; i++) {
+        var r = R * (0.22 + i * 0.175), hue = (i * 68 + 330) % 360;
+        for (var seg = 0; seg < 72; seg++) {
+          var a0 = seg / 72 * Math.PI * 2, a1 = a0 + Math.PI * 2 / 72 * 1.06;
+          c.beginPath(); c.arc(cx, cy, r, a0, a1);
+          c.strokeStyle = 'hsla(' + ((hue + seg / 72 * 90) % 360) + ',100%,72%,' + (0.82 - i * 0.12) + ')';
+          c.lineWidth = 7 - i * 0.9; c.lineCap = 'butt'; c.stroke();
+        }
+      }
+      for (var j = 0; j < 16; j++) {
+        var a = j / 16 * Math.PI * 2;
+        c.beginPath(); c.moveTo(cx + Math.cos(a) * R * 0.30, cy + Math.sin(a) * R * 0.30);
+        c.lineTo(cx + Math.cos(a) * R * 0.94, cy + Math.sin(a) * R * 0.94);
+        c.strokeStyle = 'hsla(' + ((j / 16 * 360 + 200) % 360) + ',100%,78%,.30)'; c.lineWidth = 1.6; c.stroke();
+      }
+    });
+  }
+  /* 🌈 (?v=185) 별똥별 입자 — 꼬리가 긴 유성 스프라이트 */
+  function auraMeteorTex() {
+    return auraTexCanvas('meteor', 128, 64, function (c, W, H) {
+      var g = c.createLinearGradient(0, H / 2, W, H / 2);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.72, 'rgba(255,255,255,.55)');
+      g.addColorStop(0.94, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(W * 0.52, H / 2, W * 0.48, H * 0.16, 0, 0, Math.PI * 2); c.fill();
+      var rg = c.createRadialGradient(W * 0.90, H / 2, 0, W * 0.90, H / 2, H * 0.44);
+      rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.4, 'rgba(255,255,255,.6)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(W * 0.90, H / 2, H * 0.44, 0, Math.PI * 2); c.fill();
+    });
+  }
   function auraBackTex(kind) {
     return auraTexCanvas('back_' + kind, 256, 256, function (c, w, h) {
       var cx = w / 2, cy = h / 2, R = w / 2;
       var g = c.createRadialGradient(cx, cy, 0, cx, cy, R);
       if (kind === 'gold') {
         g.addColorStop(0, 'rgba(18,8,30,.66)'); g.addColorStop(0.55, 'rgba(14,8,28,.46)'); g.addColorStop(0.86, 'rgba(10,10,26,.18)'); g.addColorStop(1, 'rgba(8,10,24,0)');
+      } else if (kind === 'mythic') {
+        g.addColorStop(0, 'rgba(22,8,44,.72)'); g.addColorStop(0.5, 'rgba(20,10,42,.52)'); g.addColorStop(0.84, 'rgba(8,26,34,.24)'); g.addColorStop(1, 'rgba(8,10,24,0)');
+      } else if (kind === 'prism') {
+        g.addColorStop(0, 'rgba(8,10,36,.64)'); g.addColorStop(0.52, 'rgba(8,12,34,.42)'); g.addColorStop(0.85, 'rgba(10,12,30,.16)'); g.addColorStop(1, 'rgba(8,14,30,0)');
       } else {
         g.addColorStop(0, 'rgba(6,12,30,.58)'); g.addColorStop(0.55, 'rgba(6,14,32,.38)'); g.addColorStop(0.86, 'rgba(8,14,30,.14)'); g.addColorStop(1, 'rgba(8,14,30,0)');
       }
       c.fillStyle = g; c.fillRect(0, 0, w, h);
     });
   }
-  function auraPillarTex() {
-    return auraTexCanvas('pillar', 256, 128, function (c, W, H) {
+  function auraPillarTex(kind) {
+    kind = kind === 'mythic' ? 'mythic' : (kind === 'prism' ? 'prism' : 'gold');
+    return auraTexCanvas('pillar_' + kind, 256, 128, function (c, W, H) {
       var hg = c.createLinearGradient(0, 0, W, 0);
-      ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#fffbeb', '#ffd700'].forEach(function (col, i, arr) {
+      var cols = kind === 'mythic'
+        ? ['#ffd700', '#a855f7', '#14b8a6', '#f0abfc', '#fde047', '#ffffff', '#ffd700']
+        : (kind === 'prism'
+          ? ['#ff4d6d', '#ff9f1c', '#ffe066', '#4ade80', '#22d3ee', '#818cf8', '#e879f9', '#ffffff', '#ff4d6d']
+          : ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#fffbeb', '#ffd700']);
+      cols.forEach(function (col, i, arr) {
         hg.addColorStop(i / (arr.length - 1), col);
       });
       c.fillStyle = hg; c.fillRect(0, 0, W, H);
@@ -41702,11 +41887,11 @@
       c.fillStyle = ag; c.fillRect(0, 0, W, H);
     });
   }
-  /* 발밑 룬·만다라 — 별·기하학 문양 + 무지개 테두리 그라데이션(은/금 팔레트) */
+  /* 발밑 룬·만다라 — 별·기하학 문양 + 무지개 테두리 그라데이션(은/금/프리즘/신화 팔레트) */
   function auraRuneTex(kind) {
     return auraTexCanvas('rune_' + kind, 512, 512, function (c, S) {
       var cx = S / 2, cy = S / 2, R = S * 0.48;
-      var gold = kind === 'gold';
+      var gold = kind === 'gold', prism = kind === 'prism', mythic = kind === 'mythic';
       var pal = AURA.PAL[kind];
       function poly(n, skip, rot, r, color, lw, alpha) {
         c.beginPath();
@@ -41727,12 +41912,19 @@
         for (var i = 0; i < N; i++) {
           var a0 = i / N * Math.PI * 2, a1 = a0 + Math.PI * 2 / N * 1.08;
           c.beginPath(); c.arc(cx, cy, r, a0, a1);
-          c.strokeStyle = 'hsla(' + ((hue0 + i / N * 360) % 360) + ',100%,' + (gold ? 64 : 76) + '%,' + alpha + ')';
+          var light = (mythic ? 60 : (gold ? 64 : 76));
+          c.strokeStyle = 'hsla(' + ((hue0 + i / N * 360) % 360) + ',100%,' + light + '%,' + alpha + ')';
           c.lineWidth = w; c.lineCap = 'butt'; c.stroke();
         }
       }
       var rg = c.createRadialGradient(cx, cy, R * 0.06, cx, cy, R);
-      if (gold) {
+      if (mythic) {
+        rg.addColorStop(0, 'rgba(255,240,180,.38)'); rg.addColorStop(.32, 'rgba(168,85,247,.24)');
+        rg.addColorStop(.62, 'rgba(20,184,166,.16)'); rg.addColorStop(.86, 'rgba(240,171,252,.12)'); rg.addColorStop(1, 'rgba(124,58,237,0)');
+      } else if (prism) {
+        rg.addColorStop(0, 'rgba(255,255,255,.34)'); rg.addColorStop(.3, 'rgba(244,114,182,.20)');
+        rg.addColorStop(.56, 'rgba(250,204,21,.16)'); rg.addColorStop(.8, 'rgba(34,211,238,.14)'); rg.addColorStop(1, 'rgba(129,140,248,0)');
+      } else if (gold) {
         rg.addColorStop(0, 'rgba(255,251,235,.34)'); rg.addColorStop(.35, 'rgba(255,215,0,.20)');
         rg.addColorStop(.65, 'rgba(255,77,109,.12)'); rg.addColorStop(.86, 'rgba(232,121,249,.12)'); rg.addColorStop(1, 'rgba(34,211,238,0)');
       } else {
@@ -41740,7 +41932,77 @@
         rg.addColorStop(.7, 'rgba(167,139,250,.12)'); rg.addColorStop(.9, 'rgba(244,114,182,.10)'); rg.addColorStop(1, 'rgba(45,212,191,0)');
       }
       c.fillStyle = rg; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fill();
-      if (gold) {
+      if (mythic) {
+        /* 🌟 신화 — 황금·보라·청록 대우주 마법진 */
+        rainbowRing(R * 0.955, 10, .96, 275);
+        rainbowRing(R * 0.885, 3.5, .86, 50);
+        circle(R * 0.81, 2.4, 'rgba(255,240,180,.92)', .92);
+        rainbowRing(R * 0.63, 2.8, .78, 160);
+        circle(R * 0.36, 2.2, 'rgba(255,240,180,.88)', .86);
+        circle(R * 0.15, 3, 'rgba(240,171,252,.95)', .9);
+        poly(12, 5, 0, R * 0.78, 'rgba(255,224,130,.95)', 3.6);
+        poly(12, 5, Math.PI / 12, R * 0.78, 'rgba(168,85,247,.88)', 2.2);
+        poly(8, 3, 0, R * 0.56, 'rgba(20,184,166,.9)', 2.6);
+        poly(8, 3, Math.PI / 8, R * 0.56, 'rgba(240,171,252,.8)', 2.0);
+        poly(6, 2, 0, R * 0.38, 'rgba(255,240,180,.92)', 2.2);
+        for (var m = 0; m < 16; m++) {
+          var ma = m / 16 * Math.PI * 2;
+          c.save(); c.translate(cx, cy); c.rotate(ma);
+          c.beginPath(); c.ellipse(0, -R * 0.24, R * 0.075, R * 0.20, 0, 0, Math.PI * 2);
+          var mc = m % 3 === 0 ? '255,215,0' : (m % 3 === 1 ? '168,85,247' : '20,184,166');
+          c.strokeStyle = 'rgba(' + mc + ',.88)'; c.lineWidth = 2.2; c.stroke();
+          c.restore();
+        }
+        var mglyph = ['☾', '✦', '✧', '☽', '✶', '❖', '☾', '✦', '✧', '☽', '✶', '❖'];
+        c.font = '900 ' + Math.round(S * 0.06) + 'px sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        for (var mg = 0; mg < 12; mg++) {
+          var mga = mg / 12 * Math.PI * 2 - Math.PI / 2;
+          c.fillStyle = pal[mg % pal.length];
+          c.fillText(mglyph[mg], cx + Math.cos(mga) * R * 0.845, cy + Math.sin(mga) * R * 0.845);
+        }
+        for (var mt = 0; mt < 48; mt++) {
+          var mta = mt / 48 * Math.PI * 2;
+          c.beginPath();
+          c.moveTo(cx + Math.cos(mta) * R * 0.90, cy + Math.sin(mta) * R * 0.90);
+          c.lineTo(cx + Math.cos(mta) * (mt % 4 ? R * 0.93 : R * 0.96), cy + Math.sin(mta) * (mt % 4 ? R * 0.93 : R * 0.96));
+          c.strokeStyle = 'rgba(255,240,180,.86)'; c.lineWidth = mt % 4 ? 1.5 : 3; c.stroke();
+        }
+      } else if (prism) {
+        /* 🌈 레인보우 프리즘 — 다색 동심 오로라 링 + 12각 프리즘 별 + 파문 */
+        rainbowRing(R * 0.96, 11, .96, 330);
+        rainbowRing(R * 0.89, 4, .88, 30);
+        rainbowRing(R * 0.735, 5, .8, 120);
+        circle(R * 0.66, 2, 'rgba(255,255,255,.9)', .88);
+        rainbowRing(R * 0.50, 3, .74, 210);
+        circle(R * 0.30, 2, 'rgba(255,255,255,.85)', .82);
+        poly(12, 5, 0, R * 0.80, 'rgba(255,255,255,.94)', 3.0);
+        poly(12, 5, Math.PI / 12, R * 0.80, 'rgba(129,140,248,.86)', 2.0);
+        poly(6, 2, 0, R * 0.52, 'rgba(255,240,170,.92)', 2.4);
+        poly(6, 2, Math.PI / 6, R * 0.52, 'rgba(244,114,182,.82)', 1.8);
+        for (var pk = 0; pk < 12; pk++) {
+          var pa = pk / 12 * Math.PI * 2;
+          c.save(); c.translate(cx, cy); c.rotate(pa);
+          c.beginPath(); c.ellipse(0, -R * 0.21, R * 0.06, R * 0.17, 0, 0, Math.PI * 2);
+          c.strokeStyle = 'hsla(' + ((pk / 12 * 360 + 320) % 360) + ',100%,72%,.88)'; c.lineWidth = 2; c.stroke();
+          c.restore();
+        }
+        var pglyph = ['✦', '✧', '✶', '◆', '✦', '✧', '✶', '◆'];
+        c.font = '900 ' + Math.round(S * 0.055) + 'px sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        for (var pg2 = 0; pg2 < 8; pg2++) {
+          var pga = pg2 / 8 * Math.PI * 2 - Math.PI / 2;
+          c.fillStyle = pal[(pg2 + 2) % pal.length];
+          c.fillText(pglyph[pg2], cx + Math.cos(pga) * R * 0.84, cy + Math.sin(pga) * R * 0.84);
+        }
+        for (var pt = 0; pt < 36; pt++) {
+          var pta = pt / 36 * Math.PI * 2;
+          c.beginPath();
+          c.moveTo(cx + Math.cos(pta) * R * 0.905, cy + Math.sin(pta) * R * 0.905);
+          c.lineTo(cx + Math.cos(pta) * (pt % 3 ? R * 0.93 : R * 0.96), cy + Math.sin(pta) * (pt % 3 ? R * 0.93 : R * 0.96));
+          c.strokeStyle = 'hsla(' + ((pt / 36 * 360 + 280) % 360) + ',100%,80%,.86)'; c.lineWidth = pt % 3 ? 1.4 : 2.8; c.stroke();
+        }
+      } else if (gold) {
         rainbowRing(R * 0.955, 9, .95, 32);
         rainbowRing(R * 0.88, 3, .8, 200);
         circle(R * 0.80, 2, 'rgba(255,251,235,.9)', .9);
@@ -41809,12 +42071,14 @@
   }
 
   /* ── 3D 오라 조립 — 실버 / 골드 모두 다색·겹겹이 회전하는 입체 구성 ── */
-  function auraBuild(kind) {
-    var isGold = kind === 'gold';
+  function auraBuild(kind, low) {
+    var isGold = kind === 'gold', isPrism = kind === 'prism', isMythic = kind === 'mythic';
+    low = !!low;
     var pal = AURA.PAL[kind];
     var grp = new THREE.Group();
     grp.name = 'aura_' + kind;
-    var u = grp.userData = { kind: kind, rings: [], runes: [], pillars: [], crown: null, halo: null, wings: null, pts: null, n: 0, meta: [], ctick: 0 };
+    var u = grp.userData = { kind: kind, low: low, rings: [], runes: [], pillars: [], crown: null, halo: null,
+      wings: null, wingList: [], pts: null, n: 0, meta: [], ctick: 0, waves: [], meteors: [] };
 
     function basic(color, opacity, map) {
       var m = new THREE.MeshBasicMaterial({ color: color == null ? 0xffffff : color, transparent: true, opacity: opacity,
@@ -41837,12 +42101,101 @@
       piv.add(m);
       u.rings.push({ piv: piv, mesh: m, spin: spin, y0: y, ph: radius * 7.3, baseOp: opacity });
     }
+    /* 다층 무지개 빛기둥 — 캐릭터를 감싸는 바깥쪽 원통(앞면만 그려 겹침 발광을 줄임) */
+    var pilTex = null;
+    function addPillar(rTop, rBot, h, y, op, spin) {
+      if (!pilTex) pilTex = auraPillarTex(kind);
+      var piv = new THREE.Group(); grp.add(piv);
+      var pm = basic(0xffe6b8, op, pilTex);
+      pm.side = THREE.FrontSide;
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 24, 1, true), pm);
+      m.position.y = y; m.renderOrder = 2; piv.add(m);
+      u.pillars.push({ piv: piv, mesh: m, spin: spin, baseOp: op, ph: y });
+    }
+    /* 🌈 (?v=185) 무지개 프리즘 파동 — 발밑에서 퍼졌다 잦아드는 다색 파동 평면 */
+    function addWave(size, y, op, spin, s0) {
+      var piv = new THREE.Group(); grp.add(piv);
+      var wm = new THREE.Mesh(new THREE.PlaneGeometry(size, size), basic(0xffffff, op, auraPrismWaveTex()));
+      wm.rotation.x = -Math.PI / 2; wm.position.y = y; wm.renderOrder = 2;
+      piv.add(wm);
+      u.waves.push({ piv: piv, mesh: wm, spin: spin, baseOp: op, s0: s0 || 1, ph: size * 3.1 });
+    }
+    /* 빛의 날개 — 캐릭터 등 뒤로 퍼지는 반투명 오로라 레이어(일반 혼합) */
+    function addWing(texKind, w, h, y, z, op, rotZ, order) {
+      var wmat = new THREE.MeshBasicMaterial({ map: auraWingTex(texKind), transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      var wm = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wmat);
+      wm.position.set(0, y, z); wm.rotation.z = rotZ || 0; wm.renderOrder = order || 4;
+      grp.add(wm);
+      var o = { mesh: wm, baseOp: op, rotZ: rotZ || 0 };
+      u.wingList.push(o);
+      if (!u.wings) u.wings = o;
+      return o;
+    }
+    /* 머리 위 별무리 크라운 링 */
+    function addCrown(rad, y, count, baseScl, ringDefs) {
+      var cp = new THREE.Group(); cp.position.y = y; grp.add(cp);
+      for (var ri = 0; ri < ringDefs.length; ri++) {
+        var rd = ringDefs[ri];
+        var cring = new THREE.Mesh(new THREE.TorusGeometry(rd[1], rd[2], 6, 40), basic(rd[0], rd[3]));
+        cring.rotation.x = Math.PI / 2 + (rd[4] || 0); cp.add(cring);
+      }
+      var sprites = [];
+      for (var si = 0; si < count; si++) {
+        var sm = new THREE.SpriteMaterial({ map: auraStarTex(), color: parseInt(pal[si % pal.length].replace('#', ''), 16),
+          transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+        var sp = new THREE.Sprite(sm);
+        var scl = baseScl + (si % 3) * 0.03;
+        sp.scale.set(scl, scl, 1);
+        sp.userData.ph = si / count * Math.PI * 2;
+        sp.userData.base = scl;
+        cp.add(sp); sprites.push(sp);
+      }
+      u.crown = { piv: cp, sprites: sprites, rad: rad, y: y };
+    }
     /* 밝은 대리석 바닥 위에서도 다색 빛이 또렸하게 — 발밑 은은한 어두운 받침(부드러운 원형 페이드) */
-    var back = new THREE.Mesh(new THREE.PlaneGeometry(isGold ? 2.9 : 2.15, isGold ? 2.9 : 2.15),
+    var bs = isMythic ? 3.35 : (isGold ? 2.9 : (isPrism ? 2.7 : 2.15));
+    var back = new THREE.Mesh(new THREE.PlaneGeometry(bs, bs),
       new THREE.MeshBasicMaterial({ map: auraBackTex(kind), transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     back.rotation.x = -Math.PI / 2; back.position.y = 0.030; back.renderOrder = 1;
     grp.add(back);
-    if (isGold) {
+    if (isMythic) {
+      /* 🌟 (?v=185) 신화 오라 — 황금·보라·청록 대우주 마법진 + 쌍둥이 오로라 날개 + 천상 빛기둥 */
+      addRune(2.75, 0.044, auraRuneTex('mythic'), 0.92, -0.36);
+      addRune(1.86, 0.056, auraRuneTex('mythic'), 0.64, 0.66);
+      addRing(0.50, 0.021, 0xffd700, 0.9, 0, 0.60, 1.3, 60);
+      addRing(0.66, 0.019, 0xa855f7, 0.88, 0.44, 0.54, -1.0, 60);
+      addRing(0.82, 0.018, 0x14b8a6, 0.86, -0.42, 0.70, 0.82, 60);
+      addRing(0.96, 0.015, 0xfde047, 0.8, 0.24, 0.40, -0.62, 60);
+      addRing(0.38, 0.012, 0xffffff, 0.66, -0.16, 0.92, 1.6, 48);
+      /* 천상 빛기둥 2층 */
+      addPillar(0.74, 0.96, 2.4, 1.20, 0.17, -0.32);
+      if (!low) addPillar(0.48, 0.60, 2.1, 1.08, 0.10, 0.46);
+      if (!low) addWave(2.9, 0.052, 0.52, 0.3, 1.0);
+      /* 쌍둥이 오로라 날개 2쌍 */
+      addWing('mythic', 2.55, 1.6, 1.0, -0.58, 0.88, 0, 4);
+      if (!low) addWing('mythic', 2.1, 1.32, 0.92, -0.62, 0.52, -0.26, 4);
+      /* 머리 위 후광 */
+      var hmM = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), basic(0xffffff, 0.46, auraHaloTex()));
+      hmM.position.set(0, 1.62, -0.32); hmM.renderOrder = 4;
+      grp.add(hmM); u.halo = hmM;
+      addCrown(0.40, 1.42, low ? 8 : 12, 0.15, [[0xffd700, 0.40, 0.013, 0.82, 0], [0xa855f7, 0.30, 0.010, 0.78, 0.35], [0x14b8a6, 0.22, 0.008, 0.7, -0.3]]);
+    } else if (isPrism) {
+      /* 🌈 (?v=185) 레인보우 프리즘 오라 — 다색 오로라 3중 회전 링 + 무지개 프리즘 파동 + 별똥별 입자 */
+      addRune(2.42, 0.044, auraRuneTex('prism'), 0.9, 0.52);
+      addRune(1.46, 0.058, auraRuneTex('prism'), 0.6, -0.84);
+      addRing(0.50, 0.019, 0xff4d6d, 0.9, 0, 0.56, 1.35, 56);
+      addRing(0.64, 0.019, 0x22d3ee, 0.88, 0.46, 0.50, -1.05, 56);
+      addRing(0.80, 0.018, 0xe879f9, 0.86, -0.42, 0.66, 0.82, 56);
+      addRing(0.92, 0.014, 0xffe066, 0.8, 0.24, 0.38, -0.6, 60);
+      if (!low) addRing(0.42, 0.012, 0x4ade80, 0.74, -0.16, 0.86, 1.55, 44);
+      addWave(2.6, 0.050, 0.85, 0.45, 1.0);
+      if (!low) { addWave(3.15, 0.060, 0.58, -0.32, 0.82); addWave(1.8, 0.070, 0.66, 0.66, 1.12); }
+      /* 머리 위 후광 */
+      var hmP = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), basic(0xffffff, 0.42, auraHaloTex()));
+      hmP.position.set(0, 1.5, -0.30); hmP.renderOrder = 4;
+      grp.add(hmP); u.halo = hmP;
+      addCrown(0.30, 1.26, low ? 6 : 10, 0.12, [[0xff4d6d, 0.30, 0.010, 0.78, 0], [0x22d3ee, 0.23, 0.008, 0.72, 0.35]]);
+    } else if (isGold) {
       addRune(2.5, 0.044, auraRuneTex('gold'), 0.88, -0.42);
       addRune(1.62, 0.058, auraRuneTex('gold'), 0.58, 0.78);
       addRing(0.56, 0.019, 0xffd700, 0.86, 0, 0.58, 1.2, 56);
@@ -41850,45 +42203,14 @@
       addRing(0.64, 0.015, 0xe879f9, 0.8, -0.42, 0.62, 0.8, 56);
       addRing(0.86, 0.014, 0x22d3ee, 0.76, 0.26, 0.40, -0.62, 56);
       addRing(0.44, 0.012, 0xfffbeb, 0.62, -0.16, 0.86, 1.5, 44);
-      /* 다층 무지개 빛기둥 — 캐릭터를 감싸는 바깥쪽 원통(앞면만 그려 겹침 발광을 줄임) */
-      var pilTex = auraPillarTex();
-      function addPillar(rTop, rBot, h, y, op, spin) {
-        var piv = new THREE.Group(); grp.add(piv);
-        var pm = basic(0xffe6b8, op, pilTex);
-        pm.side = THREE.FrontSide;
-        var m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 24, 1, true), pm);
-        m.position.y = y; m.renderOrder = 2; piv.add(m);
-        u.pillars.push({ piv: piv, mesh: m, spin: spin, baseOp: op, ph: y });
-      }
       addPillar(0.74, 0.96, 2.0, 1.0, 0.16, -0.35);
-      addPillar(0.46, 0.58, 1.8, 0.9, 0.09, 0.5);
-      /* 빛의 날개 — 캐릭터 등 뒤로 퍼지는 반투명 무지개-골드 레이어(일반 혼합 — 색이 하얗게 날아가지 않고 진하게 보임) */
-      var wmat = new THREE.MeshBasicMaterial({ map: auraWingTex(), transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-      var wm = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.36), wmat);
-      wm.position.set(0, 0.96, -0.52); wm.renderOrder = 4;
-      grp.add(wm); u.wings = { mesh: wm };
+      if (!low) addPillar(0.46, 0.58, 1.8, 0.9, 0.09, 0.5);
+      addWing('gold', 2.2, 1.36, 0.96, -0.52, 0.85, 0, 4);
       /* 머리 위 후광 */
       var hm = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), basic(0xffffff, 0.46, auraHaloTex()));
       hm.position.set(0, 1.52, -0.30); hm.renderOrder = 4;
       grp.add(hm); u.halo = hm;
-      /* 크라운 별무리 링 */
-      var cp = new THREE.Group(); cp.position.y = 1.30; grp.add(cp);
-      var cring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.012, 6, 40), basic(0xffd700, 0.8));
-      cring.rotation.x = Math.PI / 2; cp.add(cring);
-      var cring2 = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.009, 6, 36), basic(0xe879f9, 0.75));
-      cring2.rotation.x = Math.PI / 2 + 0.35; cp.add(cring2);
-      var sprites = [];
-      for (var si = 0; si < 10; si++) {
-        var sm = new THREE.SpriteMaterial({ map: auraStarTex(), color: parseInt(pal[si % pal.length].replace('#', ''), 16),
-          transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-        var sp = new THREE.Sprite(sm);
-        var scl = 0.13 + (si % 3) * 0.03;
-        sp.scale.set(scl, scl, 1);
-        sp.userData.ph = si / 10 * Math.PI * 2;
-        sp.userData.base = scl;
-        cp.add(sp); sprites.push(sp);
-      }
-      u.crown = { piv: cp, sprites: sprites, y: 1.30 };
+      addCrown(0.33, 1.30, low ? 6 : 10, 0.13, [[0xffd700, 0.33, 0.012, 0.8, 0], [0xe879f9, 0.25, 0.009, 0.75, 0.35]]);
     } else {
       addRune(1.9, 0.044, auraRuneTex('silver'), 0.9, 0.55);
       addRune(1.22, 0.056, auraRuneTex('silver'), 0.62, -0.85);
@@ -41897,8 +42219,8 @@
       addRing(0.58, 0.016, 0xa78bfa, 0.88, -0.44, 0.50, 0.72, 48);
       addRing(0.40, 0.013, 0xf472b6, 0.86, 0.22, 0.80, -0.55, 40);
     }
-    /* 나선형으로 떠오르는 다색 반짝 별빛 입자(경량 Points) */
-    var N = isGold ? 160 : 100;
+    /* 나선형으로 떠오르는 다색 반짝 별빛 입자(경량 Points) — 절전(low)이면 수를 줄인다 */
+    var N = isMythic ? (low ? 44 : 150) : isPrism ? (low ? 40 : 140) : isGold ? (low ? 48 : 160) : (low ? 30 : 100);
     var positions = new Float32Array(N * 3), colors = new Float32Array(N * 3);
     var meta = [];
     var tcol = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
@@ -41906,10 +42228,10 @@
       tcol.set(pal[i % pal.length]); tcol.getHSL(hsl);
       var b = {
         a0: Math.random() * Math.PI * 2,
-        r0: isGold ? (0.26 + Math.random() * 0.66) : (0.28 + Math.random() * 0.44),
-        h: isGold ? (0.85 + Math.random() * 0.95) : (0.70 + Math.random() * 0.75),
-        turns: isGold ? (0.45 + Math.random() * 0.95) : (0.35 + Math.random() * 0.65),
-        sp: isGold ? (0.26 + Math.random() * 0.36) : (0.18 + Math.random() * 0.26),
+        r0: isMythic ? (0.26 + Math.random() * 0.68) : isPrism ? (0.24 + Math.random() * 0.62) : isGold ? (0.26 + Math.random() * 0.66) : (0.28 + Math.random() * 0.44),
+        h: isMythic ? (1.0 + Math.random() * 1.15) : isPrism ? (0.85 + Math.random() * 0.85) : isGold ? (0.85 + Math.random() * 0.95) : (0.70 + Math.random() * 0.75),
+        turns: isMythic ? (0.35 + Math.random() * 0.95) : isPrism ? (0.5 + Math.random() * 0.95) : isGold ? (0.45 + Math.random() * 0.95) : (0.35 + Math.random() * 0.65),
+        sp: isMythic ? (0.24 + Math.random() * 0.36) : isPrism ? (0.26 + Math.random() * 0.42) : isGold ? (0.26 + Math.random() * 0.36) : (0.18 + Math.random() * 0.26),
         ph: Math.random(),
         hue: hsl.h + (Math.random() - 0.5) * 0.05
       };
@@ -41922,13 +42244,35 @@
     var pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     pg.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    var pm = new THREE.PointsMaterial({ size: isGold ? 0.092 : 0.084, map: auraStarTex(), vertexColors: true,
+    var psz = isMythic ? 0.10 : isPrism ? 0.09 : isGold ? 0.092 : 0.084;
+    var pm = new THREE.PointsMaterial({ size: psz, map: auraStarTex(), vertexColors: true,
       transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false });
     var pts = new THREE.Points(pg, pm);
     pts.frustumCulled = false;
     pts.renderOrder = 6;
     grp.add(pts);
     u.pts = pts; u.n = N; u.meta = meta;
+    /* 🌈 (?v=185) 별똥별 입자 — 프리즘·신화 전용, 꼬리 달린 유성이 궤도를 빠르게 돈다 */
+    if (isPrism || isMythic) {
+      var MN = low ? 8 : (isMythic ? 16 : 28);
+      var mpos = new Float32Array(MN * 3), mcol = new Float32Array(MN * 3), mmeta = [];
+      for (var mi = 0; mi < MN; mi++) {
+        var mb = { a0: Math.random() * Math.PI * 2, r0: 0.55 + Math.random() * 0.62, y0: 0.35 + Math.random() * 1.3,
+          sp: 1.05 + Math.random() * 1.35, ph: Math.random() };
+        mmeta.push(mb);
+        mpos[mi * 3] = Math.cos(mb.a0) * mb.r0; mpos[mi * 3 + 1] = mb.y0; mpos[mi * 3 + 2] = Math.sin(mb.a0) * mb.r0;
+        tcol.set(pal[mi % pal.length]); mcol[mi * 3] = tcol.r; mcol[mi * 3 + 1] = tcol.g; mcol[mi * 3 + 2] = tcol.b;
+      }
+      var mg = new THREE.BufferGeometry();
+      mg.setAttribute('position', new THREE.BufferAttribute(mpos, 3));
+      mg.setAttribute('color', new THREE.BufferAttribute(mcol, 3));
+      var mm = new THREE.PointsMaterial({ size: isMythic ? 0.30 : 0.26, map: auraMeteorTex(), vertexColors: true,
+        transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false });
+      var mpts = new THREE.Points(mg, mm);
+      mpts.frustumCulled = false; mpts.renderOrder = 6;
+      grp.add(mpts);
+      u.meteors.push({ pts: mpts, n: MN, meta: mmeta });
+    }
     return grp;
   }
 
@@ -41956,18 +42300,31 @@
       pl.piv.rotation.y = t * pl.spin;
       pl.mesh.material.opacity = pl.baseOp * (0.76 + 0.24 * Math.sin(t * 2.1 + pl.ph));
     }
-    if (u.wings) {
-      u.wings.mesh.rotation.z = Math.sin(t * 1.1) * 0.05;
-      var ws = 1 + 0.045 * Math.sin(t * 2.6);
-      u.wings.mesh.scale.set(ws, ws, 1);
-      u.wings.mesh.material.opacity = 0.74 + 0.14 * Math.sin(t * 3.2);
+    if (u.waves && u.waves.length) {
+      for (i = 0; i < u.waves.length; i++) {
+        var wv = u.waves[i];
+        wv.piv.rotation.y = t * wv.spin;
+        var wsc = wv.s0 * (0.86 + 0.16 * Math.sin(t * 1.7 + wv.ph));
+        wv.mesh.scale.set(wsc, wsc, 1);
+        wv.mesh.material.opacity = wv.baseOp * (0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * 2.0 + wv.ph)));
+      }
+    }
+    if (u.wingList && u.wingList.length) {
+      for (i = 0; i < u.wingList.length; i++) {
+        var wg = u.wingList[i];
+        wg.mesh.rotation.z = wg.rotZ + Math.sin(t * 1.1 + i * 0.8) * 0.05;
+        var ws = 1 + 0.045 * Math.sin(t * 2.6 + i * 0.6);
+        wg.mesh.scale.set(ws, ws, 1);
+        wg.mesh.material.opacity = wg.baseOp * (0.87 + 0.13 * Math.sin(t * 3.2 + i * 0.5));
+      }
     }
     if (u.halo) { u.halo.rotation.z = t * 0.6; u.halo.material.opacity = 0.38 + 0.14 * Math.sin(t * 2.8); }
     if (u.crown) {
       u.crown.piv.rotation.y = t * 0.95;
+      var crad = u.crown.rad || 0.33;
       for (i = 0; i < u.crown.sprites.length; i++) {
         var sp = u.crown.sprites[i], ph = sp.userData.ph;
-        sp.position.set(Math.cos(ph) * 0.33, Math.sin(t * 2.6 + ph * 2) * 0.05, Math.sin(ph) * 0.33);
+        sp.position.set(Math.cos(ph) * crad, Math.sin(t * 2.6 + ph * 2) * 0.05, Math.sin(ph) * crad);
         var ss = sp.userData.base * (0.8 + 0.3 * Math.sin(t * 4 + ph));
         sp.scale.set(ss, ss, 1);
       }
@@ -41986,7 +42343,7 @@
       }
       pAttr.needsUpdate = true;
       u.ctick = (u.ctick + 1) % 3;
-      if (u.ctick === 0) {
+      if (u.ctick === 0 && !u.low) {          // 🌈 (?v=185) 절전(low FX)이면 색 쉬머 생략
         var cAttr = geo.getAttribute('color'), carr = cAttr.array, tc = AURA_TMPC;
         for (i = 0; i < n; i++) {
           var b2 = meta[i];
@@ -41997,6 +42354,22 @@
           carr[i * 3] = tc.r * 1.12; carr[i * 3 + 1] = tc.g * 1.12; carr[i * 3 + 2] = tc.b * 1.12;
         }
         cAttr.needsUpdate = true;
+      }
+    }
+    /* 🌈 (?v=185) 별똥별 입자 — 빠르게 궤도를 돌며 살짝 솟았다 내려간다 */
+    if (u.meteors && u.meteors.length) {
+      for (var mi = 0; mi < u.meteors.length; mi++) {
+        var mt = u.meteors[mi], mgeo = mt.pts.geometry, marr = mgeo.getAttribute('position').array, mn = mt.n;
+        for (i = 0; i < mn; i++) {
+          var mb = mt.meta[i];
+          var mf = ((t * mb.sp * 0.34 + mb.ph) % 1 + 1) % 1;
+          var mang = mb.a0 + mf * 6.2832 * 0.9;
+          var mr = mb.r0 * (0.86 + 0.26 * mf);
+          marr[i * 3] = Math.cos(mang) * mr;
+          marr[i * 3 + 1] = mb.y0 + Math.sin(mf * Math.PI) * 0.42 - mf * 0.30;
+          marr[i * 3 + 2] = Math.sin(mang) * mr;
+        }
+        mgeo.getAttribute('position').needsUpdate = true;
       }
     }
   }
@@ -42036,18 +42409,20 @@
     return true;
   }
   function auraEquip(kind) {
-    if (kind !== 'silver' && kind !== 'gold') return false;
+    if (!auraIsKind(kind)) return false;
     if (!AURA.earned[kind]) { toast('아직 해금되지 않았어요 · 「미리보기」로 먼저 확인해 보세요'); return false; }
     AURA.equipped = (AURA.equipped === kind) ? '' : kind;
     auraSave(); auraApplySelf();
     if ($('auraModal') && !$('auraModal').classList.contains('hidden')) auraRenderModal();
-    toast(AURA.equipped ? ((kind === 'gold' ? '👑' : '🥈') + ' ' + (kind === 'gold' ? '골드 오라' : '실버 오라') + ' 착용') : '오라 해제');
+    var d = auraEvoDef(kind);
+    toast(AURA.equipped ? (d.icon + ' ' + d.full + ' 착용') : '오라 해제');
     return true;
   }
   function auraUpdateBadge() {
     var b = $('auraPreviewBadge'); if (!b) return;
     if (AURA.preview) {
-      b.textContent = '✨ 미리보기 모드 · Preview Mode · ' + (AURA.preview === 'gold' ? '👑 골드 오라' : '🥈 실버 오라');
+      var d = auraEvoDef(AURA.preview) || { icon: '✨', full: '오라' };
+      b.textContent = '✨ 미리보기 모드 · Preview Mode · ' + d.icon + ' ' + d.full;
       b.classList.remove('hidden');
     } else b.classList.add('hidden');
   }
@@ -42058,7 +42433,7 @@
     if ($('auraModal') && !$('auraModal').classList.contains('hidden')) auraRenderModal();
   }
   function auraPreview(kind, holdMs) {
-    if (kind !== 'silver' && kind !== 'gold') return false;
+    if (!auraIsKind(kind)) return false;
     if (AURA.preview === kind && holdMs == null) { auraPreviewOff(); return true; }   // 같은 버튼 다시 → 토글 OFF
     var ms = (holdMs == null) ? 5000 : Math.max(1000, +holdMs || 5000);
     AURA.preview = kind; AURA.previewUntil = performance.now() + ms;
@@ -42097,15 +42472,41 @@
     } else if (ev.status === 'gold') {
       stTxt = '👑 2차 목표 도달 종목 · 선택하면 즉시 골드 오라'; btn = goBtn;
     } else if (ev.status === 'silver') {
-      stTxt = '🥈 1차 목표 도달 종목 · 선택하면 즉시 실버 오라'; btn = goBtn;
+      stTxt = '🥈 1차 목표 달성 기록 종목 · 선택하면 즉시 실버 오라'; btn = goBtn;
     } else {
       stTxt = '1차까지 ' + auraDistTxt(ev.d1) + ' · 2차까지 ' + auraDistTxt(ev.d2) + ' · 무료(0 DKD)';
       btn = goBtn;
     }
     return '<div class="aura-row"><span class="aura-st ' + stCls + '">' + stTxt + '</span>' + btn + '</div>';
   }
+  /* 🌈 (?v=185) 4단계 진화 로드맵 HTML */
+  function auraEvoHtml() {
+    var ee = AURA.evo || auraEvoEval();
+    var s = ee.stats, h = '';
+    h += '<div class="evo-crumb">🥈 실버 → 👑 골드 → 🌈 레인보우 프리즘 → 🌟 신화<span>1차 달성 ' + s.t1 + '종 · 2차 ' + s.t2 + '종 · 점수 ' + s.score + ' · 배지 ' + s.badgeN + '</span></div>';
+    h += '<ol class="evo-bar">';
+    for (var i = 0; i < AURA_EVO.length; i++) {
+      var it = AURA_EVO[i];
+      var has = !!AURA.earned[it.id] || !!ee.cond[it.id];
+      var pct = Math.round((ee.frac[it.id] || 0) * 100);
+      h += '<li class="evo-step evo-' + it.id + (has ? ' on' : '') + (it.id === 'prism' ? ' prism' : '') + (it.id === 'mythic' ? ' mythic' : '') + '" data-evo-step="' + it.id + '">' +
+        '<span class="evo-ico">' + it.icon + '</span>' +
+        '<b>' + dkdEsc(it.ko) + '</b>' +
+        '<em>' + dkdEsc(it.en) + '</em>' +
+        '<span class="evo-prog"><i style="width:' + pct + '%"></i></span>' +
+        '<small>' + dkdEsc(ee.prog[it.id] || '') + '</small>' +
+        '<span class="evo-st">' + (has ? '✓ 해금' : '🔒 잠김') + '</span>' +
+      '</li>';
+    }
+    h += '</ol>';
+    h += '<p class="evo-note">목표 달성은 <b>positions.json 1차·2차 목표 달성 기록</b> 기준 · 조건을 채우면 자동 해금 · 잠긴 오라도 「✨ 미리보기 5초」로 체험 가능 · 무료(0 DKD) · 공개 기록 체험 · 투자 권유 아님</p>';
+    return h;
+  }
   function auraRenderModal() {
     if (!AURA.loaded) auraLoad();
+    if (!AURA.evo) { AURA.evo = auraEvoEval(); }
+    var evoBox = $('aura-evo');
+    if (evoBox) evoBox.innerHTML = auraEvoHtml();
     var box = $('aura-pick');
     if (box) {
       if (!AURA.pick) {
@@ -42129,15 +42530,11 @@
     }
     var ul = $('aura-list');
     if (ul) {
-      var defs = [
-        { id: 'silver', icon: '🥈', name: '실버 오라 · Silver Aura', sub: '1차 목표 달성 · 1st target · 프리즘 오로라 실버(다색)' },
-        { id: 'gold', icon: '👑', name: '골드 오라 · Gold Aura', sub: '2차 목표 달성 · 2nd target · 천상 크라운 무지개 골드(다색)' }
-      ];
-      ul.innerHTML = defs.map(function (it) {
+      ul.innerHTML = AURA_EVO.map(function (it) {
         var has = !!AURA.earned[it.id], on = AURA.equipped === it.id;
-        return '<li class="aura-item"><div class="top"><span class="nm">' + it.icon + ' ' + dkdEsc(it.name) +
-          '<small>' + dkdEsc(it.sub) + '</small></span>' +
-          '<span class="own' + (on ? ' on' : (has ? ' has' : '')) + '">' + (on ? '착용 중' : (has ? '보유' : '미보유')) + '</span></div>' +
+        return '<li class="aura-item evo-' + it.id + '" data-aura-item="' + it.id + '"><div class="top"><span class="nm">' + it.icon + ' ' + dkdEsc(it.full) +
+          '<small>' + dkdEsc(it.sub) + ' · 해금 조건: ' + dkdEsc(it.cond) + ' (' + dkdEsc(it.condEn) + ')</small></span>' +
+          '<span class="own' + (on ? ' on' : (has ? ' has' : '')) + '">' + (on ? '✓ 착용 중' : (has ? '보유' : '미보유')) + '</span></div>' +
           '<div class="btns">' +
           '<button type="button" class="' + (on ? 'on' : '') + '" data-aura-equip="' + it.id + '"' + (has ? '' : ' disabled') + '>' + (on ? '해제' : '착용') + '</button>' +
           '<button type="button" class="prev" data-aura-prev="' + it.id + '">✨ 미리보기 5초</button>' +
@@ -42308,6 +42705,8 @@
     QUEST.lowFx = !!on;
     try { localStorage.setItem(QUEST.LOWKEY, QUEST.lowFx ? '1' : '0'); } catch (e) {}
     questLowFxApply();
+    /* 🌈 (?v=185) 절전 설정이 바뀌면 오라 파티클·링을 자동 축소/복원으로 재빌드 */
+    if (typeof auraApplySelf === 'function') { try { auraApplySelf(); } catch (eA) {} }
     if (questIsOpen()) questRender();
     return QUEST.lowFx;
   }
@@ -42384,6 +42783,8 @@
     if (fresh.length) msg += ' · 🏅 배지 해금: ' + fresh.map(function (b) { return b.icon + ' ' + b.ko; }).join(', ');
     toast(msg, 4800);
     if (allNew) questParty();
+    /* 🌈 (?v=185) 배지가 늘면 레인보우 프리즘(배지 2개) 등 진화 조건을 다시 판정 */
+    if (typeof auraEvaluate === 'function') { try { auraEvaluate(); } catch (eA) {} }
     return true;
   }
   function questIsOpen() {
@@ -43954,7 +44355,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '184', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '185', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide', 'dokdo_walk'];
   var LAZY_PRESENT_FN = {
@@ -51951,17 +52352,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=184) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=184) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=184) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -52597,28 +52998,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=184) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=184) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=184) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=184) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=184) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=185) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════
      ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)
@@ -57244,23 +57645,31 @@ function ddlInfo() {
           };
         },
         realtimeMessage: handleRealtime,
-        /* ✨ (?v=183) 목표 달성 오라 — 검증용 */
+        /* ✨ (?v=183 → ?v=185 진화) 목표 달성 오라 — 검증용 */
         aura: {
           KEY: AURA.KEY,
+          EVO: AURA_EVO,
           state: function () {
             var u = (state.fig && state.fig.auraGroup) ? state.fig.auraGroup.userData : null;
             return {
               pick: AURA.pick ? JSON.parse(JSON.stringify(AURA.pick)) : null,
               status: AURA.status, eval: AURA.evalInfo ? JSON.parse(JSON.stringify(AURA.evalInfo)) : null,
-              earned: { silver: !!AURA.earned.silver, gold: !!AURA.earned.gold },
+              earned: { silver: !!AURA.earned.silver, gold: !!AURA.earned.gold, prism: !!AURA.earned.prism, mythic: !!AURA.earned.mythic },
               equipped: AURA.equipped, preview: AURA.preview, active: auraWantKind(),
+              low: auraLowFx(),
+              evo: AURA.evo ? JSON.parse(JSON.stringify(AURA.evo)) : null,
               hasGroup: !!(state.fig && state.fig.auraGroup), groupKind: (state.fig && state.fig.auraKind) || '',
+              groupLow: !!(state.fig && state.fig.auraLow),
               visible: !!(state.fig && state.fig.auraGroup && state.fig.auraGroup.visible && state.avatar && state.avatar.visible),
               parts: u ? { rings: u.rings.length, runes: u.runes.length, pillars: u.pillars.length,
                            points: u.n, crown: u.crown ? u.crown.sprites.length : 0,
-                           wings: !!u.wings, halo: !!u.halo } : null
+                           wings: !!u.wings, wingList: (u.wingList || []).length, halo: !!u.halo,
+                           waves: (u.waves || []).length, meteors: (u.meteors || []).length ? u.meteors[0].n : 0,
+                           low: !!u.low } : null
             };
           },
+          stats: auraEvoStats,
+          cond: function () { var e = auraEvoEval(); return { cond: e.cond, prog: e.prog, frac: e.frac, stats: e.stats }; },
           pick: auraPick,
           clearPick: function () { AURA.pick = null; auraSave(); auraEvaluate(); if ($('auraModal') && !$('auraModal').classList.contains('hidden')) auraRenderModal(); return true; },
           equip: auraEquip,
@@ -57268,8 +57677,26 @@ function ddlInfo() {
           off: function () { auraPreviewOff(); return true; },
           evaluate: auraEvaluate,
           open: function () { hideOverlay('hallOfFameModal'); auraEvaluate(); auraRenderModal(); showOverlay('auraModal'); return true; },
-          reset: function () { AURA.pick = null; AURA.earned = {}; AURA.equipped = ''; AURA.preview = ''; AURA.previewUntil = 0;
-            try { localStorage.removeItem(AURA.KEY); } catch (e) {} auraEvaluate(); auraUpdateBadge(); return true; }
+          /* 검증 전용 — 해금/착용 상태 시드(브라우저 localStorage 에만 저장) */
+          seed: function (earned, equip) {
+            if (!AURA.loaded) auraLoad();
+            if (earned && typeof earned === 'object') {
+              for (var i = 0; i < AURA_EVO_IDS.length; i++) {
+                var k = AURA_EVO_IDS[i];
+                if (earned[k] != null) AURA.earned[k] = !!earned[k];
+              }
+            }
+            if (AURA.earned.mythic) AURA.earned.prism = true;
+            if (AURA.earned.prism) AURA.earned.gold = true;
+            if (AURA.earned.gold) AURA.earned.silver = true;
+            if (equip !== undefined) AURA.equipped = auraIsKind(equip) ? equip : '';
+            auraSave(); auraEvaluate();
+            if ($('auraModal') && !$('auraModal').classList.contains('hidden')) auraRenderModal();
+            return true;
+          },
+          reset: function () { AURA.pick = null; AURA.earned = { silver: false, gold: false, prism: false, mythic: false }; AURA.equipped = ''; AURA.preview = ''; AURA.previewUntil = 0;
+            try { localStorage.removeItem(AURA.KEY); } catch (e) {}
+            AURA.loaded = false; auraLoad(); auraEvaluate(); auraUpdateBadge(); return true; }
         },
         /* 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 — 검증용 */
         quest: {
