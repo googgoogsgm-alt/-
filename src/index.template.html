@@ -4837,6 +4837,10 @@
   body.cave-open #scene{cursor:default}
   #caveVignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 44%,rgba(0,0,0,.30) 76%,rgba(0,0,0,.66) 100%);transition:box-shadow .18s ease}
   /* 👾 (?v=190) 피격 붉은 비네트 + 전투 중에만 보이는 내 체력 바 */
+  /* 👾 (?v=191) 긴장 비네트 — 8m 안 몬스터(보스는 더 강하게) 진홍·보랏빛 맥동 */
+  #caveVignette.aggro{box-shadow:inset 0 0 120px 30px rgba(230,36,110,.36);animation:caveAggroPulse 1.15s ease-in-out infinite}
+  #caveVignette.aggroBoss{box-shadow:inset 0 0 140px 40px rgba(190,28,170,.48);animation:caveAggroPulse .82s ease-in-out infinite}
+  @keyframes caveAggroPulse{0%,100%{opacity:.62}50%{opacity:1}}
   #caveVignette.hurt{box-shadow:inset 0 0 120px 36px rgba(255,45,60,.6)}
   #caveHp{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);width:176px;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px}
   #caveHp.hidden{display:none}
@@ -4855,7 +4859,54 @@
   #caveFlash{border:1px solid rgba(120,235,255,.6);background:rgba(6,20,36,.86);color:#d9f6ff;font-size:10px;padding:7px 11px;line-height:1.2}
   /* 👁 (?v=189) 동굴 시점 전환 — 1인칭 ↔ 3인칭(내 캐릭터 추격 카메라) */
   #caveView{border:1px solid rgba(255,215,120,.62);background:rgba(10,22,42,.88);color:#ffe9b0;font-size:10px;padding:7px 11px;line-height:1.2}
-  #caveClose:active,#caveFlash:active,#caveView:active{transform:scale(.96)}
+  /* 🔊 (?v=191) 동굴 음향 토글 — 손전등·시점 단추 아래 작은 알약 */
+  #caveSfx{border:1px solid rgba(160,235,190,.6);background:rgba(6,24,20,.88);color:#d9ffe9;font-size:10px;padding:7px 11px;line-height:1.2}
+  #caveSfx.off{border-color:rgba(160,170,190,.55);background:rgba(14,18,26,.88);color:#9aa8ba}
+  #caveClose:active,#caveFlash:active,#caveView:active,#caveSfx:active{transform:scale(.96)}
+  /* 👾 (?v=191) 보스 전용 컴팩트 HUD 바 — 상단 중앙(미니맵·버튼줄과 겹치지 않는 아래 자리) */
+  #caveBossBar{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 204px);transform:translateX(-50%);width:min(62vw,248px);z-index:4;pointer-events:none;
+    padding:6px 10px 7px;border-radius:12px;background:rgba(4,10,22,.84);border:1px solid rgba(255,224,138,.85);
+    box-shadow:0 0 0 1px rgba(120,220,255,.18),0 6px 18px rgba(0,0,0,.5),0 0 20px rgba(255,180,80,.28)}
+  #caveBossBar.hidden{display:none}
+  .cb-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9.5px;font-weight:900;color:#ffe9a8;text-shadow:0 1px 4px #000;white-space:nowrap}
+  #caveBossName{overflow:hidden;text-overflow:ellipsis;max-width:68%;letter-spacing:.1px}
+  #caveBossHp{color:#fff;font-variant-numeric:tabular-nums}
+  .cb-bar{margin-top:4px;height:8px;border-radius:999px;background:rgba(3,10,20,.9);border:1px solid rgba(255,224,138,.7);overflow:hidden}
+  #caveBossFill{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff4d6d,#ff9f1c 22%,#ffe066 42%,#7cf5a4 60%,#3ae3ff 78%,#c77dff 100%);box-shadow:0 0 10px rgba(255,150,200,.6);transition:width .16s ease}
+  /* ❓ (?v=191) 상식 제단 퀴즈 모달 */
+  #caveQuiz{position:absolute;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px 12px;background:radial-gradient(ellipse at 50% 38%,rgba(18,34,70,.72),rgba(4,8,20,.92) 72%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:caveWinFade .22s ease}
+  #caveQuiz.hidden{display:none}
+  #caveQuizCard{width:100%;max-width:372px;max-height:88vh;overflow-y:auto;border-radius:20px;padding:14px 14px 12px;text-align:left;
+    background:linear-gradient(160deg,rgba(28,22,66,.97),rgba(8,24,46,.97));border:1.5px solid rgba(255,220,130,.75);
+    box-shadow:0 0 0 1px rgba(120,220,255,.25),0 16px 44px rgba(0,0,0,.6),0 0 40px rgba(255,190,80,.26)}
+  .cq-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:9.5px;font-weight:900}
+  #caveQuizBadge{padding:4px 9px;border-radius:999px;color:#2a1c00;background:linear-gradient(100deg,#ffe066,#ffd166 55%,#7cf5a4)}
+  #caveQuizCat{padding:4px 9px;border-radius:999px;background:rgba(6,16,34,.75);border:1px solid rgba(120,220,255,.35);color:#bfe9ff}
+  #caveQuizStreak{margin-left:auto;padding:4px 9px;border-radius:999px;background:rgba(40,16,10,.72);border:1px solid rgba(255,170,110,.4);color:#ffd9b0;font-variant-numeric:tabular-nums}
+  #caveQuizQ{margin:11px 0 4px;font-size:15px;font-weight:900;line-height:1.42;color:#fff8e0;word-break:keep-all;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  #caveQuizQEn{margin:0 0 10px;font-size:10.5px;font-weight:700;line-height:1.4;color:#9fd8f2;word-break:keep-all}
+  #caveQuizOpts{display:flex;flex-direction:column;gap:7px}
+  .cq-opt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:10px 12px;border-radius:13px;
+    border:1px solid rgba(130,215,255,.4);background:rgba(8,22,42,.86);color:#e8f8ff;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .cq-opt b{font-size:12.5px;font-weight:900;line-height:1.32;word-break:keep-all}
+  .cq-opt em{font-style:normal;font-size:9.5px;font-weight:700;color:#93c4dd;line-height:1.3}
+  .cq-opt:active{transform:scale(.985)}
+  .cq-opt.correct{border-color:rgba(130,255,170,.95);background:linear-gradient(140deg,rgba(20,80,50,.92),rgba(10,44,36,.92));box-shadow:0 0 16px rgba(90,240,150,.4)}
+  .cq-opt.wrong{border-color:rgba(255,120,130,.95);background:linear-gradient(140deg,rgba(96,22,34,.92),rgba(52,12,22,.92))}
+  .cq-opt:disabled{opacity:.92;cursor:default}
+  #caveQuizExp{margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(4,12,26,.82);border:1px solid rgba(120,220,255,.32);line-height:1.45}
+  #caveQuizExp.hidden{display:none}
+  .cq-exp-k{font-size:11px;font-weight:900;color:#ffe9a0;margin-bottom:3px}
+  .cq-exp-ko{font-size:11px;font-weight:800;color:#e6f8ff;word-break:keep-all}
+  .cq-exp-en{font-size:9.5px;font-weight:700;color:#93c4dd;margin-top:2px;word-break:keep-all}
+  #caveQuizReward{margin-top:8px;font-size:11.5px;font-weight:900;text-align:center;min-height:15px}
+  #caveQuizReward.gain{color:#ffe066;text-shadow:0 0 10px rgba(255,200,70,.5)}
+  #caveQuizReward.cap{color:#ffc79a}
+  #caveQuizReward.miss{color:#a9c6da}
+  #caveQuizClose{display:block;width:100%;margin:10px 0 4px;padding:12px;border:0;border-radius:14px;cursor:pointer;
+    background:linear-gradient(140deg,#fff6cf,#ffc93c);color:#2a1c00;font-family:inherit;font-size:13px;font-weight:900;-webkit-tap-highlight-color:transparent}
+  #caveQuizClose:active{transform:scale(.97)}
+  .cq-note{margin:4px 0 0;font-size:8px;font-weight:700;color:#8fb3c9;line-height:1.4;text-align:center}
   #caveAct{position:absolute;right:14px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;border:0;border-radius:16px;padding:13px 15px;min-width:128px;max-width:56vw;
     background:linear-gradient(140deg,#fff6cf,#ffc93c);color:#2a1c00;font-family:inherit;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
     box-shadow:0 0 0 2px rgba(255,255,255,.35),0 6px 20px rgba(0,0,0,.55),0 0 22px rgba(255,205,70,.55);animation:caveActPop .22s ease}
@@ -4906,7 +4957,7 @@
   body.cave-open #meeting-voice, body.cave-open #vista-bar, body.cave-open #shBar, body.cave-open #cfBar, body.cave-open #lcBar, body.cave-open #lcFsBar,
   body.cave-open #heal-chip, body.cave-open #art-fab, body.cave-open #kr-mini, body.cave-open #kr-listen, body.cave-open #yt120-sound,
   body.cave-open #tw-floor, body.cave-open #tw-lift-btn, body.cave-open #space-prompt, body.cave-open #spaceHud{display:none!important}
-  body.q-lowfx #caveAct, body.q-lowfx #caveWin{animation:none!important}
+  body.q-lowfx #caveAct, body.q-lowfx #caveWin, body.q-lowfx #caveQuiz, body.q-lowfx #caveVignette.aggro, body.q-lowfx #caveVignette.aggroBoss{animation:none!important}
   body.q-lowfx #caveConfetti{display:none}
   @media (max-width:380px){#caveStick{width:104px;height:104px;left:14px}#caveStickKnob{width:44px;height:44px}#caveMini{width:82px;height:82px}#caveAct{font-size:12px;padding:11px 12px;min-width:112px}}
   /* ══ ⚔️ (?v=188) 어디서든 휘두르기 필살기 — 오른쪽 단추 줄 맨 위 작은 알약(무기 들었을 때만) ══ */
@@ -5706,13 +5757,30 @@
     <button type="button" id="caveClose" aria-label="동굴에서 나가 독도 섬으로">← 독도 섬으로 <em>Island</em></button>
     <button type="button" id="caveFlash" aria-label="손전등 밝기 바꾸기">🔦 불빛 · 보통 · Normal</button>
     <button type="button" id="caveView" aria-label="동굴 시점 전환 — 1인칭 ↔ 3인칭">👁 3인칭 · 3rd Person</button>
+    <button type="button" id="caveSfx" aria-label="동굴 음향 켜기/끄기">🔊 음향 켬 · Sound</button>
     <div id="caveTitle">🕳️ 독도 해식동굴 미궁 · Dokdo Sea-Cave Maze</div>
   </div>
-  <div id="caveHint">🕳️ 자연 해식동굴 — 왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요 · 몬스터는 직접 터치하거나 「⚔️ 공격」으로 물리치면 DKD 보상! · 고대 물개 스위치 3개를 켜면 황금 문이 열립니다 · 빛나는 수정 장벽은 「⚔️ 베기」로 · 제한시간 없음</div>
+  <div id="caveHint">🕳️ 자연 해식동굴 — 왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요 · 몬스터는 직접 터치하거나 「⚔️ 공격」으로 물리치면 DKD 보상! · 고대 물개 스위치 3개를 켜면 황금 문이 열립니다 · 빛나는 수정 장벽은 「⚔️ 베기」로 · ❓ 상식 제단에서 국제상품 상식 퀴즈(+15 DKD) · 제한시간 없음</div>
   <div id="caveHp" class="hidden" aria-label="내 체력"><div id="caveHpLabel">❤️ 100 / 100</div><div id="caveHpBar"><i id="caveHpFill"></i></div></div>
   <div id="caveStick" aria-label="이동 조이스틱"><div id="caveStickKnob"></div></div>
   <button type="button" id="caveAct" class="hidden">🔘 스위치 켜기 · Switch</button>
   <div id="caveLegal">무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님<br><em>Free to play · DKD is an in-gallery point only · Not investment advice</em></div>
+  <div id="caveBossBar" class="hidden" aria-label="보스 체력">
+    <div class="cb-top"><span id="caveBossName">🐉 수정 드래곤 군주 · Dragon Lord</span><span id="caveBossHp">❤ 220 / 220</span></div>
+    <div class="cb-bar"><i id="caveBossFill"></i></div>
+  </div>
+  <div id="caveQuiz" class="hidden" role="dialog" aria-modal="true" aria-label="국제상품 일반상식 퀴즈 · International Futures Quiz">
+    <div id="caveQuizCard">
+      <div class="cq-meta"><span id="caveQuizBadge">🌱 입문 · Easy</span><span id="caveQuizCat">계약·틱</span><span id="caveQuizStreak">🔥 연속 0 · 오늘 +0/5</span></div>
+      <div id="caveQuizQ"></div>
+      <div id="caveQuizQEn"></div>
+      <div id="caveQuizOpts"></div>
+      <div id="caveQuizExp" class="hidden"></div>
+      <div id="caveQuizReward"></div>
+      <button type="button" id="caveQuizClose">다음에도 도전! · Close</button>
+      <div class="cq-note">무료 체험 · 교육용 일반상식 퀴즈 · 투자 권유 아님<br>Free to play · Educational trivia only · Not investment advice</div>
+    </div>
+  </div>
   <div id="caveWin" class="hidden">
     <div id="caveWinCard">
       <span class="cw-badge">🌈 CAVE CLEAR · 독도 해식동굴</span>
