@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
 <!-- 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 — 회장님 지시(2027-01-01 10:00~10:03) "독도에 굴을  미로 처럼 만들어서 재미 있는 게임을 한번 구성 해" · "두개를 함께 넣어"(① 보물찾기 & 스위치 탈출 · 제한시간 없음 힐링+탐험 ② 어둠 속 횃불 미로 · 손전등+야광 광석 · 스릴 가득) · "클릭 단추도  해당 위치에 맞춰 나타나게 해 나머지는 숨겨" · "스마트폰 이 버벅 거리지는 않지?" ① 입구 — 독도 섬 남쪽 해안 탐방로 바깥 바다 쪽에 야광 수정 아치·해식동굴 어귀(dokdo_walk.js dkBuildCaveEntrance) + 「🕳️ 동굴 미로 입장」 단추는 독도 섬(body.dk-island)에서만 보임(1층 중앙홀·해변데크·식당·연락선·2·3층 숨김) ② 지연 청크 js/dokdo_cave_maze.js?v=186 — 입장 단추를 눌러 동굴에 들어갈 때만 로드. 동굴이 열려 있는 동안 본관 animate() 는 caveMazeFrame() 이 화면을 맡아 본관 렌더·틱을 멈춘다(모바일 GPU 절약). 닫으면 씬·렌더러 dispose 후 본관 즉시 복귀 · 상시 루프 0 · localStorage 'dokdo_low_fx'==='1' 이면 파티클·광원·해상도 축소 ③ 자체 THREE 1인칭 3D 해식동굴 — 11×11 격자 완전 미로(재귀 백트래커 · KST 날짜 시드 = 매일 새 미로 · 고정 시드 아님) · 바위 벽 InstancedMesh 1 드로우콜 · 천장 3.15m · 야광 광석·무지개 수정 클러스터(InstancedMesh + 가산 Points 빛무리) · 손전등 SpotLight + 빛기둥 콘 · 가장 가까운 발광체에 재배치되는 다이내믹 포인트라이트 2개 · 부유 먼지 ④ 기믹 — 🔦 불빛 보통→강하게→끔 토글 · 고대 물개 스위치 3곳(근처에서만 「🔘 스위치 켜기」 문맥 단추) · 숨겨진 DKD 보물상자 3곳(근처에서만 「💎 상자 열기」 · +10 DKD 1일 1회 상자별) · 3/3 → 황금 문 개방 → 「🚪 황금 문 통과」 → 무지개 프리즘 축하 + +30 DKD(1일 1회) + clears·bestSteps 저장(localStorage 'dokdo_cave_maze_v1') + dokdo_quest_v1 '🏝️ 독도 섬·등대 탐방' 자동 완료(questEvent('dokdo')) ⑤ 미니맵(안개 걷힘 — 지나간 길·켠 스위치·연 상자만) · 좌하단 조이스틱(상하 이동·좌우 회전) + 화면 끌기 시점 · 우하단 문맥 단추(스위치/상자/출구 근접 시에만) · 우상단 「← 독도 섬으로」 · KO·EN 병기 · 「무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님」 ⑥ BFS 로 입구→스위치 3·상자 3·출구 100% 연결 검증(__gallery.cave.verify) · ?v=184 퀘스트·?v=185 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 185→186 -->
+<!-- 🪄 (?v=187) 오라 앞쪽 가림 축소 + 왕실 마법 손 소품 — 회장님 지시(2027-01-01 14:21~14:25) "화려 하기는 한데 캐릭터가 너무 가려 / 캐릭터가 확실히 보이게 앞에 오라를 줄여 봐" + "손에 단계를 상징 하는 물건을 들고 다니게 하면 어때?" → `🪄 왕실 마법 시리즈` ① 4단계 오라(실버·골드·레인보우 프리즘·신화) 전부 — 가슴·얼굴을 가로지르던 회전 링(엇갈린 X자 금빛 링·흰/시안 링)을 **발밑~무릎 아래(로컬 y 0.05~0.25) 저궤도 링 3겹**으로 내리고, 그 자리엔 **등 뒤 아크 링(2.3rad 반원 아크 · ±0.26rad 좌우 흔들림 · z 음수)**만 둬서 정면을 절대 가로지르지 않는다(링 개수는 단계별 기존과 동일: 실버 4 · 골드 5 · 프리즘 4/5 · 신화 5) ② 빛기둥은 `FrontSide`→`BackSide`(뒤벽 안쪽만 그려 정면 덧씌움 제거 · 기둥·날개·발밑 대형 룬 마법진·프리즘 파동은 100% 유지) ③ 별빛 입자(Points)는 최소 반경을 0.58~0.66 밖으로 넓히고 정면 부채꼴(±63°)에서는 머리·귀(1.63m) 위 1.8m 로 솟아오르게(부드러운 smoothstep · 순간이동 0) → 얼굴·몸통 앞 반짝임 0 · 별똥별(프리즘·신화)도 같은 방식(머리 위 1.95m) ④ 머리 위 크라운 별무리·교차 링은 귀 끝보다 위로(골드 1.70 · 프리즘 1.70 · 신화 1.78) 올려 얼굴·눈·귀를 가리지 않게 ⑤ **왕실 마법 손 소품(오른손 armL 피벗 · 팔 회전 상쇄 · 바깥쪽 -x 로 비스듬히 · 얼굴/몸통 정면 비가림)**: 🥈 실버 = 🪄 은빛 마법 지팡이(실버 완드 · 은빛 자루+다이아몬드 보석 팁+궤도 링) · 👑 골드 = 황금 왕홀(골드 셉터 · 금빛 자루+왕관 프레임+루비 보석) · 🌈 프리즘 = 프리즘 수정봉(백금 자루+무지개 팔면체 수정+프리즘 고리) · 🌟 신화 = 신화 성검(황금 가드+무지개·금빛 발광 칼날 · 위/바깥으로 비스듬히 · 머리 위로 지나가지 않음) ⑥ 물개 셀프 식당에서 쟁반을 들고 있거나 식사 중이면(BISTRO_SELF.has·hand.visible·eating 플래그만 읽기 — 식당 로직 무변경) 손 소품 자동 숨김 → 반납하면 다시 표시 ⑦ 저사양 'dokdo_low_fx=1' — 소품 형태는 유지, 궤도 회전·반짝이 스프라이트·칼날 광채만 끄기 · 오라 입자/별똥별 수는 기존 절전 수 유지 ⑧ 데이터 JSON·fishing_derby.html·dokdo_cave_maze.js(?v=186)·?v=184 퀘스트 로직·3층 연구실/미래관 무변경 · build.py LAZY_VER 186→187 -->
 <!-- 🌈 (?v=185) 목표 달성 오라 진화 (실버 → 골드 → 레인보우 프리즘 → 신화) — 회장님 지시(2027-01-01) ③ 오라 진화 단계 · "단색으로 하지 말고 좀더 휘황 찬란 하게" · "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨" ① 4단계 진화(조건: 실버 1차 달성 1종 이상 · 골드 2차 1종 또는 1차 2종 · 레인보우 프리즘 1차 2종+퀘스트 배지 2개(또는 2차 1+1차 1) · 신화 2차 2종 또는 달성 점수 4점 이상) — positions.json 목표 '달성 기록'(guard_detail.hit · target1_reached_at · breakeven_applied · mfe_price) 실시간 연동 ② localStorage 'dokdo_aura_pick_v1' 호환 확장(기존 pick·earned·equipped 손실 0 · earned 4키 · equipped 4종) ③ 「✨ 내 오라」 모달에 4단계 진화 로드맵 바(실버 → 골드 → 레인보우 프리즘 → 신화) + 단계별 조건·진행률(예 1/2)·진행 바 · 해금 오라 원클릭 착용(✓ 착용 중)·해제 · 모든 단계 「✨ 미리보기 5초」(잠긴 오라도 체험, 상단 「미리보기 모드 · Preview Mode」 라벨) ④ 3D 오라 추가(SELF 캐릭터 · THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points): 🌈 레인보우 프리즘(다색 오로라 3중 회전 링 + 무지개 프리즘 파동 3겹 + 별똥별 입자 + 룬 마법진 2겹) · 🌟 신화(황금·보라·청록 대우주 마법진 + 쌍둥이 오로라 날개 2쌍 + 천상 빛기둥 3층 + 크라운 별무리 + 우주 별빛 입자) ⑤ 저사양 절전 — localStorage 'dokdo_low_fx'==='1'(또는 prefers-reduced-motion)이면 입자 수·링·기둥·파동을 자동 축소(재빌드), visible=false 면 계산 생략 ⑥ 오라 버튼은 1층 중앙홀 매매 게시판(#hallOfFameModal)과 「내 오라」 모달 안에서만 — 다른 구역 상시 버튼 0 · 무료(0 DKD · 과금·확률뽑기 없음) · 「공개 기록 체험 · 투자 권유 아님」 고지 유지 · ?v=184 퀘스트·배지·도감·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 184→185 -->
 <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 — 회장님 지시(2027-01-01 09:58) "독도국제무역을 게임 처럼 재미 잏고 흥미롭게 만들어 보자" · "스마트폰 이 버벅 거리지는 않지?" · "우리 시스템은 1~6개월 이니 1번은 제외 / 2,3번을 차례로 해" ① 1번(하루 단위 등락 예측) 제외 — 1~6개월 스윙 정체성 유지 ② localStorage 'dokdo_quest_v1' · KST YYYY-MM-DD 자정에 오늘 진행만 초기화(누적 완료·배지·칭호·연속 출석은 영구) ③ 일일 퀘스트 4종 — 전시관 실제 행동 훅에만 자동 완료(수동 체크 없음): 🍽️ 물개 식당 한 끼(bistroSelfBuy·bistroSelfFinishEat·bistroSelfReturn) · 🎣 부두 낚시 한 판(src/fishing.js fishDerbyOpen) · ✨ 오라 종목 탐험(auraPick·#aura-open) · 🏝️ 독도 섬·등대 탐방(src/dokdo_walk.js dkTick 섬·연락선 진입 또는 evtOpen 1층 매매 게시판) → 각 +5 DKD · 4/4 올클리어 +20 DKD + 연속 출석 +1 + 가벼운 CSS 프리즘 팡파르 ④ 배지·칭호 도감 8종(해금 배지 클릭 → 칭호 착용 저장) ⑤ 진입: 오른쪽 단추 줄 📜 퀘스트(#btn-quest · order 5 — 1인칭 58px → DKD 82px → 퀘스트 → 보물찾기 139px 피라미드) + 1층 매매 게시판 헤더 「📜 퀘스트」 · 모달 #questModal 탭 2개(오늘의 퀘스트 N/4 · 배지·칭호 도감 M/8) · 머리 「연속 출석 N일」·착용 칭호 · 효과 줄이기(절전) 토글 'dokdo_low_fx' ⑥ 무료 체험(0원·과금·확률뽑기 없음) · DKD는 전시관 내부 포인트 · 투자 권유 아님 · 상시 루프·새 텍스처 없음(GPU 절전) · ?v=183 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 183→184 -->
 <!-- ✨ (?v=183) 1층 매매 게시판 「목표 달성 오라」 — 회장님 지시 "1층에 매매 게시판에서 임의로 종목을 선택해 선태한 종목이 1차목표가,2차목표가 를 달성하면 각 각의 오라를 주면 어때" + 추가 지시 "단색으로 하지 말고 좀더 휘황 찬란 하게 만들어봐" ① 1층 매매 게시판(#hallOfFameModal · #pnl-list) 각 진행 중 종목 행에 「✨ 오라 도전」/「✓ 선택됨」 버튼 + 헤더 「✨ 내 오라 · My Aura」 진입 · 고정 고지 「공개 기록 체험 · 투자 권유 아님」 · 무료(0 DKD, 과금·확률뽑기 아님) ② localStorage 'dokdo_aura_pick_v1' = {id,name,picked_at,entry_price,target1,target2,stop_loss,earned,equipped} — 원하는 1종목 무료 선택·변경·해제 ③ positions.json 실시간 판정: guard_detail.hit.target2(또는 levels.target2.hit) → 👑 골드 오라 해금 · target1 → 🥈 실버 오라 해금 · stop_loss/guard_status 'stop_hit' → 벌칙 없이 「재도전 가능」 · 미도달 → 「목표가 대기 중」 + 1차·2차 남은 거리(%) ④ 「내 오라」 모달(#auraModal): 해금 오라 착용/해제 토글 + 「✨ 미리보기 5초」 — 미리보기는 화면 상단 「미리보기 모드 · Preview Mode」 라벨을 띄워 실제 달성과 구분 ⑤ 3D 오라(SELF 캐릭터 발밑·몸 주변, THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points, visible=false 면 계산 생략): 🥈 실버(프리즘 오로라 실버 — 흰·아이스시안·민트·라벤더·핑크 다색, 별·기하학 무지개 테두리 룬 2겹 역회전, 기울기 0/±25° 3겹+α 프리즘 링, 나선 다색 별빛 입자 100개) · 👑 골드(천상 크라운 무지개 골드 — 골드·앰버·루비코랄·마젠타·일렉트릭시안·백금, 2겹 역회전 마법진 룬, 엇갈린 4겹+1 궤도 링, 무지개 골드 빛의 날개 + 후광, 다층 무지개 빛기둥, 머리 위 크라운 별무리 10개, 상승 다이아몬드 별빛 160개 실시간 색 쉬머) ⑥ KO·EN 병기 라벨 · 기존 ?v=182 기능(물개 식당 퇴식구·토끼 쟁반·현황실·pnl-list·낚시) 무변경 · 3층 연구실·데이터 JSON 무수정 · build.py LAZY_VER 182→183 -->
@@ -41379,16 +41380,16 @@
   var AURA_EVO = [
     { id: 'silver', icon: '🥈', ko: '실버', en: 'Silver', full: '실버 오라 · Silver Aura',
       cond: '1차 목표 달성 1종 이상', condEn: '1+ first target hit',
-      sub: '은빛·하늘빛 오로라 링 + 잔잔한 별빛' },
+      sub: '은빛·하늘빛 오로라 링 + 잔잔한 별빛', item: '실버 완드 · Silver Wand' },
     { id: 'gold', icon: '👑', ko: '골드', en: 'Gold', full: '골드 오라 · Gold Aura',
       cond: '2차 목표 달성 1종 또는 1차 달성 2종', condEn: '2nd target hit or 2 first-target hits',
-      sub: '황금·무지개 프리즘 링 + 빛의 날개' },
+      sub: '황금·무지개 프리즘 링 + 빛의 날개', item: '골드 셉터 · Gold Scepter' },
     { id: 'prism', icon: '🌈', ko: '레인보우 프리즘', en: 'Prism', full: '레인보우 프리즘 오라 · Rainbow Prism Aura',
       cond: '1차 달성 2종 + 퀘스트 배지 2개 (또는 2차 1 + 1차 1)', condEn: '2 first-target hits + 2 quest badges (or 2nd + 1st)',
-      sub: '다색 오로라 3중 회전 링 + 프리즘 파동 + 별똥별' },
+      sub: '다색 오로라 3중 회전 링 + 프리즘 파동 + 별똥별', item: '프리즘 수정봉 · Prism Crystal Staff' },
     { id: 'mythic', icon: '🌟', ko: '신화', en: 'Mythic', full: '신화 오라 · Mythic Aura',
       cond: '2차 목표 달성 2종 또는 달성 점수 4점 이상', condEn: '2 second-target hits or score 4+',
-      sub: '황금·보라·청록 대우주 마법진 + 쌍둥이 날개 + 천상 빛기둥' }
+      sub: '황금·보라·청록 대우주 마법진 + 쌍둥이 날개 + 천상 빛기둥', item: '신화 성검 · Mythic Holy Sword' }
   ];
   var AURA_EVO_IDS = ['silver', 'gold', 'prism', 'mythic'];
   function auraEvoDef(id) {
@@ -41584,6 +41585,7 @@
       });
       fig.auraGroup = null;
     }
+    auraHandDetach(fig);
   }
   function auraApplySelf() {
     var fig = state.fig;
@@ -41597,6 +41599,7 @@
     var grp = auraBuild(want, low);
     fig.group.add(grp);
     fig.auraGroup = grp;
+    auraHandAttach(fig, want, low);   // 🪄 (?v=187) 왕실 마법 손 소품
   }
 
   /* ── 공유 캔버스 텍스처(한 번만 만들어 재사용) ── */
@@ -41980,13 +41983,25 @@
       piv.add(m);
       u.rings.push({ piv: piv, mesh: m, spin: spin, y0: y, ph: radius * 7.3, baseOp: opacity });
     }
+    /* 🪄 (?v=187) 등 뒤 아크 링 — 캐릭터 정면(얼굴·몸통)을 가로지르지 않게 뒤쪽(z 음수) 반원 아크만 두고 좌우로 천천히 흔든다.
+       아크 반지름(0.64~0.78)은 캐릭터 반폭(≈0.37)보다 커서 옆으로도 얼굴을 넘지 않는다. */
+    function addArc(radius, tube, color, opacity, y, arc, rockAmp, rockSpd, ph) {
+      var geo = new THREE.TorusGeometry(radius, tube, 8, Math.max(16, Math.round(arc * 14)), arc);
+      geo.rotateZ(Math.PI / 2 - arc / 2);          // 아크 중심을 +Y 에 맞춤 → rotation.x=-90° 로 눕히면 등 뒤(-Z)
+      var piv = new THREE.Group(); piv.position.y = y; grp.add(piv);
+      var m = new THREE.Mesh(geo, basic(color, opacity));
+      m.rotation.x = -Math.PI / 2; m.renderOrder = 3;
+      piv.add(m);
+      u.rings.push({ piv: piv, mesh: m, spin: 0, y0: y, ph: ph || 0, baseOp: opacity,
+        arc: true, arcAmp: rockAmp || 0.24, arcSp: rockSpd || 0.55 });
+    }
     /* 다층 무지개 빛기둥 — 캐릭터를 감싸는 바깥쪽 원통(앞면만 그려 겹침 발광을 줄임) */
     var pilTex = null;
     function addPillar(rTop, rBot, h, y, op, spin) {
       if (!pilTex) pilTex = auraPillarTex(kind);
       var piv = new THREE.Group(); grp.add(piv);
       var pm = basic(0xffe6b8, op, pilTex);
-      pm.side = THREE.FrontSide;
+      pm.side = THREE.BackSide;   // 🪄 (?v=187) 뒤벽 안쪽만 그려 빛기둥이 캐릭터 정면을 덧씌우지 않게(등 뒤·둘레 발광은 유지)
       var m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 24, 1, true), pm);
       m.position.y = y; m.renderOrder = 2; piv.add(m);
       u.pillars.push({ piv: piv, mesh: m, spin: spin, baseOp: op, ph: y });
@@ -42041,11 +42056,12 @@
       /* 🌟 (?v=185) 신화 오라 — 황금·보라·청록 대우주 마법진 + 쌍둥이 오로라 날개 + 천상 빛기둥 */
       addRune(2.75, 0.044, auraRuneTex('mythic'), 0.92, -0.36);
       addRune(1.86, 0.056, auraRuneTex('mythic'), 0.64, 0.66);
-      addRing(0.50, 0.021, 0xffd700, 0.9, 0, 0.60, 1.3, 60);
-      addRing(0.66, 0.019, 0xa855f7, 0.88, 0.44, 0.54, -1.0, 60);
-      addRing(0.82, 0.018, 0x14b8a6, 0.86, -0.42, 0.70, 0.82, 60);
-      addRing(0.96, 0.015, 0xfde047, 0.8, 0.24, 0.40, -0.62, 60);
-      addRing(0.38, 0.012, 0xffffff, 0.66, -0.16, 0.92, 1.6, 48);
+      /* 🪄 (?v=187) 가슴·얼굴을 가로지르던 회전 링 → 발밑~무릎 아래 저궤도 링 3겹 + 등 뒤 아크 2겹 */
+      addRing(0.72, 0.016, 0xffd700, 0.9, 0.05, 0.09, 1.3, 60);
+      addRing(0.92, 0.015, 0xa855f7, 0.86, -0.07, 0.145, -1.0, 60);
+      addRing(0.60, 0.014, 0x14b8a6, 0.86, 0.09, 0.195, 0.82, 56);
+      addArc(0.66, 0.012, 0xfde047, 0.76, 0.60, 2.3, 0.26, 0.60, 0.5);
+      addArc(0.78, 0.011, 0xffffff, 0.68, 0.92, 2.0, 0.22, 0.50, 2.1);
       /* 천상 빛기둥 2층 */
       addPillar(0.74, 0.96, 2.4, 1.20, 0.17, -0.32);
       if (!low) addPillar(0.48, 0.60, 2.1, 1.08, 0.10, 0.46);
@@ -42057,31 +42073,33 @@
       var hmM = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), basic(0xffffff, 0.46, auraHaloTex()));
       hmM.position.set(0, 1.62, -0.32); hmM.renderOrder = 4;
       grp.add(hmM); u.halo = hmM;
-      addCrown(0.40, 1.42, low ? 8 : 12, 0.15, [[0xffd700, 0.40, 0.013, 0.82, 0], [0xa855f7, 0.30, 0.010, 0.78, 0.35], [0x14b8a6, 0.22, 0.008, 0.7, -0.3]]);
+      addCrown(0.40, 1.78, low ? 8 : 12, 0.15, [[0xffd700, 0.40, 0.010, 0.76, 0], [0xa855f7, 0.30, 0.008, 0.72, 0.35], [0x14b8a6, 0.22, 0.007, 0.66, -0.3]]);
     } else if (isPrism) {
       /* 🌈 (?v=185) 레인보우 프리즘 오라 — 다색 오로라 3중 회전 링 + 무지개 프리즘 파동 + 별똥별 입자 */
       addRune(2.42, 0.044, auraRuneTex('prism'), 0.9, 0.52);
       addRune(1.46, 0.058, auraRuneTex('prism'), 0.6, -0.84);
-      addRing(0.50, 0.019, 0xff4d6d, 0.9, 0, 0.56, 1.35, 56);
-      addRing(0.64, 0.019, 0x22d3ee, 0.88, 0.46, 0.50, -1.05, 56);
-      addRing(0.80, 0.018, 0xe879f9, 0.86, -0.42, 0.66, 0.82, 56);
-      addRing(0.92, 0.014, 0xffe066, 0.8, 0.24, 0.38, -0.6, 60);
-      if (!low) addRing(0.42, 0.012, 0x4ade80, 0.74, -0.16, 0.86, 1.55, 44);
+      /* 🪄 (?v=187) 저궤도 링 3겹 + 등 뒤 아크 1겹(+절전 아님 1겹) */
+      addRing(0.70, 0.016, 0xff4d6d, 0.9, 0.05, 0.09, 1.35, 56);
+      addRing(0.88, 0.015, 0x22d3ee, 0.86, -0.07, 0.145, -1.05, 56);
+      addRing(0.58, 0.014, 0xe879f9, 0.86, 0.09, 0.195, 0.82, 52);
+      addArc(0.66, 0.012, 0xffe066, 0.74, 0.58, 2.2, 0.26, 0.62, 0.5);
+      if (!low) addArc(0.76, 0.011, 0x4ade80, 0.70, 0.88, 2.0, 0.22, 0.52, 2.1);
       addWave(2.6, 0.050, 0.85, 0.45, 1.0);
       if (!low) { addWave(3.15, 0.060, 0.58, -0.32, 0.82); addWave(1.8, 0.070, 0.66, 0.66, 1.12); }
       /* 머리 위 후광 */
       var hmP = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), basic(0xffffff, 0.42, auraHaloTex()));
       hmP.position.set(0, 1.5, -0.30); hmP.renderOrder = 4;
       grp.add(hmP); u.halo = hmP;
-      addCrown(0.30, 1.26, low ? 6 : 10, 0.12, [[0xff4d6d, 0.30, 0.010, 0.78, 0], [0x22d3ee, 0.23, 0.008, 0.72, 0.35]]);
+      addCrown(0.30, 1.70, low ? 6 : 10, 0.12, [[0xff4d6d, 0.30, 0.008, 0.72, 0], [0x22d3ee, 0.23, 0.0065, 0.66, 0.35]]);
     } else if (isGold) {
       addRune(2.5, 0.044, auraRuneTex('gold'), 0.88, -0.42);
       addRune(1.62, 0.058, auraRuneTex('gold'), 0.58, 0.78);
-      addRing(0.56, 0.019, 0xffd700, 0.86, 0, 0.58, 1.2, 56);
-      addRing(0.70, 0.017, 0xff8c00, 0.8, 0.44, 0.52, -1.0, 56);
-      addRing(0.64, 0.015, 0xe879f9, 0.8, -0.42, 0.62, 0.8, 56);
-      addRing(0.86, 0.014, 0x22d3ee, 0.76, 0.26, 0.40, -0.62, 56);
-      addRing(0.44, 0.012, 0xfffbeb, 0.62, -0.16, 0.86, 1.5, 44);
+      /* 🪄 (?v=187) 저궤도 링 3겹 + 등 뒤 아크 2겹 */
+      addRing(0.72, 0.016, 0xffd700, 0.88, 0.05, 0.09, 1.2, 56);
+      addRing(0.90, 0.015, 0xff8c00, 0.84, -0.07, 0.145, -0.95, 56);
+      addRing(0.60, 0.014, 0xe879f9, 0.84, 0.09, 0.195, 0.78, 52);
+      addArc(0.64, 0.012, 0xfffbeb, 0.72, 0.58, 2.3, 0.26, 0.60, 0.5);
+      addArc(0.74, 0.012, 0x22d3ee, 0.76, 0.88, 2.0, 0.22, 0.50, 1.9);
       addPillar(0.74, 0.96, 2.0, 1.0, 0.16, -0.35);
       if (!low) addPillar(0.46, 0.58, 1.8, 0.9, 0.09, 0.5);
       addWing('gold', 2.2, 1.36, 0.96, -0.52, 0.85, 0, 4);
@@ -42089,16 +42107,18 @@
       var hm = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), basic(0xffffff, 0.46, auraHaloTex()));
       hm.position.set(0, 1.52, -0.30); hm.renderOrder = 4;
       grp.add(hm); u.halo = hm;
-      addCrown(0.33, 1.30, low ? 6 : 10, 0.13, [[0xffd700, 0.33, 0.012, 0.8, 0], [0xe879f9, 0.25, 0.009, 0.75, 0.35]]);
+      addCrown(0.33, 1.70, low ? 6 : 10, 0.13, [[0xffd700, 0.33, 0.009, 0.74, 0], [0xe879f9, 0.25, 0.007, 0.68, 0.35]]);
     } else {
       addRune(1.9, 0.044, auraRuneTex('silver'), 0.9, 0.55);
       addRune(1.22, 0.056, auraRuneTex('silver'), 0.62, -0.85);
-      addRing(0.50, 0.017, 0xdff4ff, 0.7, 0, 0.52, 1.15, 44);
-      addRing(0.66, 0.017, 0x38bdf8, 0.88, 0.44, 0.55, -0.9, 48);
-      addRing(0.58, 0.016, 0xa78bfa, 0.88, -0.44, 0.50, 0.72, 48);
-      addRing(0.40, 0.013, 0xf472b6, 0.86, 0.22, 0.80, -0.55, 40);
+      /* 🪄 (?v=187) 저궤도 링 3겹 + 등 뒤 아크 1겹 */
+      addRing(0.62, 0.015, 0xdff4ff, 0.78, 0.05, 0.085, 1.15, 44);
+      addRing(0.80, 0.015, 0x38bdf8, 0.86, -0.07, 0.14, -0.9, 48);
+      addRing(0.56, 0.014, 0xa78bfa, 0.86, 0.09, 0.19, 0.72, 44);
+      addArc(0.64, 0.011, 0xf472b6, 0.70, 0.66, 2.1, 0.24, 0.55, 0.4);
     }
-    /* 나선형으로 떠오르는 다색 반짝 별빛 입자(경량 Points) — 절전(low)이면 수를 줄인다 */
+    /* 나선형으로 떠오르는 다색 반짝 별빛 입자(경량 Points) — 절전(low)이면 수를 줄인다
+       🪄 (?v=187) 최소 반경을 캐릭터 반폭(≈0.37) 밖(0.58~0.66)으로 넓혀 바깥 둘레·등 뒤 위주로 돈다(정면 부채꼴은 auraTick 에서 머리 위로 솟아오름) */
     var N = isMythic ? (low ? 44 : 150) : isPrism ? (low ? 40 : 140) : isGold ? (low ? 48 : 160) : (low ? 30 : 100);
     var positions = new Float32Array(N * 3), colors = new Float32Array(N * 3);
     var meta = [];
@@ -42107,7 +42127,7 @@
       tcol.set(pal[i % pal.length]); tcol.getHSL(hsl);
       var b = {
         a0: Math.random() * Math.PI * 2,
-        r0: isMythic ? (0.26 + Math.random() * 0.68) : isPrism ? (0.24 + Math.random() * 0.62) : isGold ? (0.26 + Math.random() * 0.66) : (0.28 + Math.random() * 0.44),
+        r0: isMythic ? (0.66 + Math.random() * 0.56) : isPrism ? (0.64 + Math.random() * 0.52) : isGold ? (0.64 + Math.random() * 0.52) : (0.58 + Math.random() * 0.44),
         h: isMythic ? (1.0 + Math.random() * 1.15) : isPrism ? (0.85 + Math.random() * 0.85) : isGold ? (0.85 + Math.random() * 0.95) : (0.70 + Math.random() * 0.75),
         turns: isMythic ? (0.35 + Math.random() * 0.95) : isPrism ? (0.5 + Math.random() * 0.95) : isGold ? (0.45 + Math.random() * 0.95) : (0.35 + Math.random() * 0.65),
         sp: isMythic ? (0.24 + Math.random() * 0.36) : isPrism ? (0.26 + Math.random() * 0.42) : isGold ? (0.26 + Math.random() * 0.36) : (0.18 + Math.random() * 0.26),
@@ -42136,7 +42156,7 @@
       var MN = low ? 8 : (isMythic ? 16 : 28);
       var mpos = new Float32Array(MN * 3), mcol = new Float32Array(MN * 3), mmeta = [];
       for (var mi = 0; mi < MN; mi++) {
-        var mb = { a0: Math.random() * Math.PI * 2, r0: 0.55 + Math.random() * 0.62, y0: 0.35 + Math.random() * 1.3,
+        var mb = { a0: Math.random() * Math.PI * 2, r0: 0.64 + Math.random() * 0.55, y0: 0.35 + Math.random() * 1.3,
           sp: 1.05 + Math.random() * 1.35, ph: Math.random() };
         mmeta.push(mb);
         mpos[mi * 3] = Math.cos(mb.a0) * mb.r0; mpos[mi * 3 + 1] = mb.y0; mpos[mi * 3 + 2] = Math.sin(mb.a0) * mb.r0;
@@ -42155,6 +42175,226 @@
     return grp;
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🪄 (?v=187) 왕실 마법 손 소품 — 실버 완드 → 골드 왕홀 → 프리즘 수정봉 → 신화 성검
+     · 아바타 오른손(parts.armL 피벗 — 정면에서 보면 화면 왼쪽 · 뒤에서 보면 화면 오른쪽, 토끼의 빈손)에 붙는다.
+     · 매 프레임 팔 회전을 상쇄해 바깥쪽(-x)으로 비스듬히 세워 들고, 손에서 바깥·앞쪽으로 비켜 얼굴·선글라스·몸통 정면을 가리지 않는다.
+     · 물개 셀프 식당에서 쟁반을 들고 있거나 식사 중이면 기존 BISTRO_SELF 플래그만 읽어 잠시 숨긴다(식당 로직 무변경).
+     · 저사양 'dokdo_low_fx=1' — 형태는 유지하고 궤도 회전·반짝이 스프라이트·칼날 광채만 끈다.
+     ══════════════════════════════════════════════════════════════════ */
+  var AURA_HAND_POSE = {
+    rabbit:     { x: -0.045, y: -0.300, z: 0.035, lean: 0.20 },
+    robot:      { x: -0.075, y: -0.262, z: 0.030, lean: 0.26 },
+    gull:       { x: -0.060, y: -0.375, z: 0.020, lean: 0.22 },
+    researcher: { x: -0.035, y: -0.355, z: 0.030, lean: 0.18 },
+    trader:     { x: -0.035, y: -0.365, z: 0.030, lean: 0.18 }
+  };
+  function auraTrayHeld() {
+    try {
+      if (typeof BISTRO_SELF !== 'undefined' && BISTRO_SELF) {
+        if (BISTRO_SELF.has) return true;                              // 쟁반을 들고 이동 중
+        if (BISTRO_SELF.hand && BISTRO_SELF.hand.visible) return true; // 손에 든 쟁반 표시 중
+        if (BISTRO_SELF.eating) return true;                           // 식탁에서 팔을 올려 먹는 중
+      }
+    } catch (e) {}
+    return false;
+  }
+  function auraHandDetach(fig) {
+    if (fig && fig.auraHand) {
+      var h = fig.auraHand;
+      if (h.parent) h.parent.remove(h);
+      h.traverse(function (o) {
+        if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+        if (o.material) {
+          var ms = Array.isArray(o.material) ? o.material : [o.material];
+          ms.forEach(function (m) { if (m && m.dispose) m.dispose(); });
+        }
+      });
+      fig.auraHand = null;
+    }
+  }
+  function auraHandBuild(kind, low, figKind) {
+    low = !!low;
+    var pose = AURA_HAND_POSE[figKind] || AURA_HAND_POSE.robot;
+    var G = new THREE.Group(); G.name = 'aura_hand_' + kind;
+    var hu = G.userData = { kind: kind, low: low, pose: pose, rings: [], sprites: [], glow: [], core: null };
+
+    function std(color, emissive, ei, rough, metal) {
+      return new THREE.MeshStandardMaterial({ color: color, roughness: rough, metalness: metal,
+        emissive: emissive == null ? 0x000000 : emissive, emissiveIntensity: ei == null ? 0 : ei });
+    }
+    function bmat(color, opacity, map) {
+      var m = new THREE.MeshBasicMaterial({ color: color == null ? 0xffffff : color, transparent: true, opacity: opacity,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      if (map) m.map = map;
+      return m;
+    }
+    function addMesh(geo, mat, x, y, z) {
+      var m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); G.add(m); return m;
+    }
+    function cyl(rt, rb, h, y, mat, seg) { return addMesh(new THREE.CylinderGeometry(rt, rb, h, seg || 10), mat, 0, y, 0); }
+    function ball(r, mat, x, y, z) { return addMesh(new THREE.SphereGeometry(r, 12, 9), mat, x, y, z); }
+    function band(r, tube, y, mat) {
+      var m = addMesh(new THREE.TorusGeometry(r, tube, 6, 20), mat, 0, y, 0); m.rotation.x = Math.PI / 2; return m;
+    }
+    function gem(r, sy, y, mat, z) {
+      var m = addMesh(new THREE.OctahedronGeometry(r, 0), mat, 0, y, z || 0); m.scale.set(1, sy || 1.4, 1); return m;
+    }
+    function mkStar(color, scale, opacity, y, x, z) {
+      var sm = new THREE.SpriteMaterial({ map: auraStarTex(), color: color, transparent: true, opacity: opacity,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      var sp = new THREE.Sprite(sm); sp.scale.set(scale, scale, 1); sp.position.set(x || 0, y, z || 0); sp.renderOrder = 6;
+      sp.visible = !low;
+      G.add(sp);
+      hu.sprites.push({ sp: sp, base: scale, baseOp: opacity, ph: hu.sprites.length * 1.9 });
+      return sp;
+    }
+    function mkHalo(color, scale, opacity, y) {
+      var sm = new THREE.SpriteMaterial({ map: auraHaloTex(), color: color, transparent: true, opacity: opacity,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      /* 🪄 (?v=187) 후광은 보석·성검 중심보다 살짝 뒤(z=-0.09)에 둀 보석을 덧칠해 하얗게 날리지 않는다 */
+      var sp = new THREE.Sprite(sm); sp.scale.set(scale, scale, 1); sp.position.set(0, y, -0.09); sp.renderOrder = 4;
+      sp.visible = !low;
+      G.add(sp);
+      return sp;
+    }
+    function mkOrbit(radius, tube, color, opacity, tiltX, tiltZ, y, spin, ph) {
+      var piv = new THREE.Group(); piv.position.y = y; G.add(piv);
+      var m = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 6, 26), bmat(color, opacity));
+      m.rotation.x = Math.PI / 2 + tiltX; m.rotation.z = tiltZ || 0; m.renderOrder = 6;
+      piv.add(m);
+      hu.rings.push({ piv: piv, mesh: m, spin: spin, ph: ph || 0 });
+      return m;
+    }
+
+    if (kind === 'silver') {
+      /* 🥈 실버 완드 — 은빛 자루 + 다이아몬드(팔면체) 보석 팁 + 청백광 궤도 링 2겹 */
+      var sv = std(0xe4f2ff, 0x5ea8d8, 0.5, 0.26, 0.88), svDk = std(0x9fc2dd, 0x2b5f86, 0.35, 0.34, 0.85), ice = std(0xd6f1ff, 0x7fd4ff, 1.0, 0.14, 0.35);
+      cyl(0.0105, 0.014, 0.46, 0.17, sv, 10);
+      band(0.0165, 0.006, 0.02, svDk); band(0.0165, 0.006, 0.075, svDk);
+      ball(0.020, sv, 0, -0.065, 0);
+      cyl(0.023, 0.016, 0.035, 0.414, sv, 10);
+      hu.core = gem(0.056, 1.5, 0.505, ice);
+      mkStar(0xaee6ff, 0.30, 0.85, 0.505);
+      mkOrbit(0.078, 0.0042, 0xaee6ff, 0.80, 0.55, 0.30, 0.505, 1.60, 0);
+      mkOrbit(0.098, 0.0038, 0xffffff, 0.62, -0.60, -0.20, 0.505, -1.10, 1.2);
+      mkStar(0xffffff, 0.08, 0.8, 0.42, 0.05, 0);
+    } else if (kind === 'gold') {
+      /* 👑 골드 왕홀 — 금빛 손잡이 + 왕관 프레임(5 뾰족이·중심 첨탑) + 루비 보석 + 따뜻한 금빛 후광 */
+      var gd = std(0xffd35a, 0xb97800, 0.55, 0.22, 0.9), gdDk = std(0xc8922a, 0x6b4200, 0.4, 0.3, 0.88), ruby = std(0xff3355, 0xff1744, 0.95, 0.12, 0.25);
+      cyl(0.012, 0.016, 0.48, 0.19, gd, 10);
+      band(0.018, 0.006, 0.0, gdDk); band(0.018, 0.006, 0.055, gdDk); band(0.018, 0.006, 0.11, gdDk);
+      ball(0.030, gd, 0, -0.072, 0);
+      cyl(0.026, 0.018, 0.04, 0.445, gd, 10);
+      band(0.058, 0.011, 0.49, gd);
+      for (var gi = 0; gi < 5; gi++) {
+        var ga = gi / 5 * Math.PI * 2;
+        addMesh(new THREE.ConeGeometry(0.016, 0.078, 5), gd, Math.cos(ga) * 0.058, 0.545, Math.sin(ga) * 0.058);
+      }
+      addMesh(new THREE.ConeGeometry(0.020, 0.11, 6), gd, 0, 0.585, 0);
+      hu.core = gem(0.036, 1.35, 0.525, ruby);
+      mkHalo(0xffd27a, 0.44, 0.55, 0.53);
+      mkStar(0xfff0b0, 0.26, 0.85, 0.585);
+      mkOrbit(0.10, 0.0048, 0xffd700, 0.82, 0.50, 0.25, 0.52, 1.35, 0);
+      mkOrbit(0.085, 0.0040, 0xff8c00, 0.62, -0.65, 0.10, 0.52, -1.00, 1.5);
+    } else if (kind === 'prism') {
+      /* 🌈 프리즘 수정봉 — 백금 자루 + 무지개 팔면체 수정 + 프리즘 고리 3겹 */
+      var pt = std(0xe8f0ff, 0x7d8fc8, 0.45, 0.18, 0.92), ptDk = std(0xaab8dd, 0x3b4780, 0.35, 0.25, 0.9);
+      /* 🪄 (?v=187) 수정은 면마다 무지개 빛(버텍스 컬러) — 밝은 바닥 앞에서도 색이 살도록 가산 셸 대신 면 색을 직접 칠한다 */
+      var crys = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0.30,
+        emissive: 0x4c1d95, emissiveIntensity: 0.38, transparent: true, opacity: 0.96 });
+      cyl(0.011, 0.015, 0.48, 0.18, pt, 10);
+      band(0.017, 0.005, 0.015, std(0xffe066, 0xffc400, 0.5, 0.3, 0.6)); band(0.017, 0.005, 0.07, std(0x22d3ee, 0x0e7490, 0.6, 0.3, 0.5));
+      cyl(0.032, 0.020, 0.045, 0.445, pt, 10);
+      var coreG = new THREE.Group(); coreG.position.y = 0.57; G.add(coreG);
+      var cGeo = new THREE.OctahedronGeometry(0.10, 0);
+      var cPos = cGeo.getAttribute('position'), cCnt = cPos.count, cCol = new Float32Array(cCnt * 3), tc = new THREE.Color();
+      for (var fi = 0; fi < Math.ceil(cCnt / 3); fi++) {
+        tc.set(AURA.PAL.prism[fi % AURA.PAL.prism.length]);
+        for (var vi = 0; vi < 3; vi++) { var idx = (fi * 3 + vi) * 3; if (idx + 2 < cCol.length) { cCol[idx] = tc.r; cCol[idx + 1] = tc.g; cCol[idx + 2] = tc.b; } }
+      }
+      cGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+      var cMesh = new THREE.Mesh(cGeo, crys); cMesh.scale.set(1, 1.5, 1); coreG.add(cMesh);
+      hu.core = coreG;
+      mkHalo(0xd8ccff, 0.48, 0.32, 0.57);
+      mkStar(0xffffff, 0.32, 0.85, 0.76);
+      mkOrbit(0.115, 0.0055, 0xff4d6d, 0.82, 0.55, 0.20, 0.57, 1.60, 0);
+      mkOrbit(0.135, 0.0050, 0x22d3ee, 0.80, -0.60, -0.30, 0.57, -1.25, 1.4);
+      mkOrbit(0.100, 0.0045, 0xffe066, 0.76, 1.15, 0.50, 0.57, 1.00, 2.6);
+    } else {
+      /* 🌟 신화 성검 — 황금 가드 + 무지개·금빛으로 은은히 발광하는 성스러운 칼날(위·바깥쪽으로 비스듬히) */
+      var mg = std(0xffd35a, 0xb97800, 0.6, 0.2, 0.92), mgDk = std(0xb8862c, 0x5a3a00, 0.45, 0.28, 0.9);
+      var gripM = std(0x3b2a6e, 0x22124d, 0.5, 0.45, 0.55), bladeM = std(0xf8f4ff, 0x8a6bff, 0.55, 0.14, 0.9), edgeM = std(0xffe066, 0xffc400, 0.7, 0.2, 0.8);
+      var gemP = std(0xc084fc, 0xa855f7, 0.95, 0.12, 0.25), gemT = std(0x5eead4, 0x14b8a6, 0.95, 0.12, 0.25);
+      cyl(0.017, 0.019, 0.14, 0.015, gripM, 10);
+      band(0.0195, 0.006, -0.005, mg); band(0.0195, 0.006, 0.045, mg);
+      ball(0.030, mg, 0, -0.075, 0);
+      gem(0.024, 1.2, -0.108, gemT);
+      addMesh(new THREE.BoxGeometry(0.22, 0.034, 0.05), mg, 0, 0.112, 0);
+      ball(0.030, mg, 0.115, 0.112, 0); ball(0.030, mg, -0.115, 0.112, 0);
+      gem(0.038, 1.25, 0.112, gemP, 0.036);
+      addMesh(new THREE.BoxGeometry(0.062, 0.50, 0.018), bladeM, 0, 0.39, 0);
+      addMesh(new THREE.BoxGeometry(0.018, 0.46, 0.024), edgeM, 0, 0.385, 0);
+      var tipM = addMesh(new THREE.ConeGeometry(0.044, 0.16, 4), bladeM, 0, 0.715, 0); tipM.rotation.y = Math.PI / 4; tipM.scale.set(1, 1, 0.30);
+      /* 칼날 무지개 발광(가산 평면 2장 — 저사양에선 숨김) */
+      var gl1 = addMesh(new THREE.PlaneGeometry(0.17, 0.68), bmat(0xffffff, 0.60, auraPillarTex('mythic')), 0, 0.42, 0); gl1.renderOrder = 5;
+      var gl2 = addMesh(new THREE.PlaneGeometry(0.17, 0.68), bmat(0xffffff, 0.42, auraPillarTex('mythic')), 0, 0.42, 0); gl2.rotation.y = Math.PI / 2; gl2.renderOrder = 5;
+      gl1.visible = gl2.visible = !low;
+      hu.glow.push(gl1.material, gl2.material);
+      mkHalo(0xffe9a6, 0.50, 0.48, 0.45);
+      mkStar(0xfff4c2, 0.42, 0.9, 0.80);
+      mkOrbit(0.135, 0.0058, 0xffd700, 0.82, 0.50, 0.20, 0.42, 1.35, 0);
+      mkOrbit(0.110, 0.0050, 0xa855f7, 0.76, -0.60, -0.25, 0.25, -1.10, 1.6);
+      mkOrbit(0.155, 0.0045, 0x14b8a6, 0.70, 0.40, 0.50, 0.56, 0.95, 2.9);
+    }
+    return G;
+  }
+  function auraHandAttach(fig, kind, low) {
+    auraHandDetach(fig);
+    if (!fig || !kind) return;
+    var parts = fig.parts || {};
+    var arm = parts.armL || null;         // 아바타의 오른손(정면에서 보면 화면 왼쪽 · 토끼의 빈손)
+    if (!arm) return;
+    var figKind = parts.kind || state.avatarKind || 'robot';
+    var hand = auraHandBuild(kind, low, figKind);
+    var pose = hand.userData.pose;
+    hand.position.set(pose.x, pose.y, pose.z);
+    hand.rotation.z = pose.lean;
+    hand.visible = !auraTrayHeld();
+    arm.add(hand);
+    fig.auraHand = hand;
+  }
+  /* 매 프레임 — 팔 회전을 상쇄해 소품을 바깥쪽으로 비스듬히 세우고, 궤도 링·보석·반짝이를 돌린다. 쟁반을 들면 숨김 */
+  function auraHandTick(fig, t) {
+    var hand = fig && fig.auraHand;
+    if (!hand) return;
+    var hu = hand.userData, pose = hu.pose, i;
+    var hidden = auraTrayHeld();
+    if (hand.visible === hidden) hand.visible = !hidden;
+    if (hidden) return;
+    var arm = hand.parent;
+    if (arm && arm.rotation) {
+      hand.rotation.z = -(arm.rotation.z || 0) + pose.lean + Math.sin(t * 1.25 + 0.6) * 0.03;
+      hand.rotation.x = -(arm.rotation.x || 0) * 0.62 + Math.sin(t * 0.92) * 0.018;
+      hand.rotation.y = Math.sin(t * 0.74) * 0.05;
+      hand.position.x = pose.x;
+      hand.position.y = pose.y + Math.sin(t * 1.7) * 0.008;
+      hand.position.z = pose.z;
+    }
+    if (hu.low) return;                                  // 저사양 — 형태 유지, 회전·반짝임·광채만 끔
+    for (i = 0; i < hu.rings.length; i++) {
+      var r = hu.rings[i];
+      r.piv.rotation.y = t * r.spin + r.ph;
+    }
+    if (hu.core) hu.core.rotation.y = t * 0.9;
+    for (i = 0; i < hu.sprites.length; i++) {
+      var s = hu.sprites[i];
+      var ss = s.base * (0.86 + 0.18 * Math.sin(t * 3.1 + s.ph));
+      s.sp.scale.set(ss, ss, 1);
+      s.sp.material.opacity = s.baseOp * (0.72 + 0.28 * Math.sin(t * 2.6 + s.ph * 1.7));
+    }
+  }
+
   /* 매 프레임 — 회전·맥동·입자 위치(3프레임마다 색 쉬머)만 가볍게. visible=false 면 계산 생략 */
   function auraTick(dt) {
     var fig = state.fig;
@@ -42162,11 +42402,14 @@
     if (state.avatar && state.avatar.visible === false) return;
     if (document.hidden) return;
     var u = fig.auraGroup.userData, t = state.elapsed || 0, i;
+    /* 🪄 (?v=187) 정면 부채꼴(중심에서 ±1.10rad ≈ ±63°) — 별빛·별똥별이 이 구역을 지날 때는 머리·귀(≈1.63) 위로 솟아올라
+       얼굴·선글라스·몸통을 가리지 않는다(부드러운 smoothstep · 순간이동 없음) */
+    var FRONT_CONE = 1.10, FRONT_OVER = 1.82, FRONT_CONE_M = 1.00, METEOR_OVER = 1.98;
     if (!AURA_TMPC) AURA_TMPC = new THREE.Color();
     for (i = 0; i < u.rings.length; i++) {
       var r = u.rings[i];
-      r.piv.rotation.y = t * r.spin;
-      r.piv.position.y = r.y0 + Math.sin(t * 1.9 + r.ph) * 0.022;
+      r.piv.rotation.y = r.arc ? Math.sin(t * r.arcSp + r.ph) * r.arcAmp : t * r.spin;   // 등 뒤 아크는 좌우로만 흔들림
+      r.piv.position.y = r.y0 + Math.sin(t * 1.9 + r.ph) * (r.arc ? 0.012 : 0.022);
       r.mesh.material.opacity = r.baseOp * (0.78 + 0.22 * Math.sin(t * 2.4 + r.ph));
     }
     for (i = 0; i < u.runes.length; i++) {
@@ -42216,8 +42459,16 @@
         var frac = ((t * b.sp + b.ph) % 1 + 1) % 1;
         var ang = b.a0 + frac * b.turns * 6.2832;
         var rr = b.r0 * (1 - 0.22 * frac) + Math.sin(t * 1.6 + i * 0.9) * 0.035;
+        var py = 0.04 + frac * b.h;
+        var aN = ((ang % 6.2832) + 6.2832) % 6.2832;
+        var fd = Math.abs(aN - 1.5708);                  // 정면(+z) 중심과의 각도 거리
+        if (fd < FRONT_CONE) {
+          var lf = 1 - fd / FRONT_CONE; lf = Math.min(1, lf / 0.45); lf = lf * lf * (3 - 2 * lf);
+          var over = FRONT_OVER + Math.sin(i * 1.7 + frac * 6.0) * 0.10;
+          if (py < over) py += (over - py) * lf;
+        }
         arr[i * 3] = Math.cos(ang) * rr;
-        arr[i * 3 + 1] = 0.04 + frac * b.h;
+        arr[i * 3 + 1] = py;
         arr[i * 3 + 2] = Math.sin(ang) * rr;
       }
       pAttr.needsUpdate = true;
@@ -42244,13 +42495,23 @@
           var mf = ((t * mb.sp * 0.34 + mb.ph) % 1 + 1) % 1;
           var mang = mb.a0 + mf * 6.2832 * 0.9;
           var mr = mb.r0 * (0.86 + 0.26 * mf);
+          var my = mb.y0 + Math.sin(mf * Math.PI) * 0.42 - mf * 0.30;
+          var mN = ((mang % 6.2832) + 6.2832) % 6.2832;
+          var mfd = Math.abs(mN - 1.5708);
+          if (mfd < FRONT_CONE_M) {
+            var mlf = 1 - mfd / FRONT_CONE_M; mlf = Math.min(1, mlf / 0.45); mlf = mlf * mlf * (3 - 2 * mlf);
+            var mOver = METEOR_OVER + Math.sin(i * 1.3 + mf * 5.0) * 0.10;
+            if (my < mOver) my += (mOver - my) * mlf;
+          }
           marr[i * 3] = Math.cos(mang) * mr;
-          marr[i * 3 + 1] = mb.y0 + Math.sin(mf * Math.PI) * 0.42 - mf * 0.30;
+          marr[i * 3 + 1] = my;
           marr[i * 3 + 2] = Math.sin(mang) * mr;
         }
         mgeo.getAttribute('position').needsUpdate = true;
       }
     }
+    /* 🪄 (?v=187) 왕실 마법 손 소품 — 오른손에 붙어 팔 흔들림을 상쇄하고 바깥쪽으로 비스듬히 선다(식당 쟁반 들 때 숨김) */
+    auraHandTick(fig, t);
   }
 
   /* ── 오라 선택·착용·미리보기·UI ── */
@@ -42412,7 +42673,7 @@
       ul.innerHTML = AURA_EVO.map(function (it) {
         var has = !!AURA.earned[it.id], on = AURA.equipped === it.id;
         return '<li class="aura-item evo-' + it.id + '" data-aura-item="' + it.id + '"><div class="top"><span class="nm">' + it.icon + ' ' + dkdEsc(it.full) +
-          '<small>' + dkdEsc(it.sub) + ' · 해금 조건: ' + dkdEsc(it.cond) + ' (' + dkdEsc(it.condEn) + ')</small></span>' +
+          '<small>' + dkdEsc(it.sub) + (it.item ? ' · 🪄 ' + dkdEsc(it.item) : '') + ' · 해금 조건: ' + dkdEsc(it.cond) + ' (' + dkdEsc(it.condEn) + ')</small></span>' +
           '<span class="own' + (on ? ' on' : (has ? ' has' : '')) + '">' + (on ? '✓ 착용 중' : (has ? '보유' : '미보유')) + '</span></div>' +
           '<div class="btns">' +
           '<button type="button" class="' + (on ? 'on' : '') + '" data-aura-equip="' + it.id + '"' + (has ? '' : ' disabled') + '>' + (on ? '해제' : '착용') + '</button>' +
@@ -49796,7 +50057,18 @@ function labLockBind() {
                            points: u.n, crown: u.crown ? u.crown.sprites.length : 0,
                            wings: !!u.wings, wingList: (u.wingList || []).length, halo: !!u.halo,
                            waves: (u.waves || []).length, meteors: (u.meteors || []).length ? u.meteors[0].n : 0,
-                           low: !!u.low } : null
+                           arcs: u.rings ? u.rings.filter(function (x) { return !!x.arc; }).length : 0,
+                           lowRings: u.rings ? u.rings.filter(function (x) { return !x.arc; }).length : 0,
+                           low: !!u.low } : null,
+              hand: (function () {
+                var h = state.fig && state.fig.auraHand;
+                if (!h) return null;
+                var hk = h.userData || {};
+                return { kind: hk.kind || '', low: !!hk.low, visible: !!h.visible, trayHeld: auraTrayHeld(),
+                  onArm: !!(state.fig && state.fig.parts && h.parent === state.fig.parts.armL),
+                  meshes: h.children.length, rings: (hk.rings || []).length, sprites: (hk.sprites || []).length,
+                  glow: (hk.glow || []).length, hasCore: !!hk.core };
+              })()
             };
           },
           stats: auraEvoStats,
