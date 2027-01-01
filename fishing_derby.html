@@ -718,6 +718,63 @@ html[lang="ja"] .dc-name { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+
+/* ---------- caught fish leaps OUT of the screen toward the camera (3D depth pop · 2027-01-01) ---------- */
+.app.leap-shake { animation: leapShake 200ms linear; }
+@keyframes leapShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  14% { transform: translate3d(calc(var(--lf-shk, 3px) * -1), calc(var(--lf-shk, 3px) * .55), 0); }
+  30% { transform: translate3d(var(--lf-shk, 3px), calc(var(--lf-shk, 3px) * -.5), 0); }
+  46% { transform: translate3d(calc(var(--lf-shk, 3px) * -.72), calc(var(--lf-shk, 3px) * -.42), 0); }
+  62% { transform: translate3d(calc(var(--lf-shk, 3px) * .6), calc(var(--lf-shk, 3px) * .36), 0); }
+  80% { transform: translate3d(calc(var(--lf-shk, 3px) * -.32), calc(var(--lf-shk, 3px) * .2), 0); }
+}
+.leap-fx {
+  position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: auto;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 50% 44%, rgba(3, 20, 34, 0) 30%, rgba(3, 20, 34, .5) 100%);
+  contain: layout paint;
+}
+.leap-fx .lf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.leap-fx .lf-halo {
+  position: absolute; left: 0; top: 0; width: 460px; height: 460px; margin: -230px 0 0 -230px;
+  border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform, opacity;
+}
+.leap-fx .lf-aurora, .leap-fx .lf-aurora2 {
+  position: absolute; left: 0; top: 0; width: 300px; height: 300px; margin: -150px 0 0 -150px;
+  border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform, opacity;
+  background: conic-gradient(from 0deg, #8FF2E0, #7FB8FF, #C9A2FF, #FF9BD2, #FFE066, #8FF2E0);
+  -webkit-mask: radial-gradient(closest-side, transparent 68%, #000 74%, #000 86%, transparent 94%);
+  mask: radial-gradient(closest-side, transparent 68%, #000 74%, #000 86%, transparent 94%);
+}
+.leap-fx .lf-aurora { filter: blur(1.2px) saturate(1.45); }
+.leap-fx .lf-aurora2 {
+  background: conic-gradient(from 120deg, #FFE066, #FFB020, #FFF7C8, #FFD34E, #FFE066);
+  filter: blur(1px) saturate(1.3);
+}
+.leap-fx .lf-fish {
+  position: absolute; left: 0; top: 0; width: 240px; height: 150px; margin: -75px 0 0 -120px;
+  transform-origin: 50% 50%; opacity: 0; pointer-events: none; will-change: transform, opacity;
+}
+.leap-fx .lf-fish svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.leap-fx .lf-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.leap-fx .lf-call {
+  position: absolute; left: 50%; bottom: 11%; width: max-content; max-width: calc(100vw - 30px);
+  text-align: center; pointer-events: none; opacity: 0; will-change: transform, opacity;
+  padding: 8px 30px 10px;
+  background: radial-gradient(ellipse at 50% 55%, rgba(3, 16, 28, .62) 0%, rgba(3, 16, 28, .34) 46%, rgba(3, 16, 28, 0) 74%);
+  transform: translate(-50%, 18px) scale(.72);
+}
+.leap-fx .lf-call b {
+  display: block; font-family: var(--f-title); font-weight: 400; font-size: clamp(34px, 11vw, 54px); line-height: 1.05;
+  color: #FFE554; -webkit-text-stroke: 1.8px #7A2606; paint-order: stroke fill;
+  text-shadow: 0 0 8px rgba(70, 20, 0, .9), 0 4px 0 #8E2E0A, 0 8px 22px rgba(0, 0, 0, .7);
+}
+.leap-fx .lf-call span {
+  display: inline-block; margin-top: 4px; max-width: 100%; font-family: var(--f-title); font-size: clamp(15px, 4.4vw, 20px);
+  color: #F2FBFF; background: rgba(4, 24, 38, .76); border: 1px solid rgba(140, 215, 240, .42);
+  border-radius: 999px; padding: 3px 14px 4px;
+}
 </style>
 </head>
 <body data-tab="fish">
@@ -1958,6 +2015,17 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     letgo: function () { noise(0.18, 0.045, 'highpass', 900, 400, 0, 0.8); tone(560, 0.13, 'sine', 0.06, 260); tone(1040, 0.14, 'sine', 0.05, null, 0.08); },
     push: function () { tone(320, 0.2, 'triangle', 0.06, 780); noise(0.24, 0.04, 'bandpass', 500, 1400, 0, 1.2); },
     leap: function () { noise(0.5, 0.11, 'lowpass', 1500, 260, 0, 0.7); tone(520, 0.2, 'sine', 0.075, 150); tone(880, 0.1, 'triangle', 0.06, 1320, 0.06); noise(0.14, 0.07, 'bandpass', 2400, 0, 0.3, 1.6); },
+    /* (?LEAP-OUT) bright splash + rising prism arpeggio: the bigger the catch, the richer the shimmer */
+    leapOut: function (rank) {
+      noise(0.46, 0.12, 'lowpass', 1700, 240, 0, 0.7);
+      noise(0.2, 0.08, 'bandpass', 2600, 900, 0.02, 1.8);
+      tone(420, 0.22, 'sine', 0.075, 130);
+      tone(660, 0.1, 'triangle', 0.055, 990, 0.05);
+      if (rank >= 2) tone(990, 0.12, 'sine', 0.05, 1480, 0.12);
+      if (rank >= 3) { tone(1320, 0.14, 'sine', 0.045, 1760, 0.19); tone(1760, 0.16, 'sine', 0.035, null, 0.26); }
+      if (rank >= 4) { tone(2093, 0.2, 'sine', 0.032, null, 0.33); noise(0.35, 0.05, 'highpass', 5200, 3600, 0.1, 0.9); }
+      if (rank >= 5) { [1047, 1319, 1568, 2093, 2637].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.04, null, 0.34 + i * 0.06); }); noise(0.5, 0.05, 'bandpass', 6800, 4200, 0.16, 1.2); }
+    },
     surge: function () { tone(300, 0.12, 'triangle', 0.06, 190); tone(300, 0.12, 'triangle', 0.05, 190, 0.14); },
     hook: function () { tone(440, 0.08, 'sine', 0.06, 880); noise(0.08, 0.035, 'bandpass', 900, 0, 0, 1.4); },
     catchFish: function (rank) {
@@ -2510,32 +2578,300 @@ html[lang="ja"] .dc-name { font-size: 15px; }
   }
   function drawLeap(t, W, H) {
     var d = G.leapData; if (!d) return;
-    var def = d.f.def;
+    // the fish itself leaps out of the screen as a DOM/CSS 3D overlay (see startLeapFx);
+    // the sea canvas keeps the surfacing water burst behind it
     var p = clamp(G.leapT / G.leapDur, 0, 1);
     var bx = V.bobber.cx || V.bobber.tx, by = V.bobber.cy || V.bobber.ty;
-    var arc = Math.sin(Math.min(1, p * 1.08) * Math.PI);
-    var x = bx - 8 + Math.sin(p * Math.PI) * 30 + p * 16;
-    var y = by - 6 - arc * H * 0.42;
-    var ang = -0.55 - arc * 1.15 + p * 2.4;
-    var sc = 0.85 + arc * 0.75;
-    // radial burst rays behind the leaping fish
-    var burst = Math.max(0, 1 - p * 1.5);
+    var burst = Math.max(0, 1 - p * 2.4);
     if (burst > 0.02) {
-      ctx.save(); ctx.translate(x, y + 14); ctx.strokeStyle = 'rgba(255,246,200,' + (0.75 * burst).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      var sc = 0.85 + 0.35 * (1 - burst);
+      ctx.save(); ctx.translate(bx, by - 8); ctx.strokeStyle = 'rgba(255,246,200,' + (0.8 * burst).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.lineCap = 'round';
       for (var k = 0; k < 10; k++) {
         var ra = k * Math.PI * 2 / 10 + t * 1.2;
-        ctx.beginPath(); ctx.moveTo(Math.cos(ra) * 34 * sc, Math.sin(ra) * 26 * sc); ctx.lineTo(Math.cos(ra) * (52 + 18 * burst) * sc, Math.sin(ra) * (40 + 14 * burst) * sc); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(Math.cos(ra) * 30 * sc, Math.sin(ra) * 22 * sc); ctx.lineTo(Math.cos(ra) * (50 + 26 * burst) * sc, Math.sin(ra) * (36 + 20 * burst) * sc); ctx.stroke();
       }
       ctx.restore();
+      var gg = ctx.createRadialGradient(bx, by - 4, 2, bx, by - 4, 96 * sc);
+      gg.addColorStop(0, 'rgba(255,244,200,' + (0.5 * burst).toFixed(3) + ')');
+      gg.addColorStop(1, 'rgba(255,244,200,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(bx, by - 4, 96 * sc, 0, 6.3); ctx.fill();
     }
-    var gg = ctx.createRadialGradient(x, y + 20, 2, x, y + 20, 84 * sc);
-    gg.addColorStop(0, 'rgba(255,244,200,' + (0.42 * (1 - p)).toFixed(3) + ')');
-    gg.addColorStop(1, 'rgba(255,244,200,0)');
-    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y + 20, 84 * sc, 0, 6.3); ctx.fill();
-    drawFishBody(x, y, 58 + 34 * sc, ang, def, true, 1);
-    for (var i = 0; i < 4; i++) {
-      var sp = 0.5 + 0.5 * Math.sin(t * 14 + i * 2.1);
-      drawSparkle(x + (i % 2 ? 30 : -28) * sc, y - 18 + i * 9, 6 + 5 * sp, 1, 'rgba(255,246,190,' + (0.95 * (1 - p * 0.6) * sp).toFixed(2) + ')');
+  }
+
+  /* ======================================================================
+     9b. caught fish leaps OUT of the screen (3D depth pop · 2027-01-01)
+         The real species SVG starts at the bobber and rockets at the camera:
+         1.0× → 2.8~3.6× (grade-based), rotating in 3D (rotateX/Y/Z) with a
+         water splash, prism aurora rings & sparkles, then flashes past the
+         lens into the result card. Light by design: one transient overlay,
+         capped particles, removed the moment the leap ends (no idle loop).
+     ====================================================================== */
+  var LEAP_GRADE = {
+    'C':    { s: 2.8,  dur: 0.95, glow: '143,211,232', aurora: 0, rings: 2, drops: 24, stars: 10, shake: 2.4, vib: [55, 30, 110] },
+    'B':    { s: 3.0,  dur: 1.00, glow: '255,201,94',  aurora: 0, rings: 2, drops: 30, stars: 14, shake: 3.0, vib: [60, 30, 130] },
+    'A':    { s: 3.2,  dur: 1.06, glow: '255,155,120', aurora: 1, rings: 3, drops: 36, stars: 18, shake: 3.4, vib: [64, 30, 150] },
+    'S':    { s: 3.4,  dur: 1.14, glow: '195,162,255', aurora: 1, rings: 3, drops: 42, stars: 22, shake: 3.8, vib: [70, 32, 170] },
+    '전설': { s: 3.6,  dur: 1.22, glow: '255,224,102', aurora: 2, rings: 4, drops: 50, stars: 28, shake: 4.4, vib: [80, 34, 60, 34, 200] },
+    '보물': { s: 2.0,  dur: 0.90, glow: '255,200,120', aurora: 0, rings: 2, drops: 20, stars: 16, shake: 2.0, vib: [50, 30, 100] },
+    '장난': { s: 1.5,  dur: 0.80, glow: '160,150,140', aurora: 0, rings: 1, drops: 10, stars: 4,  shake: 1.2, vib: [40, 30, 60] }
+  };
+  var LF = {
+    active: false, root: null, cv: null, c: null, fish: null, halo: null, au: null, au2: null, flash: null, call: null,
+    w: 0, h: 0, dpr: 1, ox: 0, oy: 0, tx: 0, ty: 0, cfg: null, glow: '255,255,255', low: false,
+    drops: [], stars: [], rings: [], trail: [], rays: [], burstAt: -1, shakeT: 0
+  };
+  function lfEaseOut(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 2.2); }
+  function leapCfg(def) {
+    var g = LEAP_GRADE[def.grade] || LEAP_GRADE.C;
+    var low = false;
+    try { low = localStorage.getItem('dokdo_low_fx') === '1'; } catch (e) {}
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) low = true; } catch (e) {}
+    return {
+      s: g.s, dur: g.dur, glow: g.glow, vib: g.vib, low: low,
+      aurora: low ? 0 : g.aurora, rings: low ? 1 : g.rings,
+      drops: low ? 6 : g.drops, stars: low ? 4 : g.stars,
+      shake: low ? 0 : g.shake
+    };
+  }
+  function startLeapFx(f, def, cfg) {
+    endLeapFx();
+    var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+    var cr = canvas.getBoundingClientRect();
+    var bx = V.bobber.cx || V.bobber.tx, by = V.bobber.cy || V.bobber.ty;
+    var ox = cr.left + bx * (cr.width / (CW || 1));
+    var oy = cr.top + by * (cr.height / (CH || 1));
+    ox = clamp(ox, 24, vw - 24); oy = clamp(oy, 44, vh - 44);
+    LF.w = vw; LF.h = vh; LF.ox = ox; LF.oy = oy;
+    LF.tx = vw * 0.5; LF.ty = Math.max(130, vh * 0.42);
+    LF.cfg = cfg; LF.glow = cfg.glow; LF.low = cfg.low;
+    LF.drops.length = 0; LF.stars.length = 0; LF.rings.length = 0; LF.trail.length = 0; LF.rays.length = 0;
+    LF.burstAt = -1;
+
+    var root = document.createElement('div');
+    root.className = 'leap-fx';
+    root.setAttribute('aria-hidden', 'true');
+    root.innerHTML =
+      '<canvas class="lf-canvas"></canvas>' +
+      '<div class="lf-halo"></div>' +
+      '<div class="lf-flash"></div>' +
+      (cfg.aurora >= 1 ? '<div class="lf-aurora"></div>' : '') +
+      (cfg.aurora >= 2 ? '<div class="lf-aurora2"></div>' : '') +
+      '<div class="lf-fish">' + svgFor(def.id) + '</div>' +
+      '<div class="lf-call"><b>' + esc(T('banner.leapMain')) + '</b><span>' + esc(tx(def.name)) + (f.cm > 0 ? ' · ' + f.cm.toFixed(1) + ' cm' : '') + '</span></div>';
+    document.body.appendChild(root);
+    LF.root = root;
+    LF.cv = root.querySelector('.lf-canvas');
+    LF.c = LF.cv.getContext('2d');
+    LF.fish = root.querySelector('.lf-fish');
+    LF.halo = root.querySelector('.lf-halo');
+    LF.au = root.querySelector('.lf-aurora');
+    LF.au2 = root.querySelector('.lf-aurora2');
+    LF.flash = root.querySelector('.lf-flash');
+    LF.call = root.querySelector('.lf-call');
+    LF.dpr = Math.min(2, window.devicePixelRatio || 1);
+    LF.cv.width = Math.round(vw * LF.dpr); LF.cv.height = Math.round(vh * LF.dpr);
+    LF.halo.style.background = 'radial-gradient(circle, rgba(' + cfg.glow + ',.9) 0%, rgba(' + cfg.glow + ',.42) 30%, rgba(' + cfg.glow + ',0) 68%)';
+    LF.flash.style.background = 'radial-gradient(circle at ' + (LF.tx / vw * 100).toFixed(1) + '% ' + (LF.ty / vh * 100).toFixed(1) + '%, rgba(255,255,255,.92) 0%, rgba(255,248,222,.7) 20%, rgba(255,238,196,.34) 42%, rgba(255,255,255,0) 70%)';
+    LF.active = true;
+
+    // water exit rings at the bobber (flattened ellipses lying on the sea surface)
+    for (var i = 0; i < cfg.rings; i++) {
+      LF.rings.push({ x: ox, y: oy, age: -i * 0.07, dur: 0.72 + i * 0.1, maxR: 58 + i * 34, w: 3.2 - i * 0.4,
+                      color: i === 0 ? '255,255,255' : cfg.glow });
+    }
+    // spray droplets fanning up from the exit point (capped count)
+    for (var d = 0; d < cfg.drops; d++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.1, sp = 150 + Math.random() * 290;
+      LF.drops.push({ x: ox + (Math.random() - 0.5) * 26, y: oy + (Math.random() - 0.5) * 6,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 620 + Math.random() * 260,
+        life: 0.55 + Math.random() * 0.45, max: 1.0, r: 1.6 + Math.random() * 3.2,
+        gold: cfg.aurora >= 1 && Math.random() < 0.35 });
+    }
+    // tap anywhere while leaping to jump straight to the result card
+    root.addEventListener('pointerdown', function (ev) {
+      if (ev && ev.cancelable) ev.preventDefault();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (G.state === 'leap' && G.leapT > 0.07) finishCatch();
+    }, { passive: false });
+
+    // short screen shake on launch (kept off in low-fx / reduced-motion)
+    if (cfg.shake > 0) {
+      var app = document.querySelector('.app');
+      if (app) {
+        app.style.setProperty('--lf-shk', cfg.shake.toFixed(1) + 'px');
+        app.classList.remove('leap-shake');
+        void app.offsetWidth;
+        app.classList.add('leap-shake');
+        clearTimeout(LF.shakeT);
+        LF.shakeT = setTimeout(function () { var a = document.querySelector('.app'); if (a) a.classList.remove('leap-shake'); }, 240);
+      }
+    }
+  }
+  function endLeapFx() {
+    if (LF.shakeT) { clearTimeout(LF.shakeT); LF.shakeT = 0; }
+    if (LF.root && LF.root.parentNode) LF.root.parentNode.removeChild(LF.root);
+    LF.root = null; LF.cv = null; LF.c = null; LF.fish = null; LF.halo = null; LF.au = null; LF.au2 = null; LF.flash = null; LF.call = null;
+    LF.drops.length = 0; LF.stars.length = 0; LF.rings.length = 0; LF.trail.length = 0; LF.rays.length = 0;
+    LF.burstAt = -1; LF.active = false;
+    var app = document.querySelector('.app'); if (app) app.classList.remove('leap-shake');
+  }
+  function lfStar(c, x, y, r, alpha, colorPrefix) {
+    c.save(); c.translate(x, y);
+    c.fillStyle = colorPrefix + alpha.toFixed(3) + ')';
+    c.beginPath();
+    c.moveTo(0, -r); c.lineTo(r * 0.26, -r * 0.26); c.lineTo(r, 0); c.lineTo(r * 0.26, r * 0.26);
+    c.lineTo(0, r); c.lineTo(-r * 0.26, r * 0.26); c.lineTo(-r, 0); c.lineTo(-r * 0.26, -r * 0.26);
+    c.closePath(); c.fill(); c.restore();
+  }
+  function updateLeapFx(edt) {
+    if (!LF.active || !LF.root) return;
+    var p = clamp(G.leapT / G.leapDur, 0, 1);
+    var cfg = LF.cfg, glow = LF.glow, h = LF.h, t = V.t;
+
+    // flight path: bobber → camera-facing centre (arc up, then rush at the lens)
+    var u = ease(clamp((p - 0.04) / 0.72, 0, 1));
+    var x = LF.ox + (LF.tx - LF.ox) * u + Math.sin(p * Math.PI * 1.6) * 16 * (1 - p * 0.6);
+    var y = LF.oy + (LF.ty - LF.oy) * u - Math.sin(u * Math.PI) * h * 0.08 - Math.max(0, p - 0.72) * h * 0.16;
+    // 3D scale: 0.35 → 1.0 (breach) → cfg.s (soar to camera) → pop past the lens
+    var sc;
+    if (p < 0.12) sc = 0.35 + 0.65 * lfEaseOut(p / 0.12);
+    else if (p < 0.76) sc = 1.0 + (cfg.s - 1.0) * Math.pow((p - 0.12) / 0.64, 1.55);
+    else if (p < 0.88) sc = cfg.s * (1 + 0.04 * Math.sin((p - 0.76) / 0.12 * Math.PI));
+    else sc = cfg.s * 1.04 + cfg.s * 0.8 * Math.pow((p - 0.88) / 0.12, 2.1);
+    var fade = p < 0.05 ? p / 0.05 : p > 0.9 ? Math.max(0, 1 - (p - 0.9) / 0.07) : 1;
+    var rz = -38 * (1 - Math.min(1, p / 0.16)) + Math.sin(p * Math.PI * 2.3) * 13 * Math.min(1, p / 0.25 + 0.2);
+    var ry = 58 * (1 - Math.min(1, p / 0.2)) + Math.sin(p * Math.PI * 2.0) * 20;
+    var rx = Math.sin(p * Math.PI * 1.6) * 11;
+    LF.fish.style.opacity = fade.toFixed(3);
+    LF.fish.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg) rotateZ(' + rz.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+
+    // halo glow behind the fish (light reflection)
+    var hOp = Math.min(1, p / 0.14) * (0.55 + 0.25 * Math.sin(t * 9)) * (1 - Math.max(0, (p - 0.86) / 0.14));
+    LF.halo.style.opacity = hOp.toFixed(3);
+    LF.halo.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (sc * 0.95).toFixed(3) + ')';
+
+    // prism aurora rings (grade-based: A+ one ring, S+ strong, legend adds a golden crown ring)
+    // rings are sized to the viewport (not the fish scale) so the rainbow stays visible around the fish
+    var auD = clamp(Math.min(LF.w * 1.72, LF.h * 0.8), 280, 700);
+    if (LF.au) {
+      var aOn = clamp((p - 0.3) / 0.22, 0, 1) * (1 - Math.max(0, (p - 0.86) / 0.14));
+      LF.au.style.opacity = (aOn * 0.92).toFixed(3);
+      LF.au.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (t * 240).toFixed(1) + 'deg) scale(' + ((0.35 + 0.65 * aOn) * auD / 300).toFixed(3) + ')';
+    }
+    if (LF.au2) {
+      var aOn2 = clamp((p - 0.42) / 0.24, 0, 1) * (1 - Math.max(0, (p - 0.86) / 0.14));
+      LF.au2.style.opacity = (aOn2 * 0.95).toFixed(3);
+      LF.au2.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (-t * 190).toFixed(1) + 'deg) scale(' + ((0.3 + 0.7 * aOn2) * auD * 1.18 / 300).toFixed(3) + ')';
+    }
+
+    // burst flash when the fish hits the lens
+    var fl = 0;
+    if (p > 0.78 && p < 1) {
+      var fp = (p - 0.78) / 0.22;
+      fl = Math.sin(Math.min(1, fp * 1.15) * Math.PI) * (cfg.aurora >= 2 ? 0.96 : 0.82);
+    }
+    LF.flash.style.opacity = fl.toFixed(3);
+
+    // catch call-out (월척! + name · cm)
+    if (LF.call) {
+      var cP = clamp((p - 0.1) / 0.16, 0, 1), cOut = Math.max(0, (p - 0.86) / 0.14);
+      LF.call.style.opacity = (cP * (1 - cOut)).toFixed(3);
+      LF.call.style.transform = 'translate(-50%, ' + (18 * (1 - cP)).toFixed(1) + 'px) scale(' + (0.72 + 0.28 * cP - 0.12 * cOut).toFixed(3) + ')';
+    }
+
+    // ---- particles ----
+    var i, q;
+    if (p > 0.1 && p < 0.9) {
+      LF.trail.push({ x: x, y: y, sc: sc, a: 0.16 * fade });
+      if (LF.trail.length > 8) LF.trail.shift();
+      // glittering reflections on the fish body
+      var nStar = LF.low ? (Math.random() < 0.3 ? 1 : 0) : (p < 0.82 ? 2 + (Math.random() < 0.5 ? 1 : 0) : 0);
+      var pal = cfg.aurora >= 2 ? ['255,224,102', '255,255,255', '255,180,90', '160,255,240']
+              : cfg.aurora >= 1 ? ['195,162,255', '160,240,255', '255,160,210', '255,224,102']
+              : ['255,250,220', '200,240,255', '255,236,170'];
+      for (i = 0; i < nStar && LF.stars.length < (LF.low ? 10 : 80); i++) {
+        var ang = Math.random() * Math.PI * 2, rad = 0.15 + Math.random() * 0.55;
+        LF.stars.push({ x: x + Math.cos(ang) * 104 * sc * rad, y: y + Math.sin(ang) * 56 * sc * rad,
+          vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 50,
+          life: 0.28 + Math.random() * 0.34, max: 0.62, r: 4 + Math.random() * 5 + sc * 1.2,
+          color: pal[(Math.random() * pal.length) | 0] });
+      }
+    }
+    if (p >= 0.8 && LF.burstAt < 0) {
+      LF.burstAt = p;
+      var nRay = LF.low ? 6 : 16;
+      for (i = 0; i < nRay; i++) LF.rays.push({ ang: (i / nRay) * Math.PI * 2 + Math.random() * 0.2, len: 0.55 + Math.random() * 0.55, sp: 1.4 + Math.random() * 0.9 });
+      var bpal = cfg.aurora >= 2 ? ['255,224,102', '255,255,255', '160,255,240', '255,170,120'] : ['255,250,220', '170,240,255', '195,162,255', '255,180,210'];
+      var nBurst = LF.low ? 6 : 26;
+      for (i = 0; i < nBurst && LF.stars.length < (LF.low ? 16 : 120); i++) {
+        var ba = Math.random() * Math.PI * 2, bsp = 220 + Math.random() * 440;
+        LF.stars.push({ x: x, y: y, vx: Math.cos(ba) * bsp, vy: Math.sin(ba) * bsp, life: 0.32 + Math.random() * 0.4, max: 0.72,
+          r: 5 + Math.random() * 8, color: bpal[(Math.random() * 4) | 0] });
+      }
+    }
+    for (i = 0; i < LF.drops.length; i++) { q = LF.drops[i]; q.x += q.vx * edt; q.y += q.vy * edt; q.vy += q.g * edt; q.life -= edt; }
+    LF.drops = LF.drops.filter(function (o) { return o.life > 0 && o.y < h + 30; });
+    for (i = 0; i < LF.stars.length; i++) { q = LF.stars[i]; q.x += q.vx * edt; q.y += q.vy * edt; q.vx *= 0.985; q.vy *= 0.985; q.life -= edt; }
+    LF.stars = LF.stars.filter(function (o) { return o.life > 0; });
+    for (i = 0; i < LF.rings.length; i++) LF.rings[i].age += edt;
+    for (i = 0; i < LF.trail.length; i++) LF.trail[i].a *= 0.88;
+
+    // ---- render the overlay canvas (rings · trail · burst rays · stars · droplets) ----
+    var c = LF.c, dpr = LF.dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, LF.w, LF.h);
+
+    // soft shadow on the water below the surfacing fish
+    var lift = clamp(p / 0.5, 0, 1);
+    c.save();
+    c.globalAlpha = 0.32 * (1 - lift);
+    c.fillStyle = 'rgb(3,18,30)';
+    c.beginPath(); c.ellipse(LF.ox, LF.oy + 6, 58 * (1.15 - lift * 0.5), 16 * (1.15 - lift * 0.5), 0, 0, 6.3); c.fill();
+    c.restore();
+    for (i = 0; i < LF.rings.length; i++) {
+      q = LF.rings[i];
+      if (q.age < 0) continue;
+      var rp = clamp(q.age / q.dur, 0, 1);
+      if (rp >= 1) continue;
+      var rr = q.maxR * (0.28 + 0.72 * (1 - Math.pow(1 - rp, 2.2)));
+      c.strokeStyle = 'rgba(' + q.color + ',' + (0.8 * (1 - rp) * (1 - rp)).toFixed(3) + ')';
+      c.lineWidth = q.w * (1 - rp * 0.6);
+      c.beginPath(); c.ellipse(q.x, q.y + 4, rr, rr * 0.34, 0, 0, 6.3); c.stroke();
+      c.beginPath(); c.ellipse(q.x, q.y + 4, rr * 0.55, rr * 0.19, 0, 0, 6.3); c.stroke();
+    }
+
+    c.globalCompositeOperation = 'lighter';
+    for (i = 0; i < LF.trail.length; i++) {
+      q = LF.trail[i];
+      if (q.a < 0.015) continue;
+      c.save(); c.globalAlpha = q.a; c.fillStyle = 'rgb(' + glow + ')';
+      c.beginPath(); c.ellipse(q.x, q.y, 108 * q.sc * 0.62, 60 * q.sc * 0.5, 0, 0, 6.3); c.fill();
+      c.restore();
+    }
+    if (LF.burstAt >= 0) {
+      var bp = clamp((p - LF.burstAt) / 0.16, 0, 1);
+      for (i = 0; i < LF.rays.length; i++) {
+        q = LF.rays[i];
+        var r0 = 40 + 260 * bp * q.sp, r1 = r0 + (60 + 220 * q.sp) * (1 - bp);
+        c.strokeStyle = 'rgba(255,250,225,' + (0.85 * (1 - bp)).toFixed(3) + ')';
+        c.lineWidth = 5 * (1 - bp * 0.7); c.lineCap = 'round';
+        c.beginPath(); c.moveTo(x + Math.cos(q.ang) * r0, y + Math.sin(q.ang) * r0);
+        c.lineTo(x + Math.cos(q.ang) * r1, y + Math.sin(q.ang) * r1); c.stroke();
+      }
+    }
+    for (i = 0; i < LF.stars.length; i++) {
+      q = LF.stars[i];
+      var al = clamp(q.life / q.max, 0, 1);
+      lfStar(c, q.x, q.y, q.r * (0.45 + 0.55 * al), al, 'rgba(' + q.color + ',');
+    }
+    c.globalCompositeOperation = 'source-over';
+    for (i = 0; i < LF.drops.length; i++) {
+      q = LF.drops[i];
+      var da = clamp(q.life / q.max, 0, 1);
+      c.fillStyle = q.gold ? 'rgba(255,232,150,' + (0.95 * da).toFixed(3) + ')' : 'rgba(224,248,255,' + (0.92 * da).toFixed(3) + ')';
+      c.beginPath(); c.ellipse(q.x, q.y, q.r, q.r * 1.35, Math.atan2(q.vy, q.vx) + Math.PI / 2, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(255,255,255,' + (0.6 * da).toFixed(3) + ')';
+      c.beginPath(); c.arc(q.x - q.r * 0.3, q.y - q.r * 0.4, q.r * 0.35, 0, 6.3); c.fill();
     }
   }
 
@@ -2894,6 +3230,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     G.sweetOn = false; G.sweetCombo = 0; G.sweetMaxed = false; G.finalPush = false; G.surgeAwarded = false;
     G.kick = 0; G.shakeAmp = 0; G.zoom = 1.03; G.sweetFxT = 0; G.surgePulseT = 0;
     G.leapData = null;
+    endLeapFx();
     hudCache.power = -1;
     syncAction();
   }
@@ -3255,32 +3592,41 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     if (prevCombo < 6 && G.combo >= 6) sfx.fever();
     var res = { pts: pts, mul: mul, isRecord: isRecord, prevMax: prevMax, count: count, bestNew: bestNew, newCombo: newCombo, broke: broke };
     var newly = evaluateTitles(false);
-    // fx — surfacing finale: the fish leaps out of the water, then the catch card opens
+    // fx — surfacing finale: the fish bursts out of the water and leaps at the camera, then the catch card opens
+    var rank = GRADE_RANK[def.grade] || 1;
+    var lcfg = leapCfg(def);
     V.flash = 1;
-    sfx.catchFish(GRADE_RANK[def.grade] || 1);
+    sfx.catchFish(rank);
     var bx0 = V.bobber.cx || V.bobber.tx, by0 = V.bobber.cy || V.bobber.ty;
-    spawnLeapFx(bx0, by0);
+    if (lcfg.low) { spawnFoam(bx0, by0 + 2, 4, 1.0); spawnRipple(bx0, by0, 70, 1.0); }
+    else spawnLeapFx(bx0, by0);
     V.floats = V.floats.filter(function (fl) { return String(fl.text).indexOf('SWEET') !== 0; });
-    addFloat(T('float.leapSplash'), bx0, by0 - 60, 'rgba(255,255,255,', 22);
-    addFloat('+' + pts, bx0, by0 - 34, 'rgba(255,224,102,', 28);
+    if (!lcfg.low) {
+      addFloat(T('float.leapSplash'), bx0, by0 - 60, 'rgba(255,255,255,', 22);
+      addFloat('+' + pts, bx0, by0 - 34, 'rgba(255,224,102,', 28);
+    }
     G.lastCatchPayload = { kind: 'catch', id: def.id, cm: f.cm, grade: def.grade, pt: pts, count: count, record: isRecord || bestNew, date: todayDot() };
     renderHeader(); renderTitleChip();
     G.holding = false; G.surge = false; G.sweetOn = false; G.finalPush = true;
     G.leapData = { f: f, res: res, newly: newly };
-    G.leapT = 0; G.leapDur = 0.95; G.kick = 1;
+    G.leapT = 0; G.leapDur = lcfg.dur; G.kick = 1;
     setState('leap');
-    showBanner(T('banner.leapMain'), tx(def.name) + (f.cm > 0 ? ' · ' + f.cm.toFixed(1) + ' cm' : ''), 'gold', 1150);
-    sfx.leap(); vibrate([70, 40, 70, 40, 180], true);
+    startLeapFx(f, def, lcfg);
+    showBanner(T('banner.leapMain'), tx(def.name) + (f.cm > 0 ? ' · ' + f.cm.toFixed(1) + ' cm' : ''), 'gold', Math.round(lcfg.dur * 1000));
+    sfx.leapOut(rank); vibrate(lcfg.vib, true);
   }
 
   function updateLeap(dt) {
-    // brief feel-good slow motion (~0.18s) for the leap, then normal speed
-    var slow = G.leapT < 0.14 ? 0.42 : 1;
-    G.leapT += dt * slow;
+    // brief feel-good slow motion (~0.1s) for the breach, then normal speed
+    var slow = G.leapT < 0.1 ? 0.5 : 1;
+    var edt = dt * slow;
+    G.leapT += edt;
+    updateLeapFx(edt);
     if (G.leapT >= G.leapDur) finishCatch();
   }
   function finishCatch() {
     var d = G.leapData; G.leapData = null;
+    endLeapFx();
     if (!d) { setState('idle'); return; }
     setState('resolved');
     openCatchModal(d.f, d.res, d.newly);
@@ -4325,7 +4671,7 @@ html[lang="ja"] .dc-name { font-size: 15px; }
     }
     // auto close derby catch card
     if (G.modal && G.modal.autoAt && G.time >= G.modal.autoAt) closeModal();
-    updateVisuals((G.state === 'leap' && G.leapT < 0.14) ? dt * 0.42 : dt);
+    updateVisuals((G.state === 'leap' && G.leapT < 0.1) ? dt * 0.5 : dt);
   }
 
   function frame(now) {
