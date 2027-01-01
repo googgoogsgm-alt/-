@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- ⚔️ (?v=188) 성검 앞쪽 배치·동굴 수정 베기·필드 검기 — 회장님 지시(2027-01-01 16:34~16:38): 실기기 캡처(오른손 신화 성검) "칼을 뒤에 두지 말고 앞에 위치 하게해" + "🔥 1번(동굴 베기) + 2번(어디서든 휘두르기) 둘 다 한 번에 넣기!" + "성검 아닌 다른것도 단계별로 기와 임펙트가 휘황찬란하게 커지게 해" ① 왕실 마법 손 소품 4종(실버 완드·골드 셉터·프리즘 수정봉·신화 성검)을 아바타 **앞쪽(+z)** 고정 배치 — AURA_HAND_POSE 를 팔 피벗 기준 rig 오프셋으로 바꾸고 arm 회전의 역회전(auraHandPlace)으로 매 프레임 배치 → 걷기·인사로 팔을 흔들어도 소품은 몸통(앞면 0.175)·머리(0.285)보다 앞 z≈0.22~0.54 에 뜨고, 바깥쪽 x≤−0.34 로 얼굴·선글라스·몸통을 가리지 않는다(신화 성검 잔상·후광 포함) ② 필드 필살기 「⚔️ 휘두르기」(#btn-slash · 오른쪽 단추 줄 맨 위 · body.slash-ready) — 무기를 들고 있을 때만 표시, 모달·동굴·식당 쟁반·탑승·Zen·활공·타워전경·분점·영화관에서는 숨김 · 탭 시 0.55초 쿨타임 · 오른팔 치켜들기→앞으로 크게 내려베기 스윙(slashApplyPose) · 4단계 스케일업 검기(SLASH_TIER): 실버(슬림 청백 초승달 1겹·바닥 링 1·별 8·차임음) → 골드(더 넓은 황금 초승달+잔상·별빛 링·바닥 충격파 2겹·별 14·골드 벨 화음) → 프리즘(큰 무지개 초승달 3장·회전 프리즘 링 2·무지개 프리즘 파동 2·별 24·별똥별 6·아르페지오) → 신화(초대형 무지개·황금 초승달 4장이 전방 9.6m 돌진·프리즘 링 3·프리즘 파동 2+금빛 링 2·천상 빛기둥·별 40·별똥별 14·섬광·화면 진동 120ms·신화 팡파르) · 저사양 dokdo_low_fx=1 은 단계 비율 유지·파티클/광채만 축소 ③ 1층 보물찾기 미수령 보물이 12m 안이면 "근처에 보물 반응! ✨" 토스트 + 보물 자리 빛기둥·링 펄스(slashTreasureSense) ④ 독도 해식동굴(dokdo_cave_maze.js) — 복도에 빛나는 수정 장벽 2곳(수정 기둥 7~9개+봉인 평면+후광 · 통행 차단 · 2.0m 근접 시 문맥 단추 「⚔️ 베기 · Slash」) + 출구 앞 칸에 거대 수호 수정 1개 · 무기 등급(silver/gold/prism/mythic — 없으면 기본 손빛)에 맞춘 같은 4단계 검기 이펙트·파쇄 파편 폭발·효과음 · 수정 장벽은 무기 보유 시 1방(신화는 일격 연출)·무기 없는 방문객도 2방이면 확실히 부서져 막히지 않음 · 거대 수호 수정은 신화 1방·다른 무기 2방·맨손 3방 · 보상 수정 장벽 +10 DKD(개당 1일 1회)·거대 수호 수정 +20 DKD(1일 1회) — localStorage dokdo_cave_maze_v1 의 seal/guard 필드에 날짜별 저장 · 스위치 3·보물상자 3·출구·121/121 BFS 연결성 100% 보존 ⑤ 무변경: 데이터 JSON 10종·fishing_derby.html·?v=184 퀘스트 로직·3층 연구실/미래관·tmp/gallery-pnl-safe · build.py LAZY_VER 187→188 -->
 <!-- 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 — 회장님 지시(2027-01-01 10:00~10:03) "독도에 굴을  미로 처럼 만들어서 재미 있는 게임을 한번 구성 해" · "두개를 함께 넣어"(① 보물찾기 & 스위치 탈출 · 제한시간 없음 힐링+탐험 ② 어둠 속 횃불 미로 · 손전등+야광 광석 · 스릴 가득) · "클릭 단추도  해당 위치에 맞춰 나타나게 해 나머지는 숨겨" · "스마트폰 이 버벅 거리지는 않지?" ① 입구 — 독도 섬 남쪽 해안 탐방로 바깥 바다 쪽에 야광 수정 아치·해식동굴 어귀(dokdo_walk.js dkBuildCaveEntrance) + 「🕳️ 동굴 미로 입장」 단추는 독도 섬(body.dk-island)에서만 보임(1층 중앙홀·해변데크·식당·연락선·2·3층 숨김) ② 지연 청크 js/dokdo_cave_maze.js?v=186 — 입장 단추를 눌러 동굴에 들어갈 때만 로드. 동굴이 열려 있는 동안 본관 animate() 는 caveMazeFrame() 이 화면을 맡아 본관 렌더·틱을 멈춘다(모바일 GPU 절약). 닫으면 씬·렌더러 dispose 후 본관 즉시 복귀 · 상시 루프 0 · localStorage 'dokdo_low_fx'==='1' 이면 파티클·광원·해상도 축소 ③ 자체 THREE 1인칭 3D 해식동굴 — 11×11 격자 완전 미로(재귀 백트래커 · KST 날짜 시드 = 매일 새 미로 · 고정 시드 아님) · 바위 벽 InstancedMesh 1 드로우콜 · 천장 3.15m · 야광 광석·무지개 수정 클러스터(InstancedMesh + 가산 Points 빛무리) · 손전등 SpotLight + 빛기둥 콘 · 가장 가까운 발광체에 재배치되는 다이내믹 포인트라이트 2개 · 부유 먼지 ④ 기믹 — 🔦 불빛 보통→강하게→끔 토글 · 고대 물개 스위치 3곳(근처에서만 「🔘 스위치 켜기」 문맥 단추) · 숨겨진 DKD 보물상자 3곳(근처에서만 「💎 상자 열기」 · +10 DKD 1일 1회 상자별) · 3/3 → 황금 문 개방 → 「🚪 황금 문 통과」 → 무지개 프리즘 축하 + +30 DKD(1일 1회) + clears·bestSteps 저장(localStorage 'dokdo_cave_maze_v1') + dokdo_quest_v1 '🏝️ 독도 섬·등대 탐방' 자동 완료(questEvent('dokdo')) ⑤ 미니맵(안개 걷힘 — 지나간 길·켠 스위치·연 상자만) · 좌하단 조이스틱(상하 이동·좌우 회전) + 화면 끌기 시점 · 우하단 문맥 단추(스위치/상자/출구 근접 시에만) · 우상단 「← 독도 섬으로」 · KO·EN 병기 · 「무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님」 ⑥ BFS 로 입구→스위치 3·상자 3·출구 100% 연결 검증(__gallery.cave.verify) · ?v=184 퀘스트·?v=185 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 185→186 -->
 <!-- 🪄 (?v=187) 오라 앞쪽 가림 축소 + 왕실 마법 손 소품 — 회장님 지시(2027-01-01 14:21~14:25) "화려 하기는 한데 캐릭터가 너무 가려 / 캐릭터가 확실히 보이게 앞에 오라를 줄여 봐" + "손에 단계를 상징 하는 물건을 들고 다니게 하면 어때?" → `🪄 왕실 마법 시리즈` ① 4단계 오라(실버·골드·레인보우 프리즘·신화) 전부 — 가슴·얼굴을 가로지르던 회전 링(엇갈린 X자 금빛 링·흰/시안 링)을 **발밑~무릎 아래(로컬 y 0.05~0.25) 저궤도 링 3겹**으로 내리고, 그 자리엔 **등 뒤 아크 링(2.3rad 반원 아크 · ±0.26rad 좌우 흔들림 · z 음수)**만 둬서 정면을 절대 가로지르지 않는다(링 개수는 단계별 기존과 동일: 실버 4 · 골드 5 · 프리즘 4/5 · 신화 5) ② 빛기둥은 `FrontSide`→`BackSide`(뒤벽 안쪽만 그려 정면 덧씌움 제거 · 기둥·날개·발밑 대형 룬 마법진·프리즘 파동은 100% 유지) ③ 별빛 입자(Points)는 궤도를 바깥 둘레(반경 0.60~1.20m · 최소 0.59)로 넓혀 돌게 하고 정면 부채꼴(±63°)에서는 머리·귀(1.63m) 위 1.8m 로 솟아오르게(부드러운 smoothstep · 순간이동 0) → 얼굴·몸통 앞 반짝임 0 · 별똥별(프리즘·신화)도 같은 방식(반경 0.62+ · 머리 위 1.98m) ④ 머리 위 크라운 별무리·교차 링은 귀 끝보다 위로(골드 1.70 · 프리즘 1.70 · 신화 1.78) 올려 얼굴·눈·귀를 가리지 않게 ⑤ **왕실 마법 손 소품(오른손 armL 피벗 · 팔 회전 상쇄 · 바깥쪽 -x 로 비스듬히 · 얼굴/몸통 정면 비가림)**: 🥈 실버 = 🪄 은빛 마법 지팡이(실버 완드 · 은빛 자루+다이아몬드 보석 팁+궤도 링) · 👑 골드 = 황금 왕홀(골드 셉터 · 금빛 자루+왕관 프레임+루비 보석) · 🌈 프리즘 = 프리즘 수정봉(백금 자루+무지개 팔면체 수정+프리즘 고리) · 🌟 신화 = 신화 성검(황금 가드+무지개·금빛 발광 칼날 · 위/바깥으로 비스듬히 · 머리 위로 지나가지 않음) ⑥ 물개 셀프 식당에서 쟁반을 들고 있거나 식사 중이면(BISTRO_SELF.has·hand.visible·eating 플래그만 읽기 — 식당 로직 무변경) 손 소품 자동 숨김 → 반납하면 다시 표시 ⑦ 저사양 'dokdo_low_fx=1' — 소품 형태는 유지, 궤도 회전·반짝이 스프라이트·칼날 광채만 끄기 · 오라 입자/별똥별 수는 기존 절전 수 유지 ⑧ 👑 **회장님 특별 지급 · 신화 성검** — 기존 회장님 판별 플래그(avatarLooksLikeChairman · CHAIRMAN_KEY 재사용, PIN 하드코딩 0) · 회장님이면 현재 오라 단계(골드 등)와 무관하게 오른손에 신화 성검 자동 지급(AURA.chairSword 기본 ON · localStorage 'dokdo_aura_pick_v1'.chairSword) · 오라 무대(발밑 마법진·날개·링)는 실제 달성 단계 그대로 · 「내 오라」 모달에 「👑 회장님 특별 지급 · 신화 성검」 박스 + 토글 버튼(끄면 그 단계 소품) · 신화 카드 「👑 회장님 특별」 표시 · 일반 방문객은 기존대로 4단계 달성 시에만 성검 ⑨ 데이터 JSON·fishing_derby.html·dokdo_cave_maze.js(?v=186)·?v=184 퀘스트 로직·3층 연구실/미래관 무변경 · build.py LAZY_VER 186→187 -->
 <!-- 🌈 (?v=185) 목표 달성 오라 진화 (실버 → 골드 → 레인보우 프리즘 → 신화) — 회장님 지시(2027-01-01) ③ 오라 진화 단계 · "단색으로 하지 말고 좀더 휘황 찬란 하게" · "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨" ① 4단계 진화(조건: 실버 1차 달성 1종 이상 · 골드 2차 1종 또는 1차 2종 · 레인보우 프리즘 1차 2종+퀘스트 배지 2개(또는 2차 1+1차 1) · 신화 2차 2종 또는 달성 점수 4점 이상) — positions.json 목표 '달성 기록'(guard_detail.hit · target1_reached_at · breakeven_applied · mfe_price) 실시간 연동 ② localStorage 'dokdo_aura_pick_v1' 호환 확장(기존 pick·earned·equipped 손실 0 · earned 4키 · equipped 4종) ③ 「✨ 내 오라」 모달에 4단계 진화 로드맵 바(실버 → 골드 → 레인보우 프리즘 → 신화) + 단계별 조건·진행률(예 1/2)·진행 바 · 해금 오라 원클릭 착용(✓ 착용 중)·해제 · 모든 단계 「✨ 미리보기 5초」(잠긴 오라도 체험, 상단 「미리보기 모드 · Preview Mode」 라벨) ④ 3D 오라 추가(SELF 캐릭터 · THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points): 🌈 레인보우 프리즘(다색 오로라 3중 회전 링 + 무지개 프리즘 파동 3겹 + 별똥별 입자 + 룬 마법진 2겹) · 🌟 신화(황금·보라·청록 대우주 마법진 + 쌍둥이 오로라 날개 2쌍 + 천상 빛기둥 3층 + 크라운 별무리 + 우주 별빛 입자) ⑤ 저사양 절전 — localStorage 'dokdo_low_fx'==='1'(또는 prefers-reduced-motion)이면 입자 수·링·기둥·파동을 자동 축소(재빌드), visible=false 면 계산 생략 ⑥ 오라 버튼은 1층 중앙홀 매매 게시판(#hallOfFameModal)과 「내 오라」 모달 안에서만 — 다른 구역 상시 버튼 0 · 무료(0 DKD · 과금·확률뽑기 없음) · 「공개 기록 체험 · 투자 권유 아님」 고지 유지 · ?v=184 퀘스트·배지·도감·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 184→185 -->
@@ -4892,6 +4893,20 @@
   body.q-lowfx #caveAct, body.q-lowfx #caveWin{animation:none!important}
   body.q-lowfx #caveConfetti{display:none}
   @media (max-width:380px){#caveStick{width:104px;height:104px;left:14px}#caveStickKnob{width:44px;height:44px}#caveMini{width:82px;height:82px}#caveAct{font-size:12px;padding:11px 12px;min-width:112px}}
+  /* ══ ⚔️ (?v=188) 어디서든 휘두르기 필살기 — 오른쪽 단추 줄 맨 위 작은 알약(무기 들었을 때만) ══ */
+  #fabs > #btn-slash{order:-1}
+  #btn-slash{display:none;background:linear-gradient(140deg,#2a1b55,#5b2a86 52%,#b8860b);color:#fff7d6;border:1px solid rgba(255,215,120,.92);
+    font-weight:900;padding:7px 12px;font-size:12px;line-height:1.2;letter-spacing:-.1px;
+    box-shadow:0 0 0 1px rgba(255,215,120,.25),0 4px 14px rgba(0,0,0,.42),0 0 16px rgba(255,190,80,.35)}
+  #btn-slash .ico{font-size:13px}
+  #btn-slash:active{transform:scale(.94)}
+  #btn-slash.cool{opacity:.55}
+  #btn-slash.pulse{animation:slashBtnPulse .42s ease}
+  @keyframes slashBtnPulse{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+  body.slash-ready #btn-slash{display:inline-flex}
+  body.modal-open #btn-slash, body.cave-open #btn-slash, body.dk-riding #btn-slash, body.dk-zen #btn-slash,
+  body.pg-fly #btn-slash, body.tower-view #btn-slash, body.in-space #btn-slash, body.in-cinema #btn-slash{display:none!important}
+  body.q-lowfx #btn-slash.pulse{animation:none!important}
 </style>
 </head>
 <body>
@@ -5020,6 +5035,8 @@
 <div id="stick" aria-label="이동 조이스틱"><div class="knob" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" pointer-events="none"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="M9.2 5.8 12 3l2.8 2.8M9.2 18.2 12 21l2.8-2.8M5.8 9.2 3 12l2.8 2.8M18.2 9.2 21 12l-2.8 2.8"/></g></svg></div></div>
 
 <div id="fabs">
+  <!-- ⚔️ (?v=188) 어디서든 휘두르기 필살기 — 무기를 들고 있을 때만 보이는 오른쪽 단추 줄 맨 위 알약(모달·동굴·쟁반·탑승·Zen·활공·타워전경·분점·영화관에서 숨김) -->
+  <button type="button" class="fab" id="btn-slash" aria-label="무기 휘두르기 필살기 · Slash" title="⚔️ 휘두르기 — 무기 단계별 검기 필살기 · 쿨타임 0.55초"><span class="ico">⚔️</span>휘두르기</button>
   <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 가운데 · 잔액을 늘 보여 준다 (?v=70) -->
   <button class="fab" id="btn-dkd" aria-haspopup="dialog" title="독도코인(DKD) 지갑 — 잔액·출석·내역"><span class="ico">🪙</span><span class="dkd-hud" id="dkd-hud">0</span><em>DKD</em></button>
   <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 — 오른쪽 단추 줄 피라미드(DKD 아래 · 보물찾기 위) -->
@@ -5667,14 +5684,14 @@
   <div id="caveVignette"></div>
   <div id="caveMiniWrap">
     <canvas id="caveMini" width="184" height="184" aria-label="동굴 미니맵"></canvas>
-    <div id="caveStats"><span id="caveSwN">🔘 0/3</span><span id="caveChN">💎 0/3</span><span id="caveStN">🚶 0</span></div>
+    <div id="caveStats"><span id="caveSwN">🔘 0/3</span><span id="caveChN">💎 0/3</span><span id="caveSlN">💠 0/3</span><span id="caveStN">🚶 0</span></div>
   </div>
   <div id="caveRight">
     <button type="button" id="caveClose" aria-label="동굴에서 나가 독도 섬으로">← 독도 섬으로 <em>Island</em></button>
     <button type="button" id="caveFlash" aria-label="손전등 밝기 바꾸기">🔦 불빛 · 보통 · Normal</button>
     <div id="caveTitle">🕳️ 독도 해식동굴 미궁 · Dokdo Sea-Cave Maze</div>
   </div>
-  <div id="caveHint">🕳️ 어둠 속 해식동굴 — 왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요 · 고대 물개 스위치 3개를 켜면 황금 문이 열립니다 · 제한시간 없음</div>
+  <div id="caveHint">🕳️ 어둠 속 해식동굴 — 왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요 · 고대 물개 스위치 3개를 켜면 황금 문이 열립니다 · 빛나는 수정 장벽은 문맥 단추 「⚔️ 베기」로 부수세요 · 제한시간 없음</div>
   <div id="caveStick" aria-label="이동 조이스틱"><div id="caveStickKnob"></div></div>
   <button type="button" id="caveAct" class="hidden">🔘 스위치 켜기 · Switch</button>
   <div id="caveLegal">무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님<br><em>Free to play · DKD is an in-gallery point only · Not investment advice</em></div>
@@ -34705,6 +34722,8 @@
       if (!state.towerCam) { updateNearHint(); updateSitHint(); }
       // 📌 메모판은 앞·뒤 양면이 각자의 방향을 향해 서 있는 물리 판이므로 돌리지 않는다
     }
+    /* ⚔️ (?v=188) 어디서든 휘두르기 — animateFigure 뒤에 팔 스윙을 덮어쓰고 검기 FX·화면 진동·단추 표시를 진행한다 */
+    if (typeof slashTick === 'function') { try { slashTick(dt); } catch (eSl) {} }
     /* 🎬 영화관 방 안·감상 중이면 오른쪽 보물찾기·1인칭·메모판 단추를 감춘다 */
     syncCinemaHud();
     /* 🎬 극장 감상 모드 — 3D 스크린 금색 틀 안쪽에 영상 창을 매 프레임 맞춰 둔다 */
@@ -42453,13 +42472,42 @@
      · 물개 셀프 식당에서 쟁반을 들고 있거나 식사 중이면 기존 BISTRO_SELF 플래그만 읽어 잠시 숨긴다(식당 로직 무변경).
      · 저사양 'dokdo_low_fx=1' — 형태는 유지하고 궤도 회전·반짝이 스프라이트·칼날 광채만 끈다.
      ══════════════════════════════════════════════════════════════════ */
+  /* ⚔️ (?v=188) 손 소품 위치 앞쪽(+z) 배치 — 회장님 지시(2027-01-01 16:35) "칼을 뒤에 두지 말고 앞에 위치 하게해"
+     · x,y,z 는 이제 **팔 피벗 기준 아바타(rig) 좌표계의 오프셋**이다(예전엔 팔 로컬 좌표라 팔 회전에 끌려갔다).
+     · z 는 몸통 앞면(≈0.18)·머리 앞면(≈0.29)·어깨(≈0.08)보다 앞(+0.30) — 팔을 흔들어도 소품은 늘 몸 앞쪽에 뜬다.
+     · x 는 충분히 바깥(−0.11~−0.175) — 얼굴·선글라스·몸통 정면(±0.30)을 가리지 않는다.
+     · lean(바깥쪽 기울기) · tilt(앞쪽으로 살짝 기울기) 로 칼날 끝이 앞쪽에서 멋지게 선다. */
   var AURA_HAND_POSE = {
-    rabbit:     { x: -0.055, y: -0.300, z: 0.035, lean: 0.20 },
-    robot:      { x: -0.075, y: -0.262, z: 0.030, lean: 0.26 },
-    gull:       { x: -0.060, y: -0.375, z: 0.020, lean: 0.22 },
-    researcher: { x: -0.035, y: -0.355, z: 0.030, lean: 0.18 },
-    trader:     { x: -0.035, y: -0.365, z: 0.030, lean: 0.18 }
+    rabbit:     { x: -0.175, y: -0.290, z: 0.330, lean: 0.24, tilt: 0.12 },
+    robot:      { x: -0.150, y: -0.262, z: 0.330, lean: 0.24, tilt: 0.12 },
+    gull:       { x: -0.130, y: -0.360, z: 0.370, lean: 0.22, tilt: 0.12 },
+    researcher: { x: -0.110, y: -0.355, z: 0.330, lean: 0.18, tilt: 0.12 },
+    trader:     { x: -0.110, y: -0.365, z: 0.330, lean: 0.18, tilt: 0.12 }
   };
+  var AURA_HAND_Q = null, AURA_HAND_V = null, AURA_HAND_Q2 = null, AURA_HAND_E = null;
+  /* 팔 회전과 무관하게 소품을 아바타 앞쪽 rig 오프셋(dx,dy,dz)에 둔다 — arm 로컬 = arm 회전의 역회전 × rig 오프셋 */
+  function auraHandPlace(hand, arm, dx, dy, dz) {
+    if (!hand || !arm) return;
+    if (!AURA_HAND_Q) { AURA_HAND_Q = new THREE.Quaternion(); AURA_HAND_V = new THREE.Vector3(); }
+    AURA_HAND_Q.setFromEuler(arm.rotation).invert();
+    AURA_HAND_V.set(dx, dy, dz).applyQuaternion(AURA_HAND_Q);
+    hand.position.copy(AURA_HAND_V);
+  }
+  /* 정지 자세 — 위치·방향 모두 rig 기준 절대값: 팔을 흔들어도(걷기·인사) 칼이 뒤로 돌아가지 않는다 */
+  function auraHandStance(hand, t) {
+    var arm = hand && hand.parent;
+    if (!arm || !arm.rotation) return;
+    if (!AURA_HAND_Q) { AURA_HAND_Q = new THREE.Quaternion(); AURA_HAND_V = new THREE.Vector3(); }
+    if (!AURA_HAND_Q2) { AURA_HAND_Q2 = new THREE.Quaternion(); AURA_HAND_E = new THREE.Euler(); }
+    var pose = hand.userData.pose;
+    AURA_HAND_Q.setFromEuler(arm.rotation).invert();
+    AURA_HAND_V.set(pose.x, pose.y + Math.sin(t * 1.7) * 0.008, pose.z).applyQuaternion(AURA_HAND_Q);
+    hand.position.copy(AURA_HAND_V);
+    /* rig 기준 방향(바깥쪽 lean · 앞쪽 tilt · 잔잔한 흔들림)을 arm 회전으로 역회전해 arm 로컬 쿼터니언으로 */
+    AURA_HAND_E.set(pose.tilt + Math.sin(t * 0.92) * 0.018, Math.sin(t * 0.74) * 0.05, pose.lean + Math.sin(t * 1.25 + 0.6) * 0.03, 'XYZ');
+    AURA_HAND_Q2.setFromEuler(AURA_HAND_E);
+    hand.quaternion.copy(AURA_HAND_Q).multiply(AURA_HAND_Q2);
+  }
   function auraTrayHeld() {
     try {
       if (typeof BISTRO_SELF !== 'undefined' && BISTRO_SELF) {
@@ -42644,14 +42692,8 @@
     if (hand.visible === hidden) hand.visible = !hidden;
     if (hidden) return;
     var arm = hand.parent;
-    if (arm && arm.rotation) {
-      hand.rotation.z = -(arm.rotation.z || 0) + pose.lean + Math.sin(t * 1.25 + 0.6) * 0.03;
-      hand.rotation.x = -(arm.rotation.x || 0) * 0.62 + Math.sin(t * 0.92) * 0.018;
-      hand.rotation.y = Math.sin(t * 0.74) * 0.05;
-      hand.position.x = pose.x;
-      hand.position.y = pose.y + Math.sin(t * 1.7) * 0.008;
-      hand.position.z = pose.z;
-    }
+    /* ⚔️ (?v=188) 휘두르기(필살기) 중에는 slashTick 이 팔·소품 자세를 직접 잡는다 — 여기서는 건드리지 않는다 */
+    if (arm && arm.rotation && !(typeof SLASH !== 'undefined' && SLASH.active && fig === state.fig)) auraHandStance(hand, t);
     if (hu.low) return;                                  // 저사양 — 형태 유지, 회전·반짝임·광채만 끔
     for (i = 0; i < hu.rings.length; i++) {
       var r = hu.rings[i];
@@ -42995,6 +43037,601 @@
     AURA.ready = true;
     auraUpdateBadge();
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     ⚔️ (?v=188) 어디서든 휘두르기 필살기 — 4단계 스케일업 검기
+     · 회장님 지시(2027-01-01 16:34~16:38): "🔥 1번(동굴 베기) + 2번(어디서든 휘두르기) 둘 다 한 번에 넣기!"
+       + "칼을 뒤에 두지 말고 앞에 위치 하게해" + "성검 아닌 다른것도 단계별로 기와 임펙트가 휘황찬란하게 커지게 해"
+     · 무기(실버 완드·골드 셉터·프리즘 수정봉·신화 성검)를 들고 있으면 오른쪽 단추 줄 맨 위에
+       작은 「⚔️ 휘두르기」 알약(#btn-slash)이 뜬다 — 모달·동굴·식당 쟁반·탑승·Zen·활공·타워전경·분점·영화관에서는 숨김.
+     · 탭: 0.55초 쿨타임 · 오른팔이 크게 앞으로 내려베기 스윙 + 단계별 검기(초승달·빛파동·프리즘 링·빛기둥·별똥별) + 효과음.
+       실버(1) → 골드(2) → 프리즘(3) → 신화(4): 크기·사거리·잔상·링·파티클·색 레이어·음색이 눈에 띄게 커진다.
+     · 1층 보물찾기 미수령 보물이 12m 안에 있으면 "근처에 보물 반응! ✨" 토스트 + 보물 자리 빛줄기 펄스.
+     · 저사양 dokdo_low_fx=1: 단계 비율(크기·사거리)은 유지하고 파티클 수·광채 레이어만 축소.
+     · 동굴(dokdo_cave_maze.js)도 같은 빌더(slashFxBuild)·효과음(slashSfx)·등급표(SLASH_TIER)를 window.__G 로 함께 쓴다.
+     ══════════════════════════════════════════════════════════════════ */
+  var SLASH = {
+    cd: 0, cooldown: 0.55, t: 0, dur: 0.5, active: false, kind: '', yaw: 0, fxSpawned: false,
+    fx: [], sense: [], shakeT: 0, shakeAmp: 0, fires: 0, lastKind: '', lastAt: 0, lastSense: null,
+    hud: '', ac: null, audio: { plays: 0, lastKind: '', ctx: '' }
+  };
+  var SLASH_TIER = {
+    none:   { id: 'none',   lv: 0, ko: '손빛 베기',        scale: 0.55, travel: 2.0, life: 0.34, sparks: 4,  rings: 1, trail: 0, grow: 1.18, dur: 0.42, glow: 0xbfe9ff },
+    silver: { id: 'silver', lv: 1, ko: '실버 완드',        scale: 0.82, travel: 3.4, life: 0.44, sparks: 8,  rings: 1, trail: 0, grow: 1.24, dur: 0.46, glow: 0x7fdcff },
+    gold:   { id: 'gold',   lv: 2, ko: '골드 셉터',        scale: 1.02, travel: 5.2, life: 0.56, sparks: 14, rings: 2, trail: 1, grow: 1.38, dur: 0.49, glow: 0xffc84a },
+    prism:  { id: 'prism',  lv: 3, ko: '프리즘 수정봉',     scale: 1.34, travel: 7.4, life: 0.72, sparks: 24, rings: 3, trail: 2, grow: 1.52, dur: 0.52, glow: 0xffffff },
+    mythic: { id: 'mythic', lv: 4, ko: '신화 성검',        scale: 1.72, travel: 9.6, life: 0.95, sparks: 40, rings: 4, trail: 3, grow: 1.72, dur: 0.55, glow: 0xffe08a }
+  };
+  var SLASH_COLORS = {
+    none:   [0xdff2ff, 0xbfe9ff, 0xffffff],
+    silver: [0xdff6ff, 0x9be8ff, 0xffffff, 0xc7d8ff],
+    gold:   [0xffe066, 0xffc233, 0xfff8d0, 0xff9f1c],
+    prism:  [0xff4d6d, 0xff9f1c, 0xffe066, 0x4ade80, 0x22d3ee, 0x818cf8, 0xe879f9],
+    mythic: [0xffd700, 0xfde047, 0xa855f7, 0x14b8a6, 0xf0abfc, 0xffffff]
+  };
+  var SLASH_TEX = {}, SLASH_GEO = {};
+
+  function slashKindNow() {
+    if (!state.fig || !state.fig.auraHand) return '';
+    if (auraTrayHeld()) return '';
+    return auraWantHandKind() || '';
+  }
+  function slashHudShow() {
+    if (!slashKindNow()) return false;
+    if (state.seated) return false;
+    var b = document.body.classList;
+    if (b.contains('modal-open') || b.contains('cave-open') || b.contains('dk-riding') || b.contains('dk-zen') ||
+        b.contains('pg-fly') || b.contains('tower-view') || b.contains('in-space') || b.contains('in-cinema')) return false;
+    return true;
+  }
+  function syncSlashHud() {
+    var show = slashHudShow(), kind = slashKindNow();
+    var sig = (show ? '1' : '0') + '|' + kind + '|' + (SLASH.cd > 0 ? '1' : '0') + '|' + (SLASH.active ? '1' : '0');
+    if (sig === SLASH.hud) return;
+    SLASH.hud = sig;
+    try {
+      document.body.classList.toggle('slash-ready', !!show);
+      var btn = $('btn-slash');
+      if (btn) {
+        btn.classList.toggle('cool', SLASH.cd > 0);
+        btn.classList.toggle('on', !!SLASH.active);
+        btn.setAttribute('data-kind', kind || '');
+        var nm = (SLASH_TIER[kind] || SLASH_TIER.none).ko;
+        btn.title = '⚔️ 휘두르기 — ' + nm + ' 검기 필살기 · 쿨타임 ' + SLASH.cooldown + '초 · Slash';
+      }
+    } catch (e) {}
+  }
+
+  /* ── 효과음 — 기존 AudioContext 가 있으면 재사용(폰 컨텍스트 한도 보호), 없으면 하나만 만들어 재사용 ── */
+  function slashAudio() {
+    var ctx = null;
+    try { if (typeof AMBIENCE !== 'undefined' && AMBIENCE.ctx) ctx = AMBIENCE.ctx; } catch (e) {}
+    if (!ctx) { try { if (typeof DECK_SURF !== 'undefined' && DECK_SURF.ctx) ctx = DECK_SURF.ctx; } catch (e1) {} }
+    if (!ctx) { try { if (typeof LIVE_AUDIO !== 'undefined' && LIVE_AUDIO.ctx) ctx = LIVE_AUDIO.ctx; } catch (e2) {} }
+    if (!ctx) { try { if (typeof SPACE_AUDIO !== 'undefined' && SPACE_AUDIO.ctx) ctx = SPACE_AUDIO.ctx; } catch (e3) {} }
+    if (!ctx) {
+      if (SLASH.ac) ctx = SLASH.ac;
+      else {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = SLASH.ac = new AC(); } catch (e4) { return null; }
+      }
+    }
+    try { if (ctx.state === 'suspended') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e5) {}
+    SLASH.audio.ctx = ctx.state || 'unknown';
+    return ctx;
+  }
+  function slashTone(ctx, type, f0, f1, at, dur, peak, pan) {
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0004, peak), t + Math.min(0.03, dur * 0.2));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      if (pan && ctx.createStereoPanner) { var pn = ctx.createStereoPanner(); pn.pan.value = pan; g.connect(pn); pn.connect(ctx.destination); }
+      else g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.04);
+    } catch (e) {}
+  }
+  function slashWhoosh(ctx, at, dur, peak, f0, f1, pan) {
+    try {
+      if (!ctx.__slashNoise) {
+        var len = Math.floor(ctx.sampleRate * 0.6), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        ctx.__slashNoise = buf;
+      }
+      var src = ctx.createBufferSource(); src.buffer = ctx.__slashNoise;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+      var t = ctx.currentTime + at;
+      bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0004, peak), t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(bp); bp.connect(g);
+      if (pan && ctx.createStereoPanner) { var pn = ctx.createStereoPanner(); pn.pan.value = pan; g.connect(pn); pn.connect(ctx.destination); }
+      else g.connect(ctx.destination);
+      src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+  function slashSfx(kind) {
+    var ctx = slashAudio(); if (!ctx) return false;
+    var id = SLASH_TIER[kind] ? kind : 'none';
+    var i;
+    SLASH.audio.plays++; SLASH.audio.lastKind = id;
+    if (id === 'silver') {
+      /* 🥈 짧은 맑은 차임음 + 가는 휘두름 */
+      slashWhoosh(ctx, 0, 0.10, 0.08, 1400, 4200, -0.25);
+      slashTone(ctx, 'sine', 1568, 1568, 0.015, 0.26, 0.15, -0.2);
+      slashTone(ctx, 'sine', 2093, 2093, 0.06, 0.30, 0.11, 0.2);
+      slashTone(ctx, 'triangle', 3136, 3136, 0.10, 0.18, 0.045, 0.3);
+    } else if (id === 'gold') {
+      /* 👑 웅장한 골드 벨 화음 + 넓은 휘두름 */
+      slashWhoosh(ctx, 0, 0.15, 0.13, 700, 3000, -0.2);
+      slashTone(ctx, 'sine', 880, 880, 0.01, 0.62, 0.13, -0.3);
+      slashTone(ctx, 'sine', 1108.7, 1108.7, 0.03, 0.58, 0.11, 0.0);
+      slashTone(ctx, 'sine', 1318.5, 1318.5, 0.05, 0.56, 0.10, 0.3);
+      slashTone(ctx, 'triangle', 1760, 1760, 0.08, 0.42, 0.07, 0.15);
+      slashTone(ctx, 'sine', 3520, 3520, 0.12, 0.22, 0.04, -0.2);
+    } else if (id === 'prism') {
+      /* 🌈 반짝이는 5음 아르페지오 + 다색 웨이브 */
+      slashWhoosh(ctx, 0, 0.18, 0.15, 500, 3600, -0.15);
+      var arp = [1046.5, 1318.5, 1568, 2093, 2637];
+      for (i = 0; i < arp.length; i++) slashTone(ctx, 'triangle', arp[i], arp[i], 0.02 + i * 0.055, 0.40, 0.10, -0.45 + i * 0.22);
+      slashTone(ctx, 'sine', 220, 440, 0.0, 0.26, 0.10, 0);
+      slashTone(ctx, 'sine', 4186, 4186, 0.24, 0.26, 0.045, 0.3);
+      slashTone(ctx, 'sine', 3520, 3520, 0.30, 0.22, 0.04, -0.3);
+    } else if (id === 'mythic') {
+      /* 🌟 웅장한 신화 팡파르 — 저음 붐 + 4음 화음 + 천상 벨 + 넓은 휘두름 */
+      slashWhoosh(ctx, 0, 0.26, 0.18, 380, 4200, -0.1);
+      slashTone(ctx, 'sine', 120, 46, 0.0, 0.55, 0.26, 0);
+      var ch = [523.25, 659.25, 783.99, 1046.5];
+      for (i = 0; i < ch.length; i++) {
+        slashTone(ctx, 'triangle', ch[i], ch[i], 0.02 + i * 0.018, 0.95, 0.09, -0.5 + i * 0.3);
+        slashTone(ctx, 'sine', ch[i] * 1.005, ch[i], 0.03 + i * 0.018, 0.9, 0.06, 0.5 - i * 0.3);
+      }
+      slashTone(ctx, 'sine', 1568, 1568, 0.10, 0.75, 0.07, -0.3);
+      slashTone(ctx, 'sine', 2093, 2093, 0.15, 0.70, 0.06, 0.3);
+      slashTone(ctx, 'sine', 3136, 3136, 0.20, 0.55, 0.05, 0.0);
+      slashTone(ctx, 'sine', 4186, 4186, 0.28, 0.40, 0.035, 0.35);
+    } else {
+      /* ✋ 무기 없는 방문객 — 기본 손빛 베기: 가는 휘두름 + 짧은 핑 */
+      slashWhoosh(ctx, 0, 0.11, 0.08, 900, 2400, 0);
+      slashTone(ctx, 'sine', 660, 880, 0.02, 0.16, 0.08, 0);
+    }
+    return true;
+  }
+
+  /* ── 검기 텍스처·지오메트리(캐시) ── */
+  function slashCrescentTex(kind) {
+    if (SLASH_TEX['cr_' + kind]) return SLASH_TEX['cr_' + kind];
+    var W = 256, H = 128, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var stops;
+    if (kind === 'gold') stops = [[0, 'rgba(255,170,30,0)'], [0.14, '#ffc233'], [0.5, '#fff8d0'], [0.86, '#ffc233'], [1, 'rgba(255,170,30,0)']];
+    else if (kind === 'silver') stops = [[0, 'rgba(120,215,255,0)'], [0.14, '#8fe4ff'], [0.5, '#ffffff'], [0.86, '#8fe4ff'], [1, 'rgba(120,215,255,0)']];
+    else if (kind === 'prism' || kind === 'mythic') stops = [[0, 'rgba(255,60,110,0)'], [0.14, '#ff4d6d'], [0.30, '#ff9f1c'], [0.44, '#ffe066'], [0.58, '#4ade80'], [0.70, '#22d3ee'], [0.84, '#a855f7'], [1, 'rgba(232,121,249,0)']];
+    else stops = [[0, 'rgba(220,240,255,0)'], [0.2, '#dff1ff'], [0.5, '#ffffff'], [0.8, '#dff1ff'], [1, 'rgba(220,240,255,0)']];
+    var grad = c.createLinearGradient(12, 0, W - 12, 0);
+    for (var i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
+    c.fillStyle = grad;
+    c.shadowColor = kind === 'gold' ? 'rgba(255,200,60,.9)' : (kind === 'silver' ? 'rgba(140,225,255,.9)' : 'rgba(255,255,255,.9)');
+    c.shadowBlur = 12;
+    /* 위로 볼록한 칼날 아크 — 가운데 두껍고 양끝 뾰족한 초승달 */
+    c.beginPath();
+    c.moveTo(10, 106);
+    c.quadraticCurveTo(128, -36, 246, 106);
+    c.quadraticCurveTo(128, 30, 10, 106);
+    c.closePath(); c.fill();
+    c.shadowBlur = 0;
+    c.globalCompositeOperation = 'lighter';
+    c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(36, 94); c.quadraticCurveTo(128, -8, 220, 94); c.stroke();
+    c.globalCompositeOperation = 'source-over';
+    if (kind === 'mythic') {
+      c.strokeStyle = 'rgba(255,224,102,.95)'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(10, 106); c.quadraticCurveTo(128, -36, 246, 106); c.stroke();
+    }
+    var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.needsUpdate = true;
+    SLASH_TEX['cr_' + kind] = t; return t;
+  }
+
+  /* ── 검기 FX 빌더 — kind: none|silver|gold|prism|mythic · low: 저사양 ── */
+  function slashFxBuild(kind, low) {
+    var tier = SLASH_TIER[kind] || SLASH_TIER.none;
+    var lv = tier.lv, isLow = !!low;
+    var G = new THREE.Group(); G.name = 'slash_fx_' + tier.id; G.userData.sharedFx = true;
+    var u = G.userData = { kind: tier.id, lv: lv, low: isLow, tier: tier, life: tier.life, travel: tier.travel,
+      dirX: 0, dirZ: 1, baseX: 0, baseY: 0, baseZ: 0, age: 0, sharedFx: true,
+      crescents: [], rings: [], halos: [], pillar: null, sparks: null, meteors: null, flash: null, mats: [] };
+
+    var plane = SLASH_GEO.plane || (SLASH_GEO.plane = new THREE.PlaneGeometry(1, 1));
+    var ringG = SLASH_GEO.ring || (SLASH_GEO.ring = new THREE.RingGeometry(0.78, 1.0, 48));
+    var torusG = SLASH_GEO.torus || (SLASH_GEO.torus = new THREE.TorusGeometry(1, 0.030, 6, 44));
+    var pillarG = SLASH_GEO.pillar || (SLASH_GEO.pillar = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true));
+
+    function mkMat(opt) {
+      var m = new THREE.MeshBasicMaterial({ color: opt.color == null ? 0xffffff : opt.color, map: opt.map || null,
+        transparent: true, opacity: opt.op == null ? 1 : opt.op, depthWrite: false, side: THREE.DoubleSide,
+        blending: opt.add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false });
+      m.userData.sharedFx = true;
+      u.mats.push(m); return m;
+    }
+    var H = 1.02, S = tier.scale, i;
+
+    /* ① 초승달 검기 — 등급이 오를수록 장수(잔상)·크기·광채가 커진다 */
+    var crTex = slashCrescentTex(tier.id);
+    var nCr = isLow ? Math.min(tier.trail + 1, 2) : (tier.trail + 1);
+    for (i = 0; i < nCr; i++) {
+      var k = i;
+      var w = 2.15 * S * (1 - k * 0.15), h = 1.12 * S * (1 - k * 0.15);
+      var zoff = -k * 0.44 * S;
+      var core = new THREE.Mesh(plane, mkMat({ map: crTex, color: 0xffffff, op: 0.96 - k * 0.16, add: false }));
+      core.position.set(0, H, zoff); core.scale.set(w, h, 1); core.renderOrder = 7;
+      G.add(core);
+      u.crescents.push({ mesh: core, op: 0.96 - k * 0.16, w: w, h: h, y: H, k: k });
+      if (!isLow) {
+        var glow = new THREE.Mesh(plane, mkMat({ map: crTex, color: tier.glow, op: 0.40 - k * 0.07, add: true }));
+        glow.position.set(0, H, zoff - 0.02); glow.scale.set(w * 1.26, h * 1.30, 1); glow.renderOrder = 6;
+        G.add(glow);
+        u.crescents.push({ mesh: glow, op: 0.40 - k * 0.07, w: w * 1.26, h: h * 1.30, y: H, k: k });
+      }
+    }
+    /* ② 회전 별빛·프리즘 링 — 2단계부터 검기 둘레를 감싼다 */
+    if (lv >= 2) {
+      var ringColors = lv === 2 ? [0xffd24a] : (lv === 3 ? [0xff4d6d, 0x22d3ee, 0xffe066] : [0xffd700, 0xa855f7, 0x14b8a6]);
+      var nH = isLow ? 1 : (lv === 2 ? 1 : (lv === 3 ? 2 : 3));
+      for (i = 0; i < nH; i++) {
+        var tm = new THREE.Mesh(torusG, mkMat({ color: ringColors[i % ringColors.length], op: 0.85, add: true }));
+        var ts = (0.74 + i * 0.17) * S;
+        tm.position.set(0, H + (i - (nH - 1) / 2) * 0.10 * S, -0.06 - i * 0.22 * S);
+        tm.scale.set(ts, ts, ts);
+        tm.renderOrder = 8;
+        G.add(tm);
+        u.halos.push({ mesh: tm, op: 0.85, spin: (i % 2 ? -1 : 1) * (2.6 + i * 0.5), base: ts });
+      }
+    }
+    /* ③ 바닥 충격파 링 — 1 / 2 / 3 / 4겹 (3·4단계는 무지개 프리즘 파동) */
+    var nGround = isLow ? Math.min(tier.rings, 2) : tier.rings;
+    var gcol = [0xbfe9ff, 0xffd24a, 0x7cf5ff, 0xffe08a, 0xd8b4fe];
+    for (i = 0; i < nGround; i++) {
+      var wave = (lv >= 3 && i < 2);
+      var gm;
+      if (wave) {
+        gm = new THREE.Mesh(plane, mkMat({ map: auraPrismWaveTex(), color: 0xffffff, op: 0.9, add: true }));
+        gm.rotation.x = -Math.PI / 2; gm.position.y = 0.055 + i * 0.014; gm.renderOrder = 4;
+        G.add(gm);
+        u.rings.push({ mesh: gm, op: 0.9, s0: 1.1 * S, s1: (3.4 + lv * 0.55 + i * 0.9) * S, spin: (i % 2 ? -1 : 1) * 1.4, delay: i * 0.06, wave: true });
+      } else {
+        gm = new THREE.Mesh(ringG, mkMat({ color: gcol[i % gcol.length], op: 0.85, add: true }));
+        gm.rotation.x = -Math.PI / 2; gm.position.y = 0.05 + i * 0.012; gm.renderOrder = 4;
+        G.add(gm);
+        u.rings.push({ mesh: gm, op: 0.85, s0: (0.55 + i * 0.3) * S, s1: (2.5 + lv * 0.5 + i * 0.7) * S, spin: 0, delay: i * 0.05, wave: false });
+      }
+    }
+    /* ④ 신화 — 천상 빛기둥 */
+    if (lv >= 4) {
+      var pil = new THREE.Mesh(pillarG, mkMat({ map: auraPillarTex('mythic'), color: 0xffffff, op: 0.30, add: true }));
+      pil.position.set(0, 2.1, 0.2); pil.scale.set(0.9, 4.2, 0.9); pil.renderOrder = 5;
+      G.add(pil); u.pillar = { mesh: pil, op: 0.30 };
+    }
+    /* ⑤ 별빛 스파크 — Points 1개(저사양은 수 축소) */
+    var nSp = isLow ? Math.max(3, Math.round(tier.sparks / 3)) : tier.sparks;
+    if (nSp > 0) {
+      var sg = new THREE.BufferGeometry();
+      var sp0 = new Float32Array(nSp * 3), sc = new Float32Array(nSp * 3), sv = new Float32Array(nSp * 3);
+      var cols = SLASH_COLORS[tier.id] || SLASH_COLORS.none, tmpc = new THREE.Color();
+      for (i = 0; i < nSp; i++) {
+        var a = Math.random() * Math.PI * 2, rr = (0.25 + Math.random() * 0.55) * S;
+        sp0[i * 3] = Math.cos(a) * rr; sp0[i * 3 + 1] = H + Math.sin(a) * rr * 0.45; sp0[i * 3 + 2] = (Math.random() - 0.5) * 0.3 * S;
+        var svv = (0.7 + Math.random() * 1.7) * S;
+        sv[i * 3] = Math.cos(a) * svv; sv[i * 3 + 1] = (0.5 + Math.random() * 1.4) * S; sv[i * 3 + 2] = (0.4 + Math.random() * 1.5) * S;
+        tmpc.set(cols[i % cols.length]);
+        sc[i * 3] = tmpc.r; sc[i * 3 + 1] = tmpc.g; sc[i * 3 + 2] = tmpc.b;
+      }
+      sg.setAttribute('position', new THREE.BufferAttribute(sp0.slice(), 3));
+      sg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+      var smat = new THREE.PointsMaterial({ size: (0.09 + lv * 0.022) * S, map: auraStarTex(), vertexColors: true, transparent: true, opacity: 0.95,
+        blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false });
+      smat.userData.sharedFx = true; u.mats.push(smat);
+      var pts = new THREE.Points(sg, smat); pts.frustumCulled = false; pts.renderOrder = 9;
+      G.add(pts);
+      u.sparks = { pts: pts, n: nSp, p0: sp0, v: sv, mat: smat };
+    }
+    /* ⑥ 별똥별 버스트 — 3·4단계 */
+    if (lv >= 3) {
+      var nM = isLow ? 2 : (lv === 3 ? 6 : 14);
+      var mg = new THREE.BufferGeometry();
+      var mp0 = new Float32Array(nM * 3), mc = new Float32Array(nM * 3), mv = new Float32Array(nM * 3);
+      var mcols = SLASH_COLORS[tier.id], tc2 = new THREE.Color();
+      for (i = 0; i < nM; i++) {
+        var ma = (Math.random() - 0.5) * 2.1, mr = (0.3 + Math.random() * 0.5) * S;
+        mp0[i * 3] = Math.sin(ma) * mr; mp0[i * 3 + 1] = H + 0.35 + Math.random() * 0.9 * S; mp0[i * 3 + 2] = (Math.random() - 0.5) * 0.4 * S;
+        mv[i * 3] = Math.sin(ma) * (1.0 + Math.random() * 1.2) * S; mv[i * 3 + 1] = (0.4 - Math.random() * 1.7) * S; mv[i * 3 + 2] = (1.4 + Math.random() * 2.4) * S;
+        tc2.set(mcols[i % mcols.length]);
+        mc[i * 3] = tc2.r; mc[i * 3 + 1] = tc2.g; mc[i * 3 + 2] = tc2.b;
+      }
+      mg.setAttribute('position', new THREE.BufferAttribute(mp0.slice(), 3));
+      mg.setAttribute('color', new THREE.BufferAttribute(mc, 3));
+      var mmat = new THREE.PointsMaterial({ size: (0.17 + lv * 0.04) * S, map: auraMeteorTex(), vertexColors: true, transparent: true, opacity: 0.95,
+        blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false });
+      mmat.userData.sharedFx = true; u.mats.push(mmat);
+      var mpts = new THREE.Points(mg, mmat); mpts.frustumCulled = false; mpts.renderOrder = 9;
+      G.add(mpts);
+      u.meteors = { pts: mpts, n: nM, p0: mp0, v: mv, mat: mmat };
+    }
+    /* ⑦ 섬광 — 검기 중심(검기 폭의 절반 이하) */
+    if (!isLow) {
+      var fs = new THREE.SpriteMaterial({ map: auraHaloTex(), color: tier.glow, transparent: true, opacity: 0.55,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      fs.userData.sharedFx = true; u.mats.push(fs);
+      var fsp = new THREE.Sprite(fs); var fsz = (0.72 + lv * 0.14) * S;
+      fsp.scale.set(fsz, fsz, 1); fsp.position.set(0, H, 0.02); fsp.renderOrder = 8;
+      G.add(fsp);
+      u.flash = { sp: fsp, op: 0.55, s0: fsz };
+    }
+    /* 동굴 씬이 닫힐 때 공유 지오메트리·텍스처를 dispose 하지 않도록 전체에 공유 표식을 붙인다 */
+    G.traverse(function (o) { if (o.userData) o.userData.sharedFx = true; });
+    return { group: G, obj: u };
+  }
+
+  /* 검기 1틱 — age(초) 기준으로 비행·확장·소멸 */
+  function slashFxStep(u, age) {
+    var tier = u.tier, p = clamp(age / u.life, 0, 1);
+    var e = 1 - Math.pow(1 - p, 2.0);
+    var fade = p < 0.12 ? (p / 0.12) : Math.pow(1 - Math.min(1, (p - 0.12) / 0.88), 1.35);
+    u.age = age;
+    u.g.position.x = u.baseX + u.dirX * tier.travel * e;
+    u.g.position.z = u.baseZ + u.dirZ * tier.travel * e;
+    var i, o;
+    for (i = 0; i < u.crescents.length; i++) {
+      o = u.crescents[i];
+      var gs = 0.72 + (tier.grow - 0.72) * e;
+      o.mesh.scale.set(o.w * gs, o.h * gs, 1);
+      o.mesh.position.y = o.y + 0.10 * e;
+      o.mesh.position.z = -o.k * 0.44 * tier.scale * (1 - 0.35 * e) - (p > 0.5 ? (p - 0.5) * 1.2 * o.k : 0);
+      o.mesh.rotation.z = -0.16 + 0.30 * e;
+      o.mesh.material.opacity = Math.max(0, o.op * fade);
+    }
+    for (i = 0; i < u.rings.length; i++) {
+      o = u.rings[i];
+      var pp = clamp((p - o.delay) / (1 - o.delay), 0, 1);
+      var er = 1 - Math.pow(1 - pp, 2.4);
+      var sc = o.s0 + (o.s1 - o.s0) * er;
+      o.mesh.scale.set(sc, sc, 1);
+      if (o.wave) { o.mesh.rotation.z = o.spin * age; }
+      o.mesh.material.opacity = Math.max(0, o.op * Math.pow(1 - pp, 1.4));
+    }
+    for (i = 0; i < u.halos.length; i++) {
+      o = u.halos[i];
+      o.mesh.rotation.z = o.spin * age;
+      var hs = o.base * (0.85 + 0.38 * e);
+      o.mesh.scale.set(hs, hs, hs);
+      o.mesh.material.opacity = Math.max(0, o.op * fade);
+    }
+    if (u.pillar) {
+      var pil = u.pillar.mesh;
+      var ph = 2.0 + 2.8 * e;
+      pil.scale.y = ph; pil.position.y = ph * 0.5;
+      pil.rotation.y = age * 1.6;
+      pil.material.opacity = Math.max(0, u.pillar.op * (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8));
+    }
+    if (u.flash) {
+      u.flash.sp.material.opacity = Math.max(0, u.flash.op * (1 - p * 2.4));
+      var fsz = u.flash.s0 * (1 + p * 2.2);
+      u.flash.sp.scale.set(fsz, fsz, 1);
+    }
+    if (u.sparks) {
+      var sp = u.sparks, arr = sp.pts.geometry.attributes.position.array, t = age;
+      for (i = 0; i < sp.n; i++) {
+        arr[i * 3] = sp.p0[i * 3] + sp.v[i * 3] * t;
+        arr[i * 3 + 1] = sp.p0[i * 3 + 1] + sp.v[i * 3 + 1] * t - 1.7 * t * t;
+        arr[i * 3 + 2] = sp.p0[i * 3 + 2] + sp.v[i * 3 + 2] * t;
+      }
+      sp.pts.geometry.attributes.position.needsUpdate = true;
+      sp.mat.opacity = Math.max(0, 0.95 * Math.pow(1 - p, 1.2));
+    }
+    if (u.meteors) {
+      var mt = u.meteors, marr = mt.pts.geometry.attributes.position.array, t2 = age;
+      for (i = 0; i < mt.n; i++) {
+        marr[i * 3] = mt.p0[i * 3] + mt.v[i * 3] * t2;
+        marr[i * 3 + 1] = mt.p0[i * 3 + 1] + mt.v[i * 3 + 1] * t2 - 0.9 * t2 * t2;
+        marr[i * 3 + 2] = mt.p0[i * 3 + 2] + mt.v[i * 3 + 2] * t2;
+      }
+      mt.pts.geometry.attributes.position.needsUpdate = true;
+      mt.mat.opacity = Math.max(0, 0.95 * Math.pow(1 - p, 1.1));
+    }
+  }
+  /* 검기 FX 정리 — 이펙트별 복제 재질만 dispose(공유 지오메트리·텍스처는 캐시로 유지) */
+  function slashFxDispose(u) {
+    if (!u) return;
+    try {
+      for (var i = 0; i < u.mats.length; i++) { if (u.mats[i] && u.mats[i].dispose) u.mats[i].dispose(); }
+      u.mats.length = 0;
+      if (u.g && u.g.parent) u.g.parent.remove(u.g);
+    } catch (e) {}
+  }
+
+  /* 스윙 자세 — u(0..1): 0~0.20 치켜들기 · 0.20~0.60 내려베기 · 0.60~1 복귀 */
+  function slashApplyPose(fig, prog) {
+    var hand = fig && fig.auraHand, arm = fig && fig.parts && fig.parts.armL;
+    if (!hand || !arm) return;
+    var pose = hand.userData.pose;
+    var WIND_A = -1.75, HIT_A = 0.32;
+    var WIND_S = -1.18, HIT_S = 1.04;
+    var ax, sx, sz;
+    if (prog < 0.20) {
+      var a = clamp(prog / 0.20, 0, 1); a = 1 - Math.pow(1 - a, 2.2);
+      ax = arm.rotation.x + (WIND_A - arm.rotation.x) * a;
+      sx = pose.tilt + (WIND_S - pose.tilt) * a;
+      sz = pose.lean + (pose.lean - 0.10 - pose.lean) * a;
+    } else if (prog < 0.60) {
+      var b = clamp((prog - 0.20) / 0.40, 0, 1); b = b < 0.5 ? 2 * b * b : 1 - Math.pow(-2 * b + 2, 2) / 2;
+      ax = WIND_A + (HIT_A - WIND_A) * b;
+      sx = WIND_S + (HIT_S - WIND_S) * b;
+      sz = pose.lean - 0.10 + 0.14 * b;
+    } else {
+      var c = clamp((prog - 0.60) / 0.40, 0, 1); c = c * c * (3 - 2 * c);
+      ax = HIT_A + (arm.rotation.x - HIT_A) * c;
+      sx = HIT_S + (pose.tilt - HIT_S) * c;
+      sz = pose.lean + 0.04 + (pose.lean - (pose.lean + 0.04)) * c;
+    }
+    arm.rotation.x = ax;
+    arm.rotation.z = arm.rotation.z + (-0.05 - arm.rotation.z) * Math.sin(Math.PI * clamp(prog / 0.6, 0, 1));
+    /* 소품은 팔 로컬 좌표로 — 팔이 내려칠 때 손과 함께 앞쪽으로 크게 쓸고 내려온다 */
+    hand.position.set(pose.x, pose.y, pose.z);
+    hand.rotation.z = sz;
+    hand.rotation.x = sx;
+    hand.rotation.y = -0.22 * Math.sin(Math.PI * clamp((prog - 0.18) / 0.44, 0, 1));
+  }
+
+  /* 1층 보물찾기 — 근처(12m) 미수령 보물 반응 */
+  function slashTreasureSense() {
+    if (state.floor !== 1) return null;
+    if (typeof TREASURE === 'undefined' || !TREASURE.ready || !TREASURE.group) return null;
+    var ap = state.avatar ? state.avatar.position : null;
+    if (!ap) return null;
+    var best = null, bd = 12;
+    for (var id in TREASURE.chests) {
+      var c = TREASURE.chests[id];
+      if (!c || c.taken || !c.group) continue;
+      var d = Math.hypot(ap.x - c.group.position.x, ap.z - c.group.position.z);
+      if (d < bd) { bd = d; best = { id: id, x: +c.group.position.x.toFixed(2), z: +c.group.position.z.toFixed(2), d: +d.toFixed(2) }; }
+    }
+    if (!best) return null;
+    SLASH.lastSense = best;
+    toast('근처에 보물 반응! ✨', 2400);
+    /* 빛줄기 방향 펄스 — 보물 자리에서 솟는 황금 빛기둥 + 바닥 링 */
+    try {
+      var g = new THREE.Group(); g.position.set(best.x, 0.02, best.z);
+      var bm = new THREE.MeshBasicMaterial({ map: auraPillarTex('gold'), color: 0xffe27a, transparent: true, opacity: 0.75,
+        depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false });
+      var beam = new THREE.Mesh(SLASH_GEO.pillar || (SLASH_GEO.pillar = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true)), bm);
+      beam.position.y = 2.2; beam.scale.set(0.36, 4.4, 0.36); beam.renderOrder = 7; g.add(beam);
+      var rm = new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.85, depthWrite: false,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false });
+      var rg = new THREE.Mesh(SLASH_GEO.ring || (SLASH_GEO.ring = new THREE.RingGeometry(0.78, 1.0, 48)), rm);
+      rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; rg.scale.set(1.4, 1.4, 1); g.add(rg);
+      state.scene.add(g);
+      SLASH.sense.push({ g: g, bm: bm, rm: rm, rg: rg, age: 0, life: 1.15 });
+    } catch (e) {}
+    return best;
+  }
+
+  /* 휘두르기 발동 — 무기(손 소품)를 들고 있을 때만. 0.55초 쿨타임 */
+  function slashFire(opt) {
+    if (SLASH.cd > 0) return false;
+    var kind = slashKindNow();
+    if (!kind && !(opt && opt.force)) return false;
+    var tier = SLASH_TIER[kind] || SLASH_TIER.none;
+    if (!state.fig || !state.fig.auraHand) return false;
+    SLASH.kind = kind; SLASH.cd = SLASH.cooldown; SLASH.t = 0; SLASH.dur = tier.dur;
+    SLASH.active = true; SLASH.fxSpawned = false; SLASH.fires++; SLASH.lastKind = kind; SLASH.lastAt = state.elapsed || 0;
+    SLASH.yaw = state.avatar ? state.avatar.rotation.y : (state.yaw || 0);
+    slashSfx(kind);
+    var btn = $('btn-slash');
+    if (btn) { btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
+    return true;
+  }
+
+  function slashSpawnMain(kind) {
+    if (!state.avatar || !state.scene) return null;
+    var low = auraLowFx();
+    var fx = slashFxBuild(kind, low);
+    var u = fx.obj, tier = u.tier;
+    var ap = state.avatar.position, yaw = SLASH.yaw;
+    var dx = Math.sin(yaw), dz = Math.cos(yaw);
+    u.dirX = dx; u.dirZ = dz;
+    u.baseX = ap.x + dx * 0.45; u.baseY = ap.y; u.baseZ = ap.z + dz * 0.45;
+    fx.group.position.set(u.baseX, ap.y, u.baseZ);
+    fx.group.rotation.y = yaw;
+    state.scene.add(fx.group);
+    SLASH.fx.push({ u: u, g: fx.group, age: 0, life: tier.life });
+    if (tier.lv >= 4 && !low) { SLASH.shakeT = 0.12; SLASH.shakeAmp = 0.045; }
+    return u;
+  }
+
+    /* 매 프레임 — 쿨타임·스윙 자세·검기 FX·화면 진동·보물 반응 펄스·단추 표시 */
+  function slashTick(dt) {
+    if (SLASH.cd > 0) SLASH.cd = Math.max(0, SLASH.cd - dt);
+    var i, f;
+    /* ⚔️ (?v=188) animateFigure(걷기·인사 팔 회전) 뒤에 소품을 다시 앞쪽 고정 오프셋으로 — 팔을 흔들어도 칼이 뒤로 밀리지 않는다 */
+    if (!SLASH.active && state.fig && state.fig.auraHand && state.fig.auraHand.visible) { try { auraHandStance(state.fig.auraHand, state.elapsed || 0); } catch (eSt) {} }
+    if (SLASH.active) {
+      SLASH.t += dt;
+      var prog = clamp(SLASH.t / SLASH.dur, 0, 1);
+      var fig = state.fig;
+      if (fig && fig.auraHand) {
+        try { slashApplyPose(fig, prog); } catch (eP) {}
+      }
+      if (!SLASH.fxSpawned && prog >= 0.26) {
+        SLASH.fxSpawned = true;
+        try { slashSpawnMain(SLASH.kind || 'none'); } catch (eS) {}
+        try { slashTreasureSense(); } catch (eT) {}
+      }
+      if (prog >= 1) SLASH.active = false;
+    }
+    for (i = SLASH.fx.length - 1; i >= 0; i--) {
+      f = SLASH.fx[i];
+      f.age += dt;
+      if (f.age >= f.life) {
+        slashFxDispose(f.u);
+        SLASH.fx.splice(i, 1);
+        continue;
+      }
+      try { slashFxStep(f.u, f.age); } catch (e1) {}
+    }
+    for (i = SLASH.sense.length - 1; i >= 0; i--) {
+      var s = SLASH.sense[i];
+      s.age += dt;
+      var p = clamp(s.age / s.life, 0, 1);
+      if (p >= 1) {
+        try { state.scene.remove(s.g); s.bm.dispose(); s.rm.dispose(); } catch (e2) {}
+        SLASH.sense.splice(i, 1); continue;
+      }
+      var op = Math.sin(Math.PI * p);
+      s.bm.opacity = 0.75 * op;
+      s.rg.scale.set(1.2 + 2.6 * p, 1.2 + 2.6 * p, 1);
+      s.rm.opacity = 0.85 * (1 - p);
+    }
+    /* 신화 성검 — 가벼운 화면 진동(120ms) */
+    if (SLASH.shakeT > 0) {
+      SLASH.shakeT = Math.max(0, SLASH.shakeT - dt);
+      var k = SLASH.shakeT / 0.12, amp = SLASH.shakeAmp * k;
+      var cam = state.camera;
+      if (cam) {
+        cam.position.x += Math.sin((state.elapsed || 0) * 91) * amp;
+        cam.position.y += Math.cos((state.elapsed || 0) * 77) * amp * 0.7;
+      }
+    }
+    syncSlashHud();
+  }
+  function slashBtnClick(ev) {
+    try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
+    var ok = slashFire();
+    if (!ok && SLASH.cd > 0) {
+      var b = $('btn-slash');
+      if (b) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+    }
+    return ok;
+  }
+  function slashInit() {
+    var b = $('btn-slash');
+    if (b) {
+      b.addEventListener('click', slashBtnClick);
+      b.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    }
+    syncSlashHud();
+  }
+  /* 동굴(dokdo_cave_maze.js)과 공유하는 도구 — window.__G.slashTools */
+  var SLASH_TOOLS = {
+    tier: SLASH_TIER, colors: SLASH_COLORS,
+    build: slashFxBuild, step: slashFxStep, dispose: slashFxDispose, sfx: slashSfx,
+    kindNow: slashKindNow, fire: slashFire, state: function () { return SLASH; }
+  };
 
   /* ══════════════════════════════════════════════════════════════
      📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감
@@ -43638,6 +44275,7 @@
     capLoad();
     auraInit();            // ✨ (?v=183) 목표 달성 오라 — 저장값 읽기·이벤트 연결·첫 판정
     questInit();           // 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 — 저장값 읽기·이벤트 연결·HUD 칠하기
+    if (typeof slashInit === 'function') slashInit();   // ⚔️ (?v=188) 어디서든 휘두르기 — 단추 연결·표시 동기화
     evApplySelfLook();
 
     var btn = $('btn-events');
@@ -44778,7 +45416,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '187', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '188', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide', 'dokdo_walk'];
   var LAZY_PRESENT_FN = {
@@ -45022,6 +45660,9 @@ function labLockBind() {
     get I18N() { return I18N; },
     get SEA_Y() { return SEA_Y; },
     get makeGull() { return makeGull; },
+    get slashTools() { return SLASH_TOOLS; },
+    get auraHandKind() { return auraWantHandKind; },
+    get auraLowFx() { return auraLowFx; },
   };
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -52788,17 +53429,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=187) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=187) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=187) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -53434,28 +54075,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=187) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=187) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=187) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=187) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=187) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=188) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════
      ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)
@@ -58147,6 +58788,35 @@ function ddlInfo() {
           reset: function () { AURA.pick = null; AURA.earned = { silver: false, gold: false, prism: false, mythic: false }; AURA.equipped = ''; AURA.preview = ''; AURA.previewUntil = 0;
             try { localStorage.removeItem(AURA.KEY); } catch (e) {}
             AURA.loaded = false; auraLoad(); auraEvaluate(); auraUpdateBadge(); return true; }
+        },
+        /* ⚔️ (?v=188) 어디서든 휘두르기 필살기 — 검증용 */
+        slash: {
+          state: function () {
+            var btn = $('btn-slash');
+            var fxs = [];
+            for (var i = 0; i < SLASH.fx.length; i++) {
+              var f = SLASH.fx[i], u = f.u;
+              fxs.push({ kind: u.kind, lv: u.lv, low: !!u.low, age: +f.age.toFixed(3), life: u.life, travel: u.travel,
+                crescents: u.crescents.length, rings: u.rings.length, halos: u.halos.length, pillar: !!u.pillar,
+                sparks: u.sparks ? u.sparks.n : 0, meteors: u.meteors ? u.meteors.n : 0, flash: !!u.flash,
+                pos: { x: +f.g.position.x.toFixed(2), z: +f.g.position.z.toFixed(2) }, mats: u.mats.length });
+            }
+            return {
+              cd: +SLASH.cd.toFixed(3), cooldown: SLASH.cooldown, active: !!SLASH.active, t: +SLASH.t.toFixed(3), dur: SLASH.dur,
+              kind: SLASH.kind, lastKind: SLASH.lastKind, fires: SLASH.fires, fxSpawned: !!SLASH.fxSpawned,
+              fyaw: +SLASH.yaw.toFixed(3), fx: fxs, fxN: fxs.length, senseN: SLASH.sense.length, lastSense: SLASH.lastSense,
+              shakeT: +SLASH.shakeT.toFixed(3), show: slashHudShow(), handKind: slashKindNow(), low: auraLowFx(),
+              btn: btn ? { display: getComputedStyle(btn).display, shown: btn.getClientRects().length > 0, text: btn.textContent,
+                kind: btn.getAttribute('data-kind') || '', cool: btn.classList.contains('cool'), rect: (function () { var r = btn.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })() } : null,
+              audio: JSON.parse(JSON.stringify(SLASH.audio)),
+              tier: { id: SLASH_TIER[SLASH.kind || 'none'].id, lv: SLASH_TIER[SLASH.kind || 'none'].lv, scale: SLASH_TIER[SLASH.kind || 'none'].scale, travel: SLASH_TIER[SLASH.kind || 'none'].travel, life: SLASH_TIER[SLASH.kind || 'none'].life }
+            };
+          },
+          fire: slashFire,
+          click: function () { var b = $('btn-slash'); if (b) b.click(); return true; },
+          sfx: slashSfx,
+          clearProbe: function () { SLASH.lastSense = null; SLASH.fires = 0; SLASH.slashes = 0; SLASH.audio.plays = 0; SLASH.audio.lastKind = ''; return true; },
+          tiers: SLASH_TIER
         },
         /* 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 — 검증용 */
         quest: {
