@@ -4,15 +4,15 @@
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2027-01-01 09:37 KST",
-  "generated_label": "2027.01.01 09:37 KST",
+  "generated_at": "2027-01-01 11:05 KST",
+  "generated_label": "2027.01.01 11:05 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
-  "inflection_at": "2027-01-01 09:37 KST",
+  "inflection_at": "2027-01-01 11:04 KST",
   "inflection_source": "live",
   "forecast_at": "2027-01-01 09:35:25 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2027-01-01 08:58 KST",
+  "positions_asof": "2027-01-01 10:59 KST",
   "positions_count": 8,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -1054,7 +1054,7 @@
   "delay": 13,
   "hold": 0,
   "note": "13종목이 일부 지연입니다 — 가격·거시 기준일을 확인하세요(나머지 0종목 정상).",
-  "checked_at": "2027-01-01 09:37 KST"
+  "checked_at": "2027-01-01 11:05 KST"
  },
  "signal_ledger": {
   "updated_at": "2027-01-01 09:37 KST",
@@ -1230,12 +1230,12 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2027-01-01 09:37 KST",
-  "cached": true,
+  "computed_at": "2027-01-01 11:04 KST",
+  "cached": false,
   "slots_filled": 13,
   "ledger": {
    "records": 284,
-   "sealed_now": 2,
+   "sealed_now": 0,
    "total": {
     "sealed": 284,
     "graded": 100,
@@ -1252,8 +1252,8 @@
      "30": 100
     },
     "brier": {
-     "5": 0.3185,
-     "10": 0.3191,
+     "5": 0.3134,
+     "10": 0.3177,
      "20": 0.1153,
      "30": 0.0402
     },
@@ -1274,7 +1274,7 @@
  "prediction_ledger": {
   "model": "fip-v1.0",
   "engine": "trading/future_inflection.py v1.0",
-  "updated_at": "2027-01-01 09:37 KST",
+  "updated_at": "2027-01-01 11:04 KST",
   "stats": {
    "sealed": 284,
    "graded": 100,
@@ -1291,8 +1291,8 @@
     "30": 100
    },
    "brier": {
-    "5": 0.3185,
-    "10": 0.3191,
+    "5": 0.3134,
+    "10": 0.3177,
     "20": 0.1153,
     "30": 0.0402
    },
@@ -1573,7 +1573,7 @@
     },
     "brier": {
      "5": 0.0711,
-     "10": 0.2253,
+     "10": 0.2006,
      "20": 0.084,
      "30": 0.0224
     },
@@ -1684,8 +1684,8 @@
      "30": 10
     },
     "brier": {
-     "5": 0.3267,
-     "10": 0.3096,
+     "5": 0.2761,
+     "10": 0.3028,
      "20": 0.0847,
      "30": 0.0221
     },
@@ -1846,6 +1846,797 @@
    "window_hit": 55
   },
   "recent": [
+   {
+    "id": "2026-12-30|BTCF27|sell|v1",
+    "sealed_at": "2026-12-30 09:41 KST",
+    "seal_date": "2026-12-30",
+    "seal_close": 48280.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": false,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4269,
+     "20": 0.6996,
+     "30": 0.8494
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 2,
+     "P_atr": 25.365,
+     "confirm_lag": 0
+    },
+    "error_days": -24,
+    "error_price_atr": 21.465,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 48280.0,
+    "elapsed": 56
+   },
+   {
+    "id": "2026-12-29|BTCF27|sell|v1",
+    "sealed_at": "2026-12-29 09:44 KST",
+    "seal_date": "2026-12-29",
+    "seal_close": 49165.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": false,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4252,
+     "20": 0.7003,
+     "30": 0.8498
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 3,
+     "P_atr": 25.219,
+     "confirm_lag": 0
+    },
+    "error_days": -24,
+    "error_price_atr": 21.319,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 49165.0,
+    "elapsed": 55
+   },
+   {
+    "id": "2026-12-28|BTCF27|sell|v1",
+    "sealed_at": "2026-12-28 09:39 KST",
+    "seal_date": "2026-12-28",
+    "seal_close": 49485.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": false,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4227,
+     "20": 0.699,
+     "30": 0.8493
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 4,
+     "P_atr": 24.313,
+     "confirm_lag": 0
+    },
+    "error_days": -23,
+    "error_price_atr": 20.413,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 49485.0,
+    "elapsed": 55
+   },
+   {
+    "id": "2026-12-24|BTCF27|sell|v1",
+    "sealed_at": "2026-12-24 09:45 KST",
+    "seal_date": "2026-12-24",
+    "seal_close": 47330.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": false,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4378,
+     "20": 0.706,
+     "30": 0.8507
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 5,
+     "P_atr": 23.466,
+     "confirm_lag": 0
+    },
+    "error_days": -22,
+    "error_price_atr": 19.566,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 47330.0,
+    "elapsed": 53
+   },
+   {
+    "id": "2026-12-23|BTCF27|sell|v1",
+    "sealed_at": "2026-12-23 09:47 KST",
+    "seal_date": "2026-12-23",
+    "seal_close": 47585.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": true,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4372,
+     "20": 0.7059,
+     "30": 0.8503
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 6,
+     "P_atr": 22.987,
+     "confirm_lag": 0
+    },
+    "error_days": -21,
+    "error_price_atr": 19.087,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 47585.0,
+    "elapsed": 52
+   },
+   {
+    "id": "2026-12-22|BTCF27|sell|v1",
+    "sealed_at": "2026-12-22 09:41 KST",
+    "seal_date": "2026-12-22",
+    "seal_close": 45015.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": true,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4544,
+     "20": 0.7136,
+     "30": 0.8524
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 7,
+     "P_atr": 21.445,
+     "confirm_lag": 0
+    },
+    "error_days": -20,
+    "error_price_atr": 17.545,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 45015.0,
+    "elapsed": 51
+   },
+   {
+    "id": "2026-12-21|BTCF27|sell|v1",
+    "sealed_at": "2026-12-21 09:46 KST",
+    "seal_date": "2026-12-21",
+    "seal_close": 46205.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": true,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4483,
+     "20": 0.7118,
+     "30": 0.8522
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 8,
+     "P_atr": 22.361,
+     "confirm_lag": 0
+    },
+    "error_days": -19,
+    "error_price_atr": 18.461,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 46205.0,
+    "elapsed": 51
+   },
+   {
+    "id": "2026-12-18|BTCF27|sell|v1",
+    "sealed_at": "2026-12-18 09:43 KST",
+    "seal_date": "2026-12-18",
+    "seal_close": 45340.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": true,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.456,
+     "20": 0.7148,
+     "30": 0.8519
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 9,
+     "P_atr": 21.789,
+     "confirm_lag": 0
+    },
+    "error_days": -18,
+    "error_price_atr": 17.889,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 45340.0,
+    "elapsed": 49
+   },
+   {
+    "id": "2026-12-17|BTCF27|sell|v1",
+    "sealed_at": "2026-12-17 09:46 KST",
+    "seal_date": "2026-12-17",
+    "seal_close": 44215.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": true,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4633,
+     "20": 0.7186,
+     "30": 0.8531
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 10,
+     "P_atr": 20.823,
+     "confirm_lag": 0
+    },
+    "error_days": -17,
+    "error_price_atr": 16.923,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 44215.0,
+    "elapsed": 48
+   },
+   {
+    "id": "2026-12-16|BTCF27|sell|v1",
+    "sealed_at": "2026-12-17 03:07 KST",
+    "seal_date": "2026-12-16",
+    "seal_close": 42765.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCF27",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": true,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4662,
+     "20": 0.7212,
+     "30": 0.8548
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 11,
+     "P_atr": 19.734,
+     "confirm_lag": 0
+    },
+    "error_days": -16,
+    "error_price_atr": 15.834,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 42765.0,
+    "elapsed": 48
+   },
+   {
+    "id": "2026-12-16|BTCZ26|sell|v1",
+    "sealed_at": "2026-12-16 09:40 KST",
+    "seal_date": "2026-12-16",
+    "seal_close": 44475.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCZ26",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": true,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.463,
+     "20": 0.7184,
+     "30": 0.8527
+    },
+    "window_pred": {
+     "p10": 3.4,
+     "p50": 24.8,
+     "p90": 59.4
+    },
+    "price_pred": {
+     "p10": -0.92,
+     "p50": 3.9,
+     "p90": 9.52
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 11,
+     "P_atr": 19.734,
+     "confirm_lag": 0
+    },
+    "error_days": -16,
+    "error_price_atr": 15.834,
+    "error_codes": [
+     "E01_조기",
+     "E04_과소"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 44475.0,
+    "elapsed": 47
+   },
+   {
+    "id": "2026-12-15|BTCZ26|sell|v1",
+    "sealed_at": "2026-12-15 09:28 KST",
+    "seal_date": "2026-12-15",
+    "seal_close": 45660.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCZ26",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": false,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4439,
+     "20": 0.7081,
+     "30": 0.8504
+    },
+    "window_pred": {
+     "p10": 3.6,
+     "p50": 24.7,
+     "p90": 61.0
+    },
+    "price_pred": {
+     "p10": 0.57,
+     "p50": 3.82,
+     "p90": 9.42
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 12,
+     "P_atr": 19.872,
+     "confirm_lag": 0
+    },
+    "error_days": -24,
+    "error_price_atr": -3.216,
+    "error_codes": [
+     "E01_조기"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 45660.0,
+    "elapsed": 46
+   },
+   {
+    "id": "2026-12-14|BTCZ26|sell|v1",
+    "sealed_at": "2026-12-14 12:18 KST",
+    "seal_date": "2026-12-14",
+    "seal_close": 47600.0,
+    "name": "비트코인 (CME Bitcoin Futures)",
+    "symbol": "BTC=F",
+    "instrument": "BTCZ26",
+    "kind": "watch",
+    "side": "sell",
+    "direction_label": "바닥(매수 변곡)",
+    "status": "graded",
+    "outcome": "hit",
+    "window_hit": false,
+    "windows": {
+     "10": {
+      "result": "hit",
+      "hit": true
+     },
+     "20": {
+      "result": "hit",
+      "hit": true
+     },
+     "30": {
+      "result": "hit",
+      "hit": true
+     }
+    },
+    "prob": {
+     "10": 0.4365,
+     "20": 0.7041,
+     "30": 0.8483
+    },
+    "window_pred": {
+     "p10": 3.6,
+     "p50": 24.7,
+     "p90": 61.0
+    },
+    "price_pred": {
+     "p10": 0.57,
+     "p50": 3.82,
+     "p90": 9.42
+    },
+    "inflection": {
+     "peak_date": "2027-01-01",
+     "peak_px": 0.0,
+     "confirm_date": "2027-01-01",
+     "T": 13,
+     "P_atr": 19.948,
+     "confirm_lag": 0
+    },
+    "error_days": -23,
+    "error_price_atr": -2.752,
+    "error_codes": [
+     "E01_조기"
+    ],
+    "graded_at": "2027-01-01 11:05 KST",
+    "current": 47600.0,
+    "elapsed": 46
+   },
    {
     "id": "2026-12-30|ZWH27|sell|v1|w",
     "sealed_at": "2026-12-30 11:08 KST",
@@ -2028,67 +2819,6 @@
     "graded_at": "2026-12-31 15:07 KST",
     "current": 3555.399902,
     "elapsed": 10
-   },
-   {
-    "id": "2026-12-30|BTCF27|sell|v1",
-    "sealed_at": "2026-12-30 09:41 KST",
-    "seal_date": "2026-12-30",
-    "seal_close": 48280.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": false,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4269,
-     "20": 0.6996,
-     "30": 0.8494
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 1,
-     "P_atr": 25.365,
-     "confirm_lag": 0
-    },
-    "error_days": -24,
-    "error_price_atr": 21.465,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 48280.0,
-    "elapsed": 56
    },
    {
     "id": "2026-12-29|PAH27|sell|v1|w",
@@ -2274,67 +3004,6 @@
     "elapsed": 3
    },
    {
-    "id": "2026-12-29|BTCF27|sell|v1",
-    "sealed_at": "2026-12-29 09:44 KST",
-    "seal_date": "2026-12-29",
-    "seal_close": 49165.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": false,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4252,
-     "20": 0.7003,
-     "30": 0.8498
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 2,
-     "P_atr": 25.219,
-     "confirm_lag": 0
-    },
-    "error_days": -24,
-    "error_price_atr": 21.319,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 49165.0,
-    "elapsed": 55
-   },
-   {
     "id": "2026-12-28|PAH27|sell|v1|w",
     "sealed_at": "2026-12-28 19:05 KST",
     "seal_date": "2026-12-28",
@@ -2457,67 +3126,6 @@
     "elapsed": 3
    },
    {
-    "id": "2026-12-28|BTCF27|sell|v1",
-    "sealed_at": "2026-12-28 09:39 KST",
-    "seal_date": "2026-12-28",
-    "seal_close": 49485.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": false,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4227,
-     "20": 0.699,
-     "30": 0.8493
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 3,
-     "P_atr": 24.313,
-     "confirm_lag": 0
-    },
-    "error_days": -23,
-    "error_price_atr": 20.413,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 49485.0,
-    "elapsed": 55
-   },
-   {
     "id": "2026-12-24|ZWH27|sell|v1|w",
     "sealed_at": "2026-12-24 11:07 KST",
     "seal_date": "2026-12-24",
@@ -2577,67 +3185,6 @@
     "graded_at": "2026-12-31 15:07 KST",
     "current": 553.25,
     "elapsed": 2
-   },
-   {
-    "id": "2026-12-24|BTCF27|sell|v1",
-    "sealed_at": "2026-12-24 09:45 KST",
-    "seal_date": "2026-12-24",
-    "seal_close": 47330.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": false,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4378,
-     "20": 0.706,
-     "30": 0.8507
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 4,
-     "P_atr": 23.466,
-     "confirm_lag": 0
-    },
-    "error_days": -22,
-    "error_price_atr": 19.566,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 47330.0,
-    "elapsed": 53
    },
    {
     "id": "2026-12-24|PAH27|sell|v1|w",
@@ -2762,67 +3309,6 @@
     "elapsed": 0
    },
    {
-    "id": "2026-12-23|BTCF27|sell|v1",
-    "sealed_at": "2026-12-23 09:47 KST",
-    "seal_date": "2026-12-23",
-    "seal_close": 47585.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4372,
-     "20": 0.7059,
-     "30": 0.8503
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 5,
-     "P_atr": 22.987,
-     "confirm_lag": 0
-    },
-    "error_days": -21,
-    "error_price_atr": 19.087,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 47585.0,
-    "elapsed": 52
-   },
-   {
     "id": "2026-12-23|PAH27|sell|v1|w",
     "sealed_at": "2026-12-23 09:47 KST",
     "seal_date": "2026-12-23",
@@ -2943,67 +3429,6 @@
     "graded_at": "2026-12-31 15:07 KST",
     "current": 556.75,
     "elapsed": 65
-   },
-   {
-    "id": "2026-12-22|BTCF27|sell|v1",
-    "sealed_at": "2026-12-22 09:41 KST",
-    "seal_date": "2026-12-22",
-    "seal_close": 45015.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4544,
-     "20": 0.7136,
-     "30": 0.8524
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 6,
-     "P_atr": 21.445,
-     "confirm_lag": 0
-    },
-    "error_days": -20,
-    "error_price_atr": 17.545,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 45015.0,
-    "elapsed": 51
    },
    {
     "id": "2026-12-22|PAH27|sell|v1|w",
@@ -3189,67 +3614,6 @@
     "elapsed": 65
    },
    {
-    "id": "2026-12-21|BTCF27|sell|v1",
-    "sealed_at": "2026-12-21 09:46 KST",
-    "seal_date": "2026-12-21",
-    "seal_close": 46205.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4483,
-     "20": 0.7118,
-     "30": 0.8522
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 7,
-     "P_atr": 22.361,
-     "confirm_lag": 0
-    },
-    "error_days": -19,
-    "error_price_atr": 18.461,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 46205.0,
-    "elapsed": 51
-   },
-   {
     "id": "2026-12-18|ZWH27|sell|v1|w",
     "sealed_at": "2026-12-18 11:02 KST",
     "seal_date": "2026-12-18",
@@ -3309,370 +3673,6 @@
     "graded_at": "2026-12-31 15:07 KST",
     "current": 553.0,
     "elapsed": 63
-   },
-   {
-    "id": "2026-12-18|BTCF27|sell|v1",
-    "sealed_at": "2026-12-18 09:43 KST",
-    "seal_date": "2026-12-18",
-    "seal_close": 45340.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.456,
-     "20": 0.7148,
-     "30": 0.8519
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 8,
-     "P_atr": 21.789,
-     "confirm_lag": 0
-    },
-    "error_days": -18,
-    "error_price_atr": 17.889,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 45340.0,
-    "elapsed": 49
-   },
-   {
-    "id": "2026-12-18|PAH27|sell|v1|w",
-    "sealed_at": "2026-12-18 09:43 KST",
-    "seal_date": "2026-12-18",
-    "seal_close": 919.0,
-    "name": "팔라듐 (NYMEX Palladium 27.03)",
-    "symbol": "PA=F",
-    "instrument": "PAH27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.3965,
-     "20": 0.7222,
-     "30": 0.8821
-    },
-    "window_pred": {
-     "p10": 2.4,
-     "p50": 12.8,
-     "p90": 43.1
-    },
-    "price_pred": {
-     "p10": -2.9,
-     "p50": 2.57,
-     "p90": 7.05
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 8,
-     "P_atr": 37.137,
-     "confirm_lag": 0
-    },
-    "error_days": -6,
-    "error_price_atr": 34.567,
-    "error_codes": [
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 919.0,
-    "elapsed": 79
-   },
-   {
-    "id": "2026-12-17|ZWH27|sell|v1|w",
-    "sealed_at": "2026-12-17 11:07 KST",
-    "seal_date": "2026-12-17",
-    "seal_close": 548.75,
-    "name": "소맥/밀 (CBOT Wheat)",
-    "symbol": "ZW=F",
-    "instrument": "ZWH27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.3932,
-     "20": 0.6513,
-     "30": 0.8146
-    },
-    "window_pred": {
-     "p10": 5.2,
-     "p50": 19.1,
-     "p90": 58.9
-    },
-    "price_pred": {
-     "p10": -0.86,
-     "p50": 2.88,
-     "p90": 9.56
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 9,
-     "P_atr": 43.521,
-     "confirm_lag": 0
-    },
-    "error_days": -11,
-    "error_price_atr": 40.641,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 548.75,
-    "elapsed": 63
-   },
-   {
-    "id": "2026-12-16|ZWH27|sell|v1|w",
-    "sealed_at": "2026-12-17 09:46 KST",
-    "seal_date": "2026-12-16",
-    "seal_close": 546.25,
-    "name": "소맥/밀 (CBOT Wheat)",
-    "symbol": "ZW=F",
-    "instrument": "ZWH27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.395,
-     "20": 0.6519,
-     "30": 0.8142
-    },
-    "window_pred": {
-     "p10": 5.2,
-     "p50": 19.1,
-     "p90": 58.9
-    },
-    "price_pred": {
-     "p10": -0.86,
-     "p50": 2.88,
-     "p90": 9.56
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 10,
-     "P_atr": 42.913,
-     "confirm_lag": 0
-    },
-    "error_days": -10,
-    "error_price_atr": 40.033,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 546.25,
-    "elapsed": 62
-   },
-   {
-    "id": "2026-12-17|BTCF27|sell|v1",
-    "sealed_at": "2026-12-17 09:46 KST",
-    "seal_date": "2026-12-17",
-    "seal_close": 44215.0,
-    "name": "비트코인 (CME Bitcoin Futures)",
-    "symbol": "BTC=F",
-    "instrument": "BTCF27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4633,
-     "20": 0.7186,
-     "30": 0.8531
-    },
-    "window_pred": {
-     "p10": 3.4,
-     "p50": 24.8,
-     "p90": 59.4
-    },
-    "price_pred": {
-     "p10": -0.92,
-     "p50": 3.9,
-     "p90": 9.52
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 9,
-     "P_atr": 20.823,
-     "confirm_lag": 0
-    },
-    "error_days": -17,
-    "error_price_atr": 16.923,
-    "error_codes": [
-     "E01_조기",
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 44215.0,
-    "elapsed": 48
-   },
-   {
-    "id": "2026-12-17|PAH27|sell|v1|w",
-    "sealed_at": "2026-12-17 09:46 KST",
-    "seal_date": "2026-12-17",
-    "seal_close": 881.0,
-    "name": "팔라듐 (NYMEX Palladium 27.03)",
-    "symbol": "PA=F",
-    "instrument": "PAH27",
-    "kind": "watch",
-    "side": "sell",
-    "direction_label": "바닥(매수 변곡)",
-    "status": "graded",
-    "outcome": "hit",
-    "window_hit": true,
-    "windows": {
-     "10": {
-      "result": "hit",
-      "hit": true
-     },
-     "20": {
-      "result": "hit",
-      "hit": true
-     },
-     "30": {
-      "result": "hit",
-      "hit": true
-     }
-    },
-    "prob": {
-     "10": 0.4265,
-     "20": 0.7337,
-     "30": 0.8839
-    },
-    "window_pred": {
-     "p10": 2.4,
-     "p50": 12.8,
-     "p90": 43.1
-    },
-    "price_pred": {
-     "p10": -2.9,
-     "p50": 2.57,
-     "p90": 7.05
-    },
-    "inflection": {
-     "peak_date": "2026-12-31",
-     "peak_px": 0.0,
-     "confirm_date": "2026-12-31",
-     "T": 9,
-     "P_atr": 35.203,
-     "confirm_lag": 0
-    },
-    "error_days": -5,
-    "error_price_atr": 32.633,
-    "error_codes": [
-     "E04_과소"
-    ],
-    "graded_at": "2026-12-31 15:07 KST",
-    "current": 881.0,
-    "elapsed": 78
    }
   ],
   "note": "미래 변곡 예측(fip-v1.0) 봉인 원장 그대로 — 채점 완료 기록 우선, 이어서 최근 대기 기록. ✅ 적중 = 반전이 예측 창(D+10/20/30) 안에 확인됨 · ❌ 빗나감 = 창 안에 반전 없음 · ⏳ 대기 = 아직 채점 전. 참고용 확률이며 투자 권유가 아닙니다."
@@ -3950,7 +3950,7 @@
     "return_pct": 1.3,
     "pnl_usd": 4630.0,
     "alert": "12/31 회장님 차트 직접 매수 (GCJ27)",
-    "asof": "2027-01-01 08:58 KST",
+    "asof": "2027-01-01 10:59 KST",
     "unit": "USD/oz",
     "target1": 3788.1,
     "target2": 3881.2,
@@ -3974,7 +3974,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4121,7 +4121,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4717,7 +4717,7 @@
     "tone": "flat",
     "grade": "중립",
     "score": {
-     "buy": 0,
+     "buy": 2,
      "sell": 2.5,
      "threshold": 3,
      "allowed": 2.5
@@ -4728,8 +4728,17 @@
     "hold": false
    },
    "reasons": {
-    "summary": "중립 관망 — 매수 0점·매도 2.5점으로 기준 3점에 미달합니다. 시그널 하향 이탈.",
+    "summary": "중립 관망 — 매수 2점·매도 2.5점으로 기준 3점에 미달합니다. 주봉 12주 저점 1.15 스윕 회복 · 시그널 하향 이탈.",
     "items": [
+     {
+      "kind": "signal",
+      "code": "WEEKLY_SPRING_12W",
+      "label": "주봉 12주 저점 회복",
+      "text": "주봉 12주 저점 1.15 스윕 회복",
+      "score": 2,
+      "side": "buy",
+      "tone": "buy"
+     },
      {
       "kind": "signal",
       "code": "MACD_DEAD_CROSS",
@@ -4930,7 +4939,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4996,8 +5005,8 @@
    "counter": {
     "side": "",
     "side_label": "관망",
-    "counter_argument": "MACD 데드크로스 — 시그널 하향 이탈",
-    "counter_count": 9,
+    "counter_argument": "주봉 12주 저점 회복 — 주봉 12주 저점 1.15 스윕 회복",
+    "counter_count": 10,
     "risks": [
      "거시 충격 경계 · 미10년물 금리 일간 +14.4bp 급변 (5.200%)",
      "거시 충격 경계 · WTI 원유 일간 +5.61% 급변 (80.64)"
@@ -5034,7 +5043,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5773,7 +5782,7 @@
     "return_pct": -0.4,
     "pnl_usd": -280.0,
     "alert": "12/21 바닥 매수 3점",
-    "asof": "2027-01-01 08:58 KST",
+    "asof": "2027-01-01 10:59 KST",
     "unit": "USD/CAD",
     "target1": 0.7057,
     "target2": 0.71815,
@@ -5797,7 +5806,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5944,7 +5953,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6817,7 +6826,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6965,7 +6974,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7542,13 +7551,13 @@
     "hold": false
    },
    "reasons": {
-    "summary": "바닥 매수 8점(기준 3점) — 주봉 12주 저점 2.69 스윕 회복 · 20일 저점 2.69 스윕 회복 · 60일 저점 2.69 스윕 회복.",
+    "summary": "바닥 매수 8점(기준 3점) — 주봉 12주 저점 2.60 스윕 회복 · 20일 저점 2.69 스윕 회복 · 60일 저점 2.69 스윕 회복.",
     "items": [
      {
       "kind": "signal",
       "code": "WEEKLY_SPRING_12W",
       "label": "주봉 12주 저점 회복",
-      "text": "주봉 12주 저점 2.69 스윕 회복",
+      "text": "주봉 12주 저점 2.60 스윕 회복",
       "score": 2,
       "side": "buy",
       "tone": "buy"
@@ -7787,7 +7796,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7934,7 +7943,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8780,7 +8789,7 @@
     "return_pct": 0.28,
     "pnl_usd": 77.5,
     "alert": "12/16~17 바닥 매수 3점",
-    "asof": "2027-01-01 08:58 KST",
+    "asof": "2027-01-01 10:59 KST",
     "unit": "¢/bu",
     "target1": 600.25,
     "target2": 729.5,
@@ -8804,7 +8813,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8951,7 +8960,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9795,7 +9804,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9943,7 +9952,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10759,7 +10768,7 @@
     "return_pct": -1.63,
     "pnl_usd": -1071.0,
     "alert": "12/09 ★ 고순도 상승 신호 4.5점",
-    "asof": "2027-01-01 08:58 KST",
+    "asof": "2027-01-01 10:59 KST",
     "unit": "USD/AUD",
     "target1": 0.665,
     "target2": 0.6715,
@@ -10783,7 +10792,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10930,7 +10939,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11542,14 +11551,19 @@
    "contract": "BTCF27",
    "next_contract": "BTCG27",
    "kiwoom_code": "BTCF27",
-   "price": 49500,
-   "price_fmt": "49,500",
-   "prev_close": 48460,
-   "change_pct": 2.15,
+   "price": 49365,
+   "price_fmt": "49,365",
+   "prev_close": 49400,
+   "change_pct": -0.07,
    "price_date": "2027-01-01",
    "price_basis": "판정 엔진 종가",
    "change_spliced": false,
-   "live": null,
+   "live": {
+    "price": 49500,
+    "fmt": "49,500",
+    "time": "2027-01-01 09:01:39 KST",
+    "note": ""
+   },
    "remaining_days": 19,
    "rollover_status": "rolled",
    "verdict": {
@@ -11559,10 +11573,10 @@
     "tone": "buy",
     "grade": "일반 변곡",
     "score": {
-     "buy": 6,
+     "buy": 5,
      "sell": 0,
      "threshold": 3,
-     "allowed": 6
+     "allowed": 5
     },
     "high_purity": false,
     "purity_sides": [],
@@ -11570,7 +11584,7 @@
     "hold": false
    },
    "reasons": {
-    "summary": "바닥 매수 6점(기준 3점) — 주봉 12주 저점 44035.00 스윕 회복 · 20일 저점 44035.00 스윕 회복 · 60일 저점 44035.00 스윕 회복.",
+    "summary": "바닥 매수 5점(기준 3점) — 주봉 12주 저점 44035.00 스윕 회복 · 20일 저점 44035.00 스윕 회복 · 60일 저점 44035.00 스윕 회복.",
     "items": [
      {
       "kind": "signal",
@@ -11600,40 +11614,31 @@
       "tone": "buy"
      },
      {
-      "kind": "signal",
-      "code": "BULLISH_DIVERGENCE_RSI",
-      "label": "RSI 상승 다이버전스",
-      "text": "RSI14 저점 상승 반전",
-      "score": 1,
-      "side": "buy",
-      "tone": "buy"
-     },
-     {
       "kind": "indicator",
       "code": "MACD",
       "label": "MACD 12,130,9",
-      "text": "히스토그램 811 · 시그널 위(강세)",
+      "text": "히스토그램 977 · 시그널 위(강세)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "CCI",
       "label": "CCI 90",
-      "text": "-271.5 · 침체(-100↓) (전일 -115.6)",
+      "text": "-265.9 · 침체(-100↓) (전일 -109.6)",
       "tone": "buy"
      },
      {
       "kind": "indicator",
       "code": "RSI",
       "label": "RSI 14",
-      "text": "42.6 · 중립 (전일 39.3)",
+      "text": "42.2 · 중립 (전일 42.3)",
       "tone": "flat"
      },
      {
       "kind": "indicator",
       "code": "MA",
       "label": "이동평균 이격",
-      "text": "20일 4.0% · 60일 -24.0% · 200일 -29.1%",
+      "text": "20일 4.1% · 60일 -23.5% · 200일 -29.2%",
       "tone": "sell"
      },
      {
@@ -11701,7 +11706,7 @@
      "p10_fmt": "44,897",
      "p90_fmt": "53,825",
      "up_pct": 34.3,
-     "chg_pct": -0.3,
+     "chg_pct": -0.1,
      "down_pct": 65.7,
      "flat_pct": 0.0,
      "hit_pct": 48.2,
@@ -11723,7 +11728,7 @@
      "p10_fmt": "41,415",
      "p90_fmt": "60,061",
      "up_pct": 67.4,
-     "chg_pct": -0.6,
+     "chg_pct": -0.3,
      "down_pct": 32.6,
      "flat_pct": 0.0,
      "hit_pct": 47.6,
@@ -11745,7 +11750,7 @@
      "p10_fmt": "33,068",
      "p90_fmt": "77,218",
      "up_pct": 49.3,
-     "chg_pct": -8.6,
+     "chg_pct": -8.3,
      "down_pct": 50.7,
      "flat_pct": 0.0,
      "hit_pct": 56,
@@ -11757,14 +11762,14 @@
    },
    "levels": {
     "support": 44035,
-    "resistance": 59425,
-    "stop": 41417,
+    "resistance": 54425,
+    "stop": 41405,
     "low_20": 44035,
-    "high_20": 59425,
+    "high_20": 54425,
     "low_60": 44035,
-    "high_60": 87040,
-    "atr14": 5235,
-    "atr_pct": 10.58
+    "high_60": 85855,
+    "atr14": 5260,
+    "atr_pct": 10.66
    },
    "oi": {
     "date": "2026-12-21",
@@ -11789,11 +11794,11 @@
     "contract": "BTCG27",
     "entry_date": "2026-12-18",
     "entry_price": 45500.0,
-    "price": 49570.0,
-    "return_pct": 8.95,
-    "pnl_usd": 20350.0,
+    "price": 49365.0,
+    "return_pct": 8.49,
+    "pnl_usd": 19325.0,
     "alert": "12/17 바닥 매수 6점",
-    "asof": "2027-01-01 08:58 KST",
+    "asof": "2027-01-01 10:59 KST",
     "unit": "USD/BTC",
     "target1": 62515.0,
     "target2": 87700.0,
@@ -11817,7 +11822,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -11863,25 +11868,25 @@
     },
     "s2_confirm": {
      "title": "② 변곡 확인 가격",
-     "break_up": 59425,
-     "break_up_fmt": "59,425",
+     "break_up": 54425,
+     "break_up_fmt": "54,425",
      "break_down": 44035,
      "break_down_fmt": "44,035",
-     "invalidation": 41417,
-     "invalidation_fmt": "41,417",
-     "text": "종가가 저항 59,425 을 넘어서면 상승 변곡 확인 · 지지 44,035 이탈은 하단 붕괴 · 무효선 41,417 이탈이면 매수 판단을 철회합니다."
+     "invalidation": 41405,
+     "invalidation_fmt": "41,405",
+     "text": "종가가 저항 54,425 을 넘어서면 상승 변곡 확인 · 지지 44,035 이탈은 하단 붕괴 · 무효선 41,405 이탈이면 매수 판단을 철회합니다."
     },
     "s3_entry": {
      "title": "③ 실제 진입 신호",
-     "on": true,
-     "status": "진입",
-     "summary": "진입 조건 충족 — 점수 6점 · 거시·수급 지지 · 손익비 1.23",
+     "on": false,
+     "status": "미충족",
+     "summary": "미충족 — 손익비 조건이 받쳐 주지 않습니다.",
      "checks": [
       {
        "label": "점수",
        "ok": true,
        "required": true,
-       "detail": "6 / 기준 3점"
+       "detail": "5 / 기준 3점"
       },
       {
        "label": "고순도",
@@ -11903,9 +11908,9 @@
       },
       {
        "label": "손익비",
-       "ok": true,
+       "ok": false,
        "required": true,
-       "detail": "1.23 / 기준 1.2"
+       "detail": "0.64 / 기준 1.2"
       }
      ],
      "note": "점수·고순도·거시·수급·손익비를 모두 통과해야 「진입」으로 표기합니다(판정 방향과 매매 지시는 별개)."
@@ -11914,8 +11919,8 @@
    "counter": {
     "side": "buy",
     "side_label": "매수",
-    "counter_argument": "이동평균 이격 — 20일 4.0% · 60일 -24.0% · 200일 -29.1%\n이 근거는 지금 매수 판단과 반대 방향입니다. 이것이 살아 있으면 판단의 신뢰도가 떨어집니다.",
-    "counter_count": 1,
+    "counter_argument": "손익비 미달 — 0.64 — 기준 1.2 에 못 미칩니다. 목표까지 거리가 손절 거리보다 짧습니다.",
+    "counter_count": 2,
     "risks": [
      "거시 충격 경계 · 미10년물 금리 일간 +14.4bp 급변 (5.200%)",
      "거시 충격 경계 · WTI 원유 일간 +5.61% 급변 (80.64)"
@@ -11925,8 +11930,8 @@
       {
        "kind": "price",
        "label": "무효화 가격선",
-       "value": 41417,
-       "text": "종가가 41,417 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
+       "value": 41405,
+       "text": "종가가 41,405 을 아래로 이탈하면 이 판단을 즉시 철회합니다."
       },
       {
        "kind": "macro",
@@ -11953,9 +11958,9 @@
        "text": "COT 52주 백분위가 지금 72.3% 인데 50% 위로 회복하면 바닥 근거가 사라집니다."
       }
      ],
-     "text": "종가가 무효선 41,417 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
-     "price": 41417,
-     "price_fmt": "41,417"
+     "text": "종가가 무효선 41,405 을 이탈하거나 달러·금리·VIX 가 위 조건대로 역행하면 매수 판단은 무효입니다.",
+     "price": 41405,
+     "price_fmt": "41,405"
     },
     "note": "반대 근거와 무효 조건을 먼저 읽고, 하나라도 살아 있으면 진입하지 않습니다."
    },
@@ -11964,7 +11969,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11985,7 +11990,7 @@
      {
       "name": "필수 필드 · price",
       "ok": true,
-      "detail": "49500",
+      "detail": "49365",
       "hard": true,
       "data": true,
       "info": false
@@ -12137,7 +12142,7 @@
      {
       "name": "지지 < 현재가",
       "ok": true,
-      "detail": "44035 < 49500",
+      "detail": "44035 < 49365",
       "hard": false,
       "data": false,
       "info": true
@@ -12145,7 +12150,7 @@
      {
       "name": "현재가 < 저항",
       "ok": true,
-      "detail": "49500 < 59425",
+      "detail": "49365 < 54425",
       "hard": false,
       "data": false,
       "info": true
@@ -12174,20 +12179,20 @@
    },
    "entry": {
     "side": "buy",
-    "on": true,
+    "on": false,
     "purity": false,
-    "score": 6,
+    "score": 5,
     "threshold": 3,
     "macro_opp": 0,
     "flow_opp": 0,
-    "rr": 1.23,
+    "rr": 0.64,
     "rr_min": 1.2,
     "checks": [
      {
       "label": "점수",
       "ok": true,
       "required": true,
-      "detail": "6 / 기준 3점"
+      "detail": "5 / 기준 3점"
      },
      {
       "label": "고순도",
@@ -12209,12 +12214,12 @@
      },
      {
       "label": "손익비",
-      "ok": true,
+      "ok": false,
       "required": true,
-      "detail": "1.23 / 기준 1.2"
+      "detail": "0.64 / 기준 1.2"
      }
     ],
-    "summary": "진입 조건 충족 — 점수 6점 · 거시·수급 지지 · 손익비 1.23",
+    "summary": "미충족 — 손익비 조건이 받쳐 주지 않습니다.",
     "note": ""
    },
    "lock": {
@@ -12359,14 +12364,14 @@
     "side": "buy",
     "direction_label": "천장(매도 변곡)",
     "base": null,
-    "elapsed": 8,
+    "elapsed": 9,
     "hazard_10d": {
-     "prob_pct": 20.5,
-     "pct_rank": 38.8,
+     "prob_pct": 20.3,
+     "pct_rank": 37.7,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": 0.306,
-     "hold_days": 8,
+     "s_norm": 0.2798,
+     "hold_days": 9,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
      "bucket_index": 0,
@@ -12374,10 +12379,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1639,
-     "10": 0.2851,
-     "20": 0.4871,
-     "30": 0.6229
+     "5": 0.1622,
+     "10": 0.2826,
+     "20": 0.483,
+     "30": 0.6186
     },
     "prob_base": {
      "5": 0.1733,
@@ -12386,14 +12391,14 @@
      "30": 0.702
     },
     "upside": {
-     "0.25": 59185.64123,
-     "0.5": 68347.734285,
-     "0.75": 81174.664563
+     "0.25": 59096.261244,
+     "0.5": 68301.508367,
+     "0.75": 81136.252927
     },
     "upside_atr": {
      "0.25": 1.85,
      "0.5": 3.6,
-     "0.75": 6.05
+     "0.75": 6.04
     },
     "window": {
      "p10": 4.2,
@@ -12403,17 +12408,17 @@
      "p90": 66.1
     },
     "race": {
-     "t1_first": 0.409,
-     "stop_first": 0.591,
-     "n": 2792,
+     "t1_first": 0.404,
+     "stop_first": 0.596,
+     "n": 2870,
      "dist": {
-      "t1_atr": 2.49,
-      "stop_atr": 1.26
+      "t1_atr": 2.5,
+      "stop_atr": 1.23
      }
     },
     "race2": {
-     "t2_first": 0.257,
-     "stop_first": 0.739
+     "t2_first": 0.254,
+     "stop_first": 0.742
     },
     "levels": {
      "target1": 62515.0,
@@ -12790,7 +12795,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -12937,7 +12942,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -13773,7 +13778,7 @@
     "return_pct": 7.03,
     "pnl_usd": 6250.0,
     "alert": "12/01 상승 신호 5.5점",
-    "asof": "2027-01-01 08:58 KST",
+    "asof": "2027-01-01 10:59 KST",
     "unit": "USD/oz",
     "target1": 973.0,
     "target2": 1019.0,
@@ -13797,7 +13802,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -13945,7 +13950,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -14801,7 +14806,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -14948,7 +14953,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -15764,7 +15769,7 @@
     "return_pct": 3.56,
     "pnl_usd": 4999.54,
     "alert": "12/18 바닥 매수 4.5점",
-    "asof": "2027-01-01 08:58 KST",
+    "asof": "2027-01-01 10:59 KST",
     "unit": "pt",
     "target1": 22805.4,
     "target2": 25072.25,
@@ -15787,7 +15792,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-01 09:37 KST"
+    "checked_at": "2027-01-01 11:04 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -15928,7 +15933,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-01 09:37 KST",
+    "checked_at": "2027-01-01 11:04 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
