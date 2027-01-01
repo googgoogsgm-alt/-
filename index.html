@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🐉 👾 ⚔️ (?v=190) 독도 해식동굴 대확장 · 자연 동굴 · 몬스터 전투 · 보상 — 회장님 지시(2027-01-01 21:2x): "동굴이 너무 작아 한사람 지나 가기도 어려워 크게 확장 하고 괴물도 등장 시켜서 싸움에서 이기면 보상도 지급 해" · "동굴 모양도 복도 식으로 만들지 말고 자연 동굴로 바꿔" ① 대확장 — 칸 간격 2.4→6.6m(충돌 기준 복도 6.0m · 유기적 벽 굴곡 포함 최소 5.5m) · 천장 3.15→5.9m(요철 최소 5.52m) · 스위치·상자·출구·수정 장벽·수호 수정·미니맵·충돌·레이캐스트 전면 재좌표 · 11×11 BFS 121/121 유지 · 3인칭 카메라 3.6m 뒤·약 2.06m 위 ② 자연 해식동굴 — 소음 변위 유기적 바위 벽(InstancedMesh 2~3종 · 아래 3m 는 충돌면 ±0.22m · 위는 안쪽으로 기우는 둥근 금고) · 위로 퍼지는 자연석 기둥(90° 모서리 필렛) · 곡면 천장 곰면 돔 + 스위치·상자·출구·보스방 그로토 돔 · 종유석(끝 높이 ≥4.55m) · 석순 · 벽 밑동 바위 · 현무석 리브 아치 · 바닥 알은 물결·물웅덩이 반짝임 · 청록빛 동굴 안개 · 벽에 박힌 큰 수정 클러스터(터치 반짝임 유지) — 전부 InstancedMesh 드로우콜 최소·dokdo_low_fx=1 축소 ③ 몬스터 — 수정 골렘 · 해식 슬라임 · 번개 가오리 결정체(HP 90 · +15 DKD 1일 1회) + 수정 드래곤 군주 보스(HP 220 · +50 DKD 1일 1회) · 머리 위 HP 바+이름(14m 안) · 직접 터치 또는 「⚔️ 공격 · Attack」 문맥 단추(5.8m) · 무기 등급 피해 20/32/50/80/120 · 반격 예고 0.55s 고리→타격(일반 8~12 · 보스 16 · 1.8s 간격) · 플레이어 HP 100 바(전투 중에만) · HP 0 → 입구 귀환·100 HP · 처치 연출(무지개·금빛 파편·충격파·차임·토스트) · HUD 「👾 n/4」 · 저장 mos[0..2]·boss · 전투 FX 벽시계 만료·종료 시 정리 · LAZY_VER 189→190 -->
 <!-- ⚔️👁 (?v=189) 검기 잔상 잔류 버그 수정 + 동굴 1인칭↔3인칭 시점 단추 + 동굴 위 본관 HUD 정리 — 회장님 실기기 제보(2027-01-01 17:13·19:38): "검기가 남아 안 없어져" · "시점 버튼 없어" · ① 근본 원인: slashFxBuild 가 만든 그룹(G)을 진행 객체 u 가 몰라(u.g 없음) → slashFxStep 첫 줄 u.g.position 이 매 프레임 TypeError(조용히 삼켜짐)로 검기가 제자리에 얼어붙고, 수명이 끝나도 slashFxDispose 의 u.g.parent.remove 가 건너뛰어져 고아 그룹(초승달·빛기둥·링·별)이 장면에 영구 잔류 → u.g=G(비열거 defineProperty) 연결 + 모든 제거 경로에서 u.g·f.g 그룹을 장면에서 직접 remove(이중 안전) + 동시 검기 3개 상한(넘치면 가장 오래된 것부터 깨끗이 제거) + 벽시계(performance.now) 만료 life+0.25초(탭 숨김·프레임 정지·동굴/분점/미래관/활공 화면 전환으로 slashTick 이 멈춰도 반드시 소멸) + 구역 전환(setActiveZone)·순간이동(teleport)·모달(showOverlay)·탭 숨김(visibilitychange)·동굴 입장 때 즉시 정리(slashPurgeField) + 동굴 검기(caveSlashTick·caveSpawnSlashFx)에도 같은 수정·3개 상한·벽시계 만료·cavePurgeFx ② 동굴 우상단 「🔦 불빛」 아래 「👁 3인칭 · 3rd Person」 ↔ 「👁 1인칭 · 1st Person」 단추 — 입장 기본 1인칭 유지 · 3인칭은 본관 내 아바타(회장님 토끼+신화 성검·오라)를 동굴 씬에 잠시 빌려와 플레이어 뒤 2.45m·위 약 1.7m 추격 카메라(벽 격자 0.20m 여유로 최대 거리 당김 — 벽 밖으로 절대 안 나감) · 걷기 애니메이션(animateFigure)·오라/손 소품 틱(auraTick) 재사용 · 검기 ⚔️ 베기는 양 시점 모두 동작(3인칭은 검기를 0.40배·2.0m 앞으로 키워 보이게) · 동굴을 닫으면 아바타의 원래 부모·위치·회전·크기·보이기를 100% 복원 ③ 동굴이 열려 있는 동안 본관 HUD(#top·#chat·#near·#hint·#zoom-pill·#first-visit·#lcBar 등)를 body.cave-open CSS 로 숨겨 미니맵 뒤 KO·조이스틱 뒤 채팅이 비치지 않게(닫으면 즉시 복원) ④ ?v=188 성검 +z 앞쪽 배치·4단계 스케일업 검기·데이터 JSON 10종 무변경 · build.py LAZY_VER 188→189 -->
 <!-- ⚔️ (?v=188) 성검 앞쪽 배치·동굴 수정 베기·필드 검기 — 회장님 지시(2027-01-01 16:34~16:38): 실기기 캡처(오른손 신화 성검) "칼을 뒤에 두지 말고 앞에 위치 하게해" + "🔥 1번(동굴 베기) + 2번(어디서든 휘두르기) 둘 다 한 번에 넣기!" + "성검 아닌 다른것도 단계별로 기와 임펙트가 휘황찬란하게 커지게 해" ① 왕실 마법 손 소품 4종(실버 완드·골드 셉터·프리즘 수정봉·신화 성검)을 아바타 **앞쪽(+z)** 고정 배치 — AURA_HAND_POSE 를 팔 피벗 기준 rig 오프셋으로 바꾸고 arm 회전의 역회전(auraHandPlace)으로 매 프레임 배치 → 걷기·인사로 팔을 흔들어도 소품은 몸통(앞면 0.175)·머리(0.285)보다 앞 z≈0.22~0.54 에 뜨고, 바깥쪽 x≤−0.34 로 얼굴·선글라스·몸통을 가리지 않는다(신화 성검 잔상·후광 포함) ② 필드 필살기 「⚔️ 휘두르기」(#btn-slash · 오른쪽 단추 줄 맨 위 · body.slash-ready) — 무기를 들고 있을 때만 표시, 모달·동굴·식당 쟁반·탑승·Zen·활공·타워전경·분점·영화관에서는 숨김 · 탭 시 0.55초 쿨타임 · 오른팔 치켜들기→앞으로 크게 내려베기 스윙(slashApplyPose) · 4단계 스케일업 검기(SLASH_TIER): 실버(슬림 청백 초승달 1겹·바닥 링 1·별 8·차임음) → 골드(더 넓은 황금 초승달+잔상·별빛 링·바닥 충격파 2겹·별 14·골드 벨 화음) → 프리즘(큰 무지개 초승달 3장·회전 프리즘 링 2·무지개 프리즘 파동 2·별 24·별똥별 6·아르페지오) → 신화(초대형 무지개·황금 초승달 4장이 전방 9.6m 돌진·프리즘 링 3·프리즘 파동 2+금빛 링 2·천상 빛기둥·별 40·별똥별 14·섬광·화면 진동 120ms·신화 팡파르) · 저사양 dokdo_low_fx=1 은 단계 비율 유지·파티클/광채만 축소 ③ 1층 보물찾기 미수령 보물이 12m 안이면 "근처에 보물 반응! ✨" 토스트 + 보물 자리 빛기둥·링 펄스(slashTreasureSense) ④ 독도 해식동굴(dokdo_cave_maze.js) — 복도에 빛나는 수정 장벽 2곳(수정 기둥 7~9개+봉인 평면+후광 · 통행 차단 · 2.0m 근접 시 문맥 단추 「⚔️ 베기 · Slash」) + 출구 앞 칸에 거대 수호 수정 1개 · 무기 등급(silver/gold/prism/mythic — 없으면 기본 손빛)에 맞춘 같은 4단계 검기 이펙트·파쇄 파편 폭발·효과음 · 수정 장벽은 무기 보유 시 1방(신화는 일격 연출)·무기 없는 방문객도 2방이면 확실히 부서져 막히지 않음 · 거대 수호 수정은 신화 1방·다른 무기 2방·맨손 3방 · 보상 수정 장벽 +10 DKD(개당 1일 1회)·거대 수호 수정 +20 DKD(1일 1회) — localStorage dokdo_cave_maze_v1 의 seal/guard 필드에 날짜별 저장 · 스위치 3·보물상자 3·출구·121/121 BFS 연결성 100% 보존 ⑤ 무변경: 데이터 JSON 10종·fishing_derby.html·?v=184 퀘스트 로직·3층 연구실/미래관·tmp/gallery-pnl-safe · build.py LAZY_VER 187→188 -->
 <!-- 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 — 회장님 지시(2027-01-01 10:00~10:03) "독도에 굴을  미로 처럼 만들어서 재미 있는 게임을 한번 구성 해" · "두개를 함께 넣어"(① 보물찾기 & 스위치 탈출 · 제한시간 없음 힐링+탐험 ② 어둠 속 횃불 미로 · 손전등+야광 광석 · 스릴 가득) · "클릭 단추도  해당 위치에 맞춰 나타나게 해 나머지는 숨겨" · "스마트폰 이 버벅 거리지는 않지?" ① 입구 — 독도 섬 남쪽 해안 탐방로 바깥 바다 쪽에 야광 수정 아치·해식동굴 어귀(dokdo_walk.js dkBuildCaveEntrance) + 「🕳️ 동굴 미로 입장」 단추는 독도 섬(body.dk-island)에서만 보임(1층 중앙홀·해변데크·식당·연락선·2·3층 숨김) ② 지연 청크 js/dokdo_cave_maze.js?v=186 — 입장 단추를 눌러 동굴에 들어갈 때만 로드. 동굴이 열려 있는 동안 본관 animate() 는 caveMazeFrame() 이 화면을 맡아 본관 렌더·틱을 멈춘다(모바일 GPU 절약). 닫으면 씬·렌더러 dispose 후 본관 즉시 복귀 · 상시 루프 0 · localStorage 'dokdo_low_fx'==='1' 이면 파티클·광원·해상도 축소 ③ 자체 THREE 1인칭 3D 해식동굴 — 11×11 격자 완전 미로(재귀 백트래커 · KST 날짜 시드 = 매일 새 미로 · 고정 시드 아님) · 바위 벽 InstancedMesh 1 드로우콜 · 천장 3.15m · 야광 광석·무지개 수정 클러스터(InstancedMesh + 가산 Points 빛무리) · 손전등 SpotLight + 빛기둥 콘 · 가장 가까운 발광체에 재배치되는 다이내믹 포인트라이트 2개 · 부유 먼지 ④ 기믹 — 🔦 불빛 보통→강하게→끔 토글 · 고대 물개 스위치 3곳(근처에서만 「🔘 스위치 켜기」 문맥 단추) · 숨겨진 DKD 보물상자 3곳(근처에서만 「💎 상자 열기」 · +10 DKD 1일 1회 상자별) · 3/3 → 황금 문 개방 → 「🚪 황금 문 통과」 → 무지개 프리즘 축하 + +30 DKD(1일 1회) + clears·bestSteps 저장(localStorage 'dokdo_cave_maze_v1') + dokdo_quest_v1 '🏝️ 독도 섬·등대 탐방' 자동 완료(questEvent('dokdo')) ⑤ 미니맵(안개 걷힘 — 지나간 길·켠 스위치·연 상자만) · 좌하단 조이스틱(상하 이동·좌우 회전) + 화면 끌기 시점 · 우하단 문맥 단추(스위치/상자/출구 근접 시에만) · 우상단 「← 독도 섬으로」 · KO·EN 병기 · 「무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님」 ⑥ BFS 로 입구→스위치 3·상자 3·출구 100% 연결 검증(__gallery.cave.verify) · ?v=184 퀘스트·?v=185 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 185→186 -->
@@ -4834,7 +4835,14 @@
   #caveMaze{position:fixed;inset:0;z-index:40;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
   #caveMaze.hidden{display:none}
   body.cave-open #scene{cursor:default}
-  #caveVignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 44%,rgba(0,0,0,.30) 76%,rgba(0,0,0,.66) 100%)}
+  #caveVignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 44%,rgba(0,0,0,.30) 76%,rgba(0,0,0,.66) 100%);transition:box-shadow .18s ease}
+  /* 👾 (?v=190) 피격 붉은 비네트 + 전투 중에만 보이는 내 체력 바 */
+  #caveVignette.hurt{box-shadow:inset 0 0 120px 36px rgba(255,45,60,.6)}
+  #caveHp{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);width:176px;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+  #caveHp.hidden{display:none}
+  #caveHpLabel{font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 5px #000,0 0 10px rgba(255,80,110,.6);letter-spacing:.2px;font-variant-numeric:tabular-nums}
+  #caveHpBar{width:100%;height:11px;border-radius:999px;background:rgba(4,10,20,.82);border:1px solid rgba(255,150,170,.75);box-shadow:0 0 12px rgba(255,70,110,.35),inset 0 0 6px rgba(0,0,0,.7);overflow:hidden}
+  #caveHpFill{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff5d7a,#ff8fa8);box-shadow:0 0 10px rgba(255,120,150,.75);transition:width .18s ease}
   #caveTitle{max-width:152px;text-align:right;color:#c9efff;font-size:9px;font-weight:800;line-height:1.32;letter-spacing:.2px;opacity:.86;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8);word-break:keep-all;margin-top:1px}
   #caveMiniWrap{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
   #caveMini{width:92px;height:92px;border-radius:13px;border:1px solid rgba(120,220,255,.55);background:rgba(4,10,22,.78);box-shadow:0 0 14px rgba(40,190,255,.28),inset 0 0 12px rgba(0,0,0,.6)}
@@ -5685,14 +5693,14 @@
 <div id="questParty" class="q-party hidden" aria-hidden="true"></div>
 
 <!-- 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 입장 단추 — 독도 섬(body.dk-island)에서만 보이고 나머지 구역에서는 숨김 -->
-<button type="button" id="caveEnterBtn" aria-haspopup="dialog" title="🕳️ 독도 해식동굴 횃불·보물 미로 — 무료 체험 · 고대 물개 스위치 3개를 켜고 황금 문을 지나 탈출!"><span aria-hidden="true">🕳️</span>동굴 미로 입장 <em>Cave Maze</em></button>
+<button type="button" id="caveEnterBtn" aria-haspopup="dialog" title="🕳️ 독도 해식동굴 자연 동굴 탐험 — 무료 체험 · 몬스터를 물리치고 보상을 얻고 고대 물개 스위치 3개를 켜고 황금 문을 지나 탈출!"><span aria-hidden="true">🕳️</span>동굴 미로 입장 <em>Cave Maze</em></button>
 
 <!-- 🕳️ (?v=186) 독도 해식동굴 미로 — 지연 청크 js/dokdo_cave_maze.js?v=186 가 그리는 전체 화면 3D 씬 + HUD -->
 <div id="caveMaze" class="hidden" role="dialog" aria-modal="true" aria-label="독도 해식동굴 횃불·보물 미로 · Dokdo Sea-Cave Maze">
   <div id="caveVignette"></div>
   <div id="caveMiniWrap">
     <canvas id="caveMini" width="184" height="184" aria-label="동굴 미니맵"></canvas>
-    <div id="caveStats"><span id="caveSwN">🔘 0/3</span><span id="caveChN">💎 0/3</span><span id="caveSlN">💠 0/3</span><span id="caveStN">🚶 0</span></div>
+    <div id="caveStats"><span id="caveSwN">🔘 0/3</span><span id="caveChN">💎 0/3</span><span id="caveSlN">💠 0/3</span><span id="caveMosN">👾 0/4</span><span id="caveStN">🚶 0</span></div>
   </div>
   <div id="caveRight">
     <button type="button" id="caveClose" aria-label="동굴에서 나가 독도 섬으로">← 독도 섬으로 <em>Island</em></button>
@@ -5700,7 +5708,8 @@
     <button type="button" id="caveView" aria-label="동굴 시점 전환 — 1인칭 ↔ 3인칭">👁 3인칭 · 3rd Person</button>
     <div id="caveTitle">🕳️ 독도 해식동굴 미궁 · Dokdo Sea-Cave Maze</div>
   </div>
-  <div id="caveHint">🕳️ 어둠 속 해식동굴 — 왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요 · 고대 물개 스위치 3개를 켜면 황금 문이 열립니다 · 빛나는 수정 장벽은 문맥 단추 「⚔️ 베기」로 부수세요 · 제한시간 없음</div>
+  <div id="caveHint">🕳️ 자연 해식동굴 — 왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요 · 몬스터는 직접 터치하거나 「⚔️ 공격」으로 물리치면 DKD 보상! · 고대 물개 스위치 3개를 켜면 황금 문이 열립니다 · 빛나는 수정 장벽은 「⚔️ 베기」로 · 제한시간 없음</div>
+  <div id="caveHp" class="hidden" aria-label="내 체력"><div id="caveHpLabel">❤️ 100 / 100</div><div id="caveHpBar"><i id="caveHpFill"></i></div></div>
   <div id="caveStick" aria-label="이동 조이스틱"><div id="caveStickKnob"></div></div>
   <button type="button" id="caveAct" class="hidden">🔘 스위치 켜기 · Switch</button>
   <div id="caveLegal">무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님<br><em>Free to play · DKD is an in-gallery point only · Not investment advice</em></div>
@@ -45495,7 +45504,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '189', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '190', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide', 'dokdo_walk'];
   var LAZY_PRESENT_FN = {
@@ -53519,17 +53528,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=189) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=189) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=189) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -54165,28 +54174,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=189) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=189) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=189) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=189) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=189) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=190) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════
      ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)
