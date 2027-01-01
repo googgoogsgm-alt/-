@@ -45,6 +45,7 @@ var CAVE_NEAR = 1.62;        /* 문맥 단추가 뜨는 거리(m) */
 var CAVE_STRIDE = 0.75;      /* 걸음 1보 = 0.75m */
 var CAVE_PAL = [0x22d3ee, 0x38bdf8, 0xa855f7, 0xe879f9, 0xf472b6, 0x2dd4bf, 0xfbbf24, 0x818cf8, 0x34d399];
 var CAVE_FLASH_LABEL = ['🔦 불빛 · 보통 · Normal', '🔦 불빛 · 강하게 · Strong', '🔦 불빛 · 끔 · Off'];
+var CAVE_VIEW_LABEL = ['👁 3인칭 · 3rd Person', '👁 1인칭 · 1st Person'];   /* 👁 (?v=189) 단추에 '누르면 바뀔 시점'을 적는다 */
 
 var CAVE_SAVE = { loaded: false, day: '', chest: [false, false, false], exit: false, clears: 0, bestSteps: 0, seal: [false, false], guard: false };
 
@@ -65,7 +66,9 @@ var CAVE = {
   haloPts: null, haloMat: null, crystalMesh: null, crystalCount: 0, clusterCount: 0,
   lights: [], startRing: null, t0: 0, elapsed: 0,
   seals: [], guardian: null, path: [], fx: [], frags: [], slashCd: 0, shakeT: 0, shakeAmp: 0, sealOcta: null, sealTex: null, sealCount: 0, slashes: 0, lastSlash: null,
-  el: {}, miniCtx: null
+  el: {}, miniCtx: null,
+  view: 0, av: null, walk: 0, avSpeed: 0, avPrevX: null, avPrevZ: null, maxFx: 3, camClamped: false, lastPurge: null,
+  sparkles: [], lastTap: null, ray: null, rayNdc: null, ac: null, crystalData: null, gemToastAt: -9
 };
 
 /* ── 브리지 헬퍼 (메인 스코프 window.__G 의 getter) ─────────────────────── */
@@ -472,6 +475,10 @@ function caveGlyphTex() {
    절차 3D 씬
    ══════════════════════════════════════════════════════════════════════════ */
 function caveDisposeScene() {
+  /* 👁 (?v=189) 빌려온 내 아바타는 씬을 버리기 전에 원래 자리로 복원 */
+  try { caveAvatarRestore(); } catch (eAvD) {}
+  /* 👆 (?v=189) 보석 반짝임 파티클 정리 */
+  try { for (var sp0 = 0; sp0 < CAVE.sparkles.length; sp0++) caveRemoveSparkle(CAVE.sparkles[sp0]); CAVE.sparkles = []; } catch (eSpD) {}
   /* 💠 ⚔️ (?v=188) 검기 FX(메인과 공유하는 지오메트리·텍스처)는 먼저 정리하고, 공유 표식이 붙은 오브젝트는 traverse dispose 에서 건너뛴다 */
   var tools = caveSlashTools(), i;
   for (i = 0; i < CAVE.fx.length; i++) { try { if (tools && tools.dispose) tools.dispose(CAVE.fx[i].u); } catch (eF) {} }
@@ -663,7 +670,7 @@ function caveBuildScene() {
   }
   crMesh.instanceMatrix.needsUpdate = true;
   if (crMesh.instanceColor) crMesh.instanceColor.needsUpdate = true;
-  scene.add(crMesh); CAVE.crystalMesh = crMesh; CAVE.crystalCount = crystals.length;
+  scene.add(crMesh); CAVE.crystalMesh = crMesh; CAVE.crystalCount = crystals.length; CAVE.crystalData = crystals;   /* 👆 (?v=189) 터치 반짝임용 */
 
   /* 빛무리(가산 Points) — 모든 수정 halo 를 1 드로우콜로 */
   var hg = new THREE.BufferGeometry();
@@ -931,12 +938,15 @@ function caveSpawnSlashFx(tierId, obj) {
   var u = fx.obj, p = CAVE.player;
   var yaw = Math.atan2(obj.x - p.x, obj.z - p.z);
   var dx = Math.sin(yaw), dz = Math.cos(yaw);
-  /* 1인칭 눈앞은 검기가 화면을 덮으므로 — 1.5m 앞에 놓고 전체를 0.22배로 줄인다(단계 비율은 그대로) */
-  var SC = 0.22;
+  /* 1인칭 눈앞은 검기가 화면을 덮으므로 — 1.5m 앞에 놓고 전체를 0.22배로 줄인다(단계 비율은 그대로)
+     👁 ⚔️ (?v=189) 3인칭에서는 카메라 뒤에서도 보이게 0.40배 · 2.0m 앞에 띄운다 */
+  var SC = CAVE.view === 1 ? 0.40 : 0.22;
+  var dist = CAVE.view === 1 ? 2.0 : 1.5;
+  u.g = fx.group;                                   /* ⚔️ (?v=189) 그룹 역참조 — 스텝·제거가 이 그룹을 움직이고 지운다 */
   u.dirX = dx; u.dirZ = dz;
-  u.baseX = p.x + dx * 1.5; u.baseY = 0; u.baseZ = p.z + dz * 1.5;
-  u.travel = u.travel * 0.22;
-  fx.group.position.set(u.baseX, 1.10, u.baseZ);
+  u.baseX = p.x + dx * dist; u.baseY = 0; u.baseZ = p.z + dz * dist;
+  u.travel = u.travel * SC;
+  fx.group.position.set(u.baseX, CAVE.view === 1 ? 1.14 : 1.10, u.baseZ);
   fx.group.rotation.y = yaw;
   fx.group.scale.setScalar(SC);
   /* 좁은 복도 1인칭 — 바닥 파동 링은 반지름을 0.34배로 줄이고 전체 밤기를 살짝 낮춘다(가산광이 좁은 화면에서 하얗게 날리지 않게) */
@@ -949,8 +959,15 @@ function caveSpawnSlashFx(tierId, obj) {
   }
   if (u.flash) u.flash.op *= 0.34;
   if (u.pillar) u.pillar.op *= 0.60;
+  try { fx.group.traverse(function (o) { if (o.userData) o.userData.sharedFx = true; }); } catch (eSf) {}
   CAVE.scene.add(fx.group);
-  CAVE.fx.push({ u: u, g: fx.group, age: 0, life: u.life });
+  /* ⚔️ (?v=189) 동시 검기 상한(3개) — 넘치면 가장 오래된 것부터 깨끗이 제거 */
+  while (CAVE.fx.length >= (CAVE.maxFx || 3)) {
+    var oldF = CAVE.fx.shift();
+    try { if (oldF.u) oldF.u.g = oldF.u.g || oldF.g; if (tools && tools.dispose) tools.dispose(oldF.u); } catch (eOld) {}
+    try { if (oldF.g && oldF.g.parent) oldF.g.parent.remove(oldF.g); } catch (eOldG) {}
+  }
+  CAVE.fx.push({ u: u, g: fx.group, age: 0, life: u.life, bornAt: caveWallNow() });
   if (u.lv >= 4 && !CAVE.lowFx) { CAVE.shakeT = 0.12; CAVE.shakeAmp = 0.05; }
   return u;
 }
@@ -969,7 +986,7 @@ function caveCrystalShatter(obj, mul) {
     m.position.set(base.x + (Math.random() - 0.5) * 1.25 * mul, 0.40 + Math.random() * 1.5 * mul, base.z + (Math.random() - 0.5) * 0.30);
     m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
     CAVE.scene.add(m);
-    CAVE.frags.push({ m: m, mat: mat, age: 0, life: 0.85 + Math.random() * 0.4,
+    CAVE.frags.push({ m: m, mat: mat, age: 0, life: 0.85 + Math.random() * 0.4, bornAt: caveWallNow(),
       vx: (Math.random() - 0.5) * 3.4 * mul, vy: 1.3 + Math.random() * 2.6, vz: (Math.random() - 0.5) * 3.4 * mul,
       rx: (Math.random() - 0.5) * 7, rz: (Math.random() - 0.5) * 7 });
   }
@@ -1041,10 +1058,13 @@ function caveSlashTick(dt) {
   var i;
   if (CAVE.slashCd > 0) CAVE.slashCd = Math.max(0, CAVE.slashCd - dt);
   var tools = CAVE.fx.length ? caveSlashTools() : null;
+  var nowMs = caveWallNow();
   for (i = CAVE.fx.length - 1; i >= 0; i--) {
     var f = CAVE.fx[i]; f.age += dt;
-    if (f.age >= f.life) {
-      try { if (tools && tools.dispose) tools.dispose(f.u); } catch (e1) {}
+    var wallGone = f.bornAt && (nowMs - f.bornAt) >= (f.life + 0.25) * 1000;
+    if (f.age >= f.life || wallGone) {
+      try { if (f.u) f.u.g = f.u.g || f.g; if (tools && tools.dispose) tools.dispose(f.u); } catch (e1) {}
+      try { if (f.g && f.g.parent) f.g.parent.remove(f.g); } catch (e1g) {}
       CAVE.fx.splice(i, 1); continue;
     }
     try { if (tools && tools.step) tools.step(f.u, f.age); } catch (e2) {}
@@ -1335,6 +1355,12 @@ function caveRunReset() {
   caveCrystalReset();
   cavePaintObjects();
   caveHudPaint(true);
+  /* 👁 ⚔️ (?v=189) 다시 도전 — 검기 정리 · 빌려온 아바타를 시작 칸으로 */
+  try { cavePurgeFx('run-reset'); } catch (ePr) {}
+  if (CAVE.av) {
+    CAVE.avPrevX = CAVE.player.x; CAVE.avPrevZ = CAVE.player.z; CAVE.avSpeed = 0; CAVE.walk = 0;
+    if (CAVE.av.grp) { CAVE.av.grp.position.set(CAVE.player.x, 0, CAVE.player.z); CAVE.av.grp.rotation.set(0, CAVE.player.yaw, 0); }
+  }
 }
 function caveHudPaint(force) {
   var el = CAVE.el;
@@ -1408,6 +1434,7 @@ function caveMiniDraw() {
    ══════════════════════════════════════════════════════════════════════════ */
 function caveMazeFrame(dt) {
   if (!CAVE.open) return false;
+  try { caveFxWallCheck(); } catch (eWc) {}   /* ⚔️ (?v=189) 벽시계 만료 — 프레임이 멈춰도 검기·파편이 남지 않는다 */
   if (document.hidden) return true;
   if (!CAVE.built || !CAVE.renderer) return true;
   dt = Math.min(dt || 0.016, 0.05);
@@ -1430,11 +1457,18 @@ function caveUpdate(dt) {
       caveMove(Math.sin(p.yaw) * sp * dt, Math.cos(p.yaw) * sp * dt);
     }
   }
-  /* ── 카메라 ── */
-  var bobY = Math.sin(CAVE.bob) * 0.032;
-  CAVE.camera.position.set(p.x, CAVE_EYE + bobY, p.z);
-  CAVE.camera.rotation.y = p.yaw + Math.PI;
-  CAVE.camera.rotation.x = p.pitch;
+  /* ── 카메라 — 1인칭(기본) ↔ 3인칭 추격(👁 단추 · ?v=189) ── */
+  if (CAVE.view === 1) {
+    caveUpdateThirdPerson(dt);
+  } else {
+    if (CAVE.av && CAVE.av.grp) CAVE.av.grp.visible = false;
+    var bobY = Math.sin(CAVE.bob) * 0.032;
+    CAVE.camera.position.set(p.x, CAVE_EYE + bobY, p.z);
+    CAVE.camera.rotation.y = p.yaw + Math.PI;
+    CAVE.camera.rotation.x = p.pitch;
+    CAVE.camera.rotation.z = 0;
+    CAVE.camClamped = false;
+  }
   /* ⚔️ (?v=188) 신화 성검 일격 — 가벼운 화면 진동(120ms) */
   if (CAVE.shakeT > 0) {
     CAVE.shakeT = Math.max(0, CAVE.shakeT - dt);
@@ -1444,6 +1478,8 @@ function caveUpdate(dt) {
   }
   /* 💠 ⚔️ (?v=188) 수정 장벽 · 거대 수호 수정 — 검기 FX · 파편 · 숨쉬기 */
   caveSlashTick(dt);
+  /* 👆 (?v=189) 보석 터치 반짝임 파티클 */
+  caveSparkleTick(dt);
   /* ── 손전등(횃불) ── */
   var fl = 1 + 0.045 * Math.sin(CAVE.elapsed * 17.3) + 0.03 * Math.sin(CAVE.elapsed * 7.1 + 1.3);
   var spot = CAVE.spot;
@@ -1452,6 +1488,14 @@ function caveUpdate(dt) {
     else if (CAVE.flash === 1) { spot.intensity = 5.2 * fl; spot.angle = 0.74; spot.distance = 32; }
     else { spot.intensity = 3.4 * fl; spot.angle = 0.62; spot.distance = 28; }
     if (CAVE.cone) { CAVE.cone.visible = CAVE.flash !== 2 && !CAVE.lowFx; CAVE.cone.material.opacity = CAVE.flash === 1 ? 0.17 * fl : 0.11 * fl; }
+  }
+  /* 👁 (?v=189) 3인칭 — 손전등을 카메라(내 뒤)가 아니라 내 몸 앞에서 앞쪽으로 비춘다(가까이 있는 내 등을 태워 하얗게 날리지 않게) */
+  if (CAVE.view === 1) {
+    if (spot) { spot.position.set(0.08, -0.06, -2.15); spot.target.position.set(0, -0.22, -6.4); }
+    if (CAVE.cone) CAVE.cone.position.set(0.04, -0.09, -4.44);
+  } else {
+    if (spot) { spot.position.set(0.14, -0.10, 0.05); spot.target.position.set(0, -0.30, -1); }
+    if (CAVE.cone) CAVE.cone.position.set(0, -0.10, -2.24);
   }
   /* ── 황금 문 개방 애니메이션 ── */
   if (CAVE.doorOpen && CAVE.doorT < 1) {
@@ -1560,21 +1604,33 @@ function caveOnStickUp(ev) {
 function caveOnCvDown(ev) {
   var t = ev.target;
   if (t !== CAVE.el.root && !(t && t.id === 'caveVignette')) return;
-  CAVE.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+  /* 👆 (?v=189) 탭/드래그 구분 — 12px 넘게 움직여야 시점 회전(드래그) 시작, 짧게 톡 누르면 3D 터치 */
+  CAVE.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, t: caveWallNow(), moved: false };
   try { CAVE.el.root.setPointerCapture(ev.pointerId); } catch (e) {}
 }
 function caveOnCvMove(ev) {
   var d = CAVE.drag; if (!d || ev.pointerId !== d.id) return;
   var dx = ev.clientX - d.x, dy = ev.clientY - d.y; d.x = ev.clientX; d.y = ev.clientY;
+  if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) > CAVE_TAP_MOVE) d.moved = true;
+  if (!d.moved) return;
   CAVE.player.yaw -= dx * 0.0048;
   CAVE.player.pitch = Math.max(-0.7, Math.min(0.7, CAVE.player.pitch - dy * 0.0032));
 }
-function caveOnCvUp(ev) { if (CAVE.drag && ev.pointerId === CAVE.drag.id) CAVE.drag = null; }
+function caveOnCvUp(ev) {
+  var d = CAVE.drag; if (!d || ev.pointerId !== d.id) return;
+  CAVE.drag = null;
+  var moved = Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy);
+  var held = caveWallNow() - d.t;
+  if (!d.moved && moved < CAVE_TAP_MOVE && held < CAVE_TAP_MS) {
+    try { caveTapAt(ev.clientX, ev.clientY); } catch (eT) {}
+  }
+}
 function caveOnKeyDown(ev) {
   if (!CAVE.open) return;
   var k = String(ev.key || '').toLowerCase();
   if (k === 'escape') { caveMazeClose(); return; }
   if (k === 'f') { caveFlashCycle(); return; }
+  if (k === 'v') { caveViewToggle(); return; }
   if (k === ' ' || k === 'enter') { if (!CAVE.won) { caveContextAct(); ev.preventDefault(); } return; }
   if (k === 'w' || k === 'a' || k === 's' || k === 'd' || k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright') {
     CAVE.keys[k] = true; ev.preventDefault();
@@ -1595,6 +1651,7 @@ function caveBindInput() {
     el.stick.addEventListener('pointercancel', caveOnStickUp);
     el.close.addEventListener('click', caveMazeClose);
     el.flash.addEventListener('click', function (ev) { ev.stopPropagation(); caveFlashCycle(); });
+    if (el.view) el.view.addEventListener('click', function (ev) { ev.stopPropagation(); caveViewToggle(); });
     el.act.addEventListener('click', function (ev) { ev.stopPropagation(); caveContextAct(); });
     if (el.winAgain) el.winAgain.addEventListener('click', function () { caveRunReset(); });
     if (el.winClose) el.winClose.addEventListener('click', caveMazeClose);
@@ -1610,6 +1667,330 @@ function caveFlashCycle() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
+   👁 ⚔️ (?v=189) 동굴 1인칭 ↔ 3인칭 시점 + 검기 벽시계 정리
+   · 회장님 제보(2027-01-01 19:38 실기기 캡처): "시점 버튼 없어" · "검기가 남아 안 없어져"
+   · 우상단 「🔦 불빛」 아래 「👁 3인칭 / 1인칭」 단추로 전환(입장 기본 1인칭 그대로).
+   · 3인칭: 본관의 내 아바타(회장님 토끼 + 신화 성검·오라)를 동굴 씬에 잠시 빌려와 플레이어 뒤 2.45m·위 약 1.7m
+     추격 카메라로 따라간다. 벽 격자(0.20m 여유)에 걸리면 카메라를 벽 앞까지 당겨 절대 벽 밖으로 나가지 않는다.
+     동굴을 닫을 때 아바타의 원래 부모·위치·회전·크기·보이기를 100% 복원한다.
+   ══════════════════════════════════════════════════════════════════════════ */
+function caveWallNow() {
+  try { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); } catch (e) { return Date.now(); }
+}
+function caveViewLabel() {
+  if (CAVE.el.view) CAVE.el.view.textContent = CAVE_VIEW_LABEL[CAVE.view === 1 ? 1 : 0];
+}
+function caveViewSet(v) {
+  CAVE.view = (v === 1) ? 1 : 0;
+  caveViewLabel();
+  if (CAVE.av && CAVE.av.grp) CAVE.av.grp.visible = (CAVE.view === 1);
+  if (CAVE.view === 1) { CAVE.avPrevX = CAVE.player.x; CAVE.avPrevZ = CAVE.player.z; CAVE.avSpeed = 0; }
+  CAVE.camClamped = false;
+  return CAVE.view;
+}
+function caveViewToggle() {
+  var v = caveViewSet(CAVE.view === 1 ? 0 : 1);
+  caveToast(v === 1 ? '👁 3인칭 시점 — 내 캐릭터를 뒤에서 따라갑니다 · 3rd Person'
+                     : '👁 1인칭 시점 — 내 눈으로 직접 봅니다 · 1st Person', 1700);
+  return v;
+}
+/* 내 아바타를 동굴 씬에 잠시 빌려온다 — 보이는 모습(토끼·성검·오라) 그대로, 원래 상태는 av 에 저장 */
+function caveAvatarBorrow() {
+  if (CAVE.av) return CAVE.av;
+  var g = caveBridge(), st = g.state;
+  var fig = st && st.fig, grp = fig && fig.group;
+  if (!grp || !CAVE.scene) return null;
+  CAVE.av = { grp: grp, fig: fig, parts: st.avatarParts || (fig && fig.parts) || null, parent: grp.parent || st.scene,
+    pos: grp.position.clone(), quat: grp.quaternion.clone(), scale: grp.scale.clone(), visible: grp.visible };
+  try { grp.traverse(function (o) { if (o.userData) o.userData.sharedFx = true; }); } catch (e1) {}
+  try { if (grp.parent) grp.parent.remove(grp); } catch (e2) {}
+  try { CAVE.scene.add(grp); } catch (e3) {}
+  grp.position.set(CAVE.player.x, 0, CAVE.player.z);
+  grp.rotation.set(0, CAVE.player.yaw, 0);
+  grp.scale.set(1, 1, 1);
+  grp.visible = (CAVE.view === 1);
+  CAVE.avPrevX = CAVE.player.x; CAVE.avPrevZ = CAVE.player.z; CAVE.avSpeed = 0; CAVE.walk = 0;
+  return CAVE.av;
+}
+/* 빌려온 아바타를 원래 자리(본관 씬·위치·회전·크기·보이기)로 100% 복원 */
+function caveAvatarRestore() {
+  var av = CAVE.av; if (!av) return false;
+  CAVE.av = null;
+  try { if (av.grp.parent) av.grp.parent.remove(av.grp); } catch (e1) {}
+  try {
+    av.grp.position.copy(av.pos);
+    av.grp.quaternion.copy(av.quat);
+    av.grp.scale.copy(av.scale);
+    av.grp.visible = av.visible;
+    if (av.parent) av.parent.add(av.grp);
+    else { var st = caveBridge().state; if (st && st.scene) st.scene.add(av.grp); }
+  } catch (e2) {}
+  return true;
+}
+/* ⚔️ (?v=189) 동굴 검기 벽시계 만료 — age 가 멈춰도(frames 0·탭 숨김) life+0.25초 뒤 반드시 지운다 */
+function caveFxWallCheck() {
+  if (!CAVE.fx.length && !CAVE.frags.length) return;
+  var nowMs = caveWallNow(), i, tools = null;
+  for (i = CAVE.fx.length - 1; i >= 0; i--) {
+    var f = CAVE.fx[i];
+    if (f.bornAt && (nowMs - f.bornAt) >= (f.life + 0.25) * 1000) {
+      if (!tools) tools = caveSlashTools();
+      try { if (f.u) f.u.g = f.u.g || f.g; if (tools && tools.dispose) tools.dispose(f.u); } catch (e1) {}
+      try { if (f.g && f.g.parent) f.g.parent.remove(f.g); } catch (e2) {}
+      CAVE.fx.splice(i, 1);
+    }
+  }
+  for (i = CAVE.frags.length - 1; i >= 0; i--) {
+    var fr = CAVE.frags[i];
+    if (fr.bornAt && (nowMs - fr.bornAt) >= (fr.life + 0.25) * 1000) {
+      try { if (fr.m && fr.m.parent) fr.m.parent.remove(fr.m); if (fr.mat && fr.mat.dispose) fr.mat.dispose(); } catch (e3) {}
+      CAVE.frags.splice(i, 1);
+    }
+  }
+}
+function cavePurgeFx(reason) {
+  var i, tools = CAVE.fx.length ? caveSlashTools() : null;
+  for (i = CAVE.fx.length - 1; i >= 0; i--) {
+    var f = CAVE.fx[i];
+    try { if (f.u) f.u.g = f.u.g || f.g; if (tools && tools.dispose) tools.dispose(f.u); } catch (e1) {}
+    try { if (f.g && f.g.parent) f.g.parent.remove(f.g); } catch (e2) {}
+  }
+  CAVE.fx = [];
+  for (i = CAVE.frags.length - 1; i >= 0; i--) {
+    var fr = CAVE.frags[i];
+    try { if (fr.m && fr.m.parent) fr.m.parent.remove(fr.m); if (fr.mat && fr.mat.dispose) fr.mat.dispose(); } catch (e3) {}
+  }
+  CAVE.frags = [];
+  for (i = CAVE.sparkles.length - 1; i >= 0; i--) { try { caveRemoveSparkle(CAVE.sparkles[i]); } catch (eSp) {} }
+  CAVE.sparkles = [];
+  CAVE.slashCd = 0; CAVE.shakeT = 0; CAVE.lastPurge = reason || '';
+  return 0;
+}
+/* 3인칭 카메라 충돌 — 벽 격자 + 미로 밖(반지름 0.20m 여유) */
+function caveCamBlocked(x, z) {
+  var N = CAVE_N, U = CAVE_U, S = CAVE.S;
+  if (!S) return true;
+  var cgx = Math.floor(x / U + N + 0.5), cgz = Math.floor(z / U + N + 0.5), gx, gz;
+  for (gz = cgz - 1; gz <= cgz + 1; gz++) for (gx = cgx - 1; gx <= cgx + 1; gx++) {
+    if (gx < 0 || gz < 0 || gx > 2 * N || gz > 2 * N) return true;
+    if (S[gz][gx] !== 1) continue;
+    var cx = caveGxX(gx), cz = caveGzZ(gz);
+    var hx = (gx % 2 === 0) ? CAVE_T / 2 : CAVE_P / 2;
+    var hz = (gz % 2 === 0) ? CAVE_T / 2 : CAVE_P / 2;
+    var dx = Math.abs(x - cx) - hx, dz = Math.abs(z - cz) - hz;
+    if (dx < 0) dx = 0; if (dz < 0) dz = 0;
+    if (dx * dx + dz * dz < 0.20 * 0.20) return true;
+  }
+  return false;
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   👆 (?v=189) 동굴 3D 직접 터치 — 화면에 보이는 수정·상자·스위치·보석을 손가락으로 톡
+   · 회장님 제보(2027-01-01 20:46 실기기 캡처): "보석을 텃치해도 반응이 없어"
+   · 짧은 탭(손가락 이동 < 12px · 350ms 미만)만 인식 — 시점 드래그(12px 넘게 움직임)와 구분.
+   · 수정 장벽·거대 수호 수정: 4m 안이면 즉시 베기(⚔️) · 상자·스위치: 4m 안이면 즉시 열기/켜기 · 4m 밖이면 안내 토스트.
+   · 장식 야광 수정(벽의 보석): 반짝이 파티클 + 은은한 차임 + "💎 영롱한 독도 수정이 반짝여요!"
+   ══════════════════════════════════════════════════════════════════════════ */
+var CAVE_TOUCH_REACH = 4.0;
+var CAVE_TAP_MOVE = 12, CAVE_TAP_MS = 350;
+function cavePickAt(cx, cy) {
+  var THREE = window.THREE;
+  if (!THREE || !CAVE.scene || !CAVE.camera || !CAVE.el.root) return null;
+  if (!CAVE.ray) { CAVE.ray = new THREE.Raycaster(); CAVE.rayNdc = new THREE.Vector2(); }
+  var rc = CAVE.el.root.getBoundingClientRect();
+  if (!rc.width || !rc.height) return null;
+  CAVE.rayNdc.set(((cx - rc.left) / rc.width) * 2 - 1, -((cy - rc.top) / rc.height) * 2 + 1);
+  try { CAVE.ray.setFromCamera(CAVE.rayNdc, CAVE.camera); } catch (e) { return null; }
+  var ray = CAVE.ray, i, j, hs, best = null;
+  function consider(obj, kind, idx, recursive) {
+    try { hs = ray.intersectObject(obj, recursive !== false); } catch (e2) { return; }
+    for (j = 0; j < hs.length; j++) {
+      var h = hs[j];
+      if (!h || !isFinite(h.distance)) continue;
+      if (!best || h.distance < best.distance) {
+        var pt = h.point || { x: 0, y: 0, z: 0 };
+        best = { kind: kind, idx: idx, distance: h.distance, hx: pt.x, hy: pt.y, hz: pt.z, instanceId: (h.instanceId != null ? h.instanceId : -1) };
+      }
+      break;      /* 이 물체의 가장 가까운 교차점만 후보 */
+    }
+  }
+  for (i = 0; i < CAVE.seals.length; i++) if (CAVE.seals[i].grp && CAVE.seals[i].grp.visible && !CAVE.seals[i].broken) consider(CAVE.seals[i].grp, 'seal', i, true);
+  if (CAVE.guardian && CAVE.guardian.grp && CAVE.guardian.grp.visible && !CAVE.guardian.broken) consider(CAVE.guardian.grp, 'guardian', 0, true);
+  for (i = 0; i < CAVE.switches.length; i++) if (CAVE.switches[i].grp) consider(CAVE.switches[i].grp, 'switch', i, true);
+  for (i = 0; i < CAVE.chests.length; i++) if (CAVE.chests[i].grp) consider(CAVE.chests[i].grp, 'chest', i, true);
+  if (CAVE.crystalMesh) consider(CAVE.crystalMesh, 'gem', -1, false);
+  return best;
+}
+function caveRemoveSparkle(sp) {
+  if (!sp) return;
+  try { if (sp.pts && sp.pts.parent) sp.pts.parent.remove(sp.pts); } catch (e1) {}
+  try { if (sp.pts && sp.pts.geometry) sp.pts.geometry.dispose(); } catch (e2) {}
+  try { if (sp.mat && sp.mat.dispose) sp.mat.dispose(); } catch (e3) {}
+}
+/* 장식 야광 수정 터치 — 반짝이 파티클 폭발(작은 별가루가 피어오르며 사라진다) */
+function caveGemSparkle(x, y, z, colorHex) {
+  var THREE = window.THREE;
+  if (!THREE || !CAVE.scene) return;
+  try {
+    var n = CAVE.lowFx ? 6 : 14, i;
+    var pos = new Float32Array(n * 3), col = new Float32Array(n * 3), vel = new Float32Array(n * 3);
+    var base = new THREE.Color(colorHex || 0xffe9a6);
+    for (i = 0; i < n; i++) {
+      pos[i * 3] = x + (Math.random() - 0.5) * 0.16;
+      pos[i * 3 + 1] = y + (Math.random() - 0.5) * 0.16;
+      pos[i * 3 + 2] = z + (Math.random() - 0.5) * 0.16;
+      var a = Math.random() * 6.2832, sp = 0.35 + Math.random() * 0.9;
+      vel[i * 3] = Math.cos(a) * sp; vel[i * 3 + 1] = 0.55 + Math.random() * 1.15; vel[i * 3 + 2] = Math.sin(a) * sp;
+      var cc = (i % 3 === 0) ? new THREE.Color(0xffffff) : base;
+      col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    var m = new THREE.PointsMaterial({ size: 0.17, map: CAVE.haloTex, vertexColors: true, transparent: true, opacity: 1.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false });
+    var pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 9;
+    CAVE.scene.add(pts);
+    CAVE.sparkles.push({ pts: pts, mat: m, pos: pos, vel: vel, n: n, age: 0, life: 0.75, bornAt: caveWallNow() });
+    while (CAVE.sparkles.length > 8) { caveRemoveSparkle(CAVE.sparkles.shift()); }
+  } catch (e) {}
+}
+function caveSparkleTick(dt) {
+  if (!CAVE.sparkles || !CAVE.sparkles.length) return;
+  var nowMs = caveWallNow(), i, k;
+  for (i = CAVE.sparkles.length - 1; i >= 0; i--) {
+    var s = CAVE.sparkles[i]; s.age += dt;
+    var wallGone = s.bornAt && (nowMs - s.bornAt) >= (s.life + 0.25) * 1000;
+    if (s.age >= s.life || wallGone) { caveRemoveSparkle(s); CAVE.sparkles.splice(i, 1); continue; }
+    var p = Math.min(1, s.age / s.life), arr = s.pos;
+    for (k = 0; k < s.n; k++) {
+      arr[k * 3] += s.vel[k * 3] * dt;
+      arr[k * 3 + 1] += s.vel[k * 3 + 1] * dt;
+      arr[k * 3 + 2] += s.vel[k * 3 + 2] * dt;
+      s.vel[k * 3 + 1] -= 1.5 * dt;
+    }
+    s.pts.geometry.attributes.position.needsUpdate = true;
+    s.mat.opacity = Math.max(0, 1 - p * p);
+    s.mat.size = 0.17 * (1 - 0.40 * p);
+  }
+}
+/* 은은한 보석 차임 — 기존 AudioContext 가 있으면 재사용, 없으면 하나만 만들어 재사용 */
+function caveAudioCtx() {
+  try {
+    var g = caveBridge();
+    if (g.AMBIENCE && g.AMBIENCE.ctx) return g.AMBIENCE.ctx;
+    if (g.DECK_SURF && g.DECK_SURF.ctx) return g.DECK_SURF.ctx;
+    if (g.SPACE_AUDIO && g.SPACE_AUDIO.ctx) return g.SPACE_AUDIO.ctx;
+  } catch (e) {}
+  try { var t = caveSlashTools(); var S = t && t.state ? t.state() : null; if (S && S.ac) return S.ac; } catch (e2) {}
+  try {
+    if (!CAVE.ac) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) CAVE.ac = new AC(); }
+    return CAVE.ac || null;
+  } catch (e3) { return null; }
+}
+function caveGemChime(colorHex) {
+  try {
+    var ctx = caveAudioCtx(); if (!ctx) return false;
+    if (ctx.state === 'suspended') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var t0 = ctx.currentTime + 0.01, i;
+    var freqs = [1568, 2093, 2637, 3136];
+    var idx = Math.abs(Math.floor((colorHex || 0) / 1000)) % freqs.length, f = freqs[idx];
+    for (i = 0; i < 2; i++) {
+      var o = ctx.createOscillator(), gg = ctx.createGain(), at = t0 + i * 0.05;
+      o.type = i ? 'sine' : 'triangle';
+      o.frequency.setValueAtTime(f * (i ? 1.5 : 1), at);
+      gg.gain.setValueAtTime(0.0001, at);
+      gg.gain.exponentialRampToValueAtTime(i ? 0.05 : 0.085, at + 0.02);
+      gg.gain.exponentialRampToValueAtTime(0.0001, at + 0.30);
+      o.connect(gg);
+      if (ctx.createStereoPanner) { var pn = ctx.createStereoPanner(); pn.pan.value = i ? 0.25 : -0.2; gg.connect(pn); pn.connect(ctx.destination); }
+      else gg.connect(ctx.destination);
+      o.start(at); o.stop(at + 0.34);
+    }
+    return true;
+  } catch (e) { return false; }
+}
+/* 짧은 탭 → 3D 레이캐스트 → 대상별 반응 */
+function caveTapAt(cx, cy) {
+  if (!CAVE.open || CAVE.won) return null;
+  var pick = cavePickAt(cx, cy);
+  if (!pick) return null;
+  var p = CAVE.player, dist = Math.hypot(pick.hx - p.x, pick.hz - p.z);
+  CAVE.lastTap = { kind: pick.kind, idx: pick.idx, dist: Math.round(dist * 100) / 100, at: Math.round((CAVE.elapsed || 0) * 100) / 100 };
+  if (pick.kind === 'gem') {
+    var cd = (CAVE.crystalData && pick.instanceId >= 0) ? CAVE.crystalData[pick.instanceId] : null;
+    caveGemSparkle(pick.hx, pick.hy, pick.hz, cd ? cd.color : 0xffe9a6);
+    caveGemChime(cd ? cd.color : 0);
+    if ((CAVE.elapsed || 0) - (CAVE.gemToastAt || -9) > 2.2) {
+      CAVE.gemToastAt = CAVE.elapsed || 0;
+      caveToast('💎 영롱한 독도 수정이 반짝여요! · Dokdo crystal sparkles', 1900);
+    }
+    CAVE.lastTap.result = 'gem';
+    return 'gem';
+  }
+  if (dist > CAVE_TOUCH_REACH) {
+    CAVE.lastTap.result = 'far';
+    caveToast('조금 더 가까이 다가가서 터치해 주세요! ✨ · Come a little closer', 2000);
+    return 'far';
+  }
+  if (pick.kind === 'seal' || pick.kind === 'guardian') {
+    var ok = caveCrystalSlash(pick.kind, pick.idx);
+    if (!ok && CAVE.slashCd > 0) caveToast('⚔️ 잠깐 — 칼을 다시 들 준비 중이에요! · One moment', 900);
+    CAVE.lastTap.result = ok ? 'slash' : 'busy';
+    return CAVE.lastTap.result;
+  }
+  if (pick.kind === 'switch') {
+    var sw = CAVE.switches[pick.idx];
+    if (sw && sw.on) { CAVE.lastTap.result = 'already'; caveToast('🔘 이미 켜져 있는 스위치예요!', 1400); return 'already'; }
+    var ok2 = caveSwitchOn(pick.idx); CAVE.lastTap.result = ok2 ? 'switch' : 'noop';
+    return CAVE.lastTap.result;
+  }
+  if (pick.kind === 'chest') {
+    var ch = CAVE.chests[pick.idx];
+    if (ch && ch.on) { CAVE.lastTap.result = 'already'; caveToast('💎 이미 열어 본 보물상자예요!', 1400); return 'already'; }
+    var ok3 = caveChestOpen(pick.idx); CAVE.lastTap.result = ok3 ? 'chest' : 'noop';
+    return CAVE.lastTap.result;
+  }
+  return null;
+}
+/* 3인칭 추격 카메라 — 내 아바타 배치·걷기 애니메이션·벽 앞으로 당긴 카메라 */
+function caveUpdateThirdPerson(dt) {
+  var p = CAVE.player, cam = CAVE.camera;
+  var av = CAVE.av || caveAvatarBorrow();
+  if (av && av.grp) {
+    var grp = av.grp, g = caveBridge(), st = g.state;
+    grp.visible = true;
+    grp.position.set(p.x, 0, p.z);
+    grp.rotation.set(0, p.yaw, 0);
+    var px = (CAVE.avPrevX == null) ? p.x : CAVE.avPrevX, pz = (CAVE.avPrevZ == null) ? p.z : CAVE.avPrevZ;
+    var mvx = p.x - px, mvz = p.z - pz;
+    CAVE.avPrevX = p.x; CAVE.avPrevZ = p.z;
+    var spd = dt > 0.0001 ? Math.min(8, Math.hypot(mvx, mvz) / dt) : 0;
+    CAVE.avSpeed += (spd - CAVE.avSpeed) * Math.min(1, dt * 10);
+    CAVE.walk += dt * Math.max(0.4, spd) * 1.9;
+    try { if (g.animateFigure && av.fig) g.animateFigure(av.fig, av.parts || (st && st.avatarParts), dt, CAVE.walk, CAVE.avSpeed, CAVE.elapsed); } catch (eA) {}
+    try { if (g.auraTick) g.auraTick(dt); } catch (eU) {}
+  }
+  var fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+  var pivotY = 1.25;
+  var elev = Math.max(0.08, Math.min(0.95, 0.22 - p.pitch * 0.95));
+  var D = 2.45, backH = Math.cos(elev) * D, camUp = Math.sin(elev) * D;
+  var maxH = 0, t, step = 0.12;
+  for (t = step; t <= backH + 0.001; t += step) {
+    if (caveCamBlocked(p.x - fx * t, p.z - fz * t)) break;
+    maxH = t;
+  }
+  if (maxH < 0.5) maxH = Math.min(backH, 0.5);
+  var ratio = backH > 0.01 ? maxH / backH : 1;
+  var camX = p.x - fx * maxH, camZ = p.z - fz * maxH;
+  var camY = pivotY + camUp * (0.62 + 0.38 * ratio);
+  if (camY > CAVE_H - 0.30) camY = CAVE_H - 0.30;
+  cam.position.set(camX, camY + Math.sin(CAVE.bob) * 0.02, camZ);
+  var lookY = Math.max(0.42, Math.min(2.55, 1.18 + p.pitch * 1.6));
+  cam.lookAt(p.x + fx * 1.15, lookY, p.z + fz * 1.15);
+  CAVE.camClamped = (ratio < 0.999);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
    열기 / 닫기
    ══════════════════════════════════════════════════════════════════════════ */
 function caveBindEls() {
@@ -1617,7 +1998,7 @@ function caveBindEls() {
   var el = CAVE.el;
   el.root = $('caveMaze'); el.mini = $('caveMini'); el.stats = $('caveStats');
   el.swN = $('caveSwN'); el.chN = $('caveChN'); el.slN = $('caveSlN'); el.stN = $('caveStN');
-  el.close = $('caveClose'); el.flash = $('caveFlash'); el.act = $('caveAct'); el.title = $('caveTitle');
+  el.close = $('caveClose'); el.flash = $('caveFlash'); el.view = $('caveView'); el.act = $('caveAct'); el.title = $('caveTitle');
   el.hint = $('caveHint'); el.stick = $('caveStick'); el.stickKnob = $('caveStickKnob');
   el.win = $('caveWin'); el.winStats = $('caveWinStats'); el.winReward = $('caveWinReward');
   el.winAgain = $('caveWinAgain'); el.winClose = $('caveWinClose'); el.confetti = $('caveConfetti');
@@ -1645,12 +2026,16 @@ function caveMazeOpen() {
     rr.setClearColor(0x02040a, 1);
   } catch (eR) {}
   CAVE.open = true; CAVE.elapsed = 0; CAVE.frames = 0; CAVE.portalLast = -9;
+  /* ⚔️ (?v=189) 동굴에 들어가면 본관 검기·보물 빛줄기를 즉시 정리(본관 animate 가 멈추므로 얼어붙은 채 남지 않게) */
+  try { var st0 = caveSlashTools(); if (st0 && st0.purgeField) st0.purgeField('cave-open'); } catch (eSl0) {}
   document.body.classList.add('cave-open');
   CAVE.el.root.classList.remove('hidden');
   caveBindInput();
   window.addEventListener('resize', caveResize);
   caveResize();
   caveRunReset();
+  /* 👁 (?v=189) 입장 기본 1인칭 · 내 아바타를 동굴 씬에 잠시 빌려온다(3인칭 전환용 · 1인칭에선 숨김) */
+  try { caveViewSet(0); caveAvatarBorrow(); } catch (eAv0) {}
   CAVE.hintUntil = 6.5;
   if (CAVE.el.hint) { CAVE.el.hint.classList.add('show'); }
   CAVE.elapsed = 0; CAVE.miniLast = -1; CAVE.statsKey = '';
@@ -1665,6 +2050,7 @@ function caveMazeClose() {
   try { if (CAVE.el.win) CAVE.el.win.classList.add('hidden'); } catch (e2) {}
   try { document.body.classList.remove('cave-open'); } catch (e3) {}
   try { window.removeEventListener('resize', caveResize); } catch (e4) {}
+  try { caveAvatarRestore(); } catch (eAv) {}   /* 👁 (?v=189) 빌려온 아바타를 원래 자리로 100% 복원 */
   caveDisposeScene();
   try {
     var r = CAVE.renderer;
@@ -1703,13 +2089,20 @@ function caveApiState() {
     weaponKind: caveWeaponKind(), slashes: CAVE.slashes, lastSlash: CAVE.lastSlash, slashCd: Math.round(CAVE.slashCd * 1000) / 1000,
     fx: CAVE.fx.map(function (f) { return { kind: f.u.kind, lv: f.u.lv, age: Math.round(f.age * 1000) / 1000, life: f.u.life, crescents: f.u.crescents.length, rings: f.u.rings.length, sparks: f.u.sparks ? f.u.sparks.n : 0, meteors: f.u.meteors ? f.u.meteors.n : 0, pillar: !!f.u.pillar }; }),
     fxN: CAVE.fx.length, frags: CAVE.frags.length, shakeT: Math.round(CAVE.shakeT * 1000) / 1000,
+    sceneFx: (function () { var n = 0; if (CAVE.scene) CAVE.scene.traverse(function (o) { if (o && o.name && o.name.indexOf('slash_fx_') === 0) n++; }); return n; })(),
+    maxFx: CAVE.maxFx || 3, camBlocked: c ? !!caveCamBlocked(c.position.x, c.position.z) : false,
     pathLen: CAVE.path ? CAVE.path.length : 0,
     slN: CAVE.el.slN ? CAVE.el.slN.textContent : '',
     lights: { spot: CAVE.spot ? Math.round(CAVE.spot.intensity * 100) / 100 : 0, spotAngle: CAVE.spot ? CAVE.spot.angle : 0, p1: CAVE.p1 ? Math.round(CAVE.p1.intensity * 100) / 100 : 0, p2: CAVE.p2 ? Math.round(CAVE.p2.intensity * 100) / 100 : 0 },
     draw: r ? { calls: r.info.render.calls, tris: r.info.render.triangles, frames: CAVE.frames, dpr: r.getPixelRatio(), cw: r.domElement ? r.domElement.width : 0, ch: r.domElement ? r.domElement.height : 0 } : null,
     geom: { crystals: CAVE.crystalCount, clusters: CAVE.clusterCount, dust: CAVE.dustN, emitters: CAVE.lights.length, bars: CAVE.bars.length },
     mini: { shown: !!(CAVE.el.mini && CAVE.el.mini.getClientRects().length > 0), w: CAVE.el.mini ? CAVE.el.mini.width : 0, visited: CAVE.visitedN },
-    cam: c ? { fov: c.fov, aspect: Math.round(c.aspect * 1000) / 1000 } : null,
+    cam: c ? { fov: c.fov, aspect: Math.round(c.aspect * 1000) / 1000, x: caveR2(c.position.x), y: caveR2(c.position.y), z: caveR2(c.position.z), clamped: !!CAVE.camClamped } : null,
+    view: CAVE.view, viewLabel: CAVE.el.view ? CAVE.el.view.textContent : '',
+    avatar: CAVE.av ? { borrowed: true, inScene: !!(CAVE.av.grp && CAVE.av.grp.parent === CAVE.scene), visible: !!(CAVE.av.grp && CAVE.av.grp.visible), x: caveR2(CAVE.av.grp.position.x), z: caveR2(CAVE.av.grp.position.z) } : { borrowed: false },
+    lastPurge: CAVE.lastPurge || null,
+    lastTap: CAVE.lastTap ? JSON.parse(JSON.stringify(CAVE.lastTap)) : null,
+    sparkles: CAVE.sparkles ? CAVE.sparkles.length : 0, touchReach: CAVE_TOUCH_REACH,
     winShown: !!(CAVE.el.win && !CAVE.el.win.classList.contains('hidden')),
     winStats: CAVE.el.winStats ? CAVE.el.winStats.textContent : '',
     winReward: CAVE.el.winReward ? CAVE.el.winReward.textContent : '',
@@ -1798,6 +2191,16 @@ function caveApiObject() {
       caveSaveLoad(); return caveApiObject().save();
     },
     slashes: function () { return { slashes: CAVE.slashes, last: CAVE.lastSlash, fx: CAVE.fx.length, frags: CAVE.frags.length, cd: CAVE.slashCd }; },
+    view: caveViewToggle,
+    setView: function (v) { return caveViewSet(v); },
+    purgeFx: cavePurgeFx,
+    tapAt: function (cx, cy) { return caveTapAt(cx, cy); },
+    screen: function (x, y, z) {
+      var THREE = window.THREE; if (!THREE || !CAVE.camera || !CAVE.el.root) return null;
+      var v = new THREE.Vector3(x, y, z).project(CAVE.camera), rc = CAVE.el.root.getBoundingClientRect();
+      return { x: Math.round(rc.left + (v.x * 0.5 + 0.5) * rc.width), y: Math.round(rc.top + (-v.y * 0.5 + 0.5) * rc.height), front: v.z < 1, ndcZ: Math.round(v.z * 1000) / 1000 };
+    },
+    gems: function () { return (CAVE.crystalData || []).map(function (c, i) { return { i: i, x: caveR2(c.x), y: caveR2(c.y), z: caveR2(c.z), color: c.color }; }); },
     lowFx: function () { return CAVE.lowFx; }
   };
 }

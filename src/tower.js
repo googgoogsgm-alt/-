@@ -4553,18 +4553,28 @@ function buildPodiumFacade() {
   for (var z = -42; z <= 11; z += 7.5) {
     g.add(twBox(0.62, 7.4, 0.24, 46.2, 3.7, z, M.brass));
   }
+  /* 🧱 (?v=189) 회장님 제보 "하얀 벽이 떨리는 현상" — 데크에서 보이는 1층 외벽 파사드 위 은은한 창 불빛 평면이
+     벽면과 0.03m 밖에 있어 모바일(16비트 깊이 버퍼)에서 Z-파이팅으로 떨렸다.
+     → ① 동쪽 창을 벽면·금장 띠·세로 기둥 모두에서 0.1m 이상 띄우고(x=46.63)
+       ② 세로 금장 기둥(z=-42 + 7.5k)과 겹치지 않게 기둥 사이 칸 가운데로 옮기고(4.4×2.4)
+       ③ polygonOffset + depthWrite:false 로 깊이 판정을 고정한다. 북쪽 면 창도 벽·금장 띠에서 0.17m 앞(z=-44.62)으로. */
   // 북쪽 면 창 — 은은한 불빛
   for (var x2 = -48; x2 <= 42; x2 += 9) {
-    g.add(new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.2),
-      new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.35, toneMapped: false })));
-    g.children[g.children.length - 1].position.set(x2, 3.6, -44.48);
+    var nw = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.9),
+      new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.35, toneMapped: false,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    nw.position.set(x2, 3.35, -44.62);
+    nw.renderOrder = 2;
+    g.add(nw);
   }
-  // 동쪽 면 창
-  for (var z2 = -40; z2 <= 9; z2 += 9) {
-    var w = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.4),
-      new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.32, toneMapped: false }));
-    w.position.set(46.48, 3.8, z2);
+  // 동쪽 면 창 — 세로 기둥 사이 칸 가운데
+  for (var z2 = -42 + 3.75; z2 <= 10.5; z2 += 7.5) {
+    var w = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.9),
+      new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.32, toneMapped: false,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    w.position.set(46.63, 3.35, z2);
     w.rotation.y = Math.PI / 2;
+    w.renderOrder = 2;
     g.add(w);
   }
 }
