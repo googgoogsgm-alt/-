@@ -331,6 +331,8 @@ function fishDerbyOpen(i) {
   }
   FISH.cur = (i == null ? 0 : i);
   FISH.derbyOpen = true;
+  /* 📜 (?v=184) 「부두 낚시 한 판」 — 독도 바다낚시 대회를 열면 일일 탐험 퀘스트 완료(판정·보상은 전시관 본체 questEvent) */
+  try { if (window.__G && window.__G.questEvent) window.__G.questEvent('fishing'); } catch (eQ) {}
   showOverlay('derbyModal');
   try { if (window.DK && window.DK.auto && window.DK.auto.on && typeof window.dkAutoWalkToggle === 'function') window.dkAutoWalkToggle(false); } catch (e) {}
   try { if (window.DK && window.DK.zen && typeof window.dkZenToggle === 'function') window.dkZenToggle(false); } catch (e2) {}

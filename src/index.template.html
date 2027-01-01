@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 — 회장님 지시(2027-01-01 09:58) "독도국제무역을 게임 처럼 재미 잏고 흥미롭게 만들어 보자" · "스마트폰 이 버벅 거리지는 않지?" · "우리 시스템은 1~6개월 이니 1번은 제외 / 2,3번을 차례로 해" ① 1번(하루 단위 등락 예측) 제외 — 1~6개월 스윙 정체성 유지 ② localStorage 'dokdo_quest_v1' · KST YYYY-MM-DD 자정에 오늘 진행만 초기화(누적 완료·배지·칭호·연속 출석은 영구) ③ 일일 퀘스트 4종 — 전시관 실제 행동 훅에만 자동 완료(수동 체크 없음): 🍽️ 물개 식당 한 끼(bistroSelfBuy·bistroSelfFinishEat·bistroSelfReturn) · 🎣 부두 낚시 한 판(src/fishing.js fishDerbyOpen) · ✨ 오라 종목 탐험(auraPick·#aura-open) · 🏝️ 독도 섬·등대 탐방(src/dokdo_walk.js dkTick 섬·연락선 진입 또는 evtOpen 1층 매매 게시판) → 각 +5 DKD · 4/4 올클리어 +20 DKD + 연속 출석 +1 + 가벼운 CSS 프리즘 팡파르 ④ 배지·칭호 도감 8종(해금 배지 클릭 → 칭호 착용 저장) ⑤ 진입: 오른쪽 단추 줄 📜 퀘스트(#btn-quest · order 5 — 1인칭 58px → DKD 82px → 퀘스트 → 보물찾기 139px 피라미드) + 1층 매매 게시판 헤더 「📜 퀘스트」 · 모달 #questModal 탭 2개(오늘의 퀘스트 N/4 · 배지·칭호 도감 M/8) · 머리 「연속 출석 N일」·착용 칭호 · 효과 줄이기(절전) 토글 'dokdo_low_fx' ⑥ 무료 체험(0원·과금·확률뽑기 없음) · DKD는 전시관 내부 포인트 · 투자 권유 아님 · 상시 루프·새 텍스처 없음(GPU 절전) · ?v=183 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 183→184 -->
 <!-- ✨ (?v=183) 1층 매매 게시판 「목표 달성 오라」 — 회장님 지시 "1층에 매매 게시판에서 임의로 종목을 선택해 선태한 종목이 1차목표가,2차목표가 를 달성하면 각 각의 오라를 주면 어때" + 추가 지시 "단색으로 하지 말고 좀더 휘황 찬란 하게 만들어봐" ① 1층 매매 게시판(#hallOfFameModal · #pnl-list) 각 진행 중 종목 행에 「✨ 오라 도전」/「✓ 선택됨」 버튼 + 헤더 「✨ 내 오라 · My Aura」 진입 · 고정 고지 「공개 기록 체험 · 투자 권유 아님」 · 무료(0 DKD, 과금·확률뽑기 아님) ② localStorage 'dokdo_aura_pick_v1' = {id,name,picked_at,entry_price,target1,target2,stop_loss,earned,equipped} — 원하는 1종목 무료 선택·변경·해제 ③ positions.json 실시간 판정: guard_detail.hit.target2(또는 levels.target2.hit) → 👑 골드 오라 해금 · target1 → 🥈 실버 오라 해금 · stop_loss/guard_status 'stop_hit' → 벌칙 없이 「재도전 가능」 · 미도달 → 「목표가 대기 중」 + 1차·2차 남은 거리(%) ④ 「내 오라」 모달(#auraModal): 해금 오라 착용/해제 토글 + 「✨ 미리보기 5초」 — 미리보기는 화면 상단 「미리보기 모드 · Preview Mode」 라벨을 띄워 실제 달성과 구분 ⑤ 3D 오라(SELF 캐릭터 발밑·몸 주변, THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points, visible=false 면 계산 생략): 🥈 실버(프리즘 오로라 실버 — 흰·아이스시안·민트·라벤더·핑크 다색, 별·기하학 무지개 테두리 룬 2겹 역회전, 기울기 0/±25° 3겹+α 프리즘 링, 나선 다색 별빛 입자 100개) · 👑 골드(천상 크라운 무지개 골드 — 골드·앰버·루비코랄·마젠타·일렉트릭시안·백금, 2겹 역회전 마법진 룬, 엇갈린 4겹+1 궤도 링, 무지개 골드 빛의 날개 + 후광, 다층 무지개 빛기둥, 머리 위 크라운 별무리 10개, 상승 다이아몬드 별빛 160개 실시간 색 쉬머) ⑥ KO·EN 병기 라벨 · 기존 ?v=182 기능(물개 식당 퇴식구·토끼 쟁반·현황실·pnl-list·낚시) 무변경 · 3층 연구실·데이터 JSON 무수정 · build.py LAZY_VER 182→183 -->
 <!-- 🧹 (?v=182) 물개 식당 퇴식구 정리 + 토끼 쟁반 손에 들기 — 회장님 지시 "중복된 아래쪽 반납구 스탠드 삭제" · "손으로 들고 가게 해" ① 유리 바닥 위 남쪽(손님 쪽) 퇴식구 안내 스탠드 삭제(stTex2·stSign2·금색 기둥 2개·나무 받침·충돌체 {82.0,59.55,r0.22}) — 카운터 위 반납함(tub·retSign) 1개만 유지 ② 토끼(회장님)가 쟁반을 들면 입(y0.70)에 걸리므로 배 앞 두 손 높이(y0.455·z0.42)로 낮춰 들고 팔을 앞으로 모아 받치는 포즈(animateRabbit) ③ 기본 방문자 로봇·기타 캐릭터는 기존 위치 그대로 ④ build.py LAZY_VER 181→182 · 데이터 JSON·fishing_derby.html 무수정 -->
 <!-- 🧠 (?v=176) 오락실 6번 🐍 스네이크 → 「1분 두뇌 체조(Brain Spark)」 교체 — 회장님 지시 "오락실 스네이크 께임을 미니앱 1분 두뇌 체조로 바꿔" ① 1층 복합문화공간 오락실(10종) 6번 게임: id 'snake' → 'brainspark'(🧠 1분 두뇌 체조 · BRAIN SPARK · 60초 동안 반응·기억·순발력에 도전하세요) ② 우리 미니앱 mini-apps/contest-pickle-brainspark/index.html 을 apps/brainspark/index.html 로 바이트 동일 배치(GitHub Pages /-/apps/brainspark/) ③ #arcadeModal 안 전용 iframe(#ar-bs-frame) — arcadeStart('brainspark') → arBsOpen(true) 로 src 로드, 게임 고르기·다른 게임 선택·모달 닫기 → about:blank 로 비워 소리·타이머 정리. .playing + .bs 클래스로 점수/레벨 HUD·캔버스·AR_PAD 숨기고 상단 ✕·📋 게임 고르기만 남긴 채 iframe 이 남은 세로 자리를 꽉 채운다 ④ 3D 6번 캐비닛 어트랙트 화면: 스네이크 픽셀 → 🧠 네온 두뇌 + 60초 타이머 링 프리뷰(마키는 🧠 1분 두뇌 체조 / BRAIN SPARK 자동) ⑤ AR_SNAKE 캔버스 엔진·AR_PAD 항목·AR_GAMES 등록 제거 ⑥ 다른 9종 게임·AR_PAD·캔버스 로직 무변경 · 트레이딩 내부 로직 0 · build.py LAZY_VER 175→176 -->
@@ -288,9 +289,10 @@
   /* 🔮 (?v=137) 3F 유리 돔 미래관 단추 — 3층+PIN 인증에서만. 반대 변곡 아래·제일 넓게(피라미드) */
   #fabs > #btn-fh{order:3}
   #fabs > #btn-dkd{order:4}
-  #fabs > #btn-sit{order:5}
-  #fabs > #btn-treasure{order:6}
-  #fabs > #greet{order:7}
+  #fabs > #btn-quest{order:5}   /* 📜 (?v=184) 일일 탐험 퀘스트 — DKD(82px) 아래 · 보물찾기(139px) 위 */
+  #fabs > #btn-sit{order:6}
+  #fabs > #btn-treasure{order:7}
+  #fabs > #greet{order:8}
   .fab{border:0;cursor:pointer;font-family:inherit;font-weight:700;color:var(--ink);
     background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-radius:14px;padding:9px 13px;font-size:12.5px;
     box-shadow:var(--shadow);display:flex;align-items:center;gap:7px;transition:transform .12s ease}
@@ -3603,6 +3605,88 @@
     padding:7px 13px;border-radius:999px;background:rgba(15,23,36,.9);border:1.3px solid #e6c86a;color:#ffe6a6;
     font-size:11.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   .aura-preview-badge.hidden{display:none}
+  /* ══ 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 ══════════════════ */
+  /* 📜 (?v=184 · 2027-01-01 10:03 지시 "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨")
+     퀘스트 단추는 1층 중앙홀(매매 게시판이 있는 홀 · body.q-hall)에서만 나타난다.
+     다른 구역(종목방·복합문화관·해변데크·식당·독도 섬·연락선·2·3층 등)에서는 숨김 — POWER.tick 이 매 프레임 판정. */
+  #fabs > #btn-quest{display:none}
+  body.q-hall #fabs > #btn-quest{display:flex;animation:qSlide .28s ease}
+  @keyframes qSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  body.q-lowfx #fabs > #btn-quest{animation:none!important}
+  #btn-quest.pop{animation:dkdPop .6s ease}
+  #btn-quest.q-ready{background:linear-gradient(140deg,#fff3c4,#ffd76a);color:#3d2c00;box-shadow:0 4px 14px rgba(201,162,39,.45)}
+  #btn-quest .q-hud{font-weight:900;font-variant-numeric:tabular-nums}
+  .q-sheet{max-width:560px}
+  .q-chip{background:linear-gradient(120deg,#1b2a6b,#7c2d8f 38%,#0f6f7a 70%,#b8860b);color:#fff}
+  .q-head{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
+  .q-stat{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;
+    color:#5b6b85;background:#eef2f8;border:1.2px solid #dfe6f1;line-height:1.25;word-break:keep-all}
+  .q-stat b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .q-stat.q-streak.on{background:linear-gradient(120deg,#fff1d6,#ffd9a8);border-color:#f0b35a;color:#8a4b05}
+  .q-stat.q-streak.on b{color:#8a3a00}
+  .q-stat.q-title.on{background:linear-gradient(120deg,#e8f7ff,#f3e8ff 55%,#fff3c4);border-color:#b9a3e8;color:#3f2d7a}
+  .q-stat.q-title.on b{color:#2c1d5c}
+  .q-tabs{display:flex;gap:5px;margin:10px 0;padding:4px;border-radius:14px;background:#eef2f8;border:1px solid var(--line)}
+  .q-tab{flex:1 1 0;min-width:0;border:0;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:900;color:#5b6b85;
+    background:transparent;border-radius:11px;padding:9px 4px;letter-spacing:-.2px;line-height:1.25}
+  .q-tab span{font-weight:900;font-variant-numeric:tabular-nums}
+  .q-tab.on{background:linear-gradient(120deg,#16233c,#3a2a6e 60%,#0f5b66);color:#fff;box-shadow:0 4px 12px rgba(15,23,36,.24)}
+  .q-pane.hidden{display:none}
+  .q-prog{margin:0 0 8px}
+  .q-prog-bar{display:flex;gap:4px;margin-bottom:5px}
+  .q-prog-bar i{flex:1 1 0;height:7px;border-radius:999px;background:#e3e9f3}
+  .q-prog-bar i.on{background:linear-gradient(90deg,#22d3ee,#a78bfa,#ffd700);box-shadow:0 0 8px rgba(167,139,250,.5)}
+  .q-prog > span{display:block;font-size:11px;font-weight:800;color:#5b6b85;line-height:1.45;word-break:keep-all}
+  .q-prog > span b{color:var(--ink);font-weight:900}
+  .q-card{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;background:#fff;border:1.2px solid var(--line)}
+  .q-card + .q-card{margin-top:7px}
+  .q-card.done{border-color:#9fd8b4;background:linear-gradient(140deg,#f2fbf4,#fff)}
+  .q-ico{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;font-size:20px;border-radius:12px;
+    background:#f1f5fb;border:1px solid #e3e9f3}
+  .q-card.done .q-ico{background:linear-gradient(140deg,#fff3c4,#c9f0d8);border-color:#9fd8b4}
+  .q-info{flex:1 1 auto;min-width:0}
+  .q-info b{display:block;font-size:13px;font-weight:900;color:var(--ink);letter-spacing:-.2px;line-height:1.3}
+  .q-info b em{font-style:normal;font-size:10px;font-weight:800;color:#8b96a8;margin-left:3px}
+  .q-info small{display:block;margin-top:3px;font-size:10px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all}
+  .q-state{flex:0 0 auto;text-align:right;font-size:10px;font-weight:900;color:#8a6d1f;line-height:1.35;white-space:nowrap}
+  .q-card.done .q-state{color:#15693d}
+  .q-bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .q-badge{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 11px 11px;border-radius:14px;background:#f7f9fc;
+    border:1.2px dashed #d5dce8;text-align:left;min-width:0}
+  .q-badge.has{background:#fff;border-style:solid;border-color:#d9c27a;box-shadow:0 6px 16px rgba(9,15,28,.05)}
+  .q-badge.on{border-color:#a78bfa;background:linear-gradient(160deg,#fbf7ff,#fffaf0)}
+  .q-bico{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.55}
+  .q-badge.has .q-bico{filter:none;opacity:1}
+  .q-badge b{font-size:12px;font-weight:900;color:var(--ink);letter-spacing:-.2px;line-height:1.3}
+  .q-badge em{font-style:normal;font-size:9.5px;font-weight:800;color:#8b96a8}
+  .q-badge small{font-size:9.5px;font-weight:700;color:var(--muted);line-height:1.4;margin-top:2px;word-break:keep-all;min-height:27px}
+  .q-bbtn{width:100%;margin-top:6px;border:1.2px solid var(--line);background:#fff;border-radius:10px;padding:7px 4px;cursor:pointer;
+    font-family:inherit;font-size:10.5px;font-weight:900;color:var(--ink-2)}
+  .q-bbtn.on{background:linear-gradient(120deg,#16233c,#3a2a6e 60%,#0f5b66);color:#ffe9a8;border-color:#3a2a6e}
+  .q-bbtn[disabled]{background:#eef1f6;color:#9aa6b8;border-color:#e4e9f1;cursor:default}
+  .q-foot{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .q-lowfx{align-self:flex-start;border:1.2px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;
+    font-family:inherit;font-size:10.5px;font-weight:900;color:#5b6b85}
+  .q-lowfx.on{background:#0f1724;color:#ffe6a6;border-color:#0f1724}
+  .q-note{margin:10px 0 0;font-size:10px;font-weight:800;color:#7a879b;line-height:1.5;text-align:center;word-break:keep-all}
+  .q-notice{margin:10px 0 0;font-size:10px;font-weight:800;color:#8a6d1f;line-height:1.5;text-align:center;word-break:keep-all}
+  .q-notice span{font-size:9.5px;font-weight:700;color:#8b96a8}
+  /* 4/4 올클리어 — 가벼운 CSS 프리즘 팡파르(2.3초 뒤 JS가 DOM 제거 · body.q-lowfx 면 표시 안 함) */
+  .q-party{position:fixed;left:50%;top:40%;width:0;height:0;z-index:80;pointer-events:none}
+  .q-party.hidden{display:none}
+  .q-party-card{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:12px 18px;border-radius:16px;
+    background:linear-gradient(120deg,#12224a,#5a1d7a 40%,#0c5c6b 78%,#8a6d1f);border:1.5px solid #ffd76a;color:#fff6cf;text-align:center;
+    box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 3px rgba(255,215,106,.22);animation:qPop 2.8s ease both}
+  .q-party-card b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.3px}
+  .q-party-card span{display:block;font-size:10.5px;font-weight:800;opacity:.9;letter-spacing:.06em}
+  .q-party i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor;
+    animation:qBurst 1.3s ease-out both}
+  @keyframes qBurst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}}
+  /* 첫 프레임부터 바로 보이게(opacity 1) — 느린 기기에서도 확실히 뜬다 · 82%까지 머문 뒤 마지막에 사라진다 */
+  @keyframes qPop{0%{transform:translate(-50%,-50%) scale(.82);opacity:1}9%{transform:translate(-50%,-50%) scale(1.06);opacity:1}
+    82%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+  body.q-lowfx .q-party{display:none!important}
+  body.q-lowfx .overlay, body.q-lowfx .sheet, body.q-lowfx #questModal *, body.q-lowfx #btn-quest{animation:none!important;transition:none!important}
   @media (max-width:430px){
     #eventsModal .sheet,#hallOfFameModal .sheet,#predictModal .sheet,#dkdShopModal .sheet,#capsuleModal .sheet{padding:15px 13px 14px}
     .ev-list li{grid-template-columns:48px minmax(0,1fr) auto}
@@ -4823,6 +4907,8 @@
 <div id="fabs">
   <!-- 🪙 독도코인(DKD) 지갑 — 오른쪽 단추 줄 가운데 · 잔액을 늘 보여 준다 (?v=70) -->
   <button class="fab" id="btn-dkd" aria-haspopup="dialog" title="독도코인(DKD) 지갑 — 잔액·출석·내역"><span class="ico">🪙</span><span class="dkd-hud" id="dkd-hud">0</span><em>DKD</em></button>
+  <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 — 오른쪽 단추 줄 피라미드(DKD 아래 · 보물찾기 위) -->
+  <button type="button" class="fab" id="btn-quest" aria-haspopup="dialog" title="📜 일일 탐험 퀘스트 & 배지·칭호 도감 — 무료 체험"><span class="ico">📜</span>퀘스트 <span class="q-hud" id="q-hud">0/4</span></button>
   <button class="fab" id="btn-sit" style="display:none"><span class="ico">🪑</span><span id="sit-label" data-i18n="btn_sit">앉기</span></button>
   <button class="fab" id="btn-view"><span id="view-label">1인칭</span></button>
   <!-- 🔮 (?v=110) 3F 회장님 전용 「반대 변곡」 — 3층 연구실(PIN 인증)에서만 JS(labFiHudSync)가 보인다 -->
@@ -5386,6 +5472,8 @@
       <!-- ✨ (?v=183) 목표 달성 오라 — 무료 체험 · 공개 기록 체험 · 투자 권유 아님 (고정 고지) -->
       <div class="aura-bar">
         <button type="button" class="aura-open" id="aura-open">✨ 내 오라 · My Aura</button>
+        <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 진입 (무료) -->
+        <button type="button" class="aura-open" id="quest-open" style="border-color:#8f7ad6;color:#e9defc">📜 퀘스트 · Quests</button>
         <span class="aura-notice">✨ 1차 목표 → 🥈 실버 오라 · 2차 목표 → 👑 골드 오라 · 무료(0 DKD)<br>공개 기록 체험 · 투자 권유 아님 · Public record demo, not investment advice</span>
       </div>
     </div>
@@ -5429,6 +5517,31 @@
   </div>
 </div>
 <div id="auraPreviewBadge" class="aura-preview-badge hidden">✨ 미리보기 모드 · Preview Mode</div>
+
+<!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 — 무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님 -->
+<div id="questModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quest-title">
+  <div class="sheet small ev-sheet q-sheet">
+    <button class="x" id="quest-close" aria-label="닫기">✕</button>
+    <div class="head">
+      <span class="chip ev-chip q-chip">📜 일일 탐험 퀘스트 · Daily Quests &amp; Badges</span>
+      <h2 id="quest-title">📜 탐험 퀘스트 &amp; 배지·칭호 도감</h2>
+      <p class="sub">전시관을 둘러보며 <b>오늘의 탐험 4가지</b>를 해 보세요 · 퀘스트마다 <b>+5 DKD</b> · 4개 모두 하면 <b>+20 DKD</b>와 <b>연속 출석</b>이 쌓입니다 · <b>무료 체험</b></p>
+      <div class="q-head" id="q-head"></div>
+    </div>
+    <div class="q-tabs" role="tablist" aria-label="퀘스트 탭">
+      <button type="button" class="q-tab on" id="q-tab-daily" role="tab" aria-selected="true" aria-controls="q-daily">오늘의 퀘스트 <span id="q-tab-daily-n">(0/4)</span></button>
+      <button type="button" class="q-tab" id="q-tab-badges" role="tab" aria-selected="false" aria-controls="q-badges">배지·칭호 도감 <span id="q-tab-badges-n">(0/8)</span></button>
+    </div>
+    <div class="q-pane" id="q-daily" role="tabpanel" aria-labelledby="q-tab-daily"></div>
+    <div class="q-pane hidden" id="q-badges" role="tabpanel" aria-labelledby="q-tab-badges"></div>
+    <div class="q-foot">
+      <button type="button" class="q-lowfx" id="q-lowfx" aria-pressed="false">🍃 효과 줄이기(절전) · Low FX: OFF</button>
+      <button type="button" class="ev-btn sm" id="quest-back">← 매매 게시판으로 · Back to board</button>
+    </div>
+    <p class="q-note">무료 체험 · DKD는 전시관 내부 포인트(현금 아님) · 투자 권유 아님<br>Free to play · DKD is an in-gallery point only · Not investment advice</p>
+  </div>
+</div>
+<div id="questParty" class="q-party hidden" aria-hidden="true"></div>
 
 <!-- 🎯 내일 시세 방향 챌린지 -->
 <div id="predictModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pd-title">
@@ -33519,6 +33632,7 @@
         if (!$('artModal').classList.contains('hidden')) { artViewerClose(); return; }
         if (!$('eventsModal').classList.contains('hidden')) { hideOverlay('eventsModal'); return; }
         if (!$('hallOfFameModal').classList.contains('hidden')) { hideOverlay('hallOfFameModal'); return; }
+        if (!$('questModal').classList.contains('hidden')) { hideOverlay('questModal'); return; }
         if (!$('predictModal').classList.contains('hidden')) { hideOverlay('predictModal'); return; }
         if (!$('dkdShopModal').classList.contains('hidden')) { hideOverlay('dkdShopModal'); return; }
         if (!$('capsuleModal').classList.contains('hidden')) { hideOverlay('capsuleModal'); return; }
@@ -34006,6 +34120,7 @@
     paraglide:   { active: false, changes: 0, since: 0 },   // 200F 활공장 · 패러글라이딩
     cultureHall: { active: false, changes: 0, since: 0 },   // 1F 남쪽 복합문화관(영화관·노래방·오락실·미술관·라이브캠 라운지·쉼터·카페·현황실)
     seagulls:    { active: false, changes: 0, since: 0 },   // 해변 데크 갈매기 교감 · 새우깡
+    questHall:   false,                                     // 📜 (?v=184) 1층 중앙홀 — 퀘스트 단추 표시 구역
     set: function (k, on) {
       var z = this[k];
       if (!z || z.active === !!on) return false;
@@ -34085,6 +34200,15 @@
       }
       this.set('cultureHall', cul);
 
+      /* ⑧ 📜 (?v=184) 퀘스트 단추 표시 구역 — 1층 중앙홀(매매 게시판·프런트데스크가 있는 홀) 안에서만.
+         종목방·복합문화관·해변데크·식당·독도 섬·연락선·2·3층에서는 숨긴다(body.q-hall). */
+      var qh = false;
+      if (f === 1 && a) qh = a.x > HALL.x0 - 0.6 && a.x < HALL.x1 + 0.6 && a.z > HALL.z0 - 0.6 && a.z < HALL.z1 + 0.6;
+      if (qh !== this.questHall) {
+        this.questHall = qh;
+        try { document.body.classList.toggle('q-hall', qh); } catch (eQ) {}
+      }
+
       /* ⑦ 갈매기 새우깡 교감 — 해변 데크 갈매기 구역(GULL_K.TERR) 안 · 여유 4m */
       var gul = false;
       if (f === 1 && a && deck) {
@@ -34103,6 +34227,7 @@
       var k = POWER.keys[i], z = POWER[k];
       out[k] = { active: hid ? false : !!z.active, changes: z.changes, since: z.since };
     }
+    out.questHall = hid ? false : !!POWER.questHall;
     var bOn = !!(typeof BISTRO3D !== 'undefined' && BISTRO3D.active);
     out.bistro = { active: hid ? false : bOn, changes: (typeof BISTRO3D !== 'undefined' && BISTRO3D.activeChanges) || 0 };
     return out;
@@ -41667,7 +41792,9 @@
     };
     auraSave();
     var st = auraEvaluate();
-    if (st === 'wait') toast('✨ ' + AURA.pick.name + ' 오라 도전 시작 — 1차 목표 달성 시 🥈 실버 오라');
+    /* 📜 (?v=184) 오라 도전 시작 → 「오라 종목 탐험」 완료(오늘 첫 완료 때만 퀘스트 토스트가 이 문구를 함께 보여 준다) */
+    var qn = questEvent('aura', (st === 'wait') ? ('✨ ' + AURA.pick.name + ' 오라 도전 시작') : '');
+    if (st === 'wait' && !qn) toast('✨ ' + AURA.pick.name + ' 오라 도전 시작 — 1차 목표 달성 시 🥈 실버 오라');
     return true;
   }
   function auraEquip(kind) {
@@ -41785,6 +41912,7 @@
     var openBtn = $('aura-open');
     if (openBtn) openBtn.addEventListener('click', function () {
       hideOverlay('hallOfFameModal'); auraEvaluate(); auraRenderModal(); showOverlay('auraModal');
+      questEvent('aura');   // 📜 (?v=184) ✨ 내 오라 확인 → 「오라 종목 탐험」 완료
     });
     var ov = $('auraModal');
     if (ov) ov.addEventListener('click', function (e) {
@@ -41808,6 +41936,333 @@
     auraEvaluate();
     AURA.ready = true;
     auraUpdateBadge();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감
+     · 회장님 지시(2027-01-01): "독도국제무역을 게임 처럼 재미 잏고 흥미롭게 만들어 보자"
+       — 1~6개월 스윙 정체성을 지키려고 하루 단위 등락 맞히기(1번)는 넣지 않고, 2·3번(탐험 퀘스트 · 배지 도감)만.
+     · 저장 localStorage 'dokdo_quest_v1'(이 브라우저에만) · KST(Asia/Seoul) YYYY-MM-DD 자정에 '오늘의 진행'만 초기화,
+       누적 완료 수·배지·칭호·연속 출석은 영구 보관.
+     · 퀘스트 4종은 전시관의 실제 행동 훅에서만 자동 완료된다(수동 체크 없음):
+         🍽️ bistro  ← bistroSelfBuy · bistroSelfFinishEat · bistroSelfReturn
+         🎣 fishing ← src/fishing.js fishDerbyOpen (독도 바다낚시 대회 열기)
+         ✨ aura    ← auraPick(오라 도전) · #aura-open(내 오라 열기)
+         🏝️ dokdo   ← src/dokdo_walk.js dkTick(독도 섬 · 연락선 진입) 또는 evtOpen('hallOfFameModal')(1층 매매 게시판)
+       각 +5 DKD · 4/4 올클리어 +20 DKD + 연속 출석(streak) +1 + 가벼운 CSS 프리즘 팡파르 · 무료(과금·확률뽑기 없음)
+     · 배지·칭호 8종 — 해금한 배지를 누르면 칭호로 착용 저장(QUEST.s.title) · 효과 줄이기(절전) localStorage 'dokdo_low_fx'
+     · GPU 부하 없음 — 상시 루프·새 텍스처 없음. 이벤트 순간에만 DOM 갱신, 축하 조각은 2.3초 뒤 제거.
+     ══════════════════════════════════════════════════════════════ */
+  var QUEST = {
+    KEY: 'dokdo_quest_v1',
+    LOWKEY: 'dokdo_low_fx',
+    loaded: false, ready: false, tab: 'daily', lowFx: false, partyTimer: null,
+    s: { day: '', done: {}, total: 0, counts: {}, allClear: 0, streak: 0, lastClear: '', badges: {}, title: '' },
+    /* 일일 탐험 퀘스트 4종 — 전부 전시관의 실제 동선에 연결된다 */
+    LIST: [
+      { id: 'bistro', icon: '🍽️', ko: '물개 식당 한 끼', en: 'Seal Bistro Meal', reward: 5,
+        desc: '물개 셀프 식당에서 음식을 주문하거나 식사하기', descEn: 'Order or eat a meal at the Seal Self-Bistro' },
+      { id: 'fishing', icon: '🎣', ko: '부두 낚시 한 판', en: 'Fishing Round', reward: 5,
+        desc: '해변 부두 낚시터에서 독도 바다낚시 대회 열기', descEn: 'Open the Dokdo Fishing Derby at the beach dock' },
+      { id: 'aura', icon: '✨', ko: '오라 종목 탐험', en: 'Aura Challenge', reward: 5,
+        desc: '1층 매매 게시판에서 ✨ 오라 도전 또는 ✨ 내 오라 확인', descEn: 'Try ✨ Aura or open My Aura on the 1F board' },
+      { id: 'dokdo', icon: '🏝️', ko: '독도 섬 · 등대 탐방', en: 'Dokdo Island & Lighthouse', reward: 5,
+        desc: '독도 섬·등대·연락선 방문 또는 1층 매매중 전체 현황실 열람', descEn: 'Visit Dokdo island·lighthouse·ferry, or open the 1F board' }
+    ],
+    /* 배지·칭호 도감 8종 — 조건을 채우면 해금되고, 해금한 배지는 칭호로 착용할 수 있다 */
+    BADGES: [
+      { id: 'first', icon: '🌱', ko: '첫 발걸음', en: 'First Step', cond: '퀘스트 1개 완료', condEn: 'Complete 1 quest',
+        test: function (s) { return s.total >= 1; } },
+      { id: 'gourmet', icon: '🍽️', ko: '독도 미식가', en: 'Dokdo Gourmet', cond: '물개 식당 1회', condEn: 'Bistro 1 visit',
+        test: function (s) { return (s.counts.bistro || 0) >= 1; } },
+      { id: 'angler', icon: '🎣', ko: '강태공 후보', en: 'Angler Trainee', cond: '부두 낚시 1회', condEn: 'Fishing 1 round',
+        test: function (s) { return (s.counts.fishing || 0) >= 1; } },
+      { id: 'auratic', icon: '✨', ko: '오라 도전자', en: 'Aura Challenger', cond: '오라 도전 1회', condEn: 'Aura 1 challenge',
+        test: function (s) { return (s.counts.aura || 0) >= 1; } },
+      { id: 'daily', icon: '🏆', ko: '일일 탐험가', en: 'Daily Explorer', cond: '4/4 올클리어 1회', condEn: 'All-clear 1 day',
+        test: function (s) { return (s.allClear || 0) >= 1; } },
+      { id: 'streak3', icon: '🔥', ko: '3일 연속 탐험', en: '3-Day Streak', cond: '연속 출석 3일', condEn: '3-day streak',
+        test: function (s, live) { return (live || 0) >= 3; } },
+      { id: 'streak7', icon: '💎', ko: '7일 꾸준함의 달인', en: '7-Day Master', cond: '연속 출석 7일', condEn: '7-day streak',
+        test: function (s, live) { return (live || 0) >= 7; } },
+      { id: 'vip', icon: '👑', ko: '독도 단골 VIP', en: 'Dokdo Regular VIP', cond: '누적 퀘스트 20개', condEn: '20 quests total',
+        test: function (s) { return s.total >= 20; } }
+    ]
+  };
+
+  function questById(id) {
+    for (var i = 0; i < QUEST.LIST.length; i++) if (QUEST.LIST[i].id === id) return QUEST.LIST[i];
+    return null;
+  }
+  function questBadgeById(id) {
+    for (var i = 0; i < QUEST.BADGES.length; i++) if (QUEST.BADGES[i].id === id) return QUEST.BADGES[i];
+    return null;
+  }
+  function questPrevDay(ymd) {
+    var p = String(ymd || '').split('-');
+    if (p.length !== 3) return '';
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    d.setUTCDate(d.getUTCDate() - 1);
+    return isFinite(d.getTime()) ? d.toISOString().slice(0, 10) : '';
+  }
+  function questStreakLive() {
+    var s = QUEST.s, t = trKstDate();
+    if (s.lastClear === t || s.lastClear === questPrevDay(t)) return Math.max(0, s.streak || 0);
+    return 0;
+  }
+  function questDoneCount() {
+    var n = 0, s = QUEST.s;
+    for (var i = 0; i < QUEST.LIST.length; i++) if (s.done[QUEST.LIST[i].id]) n++;
+    return n;
+  }
+  function questBadgeCount() {
+    var n = 0;
+    for (var i = 0; i < QUEST.BADGES.length; i++) if (QUEST.s.badges[QUEST.BADGES[i].id]) n++;
+    return n;
+  }
+  function questLoad() {
+    var d = {};
+    try { d = JSON.parse(localStorage.getItem(QUEST.KEY) || '{}') || {}; } catch (e) { d = {}; }
+    var s = QUEST.s, today = trKstDate();
+    s.day = (typeof d.day === 'string') ? d.day : '';
+    s.done = (d.done && typeof d.done === 'object' && !Array.isArray(d.done)) ? d.done : {};
+    s.total = Math.max(0, Math.floor(+d.total || 0));
+    s.counts = {};
+    for (var i = 0; i < QUEST.LIST.length; i++) {
+      var q = QUEST.LIST[i];
+      s.counts[q.id] = Math.max(0, Math.floor(+((d.counts || {})[q.id]) || 0));
+    }
+    s.allClear = Math.max(0, Math.floor(+d.allClear || 0));
+    s.streak = Math.max(0, Math.floor(+d.streak || 0));
+    s.lastClear = (typeof d.lastClear === 'string') ? d.lastClear : '';
+    s.badges = (d.badges && typeof d.badges === 'object' && !Array.isArray(d.badges)) ? d.badges : {};
+    s.title = (typeof d.title === 'string') ? d.title : '';
+    if (s.title && !s.badges[s.title]) s.title = '';
+    QUEST.loaded = true;
+    if (s.day !== today) {              // 한국 시간 자정이 지나면 '오늘의 진행'만 새로 시작
+      s.day = today; s.done = {};
+      questSave();
+    }
+    return s;
+  }
+  function questSave() {
+    try {
+      var s = QUEST.s, done = {}, badges = {}, i, k;
+      for (i = 0; i < QUEST.LIST.length; i++) { k = QUEST.LIST[i].id; if (s.done[k]) done[k] = +s.done[k] || 1; }
+      for (i = 0; i < QUEST.BADGES.length; i++) { k = QUEST.BADGES[i].id; if (s.badges[k]) badges[k] = +s.badges[k] || 1; }
+      localStorage.setItem(QUEST.KEY, JSON.stringify({
+        v: 1, day: s.day, done: done, total: s.total, counts: s.counts, allClear: s.allClear,
+        streak: s.streak, lastClear: s.lastClear, badges: badges, title: s.title || ''
+      }));
+    } catch (e) {}
+  }
+  function questLowFxApply() {
+    try { document.body.classList.toggle('q-lowfx', !!QUEST.lowFx); } catch (e) {}
+  }
+  function questLowFxLoad() {
+    var v = null;
+    try { v = localStorage.getItem(QUEST.LOWKEY); } catch (e) {}
+    if (v === '1' || v === '0') QUEST.lowFx = (v === '1');
+    else QUEST.lowFx = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    questLowFxApply();
+  }
+  function questLowFxSet(on) {
+    QUEST.lowFx = !!on;
+    try { localStorage.setItem(QUEST.LOWKEY, QUEST.lowFx ? '1' : '0'); } catch (e) {}
+    questLowFxApply();
+    if (questIsOpen()) questRender();
+    return QUEST.lowFx;
+  }
+  /* 조건을 채운 배지를 해금 — 처음 해금된 배지는 자동으로 칭호에 착용된다 */
+  function questCheckBadges() {
+    var s = QUEST.s, out = [], live = questStreakLive();
+    for (var i = 0; i < QUEST.BADGES.length; i++) {
+      var b = QUEST.BADGES[i];
+      if (s.badges[b.id]) continue;
+      var ok = false;
+      try { ok = !!b.test(s, live); } catch (e) { ok = false; }
+      if (ok) { s.badges[b.id] = Date.now(); out.push(b); }
+    }
+    if (out.length && !s.title) s.title = out[0].id;
+    return out;
+  }
+  function questPaintHud(pop) {
+    var n = questDoneCount(), el = $('q-hud'), btn = $('btn-quest');
+    if (el) el.textContent = n + '/' + QUEST.LIST.length;
+    if (btn) {
+      btn.classList.toggle('q-ready', n >= QUEST.LIST.length);
+      btn.title = '📜 일일 탐험 퀘스트 ' + n + '/' + QUEST.LIST.length +
+        ' · 배지·칭호 도감 ' + questBadgeCount() + '/' + QUEST.BADGES.length + ' · 무료 체험';
+      if (pop) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+    }
+  }
+  /* 4/4 올클리어 — 가벼운 CSS 프리즘 팡파르(조각 14개 · 2.3초 뒤 DOM 에서 제거 · 효과 줄이기면 표시 안 함) */
+  function questParty() {
+    if (QUEST.lowFx) return false;
+    var el = $('questParty'); if (!el) return false;
+    var cols = ['#ffd700', '#ff8c00', '#ff4d6d', '#e879f9', '#22d3ee', '#2dd4bf', '#a3e635', '#60a5fa'];
+    var html = '<div class="q-party-card"><b>🏆 오늘의 탐험 올클리어!</b><span>ALL CLEAR · +20 DKD</span></div>';
+    for (var i = 0; i < 14; i++) {
+      var a = (i / 14) * Math.PI * 2, d = 96 + (i % 3) * 30, c = cols[i % cols.length];
+      html += '<i style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;background:' + c +
+        ';color:' + c + ';animation-delay:' + ((i % 4) * 40) + 'ms"></i>';
+    }
+    el.innerHTML = html;
+    el.classList.remove('hidden');
+    if (QUEST.partyTimer) clearTimeout(QUEST.partyTimer);
+    QUEST.partyTimer = setTimeout(function () {
+      el.classList.add('hidden'); el.innerHTML = ''; QUEST.partyTimer = null;
+    }, 3000);
+    return true;
+  }
+  /* 전시관의 실제 행동 훅이 부르는 유일한 입구 — 종류마다 하루 1회, 중복 지급 없음 */
+  function questEvent(kind, note) {
+    var Q = questById(kind);
+    if (!Q) return false;
+    if (!QUEST.loaded) questLoad();
+    var today = trKstDate();
+    if (QUEST.s.day !== today) questLoad();                 // 페이지를 열어 둔 채 자정이 지난 경우
+    var s = QUEST.s;
+    if (s.done[kind]) { questPaintHud(); return false; }     // 오늘 이미 완료 — 다시 지급하지 않는다
+    s.done[kind] = Date.now();
+    s.total += 1;
+    s.counts[kind] = (s.counts[kind] || 0) + 1;
+    var n = questDoneCount(), allNew = false;
+    if (n >= QUEST.LIST.length) {                            // 4/4 올클리어 — 연속 출석 +1
+      s.streak = (s.lastClear === questPrevDay(today) ? Math.max(0, s.streak || 0) : 0) + 1;
+      s.lastClear = today;
+      s.allClear = Math.max(0, s.allClear || 0) + 1;
+      allNew = true;
+    }
+    var fresh = questCheckBadges();
+    dkdReward(Q.reward, '📜 일일 탐험 퀘스트 · ' + Q.icon + ' ' + Q.ko, true);
+    if (allNew) dkdReward(20, '🏆 일일 탐험 올클리어 보너스 · 4/4', true);
+    questSave();
+    questPaintHud(true);
+    if (questIsOpen()) questRender();
+    var msg = '📜 퀘스트 완료! ' + Q.icon + ' ' + Q.ko + ' (+' + Q.reward + ' DKD · ' + n + '/' + QUEST.LIST.length + ')';
+    if (note) msg += ' · ' + note;
+    if (allNew) msg += ' · 🏆 올클리어 +20 DKD · 🔥 연속 ' + s.streak + '일';
+    if (fresh.length) msg += ' · 🏅 배지 해금: ' + fresh.map(function (b) { return b.icon + ' ' + b.ko; }).join(', ');
+    toast(msg, 4800);
+    if (allNew) questParty();
+    return true;
+  }
+  function questIsOpen() {
+    var m = $('questModal');
+    return !!(m && !m.classList.contains('hidden'));
+  }
+  function questSetTab(tab) {
+    QUEST.tab = (tab === 'badges') ? 'badges' : 'daily';
+    questRender();
+    return QUEST.tab;
+  }
+  function questWear(id) {
+    var b = questBadgeById(id);
+    if (!b) return false;
+    if (!QUEST.s.badges[id]) { toast('🔒 아직 잠긴 배지예요 — 조건을 채우면 해금됩니다'); return false; }
+    QUEST.s.title = (QUEST.s.title === id) ? '' : id;
+    questSave();
+    if (questIsOpen()) questRender();
+    toast(QUEST.s.title ? ('🎖️ 칭호 착용: ' + b.icon + ' ' + b.ko) : '🎖️ 칭호를 해제했어요');
+    return true;
+  }
+  function questRender() {
+    if (!QUEST.loaded) questLoad();
+    var s = QUEST.s, n = questDoneCount(), m = questBadgeCount(), live = questStreakLive();
+    var td = $('q-tab-daily-n'), tb = $('q-tab-badges-n');
+    if (td) td.textContent = '(' + n + '/' + QUEST.LIST.length + ')';
+    if (tb) tb.textContent = '(' + m + '/' + QUEST.BADGES.length + ')';
+    var tD = $('q-tab-daily'), tB = $('q-tab-badges');
+    if (tD) { tD.classList.toggle('on', QUEST.tab === 'daily'); tD.setAttribute('aria-selected', QUEST.tab === 'daily' ? 'true' : 'false'); }
+    if (tB) { tB.classList.toggle('on', QUEST.tab === 'badges'); tB.setAttribute('aria-selected', QUEST.tab === 'badges' ? 'true' : 'false'); }
+    var pD = $('q-daily'), pB = $('q-badges');
+    if (pD) pD.classList.toggle('hidden', QUEST.tab !== 'daily');
+    if (pB) pB.classList.toggle('hidden', QUEST.tab !== 'badges');
+    var head = $('q-head');
+    if (head) {
+      var worn = s.title ? questBadgeById(s.title) : null;
+      head.innerHTML =
+        '<span class="q-stat q-streak' + (live > 0 ? ' on' : '') + '">🔥 연속 출석 <b>' + live + '일</b></span>' +
+        '<span class="q-stat q-total">📜 누적 퀘스트 <b>' + s.total + '개</b></span>' +
+        '<span class="q-stat q-title' + (worn ? ' on' : '') + '">🎖️ 착용 칭호 <b>' + (worn ? (worn.icon + ' ' + dkdEsc(worn.ko)) : '아직 없음') + '</b></span>';
+    }
+    var box = $('q-daily');
+    if (box) {
+      var seg = '', i, q;
+      for (i = 0; i < QUEST.LIST.length; i++) seg += '<i class="' + (s.done[QUEST.LIST[i].id] ? 'on' : '') + '"></i>';
+      var html = '<div class="q-prog"><div class="q-prog-bar">' + seg + '</div><span>오늘 <b>' + n + '/' + QUEST.LIST.length + '</b> 완료' +
+        (n >= QUEST.LIST.length ? ' · 🏆 올클리어! 내일 자정에 새 퀘스트가 열립니다' : ' · 4개 모두 하면 올클리어 보너스 +20 DKD') + '</span></div>';
+      for (i = 0; i < QUEST.LIST.length; i++) {
+        q = QUEST.LIST[i];
+        var dn = !!s.done[q.id];
+        html += '<div class="q-card' + (dn ? ' done' : '') + '" data-q-card="' + q.id + '">' +
+          '<span class="q-ico">' + q.icon + '</span>' +
+          '<div class="q-info"><b>' + dkdEsc(q.ko) + ' <em>' + dkdEsc(q.en) + '</em></b>' +
+          '<small>' + dkdEsc(q.desc) + '<br>' + dkdEsc(q.descEn) + '</small></div>' +
+          '<span class="q-state">' + (dn ? '✓ 완료' : '진행 중') + '<br>+' + q.reward + ' DKD</span>' +
+        '</div>';
+      }
+      html += '<p class="q-notice">무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님<br><span>Free to play · DKD is an in-gallery point only · Not investment advice</span></p>';
+      box.innerHTML = html;
+    }
+    var bx = $('q-badges');
+    if (bx) {
+      var hb = '<div class="q-prog"><span>배지 <b>' + m + '/' + QUEST.BADGES.length + '</b> 해금 · 해금한 배지를 누르면 칭호로 착용됩니다 · 누적 퀘스트 <b>' + s.total + '개</b></span></div><div class="q-bgrid">';
+      for (i = 0; i < QUEST.BADGES.length; i++) {
+        var b = QUEST.BADGES[i], has = !!s.badges[b.id], on = s.title === b.id;
+        hb += '<div class="q-badge' + (has ? ' has' : '') + (on ? ' on' : '') + '" data-q-badge="' + b.id + '">' +
+          '<span class="q-bico">' + b.icon + '</span>' +
+          '<b>' + dkdEsc(b.ko) + '</b>' +
+          '<em>' + dkdEsc(b.en) + '</em>' +
+          '<small>' + dkdEsc(b.cond) + '<br>' + dkdEsc(b.condEn) + '</small>' +
+          '<button type="button" class="q-bbtn' + (on ? ' on' : '') + '" data-q-equip="' + b.id + '"' + (has ? '' : ' disabled') + '>' +
+          (on ? '✓ 착용 중' : (has ? '착용하기' : '🔒 잠김')) + '</button>' +
+        '</div>';
+      }
+      hb += '</div><p class="q-notice">무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님<br><span>Free to play · DKD is an in-gallery point only · Not investment advice</span></p>';
+      bx.innerHTML = hb;
+    }
+    var lf = $('q-lowfx');
+    if (lf) {
+      lf.textContent = '🍃 효과 줄이기(절전) · Low FX: ' + (QUEST.lowFx ? 'ON' : 'OFF');
+      lf.classList.toggle('on', !!QUEST.lowFx);
+      lf.setAttribute('aria-pressed', QUEST.lowFx ? 'true' : 'false');
+    }
+  }
+  function questOpen() {
+    if (!QUEST.loaded) questLoad();
+    questPaintHud();
+    questRender();
+    showOverlay('questModal');
+    return true;
+  }
+  function questInit() {
+    questLoad();
+    questLowFxLoad();
+    questPaintHud();
+    var btn = $('btn-quest');
+    if (btn) btn.addEventListener('click', function () { questOpen(); });
+    var op = $('quest-open');
+    if (op) op.addEventListener('click', function () { hideOverlay('hallOfFameModal'); questOpen(); });
+    var ov = $('questModal');
+    if (ov) ov.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t === ov) {
+        if (performance.now() - state.modalOpenedAt > 400) hideOverlay('questModal');
+        return;
+      }
+      if (!t.closest) return;
+      if (t.closest('#quest-close')) { hideOverlay('questModal'); return; }
+      if (t.closest('#quest-back')) { hideOverlay('questModal'); evtOpen('hallOfFameModal'); return; }
+      if (t.closest('#q-tab-daily')) { questSetTab('daily'); return; }
+      if (t.closest('#q-tab-badges')) { questSetTab('badges'); return; }
+      if (t.closest('#q-lowfx')) { questLowFxSet(!QUEST.lowFx); return; }
+      var eq = t.closest('[data-q-equip]');
+      if (eq) { questWear(eq.getAttribute('data-q-equip')); return; }
+    });
+    QUEST.ready = true;
   }
 
   function evApplySelfLook() {
@@ -42100,7 +42555,7 @@
 
   /* ── 창 열기·닫기·연결 ──────────────────────────────────────── */
   function evtOpen(id) {
-    if (id === 'hallOfFameModal') { evRenderPnl(); evRenderFame(); }
+    if (id === 'hallOfFameModal') { evRenderPnl(); evRenderFame(); questEvent('dokdo'); }   // 📜 (?v=184) 1층 매매중 전체 현황실 열람 → 「독도 섬 · 등대 탐방」 완료
     else if (id === 'auraModal') { auraEvaluate(); auraRenderModal(); }
     else if (id === 'predictModal') { predSettle(true); evRenderPredict(); }
     else if (id === 'dkdShopModal') { shopLoad(); evRenderShop(); }
@@ -42120,6 +42575,7 @@
     predLoad();
     capLoad();
     auraInit();            // ✨ (?v=183) 목표 달성 오라 — 저장값 읽기·이벤트 연결·첫 판정
+    questInit();           // 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 — 저장값 읽기·이벤트 연결·HUD 칠하기
     evApplySelfLook();
 
     var btn = $('btn-events');
@@ -43410,6 +43866,7 @@ function labLockBind() {
     get POWER() { return POWER; },
     get state() { return state; },
     get toast() { return toast; },
+    get questEvent() { return questEvent; },
     get maxAniso() { return maxAniso; },
     get OUT_LAYER() { return OUT_LAYER; },
     get PANELS() { return PANELS; },
@@ -46699,7 +47156,9 @@ function labLockBind() {
     S.texKey[idx] = '';
     bistroTrayPaint();
     var lang = I18N.get ? I18N.get() : 'ko';
-    toast(I18N.t('bistro_order_ok').replace('{n}', (d[lang] || d.ko)).replace('{p}', String(price)).replace('{b}', dkdFmt(DKD.balance)), 3800);
+    /* 📜 (?v=184) 주문 성공 → 「물개 식당 한 끼」 완료(오늘 첫 주문이면 퀘스트 토스트가 주문 완료 문구를 함께 보여 준다) */
+    var qn = questEvent('bistro', '🍽️ ' + (d[lang] || d.ko) + (lang === 'ko' ? ' 주문 완료' : (lang === 'ja' ? ' を注文しました' : ' ordered')));
+    if (!qn) toast(I18N.t('bistro_order_ok').replace('{n}', (d[lang] || d.ko)).replace('{p}', String(price)).replace('{b}', dkdFmt(DKD.balance)), 3800);
     return true;
   }
   /* 🧭 보물 찾으러 가기 / 🌾 농장 가기 — 주문 창의 가벼운 이동 도움말(기존 동선·teleport 그대로) */
@@ -48810,6 +49269,38 @@ function labLockBind() {
           open: function () { hideOverlay('hallOfFameModal'); auraEvaluate(); auraRenderModal(); showOverlay('auraModal'); return true; },
           reset: function () { AURA.pick = null; AURA.earned = {}; AURA.equipped = ''; AURA.preview = ''; AURA.previewUntil = 0;
             try { localStorage.removeItem(AURA.KEY); } catch (e) {} auraEvaluate(); auraUpdateBadge(); return true; }
+        },
+        /* 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 도감 — 검증용 */
+        quest: {
+          KEY: QUEST.KEY, LOWKEY: QUEST.LOWKEY,
+          state: function () {
+            var s = QUEST.s, worn = s.title ? questBadgeById(s.title) : null;
+            var doneN = questDoneCount(), badgeN = questBadgeCount();
+            return {
+              day: s.day, today: trKstDate(), done: JSON.parse(JSON.stringify(s.done || {})), doneN: doneN,
+              total: s.total, counts: JSON.parse(JSON.stringify(s.counts || {})), allClear: s.allClear,
+              streak: s.streak, streakLive: questStreakLive(), lastClear: s.lastClear,
+              badges: JSON.parse(JSON.stringify(s.badges || {})), badgeN: badgeN,
+              title: s.title, titleName: worn ? (worn.icon + ' ' + worn.ko) : '',
+              tab: QUEST.tab, lowFx: !!QUEST.lowFx, open: questIsOpen(), ready: !!QUEST.ready,
+              hud: ($('q-hud') || {}).textContent || '', hudReady: !!($('btn-quest') && $('btn-quest').classList.contains('q-ready')),
+              hall: document.body.classList.contains('q-hall'),
+              hudShown: !!($('btn-quest') && getComputedStyle($('btn-quest')).display !== 'none' && $('btn-quest').getClientRects().length > 0)
+            };
+          },
+          event: questEvent,
+          open: questOpen,
+          close: function () { hideOverlay('questModal'); return true; },
+          tab: questSetTab,
+          wear: questWear,
+          lowfx: questLowFxSet,
+          reset: function () {
+            try { localStorage.removeItem(QUEST.KEY); localStorage.removeItem(QUEST.LOWKEY); } catch (e) {}
+            QUEST.loaded = false; QUEST.tab = 'daily'; QUEST.lowFx = false;
+            questLoad(); questLowFxLoad(); questPaintHud(); questLowFxApply();
+            if (questIsOpen()) questRender();
+            return true;
+          }
         },
         pick: pickAt,
         nearest: nearestPanelHit,

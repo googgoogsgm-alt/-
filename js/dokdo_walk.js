@@ -1,4 +1,4 @@
-/* dokdo_walk.js — ?v=183 1단계-B 지연 로딩 청크 · 원본 src/dokdo_walk.js · build.py 가 생성(직접 수정하지 말 것) */
+/* dokdo_walk.js — ?v=184 1단계-B 지연 로딩 청크 · 원본 src/dokdo_walk.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -73,7 +73,8 @@ var DK = {
     cruise: 9.3, seat: { x: 0.62, y: 0.72, z: 1.85 }, wake: [], wakeN: 18, camDist0: 0,
     speed: 0, shipX: 0, shipY: 0, shipZ: 0, lapT0: 0, lapClock: 0, lastLapMs: 0, autoAt: 0, dockWait: 0
   },
-  flowers: null
+  flowers: null,
+  qZoneOn: false        // 📜 (?v=184) 「독도 섬 · 등대 탐방」 퀘스트 — 섬·연락선 구역 진입을 한 번만 알린다
 };
 
 /* ── 작은 유틸 ─────────────────────────────────────────────── */
@@ -1993,6 +1994,12 @@ function dkTick(dt) {
   var bclDK = document.body.classList, ridingCls = DK.RIDE.on;
   if (bclDK.contains('dk-island') !== island) bclDK.toggle('dk-island', island);
   if (bclDK.contains('dk-riding') !== ridingCls) bclDK.toggle('dk-riding', ridingCls);
+  /* 📜 (?v=184) 「독도 섬 · 등대 탐방」 — 섬에 들어오거나 연락선에 오르는 순간 한 번만 알린다(판정·보상은 전시관 본체 questEvent) */
+  var qOn = !!(island || ridingCls);
+  if (qOn !== DK.qZoneOn) {
+    DK.qZoneOn = qOn;
+    if (qOn) { try { if (window.__G && window.__G.questEvent) window.__G.questEvent('dokdo'); } catch (eQ) {} }
+  }
   /* ⛴ 먼바다 풍경 배(해변데크 동쪽 바다·2층 창밖용)는 섬·다리·연락선 구역에서 잠시 감춘다 —
      먼바다 배가 섬과 항로 사이를 지나가지 않게(해변데크로 돌아가면 updateShips 가 다시 보인다) */
   if (state.floor === 1 && state.vistaShips && (inZone || DK.RIDE.on)) {
