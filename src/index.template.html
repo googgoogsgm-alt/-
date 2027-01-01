@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 — 회장님 지시(2027-01-01 10:00~10:03) "독도에 굴을  미로 처럼 만들어서 재미 있는 게임을 한번 구성 해" · "두개를 함께 넣어"(① 보물찾기 & 스위치 탈출 · 제한시간 없음 힐링+탐험 ② 어둠 속 횃불 미로 · 손전등+야광 광석 · 스릴 가득) · "클릭 단추도  해당 위치에 맞춰 나타나게 해 나머지는 숨겨" · "스마트폰 이 버벅 거리지는 않지?" ① 입구 — 독도 섬 남쪽 해안 탐방로 바깥 바다 쪽에 야광 수정 아치·해식동굴 어귀(dokdo_walk.js dkBuildCaveEntrance) + 「🕳️ 동굴 미로 입장」 단추는 독도 섬(body.dk-island)에서만 보임(1층 중앙홀·해변데크·식당·연락선·2·3층 숨김) ② 지연 청크 js/dokdo_cave_maze.js?v=186 — 입장 단추를 눌러 동굴에 들어갈 때만 로드. 동굴이 열려 있는 동안 본관 animate() 는 caveMazeFrame() 이 화면을 맡아 본관 렌더·틱을 멈춘다(모바일 GPU 절약). 닫으면 씬·렌더러 dispose 후 본관 즉시 복귀 · 상시 루프 0 · localStorage 'dokdo_low_fx'==='1' 이면 파티클·광원·해상도 축소 ③ 자체 THREE 1인칭 3D 해식동굴 — 11×11 격자 완전 미로(재귀 백트래커 · KST 날짜 시드 = 매일 새 미로 · 고정 시드 아님) · 바위 벽 InstancedMesh 1 드로우콜 · 천장 3.15m · 야광 광석·무지개 수정 클러스터(InstancedMesh + 가산 Points 빛무리) · 손전등 SpotLight + 빛기둥 콘 · 가장 가까운 발광체에 재배치되는 다이내믹 포인트라이트 2개 · 부유 먼지 ④ 기믹 — 🔦 불빛 보통→강하게→끔 토글 · 고대 물개 스위치 3곳(근처에서만 「🔘 스위치 켜기」 문맥 단추) · 숨겨진 DKD 보물상자 3곳(근처에서만 「💎 상자 열기」 · +10 DKD 1일 1회 상자별) · 3/3 → 황금 문 개방 → 「🚪 황금 문 통과」 → 무지개 프리즘 축하 + +30 DKD(1일 1회) + clears·bestSteps 저장(localStorage 'dokdo_cave_maze_v1') + dokdo_quest_v1 '🏝️ 독도 섬·등대 탐방' 자동 완료(questEvent('dokdo')) ⑤ 미니맵(안개 걷힘 — 지나간 길·켠 스위치·연 상자만) · 좌하단 조이스틱(상하 이동·좌우 회전) + 화면 끌기 시점 · 우하단 문맥 단추(스위치/상자/출구 근접 시에만) · 우상단 「← 독도 섬으로」 · KO·EN 병기 · 「무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님」 ⑥ BFS 로 입구→스위치 3·상자 3·출구 100% 연결 검증(__gallery.cave.verify) · ?v=184 퀘스트·?v=185 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 185→186 -->
 <!-- 🌈 (?v=185) 목표 달성 오라 진화 (실버 → 골드 → 레인보우 프리즘 → 신화) — 회장님 지시(2027-01-01) ③ 오라 진화 단계 · "단색으로 하지 말고 좀더 휘황 찬란 하게" · "클릭 단추도 해당 위치에 맞춰 나타나게 해 나머지는 숨겨" ① 4단계 진화(조건: 실버 1차 달성 1종 이상 · 골드 2차 1종 또는 1차 2종 · 레인보우 프리즘 1차 2종+퀘스트 배지 2개(또는 2차 1+1차 1) · 신화 2차 2종 또는 달성 점수 4점 이상) — positions.json 목표 '달성 기록'(guard_detail.hit · target1_reached_at · breakeven_applied · mfe_price) 실시간 연동 ② localStorage 'dokdo_aura_pick_v1' 호환 확장(기존 pick·earned·equipped 손실 0 · earned 4키 · equipped 4종) ③ 「✨ 내 오라」 모달에 4단계 진화 로드맵 바(실버 → 골드 → 레인보우 프리즘 → 신화) + 단계별 조건·진행률(예 1/2)·진행 바 · 해금 오라 원클릭 착용(✓ 착용 중)·해제 · 모든 단계 「✨ 미리보기 5초」(잠긴 오라도 체험, 상단 「미리보기 모드 · Preview Mode」 라벨) ④ 3D 오라 추가(SELF 캐릭터 · THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points): 🌈 레인보우 프리즘(다색 오로라 3중 회전 링 + 무지개 프리즘 파동 3겹 + 별똥별 입자 + 룬 마법진 2겹) · 🌟 신화(황금·보라·청록 대우주 마법진 + 쌍둥이 오로라 날개 2쌍 + 천상 빛기둥 3층 + 크라운 별무리 + 우주 별빛 입자) ⑤ 저사양 절전 — localStorage 'dokdo_low_fx'==='1'(또는 prefers-reduced-motion)이면 입자 수·링·기둥·파동을 자동 축소(재빌드), visible=false 면 계산 생략 ⑥ 오라 버튼은 1층 중앙홀 매매 게시판(#hallOfFameModal)과 「내 오라」 모달 안에서만 — 다른 구역 상시 버튼 0 · 무료(0 DKD · 과금·확률뽑기 없음) · 「공개 기록 체험 · 투자 권유 아님」 고지 유지 · ?v=184 퀘스트·배지·도감·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 184→185 -->
 <!-- 📜 (?v=184) 일일 탐험 퀘스트 & 배지·칭호 수집 도감 — 회장님 지시(2027-01-01 09:58) "독도국제무역을 게임 처럼 재미 잏고 흥미롭게 만들어 보자" · "스마트폰 이 버벅 거리지는 않지?" · "우리 시스템은 1~6개월 이니 1번은 제외 / 2,3번을 차례로 해" ① 1번(하루 단위 등락 예측) 제외 — 1~6개월 스윙 정체성 유지 ② localStorage 'dokdo_quest_v1' · KST YYYY-MM-DD 자정에 오늘 진행만 초기화(누적 완료·배지·칭호·연속 출석은 영구) ③ 일일 퀘스트 4종 — 전시관 실제 행동 훅에만 자동 완료(수동 체크 없음): 🍽️ 물개 식당 한 끼(bistroSelfBuy·bistroSelfFinishEat·bistroSelfReturn) · 🎣 부두 낚시 한 판(src/fishing.js fishDerbyOpen) · ✨ 오라 종목 탐험(auraPick·#aura-open) · 🏝️ 독도 섬·등대 탐방(src/dokdo_walk.js dkTick 섬·연락선 진입 또는 evtOpen 1층 매매 게시판) → 각 +5 DKD · 4/4 올클리어 +20 DKD + 연속 출석 +1 + 가벼운 CSS 프리즘 팡파르 ④ 배지·칭호 도감 8종(해금 배지 클릭 → 칭호 착용 저장) ⑤ 진입: 오른쪽 단추 줄 📜 퀘스트(#btn-quest · order 5 — 1인칭 58px → DKD 82px → 퀘스트 → 보물찾기 139px 피라미드) + 1층 매매 게시판 헤더 「📜 퀘스트」 · 모달 #questModal 탭 2개(오늘의 퀘스트 N/4 · 배지·칭호 도감 M/8) · 머리 「연속 출석 N일」·착용 칭호 · 효과 줄이기(절전) 토글 'dokdo_low_fx' ⑥ 무료 체험(0원·과금·확률뽑기 없음) · DKD는 전시관 내부 포인트 · 투자 권유 아님 · 상시 루프·새 텍스처 없음(GPU 절전) · ?v=183 오라·식당·낚시·3층 연구실·데이터 JSON 10종·fishing_derby.html 무변경 · build.py LAZY_VER 183→184 -->
 <!-- ✨ (?v=183) 1층 매매 게시판 「목표 달성 오라」 — 회장님 지시 "1층에 매매 게시판에서 임의로 종목을 선택해 선태한 종목이 1차목표가,2차목표가 를 달성하면 각 각의 오라를 주면 어때" + 추가 지시 "단색으로 하지 말고 좀더 휘황 찬란 하게 만들어봐" ① 1층 매매 게시판(#hallOfFameModal · #pnl-list) 각 진행 중 종목 행에 「✨ 오라 도전」/「✓ 선택됨」 버튼 + 헤더 「✨ 내 오라 · My Aura」 진입 · 고정 고지 「공개 기록 체험 · 투자 권유 아님」 · 무료(0 DKD, 과금·확률뽑기 아님) ② localStorage 'dokdo_aura_pick_v1' = {id,name,picked_at,entry_price,target1,target2,stop_loss,earned,equipped} — 원하는 1종목 무료 선택·변경·해제 ③ positions.json 실시간 판정: guard_detail.hit.target2(또는 levels.target2.hit) → 👑 골드 오라 해금 · target1 → 🥈 실버 오라 해금 · stop_loss/guard_status 'stop_hit' → 벌칙 없이 「재도전 가능」 · 미도달 → 「목표가 대기 중」 + 1차·2차 남은 거리(%) ④ 「내 오라」 모달(#auraModal): 해금 오라 착용/해제 토글 + 「✨ 미리보기 5초」 — 미리보기는 화면 상단 「미리보기 모드 · Preview Mode」 라벨을 띄워 실제 달성과 구분 ⑤ 3D 오라(SELF 캐릭터 발밑·몸 주변, THREE.AdditiveBlending · depthWrite:false · 공유 CanvasTexture + 경량 Points, visible=false 면 계산 생략): 🥈 실버(프리즘 오로라 실버 — 흰·아이스시안·민트·라벤더·핑크 다색, 별·기하학 무지개 테두리 룬 2겹 역회전, 기울기 0/±25° 3겹+α 프리즘 링, 나선 다색 별빛 입자 100개) · 👑 골드(천상 크라운 무지개 골드 — 골드·앰버·루비코랄·마젠타·일렉트릭시안·백금, 2겹 역회전 마법진 룬, 엇갈린 4겹+1 궤도 링, 무지개 골드 빛의 날개 + 후광, 다층 무지개 빛기둥, 머리 위 크라운 별무리 10개, 상승 다이아몬드 별빛 160개 실시간 색 쉬머) ⑥ KO·EN 병기 라벨 · 기존 ?v=182 기능(물개 식당 퇴식구·토끼 쟁반·현황실·pnl-list·낚시) 무변경 · 3층 연구실·데이터 JSON 무수정 · build.py LAZY_VER 182→183 -->
@@ -4804,6 +4805,83 @@
     .char-card .char-thumb{width:72px;height:72px}
     .char-color em{font-size:10.5px}
   }
+
+  /* ══ 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 ══════════════════════════════ */
+  /* 입장 단추 — 독도 섬(body.dk-island)에서만 보인다. 1층 중앙홀·해변데크·식당·연락선·2·3층에서는 숨김 */
+  #caveEnterBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:14;display:none;align-items:center;gap:6px;
+    border:1px solid rgba(120,235,255,.9);background:linear-gradient(140deg,rgba(8,30,50,.95),rgba(40,18,74,.95));color:#e3f9ff;font-family:inherit;font-size:12px;font-weight:900;
+    border-radius:999px;padding:10px 16px;line-height:1.2;white-space:nowrap;-webkit-tap-highlight-color:transparent;cursor:pointer;
+    box-shadow:0 0 0 1px rgba(255,215,120,.28),0 5px 18px rgba(4,10,20,.5),0 0 20px rgba(60,220,255,.4);animation:caveEnterPulse 2.3s ease-in-out infinite}
+  #caveEnterBtn em{font-style:normal;font-weight:800;font-size:10px;color:#9fdcf2;opacity:.92}
+  #caveEnterBtn:active{transform:translateX(-50%) scale(.96)}
+  body.dk-island:not(.dk-riding):not(.dk-zen):not(.modal-open):not(.cave-open) #caveEnterBtn{display:inline-flex}
+  body.q-lowfx #caveEnterBtn{animation:none}
+  @keyframes caveEnterPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,215,120,.28),0 5px 18px rgba(4,10,20,.5),0 0 14px rgba(60,220,255,.32)}50%{box-shadow:0 0 0 1px rgba(255,215,120,.55),0 5px 18px rgba(4,10,20,.5),0 0 28px rgba(60,220,255,.68)}}
+  /* 동굴 전체 화면 — 열려 있는 동안 본관 3D 는 렌더를 멈춘다(caveMazeFrame) */
+  /* 동굴은 본관 WebGL 렌더러(#scene · z-index 2)로 그린다 — 이 오버레이는 투명 HUD 판(별도 WebGL 컨텍스트 0) */
+  #caveMaze{position:fixed;inset:0;z-index:40;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+  #caveMaze.hidden{display:none}
+  body.cave-open #scene{cursor:default}
+  #caveVignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 44%,rgba(0,0,0,.30) 76%,rgba(0,0,0,.66) 100%)}
+  #caveTitle{max-width:152px;text-align:right;color:#c9efff;font-size:9px;font-weight:800;line-height:1.32;letter-spacing:.2px;opacity:.86;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8);word-break:keep-all;margin-top:1px}
+  #caveMiniWrap{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+  #caveMini{width:92px;height:92px;border-radius:13px;border:1px solid rgba(120,220,255,.55);background:rgba(4,10,22,.78);box-shadow:0 0 14px rgba(40,190,255,.28),inset 0 0 12px rgba(0,0,0,.6)}
+  #caveStats{display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:9.5px;font-weight:900;color:#d8f4ff;text-shadow:0 1px 4px #000}
+  #caveStats span{background:rgba(4,12,24,.72);border:1px solid rgba(120,220,255,.25);border-radius:7px;padding:2px 6px;line-height:1.25;font-variant-numeric:tabular-nums}
+  #caveRight{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  #caveRight button{pointer-events:auto;font-family:inherit;font-weight:900;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  #caveClose{border:1px solid rgba(255,215,122,.85);background:linear-gradient(140deg,#fff3c4,#ffcf5a);color:#2a1c00;font-size:11.5px;padding:8px 12px;line-height:1.2;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+  #caveClose em{font-style:normal;font-weight:800;font-size:9px;opacity:.7}
+  #caveFlash{border:1px solid rgba(120,235,255,.6);background:rgba(6,20,36,.86);color:#d9f6ff;font-size:10px;padding:7px 11px;line-height:1.2}
+  #caveClose:active,#caveFlash:active{transform:scale(.96)}
+  #caveAct{position:absolute;right:14px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;border:0;border-radius:16px;padding:13px 15px;min-width:128px;max-width:56vw;
+    background:linear-gradient(140deg,#fff6cf,#ffc93c);color:#2a1c00;font-family:inherit;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 0 0 2px rgba(255,255,255,.35),0 6px 20px rgba(0,0,0,.55),0 0 22px rgba(255,205,70,.55);animation:caveActPop .22s ease}
+  #caveAct.hidden{display:none}
+  #caveAct.off{background:linear-gradient(140deg,#dfe6ef,#9fb0c4);color:#1b2838;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  #caveAct:active{transform:scale(.96)}
+  @keyframes caveActPop{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+  #caveStick{position:absolute;left:18px;bottom:calc(26px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;touch-action:none;z-index:3;
+    background:radial-gradient(circle at 50% 50%,rgba(70,190,255,.16),rgba(8,22,40,.55) 72%);border:1.5px solid rgba(130,225,255,.55);box-shadow:inset 0 0 18px rgba(40,170,255,.25),0 4px 14px rgba(0,0,0,.5)}
+  #caveStickKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 36% 30%,#e9fbff,#3ad2ff 46%,#3b58d8 100%);box-shadow:0 0 14px rgba(80,220,255,.7),0 3px 8px rgba(0,0,0,.5);opacity:.92}
+  #caveHint{position:absolute;left:50%;bottom:calc(164px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;width:max-content;text-align:center;padding:7px 12px;border-radius:11px;
+    background:rgba(4,12,24,.78);border:1px solid rgba(120,220,255,.35);color:#cdefff;font-size:10.5px;font-weight:800;line-height:1.45;word-break:keep-all;pointer-events:none;
+    opacity:0;transition:opacity .4s ease;z-index:2}
+  #caveHint.show{opacity:1}
+  #caveLegal{position:absolute;left:0;right:0;bottom:calc(3px + env(safe-area-inset-bottom));text-align:center;font-size:8px;font-weight:700;color:#7fa6bd;line-height:1.35;pointer-events:none;padding:0 6px;text-shadow:0 1px 3px #000}
+  #caveLegal em{font-style:normal;opacity:.85}
+  /* 탈출 성공 — 무지개 프리즘 축하 */
+  #caveWin{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:18px 14px;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 40%,rgba(64,26,120,.72),rgba(6,10,26,.90) 70%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:caveWinFade .35s ease}
+  #caveWin.hidden{display:none}
+  @keyframes caveWinFade{from{opacity:0}to{opacity:1}}
+  #caveWinCard{position:relative;z-index:2;width:100%;max-width:380px;border-radius:22px;padding:18px 16px 14px;text-align:center;
+    background:linear-gradient(160deg,rgba(34,22,72,.96),rgba(10,28,52,.96));border:1.5px solid rgba(255,220,130,.75);
+    box-shadow:0 0 0 1px rgba(120,220,255,.25),0 18px 50px rgba(0,0,0,.6),0 0 46px rgba(255,190,80,.32)}
+  .cw-badge{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.6px;padding:4px 10px;border-radius:999px;color:#fff;
+    background:linear-gradient(100deg,#ff4d6d,#ff9f1c 22%,#ffe066 40%,#7cf5a4 58%,#3ae3ff 74%,#c77dff 92%);text-shadow:0 1px 3px rgba(0,0,0,.55)}
+  #caveWinCard h3{margin:9px 0 2px;font-size:22px;font-weight:900;color:#fff2c4;text-shadow:0 0 18px rgba(255,205,90,.65),0 2px 4px rgba(0,0,0,.6)}
+  .cw-en{margin:0 0 10px;font-size:10px;font-weight:800;color:#9fdcf2}
+  .cw-stats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}
+  .cw-pill{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;background:rgba(6,16,34,.7);border:1px solid rgba(120,220,255,.3);color:#e6f8ff;font-size:11.5px;font-weight:900}
+  .cw-pill em{font-style:normal;font-weight:700;font-size:9px;opacity:.65}
+  .cw-reward-main{font-size:14.5px;font-weight:900;color:#ffe58a;text-shadow:0 0 12px rgba(255,200,70,.5);line-height:1.35}
+  .cw-reward-sub{margin-top:4px;font-size:10.5px;font-weight:800;color:#bfe3f5;line-height:1.45;word-break:keep-all}
+  .cw-btns{display:flex;flex-direction:column;gap:7px;margin:13px 0 8px}
+  .cw-btns button{border:0;border-radius:14px;padding:12px 12px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #caveWinAgain{background:linear-gradient(140deg,#fff6cf,#ffc93c);color:#2a1c00;box-shadow:0 4px 16px rgba(255,200,70,.4)}
+  #caveWinClose{background:rgba(8,22,42,.9);color:#d9f6ff;border:1px solid rgba(120,220,255,.55)!important}
+  .cw-btns button:active{transform:scale(.97)}
+  .cw-note{margin:4px 0 0;font-size:8.5px;font-weight:700;color:#8fb3c9;line-height:1.45}
+  #caveConfetti{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  #caveConfetti i{position:absolute;top:-14px;border-radius:2px;opacity:.95;animation:caveConfettiFall linear forwards;box-shadow:0 0 8px rgba(255,255,255,.35)}
+  @keyframes caveConfettiFall{0%{transform:translateY(-20px) rotate(0deg)}100%{transform:translateY(110vh) rotate(var(--rot,360deg))}}
+  body.cave-open #toast{z-index:80}
+  body.cave-open #fabs, body.cave-open #zones, body.cave-open #legal-bar, body.cave-open #stick, body.cave-open #caveEnterBtn, body.cave-open #dkChips, body.cave-open #dkNear, body.cave-open #dkMini{display:none!important}
+  body.q-lowfx #caveAct, body.q-lowfx #caveWin{animation:none!important}
+  body.q-lowfx #caveConfetti{display:none}
+  @media (max-width:380px){#caveStick{width:104px;height:104px;left:14px}#caveStickKnob{width:44px;height:44px}#caveMini{width:82px;height:82px}#caveAct{font-size:12px;padding:11px 12px;min-width:112px}}
 </style>
 </head>
 <body>
@@ -5570,6 +5648,42 @@
   </div>
 </div>
 <div id="questParty" class="q-party hidden" aria-hidden="true"></div>
+
+<!-- 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 입장 단추 — 독도 섬(body.dk-island)에서만 보이고 나머지 구역에서는 숨김 -->
+<button type="button" id="caveEnterBtn" aria-haspopup="dialog" title="🕳️ 독도 해식동굴 횃불·보물 미로 — 무료 체험 · 고대 물개 스위치 3개를 켜고 황금 문을 지나 탈출!"><span aria-hidden="true">🕳️</span>동굴 미로 입장 <em>Cave Maze</em></button>
+
+<!-- 🕳️ (?v=186) 독도 해식동굴 미로 — 지연 청크 js/dokdo_cave_maze.js?v=186 가 그리는 전체 화면 3D 씬 + HUD -->
+<div id="caveMaze" class="hidden" role="dialog" aria-modal="true" aria-label="독도 해식동굴 횃불·보물 미로 · Dokdo Sea-Cave Maze">
+  <div id="caveVignette"></div>
+  <div id="caveMiniWrap">
+    <canvas id="caveMini" width="184" height="184" aria-label="동굴 미니맵"></canvas>
+    <div id="caveStats"><span id="caveSwN">🔘 0/3</span><span id="caveChN">💎 0/3</span><span id="caveStN">🚶 0</span></div>
+  </div>
+  <div id="caveRight">
+    <button type="button" id="caveClose" aria-label="동굴에서 나가 독도 섬으로">← 독도 섬으로 <em>Island</em></button>
+    <button type="button" id="caveFlash" aria-label="손전등 밝기 바꾸기">🔦 불빛 · 보통 · Normal</button>
+    <div id="caveTitle">🕳️ 독도 해식동굴 미궁 · Dokdo Sea-Cave Maze</div>
+  </div>
+  <div id="caveHint">🕳️ 어둠 속 해식동굴 — 왼쪽 조이스틱으로 걷고 화면을 끌어 둘러보세요 · 고대 물개 스위치 3개를 켜면 황금 문이 열립니다 · 제한시간 없음</div>
+  <div id="caveStick" aria-label="이동 조이스틱"><div id="caveStickKnob"></div></div>
+  <button type="button" id="caveAct" class="hidden">🔘 스위치 켜기 · Switch</button>
+  <div id="caveLegal">무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님<br><em>Free to play · DKD is an in-gallery point only · Not investment advice</em></div>
+  <div id="caveWin" class="hidden">
+    <div id="caveWinCard">
+      <span class="cw-badge">🌈 CAVE CLEAR · 독도 해식동굴</span>
+      <h3>🎉 해식동굴 탈출 성공!</h3>
+      <p class="cw-en">Cave Cleared — you lit all 3 ancient seals and passed the golden gate</p>
+      <div class="cw-stats" id="caveWinStats"></div>
+      <div id="caveWinReward"></div>
+      <div class="cw-btns">
+        <button type="button" id="caveWinAgain">🔄 다시 도전 · Play Again</button>
+        <button type="button" id="caveWinClose">← 독도 섬으로 · Back to Island</button>
+      </div>
+      <p class="cw-note">무료 체험 · DKD는 전시관 내부 포인트 · 투자 권유 아님<br>Free to play · DKD is an in-gallery point only · Not investment advice</p>
+    </div>
+    <div id="caveConfetti" aria-hidden="true"></div>
+  </div>
+</div>
 
 <!-- 🎯 내일 시세 방향 챌린지 -->
 <div id="predictModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pd-title">
@@ -34270,6 +34384,9 @@
     var dt = Math.min(state.clock.getDelta(), 0.1);
     state.elapsed += dt;
 
+    /* 🕳️ (?v=186) 독도 해식동굴 미로 — 동굴이 화면을 맡는 동안 본관 렌더·틱을 멈춘다(모바일 GPU 절약) */
+    if (typeof caveMazeFrame === 'function' && caveMazeFrame(dt)) return;
+
     /* ⚡ (?v=179) 구역별 절전 판정 — 탭 숨김이면 7개 구역(+식당) 즉시 정지 */
     try { POWER.tick(); } catch (ePw) {}
 
@@ -44123,7 +44240,8 @@ function labLockBind() {
   var LAZY_PRESENT_FN = {
     farm: 'buildDokdoFarm', fishing: 'buildDokdoFishing', space_branches: 'spbInit', paraglide: 'pgInit',
     lab: 'buildLabFloor', accounting: 'acctBuildInterior', journal27: 'buildJournal27Floor', healing108: 'buildHealing108Floor',
-    dokdo_walk: 'dkInit'
+    dokdo_walk: 'dkInit',
+    dokdo_cave_maze: 'caveMazeOpen'
   };
   var lazyDeckP = null, lazyDeckTimer = null, lazyDeckFailAt = 0;
   var lazyDeckBuilt = { farm: false, fishing: false, space: false, pg: false, dk: false };
@@ -44242,6 +44360,7 @@ function labLockBind() {
   LAZY.reg.space_branches = lazyDeckTryBuild;
   LAZY.reg.paraglide = lazyDeckTryBuild;
   LAZY.reg.dokdo_walk = lazyDeckTryBuild;
+  LAZY.reg.dokdo_cave_maze = function () {};   /* 🕳️ (?v=186) 동굴 청크 — 도착하면 입장 단추 클릭 콜백(run)이 바로 연다 */
   LAZY.reg.lab = function () {
     try { if (typeof buildLabFloor === 'function' && !(LAB && LAB.ext)) buildLabFloor(); } catch (eLb) {}
     try { if (typeof towerApplyFloor === 'function') towerApplyFloor(state.floor); } catch (eLb2) {}
@@ -44260,6 +44379,17 @@ function labLockBind() {
   window.__lazyDeck = function () { try { return lazyDeck(); } catch (e) { return null; } };
   window.__lazyOnFloor = function (f) { try { lazyOnFloor(f); } catch (e) {} };
   window.__lazyPreloadFloor = function (f) { try { lazyPreloadFloor(f); } catch (e) {} };
+
+  /* 🕳️ (?v=186) 독도 해식동굴 미로 입장 — 독도 섬(body.dk-island)에서만 보이는 단추. 누를 때 지연 청크 js/dokdo_cave_maze.js?v=186 로드 */
+  (function () {
+    var b = $('caveEnterBtn'); if (!b) return;
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var run = function () { try { if (typeof window.caveMazeOpen === 'function') window.caveMazeOpen(); } catch (e) { try { console.error('[cave] open', e); } catch (e2) {} } };
+      if (typeof window.caveMazeOpen === 'function') { run(); return; }
+      try { lazyEnsure('dokdo_cave_maze', run); } catch (e2) { run(); }
+    });
+  })();
 
   /* ── 브리지 — 외부 js/*.js 래퍼(build.py 생성)가 읽는 main 스코프 심볼. getter 라 boot 이후 값 변경도 최신 ── */
   window.__G = {
@@ -48268,6 +48398,8 @@ function labLockBind() {
         },
         /* 🌉 (?v=162) 독도 다리·일주 탐방로·징검다리·연락선·등대 엽서·오늘의 바람·Zen·미니맵 — 검증·디버그용 */
         get dokdo() { return window.DK_API || null; },
+        /* 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 — 검증·디버그용 */
+        get cave() { return window.CAVE_API || null; },
         // 🎬 1층 무료 영화관 — 검증·디버그용
         cinema: {
           info: CINEMA, films: CINEMA_FILMS, cats: CINEMA_CATS, chairs: CHAIRS,

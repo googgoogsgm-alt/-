@@ -69,6 +69,7 @@ var DK = {
     speed: 0, shipX: 0, shipY: 0, shipZ: 0, lapT0: 0, lapClock: 0, lastLapMs: 0, autoAt: 0, dockWait: 0
   },
   flowers: null,
+  caveEntrance: null,   // 🕳️ (?v=186) 해식동굴 입구 아치(남쪽 해안 탐방로 바깥) — dkBuildCaveEntrance
   qZoneOn: false        // 📜 (?v=184) 「독도 섬 · 등대 탐방」 퀘스트 — 섬·연락선 구역 진입을 한 번만 알린다
 };
 
@@ -1262,6 +1263,62 @@ function dkBuildSigns(g) {
   DK.views.windStone = wgrp;
 }
 
+/* 🕳️ (?v=186) 독도 해식동굴 입구 — 일주 탐방로 남쪽 해안가 바깥 바다 쪽에 야광 수정 아치·동굴 어귀.
+   「🕳️ 동굴 미로 입장」 단추(index.template.html — 독도 섬에서만 보임)를 누르면 지연 청크 js/dokdo_cave_maze.js 가
+   이 동굴 안으로 이어지는 1인칭 3D 미로를 연다. */
+function dkBuildCaveEntrance(g) {
+  var e = dkLoopEdge(14, 1, 2.15);          /* 남쪽 해안 탐방로 바깥쪽(바다 쪽) · 난간 밖 1.1m */
+  var grp = new THREE.Group();
+  grp.position.set(e.x, DK.DY - 0.42, e.z);
+  grp.rotation.y = e.ry;                    /* 탐방로(데크) 쪽을 바라본다 */
+  var rockM = dkStd(0x3a465d, 0.92, 0.05), rockD = dkStd(0x232d3f, 0.95, 0.04);
+  /* 좌우 바위 기둥 — 밑동은 바다 속까지 내려간다 */
+  [-0.82, 0.82].forEach(function (sx, i) {
+    var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.46, 4.0, 7), i ? rockM : rockD);
+    pil.position.set(sx, 0.8, 0); pil.rotation.z = sx > 0 ? -0.05 : 0.05; grp.add(pil);
+    var cap = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 0), rockM);
+    cap.position.set(sx, 2.55, 0.05); cap.scale.set(1.1, 0.85, 1.0); grp.add(cap);
+  });
+  /* 반원 아치 */
+  var arch = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.27, 8, 20, Math.PI), rockM);
+  arch.position.set(0, 2.34, 0); grp.add(arch);
+  /* 동굴 어귀 — 안이 보이지 않는 짙은 남색 */
+  var mouth = new THREE.Mesh(new THREE.CircleGeometry(0.74, 22), new THREE.MeshBasicMaterial({ color: 0x030810, transparent: true, opacity: 0.96, side: THREE.DoubleSide, depthWrite: false }));
+  mouth.position.set(0, 1.05, -0.02); grp.add(mouth);
+  /* 야광 수정 — 청록·보라·분홍·민트·금 (가산 빛무리 포함) */
+  var glowTex = dkCanvasTex(64, 64, function (c, w, h) {
+    var gg = c.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2);
+    gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gg; c.fillRect(0, 0, w, h);
+  });
+  var cols = [0x22d3ee, 0xa855f7, 0xf472b6, 0x2dd4bf, 0x818cf8, 0xfbbf24];
+  var specs = [
+    [-0.86, 0.55, 0.22, 0], [0.84, 0.72, 0.20, 1], [-0.72, 2.32, 0.18, 2], [0.78, 2.18, 0.17, 3],
+    [0.04, 3.34, 0.20, 4], [-1.02, 1.35, 0.15, 5], [1.02, 1.5, 0.14, 0]
+  ];
+  specs.forEach(function (sp, i) {
+    var cr = new THREE.Mesh(new THREE.OctahedronGeometry(sp[2], 0), new THREE.MeshBasicMaterial({ color: cols[sp[3]], toneMapped: false }));
+    cr.position.set(sp[0], sp[1], 0.34); cr.scale.set(1, 2.1, 1); cr.rotation.z = (i % 2 ? 0.28 : -0.28); grp.add(cr);
+    var sp2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: cols[sp[3]], transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    sp2.scale.set(0.95, 0.95, 1); sp2.position.set(sp[0], sp[1] + 0.05, 0.42); grp.add(sp2);
+  });
+  /* 입구 안내 명패 — 아치 위 */
+  var ptex = dkCanvasTex(512, 128, function (c, w, h) {
+    c.clearRect(0, 0, w, h);
+    var t = '🕳️ 해식동굴 미로 · Sea-Cave Maze', fs = 46;
+    c.font = '900 ' + fs + 'px ' + fontOf();
+    while (fs > 16 && c.measureText(t).width > w * 0.9) { fs -= 2; c.font = '900 ' + fs + 'px ' + fontOf(); }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.shadowColor = 'rgba(40,215,255,0.95)'; c.shadowBlur = 16; c.fillStyle = '#e4fbff';
+    c.fillText(t, w / 2, h * 0.5);
+  });
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.425), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+  sign.position.set(0, 3.76, 0.10); grp.add(sign);
+  g.add(grp);
+  DK.caveEntrance = { x: e.x, z: e.z, ry: e.ry, y: DK.DY - 0.42, grp: grp };
+  DK.views.caveEntrance = grp;
+}
+
 /* ══════════════════════════════════════════════════════════════
    DOM · CSS — 칩 · 알약 · 카드 · 엽서 · Zen 바 · 미니맵
    ══════════════════════════════════════════════════════════════ */
@@ -2127,6 +2184,7 @@ function dkInit() {
     dkBuildGulls(g);
     dkBuildFlowers(g);
     dkBuildSigns(g);
+    dkBuildCaveEntrance(g);   /* 🕳️ (?v=186) 독도 해식동굴 입구 아치 */
     setLayerDeep(g, OUT_LAYER);
     dkBuildDom();
     DK.built = true;
@@ -2196,7 +2254,8 @@ function dkApiObject() {
         wind: dkTodayWind().text, zen: I18N.t('dk_zen_tip'), post: [I18N.t('dk_postcard_title2'), I18N.t('dk_postcard_place'), I18N.t('dk_postcard_save'), I18N.t('dk_postcard_meta')]
       };
     },
-    geo: function () { return { BR0: DK.BR0, BR1: DK.BR1, DOCK: DK.DOCK, LH: DK.LH, VIEW: DK.VIEW, FERRY: DK.FERRY, SA: DK.SA, SB: DK.SB, LOOP: DK.LOOP }; }
+    geo: function () { return { BR0: DK.BR0, BR1: DK.BR1, DOCK: DK.DOCK, LH: DK.LH, VIEW: DK.VIEW, FERRY: DK.FERRY, SA: DK.SA, SB: DK.SB, LOOP: DK.LOOP }; },
+    caveEntrance: function () { return DK.caveEntrance ? { x: +DK.caveEntrance.x.toFixed(2), z: +DK.caveEntrance.z.toFixed(2), ry: +DK.caveEntrance.ry.toFixed(3), y: +DK.caveEntrance.y.toFixed(2) } : null; }
   };
 }
 

@@ -47,6 +47,7 @@ HEAL = os.path.join(HERE, "src", "healing108.js")
 SPACE = os.path.join(HERE, "src", "space_branches.js")
 PARAGLIDE = os.path.join(HERE, "src", "paraglide.js")
 DOKDO_WALK = os.path.join(HERE, "src", "dokdo_walk.js")
+DOKDO_CAVE = os.path.join(HERE, "src", "dokdo_cave_maze.js")
 THREE = os.path.join(HERE, "vendor", "three.min.js")
 CSS3D = os.path.join(HERE, "vendor", "CSS3DRenderer.js")
 DATA = os.path.join(HERE, "exhibits.json")
@@ -58,7 +59,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "185"
+LAZY_VER = "186"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -70,6 +71,7 @@ LAZY_MODULES = [
     ("healing108", "/*__HEAL108_JS__*/", HEAL),
     ("space_branches", "/*__SPACE_BRANCHES_JS__*/", SPACE),
     ("dokdo_walk", "/*__DOKDO_WALK_JS__*/", DOKDO_WALK),
+    ("dokdo_cave_maze", "/*__DOKDO_CAVE_JS__*/", DOKDO_CAVE),
 ]
 # 각 모듈이 main 스코프에서 읽는 심볼(정적 분석으로 확인한 전수 목록 — window.__G getter 이름과 같다).
 #   main     : index.template.html main IIFE 스코프(템플릿 함수·객체 + 상주 잠금 게이트/헬퍼)
@@ -124,6 +126,11 @@ LAZY_DEPS = {
     "dokdo_walk": {
         "main": ["$", "state", "toast", "I18N", "setLayerDeep", "OUT_LAYER", "SEA_Y", "teleport", "updateCamera",
                  "fontOf", "maxAniso", "DECK_SURF", "TW", "twTextTexture", "animateFigure", "makeGull", "POWER"],
+        "tower": [],
+    },
+    "dokdo_cave_maze": {
+        # 🕳️ (?v=186) 독도 해식동굴 미로 — 자체 THREE 씬 · window.__G getter(toast·dkdReward·questEvent·trKstDate·maxAniso)만 사용
+        "main": [],
         "tower": [],
     },
     "fishing": {
@@ -259,6 +266,10 @@ def main():
         dkw_js = f.read()
     if "</script" in dkw_js.lower():
         raise SystemExit("src/dokdo_walk.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
+    with open(DOKDO_CAVE, encoding="utf-8") as f:
+        cave_js = f.read()
+    if "</script" in cave_js.lower():
+        raise SystemExit("src/dokdo_cave_maze.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
     with open(PARAGLIDE, encoding="utf-8") as f:
         pg_js = f.read()
     if "</script" in pg_js.lower():
@@ -315,7 +326,7 @@ def main():
     module_src = {
         "paraglide": pg_js, "farm": farm_js, "fishing": fish_js, "lab": lab_js,
         "accounting": acct_js, "journal27": journal_js, "healing108": heal_js, "space_branches": space_js,
-        "dokdo_walk": dkw_js,
+        "dokdo_walk": dkw_js, "dokdo_cave_maze": cave_js,
     }
     if not single:
         os.makedirs(JS_DIR, exist_ok=True)
