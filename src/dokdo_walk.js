@@ -765,15 +765,22 @@ function dkBuildLighthouse(g) {
   var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
   glow.position.y = 3.78; glow.scale.set(3.4, 3.4, 1); lh.add(glow); DK.glow = glow;
 
-  /* ⑤ 은은한 회전 원뿔광 1개 */
+  /* ⑤ (?v=202) 등대 회전 빔 — 안쪽 밝은 원뿔 + 바깥 넓고 부드러운 볼륨 원뿔 2겹 (부드러운 볼륨 라이트 콘) */
   var coneH = 30, coneGeo = new THREE.ConeGeometry(2.6, coneH, 18, 1, true);
   coneGeo.translate(0, -coneH / 2, 0);
-  var coneMat = new THREE.MeshBasicMaterial({ color: 0xffefc2, transparent: true, opacity: 0.075, depthWrite: false,
+  var coneMat = new THREE.MeshBasicMaterial({ color: 0xffefc2, transparent: true, opacity: 0.12, depthWrite: false,
     blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, fog: false });
   var cone = new THREE.Mesh(coneGeo, coneMat);
   var pivot = new THREE.Group(); pivot.position.y = 3.78; pivot.add(cone);
   cone.rotation.x = Math.PI / 2;          // 원뿔 축(로컬 -y) → +z 방향 빔
-  lh.add(pivot); DK.cone = pivot;
+  var cone2H = 46, cone2Geo = new THREE.ConeGeometry(5.4, cone2H, 22, 1, true);
+  cone2Geo.translate(0, -cone2H / 2, 0);
+  var cone2Mat = new THREE.MeshBasicMaterial({ color: 0xffe6b0, transparent: true, opacity: 0.05, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  var cone2 = new THREE.Mesh(cone2Geo, cone2Mat);
+  cone2.rotation.x = Math.PI / 2;
+  pivot.add(cone2);
+  lh.add(pivot); DK.cone = pivot; DK.coneMat = coneMat; DK.cone2Mat = cone2Mat;
   /* 등대 이름 표지 */
   var plq = dkPlaqueMesh('dk_sign_lh', { w: 384, h: 112, pw: 1.05, ph: 0.31, color: '#f7efdc' });
   plq.position.set(0, top + 0.62, 1.28); plq.rotation.y = 0; gy.add(plq);
@@ -1992,6 +1999,8 @@ function dkTick(dt) {
   var t = state.elapsed || 0;
   /* ⚡ (?v=179) 독도 배타기 구역 절전 — 탑승 중이거나 선착장/섬 근처 시야일 때만 연락선·등대·섬 갈매기를 움직인다 */
   var pwFerry = (typeof POWER !== 'undefined' && POWER) ? !!POWER.ferry.active : true;
+  /* 🌊 (?v=202) 야외 장면 분리(해변데크·나무다리·독도 섬) 중에는 등대 회전 빔·글로우가 언제나 살아 있다 */
+  var pwBeam = pwFerry || !!(window.__G && window.__G.OUT_ISO && window.__G.OUT_ISO.on);
 
   /* ① 수위 연출 (±0.13m · 12.4시간 주기) — 해변데크 바다면·돌 포말도 함께 오르내림 */
   var kst = dkKst(), hours = kst.getHours() + kst.getMinutes() / 60 + kst.getSeconds() / 3600;
@@ -2002,9 +2011,11 @@ function dkTick(dt) {
     for (var f = 0; f < DK.stoneFoam.length; f++) DK.stoneFoam[f].position.y = dkWaterY() + 0.03;
   }
 
-  /* ② 등대 불빛 · 회전 원뿔광 1개 — ⚡ (?v=179) 배타기 구역일 때만 */
-  if (pwFerry) {
+  /* ② 등대 불빛 · 회전 빔 2겹 — ⚡ (?v=179) 배타기 구역일 때만 · 🌊 (?v=202) 야외 장면 분리 중에는 다리 위에서도 */
+  if (pwBeam) {
     if (DK.cone) DK.cone.rotation.y = t * 0.26;
+    if (DK.coneMat) DK.coneMat.opacity = 0.10 + 0.05 * (0.5 + 0.5 * Math.sin(t * 1.7));
+    if (DK.cone2Mat) DK.cone2Mat.opacity = 0.040 + 0.022 * (0.5 + 0.5 * Math.sin(t * 1.7 + 0.8));
     if (DK.glow) { var gp = 0.72 + 0.28 * Math.abs(Math.sin(t * 0.9)); DK.glow.material.opacity = gp; DK.glow.scale.set(3.0 + 0.6 * gp, 3.0 + 0.6 * gp, 1); }
   }
 

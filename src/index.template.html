@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🌊🏝️ (?v=202) 한 장면 몰빵 3단계 — 독도 섬 · 해변데크 장면 분리(Scene Isolation) + 오션뷰 대업그레이드 — 회장님 지시(2027-01-02): 「한 장면 몰빵(구역별 장면 분리 + GPU 100% 고화질)」 1→2→3 중 3단계 ① 야외 구역 판정 — 해변데크·농장·낚시터·식당 데크·나무다리·연락선·독도 섬에 있으면 activeZone='outdoor' ② 장면 분리 — 카메라가 전용 레이어(DECK_LAYER 4: seaside-deck·농장·낚시터·식당 데크·우주 포털·건물 외벽 셸·아바타·방문자) + OUT_LAYER(3: 200층 타워·독도 섬·하늘·다리)만 그리고 레이어 0(본관 1F~3F 내부 · 국내상품관 1 · 해식동굴 별도 씬)을 끈다 — 본관 visible 절대 무변경, 퇴장(문 통과·teleport·setFloor·전체(중앙홀)·국내상품관·타워 전경·동굴) 시 레이어 0 복구 + 레이어 4 해제로 100% 원복 ③ 실내 조명 92개 → 야외 전용 자연광 리그 4개(태양·하늘·반사·노을, 레이어 4 전용) + 실내 전용 틱 21종(홀로그램·뉴스TV·노래방·오락실·미술관·캐릭터·희망이·보물·경리·3F·27F 등) 야외 체류 중 스킵 → 복귀 즉시 재개 ④ 절감한 GPU 예산을 독도 섬·해변데크 한 장면에 몰빵 — 동해 바다 셰이더: 큰 너울 3겹·잔물결 3겹 해석 법선, 파도 마루 청록, 두 겹 햇빛 윤슬(넓은 스펙큘러 + ^180 가는 반짝임 + 태양 길), 데크 가장자리 2겹 포말(밀려왔다 부서지는 흰 줄), 나무다리·선착장 주변 잔잔한 물빛 반사 · 따뜻한 수평선 헤이즈 원통 1장 · 바다 해무·윤슬 파티클 Points 110개 1 draw(데크 74 + 다리·섬 36 · 셰이더 드리프트·트윙클) · 등대 회전 빔 2겹(안쪽 밝은 + 바깥 넓은 볼륨 콘·맥동) · 독도 섬 포말·등대 글로우 펄스 · 다리·섬에서도 바다 물결 시간 진행 ⑤ 검증 API __gallery.outdoorIso.state()/probe()(같은 시점 A/B 1프레임 실측: 드로우 콜·삼각형·조명·visible 최상위 오브젝트) · ?v=201 국내상품관 DataTexture/SH3 dispose/3F 판넬·시점 버튼 · ?v=200 해식동굴 · ?v=199 월가 중앙홀 · ?v=195 퀴즈 가드 · ?v=198 12테마방/엘리베이터 · 데이터 JSON 전부 무변경 · build.py LAZY_VER 201→202 -->
 <!-- 🔧🏛️👁 (?v=201) 긴급 복구 — 국내상품관 1F 정전 · 3F 판넬 빗금 · 3F 1인칭/3인칭 전환 — 회장님 실기기 제보(2027-01-02 22:2x 안드로이드 삼성 인터넷): ① 국내상품관 1F→3F→1F 복귀 후 1F 모든 CanvasTexture 면(바닥·벽·DSE 큐브·LED 시세 띠·간판)이 시커멓게(정전) ② 3F 테마 현황판(원전·전력·방산)이 희뿌옇고 대각선 빗금 ③ 3F에 1인칭/3인칭 시점 단추 없음 ① 근본 원인: 이 기기의 삼성 인터넷이 메모리 압박 때 2D 캔버스 저장소를 비워 CanvasTexture 가 검게 변함(2026-12-09 토끼 얼굴 사고와 같은 원인). 3F 씬을 만들며 캔버스·텍스처가 250MB 선을 넘자 1F 국내상품관 텍스처가 함께 죽었다 → src/stock_hall.js shCanvasTex 를 CanvasTexture→DataTexture(getImageData 픽셀 복사·캔버스 즉시 폐기)로 교체해 캔버스 회수와 무관하게 100% 유지 · 3F 씬은 닫을 때 재질·지오메트리·텍스처를 전부 dispose(다시 열면 재생성, 왕복 누적 0) · 3F 텍스처 실제 픽셀 0.5~0.8배 축소 ② 판넬이 뒤쪽 틀 상자 앞면(x=±8.86)과 정확히 같은 좌표여서 16비트 깊이 버퍼 Z-fighting — 틀·벽에서 0.06~0.22m 앞으로 띄우고 polygonOffset(-3)·fog:false · 출구 문은 텍스처를 재질 자리에 그대로 넘겨 새까맣던 것 shBasic({map})으로 수정 · 전광판·슬롯·출구 표지도 동일 여유 ③ 우상단 단추 열 맨 위 「3인칭/1인칭」 단추(폭 오름차순 58→79→103→144) — 3인칭은 내 아바타를 3F 씬에 잠시 빌려와 뒤 3.25m 추격(벽 밖 안 나감)·닫으면 원상 복원 ④ 무변경: ?v=199 장면 분리·?v=200 해식동굴·?v=198 3F 방·엘리베이터·휘두르기·12테마방 문·shFitText·?v=195 동굴 퀴즈 450ms·데이터 JSON 10종 · build.py LAZY_VER 200→201 -->
 <!-- 🎬🐉 (?v=200) 한 장면 몰빵 2단계 — 독도 해식동굴 고화질 + 장면 분리 실측 — 회장님 지시(2027-01-02): 「한 장면 몰빵(구역별 장면 분리 + GPU 100% 고화질)」 1→2→3 중 2단계 ① 장면 분리 실측(Scene Isolation) — 독도 섬에서 해식동굴 입장 직전 바깥 세계(본관 1F~3F·국내상품관·바다·섬·연락선·갈매기·타워) 비용을 CAVE.iso.base 에 기록(실측 143콜·80,761삼각형·visible 8,419객체·조명 104개) → 동굴 체류 중 본관 animate 는 caveMazeFrame() 에서 조기 반환(본관 렌더 0·틱 0·mainSkipFrames 누적, Playwright 렌더 계측 main 0건 확인) → 퇴장(← 독도 섬으로)·숨김·종료 시 다음 프레임부터 본관 100% 복원 · 본관 visible 절대 무변경 · 검증용 CAVE_API.iso()/isoProbe()(본관 씬 1프레임 A/B 실측 후 동굴 복귀) ② 절감한 GPU 예산을 해식동굴 한 장면에 몰빵 — 젖은 현무암: 바닥 스페큘러 웻니스 맵+범프맵(광택 36→110)·벽·기둥·천장 범프맵+광택 상향 · 물웅덩이 리플 애니메이션 · 안개 FogExp2 0x04161f·밀도 0.040 · 육각 수정 코어 섬광 Points 1 draw + 코어 발광 맥동 · 고대 물개 스위치 켜지면 바닥 호박빛 풀 글로우+에미터 강화 · 동굴 전용 포인트라이트 워시 4개 추가(다이내믹 2+4=6개 · 청록·보라·호박·해저파랑) · 보스방 해저 열수 균열 4곳(용암·호박 균열 데칼+수증기 빛기둥+발광 에미터) · 천장 빛내림 god rays 콘 3개(입구·중반·보스방) · 떠다니는 불씨 48+심해 발광 플랑크톤 116 = Points 164개 1 draw · 몬스터 모델 드로우콜 절제(재질 공유 캐시+정적 파트 합성 — 4종 합계 −110콜, 보스 근접 시 137→93콜) ③ 검증 — build.py LAZY_VER 199→200 · preflight FAIL 0 · Playwright 390×844 콘솔·페이지 에러 0건: 해식동굴 입장(장면 분리·고화질 요소·⚔️ 휘두르기 유지) · 상식 제단 퀴즈 450ms 유령 클릭 가드(?v=195 회귀) · ← 독도 섬으로 퇴장(오디오 완전 정지·휘두르기 숨김·본관 100% 복원) · 국내상품관 입장(activeZone=stock_hall · ?v=199 회귀) ④ 무변경 — 3F U자 12패널·공용 엘리베이터·국내상품관 월가 중앙홀·데이터 JSON·cave_quiz_bank.json -->
 <!-- 🎬🏛️ (?v=199) 한 장면 몰빵 1단계 — 국내상품관 월가 중앙홀 고화질 + 구역별 장면 분리(Scene Isolation) — 회장님 지시(2027-01-02): ① 방문자가 「국내상품관」(월가 중앙홀 + 해외/국내 12테마방 + L자 유리 통로)에 들어오면 본관 1F·2F·3F·바다·독도 섬·연락선·갈매기·타워 외벽 등 바깥 구역을 GPU 렌더에서 잠시 빼고(카메라 레이어 마스크 — 본관 오브젝트의 visible 는 절대 건드리지 않아 ?v=198류 사라짐 사고 원천 차단) GPU/렌더 예산 100%를 국내상품관 한 장면에 몰빵 ② 입장 순간 카메라가 전용 레이어(layer 1: 국내상품관 + 내 아바타)만 그리고 본관의 84개 조명 대신 국내상품관 전용 따뜻한 NYSE 대리석·금장 조명(6개)만 켠다 — 아바타 셰이더의 조명 루프 84→6, 드로우 콜 최대 −67%(426→141, 동문 쪽을 바라볼 때)·삼각형 −63% 실측 ③ L자 통로 문 앞 깜빡임 0(입장은 통로 안쪽 경계, 퇴장은 1.4m 히스테리시스 버퍼) · 퇴장·전체(중앙홀)·해변데크·엘리베이터 이동·setFloor·teleport 즉시 카메라 레이어 원상 복귀(본관·3F 100% 복원) ④ 월가 중앙홀 그래픽 대업그레이드 — 대리석·오크 플로어 광택 + 금장 인레이 + 가짜 반사(라이트 풀)·움직이는 스페큘러 스윕 · 트레이딩 포스트 5개 금장 광택 링·LED 스캔라인 스캐너·DSE 큐브 금장 엣지+글로우 펄스+스크롤 시세 띠 · 천장 돔 메달리온·중앙 샹들리에·서치라이트 볼륨 콘 4개·모서리 대리석 기둥 4개(업라이팅 베이크)·천장 코브 조명 띠 · 골드 더스트 파티클 110개(Points 1 draw) ⑤ ?v=198 12개 테마방 문 개방·shFitText 잘림 0·?v=197 길찾기/국기·3F U자 12패널·공용 엘리베이터 「국내상품관 3F」·⚔️ 동굴 전용·#fabs 순서·데이터 JSON 무변경 · build.py LAZY_VER 198→199 -->
@@ -24317,9 +24318,11 @@
      (뒤돌아보면 200층 트윈 스카이 타워) 데크는 x>24.6 이면 매 프레임 판정이
      데크 시야(?v=148)·데크 4모듈 지연 로드(?v=149)를 켠다. */
   function goBeachDeck() {
-    teleport({ x: 34.0, z: 58.0, yaw: 0.6, pitch: 0.08 });
+    /* 🌊 (?v=202) 도착 시 첫 시야를 바다·연락선·우주 포털 쪽(동남동)으로 — 오션뷰가 먼저 들어온다 */
+    teleport({ x: 34.0, z: 58.0, yaw: 1.1, pitch: 0.06 });
     state.activeTicker = null;
     setActiveZone(null);
+    try { outIsoSync('deck-btn'); } catch (eDeckIso) {}   // 🌊 (?v=202) 해변데크 = 야외 구역(activeZone 'outdoor')
     if (typeof window.__lazyDeck === 'function') { try { window.__lazyDeck(); } catch (eDk) {} }
     toast('🏖️ 해변 데크 — 해변 농장·낚시터 · 뒤돌아보면 200층 트윈 스카이 타워', 3200);
   }
@@ -24474,6 +24477,8 @@
     updateCamera(1);
     /* 🎬 (?v=199) 국내상품관 구역 장면 분리 — 순간이동 즉시 입장/퇴장 판정(레이어·조명·분위기 복원) */
     try { if (window.SH_API && window.SH_API.isoSync) window.SH_API.isoSync(); } catch (eIso) {}
+    /* 🌊 (?v=202) 야외(해변데크·독도 섬) 장면 분리 — 순간이동 즉시 판정 */
+    try { outIsoSync('teleport'); } catch (eIso3) {}
     return true;
   }
 
@@ -24519,6 +24524,8 @@
     setVistaFloor(f);       // 창밖 풍경·안개·독도 LIVE·환경음을 층에 맞춘다
     /* 🎬 (?v=199) 국내상품관 구역 장면 분리 — 층 이동 즉시 원상 복귀(층 밖이면 카메라 레이어 0 복원) */
     try { if (window.SH_API && window.SH_API.isoSync) window.SH_API.isoSync(); } catch (eIso2) {}
+    /* 🌊 (?v=202) 야외 장면 분리 — 층 이동 즉시 판정(2·3층은 실내 카메라 레이어 0 복원) */
+    try { outIsoSync('floor'); } catch (eIso4) {}
     updateHallVoice();
     renderVoiceNote(VOICE.active ? 'on' : (VOICE.denied ? 'denied' : 'idle'));
     updateFirstVisitGuide();
@@ -34684,6 +34691,271 @@
     }
   });
 
+  /* ══════════════════════════════════════════════════════════════════
+     🌊 (?v=202) 한 장면 몰빵 3단계 — 독도 섬 · 해변데크 장면 분리(Scene Isolation)
+     ──────────────────────────────────────────────────────────────────
+     · 방문자가 해변데크·농장·낚시터·식당 데크·나무다리·연락선·독도 섬(야외)에 서면 activeZone='outdoor'.
+     · 카메라 레이어를 바꿔(레이어 0 끄고 → DECK_LAYER 4 + OUT_LAYER 3) 안 보이는 본관 1F·2F·3F 내부와
+       국내상품관(레이어 1)·해식동굴(별도 씬)을 GPU 렌더에서 뺀다 — 본관 오브젝트의 visible 는 절대
+       건드리지 않는다(?v=198 사라짐 사고 재발 원천 차단).
+       · 레이어 4 = 야외 장면 전용 : seaside-deck(바다·데크·난간·파사드·해변 갈매기) · dokdo-farm ·
+         dokdo-fishing · seal-chef-bistro · space-portal · 건물 외벽 셸(높이 3.5m 이상 벽 메시) ·
+         내 아바타(+오라·성검·이름표) · 방문자 아바타.
+     · 실내 조명 92개가 빠지므로 야외 전용 자연광 리그(태양·하늘·반사·노을 4개 · 레이어 4)만 켜서
+       데크·다리·등대·아바타를 따뜻한 자연광으로 비춘다.
+     · 실내 전용 틱(홀로그램·뉴스TV·노래방·오락실·미술관·프런트 캐릭터·희망이·보물·문화공간·경리·3F·27F 등)은
+       야외 체류 중 건너뛴다 — 복귀하면 다음 프레임부터 그대로 다시 돈다.
+     · 퇴장(문 통과·teleport·setFloor·전체(중앙홀)·국내상품관·해식동굴·타워 전경) 시 카메라 레이어 0 복구 +
+       레이어 4 해제 = 100% 원상 복구. 타워 전경(state.towerCam) 중에는 건드리지 않는다.
+     ══════════════════════════════════════════════════════════════════ */
+  var DECK_LAYER = 4;             // 야외 장면 분리 전용 레이어 (0=본관 실내 · 1=국내상품관 · 3=OUT_LAYER)
+  var OUT_ISO = {
+    on: false, since: 0, lastReason: '',
+    avUuid: '', avAt: 0,
+    base: null, enter: null, exit: null,
+    skipTicks: 0, skipFrames: 0,
+    taggedOnce: false, taggedCount: 0, shellTagged: 0, taggedNamed: 0,
+    rig: null
+  };
+  var OUT_ISO_NAMES = ['seaside-deck', 'dokdo-farm', 'dokdo-fishing', 'seal-chef-bistro', 'space-portal'];
+  var OUT_ISO_FX_NAMES = ['outdoor-haze', 'outdoor-mist'];
+
+  function outIsoLayerDeep(o) {
+    if (!o) return 0;
+    var n = 0, bit = 1 << DECK_LAYER;
+    var mark = function (c) { if (c.layers && !(c.layers.mask & bit)) { c.layers.enable(DECK_LAYER); n++; } };
+    mark(o);
+    if (o.traverse) o.traverse(mark);
+    return n;
+  }
+
+  /* 이름 있는 야외 그룹 — 지연 청크(농장·낚시터·우주 포탈)가 나중에 생겨도 다시 태깅한다 */
+  function outIsoTagNamed() {
+    var sc = state.scene;
+    if (!sc) return 0;
+    var n = 0, ni;
+    for (ni = 0; ni < OUT_ISO_NAMES.length; ni++) {
+      var g = sc.getObjectByName(OUT_ISO_NAMES[ni]);
+      if (g) n += outIsoLayerDeep(g);
+    }
+    for (ni = 0; ni < OUT_ISO_FX_NAMES.length; ni++) {
+      var fx = sc.getObjectByName(OUT_ISO_FX_NAMES[ni]);
+      if (fx) n += outIsoLayerDeep(fx);
+    }
+    OUT_ISO.taggedNamed = n;
+    return n;
+  }
+
+  /* 레이어 4 부여 — ① 이름 있는 야외 그룹 ② 건물 외벽 셸(최상위 단일 메시 · 높이 3.5m 이상 · 한 변 1.5m 이상) */
+  function outIsoTagStatic() {
+    if (OUT_ISO.taggedOnce) return;
+    var sc = state.scene;
+    if (!sc || typeof THREE === 'undefined') return;
+    OUT_ISO.taggedOnce = true;
+    var bit = 1 << DECK_LAYER, i;
+    OUT_ISO.taggedCount += outIsoTagNamed();
+    for (i = 0; i < sc.children.length; i++) {
+      var o = sc.children[i];
+      if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.layers) continue;
+      if (!(o.layers.mask & 1) || (o.layers.mask & bit)) continue;
+      var box = null;
+      try { box = new THREE.Box3().setFromObject(o); } catch (eBx) { box = null; }
+      if (!box || !isFinite(box.min.x)) continue;
+      var sy = box.max.y - box.min.y, sx = box.max.x - box.min.x, sz = box.max.z - box.min.z;
+      if (sy >= 3.5 && (sx >= 1.5 || sz >= 1.5)) { outIsoLayerDeep(o); OUT_ISO.shellTagged++; }
+    }
+    OUT_ISO.taggedCount += OUT_ISO.shellTagged;
+  }
+
+  /* 내 아바타(+오라·성검·이름표)와 방문자 아바타 · 늦게 생긴 야외 그룹 — 야외에서도 보이게 레이어 4 */
+  function outIsoTagAvatar() {
+    var av = state.avatar;
+    if (!av) return;
+    var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (OUT_ISO.avUuid === (av.uuid || '') && now - OUT_ISO.avAt < 500) return;
+    OUT_ISO.avUuid = av.uuid || ''; OUT_ISO.avAt = now;
+    outIsoLayerDeep(av);
+    OUT_ISO.taggedCount += outIsoTagNamed();
+    try {
+      Object.keys(visitors || {}).forEach(function (k) { var v = visitors[k]; if (v && v.fig && v.fig.group) outIsoLayerDeep(v.fig.group); });
+    } catch (eVis) {}
+  }
+
+  /* 야외 전용 자연광 리그 — 레이어 4 전용(실내 카메라에서는 켜지지 않음) · 4개 */
+  function outIsoBuildRig() {
+    if (OUT_ISO.rig) return OUT_ISO.rig;
+    var sc = state.scene;
+    if (!sc) return [];
+    var rig = [];
+    var add = function (l) { l.layers.set(DECK_LAYER); l.visible = false; sc.add(l); rig.push(l); return l; };
+    var az = (typeof VISTA !== 'undefined' && VISTA) ? VISTA.sunAz : -0.52;
+    var sun = new THREE.DirectionalLight(0xfff2d8, 0.95);
+    sun.position.set(Math.sin(az) * 140, 120, -Math.cos(az) * 140);
+    add(sun);
+    var hemi = new THREE.HemisphereLight(0xdcefff, 0x8f938c, 0.82);
+    hemi.position.set(40, 40, 20);
+    add(hemi);
+    var fill = new THREE.DirectionalLight(0xd8e8ff, 0.42);
+    fill.position.set(70, 34, 110);
+    add(fill);
+    var warm = new THREE.DirectionalLight(0xffd9b4, 0.30);
+    warm.position.set(36, 10, 70);
+    add(warm);
+    OUT_ISO.rig = rig;
+    return rig;
+  }
+  function outIsoRigShow(on) {
+    var rig = outIsoBuildRig();
+    for (var i = 0; i < rig.length; i++) rig[i].visible = !!on;
+    try {
+      if (typeof TW !== 'undefined' && TW && TW.outFx) {
+        if (TW.outFx.haze) TW.outFx.haze.visible = !!on;
+        if (TW.outFx.mist) TW.outFx.mist.visible = !!on;
+      }
+    } catch (eFx) {}
+  }
+
+  /* 실측 스냅샷 — 드로우 콜·삼각형(직전 프레임 renderer.info) · 카메라가 보는 최상위 오브젝트 · 조명 수 */
+  function outIsoSnap() {
+    var cam = state.camera, sc = state.scene;
+    var inf = state.renderer && state.renderer.info ? state.renderer.info.render : null;
+    var mask = (cam && cam.layers) ? cam.layers.mask : 0;
+    var seenTop = 0, tot = 0, lights = 0;
+    if (sc && cam) {
+      for (var i = 0; i < sc.children.length; i++) {
+        var o = sc.children[i]; tot++;
+        var m = (o.layers ? o.layers.mask : 1);
+        if (m & mask) seenTop++;
+      }
+      sc.traverse(function (c) { if (c.isLight && c.layers && c.layers.test(cam.layers)) lights++; });
+    }
+    return {
+      calls: inf ? inf.calls : null, triangles: inf ? inf.triangles : null,
+      cameraMask: mask, visibleTop: seenTop, sceneTop: tot, lights: lights
+    };
+  }
+
+  function outIsoWant() {
+    if (!state || !state.avatar || !state.camera) return false;
+    if (state.floor !== 1) return false;
+    if (state.towerCam) return OUT_ISO.on;
+    if (typeof twOnDeck !== 'function') return false;
+    try { if (window.SH_API && window.SH_API.iso && window.SH_API.iso.state && window.SH_API.iso.state().active) return false; } catch (eShIso) {}
+    return !!twOnDeck(state.avatar.position);
+  }
+
+  function outIsoApply(on, reason) {
+    var cam = state.camera;
+    if (!cam || !cam.layers) return;
+    OUT_ISO.on = !!on;
+    OUT_ISO.since = +(state.elapsed || 0).toFixed(2);
+    OUT_ISO.lastReason = reason || '';
+    if (on) {
+      OUT_ISO.base = outIsoSnap();
+      outIsoTagStatic();
+      outIsoTagAvatar();
+      cam.layers.enable(OUT_LAYER);
+      cam.layers.enable(DECK_LAYER);
+      cam.layers.disable(0);
+      outIsoRigShow(true);
+      OUT_ISO.skipTicks = 0; OUT_ISO.skipFrames = 0;
+      if (state.activeZone !== 'outdoor') setActiveZone('outdoor');
+    } else {
+      cam.layers.disable(DECK_LAYER);
+      cam.layers.enable(0);
+      /* 1층 실내로 돌아왔으면 바깥 시야(OUT_LAYER)도 끈다 — 텔레포트 룩에서 setVistaFloor(1)이 먼저 돌아
+         이미 꺼둔 OUT_LAYER 를 직전 outIsoSync('floor')가 도로 켰을 수 있다(2·3층은 setVistaFloor 가 맞춘다) */
+      if (state.floor === 1 && !state.towerCam) {
+        cam.layers.disable(OUT_LAYER);
+        if (cam.far !== 300) { cam.far = 300; cam.updateProjectionMatrix(); }
+      }
+      outIsoRigShow(false);
+      OUT_ISO.exit = {
+        skippedFrames: OUT_ISO.skipFrames, skippedTicks: OUT_ISO.skipTicks,
+        at: +(state.elapsed || 0).toFixed(2), reason: reason || ''
+      };
+      if (state.activeZone === 'outdoor') setActiveZone(null);
+    }
+  }
+
+  /* 즉시 동기화 — teleport · setFloor · goBeachDeck · animate() 첫머리·updateTower 뒤에서 부른다 */
+  function outIsoSync(reason) {
+    if (!state || !state.camera || !state.camera.layers) return false;
+    if (state.towerCam) return OUT_ISO.on;          // 🏙️ 타워 전경은 자체 레이어(OUT_LAYER 만) — 건드리지 않는다
+    var want = outIsoWant();
+    if (want !== OUT_ISO.on) outIsoApply(want, reason || (want ? 'enter' : 'exit'));
+    if (OUT_ISO.on) {
+      var cam = state.camera, mask = cam.layers.mask;
+      var need = (1 << DECK_LAYER) | (1 << OUT_LAYER);
+      if ((mask & need) !== need || (mask & 1)) {
+        cam.layers.enable(OUT_LAYER); cam.layers.enable(DECK_LAYER); cam.layers.disable(0);
+      }
+      outIsoTagAvatar();
+      if (state.activeZone !== 'outdoor') setActiveZone('outdoor');
+    }
+    return OUT_ISO.on;
+  }
+
+  /* 야외 체류 중 매 프레임 — 바다 물결 시간 · 해무/윤슬 파티클 · 수평선 헤이즈 · 섬 포말·등대 글로우 */
+  function outIsoTick(dt, t) {
+    try {
+      if (typeof TW !== 'undefined' && TW) {
+        if (TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms && TW.lowerSea.material.uniforms.uTime) {
+          TW.lowerSea.material.uniforms.uTime.value = t;
+        }
+        if (TW.outFx) {
+          if (TW.outFx.mist && TW.outFx.mist.material && TW.outFx.mist.material.uniforms) TW.outFx.mist.material.uniforms.uTime.value = t;
+          if (TW.outFx.haze && TW.outFx.haze.material) TW.outFx.haze.material.opacity = 0.62 + 0.10 * Math.sin(t * 0.21);
+        }
+      }
+      var isl = state.vistaIsland;
+      if (isl) {
+        var foam = isl.userData.foam;
+        if (foam && foam.material) {
+          foam.material.opacity = 0.55 + 0.20 * Math.sin(t * 0.85);
+          foam.scale.setScalar(1 + 0.035 * Math.sin(t * 0.7 + 1.2));
+        }
+        var lh = isl.userData.lighthouse;
+        if (lh && lh.userData.glow) lh.userData.glow.material.opacity = 0.55 + 0.45 * Math.pow(Math.max(0, Math.sin(t * 1.15)), 3);
+      }
+    } catch (eOiTk) {}
+  }
+
+  /* 검증용 — A/B 실측(같은 시점에서 장면 분리 켬/끔 1프레임씩 그려 드로우 콜·삼각형 비교) */
+  function outIsoProbe() {
+    if (!state.camera || !state.renderer || !state.scene) return null;
+    var cam = state.camera, rd = state.renderer;
+    var isoMask = cam.layers.mask;
+    var baseMask = (isoMask & ~(1 << DECK_LAYER)) | 1;
+    cam.layers.mask = baseMask; rd.render(state.scene, cam);
+    var a = { calls: rd.info.render.calls, triangles: rd.info.render.triangles };
+    cam.layers.mask = isoMask; rd.render(state.scene, cam);
+    var b = { calls: rd.info.render.calls, triangles: rd.info.render.triangles };
+    return {
+      isoOn: OUT_ISO.on, withIso: b, withoutIso: a,
+      saved: { calls: a.calls - b.calls, triangles: a.triangles - b.triangles,
+               callsPct: a.calls ? +(((a.calls - b.calls) / a.calls) * 100).toFixed(1) : 0,
+               trianglesPct: a.triangles ? +(((a.triangles - b.triangles) / a.triangles) * 100).toFixed(1) : 0 }
+    };
+  }
+
+  function outIsoState() {
+    var cam = state.camera;
+    var rig = OUT_ISO.rig || [];
+    return {
+      active: !!OUT_ISO.on, zone: state.activeZone || null, floor: state.floor,
+      layer: DECK_LAYER, cameraMask: cam && cam.layers ? cam.layers.mask : null,
+      since: OUT_ISO.since, reason: OUT_ISO.lastReason,
+      base: OUT_ISO.base, enter: OUT_ISO.enter, exit: OUT_ISO.exit,
+      skipFrames: OUT_ISO.skipFrames, skipTicks: OUT_ISO.skipTicks,
+      taggedCount: OUT_ISO.taggedCount, shellTagged: OUT_ISO.shellTagged, taggedNamed: OUT_ISO.taggedNamed,
+      rigLights: rig.length, rigOn: rig.length ? !!rig[0].visible : false,
+      fx: (typeof TW !== 'undefined' && TW && TW.outFx) ? { haze: !!TW.outFx.haze, mist: !!TW.outFx.mist, mistCount: TW.outFx.mistCount || 0 } : null,
+      towerCam: !!state.towerCam
+    };
+  }
+  var OUT_ISO_API = { state: outIsoState, probe: outIsoProbe, sync: outIsoSync, layer: DECK_LAYER };
+
   function animate() {
     requestAnimationFrame(animate);
     var dt = Math.min(state.clock.getDelta(), 0.1);
@@ -34700,6 +34972,9 @@
 
     /* ⚡ (?v=179) 구역별 절전 판정 — 탭 숨김이면 7개 구역(+식당) 즉시 정지 */
     try { POWER.tick(); } catch (ePw) {}
+    /* 🌊 (?v=202) 야외(해변데크·독도 섬) 장면 분리 — 구역 판정·카메라 레이어 동기화 */
+    try { outIsoSync(); } catch (eOi) {}
+    var isoOut = !!OUT_ISO.on;
 
     /* ✨ (?v=146) 독도라이트 — 기본 OFF 면 ddlTick 첫 줄에서 끝(매 프레임 uniform 갱신 없음) */
     if (typeof ddlTick === 'function') ddlTick(dt);
@@ -34725,41 +35000,55 @@
     updateVisitors(dt);
     updateAvatarFx(dt);   // ✨ 칭호 이펙트(발밑 링·반짝이) 회전
     if (typeof auraTick === 'function') { try { auraTick(dt); } catch (eAura) {} }   // ✨ (?v=183) 목표 달성 오라 — 링·룬·입자 회전
-    updateGreetings();
-    updateBubbles(dt);
-    updateHosts(dt);      // 프런트데스크 두 캐릭터
-    updateHeemang(dt);    // 🩷 희망이(피클 비서) · 200층 회장실 대기
-    if (typeof acctTick === 'function') acctTick(dt);         // 💼 (?v=122) 경리과 — ⚠️ ?v=149 지연 모듈
-    updateNewsTV(dt);
-    updatePortals(dt);    // 회의실 ↔ 중앙홀 포털 링 회전
+    /* 🌊 (?v=202) 야외 장면 분리 중에는 안 보이는 실내 전용 틱을 건너뛴다(복귀하면 다음 프레임부터 그대로 재개) */
+    if (!isoOut) {
+      updateGreetings();
+      updateBubbles(dt);
+      updateHosts(dt);      // 프런트데스크 두 캐릭터
+      updateHeemang(dt);    // 🩷 희망이(피클 비서) · 200층 회장실 대기
+      if (typeof acctTick === 'function') acctTick(dt);         // 💼 (?v=122) 경리과 — ⚠️ ?v=149 지연 모듈
+      updateNewsTV(dt);
+      updatePortals(dt);    // 회의실 ↔ 중앙홀 포털 링 회전
+    }
     updateDokdoVista(dt); // 창밖 동해 물결·선박·갈매기·독도 LIVE(2층에서만)
-    updateKaraoke(dt);    // 🎤 1층 문화공간 노래방 기기 화면·네온·이퀄라이저
-    updateMirrorball(dt); // 🪩 노래방 미러볼·LED 사이키 조명(반주가 돌 때만)
-    updateArcade(dt);     // 🕹️ 오락실 캐비닛 네온
-    updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
-    updateHallHologram(dt); // ✨ (?v=161) 중앙홀 대형 실시간 데이터 시각화 홀로그램 — 3D 궤도 링 60fps · 캔버스 약 7fps
-    if (typeof shTick === 'function') { try { shTick(dt); } catch (eShTk) {} }   // 🏛️ (?v=196) 국내상품관 — LED 티커 회전 · 거리별 판넬 텍스처
+    if (!isoOut) {
+      updateKaraoke(dt);    // 🎤 1층 문화공간 노래방 기기 화면·네온·이퀄라이저
+      updateMirrorball(dt); // 🪩 노래방 미러볼·LED 사이키 조명(반주가 돌 때만)
+      updateArcade(dt);     // 🕹️ 오락실 캐비닛 네온
+      updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
+      updateHallHologram(dt); // ✨ (?v=161) 중앙홀 대형 실시간 데이터 시각화 홀로그램 — 3D 궤도 링 60fps · 캔버스 약 7fps
+      if (typeof shTick === 'function') { try { shTick(dt); } catch (eShTk) {} }   // 🏛️ (?v=196) 국내상품관 — LED 티커 회전 · 거리별 판넬 텍스처
+    }
     updateBistro(dt);       // 🍽️ (?v=178) 바다 위 물개 셰프 식당 — 홀로그램 부유 · 수중 물고기 유영 · 해초 · 기포(caustic · 데크 근처에서만)
-    updateWarmFire(dt);   // 🔥 쉼터 벽난로 불꽃·불빛 흔들림
-    shelterTick();        // 📚 쉼터 음악 단추 바 표시/숨김 · 방을 나가면 자동 정지
-    cafeTick();           // ☕ 수다 카페 음성·채팅 단추 바 표시
-    tickLiveCamScreens(performance.now());   // 🌎 라운지 4면 현지 시계 · 🎧 입체음향 리스너
-    liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
-    syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
-    updateTreasures(dt);  // 💎 반짝이는 보물 회전·발광·스파클·줍기 연출
+    if (!isoOut) {
+      updateWarmFire(dt);   // 🔥 쉼터 벽난로 불꽃·불빛 흔들림
+      shelterTick();        // 📚 쉼터 음악 단추 바 표시/숨김 · 방을 나가면 자동 정지
+      cafeTick();           // ☕ 수다 카페 음성·채팅 단추 바 표시
+      tickLiveCamScreens(performance.now());   // 🌎 라운지 4면 현지 시계 · 🎧 입체음향 리스너
+      liveCamBarTick();                        // 🌎 라운지 캠 선택 단추 바 표시/숨김
+      syncVoiceScope();     // 중앙홀 ↔ 문화공간을 오가면 음성 방(gallery/culture)도 따라 바꾼다
+      updateTreasures(dt);  // 💎 반짝이는 보물 회전·발광·스파클·줍기 연출
+      if (typeof updateLab === 'function') updateLab(dt);        // 🔬 (?v=76) 3F 연구실 — ⚠️ ?v=149 지연 모듈
+      if (typeof updateJ27 === 'function') updateJ27(dt);        // 📜 (?v=81) 27F 매매일지 — ⚠️ ?v=149 지연 모듈
+      updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
+    } else {
+      OUT_ISO.skipFrames++;
+      OUT_ISO.skipTicks += 21;
+    }
     if (POWER.beachDeck.active && typeof updateFishing === 'function') updateFishing(dt);    // 🎣 낚시터 — ⚡ (?v=179) 해변 데크 구역일 때만
-    if (typeof updateLab === 'function') updateLab(dt);        // 🔬 (?v=76) 3F 연구실 — ⚠️ ?v=149 지연 모듈
-    if (typeof updateJ27 === 'function') updateJ27(dt);        // 📜 (?v=81) 27F 매매일지 — ⚠️ ?v=149 지연 모듈
-    updateFameGlow(dt);   // 📈 매매중인 상품 수익율 판 금장 액자·LED 바 발광 숨쉬기
     updateTower(dt);      // 🏗️ 트윈 타워 등대·구름·포말·엘리베이터 근접
     if (typeof dkTick === 'function') dkTick(dt);   // 🌉 (?v=162) 독도 다리·일주 탐방로·연락선·등대·미니맵·Zen
+    try { outIsoSync(); } catch (eOi2) {}
+    if (OUT_ISO.on) outIsoTick(dt, state.elapsed);   // 🌊 (?v=202) 야외 물결·해무·윤슬·수평선 헤이즈·섬 포말
     DECK_SURF.tick();     // 🏖️ 야외 해변 데크 잔파도 소리(데크에서만)
-    RANK.tick();          // 🏆 (?v=93) 주간 랭킹판 — 기록이 바뀌면 다시 그리고 서버 기록 확인
-    HEAL.tick(dt);        // 🌊 (?v=93) 120F 힐링존 — 선베드 60초 휴식
     syncAnnexHud();       // (?v=70) 복합문화공간·데크에서는 DKD·보물찾기·엘리베이터 단추를 걷는다
     if (typeof spbMainTick === 'function') spbMainTick();   // 🚀 (?v=100) 데크 우주 포털 근접·회전
-    updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
-    updateMeetingHud();
+    if (!isoOut) {
+      RANK.tick();          // 🏆 (?v=93) 주간 랭킹판 — 기록이 바뀌면 다시 그리고 서버 기록 확인
+      HEAL.tick(dt);        // 🌊 (?v=93) 120F 힐링존 — 선베드 60초 휴식
+      updateDeskGreet();    // 프런트데스크 근접 인사(말풍선 + 제스처 + 목소리)
+      updateMeetingHud();
+    }
     broadcastState(false);
 
     var modalOpen = document.body.classList.contains('modal-open');
@@ -45759,6 +46048,8 @@ function labLockBind() {
   window.__G = {
     get $() { return $; },
     get POWER() { return POWER; },
+    get OUT_ISO() { return OUT_ISO; },
+    get DECK_LAYER() { return DECK_LAYER; },
     get state() { return state; },
     get toast() { return toast; },
     get questEvent() { return questEvent; },
@@ -49773,6 +50064,8 @@ function labLockBind() {
         },
         /* 🌉 (?v=162) 독도 다리·일주 탐방로·징검다리·연락선·등대 엽서·오늘의 바람·Zen·미니맵 — 검증·디버그용 */
         get dokdo() { return window.DK_API || null; },
+        /* 🌊 (?v=202) 야외(해변데크·독도 섬) 장면 분리 — 검증용 상태·A/B 실측 */
+        get outdoorIso() { return OUT_ISO_API; },
         /* 🕳️ (?v=186) 독도 해식동굴 횃불·보물 미로 — 검증·디버그용 */
         get cave() { return window.CAVE_API || null; },
         // 🎬 1층 무료 영화관 — 검증·디버그용

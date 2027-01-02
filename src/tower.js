@@ -1912,8 +1912,8 @@ function updateTower(dt) {
   }
 
   /* 🌊 야외 데크 아래 바다 — 잔파도·윤슬·포말이 매 프레임 움직인다
-     ⚡ (?v=179) 해변 데크 구역일 때만 셰이더 시간을 올린다(구역 밖 절전) */
-  if (POWER.beachDeck.active && TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
+     ⚡ (?v=179) 해변 데크 구역일 때만 · 🌊 (?v=202) 야외 장면 분리(다리·독도 섬 포함) 중에도 */
+  if ((POWER.beachDeck.active || (typeof OUT_ISO !== 'undefined' && OUT_ISO && OUT_ISO.on)) && TW.lowerSea && TW.lowerSea.material && TW.lowerSea.material.uniforms) {
     TW.lowerSea.material.uniforms.uTime.value = t;
   }
 
@@ -2028,6 +2028,7 @@ function towerView(name) {
     state.towerCam = null;
     state.camera.layers.enable(0);       // 실내 레이어 복구
     setVistaFloor(state.floor);          // 층 설정을 다시 적용해 시점·레이어 복구
+    try { if (typeof outIsoSync === 'function') outIsoSync('tower-view'); } catch (eOiTv) {}   // 🌊 (?v=202) 야외 장면 분리 레이어 복구
     document.body.classList.remove('tower-view');
     var b0 = $('btn-tower'); if (b0) { b0.classList.remove('on'); b0.setAttribute('aria-pressed', 'false'); }
     var n0 = $('tw-view-note'); if (n0) n0.classList.remove('show');
@@ -2714,21 +2715,23 @@ function buildSeasideDeck() {
     return new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
-        uDeep: { value: new THREE.Color(0x0a3a58) },
-        uMid: { value: new THREE.Color(0x14739b) },
-        uCrest: { value: new THREE.Color(0x55c3d8) },
-        uHorizon: { value: new THREE.Color(0xb9d7e6) },
+        uDeep: { value: new THREE.Color(0x083a5c) },
+        uMid: { value: new THREE.Color(0x1279a6) },
+        uCrest: { value: new THREE.Color(0x6fdcec) },
+        uHorizon: { value: new THREE.Color(0xc4dbe4) },
+        uWarm: { value: new THREE.Color(0xffe2b8) },
         uSunXZ: { value: new THREE.Vector2(Math.sin(TW_SUN_AZ), -Math.cos(TW_SUN_AZ)).normalize() },
         /* 🍽️ (?v=178) 물개 셰프 식당 투명 유리 바닥 아래 — 바다 수면을 비워 수중이 보이게 (discard) */
         uHole: { value: new THREE.Vector4(0, 0, 0, 0) }, uHoleOn: { value: 0 }
       },
       vertexShader: [
+        'uniform float uTime;',
         'varying vec3 vWorld;',
         'void main() {',
         '  vec4 wp = modelMatrix * vec4(position, 1.0);',
         '  vec2 q = wp.xz;',
         '  float near = 1.0 - smoothstep(40.0, 260.0, length(cameraPosition.xz - q));',
-        '  wp.y += near * (sin(q.x * 0.55 + q.y * 0.31) * 0.035 + sin(q.x * 0.27 - q.y * 0.19) * 0.045);',
+        '  wp.y += near * (sin(q.x * 0.55 + q.y * 0.31 + uTime * 0.9) * 0.04 + sin(q.x * 0.27 - q.y * 0.19 + uTime * 0.7) * 0.05 + sin(q.x * 0.13 + q.y * 0.17 - uTime * 0.5) * 0.05);',
         '  vWorld = wp.xyz;',
         '  gl_Position = projectionMatrix * viewMatrix * wp;',
         '}',
@@ -2736,7 +2739,7 @@ function buildSeasideDeck() {
       fragmentShader: [
         'precision highp float;',
         'uniform float uTime;',
-        'uniform vec3 uDeep, uMid, uCrest, uHorizon;',
+        'uniform vec3 uDeep, uMid, uCrest, uHorizon, uWarm;',
         'uniform vec2 uSunXZ;',
         'uniform vec4 uHole;',
         'uniform float uHoleOn;',
@@ -2747,43 +2750,62 @@ function buildSeasideDeck() {
         '  float t = uTime;',
         '  vec3 toCam = cameraPosition - vWorld;',
         '  float dist = length(toCam.xz);',
-        '  float near = 1.0 - smoothstep(50.0, 420.0, dist);',
+        '  float near = 1.0 - smoothstep(50.0, 460.0, dist);',
         '  float amp = mix(0.25, 1.0, near);',
-        '  // 큰 너울 — 20~40m 파장이 천천히 밀려온다',
+        '  // 큰 너울 3겹 — 20~40m 파장이 천천히 밀려온다 (?v=202 깊이감 강화)',
         '  float s1 = sin(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
         '  float s2 = sin(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
-        '  float swell = s1 * 0.55 + s2 * 0.45;',
-        '  // 잔물결 — 데크 가까이에서만 또렷하게 (멀리서는 별이 깜박이지 않게 약하게)',
+        '  float s3 = sin(p.x * 0.021 + p.y * 0.027 + t * 0.31 + 0.6);',
+        '  float swell = s1 * 0.42 + s2 * 0.34 + s3 * 0.24;',
+        '  // 잔물결 3겹 — 데크 가까이에서만 또렷하게 (멀리서는 별이 깜박이지 않게 약하게)',
         '  float r1 = sin(p.x * 1.15 + p.y * 0.86 - t * 1.45) * sin(p.x * 0.74 - p.y * 1.05 + t * 1.15);',
         '  float r2 = sin(p.x * 2.05 - p.y * 1.62 + t * 2.05);',
+        '  float r3 = sin(p.x * 3.9 + p.y * 3.1 - t * 2.9) * sin(p.x * 2.7 - p.y * 3.4 + t * 2.4);',
         '  // 해석적 법선 — 물결의 기울기를 그대로 반사에 쓴다',
         '  float nx = 0.0, nz = 0.0;',
-        '  nx += 0.075 * 0.55 * cos(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
-        '  nz += 0.052 * 0.55 * cos(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
-        '  nx += 0.041 * 0.45 * cos(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
-        '  nz -= 0.063 * 0.45 * cos(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
-        '  nx += amp * 0.28 * cos(p.x * 1.15 + p.y * 0.86 - t * 1.45);',
-        '  nz += amp * 0.24 * cos(p.x * 0.74 - p.y * 1.05 + t * 1.15);',
-        '  nx += amp * 0.16 * cos(p.x * 2.05 - p.y * 1.62 + t * 2.05);',
+        '  nx += 0.075 * 0.42 * cos(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
+        '  nz += 0.052 * 0.42 * cos(p.x * 0.075 + p.y * 0.052 + t * 0.62);',
+        '  nx += 0.041 * 0.34 * cos(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
+        '  nz -= 0.063 * 0.34 * cos(p.x * 0.041 - p.y * 0.063 + t * 0.47 + 1.7);',
+        '  nx += 0.021 * 0.24 * cos(p.x * 0.021 + p.y * 0.027 + t * 0.31 + 0.6);',
+        '  nz += 0.027 * 0.24 * cos(p.x * 0.021 + p.y * 0.027 + t * 0.31 + 0.6);',
+        '  nx += amp * 0.30 * cos(p.x * 1.15 + p.y * 0.86 - t * 1.45);',
+        '  nz += amp * 0.25 * cos(p.x * 0.74 - p.y * 1.05 + t * 1.15);',
+        '  nx += amp * 0.17 * cos(p.x * 2.05 - p.y * 1.62 + t * 2.05);',
+        '  nx += amp * 0.08 * cos(p.x * 3.9 + p.y * 3.1 - t * 2.9);',
+        '  nz += amp * 0.07 * cos(p.x * 2.7 - p.y * 3.4 + t * 2.4);',
         '  vec3 N = normalize(vec3(-nx * 2.6, 1.0, -nz * 2.6));',
         '  vec3 V = normalize(toCam);',
         '  // 수심 그라데이션 — 가까울수록 짙은 코발트, 멀수록 청록·하늘빛',
-        '  vec3 col = mix(uDeep, uMid, clamp(0.48 + 0.30 * swell + 0.14 * near * (r1 * 0.5 + 0.5), 0.0, 1.0));',
-        '  col = mix(col, uCrest, clamp(swell - 0.26, 0.0, 1.0) * 0.55 * (0.35 + 0.65 * near));',
+        '  vec3 col = mix(uDeep, uMid, clamp(0.45 + 0.32 * swell + 0.14 * near * (r1 * 0.5 + 0.5), 0.0, 1.0));',
+        '  // 파도 마루 — 밝은 청록 (가까울수록 또렷)',
+        '  float crest = smoothstep(0.26, 0.92, swell);',
+        '  col = mix(col, uCrest, crest * (0.40 + 0.24 * near));',
+        '  // 잔물결 하이라이트 + 하늘 반사 잔광 (어느 방향을 봐도 물결이 살아 있다)',
+        '  col += vec3(0.05, 0.12, 0.14) * amp * smoothstep(0.35, 1.0, r1 * 0.5 + 0.5) * 0.50;',
         '  float fres = pow(1.0 - clamp(dot(V, N), 0.0, 1.0), 4.0);',
-        '  col = mix(col, uHorizon, fres * 0.48);',
-        '  // 햇빛 윤슬 — 태양 방향 띠에서 가늘게 반짝',
+        '  col = mix(col, uHorizon, fres * 0.50);',
+        '  col += vec3(0.85, 0.93, 0.98) * pow(1.0 - clamp(dot(V, N), 0.0, 1.0), 7.0) * smoothstep(0.30, 1.0, r1 * 0.5 + 0.5) * 0.28 * near;',
+        '  // 햇빛 윤슬 — 태양 방향 띠에서 두 겹(넓고 부드러운 윤슬 + 가늘고 강한 반짝임)',
         '  vec3 D = normalize(vWorld - cameraPosition);',
-        '  float align = pow(max(0.0, dot(normalize(D.xz + vec2(0.0001)), normalize(uSunXZ))), 5.0);',
-        '  vec3 L = normalize(vec3(uSunXZ.x, 0.52, uSunXZ.y));',
+        '  float sunDot = max(0.0, dot(normalize(D.xz + vec2(0.0001)), normalize(uSunXZ)));',
+        '  float align = pow(sunDot, 4.0);',
+        '  float path = pow(sunDot, 12.0);',
+        '  vec3 L = normalize(vec3(uSunXZ.x, 0.46, uSunXZ.y));',
         '  vec3 H = normalize(L + V);',
-        '  float spec = pow(max(dot(N, H), 0.0), 90.0);',
-        '  float sparkle = smoothstep(0.55, 1.0, r1 * 0.5 + 0.5) * smoothstep(0.35, 1.0, r2 * 0.5 + 0.5);',
-        '  col += vec3(1.0, 0.97, 0.88) * spec * sparkle * (0.55 + 0.45 * align) * 1.35 * (0.35 + 0.65 * near);',
+        '  float ndh = max(dot(N, H), 0.0);',
+        '  float specWide = pow(ndh, 22.0);',
+        '  float specTight = pow(ndh, 180.0);',
+        '  float sp1 = smoothstep(0.42, 1.0, r1 * 0.5 + 0.5) * smoothstep(0.30, 1.0, r2 * 0.5 + 0.5);',
+        '  float sp2 = smoothstep(0.55, 1.0, r3 * 0.5 + 0.5) * smoothstep(0.25, 1.0, sin(p.x * 1.31 - p.y * 1.77 + t * 2.3) * 0.5 + 0.5);',
+        '  col += vec3(1.0, 0.98, 0.90) * (specWide * sp1 * 0.80 + specTight * (sp1 * 1.7 + sp2 * 1.3)) * (0.30 + 0.70 * near) * (0.45 + 0.55 * align) * 1.7;',
+        '  col += vec3(1.0, 0.95, 0.82) * path * 0.40 * (0.35 + 0.65 * near) * (0.4 + 0.6 * smoothstep(0.2, 1.0, swell * 0.5 + 0.5));',
+        '  // 어느 방향에서도 보이는 잔잔한 물표면 윤슬',
+        '  col += vec3(0.9, 0.96, 1.0) * sp1 * 0.16 * near;',
         '  // 백파 — 드문드문 길게 늘어진 거품 줄기',
         '  float capN = sin(p.x * 0.31 + p.y * 0.22 + t * 0.75) * sin(p.x * 0.17 - p.y * 0.29 + t * 0.93);',
-        '  col = mix(col, vec3(0.86, 0.93, 0.97), smoothstep(0.94, 1.0, capN) * 0.16 * (0.25 + 0.75 * near));',
-        '  // 데크 가장자리 포말 — 세 구역(테라스·코트·산책로) 바로 밖 2.6m 띠',
+        '  col = mix(col, vec3(0.88, 0.94, 0.98), smoothstep(0.93, 1.0, capN) * 0.18 * (0.22 + 0.78 * near));',
+        '  // 데크 가장자리 포말 — 세 구역(테라스·코트·산책로) + 식당 데크 바로 밖 2.6m 띠',
         '  float dT = boxD(p, vec2(45.2, 61.0), vec2(20.8, 19.0));',
         '  float dC = boxD(p, vec2(35.2, 27.6), vec2(10.8, 14.4));',
         '  float dP = boxD(p, vec2(56.0, -0.5), vec2(10.0, 42.5));',
@@ -2793,9 +2815,20 @@ function buildSeasideDeck() {
         '  float foamN = sin(p.x * 1.9 + p.y * 1.2 + t * 1.35) * sin(p.x * 0.9 - p.y * 1.7 + t * 1.05);',
         '  float foam = band * smoothstep(0.05, 0.85, foamN * 0.5 + 0.5);',
         '  float edge = smoothstep(0.85, 0.0, dD) * step(-0.4, dD);',
-        '  col = mix(col, vec3(0.94, 0.98, 1.0), clamp(foam * 0.85 + edge * 0.55 * (0.6 + 0.4 * sin(t * 1.6 + p.x * 0.8)), 0.0, 0.92));',
-        '  // 먼 바다는 수평선 안개로 잦아든다',
-        '  col = mix(col, uHorizon, smoothstep(260.0, 2200.0, dist) * 0.92);',
+        '  // (?v=202) 밀려왔다 부서지는 흰 줄 — 데크 변에서 0.8~2.2m 밖을 천천히 오간다',
+        '  float swashD = 1.5 + 0.75 * sin(t * 0.9 + p.x * 0.21 + p.y * 0.17);',
+        '  float swash = smoothstep(0.55, 0.0, abs(dD - swashD)) * step(-0.4, dD) * smoothstep(0.25, 0.8, sin(p.x * 0.8 + p.y * 0.6 + t * 0.7) * 0.5 + 0.5);',
+        '  col = mix(col, vec3(0.95, 0.98, 1.0), clamp(foam * 0.85 + edge * 0.55 * (0.6 + 0.4 * sin(t * 1.6 + p.x * 0.8)) + swash * 0.5, 0.0, 0.95));',
+        '  // (?v=202) 나무다리·선착장 주변 잔잔한 물빛 반사 — 기둥 아래가 가늘게 번쩍인다',
+        '  float bridgeX = 59.5 - 0.0342 * (p.y + 42.8);',
+        '  float bridgeShine = smoothstep(4.6, 0.0, abs(p.x - bridgeX)) * smoothstep(-38.0, -62.0, p.y) * smoothstep(-338.0, -312.0, p.y);',
+        '  col += vec3(0.72, 0.88, 0.95) * bridgeShine * (0.08 + 0.08 * sin(p.y * 0.9 + t * 1.7)) * (0.35 + 0.65 * sp1);',
+        '  float dockD = length(p - vec2(69.0, -328.0));',
+        '  float dockShine = smoothstep(20.0, 2.0, dockD) * smoothstep(20.0, 4.0, dockD);',
+        '  col += vec3(0.70, 0.88, 0.96) * dockShine * (0.16 + 0.12 * sin(dockD * 1.3 - t * 1.9)) * (0.4 + 0.6 * sp1);',
+        '  // 먼 바다는 따뜻한 수평선 안개로 잦아든다 (?v=202 해 질 녘·낮 대기 원근감)',
+        '  vec3 farCol = mix(uHorizon, uWarm, 0.22 + 0.50 * pow(sunDot, 1.5));',
+        '  col = mix(col, farCol, smoothstep(260.0, 2200.0, dist) * 0.92);',
         '  // (?v=178) 물개 셰프 식당 투명 유리 바닥 아래 — 바다 표면을 비워 수중(물고기·산호·모래)을 그대로 보여 준다',
         '  if (uHoleOn > 0.5) { float hq = max(abs(p.x - uHole.x) - uHole.z, abs(p.y - uHole.y) - uHole.w); if (hq < 0.0) discard; }',
         '  gl_FragColor = vec4(col, 1.0);',
@@ -2812,6 +2845,102 @@ function buildSeasideDeck() {
     sea.name = 'deck-sea';
     g.add(sea);
     TW.lowerSea = sea;
+  }
+
+  /* 🌅 (?v=202) 야외 전용 대기 연출 — 따뜻한 수평선 헤이즈(원통 1장·가산) + 바다 해무·윤슬 파티클(Points 1 draw · 110개).
+     기본 숨김 · 야외 장면 분리(?v=202 OUT_ISO) 중에만 표시되고, 해변데크·다리·섬에서 warm dusk 항공 원근감을 준다. */
+  if (!TW.outFx) {
+    var hzCv = document.createElement('canvas'); hzCv.width = 16; hzCv.height = 256;
+    var hzC = hzCv.getContext('2d');
+    var hzG = hzC.createLinearGradient(0, 0, 0, 256);
+    hzG.addColorStop(0.00, 'rgba(255,212,160,0)');
+    hzG.addColorStop(0.55, 'rgba(255,208,158,0)');
+    hzG.addColorStop(0.70, 'rgba(255,204,152,0.12)');
+    hzG.addColorStop(0.79, 'rgba(255,198,146,0.44)');
+    hzG.addColorStop(0.845, 'rgba(255,190,138,0.66)');
+    hzG.addColorStop(0.885, 'rgba(255,182,130,0.30)');
+    hzG.addColorStop(0.94, 'rgba(255,176,124,0.05)');
+    hzG.addColorStop(1.00, 'rgba(255,170,118,0)');
+    hzC.fillStyle = hzG; hzC.fillRect(0, 0, 16, 256);
+    var hzTex = new THREE.CanvasTexture(hzCv); hzTex.encoding = THREE.sRGBEncoding;
+    var haze = new THREE.Mesh(
+      new THREE.CylinderGeometry(1680, 1680, 380, 40, 1, true),
+      new THREE.MeshBasicMaterial({ map: hzTex, side: THREE.BackSide, transparent: true, opacity: 0.66,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })
+    );
+    haze.name = 'outdoor-haze';
+    haze.position.set(40, 140, -60);
+    haze.renderOrder = -50;
+    haze.visible = false;
+    g.add(haze);
+
+    var MIST_N = 110;
+    var mpos = new Float32Array(MIST_N * 3), mph = new Float32Array(MIST_N), msz = new Float32Array(MIST_N), msp = new Float32Array(MIST_N);
+    var mseed = 20270102;
+    var mrnd = function () { mseed = (mseed * 1664525 + 1013904223) >>> 0; return mseed / 4294967296; };
+    for (var mi = 0; mi < MIST_N; mi++) {
+      var mBridge = mi >= 74;
+      var mx, mz, my;
+      if (!mBridge) {
+        mx = 24 + mrnd() * 84; mz = -46 + mrnd() * 182; my = 0.5 + mrnd() * 5.5;
+      } else if (mrnd() < 0.62) {
+        var mt = mrnd();
+        mz = -42.8 - mt * 283.4; mx = 59.5 - 0.0342 * (mz + 42.8) + (mrnd() - 0.5) * 15; my = 0.7 + mrnd() * 4.2;
+      } else {
+        mx = 38 + mrnd() * 44; mz = -352 + mrnd() * 24; my = 0.9 + mrnd() * 4.5;
+      }
+      mpos[mi * 3] = mx; mpos[mi * 3 + 1] = my; mpos[mi * 3 + 2] = mz;
+      mph[mi] = mrnd() * Math.PI * 2;
+      msz[mi] = 0.5 + mrnd() * 1.1;
+      msp[mi] = 0.35 + mrnd() * 0.65;
+    }
+    var mgeo = new THREE.BufferGeometry();
+    mgeo.setAttribute('position', new THREE.BufferAttribute(mpos, 3));
+    mgeo.setAttribute('aPhase', new THREE.BufferAttribute(mph, 1));
+    mgeo.setAttribute('aSize', new THREE.BufferAttribute(msz, 1));
+    mgeo.setAttribute('aSpeed', new THREE.BufferAttribute(msp, 1));
+    var mmat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: [
+        'uniform float uTime;',
+        'attribute float aPhase;',
+        'attribute float aSize;',
+        'attribute float aSpeed;',
+        'varying float vA;',
+        'void main() {',
+        '  float t = uTime * aSpeed + aPhase;',
+        '  vec3 p = position;',
+        '  p.x += sin(t * 0.31) * 1.6 + sin(t * 0.83) * 0.35;',
+        '  p.z += cos(t * 0.27) * 1.6 + cos(t * 0.71) * 0.35;',
+        '  p.y += sin(t * 0.55) * 0.45;',
+        '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+        '  float dist = -mv.z;',
+        '  float tw = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(t * 2.3 + aPhase * 1.7), 2.0);',
+        '  vA = tw * smoothstep(300.0, 100.0, dist) * smoothstep(1.2, 6.0, dist);',
+        '  gl_PointSize = aSize * (150.0 / max(4.0, dist)) * (0.7 + 0.5 * tw);',
+        '  gl_Position = projectionMatrix * mv;',
+        '}',
+      ].join('\n'),
+      fragmentShader: [
+        'precision highp float;',
+        'varying float vA;',
+        'void main() {',
+        '  vec2 c = gl_PointCoord - 0.5;',
+        '  float d = length(c);',
+        '  float a = smoothstep(0.5, 0.0, d);',
+        '  a = a * a;',
+        '  gl_FragColor = vec4(1.0, 0.94, 0.80, a * vA * 0.75);',
+        '}',
+      ].join('\n'),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false
+    });
+    var mist = new THREE.Points(mgeo, mmat);
+    mist.name = 'outdoor-mist';
+    mist.frustumCulled = false;
+    mist.renderOrder = 6;
+    mist.visible = false;
+    g.add(mist);
+    TW.outFx = { haze: haze, mist: mist, mistCount: MIST_N };
   }
 
   /* ③ 유리 난간 — 금장 기둥 + 강화유리 + 금장 손잡이 */
