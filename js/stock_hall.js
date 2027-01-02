@@ -1,4 +1,4 @@
-/* stock_hall.js — ?v=196 1단계-B 지연 로딩 청크 · 원본 src/stock_hall.js · build.py 가 생성(직접 수정하지 말 것) */
+/* stock_hall.js — ?v=197 1단계-B 지연 로딩 청크 · 원본 src/stock_hall.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -80,6 +80,25 @@ var SH3 = {
   elapsed: 0, raycaster: null, ptr: null, domBound: false
 };
 
+/* 🧭 (?v=197) 길찾기 — 본관 중앙홀 → 통화 전시실 → x=-53.5 유리 통로.
+   회장님 실기기 제보(2027-01-02 · ?v=196 캡처 「02 지수」 앞): "옆 건물 통로가 안보여"
+   · sign  : 본관 중앙홀 북벽 가운데(02 지수·03 금리 문 사이 빈 벽) 큰 방향 간판 — 벽면 z=-10.75, y 3.75~5.0
+   · inner : 통화 전시실 안쪽 북벽(방 뉴스 TV 서쪽 빈 벽면) 이어지는 안내판
+   · guide : 바닥 점선 화살표 구간 [시작 x,z] → [끝 x,z] · y · 폭(w) · 간격(period) */
+var SH_WF = {
+  built: false,
+  sign:  { x: 0.0, y: 4.38, z: -10.64, w: 4.0, h: 1.25 },
+  inner: { x: -19.2, y: 4.25, z: -10.64, w: 3.4, h: 0.92 },
+  guide: [
+    { a: [-5.6, 6.2],   b: [-5.6, -5.5],  y: 0.05, w: 0.86, period: 1.05 },   /* 중앙홀 — 입구 쪽에서 홀로그램 서쪽을 따라 곧게 북쪽 */
+    { a: [-5.6, -5.5],  b: [-13.0, -5.5], y: 0.05, w: 0.86, period: 1.05 },  /* 왼쪽으로 꺾어 통화 전시실 문으로 */
+    { a: [-13.0, -5.5], b: [-53.5, -5.5], y: 0.05, w: 0.86, period: 1.05 },  /* 통화 전시실 중앙 통로 → 서쪽 끝 */
+    { a: [-53.5, -5.5], b: [-53.5, -10.8], y: 0.05, w: 0.86, period: 1.05 },  /* 끝에서 북쪽 유리 통로 문으로 */
+    { a: [-53.5, -10.8], b: [-53.5, -15.2], y: 0.065, w: 0.86, period: 1.05 }  /* 유리 통로 안쪽 */
+  ],
+  meshes: [], tex: null
+};
+
 /* ── 유틸 ─────────────────────────────────────────────────────────────── */
 function shClamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
@@ -93,6 +112,14 @@ function shRr(c, x, y, w, h, r) {
 }
 
 function shFont(px, weight) { return (weight || 700) + ' ' + px + 'px system-ui,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif'; }
+
+/* 글자가 maxW 안에 들어오도록 글자 크기를 줄여 돌려준다(가로로 찌그러뜨리지 않는다) */
+function shFitPx(c, text, px, maxW, weight) {
+  c.font = shFont(px, weight || 800);
+  var w = c.measureText(String(text == null ? '' : text)).width;
+  if (!(w > maxW) || w <= 0) return px;
+  return Math.max(14, Math.floor(px * maxW / w));
+}
 
 function shWrap(c, text, maxW, maxLines) {
   var words = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().split(' ');
@@ -512,52 +539,111 @@ function shBuildCorridor() {
     shBox(1.7, 0.05, 0.22, cx, C.h - 0.15, lz, shBasic({ color: 0xfff3d6 }));
   });
 
-  /* ── 출입문 프레임 & 표지판 ── */
+  /* ── 출입문 프레임 & 표지판 ──
+     🧭 (?v=197) 회장님 실기기 제보(2027-01-02): 19:02 "화살표가 반대쪽을 가리키고 있어"
+       + 19:12 "위 패널은 화살표 필요 없고 문 밖에 걸어".
+     L자 통로의 모든 표지판을 3D 좌표계(-x 서쪽 = 국내상품관 · +x 동쪽 = 국제상품관)와
+     실제 카메라 시선 기준으로 맞췄다.
+       · 문 위 현판(①·③) — 화살표 없이 깔끔한 이름판. 문틀 바로 위 벽면에 벽과 나란히(평행) 부착.
+           국내상품관 · Domestic & Equity Hall   (소제목: 국내외 주식 6+6 테마)
+           국제상품관 · International Commodities Hall   (소제목: 본관 통로)
+       · 복도 방향 표지판(②) — 간판을 정면으로 바라보는 사람 기준:
+           ↑ 이 복도로 곧장 · ← 왼쪽으로 꺾기 · → 오른쪽으로 꺾기
+         (동쪽 +x = 국제상품관 본관, 서쪽 -x = 국내상품관 중앙홀)
+       · 모든 간판은 단면(FrontSide) 메쉬 + 면마다 따로 그린 텍스처다. 양쪽에서 읽어야 하는
+         현수 간판 ② 는 앞면(남쪽)·뒷면(북쪽) 텍스트 메쉬를 따로 세워 — DoubleSide 반전 없이 —
+         남행·북행 모두 정확한 화살표를 본다. */
   /* ① 본관 통화 전시실 쪽 문 (z=-11, x=-53.5, w 3.5) — 기존 벽에 뚫린 문 */
   var fx = C.doorX, fw = C.doorW, fh = C.doorH;
   [-1, 1].forEach(function (sg) {
     shBox(0.34, fh + 0.2, 0.6, fx + sg * (fw / 2 + 0.16), (fh + 0.2) / 2, -11.0, M.goldDark);
   });
   shBox(fw + 0.8, 0.34, 0.62, fx, fh + 0.16, -11.0, M.gold);
-  /* 본관(통화 전시실) 쪽 표지판 — 문 위, +z(남쪽)을 바라봄 */
-  var signMain = shTextTex([
-    { t: '🏛️ 국내상품관  →', px: 84, c: '#ffe9b0' },
-    { t: 'Domestic & Equity Hall · 국내외 주식 6+6 테마', px: 40, c: '#9fd8ff', w: 700 }
-  ], { W: 1024, H: 300, bg: '#0a1526' });
-  shPlane(5.0, 1.46, fx, 4.55, -10.70, 0, shBasic({ map: signMain, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  shBox(5.2, 1.66, 0.1, fx, 4.55, -10.76, M.dark);
+  /* ①-a 본관(통화 전시실) 쪽 문 위 — 벽면 z=-10.75 에 나란히 붙는 현판(화살표 없음).
+     🧭 (?v=197 · 19:12 제보) "위 패널은 화살표 필요 없고 문 밖에 걸어" → 문 위 현판은
+     화살표 없이 깔끔하게, 문틀 바로 위 벽면에 벽과 나란히(평행) 붙인다.
+     axis 'z' → 남/북을 보는 벽 · axis 'x' → 동/서를 보는 벽. sign = 보는 면의 법선 방향. */
+  function doorHeader(lines, texOpt, w, h, axis, face, sign, at, y) {
+    var tex = shTextTex(lines, texOpt);
+    var rotY = axis === 'x' ? (sign > 0 ? Math.PI / 2 : -Math.PI / 2) : (sign > 0 ? 0 : Math.PI);
+    if (axis === 'x') {
+      shBox(0.05, h + 0.10, w + 0.14, face + sign * 0.025, y, at, M.dark);
+      shPlane(w, h, face + sign * 0.054, y, at, rotY, shBasic({ map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    } else {
+      shBox(w + 0.14, h + 0.10, 0.05, at, y, face + sign * 0.025, M.dark);
+      shPlane(w, h, at, y, face + sign * 0.054, rotY, shBasic({ map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    }
+  }
+  /* ①-a 본관(통화 전시실) 쪽 문 위 — 국내상품관 현판 (화살표 없음) */
+  doorHeader([
+    { t: '국내상품관 · Domestic & Equity Hall', px: 58, c: '#ffe9b0', w: 800, maxW: 960 },
+    { t: '국내외 주식 6+6 테마', px: 44, c: '#9fd8ff', w: 700 }
+  ], { W: 1024, H: 300, bg: '#0a1526' }, 5.0, 1.46, 'z', -10.75, 1, fx, 4.55);
+  /* ①-b 통화 전시실 문의 복도 쪽(북쪽 면 z=-11.25) — 돌아올 때 보는 국제상품관 현판 (화살표 없음) */
+  doorHeader([
+    { t: '국제상품관 · International Commodities Hall', px: 54, c: '#ffe9b0', w: 800, maxW: 1200 },
+    { t: '본관 통로', px: 38, c: '#9fd8ff', w: 700 }
+  ], { W: 1280, H: 228, bg: '#0a1526' }, 3.5, 0.62, 'z', -11.25, -1, fx, 4.18);
 
-  /* ② 복도 안내 표지판 — 북쪽(국내상품관 →)이 보는 면 */
+  /* ② L자 복도 현수 간판 (z=-28.6) — 앞면(남쪽 · 북행하는 사람이 봄) / 뒷면(북쪽 · 남행하는 사람이 봄) */
   var signN = shTextTex([
-    { t: '국내상품관  →', px: 86, c: '#ffe9b0' },
-    { t: 'Domestic & Equity Hall · 월가 트레이딩 플로어', px: 38, c: '#9fd8ff', w: 700 }
+    { t: '←  국내상품관', px: 86, c: '#ffe9b0' },
+    { t: 'Domestic & Equity Hall · 복도 끝에서 왼쪽 · 월가 트레이딩 플로어', px: 36, c: '#9fd8ff', w: 700, maxW: 960 }
   ], { W: 1024, H: 300, bg: '#0a1526' });
-  var sn = shPlane(4.4, 1.29, cx, 4.02, -28.6, 0, shBasic({ map: signN, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  shPlane(4.4, 1.29, cx, 4.02, -28.60, 0, shBasic({ map: signN, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  var signNBack = shTextTex([
+    { t: '↑  국제상품관 · 본관', px: 86, c: '#ffe9b0' },
+    { t: 'International Commodities Hall · 이 문으로 통화 전시실', px: 36, c: '#9fd8ff', w: 700, maxW: 960 }
+  ], { W: 1024, H: 300, bg: '#0a1526' });
+  shPlane(4.4, 1.29, cx, 4.02, -28.74, Math.PI, shBasic({ map: signNBack, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   shBox(4.6, 1.46, 0.08, cx, 4.02, -28.67, M.dark);
-  /* 반대 방향(남쪽을 바라볼 때) — ← 국제상품관 */
+  /* ②-b 남행 확인 간판 (z=-16.4 · 북쪽을 바라봄) — 문이 곧장 앞이므로 ↑ */
   var signS = shTextTex([
-    { t: '←  국제상품관', px: 86, c: '#ffe9b0' },
-    { t: 'International Commodities Hall · 1F 본관', px: 38, c: '#9fd8ff', w: 700 }
+    { t: '↑  국제상품관 · 본관', px: 86, c: '#ffe9b0' },
+    { t: 'International Commodities Hall · 1F 통화 전시실', px: 36, c: '#9fd8ff', w: 700, maxW: 960 }
   ], { W: 1024, H: 300, bg: '#0a1526' });
   shPlane(4.4, 1.29, cx, 4.02, -16.4, Math.PI, shBasic({ map: signS, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   shBox(4.6, 1.46, 0.08, cx, 4.02, -16.33, M.dark);
+
+  /* ②-c 꺾이는 코너 — 복도 A 북쪽 끝벽(z=-42) · 남쪽을 바라봄.
+         북행하는 사람이 코너 앞에서 보면 왼쪽(-x)으로 꺾어 국내상품관 중앙홀 → ← */
+  var signCorner = shTextTex([
+    { t: '←  국내상품관 중앙홀', px: 84, c: '#ffe9b0' },
+    { t: '이 코너에서 왼쪽으로 · 유리 통로 · Domestic & Equity Hall', px: 34, c: '#9fd8ff', w: 700, maxW: 950 }
+  ], { W: 1024, H: 300, bg: '#0a1526' });
+  shPlane(4.2, 1.0, -53.0, 3.18, -41.92, 0, shBasic({ map: signCorner, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  shBox(4.36, 1.14, 0.08, -53.0, 3.18, -41.97, M.dark);
+
+  /* ②-d 꺾이는 코너 되돌아 나오는 쪽 — 복도 A 동벽(x=-50.6) 서쪽을 바라봄.
+         중앙홀 문을 나와 동쪽(+x)으로 걷는 사람이 보면 오른쪽(+z 남쪽)으로 꺾어 본관 → → */
+  var signBackCorner = shTextTex([
+    { t: '→  국제상품관 · 본관', px: 84, c: '#ffe9b0' },
+    { t: '이 코너에서 오른쪽으로 · 통화 전시실 · International Commodities Hall', px: 32, c: '#9fd8ff', w: 700, maxW: 950 }
+  ], { W: 1024, H: 190, bg: '#0a1526' });
+  shPlane(3.4, 0.62, -50.647, 4.12, -40.0, -Math.PI / 2, shBasic({ map: signBackCorner, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  shBox(0.06, 0.70, 3.5, -50.61, 4.12, -40.0, M.dark);   /* 받침 판 동쪽(x -50.64~-50.58) — 글자 면은 그 서쪽 면(-50.647)에 붙는다(헷갈리지 않게 반대면 금지) */
 
   /* ③ 중앙홀 동문(x=-57, z=-40) 프레임 — 홀 쪽(서쪽 -x)과 복도 쪽(+x) */
   [-1, 1].forEach(function (sg) {
     shBox(0.62, 3.8, 0.34, -57.0, 1.9, -40 + sg * 2.18, M.goldDark);
   });
   shBox(0.62, 0.34, 4.7, -57.0, 3.78, -40, M.gold);
-  var signHall = shTextTex([
-    { t: '←  국제상품관 · International Commodities Hall', px: 60, c: '#ffe9b0' },
-    { t: '독도국제무역 · 국내상품관  |  Domestic & Equity Hall', px: 34, c: '#9fd8ff', w: 700 }
-  ], { W: 1280, H: 220, bg: '#0a1526' });
-  shPlane(5.4, 0.93, -57.32, 5.05, -40, -Math.PI / 2, shBasic({ map: signHall, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  shBox(0.08, 1.08, 5.6, -57.26, 5.05, -40, M.dark);
+  /* ③-a 홀 쪽 (동벽 x=-57 의 홀 면 -57.25) — 문 위 현판, 화살표 없음 · 벽과 나란히 */
+  doorHeader([
+    { t: '국제상품관 · International Commodities Hall', px: 62, c: '#ffe9b0', w: 800, maxW: 1180 },
+    { t: '본관 통로', px: 42, c: '#9fd8ff', w: 700 }
+  ], { W: 1280, H: 220, bg: '#0a1526' }, 5.0, 0.86, 'x', -57.25, -1, -40, 4.44);
+  /* ③-b 복도 쪽 (동벽의 복도 면 -56.75) — 문 위 현판, 화살표 없음 · 벽과 나란히 */
+  doorHeader([
+    { t: '국내상품관 · Domestic & Equity Hall', px: 76, c: '#ffe9b0', w: 800, maxW: 1460 },
+    { t: '국내외 주식 6+6 테마', px: 42, c: '#9fd8ff', w: 700, maxW: 1460 }
+  ], { W: 1536, H: 234, bg: '#0a1526' }, 3.8, 0.58, 'x', -56.75, 1, -40, 4.27);
 
-  /* ④ 본관 중앙홀 서벽 안내 — 통화 전시실 문 사이 빈 벽면 */
+  /* ④ 본관 중앙홀 서벽 안내 — 통화 전시실 문 사이 빈 벽면.
+        홀에서 서쪽(-x)을 바라보면 오른손이 북쪽(-z) → 통화 전시실 문(z=-5.5)은 오른쪽 → → (정확함) */
   var signWay = shTextTex([
     { t: '🏛️ 국내상품관  →', px: 62, c: '#ffe9b0' },
-    { t: '통화 전시실로 들어가 북쪽 문으로 · 국내외 주식 6+6 테마', px: 30, c: '#9fd8ff', w: 700 }
+    { t: '통화 전시실로 들어가 북쪽 문으로 · 국내외 주식 6+6 테마', px: 30, c: '#9fd8ff', w: 700, maxW: 960 }
   ], { W: 1024, H: 210, bg: '#0a1526' });
   shPlane(2.2, 0.52, -12.70, 2.9, 0.4, Math.PI / 2, shBasic({ map: signWay, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 
@@ -752,24 +838,29 @@ function shBuildHall() {
     var pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), shBasic({ map: tex, side: THREE.DoubleSide })); pl.position.z = 0.04; g.add(pl);
     return g;
   }
-  banner(usTex, 2.6, 1.52, -82.0, 5.6, -46.6, Math.PI / 4);
-  banner(usTex, 2.6, 1.52, -82.0, 5.6, -33.4, -Math.PI / 4);
-  banner(krTex, 2.3, 1.53, -69.0, 5.6, -46.6, -Math.PI / 4);
-  banner(krTex, 2.3, 1.53, -69.0, 5.6, -33.4, Math.PI / 4);
+  /* 🇰🇷🇺🇸 (?v=197) 국기 게양 — 회장님 실기기 제보(2027-01-02 19:17): "국내주식에는 대한민국 국기 게양
+     해외주식 쪽에 미국기를 게양 해".  3D 좌표계에서 북쪽(-z 쪽 · z=-46.6)이 국내주식 Korea Stocks 아치,
+     남쪽(+z 쪽 · z=-33.4)이 해외주식 Global Stocks 아치다 — 북쪽 두 자리 = 태극기, 남쪽 두 자리 = 성조기. */
+  banner(krTex, 2.3, 1.53, -82.0, 5.6, -46.6, Math.PI / 4);      /* 북쪽 · 국내주식 아치 왼편 = 태극기 */
+  banner(krTex, 2.3, 1.53, -69.0, 5.6, -46.6, -Math.PI / 4);     /* 북쪽 · 국내주식 아치 오른편 = 태극기 */
+  banner(usTex, 2.6, 1.52, -82.0, 5.6, -33.4, -Math.PI / 4);     /* 남쪽 · 해외주식 아치 왼편 = 성조기 */
+  banner(usTex, 2.6, 1.52, -69.0, 5.6, -33.4, Math.PI / 4);      /* 남쪽 · 해외주식 아치 오른편 = 성조기 */
 
   /* 남·북 아치 안내 간판(중앙홀 쪽) */
   var gTex = shCanvasTex(1024, 220, function (c, cw, ch) {
     c.fillStyle = '#0a1526'; c.fillRect(0, 0, cw, ch);
     c.strokeStyle = '#c9a227'; c.lineWidth = 7; c.strokeRect(4, 4, cw - 8, ch - 8);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(70, 900); c.fillText('◀  해외주식 · GLOBAL STOCKS', cw / 2, 78);
+    /* 🧭 (?v=197) 남쪽 아치 바로 위 간판 — 문 위 패널은 화살표 없이 깔끔하게 (해외주식 아치) */
+    c.fillStyle = '#ffe9b0'; c.font = shFont(70, 900); c.fillText('해외주식 · GLOBAL STOCKS', cw / 2, 78);
     c.fillStyle = '#9fd8ff'; c.font = shFont(38, 700); c.fillText('6개 테마방 · 미국·덴마크 등 글로벌 대표주 · 종목별 5판넬', cw / 2, 162);
   });
   var kTex = shCanvasTex(1024, 220, function (c, cw, ch) {
     c.fillStyle = '#0a1526'; c.fillRect(0, 0, cw, ch);
     c.strokeStyle = '#c9a227'; c.lineWidth = 7; c.strokeRect(4, 4, cw - 8, ch - 8);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(70, 900); c.fillText('국내주식 · KOREA STOCKS  ▶', cw / 2, 78);
+    /* 🧭 (?v=197) 북쪽 아치 바로 위 간판 — 문 위 패널은 화살표 없이 깔끔하게 (국내주식 아치) */
+    c.fillStyle = '#ffe9b0'; c.font = shFont(70, 900); c.fillText('국내주식 · KOREA STOCKS', cw / 2, 78);
     c.fillStyle = '#9fd8ff'; c.font = shFont(38, 700); c.fillText('6개 테마방 · 한국 대표주 · 종목별 5판넬', cw / 2, 162);
   });
   /* 남쪽 아치(z=-28) 간판 — 홀 안쪽 면(z=-28.25) 앞에서 홀(북쪽 -z)을 바라봄 */
@@ -1044,15 +1135,28 @@ function shBuildBooth(th, s, slot, reg, ti, si, room) {
     state.pickable.push(mesh); SH.pickables.push(mesh);
     rec.panels.push(mesh);
   }
-  /* 종목 간판 */
+  /* 종목 간판 — 🧭 (?v=197) 종목코드와 거래소 표기가 붙던 문제 수정:
+     왼쪽(테마 이모지 + 종목명 + 종목코드)은 최대 48%, 오른쪽(거래소·시세)은 최대 38%로 따로 재고
+     사이에 빈 여백을 남긴다. 넘치면 가로로 찌그러뜨리지 않고 글자 크기를 줄이며,
+     오른쪽은 구분자 '·' 로 시작해 「009540   · KRX · ₩273,500」처럼 또렷하게 떨어진다. */
   var signTex = shCanvasTex(1024, 96, function (c, W, H) {
     c.fillStyle = '#0b1526'; c.fillRect(0, 0, W, H);
     c.fillStyle = (th && th.color) || '#c9a227'; c.fillRect(0, 0, 10, H); c.fillRect(W - 10, 0, 10, H);
-    c.textBaseline = 'middle'; c.textAlign = 'left';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(46, 900);
-    c.fillText((th ? th.emoji + ' ' : '') + s.name + '  ' + s.ticker, 30, H / 2 + 2, W * 0.56);
-    c.textAlign = 'right'; c.fillStyle = '#9fd8ff'; c.font = shFont(32, 800);
-    c.fillText(s.exchange + ' · ' + shPrice(s) + ' ' + shPct(s.changePct, 1) + ' · ' + s.asof + ' 종가', W - 26, H / 2 + 2, W * 0.4);
+    c.textBaseline = 'middle';
+    var sLeft = (th ? th.emoji + ' ' : '') + s.name + '   ' + s.ticker;
+    var sRight = '· ' + s.exchange + ' · ' + shPrice(s) + ' ' + shPct(s.changePct, 1) + ' · ' + s.asof + ' 종가';
+    var mxL = W * 0.48, mxR = W * 0.38, gapMin = W * 0.04;
+    c.textAlign = 'left';
+    c.fillStyle = '#ffe9b0';
+    c.font = shFont(shFitPx(c, sLeft, 46, mxL, 900), 900);
+    var wL = Math.min(c.measureText(sLeft).width, mxL);
+    c.fillText(sLeft, 30, H / 2 + 2, mxL);
+    c.textAlign = 'right';
+    c.fillStyle = '#9fd8ff';
+    /* 남는 오른쪽 폭 = W - 26(오른끝) - (30 + wL + gapMin) */
+    var roomR = Math.min(mxR, W - 26 - (30 + wL + gapMin));
+    c.font = shFont(shFitPx(c, sRight, 32, roomR, 800), 800);
+    c.fillText(sRight, W - 26, H / 2 + 2, roomR);
   });
   var sign = shPlane(8.6, 0.62, slot.px + n.x * 0.09 + 0, SH_SIGN_Y, slot.pz + n.z * 0.09, rotY,
     shBasic({ map: signTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
@@ -1604,7 +1708,7 @@ function shLabBuild() {
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = '#ffe9b0'; c.font = shFont(54, 900); c.fillText('🛗', W / 2, 130);
     c.font = shFont(40, 900); c.fillText('1층 국내상품관', W / 2, 220);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(26, 700); c.fillText('← 나가기 · Exit', W / 2, 290);
+    c.fillStyle = '#9fd8ff'; c.font = shFont(26, 700); c.fillText('↑ 나가기 · Exit', W / 2, 290);
     c.fillStyle = '#7f9cc0'; c.font = shFont(22, 700); c.fillText('회장님 전용 연구실', W / 2, 400);
   }));
   doorM.rotation.y = Math.PI; doorM.position.y = 1.48; doorG.add(doorM);
@@ -1965,6 +2069,136 @@ function shClampCam(des) {
   des.z = shClamp(des.z, -83.4, 3.4);
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   🧭 (?v=197) 길찾기 — 중앙홀 방향 간판 + 통화 전시실 안내판 + 바닥 점선 화살표
+   ──────────────────────────────────────────────────────────────────────
+   · 전부 무조명(MeshBasicMaterial) 절차적 캔버스 텍스처 — 프레임 비용 0
+   · 간판은 벽면(z=-10.75) 앞 y≥3.7 — 홀로그램(z≈1)·1F 엘리베이터(x=-10.4)·
+     시세 챌린지 키오스크(꼭대기 ≈2.0m)·타임캡슐 우체통(1.74m)을 가리지 않는다
+   · 바닥 유도선: 금색 화살촉 + 은은한 파란 테두리 — polygonOffset · depthWrite false
+   ══════════════════════════════════════════════════════════════════════ */
+function shGuideArrowTex() {
+  return shCanvasTex(128, 128, function (c, W, H) {
+    c.clearRect(0, 0, W, H);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    /* 은은한 파란 빛 테두리 */
+    c.strokeStyle = 'rgba(110,205,255,.50)'; c.lineWidth = 26;
+    c.beginPath(); c.moveTo(22, 94); c.lineTo(64, 42); c.lineTo(106, 94); c.stroke();
+    /* 금색 화살촉 */
+    c.strokeStyle = '#ffd65c'; c.lineWidth = 11;
+    c.beginPath(); c.moveTo(22, 94); c.lineTo(64, 42); c.lineTo(106, 94); c.stroke();
+    /* 꼬리 점선 한 칸 */
+    c.strokeStyle = 'rgba(255,214,92,.85)'; c.lineWidth = 9;
+    c.beginPath(); c.moveTo(64, 108); c.lineTo(64, 124); c.stroke();
+  });
+}
+
+function shDrawLeftArrow(c, xTip, y, size) {
+  /* 글꼴과 무관하게 선명한 금빛 왼쪽 화살표(←) — 화살촉 끝이 xTip */
+  var half = size * 0.42, shaft = size * 1.05;
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = '#ffd65c'; c.lineWidth = Math.round(size * 0.20);
+  c.beginPath(); c.moveTo(xTip + shaft, y); c.lineTo(xTip + size * 0.10, y); c.stroke();
+  c.beginPath(); c.moveTo(xTip + size * 0.46, y - half); c.lineTo(xTip + size * 0.06, y); c.lineTo(xTip + size * 0.46, y + half); c.stroke();
+}
+
+function shDrawTempleIcon(c, x, y, w, h) {
+  /* 🏛️ 기둥 건물(국내상품관) 아이콘 — 캔버스 이모지가 없는 기기에서도 선명한 금빛 신전 */
+  c.fillStyle = '#ffd65c';
+  c.beginPath(); c.moveTo(x + w / 2, y); c.lineTo(x + w, y + h * 0.30); c.lineTo(x, y + h * 0.30); c.closePath(); c.fill();
+  c.fillRect(x - w * 0.03, y + h * 0.32, w * 1.06, h * 0.08);
+  var cols = 4, cw = w * 0.12, gap = (w * 0.94 - cols * cw) / (cols - 1);
+  for (var i = 0; i < cols; i++) c.fillRect(x + w * 0.03 + i * (cw + gap), y + h * 0.43, cw, h * 0.40);
+  c.fillRect(x - w * 0.06, y + h * 0.86, w * 1.12, h * 0.07);
+  c.fillRect(x - w * 0.10, y + h * 0.96, w * 1.20, h * 0.06);
+}
+
+function shBuildWayfinding() {
+  if (SH_WF.built) return;
+  SH_WF.built = true;
+  var M = SH.M, WF = SH_WF;
+
+  /* ① 본관 중앙홀 북벽 가운데 — 큰 방향 간판 (02 지수 · 03 금리 문 사이 4.2m 빈 벽) */
+  var s = WF.sign;
+  var bigTex = shCanvasTex(1536, 480, function (c, W, H) {
+    var g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#071324'); g.addColorStop(1, '#0e2544');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#d8b244'; c.lineWidth = 10; c.strokeRect(10, 10, W - 20, H - 20);
+    c.strokeStyle = 'rgba(127,227,255,.35)'; c.lineWidth = 3; c.strokeRect(26, 26, W - 52, H - 52);
+    /* ← 왼쪽 화살표(서쪽 = 통화 전시실 문) */
+    shDrawLeftArrow(c, 64, 132, 122);
+    /* 🏛️ 기둥 건물 아이콘 + 국내상품관 */
+    shDrawTempleIcon(c, 262, 72, 86, 110);
+    c.textBaseline = 'middle'; c.textAlign = 'left';
+    c.fillStyle = '#ffe9b0';
+    c.font = shFont(shFitPx(c, '국내상품관', 124, 430, 900), 900);
+    c.fillText('국내상품관', 386, 132);
+    c.fillStyle = '#9fd8ff';
+    var l2 = '해외주식 · 국내주식 6+6 테마';
+    c.font = shFont(shFitPx(c, l2, 64, W - 150, 800), 800);
+    c.fillText(l2, 68, 270);
+    c.fillStyle = '#d7e2f2';
+    var l3 = '통화 전시실 끝 유리통로로 이어집니다  (Domestic & Equity Hall)';  
+    c.font = shFont(shFitPx(c, l3, 44, W - 136, 700), 700);
+    c.fillText(l3, 68, 384);
+  });
+  shBox(s.w + 0.2, s.h + 0.2, 0.10, s.x, s.y, -10.70, M.dark);
+  [-1, 1].forEach(function (sg) {
+    shBox(s.w + 0.3, 0.055, 0.13, s.x, s.y + sg * (s.h / 2 + 0.11), -10.685, M.gold);
+  });
+  var signPlane = shPlane(s.w, s.h, s.x, s.y, s.z, 0,
+    shBasic({ map: bigTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  signPlane.renderOrder = 1;
+
+  /* ② 통화 전시실 안쪽 북벽(방 뉴스 TV 서쪽 빈 벽면) — 이어지는 안내판 */
+  var q = WF.inner;
+  var innerTex = shCanvasTex(1536, 416, function (c, W, H) {
+    var g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#071324'); g.addColorStop(1, '#0e2544');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#d8b244'; c.lineWidth = 8; c.strokeRect(8, 8, W - 16, H - 16);
+    c.strokeStyle = 'rgba(127,227,255,.30)'; c.lineWidth = 3; c.strokeRect(22, 22, W - 44, H - 44);
+    shDrawLeftArrow(c, 52, 118, 100);
+    c.textBaseline = 'middle'; c.textAlign = 'left';
+    c.fillStyle = '#ffe9b0';
+    var t1 = '국내상품관 유리통로';
+    c.font = shFont(shFitPx(c, t1, 104, W - 460, 900), 900);
+    c.fillText(t1, 230, 118);
+    c.fillStyle = '#9fd8ff';
+    var t2 = '통화 전시실 끝 북쪽 문 · 해외주식/국내주식 6+6 테마';
+    c.font = shFont(shFitPx(c, t2, 48, W - 124, 700), 700);
+    c.fillText(t2, 52, 286);
+  });
+  shBox(q.w + 0.16, q.h + 0.16, 0.08, q.x, q.y, -10.705, M.dark);
+  var innerPlane = shPlane(q.w, q.h, q.x, q.y, q.z, 0,
+    shBasic({ map: innerTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  innerPlane.renderOrder = 1;
+
+  /* ③ 바닥 유도 점선 화살표 — 중앙홀 → 통화 전시실 → x=-53.5 유리 통로 */
+  WF.tex = shGuideArrowTex();
+  WF.guide.forEach(function (seg) {
+    var dx = seg.b[0] - seg.a[0], dz = seg.b[1] - seg.a[1];
+    var L = Math.hypot(dx, dz);
+    if (L < 0.2) return;
+    var tex = WF.tex.clone(); tex.needsUpdate = true;
+    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, L / (seg.period || 1.05));
+    var mat = shBasic({ map: tex, transparent: true, opacity: 0.86, depthWrite: false,
+      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    var grp = new THREE.Group();
+    grp.position.set((seg.a[0] + seg.b[0]) / 2, seg.y, (seg.a[1] + seg.b[1]) / 2);
+    grp.rotation.y = Math.atan2(-dx, -dz);        /* 그룹 로컬 -z = 진행 방향 */
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(seg.w || 0.86, L), mat);
+    m.rotation.x = -Math.PI / 2;                  /* 평면 로컬 +y → 그룹 -z (화살촉이 진행 방향) */
+    m.renderOrder = 2;
+    grp.add(m);
+    state.scene.add(grp);
+    WF.meshes.push(m);
+  });
+  void M;
+}
+
 /* ── 초기화 ───────────────────────────────────────────────────────────── */
 function shInit() {
   if (SH.inited) return;
@@ -2000,6 +2234,7 @@ function shBuildAll() {
   shBuildHall();
   shBuildWing('south');
   shBuildWing('north');
+  shBuildWayfinding();      /* 🧭 (?v=197) 중앙홀 방향 간판·통화실 안내판·바닥 유도 화살표 */
   /* 본관 1층 통화 전시실 북벽 문 위 안내 — 국내상품관 쪽 표지판은 복도 안에서 이미 세움 */
   void SH.demo;
 }
@@ -2019,8 +2254,12 @@ window.SH_API = {
       themeRooms: SH.themeRooms.map(function (r) { return { wing: r.wing, ti: r.ti, name: r.theme ? r.theme.name : null, west: r.west, cx: r.cx, zc: r.zc }; }),
       hall: SH_HALL, corridor: SH_CORR,
       lab3f: { open: !!SH3.open, built: !!SH3.built, locked: (typeof labLocked === 'function') ? !!labLocked() : null },
+      wayfinding: { built: !!SH_WF.built, sign: SH_WF.sign, inner: SH_WF.inner, guideMeshes: SH_WF.meshes.length },
       basis: (SH.data && SH.data.meta && SH.data.meta.basis) || ''
     };
+  },
+  wayfinding: function () {
+    return { built: !!SH_WF.built, sign: SH_WF.sign, inner: SH_WF.inner, guide: SH_WF.guide, meshes: SH_WF.meshes.length };
   },
   go: shGo,
   openStock: function (sid) { shOpenStockModal(sid, 0); return !!SH.stocks[sid]; },
@@ -2042,16 +2281,17 @@ window.SH_API = {
 };
 
 /* ── 전역 공개 — template(__gallery·tower·로더)이 이 이름으로 읽는다 ── */
-window.SH_HALL = SH_HALL; window.SH_CORR = SH_CORR; window.SH_WINGS = SH_WINGS; window.SH = SH; window.SH3 = SH3; window.shClamp = shClamp;
-window.shRr = shRr; window.shFont = shFont; window.shWrap = shWrap; window.shCanvasTex = shCanvasTex; window.shBasic = shBasic; window.shNum = shNum;
-window.shPct = shPct; window.shPrice = shPrice; window.shMoney = shMoney; window.shVol = shVol; window.shChgColor = shChgColor; window.shInsight = shInsight;
-window.shMakeWallMats = shMakeWallMats; window.shTickerTexture = shTickerTexture; window.shBox = shBox; window.shPlane = shPlane; window.shSolid = shSolid; window.shRound = shRound;
-window.shTextTex = shTextTex; window.shBuildCorridor = shBuildCorridor; window.shBuildHall = shBuildHall; window.shBuildLift3F = shBuildLift3F; window.shBuildWing = shBuildWing; window.SH_PW = SH_PW;
-window.SH_PH = SH_PH; window.SH_PGAP = SH_PGAP; window.SH_PY = SH_PY; window.SH_SIGN_Y = SH_SIGN_Y; window.shStockPlaceholderTex = shStockPlaceholderTex; window.shBuildBooth = shBuildBooth;
-window.shDrawPanel = shDrawPanel; window.shUpdateActiveTextures = shUpdateActiveTextures; window.shActivateStock = shActivateStock; window.shDeactivateStock = shDeactivateStock; window.shEsc = shEsc; window.shInjectDom = shInjectDom;
-window.shOpenModal = shOpenModal; window.shCloseModal = shCloseModal; window.shStockModalHtml = shStockModalHtml; window.shOpenStockModal = shOpenStockModal; window.shOpenInfoModal = shOpenInfoModal; window.shNearest = shNearest;
-window.shHit = shHit; window.shGo = shGo; window.shTick = shTick; window.shLabBuild = shLabBuild; window.shLabBoardHtml = shLabBoardHtml; window.shLabThemeHtml = shLabThemeHtml;
-window.shLabSlotHtml = shLabSlotHtml; window.shLabToast = shLabToast; window.shLabBind = shLabBind; window.shLabTapAt = shLabTapAt; window.shLabTap = shLabTap; window.shLabEnter = shLabEnter;
-window.shLabOpen = shLabOpen; window.shLabClose = shLabClose; window.shLabFrame = shLabFrame; window.shRectOf = shRectOf; window.shInZone = shInZone; window.shClampWorld = shClampWorld;
-window.shClampCam = shClampCam; window.shInit = shInit; window.shBuildAll = shBuildAll;
+window.SH_HALL = SH_HALL; window.SH_CORR = SH_CORR; window.SH_WINGS = SH_WINGS; window.SH = SH; window.SH3 = SH3; window.SH_WF = SH_WF;
+window.shClamp = shClamp; window.shRr = shRr; window.shFont = shFont; window.shFitPx = shFitPx; window.shWrap = shWrap; window.shCanvasTex = shCanvasTex;
+window.shBasic = shBasic; window.shNum = shNum; window.shPct = shPct; window.shPrice = shPrice; window.shMoney = shMoney; window.shVol = shVol;
+window.shChgColor = shChgColor; window.shInsight = shInsight; window.shMakeWallMats = shMakeWallMats; window.shTickerTexture = shTickerTexture; window.shBox = shBox; window.shPlane = shPlane;
+window.shSolid = shSolid; window.shRound = shRound; window.shTextTex = shTextTex; window.shBuildCorridor = shBuildCorridor; window.shBuildHall = shBuildHall; window.shBuildLift3F = shBuildLift3F;
+window.shBuildWing = shBuildWing; window.SH_PW = SH_PW; window.SH_PH = SH_PH; window.SH_PGAP = SH_PGAP; window.SH_PY = SH_PY; window.SH_SIGN_Y = SH_SIGN_Y;
+window.shStockPlaceholderTex = shStockPlaceholderTex; window.shBuildBooth = shBuildBooth; window.shDrawPanel = shDrawPanel; window.shUpdateActiveTextures = shUpdateActiveTextures; window.shActivateStock = shActivateStock; window.shDeactivateStock = shDeactivateStock;
+window.shEsc = shEsc; window.shInjectDom = shInjectDom; window.shOpenModal = shOpenModal; window.shCloseModal = shCloseModal; window.shStockModalHtml = shStockModalHtml; window.shOpenStockModal = shOpenStockModal;
+window.shOpenInfoModal = shOpenInfoModal; window.shNearest = shNearest; window.shHit = shHit; window.shGo = shGo; window.shTick = shTick; window.shLabBuild = shLabBuild;
+window.shLabBoardHtml = shLabBoardHtml; window.shLabThemeHtml = shLabThemeHtml; window.shLabSlotHtml = shLabSlotHtml; window.shLabToast = shLabToast; window.shLabBind = shLabBind; window.shLabTapAt = shLabTapAt;
+window.shLabTap = shLabTap; window.shLabEnter = shLabEnter; window.shLabOpen = shLabOpen; window.shLabClose = shLabClose; window.shLabFrame = shLabFrame; window.shRectOf = shRectOf;
+window.shInZone = shInZone; window.shClampWorld = shClampWorld; window.shClampCam = shClampCam; window.shGuideArrowTex = shGuideArrowTex; window.shDrawLeftArrow = shDrawLeftArrow; window.shDrawTempleIcon = shDrawTempleIcon;
+window.shBuildWayfinding = shBuildWayfinding; window.shInit = shInit; window.shBuildAll = shBuildAll;
 })();
