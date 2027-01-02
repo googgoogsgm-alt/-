@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🚨🏛️⚔️ (?v=198) 3F 방 사라짐 근본 수정 + 엘리베이터 「국내상품관 3F」 추가 + 국내상품관 간판 글자 잘림 0 + 12개 테마방 문 개방 + 휘두르기 동굴 전용 — 회장님 실기기 제보(2027-01-02): ① "엘리베이터만 남고 싹 사라짐 / 국내상품 3층 연구소는 어떻게 가지?" ② "휘드르기 버튼은 동굴에서나 필요 한것 아냐?" ③ "앞에 글씨가 짤렸어 끝에는 뒤에 글씨가 짤렸어" ④ "각방이 표시만 되어 있고 문이 막혀 있어" ① 3F 방 사라짐 근본 원인: 3F 연구실 본체는 지연 청크(js/lab.js)인데 엘리베이터가 청크 준비 전에 도착해 버려 바닥·벽·전광판 없이 패드만 뜬 허공에 섰다(로드 실패 시 영영 빈 층, 로드 중엔 적용 콜백 누락). → towerRide 가 3F·27F·108F 도착을 「⏳ 준비 중…」으로 잠시 미루고 __lazyEnsureFloor 로 청크를 보장한 뒤 내림(실패 시 제자리 유지), setFloor 직접 진입도 로드 중이면 반드시 then 콜백으로 towerApplyFloor 재적용·실패 시 1층 안전 복귀, LAZY.reg.lab/buildLabFloor 재시도 안전화 ② 공용 초고속 엘리베이터 메뉴에 「🏛️ 국내상품관 3F (주식 변곡 연구실)」 추가 — 기존 labLocked/labRequireAdmin PIN 게이트 그대로(평문 PIN 0), 누르면 국내상품관 청크 보장 후 오버레이 씬 입장·뒤 본관 씬은 국내상품관 1F 중앙홀 ③ 국내상품관 3F 오버레이 우상단에 「🛗 엘리베이터」·「← 본관 3F」·「← 1층 국내상품관으로」 3단 — 본관 3F ↔ 국내상품관 3F ↔ 1F 자유 이동 ④ 국내상품관 서벽 메인 간판·아치 간판·방 이름판·연구실 전광판·판넬 등 모든 캔버스 글자를 shFitText 로 폭 86%(좌우 여백 7%) 안에 자동 축소+maxWidth — 글자 잘림 0 ⑤ 국내주식(북쪽) 날개 bands 내림차순 때문에 스팬 계산이 뒤집혀 6개 테마방 문이 통짜 벽으로 막혀 있던 것 수정(bandCenters 정렬) + 방 안쪽 벽면을 문 개구부(3.4×3.2m) 좌·우·상단 3조각으로 분할 → 해외 6 + 국내 6 = 12개 방 출입 개방 ⑥ ⚔️ 휘두르기(#btn-slash)는 해식동굴(body.cave-open) 안에서만 표시(동굴에선 CAVE_API.act 로 동굴 베기 동작) · 동굴 밖 전 구역 숨김 · #fabs 피라미드 규칙 유지 ⑦ 무변경: positions.json·lab_research.json·diagrams/·cave_quiz_bank.json·?v=195 해식동굴·?v=197 길찾기·#fabs 폭 오름차순 · build.py LAZY_VER 197→198 -->
 <!-- 🧭 (?v=197) 국내상품관 길찾기·상단 탭 + L자 통로 방향 표지판 전수 수정 + 국기 게양 + 종목 간판 「009540 · KRX」 간격 — 회장님 실기기 제보(2027-01-02): ① ?v=196 중앙홀 「02 지수」 앞 캡처 "옆 건물 통로가 안보여" ② 19:02 L자 연결 통로 현수 간판 "화살표가 반대쪽을 가리키고 있어" ③ 19:12 문 위 현판 "화살표 필요 없고 문 밖에 걸어" ④ 19:17 "국내주식에는 대한민국 국기, 해외주식 쪽에 미국기" ① 상단 구역 탭(#zones)에 「🏛️ 국내상품관」 추가(전체(중앙홀)·해변데크 옆, 390×844 한 줄·넘침 0) — 누르면 청크 js/stock_hall.js 를 보장 로드하고 지도 빌드가 끝난 뒤 국내상품관 중앙홀 동문 안쪽(x=-63·z=-40·서쪽 바라봄)으로 즉시 이동 ② 본관 중앙홀 북벽 가운데(02 지수·03 금리 문 사이 빈 벽 · z=-10.75 · y 3.75~5.0 — 홀로그램·1F 엘리베이터·시세 챌린지 키오스크·타임캡슐 우체통을 가리지 않는 높이)에 방향 간판 「←(금빛 화살표+🏛️ 기둥건물) 국내상품관 / 해외주식·국내주식 6+6 테마 / 통화 전시실 끝 유리통로로 이어집니다」 + 통화 전시실 안쪽 북벽(방 뉴스 TV 서쪽 빈 벽)에 이어지는 안내판 「← 국내상품관 유리통로」 ③ 바닥 유도 점선 화살표(금색 화살촉+은은한 파란 테두리 · MeshBasic · polygonOffset -3 · depthWrite false) — 중앙홀(-5.6,6.2)→홀로그램 서쪽을 따라 북쪽(-5.6,-5.5)→왼쪽으로 꺾어 통화 전시실 문(-13,-5.5)→전시실 중앙 통로(-53.5,-5.5)→북쪽 문→유리 통로(-53.5,-15.2) ④ L자 통로 표지판 전수 수정(모든 간판 단면 메쉬·면별 텍스처, 현수 간판은 앞/뒷면 별도 텍스트 메쉬 — DoubleSide 반전 없음) — 문 위 현판은 화살표 없이 문틀 바로 위 벽면에 벽과 나란히: 통화실 문(국내상품관 · Domestic & Equity Hall / 국내외 주식 6+6 테마)·복도 쪽(국제상품관 · International Commodities Hall / 본관 통로)·중앙홀 동문 홀 쪽(국제상품관 · International Commodities Hall / 본관 통로)·복도 쪽(국내상품관 · Domestic & Equity Hall / 국내외 주식 6+6 테마) · 중앙홀 아치 간판(해외주식 · GLOBAL STOCKS / 국내주식 · KOREA STOCKS) · 3F 연구실 문 「↑ 나가기」 · 복도 방향 간판은 정확한 화살표 유지: 현수 앞면 「← 국내상품관」·뒷면 「↑ 국제상품관 · 본관」 · 남행 확인 「↑ 국제상품관 · 본관」 · 꺾이는 코너 「← 국내상품관 중앙홀」 · 되돌아 나오는 코너 「→ 국제상품관 · 본관」 · 중앙홀 서벽 「🏛️ 국내상품관 →」 ⑤ 국기 게양(중앙홀 배너 4개): 북쪽 국내주식 Korea Stocks 아치 쪽 = 🇰🇷 태극기 2개 · 남쪽 해외주식 Global Stocks 아치 쪽 = 🇺🇸 성조기 2개 ⑥ 종목 간판: 종목명+종목코드(왼쪽 48%)와 거래소·시세(오른쪽 38%)를 따로 재고 구분자 「· KRX」 — 「009540 · KRX」 여백 분리(가로 압축 대신 글자 크기 자동 축소) ⑦ 무변경: positions.json·lab_research.json·diagrams/·cave_quiz_bank.json·해식동굴(?v=195)·본관 3F U자 12패널·국내상품관 3F PIN 잠금·#fabs 폭 오름차순 · build.py LAZY_VER 196→197 -->
 <!-- 🏛️ (?v=196) 독도국제무역 · 국내상품관(쌍둥이 옆건물) — 회장님 지시(2027-01-02): "독도국제무역 1층은 쌍둥이 인데 통로를 만들어 옆건물 중앙홀로 연결 되게 만들어 거기엔 미국주식 및 외국주식 및 국내주식을 만들어 중앙홀 중앙에 미국 월가처럼 증권가 처럼 꾸며 외국증권 거래는 왼쪽 우리나라는 오른쪽 들어가면 해선 종목방 처럼 큰 분류방을 만들고 종목별로 판넬 5개를 만들어 해외선물방과 똑같이 종목만 틀린거지" + "증권관 보다는 국내상품관으로 해" + "큰 테마로 방산주,원전주,It주,증권주,등등으로 나누면 어때?" + "조선,해운 테마도 넣어" + "연구실도 똑 같은 3층에 만들어 여기도 나만 들어가게 해" ① 연결 통로 — 본관 1층 통화 전시실 북벽 서쪽 끝 문(x=-53.5 · 폭 3.5 · 높이 3.4, 벽 z=-11)에서 북쪽 L자 유리·대리석·금장 통로(폭 4.8m, 바닥 대리석·레드 런웨이·유리벽·금장 몰딩·조명) → 국내상품관 중앙홀 동문(x=-57 · z=-40). 기존 문·벽·전광판·NPC·해변데크·독도 섬 다리·외벽 파사드(z=-44.2)와 겹침 0 ② 중앙홀 — 월가(NYSE) 트레이딩 플로어 스타일 37×24m · 층고 9m: 따뜻한 우드+대리석 바닥 · 원형 트레이딩 포스트 5개(가운데 1 + 주위 4 · 파란 LED 시세 띠 + 모니터 + 상단 큐브 전광판 DSE) · 천장 원형 LED 티커 띠(실제 종가·기준일 표시 + 참고용 시세) · 미국 국기·태극기 배너 · 서벽 엠블럼 · 3F 전용 엘리베이터(회장님 PIN) · 동선 탁 트임(포스트 간 통로 7m+) ③ 왼쪽(남쪽 아치) = 해외주식 Global Stocks — 복도 좌 3·우 3 테마방 6개(💻 IT·AI·반도체 NVDA·AAPL·MSFT / 🛡️ 방산 LMT·RTX / ⚛️ 원전·전력 CEG·GEV / 🏦 금융·증권 JPM·GS / ⚡ 모빌리티·이커머스 TSLA·AMZN / 🚢 조선·해운 MAERSK-B·HII) + 끝쪽 일본·유럽·중국 확장 대기 슬롯 ④ 오른쪽(북쪽 아치) = 국내주식 Korea Stocks — 6 테마방(💻 IT·AI·반도체 005930·000660·035420 / 🛡️ 방산 012450·064350 / ⚛️ 원전·전력 034020·267260 / 🏦 금융·증권 105560·006800 / ⚡ 2차전지·모빌리티 005380·373220 / 🚢 조선·해운 009540·042660·011200) + 확장 대기 슬롯 ⑤ 종목마다 판넬 5개(해외선물 종목방과 같은 1.62×1.215m 5연 판넬: ① 개요·시세 ② 핵심 실적·주요 뉴스 ③ 차트·장기 추세 참고 ④ 투자 포인트·리스크 ⑤ 관련 쇼츠·외부 정보 링크 대기) — stocks_hall.json 데이터 주도형(Yahoo Finance 공개 시세·실적·RSS 헤드라인 실측 · 기준일 명시 · 지어낸 숫자 0) · 판넬 터치→상세 모달(외부 링크 클릭 가능) · 하단 알약/E 키 ⑥ 성능 — 구조물·판넬 전부 MeshBasicMaterial(무조명)·절차적 캔버스 텍스처 · 판넬 상세 텍스처는 가까운 최대 4종목만 생성하고 멀어지면 해제(placeholder) ⑦ 3F 회장님 전용 「주식 변곡 연구실」 — 기존 본관 3F PIN 잠금(labLocked/labRequireAdmin) 그대로 공유(평문 PIN 하드코딩 0) · 별도 3D 씬(본관 렌더러 재사용 · shLabFrame) · 차분한 다크 연구실 · 전광판 + 6테마×해외/국내 대표 종목 현황판(전부 정직하게 「검증 대기 · 데이터 수집 전」·허위 신호/수익률 0) · 좌우 U자 다이어그램 대기 슬롯 6칸 · 자동 퇴장/버튼으로 1층 복귀 ⑧ 본관 1층·2층·3층 변곡 연구실(U자 12패널)·27F·108F·120F·200F·해변데크·독도 섬·해식동굴·데이터 JSON 10종 무변경 · 매수·매도 추천·수익 보장 문구 0 · build.py LAZY_VER 194→196 -->
 <!-- ❓🔇 (?v=195) 해식동굴 상식 제단 자동 선택(터치 통과 ghost click) 버그 + 동굴 밖 동굴 소리 누수 — 근본 수정 — 회장님 실기기 제보(2027-01-02): "내가 답을 선택 하지도 않았는데 스스로 답을 내고 맞았어 틀렸어 판단을 하네"(스크린샷 「2. 2배」 자동 선택·오답) · "동굴 들어 갔다 나온 뒤 나갔다 들어오니 중앙홀에서도 동굴 소리가 나" ① 퀴즈 터치 통과 차단(src/dokdo_cave_maze.js): 3D 제단 탭 pointerup → caveQuizOpen 직후 브라우저가 같은 좌표에 합성하는 click 이 방금 나타난 보기 버튼에 떨어지던 문제 — 모달 열림 시각 기준 450ms quizArmedAt 가드(click·pointerup·touchend 를 capture 단계에서 preventDefault+stopPropagation+stopImmediatePropagation 로 삼킴) · 그동안 #caveQuizOpts pointer-events:none(.cq-locked) → 450ms 뒤 auto · 제단 열기 트리거(3D 탭 pointerup·touchend / #caveAct click)에서 합성 클릭 유출 차단(열린 그 터치의 touchend 는 preventDefault 로 click 합성 취소) · 열린 뒤 새로 시작한 정상 탭(pointerdown→pointerup→click 쌍이 모두 armed 이후)만 정답 선택 · 키보드는 armed 이후+포커스일 때만 · 열 때 이전 포커스 blur() · 닫기 단추도 가드 안에서는 무시 ② 동굴 오디오 생명주기: CAVE.audioActive + caveAudioAlive() 가드(동굴 안·음향 켬·화면 표시·ctx 살아 있음)를 모든 재생 함수(caveSfxStart/Unlock/Tick/Drop/Heart/Noise/Tone/Whoosh/Shatter/Rumble/Quiz/Hit/Victory/Hurt/Tel/GemChime) 맨 앞에 · 살아 있는 모든 노드(owned/nodes/voices)와 setTimeout/setInterval(timers) 추적 · caveSfxStop() 에서 마스터 게인 0 → 전부 stop(0)·disconnect() → AudioContext.close() → ctx=null · visibilitychange(숨김)·pagehide·pageshow·freeze·동굴 퇴장·재입장·teleport·setFloor(층 이동) 에서 즉시 정지, 동굴 밖 복귀 시 절대 재시작 금지(동굴 안에서는 다음 터치로만) · 탭 visibilitychange 핸들러에서도 CAVE_API.audioStop/audioReturn 호출 ③ 무변경: ?v=194 3층 U자 다이어그램 12패널·diagrams/·lab_research.json·positions.json·cave_quiz_bank.json · build.py LAZY_VER 194→195. -->
@@ -5025,7 +5026,9 @@
   #caveConfetti i{position:absolute;top:-14px;border-radius:2px;opacity:.95;animation:caveConfettiFall linear forwards;box-shadow:0 0 8px rgba(255,255,255,.35)}
   @keyframes caveConfettiFall{0%{transform:translateY(-20px) rotate(0deg)}100%{transform:translateY(110vh) rotate(var(--rot,360deg))}}
   body.cave-open #toast{z-index:80}
-  body.cave-open #fabs, body.cave-open #zones, body.cave-open #legal-bar, body.cave-open #stick, body.cave-open #caveEnterBtn, body.cave-open #dkChips, body.cave-open #dkNear, body.cave-open #dkMini{display:none!important}
+  body.cave-open #zones, body.cave-open #legal-bar, body.cave-open #stick, body.cave-open #caveEnterBtn, body.cave-open #dkChips, body.cave-open #dkNear, body.cave-open #dkMini{display:none!important}
+  /* (?v=198) #fabs 는 동굴에서도 살리되 #btn-slash 하나만 남긴다 */
+  body.cave-open #fabs > *:not(#btn-slash){display:none!important}
   /* 👁 (?v=189) 동굴 오버레이 위로 비치는 본관 HUD 정리 — 미니맵 뒤 KO · 조이스틱 뒤 채팅 · 상단 단추줄이 비치지 않게 본관 HUD 를 숨기고, 동굴을 닫으면(body.cave-open 제거) 그대로 복원된다 */
   body.cave-open #top, body.cave-open #chat, body.cave-open #near, body.cave-open #hint, body.cave-open #zoom-pill, body.cave-open #first-visit,
   body.cave-open #meeting-voice, body.cave-open #vista-bar, body.cave-open #shBar, body.cave-open #cfBar, body.cave-open #lcBar, body.cave-open #lcFsBar,
@@ -5043,8 +5046,12 @@
   #btn-slash.cool{opacity:.55}
   #btn-slash.pulse{animation:slashBtnPulse .42s ease}
   @keyframes slashBtnPulse{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
-  body.slash-ready #btn-slash{display:inline-flex}
-  body.modal-open #btn-slash, body.cave-open #btn-slash, body.dk-riding #btn-slash, body.dk-zen #btn-slash,
+  /* ⚔️ (?v=198) 회장님 제보: "휘두르기 버튼은 동굴에서나 필요 한것 아냐?" — 해식동굴 안에서만 보인다.
+     동굴 밖(본관 1·2·3F · 국내상품관 1F·3F · 해변데크 · 독도 섬 · 분점 등)에서는 display:none. */
+  body.cave-open #fabs{display:flex!important; z-index:45; bottom:calc(96px + env(safe-area-inset-bottom))}
+  body.cave-open #fabs > *:not(#btn-slash){display:none!important}
+  body.cave-open.slash-ready #btn-slash{display:inline-flex}
+  body.modal-open #btn-slash, body.dk-riding #btn-slash, body.dk-zen #btn-slash,
   body.pg-fly #btn-slash, body.tower-view #btn-slash, body.in-space #btn-slash, body.in-cinema #btn-slash{display:none!important}
   body.q-lowfx #btn-slash.pulse{animation:none!important}
 </style>
@@ -34676,6 +34683,8 @@
     state.elapsed += dt;
     /* ⚔️ (?v=189) 검기 벽시계 만료 — 아래에서 동굴·분점·미래관·활공이 화면을 맡아 조기 반환해도 검기가 얼어붙어 남지 않는다 */
     try { slashWallClockCheck(); } catch (eSlw) {}
+    /* ⚔️ (?v=198) 휘두르기 단추 표시(동굴에서만) — 동굴이 화면을 맡는 동안에도 즉시 동기화 */
+    try { syncSlashHud(); } catch (eSlh) {}
 
     /* 🕳️ (?v=186) 독도 해식동굴 미로 — 동굴이 화면을 맡는 동안 본관 렌더·틱을 멈춘다(모바일 GPU 절약) */
     if (typeof caveMazeFrame === 'function' && caveMazeFrame(dt)) return;
@@ -43109,10 +43118,17 @@
     return auraWantHandKind() || '';
   }
   function slashHudShow() {
+    /* ⚔️ (?v=198) 회장님 제보 "휘두르기 버튼은 동굴에서나 필요 한것 아냐?" → 해식동굴(body.cave-open) 안에서만 */
+    if (!document.body.classList.contains('cave-open')) return false;
+    /* 동굴 안 상식 퀴즈·탈출 축하 창이 떠 있으면 그 위를 가리지 않게 숨김 */
+    try {
+      var cq = document.getElementById('caveQuiz'), cw = document.getElementById('caveWin');
+      if ((cq && !cq.classList.contains('hidden')) || (cw && !cw.classList.contains('hidden'))) return false;
+    } catch (eCq) {}
     if (!slashKindNow()) return false;
     if (state.seated) return false;
     var b = document.body.classList;
-    if (b.contains('modal-open') || b.contains('cave-open') || b.contains('dk-riding') || b.contains('dk-zen') ||
+    if (b.contains('modal-open') || b.contains('dk-riding') || b.contains('dk-zen') ||
         b.contains('pg-fly') || b.contains('tower-view') || b.contains('in-space') || b.contains('in-cinema')) return false;
     return true;
   }
@@ -43700,6 +43716,16 @@
   }
   function slashBtnClick(ev) {
     try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
+    /* ⚔️ (?v=198) 동굴 안에서는 동굴의 베기/열기 문맥 동작(CAVE_API.act)을 실행 —
+       4등급 검기 이펙트·수정 장벽·수호 수정·상자·스위치가 동굴 씬 안에서 그대로 동작한다. */
+    if (document.body.classList.contains('cave-open')) {
+      var bc = $('btn-slash');
+      if (bc) { bc.classList.remove('pulse'); void bc.offsetWidth; bc.classList.add('pulse'); }
+      var acted = false;
+      try { if (window.CAVE_API && typeof window.CAVE_API.act === 'function') acted = !!window.CAVE_API.act(); } catch (eCv) { acted = false; }
+      if (!acted) { try { if (window.CAVE_API && typeof window.CAVE_API.near === 'function' && !window.CAVE_API.near()) toast('⚔️ 가까이 있는 수정·상자·스위치 앞에서 눌러 주세요', 1900); } catch (eCv2) {} }
+      return acted;
+    }
     var ok = slashFire();
     if (!ok && SLASH.cd > 0) {
       var b = $('btn-slash');
@@ -45568,15 +45594,60 @@ function labLockBind() {
       try { lazyLoad(list[i]).catch(function () {}); } catch (e) {}
     }
   }
+  /* ⚠️ (?v=198) 3F 방 사라짐 근본 수정 — 방 본체가 지연 청크(lab·journal27·healing108)인 층.
+     예전에는 (a) 청크가 로드 중이면(LAZY.cache 존재) 그냥 return 해 적용 콜백이 빠지고,
+     (b) 청크 로드가 실패하면 빈 층(엘리베이터만 뜬 허공)에 그대로 세워 뒀다.
+     → 도착 전에 청크 준비를 기다리고(towerRide), 직접 setFloor 로 들어와도 반드시 then 콜백을 붙여
+       로드되면 그 층을 다시 적용하고, 실패하면 1층으로 안전 복귀한다. */
+  var LAZY_FLOOR_CRIT = { 3: 'lab', 27: 'journal27', 108: 'healing108' };
+  function lazyCritModule(f) { return LAZY_FLOOR_CRIT[f] || ''; }
+  function lazyFloorReadyFor(f) {
+    var nm = lazyCritModule(f);
+    if (!nm) return true;
+    return !!(LAZY.single || lazyLoaded(nm) || lazyPresent(nm));
+  }
+  function lazyFloorName(f) {
+    return f === 3 ? '3F 변곡 연구실' : (f === 27 ? '27F 매매일지 기록관' : (f === 108 ? '108F 마음 수련원' : (String(f) + 'F')));
+  }
+  function lazyFailFloor(f, nm) {
+    /* 청크 실패 — 빈 층에 세워 두지 않고 1층 중앙홀로 안전 복귀 */
+    if (state.floor !== f) return;
+    try { toast('⚠️ ' + lazyFloorName(f) + '을 불러오지 못했습니다 — 1층으로 돌아왔습니다. 다시 시도해 주세요', 4200); } catch (eT) {}
+    try {
+      var sp1 = { x: -10.4, z: -7.9, yaw: Math.PI, pitch: 0.08 };
+      if (typeof towerSpawn === 'function') sp1 = towerSpawn(1);
+      if (setFloor(1) !== false && typeof teleport === 'function') teleport({ x: sp1.x, z: sp1.z, yaw: sp1.yaw, pitch: sp1.pitch, floor: 1 });
+    } catch (eR) {}
+  }
+  function lazyEnsureFloor(f) {
+    var nm = lazyCritModule(f);
+    if (!nm || LAZY.single || lazyLoaded(nm) || lazyPresent(nm)) return Promise.resolve(true);
+    return lazyEnsure(nm).then(function (ok) {
+      var ready = ok !== false && (lazyLoaded(nm) || lazyPresent(nm));
+      if (!ready) return false;
+      /* 빌드 직후 그 층 기준으로 한 번 더 적용 — towerApplyFloor 가 labOnEnter 등을 부른다 */
+      try { if (state.floor === f && typeof towerApplyFloor === 'function') towerApplyFloor(f); } catch (eAp) {}
+      return true;
+    }).catch(function () { return false; });
+  }
   function lazyOnFloor(f) {
     if (LAZY.single) return;
     var list = lazyFloorNeed(f);
     for (var i = 0; i < list.length; i++) {
       (function (nm, fl) {
-        if (lazyLoaded(nm) || lazyPresent(nm) || LAZY.cache[nm]) return;
-        lazyEnsure(nm, function () {
-          /* 도착 후 한 번 더 적용 — towerApplyFloor 가 labOnEnter/j27OnEnter/h108OnEnter 를 부른다 */
-          try { if (state.floor === fl && typeof towerApplyFloor === 'function') towerApplyFloor(fl); } catch (e) {}
+        var crit = lazyCritModule(fl) === nm;
+        if (lazyLoaded(nm) || lazyPresent(nm)) {
+          /* 이미 로드된 청크 — 다른 층에 있을 때 빌드됐을 수 있으니 지금 층 기준으로 다시 적용 */
+          if (crit) { try { if (state.floor === fl && typeof towerApplyFloor === 'function') towerApplyFloor(fl); } catch (eA) {} }
+          return;
+        }
+        /* 로드 중이든 새로 시작이든 반드시 then 콜백을 붙인다 (예전: LAZY.cache 가 있으면 그냥 return → 적용·복구 누락) */
+        lazyEnsure(nm).then(function (ok) {
+          if (state.floor !== fl) return;
+          if (!crit) return;
+          var ready = ok !== false && (lazyLoaded(nm) || lazyPresent(nm));
+          if (ready) { try { if (typeof towerApplyFloor === 'function') towerApplyFloor(fl); } catch (eB) {} }
+          else lazyFailFloor(fl, nm);
         });
       })(list[i], f);
     }
@@ -45644,7 +45715,8 @@ function labLockBind() {
   LAZY.reg.dokdo_cave_maze = function () {};   /* 🕳️ (?v=186) 동굴 청크 — 도착하면 입장 단추 클릭 콜백(run)이 바로 연다 */
   LAZY.reg.stock_hall = function () { try { if (typeof shInit === 'function') shInit(); } catch (eShR) {} };   /* 🏛️ (?v=196) 국내상품관 청크 */
   LAZY.reg.lab = function () {
-    try { if (typeof buildLabFloor === 'function' && !(LAB && LAB.ext)) buildLabFloor(); } catch (eLb) {}
+    /* ⚠️ (?v=198) buildLabFloor 자체가 멱등·재시도 안전(LAB.group 이 있을 때만 return) */
+    try { if (typeof buildLabFloor === 'function') buildLabFloor(); } catch (eLb) { try { console.error('[lazy] lab build', eLb); } catch (eLb0) {} }
     try { if (typeof towerApplyFloor === 'function') towerApplyFloor(state.floor); } catch (eLb2) {}
   };
   LAZY.reg.accounting = function () {
@@ -45661,6 +45733,9 @@ function labLockBind() {
   window.__lazyDeck = function () { try { return lazyDeck(); } catch (e) { return null; } };
   window.__lazyOnFloor = function (f) { try { lazyOnFloor(f); } catch (e) {} };
   window.__lazyPreloadFloor = function (f) { try { lazyPreloadFloor(f); } catch (e) {} };
+  /* ⚠️ (?v=198) 방 본체가 청크인 층(3F·27F·108F) — 엘리베이터가 '준비될 때까지' 도착을 미루는 데 쓴다 */
+  window.__lazyFloorReady = function (f) { try { return lazyFloorReadyFor(f); } catch (e) { return true; } };
+  window.__lazyEnsureFloor = function (f) { try { return lazyEnsureFloor(f); } catch (e) { return Promise.resolve(false); } };
 
   /* 🕳️ (?v=186) 독도 해식동굴 미로 입장 — 독도 섬(body.dk-island)에서만 보이는 단추. 누를 때 지연 청크 js/dokdo_cave_maze.js?v=186 로드 */
   (function () {

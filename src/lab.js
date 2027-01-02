@@ -6074,11 +6074,24 @@ function labUBind() {
 }
 
 function buildLabFloor() {
-  if (LAB.ext) return LAB.group;
-  LAB.BOOTHS = 30;                 // (?v=137) 연구대 18석 → 30석
-  labBuildExterior();
-  labBuildInterior();
-  labBuildFutureHall();            // (?v=137) 유리 돔 미래관 — 3F 안쪽 그룹에 붙는다
+  /* ⚠️ (?v=198) 3F 방 사라짐 근본 수정 — 예전에는 LAB.ext(바깥 껍데기)만 있으면 통째로 return 했다.
+     안쪽(labBuildInterior)이 도중에 실패해 TW.labGroup 이 없는 상태로 남으면 영영 다시 못 만들었다.
+     → 완성된 방(LAB.group)이 있을 때만 return, 껍데기는 있을 때만 다시 만들지 않고 본체는 반드시 만든다.
+     도중 예외가 나면 그룹을 장면에서 거두고 다시 시도할 수 있게 되돌린다. */
+  if (LAB.group) return LAB.group;
+  try {
+    if (!LAB.ext) labBuildExterior();
+    LAB.BOOTHS = 30;                 // (?v=137) 연구대 18석 → 30석
+    labBuildInterior();
+    labBuildFutureHall();            // (?v=137) 유리 돔 미래관 — 3F 안쪽 그룹에 붙는다
+  } catch (eLabBuild) {
+    try {
+      if (LAB.group && LAB.group.parent) LAB.group.parent.remove(LAB.group);
+      LAB.group = null; TW.labGroup = null;
+    } catch (eLabCl) {}
+    try { console.error('[lab] buildLabFloor', eLabBuild); } catch (e2) {}
+    throw eLabBuild;
+  }
   labBind();
   labLockBind();
   labFiBind();

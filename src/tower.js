@@ -1621,6 +1621,11 @@ var TW_LIFT_FLOORS = [
     desc: '실시간 경리 현황판 · 세리 과장 · 경리 장부(회장님 전용)' },
   { n: 3, emoji: '🔬', name: '3F 변곡 연구실 · 회장님 전용',
     desc: '매일 가격 추적 · 변곡 판정 근거 · 1주/1개월/3개월 추세 · 18개 연구대' },
+  /* 🏛️ (?v=198) 국내상품관 3F 「주식 변곡 연구실」 — 본관 3F 와 다른 별도 3D 씬(오버레이).
+     회장님 질문: "국내상품 3층 연구소는 어떻게 가지?" — 어디서든 공용 엘리베이터에서 한 번에.
+     기존 labLocked()/labRequireAdmin() PIN 게이트를 그대로 거친다(평문 PIN 하드코딩 0). */
+  { n: 3, emoji: '🏛️', name: '국내상품관 3F (주식 변곡 연구실)', stock3f: true,
+    desc: '국내상품관 3층 · 주식 변곡 연구실 · 회장님 전용' },
   { n: 27, emoji: '📜', name: '27F 2027 매매일지 기록관',
     desc: '2027년 매매 승패 기록 · 연간 성적표·승률(표본·기간 함께 표기) · 방문객 공개 관람 · 정보 제공용' },
   { n: 108, emoji: '🕊️', name: '108F 독도 마음 수련원',
@@ -1648,18 +1653,31 @@ function twLiftRenderList() {
     if (f.acct && typeof acctInRoom === 'function' && state.avatar) {
       here = (state.floor === 2) && acctInRoom(state.avatar.position.x, state.avatar.position.z);
     }
-    /* 🔒 (?v=123) 2F 본사(회의실·경리과)와 3F 변곡 연구실은 회장님 전용 — 목록에도 자물쇠로 알린다 */
-    var locked = ((f.n === 2 || f.n === 3) && typeof labLocked === 'function' && labLocked());
+    /* 🏛️ (?v=198) 국내상품관 3F 는 별도 3D 씬(오버레이) — 열려 있으면 엘리베이터 자체가 숨겨지므로 '지금 층' 아님 */
+    if (f.stock3f) here = false;
+    /* 🔒 (?v=123) 2F 본사(회의실·경리과)와 3F 변곡 연구실(본관·국내상품관)은 회장님 전용 — 목록에도 자물쇠로 알린다 */
+    var locked = ((f.n === 2 || f.n === 3 || f.stock3f) && typeof labLocked === 'function' && labLocked());
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'twl-item' + (here ? ' on' : '') + (locked ? ' locked' : '');
-    b.setAttribute('data-floor', String(f.n) + (f.acct ? 'acct' : ''));
+    b.setAttribute('data-floor', String(f.n) + (f.acct ? 'acct' : (f.stock3f ? 'stock' : '')));
     b.innerHTML =
       '<span class="twl-emoji">' + f.emoji + '</span>' +
       '<span class="twl-txt"><b>' + f.name + (locked ? ' 🔒' : '') + '</b><i>' +
         (locked ? '회장님 전용 · 관리자 PIN이 필요합니다' : f.desc) + '</i></span>' +
       '<span class="twl-go">' + (here ? '지금 층' : (locked ? '🔒 PIN' : '이동')) + '</span>';
     b.addEventListener('click', function () {
+      /* 🏛️ (?v=198) 국내상품관 3F 주식 변곡 연구실 — PIN 게이트(labLocked/labRequireAdmin)를 거쳐 오버레이 씬을 연다 */
+      if (f.stock3f) {
+        closeTowerLift();
+        var goStock3F = function () { try { twOpenStock3F(); } catch (eS3) { try { toast('⚠️ 국내상품관 3F 를 열지 못했습니다', 2800); } catch (eS4) {} } };
+        if (typeof labLocked === 'function' && labLocked()) {
+          if (typeof labRequireAdmin === 'function') labRequireAdmin('국내상품관 3F 주식 변곡 연구실', goStock3F);
+          return;
+        }
+        goStock3F();
+        return;
+      }
       if (here) {
         closeTowerLift();
         /* 💼 경리과 안에 있으면 문턱 자리로 한 번 더 맞춰 준다(시점 초기화) */
@@ -1692,6 +1710,39 @@ function twLiftRenderList() {
   });
   var now = $('twl-now');
   if (now) now.textContent = towerFace(state.floor) + ' · ' + towerName(state.floor);
+}
+
+/* 🏛️ (?v=198) 공용 초고속 엘리베이터 → 국내상품관 3F 「주식 변곡 연구실」
+   · 국내상품관 청크(js/stock_hall.js)를 보장 로드하고 지도 빌드가 끝나면 오버레이 씬을 연다.
+   · 오버레이 뒤 본관 씬은 국내상품관 1F 중앙홀로 맞춰 둔다 — 문/버튼으로 나가면 국내상품관 1층에 선다.
+   · 본관 3F 에서 눌러도 안전: 오버레이를 연 뒤 setFloor(1) → 국내상품관 1F 좌표로 이동. */
+function twOpenStock3F() {
+  var land = function () {
+    var opened = false;
+    try {
+      if (window.SH_API && window.SH_API.lab && window.SH_API.lab.open) opened = !!window.SH_API.lab.open();
+    } catch (eOp) { opened = false; }
+    if (!opened) { try { toast('⚠️ 국내상품관 3F 를 열지 못했습니다 — 잠시 후 다시 시도해 주세요', 3200); } catch (eT) {} return; }
+    try {
+      /* 오버레이가 화면을 맡은 뒤, 뒤쪽 본관 씬을 국내상품관 1F 중앙홀로 옮긴다 */
+      if (state.floor !== 1) { if (setFloor(1) === false) return; }
+      teleport({ x: -63.0, z: -40.0, yaw: -Math.PI / 2, pitch: 0.06, floor: 1 });
+      state.activeTicker = null;
+      try { if (typeof setActiveZone === 'function') setActiveZone(null); } catch (eAz) {}
+    } catch (eMv) {}
+  };
+  var waitBuilt = function (tries) {
+    var built = false;
+    try { built = !!(window.SH_API && window.SH_API.info && window.SH_API.info().built); } catch (eBi) {}
+    if (built) { land(); return; }
+    if (tries > 120) { try { toast('⚠️ 국내상품관을 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요', 3200); } catch (eT2) {} return; }
+    setTimeout(function () { waitBuilt(tries + 1); }, 100);
+  };
+  var p = null;
+  try { if (typeof lazyEnsure === 'function') p = lazyEnsure('stock_hall', function () { waitBuilt(0); }); else waitBuilt(0); } catch (eLs) { waitBuilt(0); }
+  if (p && p.then) p.then(function (ok) {
+    if (ok === false) { try { toast('⚠️ 국내상품관을 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요', 3200); } catch (eT3) {} }
+  });
 }
 
 function openTowerLift() {
@@ -1739,10 +1790,8 @@ function towerRide(to, spawn, label) {
   var t0 = performance.now();
   var dur = (to === 200) ? 2500 : (to === 120 ? 1800 : (to === 108 ? 2100 : 1200));   // 108F 2.1초
   if (fromN === to) dur = 420;
-  var done = false;
-  function finish() {
-    if (done) return;
-    done = true;
+  var done = false, waiting = false, waitTimer = null;
+  function arrive() {
     // 도착 — 층 전환 + 그 층 엘리베이터 앞으로
     $('towerLift').classList.add('hidden');
     $('twl-body').classList.remove('hidden');
@@ -1764,6 +1813,41 @@ function towerRide(to, spawn, label) {
         tw120Close();        // 다른 층으로 내려가면 소리도 정지
       }
     }
+  }
+  function failFloorLoad() {
+    if (done) return;
+    done = true; waiting = false;
+    if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
+    $('towerLift').classList.add('hidden');
+    $('twl-body').classList.remove('hidden');
+    $('twl-ride').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    TW_LIFT.riding = false;
+    toast('⚠️ ' + towerFace(to) + ' ' + String(towerName(to)).replace(/^\d+F\s*/, '') + '을 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요', 3600);
+  }
+  function finish() {
+    if (done) return;
+    /* ⚠️ (?v=198) 3F 변곡 연구실(·27F·108F)은 방 본체가 지연 청크다.
+       청크가 준비되기 전에 내리면 바닥·벽·전광판 없이 엘리베이터만 허공에 뜬다(회장님 실기기 제보).
+       → 도착을 잠시 미루고 '준비 중' 표시, 청크가 준비되면 내린다. 실패하면 제자리(원래 층)에 남는다. */
+    if (!waiting && window.__lazyFloorReady && !window.__lazyFloorReady(to)) {
+      waiting = true;
+      $('twl-status').textContent = '⏳ ' + towerFace(to) + ' 준비 중…';
+      var settle = function (ok) {
+        if (done) return;
+        if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
+        if (ok && (!window.__lazyFloorReady || window.__lazyFloorReady(to))) { done = true; arrive(); }
+        else failFloorLoad();
+      };
+      var ep = null;
+      try { ep = window.__lazyEnsureFloor ? window.__lazyEnsureFloor(to) : Promise.resolve(false); } catch (eEp) { ep = null; }
+      if (ep && ep.then) ep.then(settle).catch(function () { settle(false); }); else settle(false);
+      try { waitTimer = setTimeout(function () { if (!done) settle(false); }, 20000); } catch (eWt) {}
+      return;
+    }
+    if (waiting) return;       // 준비 중 — settle 이 도착을 마무리한다
+    done = true;
+    arrive();
   }
   function step() {
     var k = Math.min(1, (performance.now() - t0) / dur);

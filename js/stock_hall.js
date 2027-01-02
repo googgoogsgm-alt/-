@@ -1,4 +1,4 @@
-/* stock_hall.js — ?v=197 1단계-B 지연 로딩 청크 · 원본 src/stock_hall.js · build.py 가 생성(직접 수정하지 말 것) */
+/* stock_hall.js — ?v=198 1단계-B 지연 로딩 청크 · 원본 src/stock_hall.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -119,6 +119,18 @@ function shFitPx(c, text, px, maxW, weight) {
   var w = c.measureText(String(text == null ? '' : text)).width;
   if (!(w > maxW) || w <= 0) return px;
   return Math.max(14, Math.floor(px * maxW / w));
+}
+
+/* ⚠️ (?v=198) 간판 글자 잘림 0 — 캔버스 폭의 86%(좌우 여백 각 7%) 안에 들어오도록 글자 크기를 자동으로 줄이고
+   fillText 에도 maxWidth 를 넘겨 한 글자도 경계 밖으로 나가지 않게 한다. (천장 원형 LED 티커는 스크롤이라 예외) */
+function shFitText(c, text, x, y, px, maxW, weight, align) {
+  var t = String(text == null ? '' : text);
+  maxW = Math.max(10, maxW);
+  var f = shFitPx(c, t, px, maxW, weight || 800);
+  c.font = shFont(f, weight || 800);
+  if (align) c.textAlign = align;
+  c.fillText(t, x, y, maxW);
+  return f;
 }
 
 function shWrap(c, text, maxW, maxLines) {
@@ -420,8 +432,8 @@ function shTickerTexture() {
     if (tw > W) { c.fillStyle = '#ffe68a'; c.fillText(line, 0, H / 2 + 2); }
     else { c.fillStyle = '#ffe68a'; c.fillText(line, 8, H / 2 + 2); c.fillText(line, 8 + tw, H / 2 + 2); }
     /* 반복: 두 번째 줄 */
-    c.fillStyle = '#7fe3ff'; c.font = shFont(26, 700);
-    c.fillText('DOKDO INTERNATIONAL TRADE · DOMESTIC & EQUITY HALL · 뉴욕증권거래소(NYSE) 트레이딩 플로어 스타일', 20, H - 22);
+    c.fillStyle = '#7fe3ff';
+    shFitText(c, 'DOKDO INTERNATIONAL TRADE · DOMESTIC & EQUITY HALL · 뉴욕증권거래소(NYSE) 트레이딩 플로어 스타일', 20, H - 22, 26, W - 40, 700, 'left');
   });
   tex.wrapS = THREE.RepeatWrapping;
   tex.repeat.x = -1;            /* 원통 안쪽(BackSide)에서 글자가 좌우 반전되지 않게 */
@@ -460,15 +472,12 @@ function shTextTex(lines, opt) {
     var total = 0, i;
     for (i = 0; i < lines.length; i++) total += lines[i].px || 48;
     var y = (H - total) / 2;
+    var defMax = Math.floor(W * 0.86);
     for (i = 0; i < lines.length; i++) {
       var L = lines[i], px = L.px || 48;
-      c.font = shFont(px, L.w || 800);
-      if (L.maxW) {
-        var mw = c.measureText(L.t).width;
-        if (mw > L.maxW) c.font = shFont(Math.max(18, Math.floor(px * L.maxW / mw)), L.w || 800);
-      }
+      var lim = L.maxW ? Math.min(L.maxW, defMax) : (defMax - (opt.align === 'left' ? 24 : 0));
       c.fillStyle = L.c || '#ffe9b0';
-      c.fillText(L.t, (opt.align === 'left') ? 24 : W / 2, y + px / 2 + 2);
+      shFitText(c, L.t, (opt.align === 'left') ? 24 : W / 2, y + px / 2 + 2, px, lim, L.w || 800);
       y += px;
     }
   });
@@ -721,14 +730,15 @@ function shBuildHall() {
     c.fillStyle = g; c.fillRect(0, 0, cw, ch);
     c.strokeStyle = '#c9a227'; c.lineWidth = 10; c.strokeRect(14, 14, cw - 28, ch - 28);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(112, 900);
-    c.fillText('독도국제무역 · 국내상품관', cw / 2, 175);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(56, 800);
-    c.fillText('DOKDO INTERNATIONAL TRADE · DOMESTIC & EQUITY HALL', cw / 2, 292);
-    c.fillStyle = '#c9a227'; c.font = shFont(46, 700);
-    c.fillText('해외주식 GLOBAL STOCKS  ◀   뉴욕증권거래소 스타일 트레이딩 플로어   ▶  국내주식 KOREA STOCKS', cw / 2, 398);
-    c.fillStyle = '#7f9cc0'; c.font = shFont(34, 700);
-    c.fillText('참고용 정보 · 투자 권유 아님 · 시세 기준일 명시', cw / 2, 462);
+    var emMax = Math.floor(cw * 0.86);   /* ⚠️ (?v=198) 좌우 여백 7% — 앞·뒤 글자 잘림 0 (회장님 제보 "앞에 글씨가 짤렸어") */
+    c.fillStyle = '#ffe9b0';
+    shFitText(c, '독도국제무역 · 국내상품관', cw / 2, 175, 112, emMax, 900, 'center');
+    c.fillStyle = '#9fd8ff';
+    shFitText(c, 'DOKDO INTERNATIONAL TRADE · DOMESTIC & EQUITY HALL', cw / 2, 292, 56, emMax, 800, 'center');
+    c.fillStyle = '#c9a227';
+    shFitText(c, '해외주식 GLOBAL STOCKS  ◀   뉴욕증권거래소 스타일 트레이딩 플로어   ▶  국내주식 KOREA STOCKS', cw / 2, 398, 46, emMax, 700, 'center');
+    c.fillStyle = '#7f9cc0';
+    shFitText(c, '참고용 정보 · 투자 권유 아님 · 시세 기준일 명시', cw / 2, 462, 34, emMax, 700, 'center');
   });
   shPlane(14.0, 4.67, -93.68, 6.2, -40, Math.PI / 2, shBasic({ map: emTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 
@@ -762,14 +772,11 @@ function shBuildHall() {
     c.fillStyle = '#050b16'; c.fillRect(0, 0, cw, ch);
     c.strokeStyle = '#c9a227'; c.lineWidth = 8; c.strokeRect(12, 12, cw - 24, ch - 24);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(96, 900);
-    c.fillText('DSE', cw / 2, 150);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(44, 800);
-    c.fillText('국내상품관', cw / 2, 250);
-    c.fillStyle = '#c9a227'; c.font = shFont(40, 700);
-    c.fillText('DOKDO STOCK FLOOR', cw / 2, 322);
-    c.fillStyle = '#7f9cc0'; c.font = shFont(30, 700);
-    c.fillText('GLOBAL · KOREA', cw / 2, 392);
+    var cbMax = Math.floor(cw * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, 'DSE', cw / 2, 150, 96, cbMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, '국내상품관', cw / 2, 250, 44, cbMax, 800, 'center');
+    c.fillStyle = '#c9a227'; shFitText(c, 'DOKDO STOCK FLOOR', cw / 2, 322, 40, cbMax, 700, 'center');
+    c.fillStyle = '#7f9cc0'; shFitText(c, 'GLOBAL · KOREA', cw / 2, 392, 30, cbMax, 700, 'center');
     for (var i = 0; i < 7; i++) { c.fillStyle = i % 2 ? '#33d1ff' : '#ffd24a'; c.fillRect(40 + i * 64, 448, 42, 20); }
   });
   var cubeMat = shBasic({ map: cubeTex });
@@ -852,16 +859,18 @@ function shBuildHall() {
     c.strokeStyle = '#c9a227'; c.lineWidth = 7; c.strokeRect(4, 4, cw - 8, ch - 8);
     c.textAlign = 'center'; c.textBaseline = 'middle';
     /* 🧭 (?v=197) 남쪽 아치 바로 위 간판 — 문 위 패널은 화살표 없이 깔끔하게 (해외주식 아치) */
-    c.fillStyle = '#ffe9b0'; c.font = shFont(70, 900); c.fillText('해외주식 · GLOBAL STOCKS', cw / 2, 78);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(38, 700); c.fillText('6개 테마방 · 미국·덴마크 등 글로벌 대표주 · 종목별 5판넬', cw / 2, 162);
+    var aMax = Math.floor(cw * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, '해외주식 · GLOBAL STOCKS', cw / 2, 78, 70, aMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, '6개 테마방 · 미국·덴마크 등 글로벌 대표주 · 종목별 5판넬', cw / 2, 162, 38, aMax, 700, 'center');
   });
   var kTex = shCanvasTex(1024, 220, function (c, cw, ch) {
     c.fillStyle = '#0a1526'; c.fillRect(0, 0, cw, ch);
     c.strokeStyle = '#c9a227'; c.lineWidth = 7; c.strokeRect(4, 4, cw - 8, ch - 8);
     c.textAlign = 'center'; c.textBaseline = 'middle';
     /* 🧭 (?v=197) 북쪽 아치 바로 위 간판 — 문 위 패널은 화살표 없이 깔끔하게 (국내주식 아치) */
-    c.fillStyle = '#ffe9b0'; c.font = shFont(70, 900); c.fillText('국내주식 · KOREA STOCKS', cw / 2, 78);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(38, 700); c.fillText('6개 테마방 · 한국 대표주 · 종목별 5판넬', cw / 2, 162);
+    var kMax = Math.floor(cw * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, '국내주식 · KOREA STOCKS', cw / 2, 78, 70, kMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, '6개 테마방 · 한국 대표주 · 종목별 5판넬', cw / 2, 162, 38, kMax, 700, 'center');
   });
   /* 남쪽 아치(z=-28) 간판 — 홀 안쪽 면(z=-28.25) 앞에서 홀(북쪽 -z)을 바라봄 */
   shPlane(7.2, 1.55, H.cx, 6.1, -28.32, Math.PI, shBasic({ map: gTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
@@ -896,10 +905,11 @@ function shBuildLift3F() {
     c.fillStyle = gr; c.fillRect(0, 0, cw, ch);
     c.strokeStyle = '#c9a227'; c.lineWidth = 8; c.strokeRect(10, 10, cw - 20, ch - 20);
     c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = shFont(84, 900); c.fillText('3F', cw / 2, 170);
-    c.font = shFont(54, 800); c.fillStyle = '#9fd8ff'; c.fillText('주식 변곡 연구실', cw / 2, 278);
-    c.font = shFont(36, 700); c.fillStyle = '#c9a227'; c.fillText('STOCK INFLECTION LAB', cw / 2, 356);
-    c.font = shFont(32, 800); c.fillStyle = '#ff9d8a'; c.fillText('🔒 회장님 전용 · PIN', cw / 2, 440);
+    var dMax = Math.floor(cw * 0.86);
+    shFitText(c, '3F', cw / 2, 170, 84, dMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, '주식 변곡 연구실', cw / 2, 278, 54, dMax, 800, 'center');
+    c.fillStyle = '#c9a227'; shFitText(c, 'STOCK INFLECTION LAB', cw / 2, 356, 36, dMax, 700, 'center');
+    c.fillStyle = '#ff9d8a'; shFitText(c, '🔒 회장님 전용 · PIN', cw / 2, 440, 32, dMax, 800, 'center');
   });
   var door = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 3.3), shBasic({ map: doorTex }));
   door.position.set(0, 1.72, 0.12); g.add(door);
@@ -958,7 +968,10 @@ function shBuildWing(key) {
   });
 
   /* 테마 거리 양쪽 벽 (출입문 3개씩) — x=-79, x=-72 */
-  var bandCenters = W.bands.map(function (b) { return (b[0] + b[1]) / 2; });
+  /* ⚠️ (?v=198) 국내주식(북쪽) 날개는 bands 가 내림차순이라 예전 스팬 계산이 뒤집혀
+     출입문 3개가 통짜 벽으로 막혔다(회장님 제보 "각방이 표시만 되어 있고 문이 막혀 있어").
+     → 문 위치를 오름차순으로 정렬해 좌·우 벽과 문 구간(3.4m × 3.2m)을 정확히 나눈다. */
+  var bandCenters = W.bands.map(function (b) { return (b[0] + b[1]) / 2; }).sort(function (a, b) { return a - b; });
   var doorW = 3.4, doorH = 3.2;
   [W.aisleX0, W.aisleX1].forEach(function (ax) {
     var spans = [], cur = iz0;
@@ -998,8 +1011,16 @@ function shBuildWing(key) {
     rf.rotation.x = -Math.PI / 2;
     /* 방 벽 마감(바깥·칸막이 벽 안쪽 면 위에 얇은 판) */
     var roomWallMat = shBasic({ map: M.roomWall });
-    /* 방 문 쪽 벽(거리와 마주보는 벽) 안쪽 면 — 서쪽 방은 x=-79.25(법선 -x), 동쪽 방은 x=-71.75(법선 +x) */
-    shPlane(z1 - z0, W.roomH, west ? -79.27 : -71.73, W.roomH / 2, zc, west ? -Math.PI / 2 : Math.PI / 2, roomWallMat);
+    /* 방 문 쪽 벽(거리와 마주보는 벽) 안쪽 면 — 서쪽 방은 x=-79.25(법선 -x), 동쪽 방은 x=-71.75(법선 +x).
+       ⚠️ (?v=198) 문 개구부(폭 doorW · 높이 doorH)를 뚫어 좌·우·상단 3조각으로 나눈다 —
+       예전에는 통짜 평면이라 거리에서 아치 안쪽이 불투명 벽으로 막혀 보였다(회장님 제보). */
+    var rxFace = west ? -Math.PI / 2 : Math.PI / 2;
+    var rxWallX = west ? -79.27 : -71.73;
+    var rDoorHalf = doorW / 2;
+    var rLeftLen = (zc - rDoorHalf) - z0, rRightLen = z1 - (zc + rDoorHalf);
+    if (rLeftLen > 0.02) shPlane(rLeftLen, W.roomH, rxWallX, W.roomH / 2, (z0 + (zc - rDoorHalf)) / 2, rxFace, roomWallMat);
+    if (rRightLen > 0.02) shPlane(rRightLen, W.roomH, rxWallX, W.roomH / 2, ((zc + rDoorHalf) + z1) / 2, rxFace, roomWallMat);
+    if (W.roomH - doorH > 0.02) shPlane(doorW, W.roomH - doorH, rxWallX, doorH + (W.roomH - doorH) / 2, zc, rxFace, roomWallMat);
     /* 안쪽(외벽) 벽면 */
     var outerX = west ? ix0 : ix1;
     shPlane(z1 - z0, W.roomH, outerX + (west ? 0.02 : -0.02), W.roomH / 2, zc, west ? Math.PI / 2 : -Math.PI / 2, roomWallMat);
@@ -1013,10 +1034,9 @@ function shBuildWing(key) {
         c.fillStyle = accent; c.fillRect(0, 0, cw, 12); c.fillRect(0, ch - 12, cw, 12);
         c.strokeStyle = '#c9a227'; c.lineWidth = 5; c.strokeRect(3, 3, cw - 6, ch - 6);
         c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillStyle = '#ffe9b0'; c.font = shFont(74, 900);
-        c.fillText(th.emoji + ' ' + th.name, cw / 2, 78, cw - 50);
-        c.fillStyle = '#9fd8ff'; c.font = shFont(34, 700);
-        c.fillText(th.en + ' · ' + (th.stocks || []).length + '종목 × 5판넬', cw / 2, 146);
+        var rMax = Math.floor(cw * 0.86);
+        c.fillStyle = '#ffe9b0'; shFitText(c, th.emoji + ' ' + th.name, cw / 2, 78, 74, rMax, 900, 'center');
+        c.fillStyle = '#9fd8ff'; shFitText(c, th.en + ' · ' + (th.stocks || []).length + '종목 × 5판넬', cw / 2, 146, 34, rMax, 700, 'center');
       });
       var sgn = shPlane(4.6, 1.14, (west ? W.aisleX0 : W.aisleX1) + (west ? 0.27 : -0.27), doorH + 0.95, zc, west ? Math.PI / 2 : -Math.PI / 2,
         shBasic({ map: signT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
@@ -1057,15 +1077,13 @@ function shBuildWing(key) {
     c.fillStyle = '#0d1829'; c.fillRect(0, 0, cw, ch);
     c.strokeStyle = '#c9a227'; c.lineWidth = 8; c.setLineDash([26, 16]); c.strokeRect(14, 14, cw - 28, ch - 28); c.setLineDash([]);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(72, 900);
-    c.fillText('🌏 확장 대기 슬롯', cw / 2, 110);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(58, 800);
-    c.fillText(expTxt, cw / 2, 232, cw - 80);
-    c.fillStyle = '#7f9cc0'; c.font = shFont(36, 700);
-    c.fillText('앞으로 테마방·국가를 stocks_hall.json 에 추가하면', cw / 2, 334, cw - 90);
-    c.fillText('별도 코드 수정 없이 자동으로 열리는 자리입니다', cw / 2, 392, cw - 90);
-    c.fillStyle = '#c9a227'; c.font = shFont(32, 700);
-    c.fillText('참고용 정보 · 투자 권유 아님', cw / 2, 460);
+    var eMax = Math.floor(cw * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, '🌏 확장 대기 슬롯', cw / 2, 110, 72, eMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, expTxt, cw / 2, 232, 58, eMax, 800, 'center');
+    c.fillStyle = '#7f9cc0';
+    shFitText(c, '앞으로 테마방·국가를 stocks_hall.json 에 추가하면', cw / 2, 334, 36, eMax, 700, 'center');
+    shFitText(c, '별도 코드 수정 없이 자동으로 열리는 자리입니다', cw / 2, 392, 36, eMax, 700, 'center');
+    c.fillStyle = '#c9a227'; shFitText(c, '참고용 정보 · 투자 권유 아님', cw / 2, 460, 32, eMax, 700, 'center');
   });
   shPlane(6.6, 3.3, cx, 2.15, W.endFace + (W.dir > 0 ? -0.03 : 0.03), W.dir > 0 ? Math.PI : 0,
     shBasic({ map: exTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
@@ -1100,15 +1118,13 @@ function shStockPlaceholderTex(s, th) {
     c.fillStyle = (th && th.color) || '#c9a227'; c.fillRect(0, 0, W, 14); c.fillRect(0, H - 10, W, 10);
     c.strokeStyle = 'rgba(201,162,39,.6)'; c.lineWidth = 3; c.strokeRect(4, 4, W - 8, H - 8);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(30, 900);
-    c.fillText(s.name, W / 2, 78, W - 30);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(22, 800);
-    c.fillText(s.ticker + ' · ' + s.exchange, W / 2, 122, W - 30);
-    c.fillStyle = '#c8d2e0'; c.font = shFont(20, 700);
-    c.fillText(shPrice(s) + '  ' + shPct(s.changePct, 1), W / 2, 158);
-    c.fillStyle = '#7f9cc0'; c.font = shFont(16, 700);
-    c.fillText('다가가면 시세·차트 표시', W / 2, 196);
-    c.fillText(s.asof + ' 종가 · Yahoo Finance', W / 2, 218);
+    var pMax = Math.floor(W * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, s.name, W / 2, 78, 30, pMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, s.ticker + ' · ' + s.exchange, W / 2, 122, 22, pMax, 800, 'center');
+    c.fillStyle = '#c8d2e0'; shFitText(c, shPrice(s) + '  ' + shPct(s.changePct, 1), W / 2, 158, 20, pMax, 700, 'center');
+    c.fillStyle = '#7f9cc0';
+    shFitText(c, '다가가면 시세·차트 표시', W / 2, 196, 16, pMax, 700, 'center');
+    shFitText(c, s.asof + ' 종가 · Yahoo Finance', W / 2, 218, 16, pMax, 700, 'center');
   });
 }
 
@@ -1184,9 +1200,9 @@ function shDrawPanel(s, th, idx, W, H) {
     c.textBaseline = 'middle'; c.textAlign = 'left';
     c.fillStyle = accent; c.font = shFont(26, 900);
     var headTxt = ['① 개요 · 시세', '② 핵심 실적 · 주요 뉴스', '③ 차트 · 장기 추세 참고', '④ 투자 포인트 · 리스크', '⑤ 관련 쇼츠 · 외부 정보'][idx];
-    c.fillText(headTxt, pad, 34);
-    c.textAlign = 'right'; c.fillStyle = '#7f9cc0'; c.font = shFont(20, 700);
-    c.fillText(s.ticker + ' · ' + s.asof + ' 종가', W - pad, 34);
+    shFitText(c, headTxt, pad, 34, 26, W * 0.54, 900, 'left');
+    c.fillStyle = '#7f9cc0';
+    shFitText(c, s.ticker + ' · ' + s.asof + ' 종가', W - pad, 34, 20, W * 0.38, 700, 'right');
     c.fillStyle = 'rgba(201,162,39,.4)'; c.fillRect(pad, 54, W - pad * 2, 2);
 
     if (idx === 0) {
@@ -1196,11 +1212,11 @@ function shDrawPanel(s, th, idx, W, H) {
       c.fillText(s.name + '  ' + s.ticker, pad, 94, W - pad * 2);
       c.fillStyle = '#9fd8ff'; c.font = shFont(22, 700);
       c.fillText(s.en + ' · ' + s.exchange + ' · ' + s.currency, pad, 130, W - pad * 2);
-      c.fillStyle = '#ffffff'; c.font = shFont(60, 900);
-      c.fillText(shPrice(s), pad, 186);
-      c.fillStyle = shChgColor(s.changePct); c.font = shFont(30, 800);
+      c.fillStyle = '#ffffff';
+      shFitText(c, shPrice(s), pad, 186, 60, (W - pad * 2) * 0.62, 900, 'left');
+      c.fillStyle = shChgColor(s.changePct);
       var arrow = s.changePct > 0 ? '▲' : (s.changePct < 0 ? '▼' : '·');
-      c.fillText(arrow + ' ' + shNum(s.change, s.decimals || 0) + '  (' + shPct(s.changePct) + ')', pad, 232);
+      shFitText(c, arrow + ' ' + shNum(s.change, s.decimals || 0) + '  (' + shPct(s.changePct) + ')', pad, 232, 30, W - pad * 2, 800, 'left');
       /* 52주 범위 바 */
       var bx = pad, bw = W - pad * 2, by = 272;
       c.fillStyle = '#22304a'; shRr(c, bx, by, bw, 12, 6); c.fill();
@@ -1209,26 +1225,26 @@ function shDrawPanel(s, th, idx, W, H) {
         var mx = bx + bw * shClamp(s.pos52, 0, 100) / 100;
         c.fillStyle = '#fff'; c.beginPath(); c.arc(mx, by + 6, 9, 0, Math.PI * 2); c.fill();
       }
-      c.fillStyle = '#9fb2cc'; c.font = shFont(20, 700);
-      c.fillText('52주 최저 ' + shNum(s.low52, s.decimals || 0), bx, by + 30);
-      c.textAlign = 'right'; c.fillText('52주 최고 ' + shNum(s.high52, s.decimals || 0), bx + bw, by + 30);
+      c.fillStyle = '#9fb2cc';
+      shFitText(c, '52주 최저 ' + shNum(s.low52, s.decimals || 0), bx, by + 30, 20, bw * 0.46, 700, 'left');
+      shFitText(c, '52주 최고 ' + shNum(s.high52, s.decimals || 0), bx + bw, by + 30, 20, bw * 0.46, 700, 'right');
       c.textAlign = 'left';
       c.fillStyle = '#c8d2e0'; c.font = shFont(22, 700);
       var r1 = [['시총', ins.mcap], ['PER', ins.pe], ['배당', ins.dy]];
       var colW = (W - pad * 2) / 3;
       for (var k = 0; k < 3; k++) {
-        c.fillStyle = '#7f9cc0'; c.font = shFont(18, 700); c.fillText(r1[k][0], pad + k * colW, 326);
-        c.fillStyle = '#ffffff'; c.font = shFont(24, 800); c.fillText(r1[k][1], pad + k * colW, 350);
+        c.fillStyle = '#7f9cc0'; shFitText(c, r1[k][0], pad + k * colW, 326, 18, colW - 10, 700, 'left');
+        c.fillStyle = '#ffffff'; shFitText(c, r1[k][1], pad + k * colW, 350, 24, colW - 10, 800, 'left');
       }
-      c.fillStyle = '#7f9cc0'; c.font = shFont(16, 700);
-      c.fillText('거래량 ' + shVol(s.volume) + ' · 52주 위치 ' + (s.pos52 != null ? s.pos52 + '%' : '—') + ' · 출처 Yahoo Finance · 참고용 정보', pad, H - 22);
+      c.fillStyle = '#7f9cc0';
+      shFitText(c, '거래량 ' + shVol(s.volume) + ' · 52주 위치 ' + (s.pos52 != null ? s.pos52 + '%' : '—') + ' · 출처 Yahoo Finance · 참고용 정보', pad, H - 22, 16, W * 0.86, 700, 'left');
     } else if (idx === 1) {
       /* ② 핵심 실적·뉴스 */
       c.textAlign = 'left';
       c.fillStyle = '#ffe9b0'; c.font = shFont(28, 900);
       c.fillText(s.name + ' · 최근 분기 ' + (ins.q ? (ins.q.cal || ins.q.label) : '—') + ' (' + ((ins.q && ins.q.period) || '—') + ')', pad, 88, W - pad * 2);
-      c.fillStyle = '#c8d2e0'; c.font = shFont(24, 800);
-      c.fillText('EPS ' + ins.epsTxt + '  (예상 ' + ins.estTxt + ' · ' + ins.surpTxt + ')', pad, 126);
+      c.fillStyle = '#c8d2e0';
+      shFitText(c, 'EPS ' + ins.epsTxt + '  (예상 ' + ins.estTxt + ' · ' + ins.surpTxt + ')', pad, 126, 24, W - pad * 2, 800, 'left');
       c.fillText('매출 ' + ins.revQ + ' · 순익 ' + ins.niQ + ' (이익률 ' + ins.marginQ + ')', pad, 160, W - pad * 2);
       c.fillStyle = '#9fd8ff'; c.font = shFont(21, 700);
       c.fillText('TTM 매출 ' + ins.ttmRev + ' · 성장 ' + ins.ttmGrowth + ' · ROE ' + ins.roe, pad, 194, W - pad * 2);
@@ -1237,7 +1253,7 @@ function shDrawPanel(s, th, idx, W, H) {
       c.font = shFont(20, 700); c.fillStyle = '#e6edf7';
       var y = 276;
       if (!s.news || !s.news.length) {
-        c.fillStyle = '#7f9cc0'; c.fillText('최근 공개 헤드라인 없음 — Yahoo Finance RSS 기준', pad, y);
+        c.fillStyle = '#7f9cc0'; shFitText(c, '최근 공개 헤드라인 없음 — Yahoo Finance RSS 기준', pad, y, 20, W - pad * 2, 700, 'left');
       } else {
         for (var i = 0; i < Math.min(2, s.news.length); i++) {
           var ln = shWrap(c, '• ' + s.news[i].title + ' (' + s.news[i].date + ')', W - pad * 2, 2);
@@ -1245,8 +1261,8 @@ function shDrawPanel(s, th, idx, W, H) {
           y += 4;
         }
       }
-      c.fillStyle = '#7f9cc0'; c.font = shFont(16, 700);
-      c.fillText('실적·뉴스: Yahoo Finance 공개 데이터 자동 수집 · 참고용 정보', pad, H - 22);
+      c.fillStyle = '#7f9cc0';
+      shFitText(c, '실적·뉴스: Yahoo Finance 공개 데이터 자동 수집 · 참고용 정보', pad, H - 22, 16, W * 0.86, 700, 'left');
     } else if (idx === 2) {
       /* ③ 차트·장기 추세 */
       var cx0 = pad + 44, cx1 = W - pad - 12, cy0 = 76, cy1 = 214;
@@ -1283,15 +1299,15 @@ function shDrawPanel(s, th, idx, W, H) {
         c.fillStyle = '#ffd24a'; c.fillText('━ 60일선', cx0 + 190, cy1 + 16);
         c.fillStyle = '#ff7ad9'; c.fillText('━ 200일선', cx0 + 285, cy1 + 16);
       }
-      c.textAlign = 'left'; c.font = shFont(21, 800); c.fillStyle = '#e6edf7';
+      c.fillStyle = '#e6edf7';
       var yy = 258;
-      c.fillText('현재가 대비 — 20일선 ' + shPct(ins.vs20, 1) + ' · 60일선 ' + shPct(ins.vs60, 1), pad, yy);
-      c.fillText('120일선 ' + shPct(ins.vs120, 1) + ' · 200일선 ' + shPct(ins.vs200, 1) + ' · 52주 고점 ' + shPct(ins.dd52, 1), pad, yy + 28, W - pad * 2);
-      c.fillStyle = '#9fd8ff'; c.font = shFont(20, 700);
-      c.fillText('최근 1개월 ' + shPct(ins.ret1m, 1) + ' · 3개월 ' + shPct(ins.ret3m, 1) + ' · 1년 ' + shPct(ins.ret1y, 1), pad, yy + 58);
-      c.fillText('연간 변동성(일별 수익률 기준) ' + (ins.vol1y != null ? ins.vol1y + '%' : '—'), pad, yy + 86);
-      c.fillStyle = '#7f9cc0'; c.font = shFont(16, 700);
-      c.fillText('추세 참고용 — 매매 신호·권유 아님 · Yahoo Finance 일별 종가', pad, H - 22);
+      shFitText(c, '현재가 대비 — 20일선 ' + shPct(ins.vs20, 1) + ' · 60일선 ' + shPct(ins.vs60, 1), pad, yy, 21, W - pad * 2, 800, 'left');
+      shFitText(c, '120일선 ' + shPct(ins.vs120, 1) + ' · 200일선 ' + shPct(ins.vs200, 1) + ' · 52주 고점 ' + shPct(ins.dd52, 1), pad, yy + 28, 21, W - pad * 2, 800, 'left');
+      c.fillStyle = '#9fd8ff';
+      shFitText(c, '최근 1개월 ' + shPct(ins.ret1m, 1) + ' · 3개월 ' + shPct(ins.ret3m, 1) + ' · 1년 ' + shPct(ins.ret1y, 1), pad, yy + 58, 20, W - pad * 2, 700, 'left');
+      shFitText(c, '연간 변동성(일별 수익률 기준) ' + (ins.vol1y != null ? ins.vol1y + '%' : '—'), pad, yy + 86, 20, W - pad * 2, 700, 'left');
+      c.fillStyle = '#7f9cc0';
+      shFitText(c, '추세 참고용 — 매매 신호·권유 아님 · Yahoo Finance 일별 종가', pad, H - 22, 16, W * 0.86, 700, 'left');
     } else if (idx === 3) {
       /* ④ 투자 포인트·리스크 */
       c.textAlign = 'left';
@@ -1317,14 +1333,13 @@ function shDrawPanel(s, th, idx, W, H) {
         ln2.forEach(function (l) { c.fillText(l, pad, y2); y2 += 26; });
         y2 += 6;
       });
-      c.fillStyle = '#7f9cc0'; c.font = shFont(16, 700);
-      c.fillText('일반적 기업 정보 정리 — 매수·매도 추천 · 투자 권유 아님 (원금 손실 가능)', pad, H - 22);
+      c.fillStyle = '#7f9cc0';
+      shFitText(c, '일반적 기업 정보 정리 — 매수·매도 추천 · 투자 권유 아님 (원금 손실 가능)', pad, H - 22, 16, W * 0.86, 700, 'left');
     } else {
       /* ⑤ 관련 쇼츠·외부 정보 링크 */
-      c.textAlign = 'center';
-      c.fillStyle = '#ffe9b0'; c.font = shFont(44, 900); c.fillText('🎬 관련 쇼츠 준비 중', W / 2, 108);
-      c.fillStyle = '#9fd8ff'; c.font = shFont(24, 700);
-      c.fillText('확정된 공식 정보 링크만 게시합니다', W / 2, 152);
+      c.fillStyle = '#ffe9b0'; shFitText(c, '🎬 관련 쇼츠 준비 중', W / 2, 108, 44, W * 0.86, 900, 'center');
+      c.fillStyle = '#9fd8ff';
+      shFitText(c, '확정된 공식 정보 링크만 게시합니다', W / 2, 152, 24, W * 0.86, 700, 'center');
       c.textAlign = 'left';
       var yl = 200;
       c.fillStyle = accent; c.font = shFont(24, 900); c.fillText('외부 정보 링크', pad, yl - 18);
@@ -1332,16 +1347,16 @@ function shDrawPanel(s, th, idx, W, H) {
       (s.links || []).forEach(function (lk, i) {
         c.fillStyle = '#0f2238'; shRr(c, pad, yl, W - pad * 2, 44, 10); c.fill();
         c.strokeStyle = 'rgba(120,190,255,.5)'; c.lineWidth = 2; c.stroke();
-        c.fillStyle = '#7fe3ff'; c.fillText((i === 0 ? '🌐 ' : '📊 ') + lk.label, pad + 14, yl + 23);
+        c.fillStyle = '#7fe3ff'; shFitText(c, (i === 0 ? '🌐 ' : '📊 ') + lk.label, pad + 14, yl + 23, 24, W - pad * 2 - 28, 800, 'left');
         yl += 56;
       });
-      c.fillStyle = '#7f9cc0'; c.font = shFont(18, 700);
-      c.fillText('판넬을 누르면 상세 창이 열립니다 · 외부 링크는 새 창', pad, yl + 26);
-      c.fillText('참고용 정보 · 투자 권유 아님 · 수익 보장 없음', pad, H - 22);
+      c.fillStyle = '#7f9cc0';
+      shFitText(c, '판넬을 누르면 상세 창이 열립니다 · 외부 링크는 새 창', pad, yl + 26, 18, W * 0.86, 700, 'left');
+      shFitText(c, '참고용 정보 · 투자 권유 아님 · 수익 보장 없음', pad, H - 22, 18, W * 0.86, 700, 'left');
     }
     /* 종목명 워터마크(우하단) */
-    c.textAlign = 'right'; c.fillStyle = 'rgba(150,180,220,.42)'; c.font = shFont(16, 700);
-    c.fillText(s.name + ' ' + s.ticker + ' · 독도국제무역 국내상품관', W - pad, 62);
+    c.fillStyle = 'rgba(150,180,220,.42)';
+    shFitText(c, s.name + ' ' + s.ticker + ' · 독도국제무역 국내상품관', W - pad, 62, 16, W * 0.80, 700, 'right');
   });
 }
 
@@ -1424,14 +1439,19 @@ function shInjectDom() {
     '.sh-foot{font-size:11px;line-height:1.5;font-weight:700;color:#7281a0;margin:8px 2px 0}',
     '.sh-more{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}',
     '.sh-more button{border:1px solid #cfd8e6;background:#f4f7fb;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;color:#2c3a55;cursor:pointer}',
-    'body.sh-lab-open #top,body.sh-lab-open #fabs,body.sh-lab-open #chat,body.sh-lab-open #near,body.sh-lab-open #hint,body.sh-lab-open #legal-bar,body.sh-lab-open #zones,body.sh-lab-open #stick,body.sh-lab-open #zoom-pill,body.sh-lab-open #tw-floor,body.sh-lab-open #greet,body.sh-lab-open #dkChips,body.sh-lab-open #dkNear,body.sh-lab-open #btn-dkd,body.sh-lab-open #spb-chip,body.sh-lab-open #caveEnterBtn,body.sh-lab-open #gullSnackBtn,body.sh-lab-open #btn-slash{display:none!important}',
+    'body.sh-lab-open #top,body.sh-lab-open #fabs,body.sh-lab-open #chat,body.sh-lab-open #near,body.sh-lab-open #hint,body.sh-lab-open #legal-bar,body.sh-lab-open #zones,body.sh-lab-open #stick,body.sh-lab-open #zoom-pill,body.sh-lab-open #tw-floor,body.sh-lab-open #tw-lift-btn,body.sh-lab-open #greet,body.sh-lab-open #dkChips,body.sh-lab-open #dkNear,body.sh-lab-open #btn-dkd,body.sh-lab-open #spb-chip,body.sh-lab-open #caveEnterBtn,body.sh-lab-open #gullSnackBtn,body.sh-lab-open #btn-slash{display:none!important}',
     'body.sh-lab-open #scene{filter:none!important}',
     '#shLabRoot{position:fixed;inset:0;z-index:14;pointer-events:none;font-family:system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}',
     '#shLabRoot.hidden{display:none}',
     '#shLabTop{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:4px;pointer-events:none}',
     '#shLabTop .shl-chip{align-self:flex-start;font-size:11px;font-weight:900;color:#0a1526;background:linear-gradient(135deg,#ffd24a,#ff9d8a);border-radius:999px;padding:4px 10px}',
     '#shLabTop b{font-size:13px;font-weight:900;color:#eaf1fb;background:rgba(8,16,30,.72);border:1px solid rgba(201,162,39,.4);border-radius:11px;padding:6px 10px}',
-    '#shLabExit{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));pointer-events:auto;border:1px solid rgba(201,162,39,.6);background:rgba(8,16,30,.82);color:#ffe9b0;font-size:12.5px;font-weight:900;border-radius:999px;padding:9px 13px;cursor:pointer}',
+    /* 🏛️ (?v=198) 국내상품관 3F 안에서도 본관 3F ↔ 국내상품관 3F ↔ 1F 를 오갈 수 있게 오른쪽 위 3단 단추 */
+    '#shLabNav{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}',
+    '#shLabNav button{pointer-events:auto;border:1px solid rgba(201,162,39,.6);background:rgba(8,16,30,.86);color:#ffe9b0;font-family:inherit;font-size:11.5px;font-weight:900;border-radius:999px;padding:8px 12px;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}',
+    '#shLabNav button:active{transform:scale(.96)}',
+    '#shLabLift{border-color:rgba(120,220,255,.65)!important;color:#d9f4ff!important}',
+    '#shLabMain3F{border-color:rgba(255,215,122,.8)!important;color:#fff3c4!important}',
     '#shLabStick{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:rgba(14,24,44,.55);border:2px solid rgba(140,180,230,.4);pointer-events:auto;touch-action:none}',
     '#shLabKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(201,162,39,.85);box-shadow:0 4px 14px rgba(0,0,0,.45)}',
     '#shLabHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));font-size:11px;font-weight:800;color:#cfe0f4;background:rgba(8,16,30,.68);border-radius:999px;padding:6px 12px;white-space:nowrap}',
@@ -1453,7 +1473,7 @@ function shInjectDom() {
   var root = document.createElement('div');
   root.id = 'shLabRoot'; root.className = 'hidden';
   root.innerHTML = '<div id="shLabTop"><span class="shl-chip">🔒 회장님 전용 · PIN 인증 기기</span><b>🏛️ 국내상품관 3F · 주식 변곡 연구실</b></div>'
-    + '<button id="shLabExit" type="button">← 1층 국내상품관으로</button>'
+    + '<div id="shLabNav"><button id="shLabLift" type="button">🛗 엘리베이터</button><button id="shLabMain3F" type="button">← 본관 3F</button><button id="shLabExit" type="button">← 1층 국내상품관으로</button></div>'
     + '<div id="shLabStick"><div id="shLabKnob"></div></div>'
     + '<button id="shLabAct" type="button"></button>'
     + '<div id="shLabHint">화면을 끌어 둘러보기 · 판넬을 누르면 상세 보기 · 앞쪽 문으로 나가기</div>'
@@ -1461,6 +1481,18 @@ function shInjectDom() {
   document.body.appendChild(root);
   var ex = document.getElementById('shLabExit');
   if (ex) ex.addEventListener('click', function () { shLabClose(); });
+  var lf = document.getElementById('shLabLift');
+  if (lf) lf.addEventListener('click', function () {
+    shLabClose();
+    /* 닫은 뒤 공용 초고속 엘리베이터 메뉴를 연다 — 1F · 본관 3F · 국내상품관 3F 어디든 */
+    try { if (window.__gallery && window.__gallery.tower && window.__gallery.tower.open) window.__gallery.tower.open(); } catch (eLf) {}
+  });
+  var m3 = document.getElementById('shLabMain3F');
+  if (m3) m3.addEventListener('click', function () {
+    shLabClose();
+    /* 본관 3F 변곡 연구실로 — 공용 엘리베이터의 3F 와 같은 경로(PIN 게이트·청크 준비 대기 포함) */
+    try { if (window.__gallery && window.__gallery.tower && window.__gallery.tower.ride) window.__gallery.tower.ride(3); } catch (eM3) {}
+  });
   var act = document.getElementById('shLabAct');
   if (act) act.addEventListener('click', function () { if (SH3.near) shLabTap(SH3.near); });
 }
@@ -1706,10 +1738,11 @@ function shLabBuild() {
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#c9a227'; c.lineWidth = 8; c.strokeRect(8, 8, W - 16, H - 16);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(54, 900); c.fillText('🛗', W / 2, 130);
-    c.font = shFont(40, 900); c.fillText('1층 국내상품관', W / 2, 220);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(26, 700); c.fillText('↑ 나가기 · Exit', W / 2, 290);
-    c.fillStyle = '#7f9cc0'; c.font = shFont(22, 700); c.fillText('회장님 전용 연구실', W / 2, 400);
+    var sdMax = Math.floor(W * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, '🛗', W / 2, 130, 54, sdMax, 900, 'center');
+    shFitText(c, '1층 국내상품관', W / 2, 220, 40, sdMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, '↑ 나가기 · Exit', W / 2, 290, 26, sdMax, 700, 'center');
+    c.fillStyle = '#7f9cc0'; shFitText(c, '회장님 전용 연구실', W / 2, 400, 22, sdMax, 700, 'center');
   }));
   doorM.rotation.y = Math.PI; doorM.position.y = 1.48; doorG.add(doorM);
   var doorItem = null; // 문은 자동 퇴장
@@ -1722,8 +1755,9 @@ function shLabBuild() {
       c.beginPath(); c.arc(W / 2, H / 2, 210, 0, Math.PI * 2); c.stroke();
       c.lineWidth = 2; c.beginPath(); c.arc(W / 2, H / 2, 168, 0, Math.PI * 2); c.stroke();
       c.fillStyle = 'rgba(201,162,39,.75)'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = shFont(44, 900); c.fillText('STOCK INFLECTION LAB', W / 2, 226);
-      c.font = shFont(34, 800); c.fillText('국내상품관 3F · 주식 변곡 연구실', W / 2, 286);
+      var seMax = Math.floor(W * 0.86);
+      shFitText(c, 'STOCK INFLECTION LAB', W / 2, 226, 44, seMax, 900, 'center');
+      shFitText(c, '국내상품관 3F · 주식 변곡 연구실', W / 2, 286, 34, seMax, 800, 'center');
     }), transparent: true, depthWrite: false
   }));
   emb.rotation.x = -Math.PI / 2; emb.position.set(0, 0.02, 1.2); sc.add(emb);
@@ -1734,21 +1768,22 @@ function shLabBuild() {
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#c9a227'; c.lineWidth = 8; c.strokeRect(8, 8, W - 16, H - 16);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(72, 900); c.fillText('국내상품관 3F · 주식 변곡 연구실', W / 2, 76, W - 80);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(34, 800); c.fillText('STOCK INFLECTION RESEARCH LAB · 회장님 전용 · PIN 인증 기기', W / 2, 144, W - 80);
+    var bdMax = Math.floor(W * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, '국내상품관 3F · 주식 변곡 연구실', W / 2, 76, 72, bdMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, 'STOCK INFLECTION RESEARCH LAB · 회장님 전용 · PIN 인증 기기', W / 2, 144, 34, bdMax, 800, 'center');
     c.fillStyle = 'rgba(201,162,39,.5)'; c.fillRect(60, 184, W - 120, 3);
-    c.fillStyle = '#e6edf7'; c.font = shFont(40, 800);
-    c.fillText('주식 변곡 연구 현황 — 6개 테마 × 해외·국내 대표 종목', W / 2, 228, W - 80);
-    c.fillStyle = '#ffb15e'; c.font = shFont(44, 900);
-    c.fillText('검증 대기 · 데이터 수집 전 (신호·수익률 표시 없음)', W / 2, 294, W - 80);
+    c.fillStyle = '#e6edf7';
+    shFitText(c, '주식 변곡 연구 현황 — 6개 테마 × 해외·국내 대표 종목', W / 2, 228, 40, bdMax, 800, 'center');
+    c.fillStyle = '#ffb15e';
+    shFitText(c, '검증 대기 · 데이터 수집 전 (신호·수익률 표시 없음)', W / 2, 294, 44, bdMax, 900, 'center');
     /* 6 테마 칩 */
     var names = [];
     for (var i = 0; i < 6; i++) { var th = themesK[i] || themesG[i]; names.push(th ? th.emoji + ' ' + th.name : ''); }
-    c.font = shFont(28, 800); c.fillStyle = '#9fd8ff';
-    c.fillText(names.slice(0, 3).join('  ·  '), W / 2, 356, W - 80);
-    c.fillText(names.slice(3).join('  ·  '), W / 2, 394, W - 80);
-    c.fillStyle = '#6f86a8'; c.font = shFont(24, 700); c.textAlign = 'center';
-    c.fillText('기준일 2027-01-02 · 허위 신호 없음 · 참고용 정보 · 투자 권유 아님', W / 2, H - 22, W - 80);
+    c.fillStyle = '#9fd8ff';
+    shFitText(c, names.slice(0, 3).join('  ·  '), W / 2, 356, 28, bdMax, 800, 'center');
+    shFitText(c, names.slice(3).join('  ·  '), W / 2, 394, 28, bdMax, 800, 'center');
+    c.fillStyle = '#6f86a8';
+    shFitText(c, '기준일 2027-01-02 · 허위 신호 없음 · 참고용 정보 · 투자 권유 아님', W / 2, H - 22, 24, bdMax, 700, 'center');
   });
   var board = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.39), shBasic({ map: boardTex }));
   board.position.set(0, 2.5, -6.9);
@@ -1774,9 +1809,10 @@ function shLabBuild() {
     c.fillStyle = '#081321'; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#c9a227'; c.lineWidth = 4; c.strokeRect(4, 4, W - 8, H - 8);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffe9b0'; c.font = shFont(40, 900); c.fillText('연구 원칙', W / 2, 46);
-    c.fillStyle = '#9fd8ff'; c.font = shFont(28, 800); c.fillText('천장·바닥 변곡점 정확도 · 정보 신뢰성', W / 2, 102, W - 30);
-    c.fillStyle = '#ffb15e'; c.font = shFont(24, 800); c.fillText('주식 변곡 연구: 검증 대기 · 데이터 수집 전 · 신호 없음', W / 2, 156, W - 30);
+    var prMax = Math.floor(W * 0.86);
+    c.fillStyle = '#ffe9b0'; shFitText(c, '연구 원칙', W / 2, 46, 40, prMax, 900, 'center');
+    c.fillStyle = '#9fd8ff'; shFitText(c, '천장·바닥 변곡점 정확도 · 정보 신뢰성', W / 2, 102, 28, prMax, 800, 'center');
+    c.fillStyle = '#ffb15e'; shFitText(c, '주식 변곡 연구: 검증 대기 · 데이터 수집 전 · 신호 없음', W / 2, 156, 24, prMax, 800, 'center');
   });
   var dscr = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.66), shBasic({ map: dscrT }));
   dscr.position.set(0, 1.22, 0.02); dscr.rotation.x = -0.62; desk.add(dscr);
@@ -1795,18 +1831,18 @@ function shLabBuild() {
       c.strokeStyle = '#c9a227'; c.lineWidth = 6; c.strokeRect(6, 6, W - 12, H - 12);
       c.fillStyle = (th && th.color) || '#c9a227'; c.fillRect(0, 0, W, 10);
       c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.fillStyle = '#ffe9b0'; c.font = shFont(52, 900);
-      c.fillText((th ? th.emoji + ' ' + th.name : '테마'), 26, 62, W - 50);
-      c.fillStyle = '#7f9cc0'; c.font = shFont(24, 700); c.fillText((th && th.en) || '', 28, 108);
+      var thMax = Math.floor(W * 0.86);
+      c.fillStyle = '#ffe9b0'; shFitText(c, (th ? th.emoji + ' ' + th.name : '테마'), 26, 62, 52, thMax - 26, 900, 'left');
+      c.fillStyle = '#7f9cc0'; shFitText(c, (th && th.en) || '', 28, 108, 24, thMax - 28, 700, 'left');
       c.fillStyle = 'rgba(201,162,39,.4)'; c.fillRect(24, 136, W - 48, 2);
-      c.fillStyle = '#9fd8ff'; c.font = shFont(28, 800); c.fillText('🌍 해외 대표', 26, 174);
-      c.fillStyle = '#e6edf7'; c.font = shFont(32, 800);
-      c.fillText(gS ? (gS.name + ' ' + gS.ticker) : '—', 26, 214, W - 50);
-      c.fillStyle = '#ffb15e'; c.font = shFont(24, 800); c.fillText('● 검증 대기 · 데이터 수집 전', 26, 252);
-      c.fillStyle = '#9fd8ff'; c.font = shFont(28, 800); c.fillText('🇰🇷 국내 대표', 26, 296);
-      c.fillStyle = '#e6edf7'; c.font = shFont(32, 800);
-      c.fillText(kS ? (kS.name + ' ' + kS.ticker) : '—', 26, 334, W - 50);
-      c.fillStyle = '#ffb15e'; c.font = shFont(22, 800); c.textAlign = 'right'; c.fillText('● 검증 대기', W - 26, 368, W * 0.45);
+      c.fillStyle = '#9fd8ff'; shFitText(c, '🌍 해외 대표', 26, 174, 28, thMax - 26, 800, 'left');
+      c.fillStyle = '#e6edf7';
+      shFitText(c, gS ? (gS.name + ' ' + gS.ticker) : '—', 26, 214, 32, thMax - 26, 800, 'left');
+      c.fillStyle = '#ffb15e'; shFitText(c, '● 검증 대기 · 데이터 수집 전', 26, 252, 24, thMax - 26, 800, 'left');
+      c.fillStyle = '#9fd8ff'; shFitText(c, '🇰🇷 국내 대표', 26, 296, 28, thMax - 26, 800, 'left');
+      c.fillStyle = '#e6edf7';
+      shFitText(c, kS ? (kS.name + ' ' + kS.ticker) : '—', 26, 334, 32, thMax - 26, 800, 'left');
+      c.fillStyle = '#ffb15e'; shFitText(c, '● 검증 대기', W - 26, 368, 22, W * 0.40, 800, 'right');
     });
     var west = t < 3;
     var z = [-3.9, 0, 3.9][t % 3];
@@ -1826,10 +1862,12 @@ function shLabBuild() {
         c.fillStyle = '#0a1424'; c.fillRect(0, 0, W, H);
         c.strokeStyle = '#c9a227'; c.lineWidth = 4; c.setLineDash([16, 10]); c.strokeRect(8, 8, W - 16, H - 16); c.setLineDash([]);
         c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillStyle = '#ffe9b0'; c.font = shFont(34, 900); c.fillText('U자 다이어그램', W / 2, 92);
-        c.fillStyle = '#9fd8ff'; c.font = shFont(30, 800); c.fillText('대기 슬롯 0' + (si + 1), W / 2, 142);
-        c.fillStyle = '#7f9cc0'; c.font = shFont(22, 700); c.fillText('주식용 변곡 분석', W / 2, 198);
-        c.fillText('자동 연동 예정', W / 2, 228);
+        var slMax = Math.floor(W * 0.86);
+        c.fillStyle = '#ffe9b0'; shFitText(c, 'U자 다이어그램', W / 2, 92, 34, slMax, 900, 'center');
+        c.fillStyle = '#9fd8ff'; shFitText(c, '대기 슬롯 0' + (si + 1), W / 2, 142, 30, slMax, 800, 'center');
+        c.fillStyle = '#7f9cc0';
+        shFitText(c, '주식용 변곡 분석', W / 2, 198, 22, slMax, 700, 'center');
+        shFitText(c, '자동 연동 예정', W / 2, 228, 22, slMax, 700, 'center');
       });
       var m = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.02), shBasic({ map: tex }));
       m.position.set(slotXs[si], 2.15, 6.9); m.rotation.y = Math.PI;
@@ -2003,7 +2041,9 @@ function shLabClose() {
   document.body.classList.remove('sh-lab-open');
   var root = document.getElementById('shLabRoot'); if (root) root.classList.add('hidden');
   try { shCloseModal(); } catch (e) {}
-  toast('← 1층 국내상품관으로 돌아왔습니다', 2200);
+  var shBackTxt = '← 1층 국내상품관으로 돌아왔습니다';
+  try { if (state.floor === 3) shBackTxt = '← 본관 3층으로 돌아왔습니다'; } catch (eBt) {}
+  toast(shBackTxt, 2200);
   return true;
 }
 
@@ -2133,15 +2173,15 @@ function shBuildWayfinding() {
     c.textBaseline = 'middle'; c.textAlign = 'left';
     c.fillStyle = '#ffe9b0';
     c.font = shFont(shFitPx(c, '국내상품관', 124, 430, 900), 900);
-    c.fillText('국내상품관', 386, 132);
+    c.fillText('국내상품관', 386, 132, 1100);
     c.fillStyle = '#9fd8ff';
     var l2 = '해외주식 · 국내주식 6+6 테마';
     c.font = shFont(shFitPx(c, l2, 64, W - 150, 800), 800);
-    c.fillText(l2, 68, 270);
+    c.fillText(l2, 68, 270, W - 136);
     c.fillStyle = '#d7e2f2';
     var l3 = '통화 전시실 끝 유리통로로 이어집니다  (Domestic & Equity Hall)';  
     c.font = shFont(shFitPx(c, l3, 44, W - 136, 700), 700);
-    c.fillText(l3, 68, 384);
+    c.fillText(l3, 68, 384, W - 136);
   });
   shBox(s.w + 0.2, s.h + 0.2, 0.10, s.x, s.y, -10.70, M.dark);
   [-1, 1].forEach(function (sg) {
@@ -2164,11 +2204,11 @@ function shBuildWayfinding() {
     c.fillStyle = '#ffe9b0';
     var t1 = '국내상품관 유리통로';
     c.font = shFont(shFitPx(c, t1, 104, W - 460, 900), 900);
-    c.fillText(t1, 230, 118);
+    c.fillText(t1, 230, 118, W - 300);
     c.fillStyle = '#9fd8ff';
     var t2 = '통화 전시실 끝 북쪽 문 · 해외주식/국내주식 6+6 테마';
     c.font = shFont(shFitPx(c, t2, 48, W - 124, 700), 700);
-    c.fillText(t2, 52, 286);
+    c.fillText(t2, 52, 286, W - 104);
   });
   shBox(q.w + 0.16, q.h + 0.16, 0.08, q.x, q.y, -10.705, M.dark);
   var innerPlane = shPlane(q.w, q.h, q.x, q.y, q.z, 0,
@@ -2282,16 +2322,16 @@ window.SH_API = {
 
 /* ── 전역 공개 — template(__gallery·tower·로더)이 이 이름으로 읽는다 ── */
 window.SH_HALL = SH_HALL; window.SH_CORR = SH_CORR; window.SH_WINGS = SH_WINGS; window.SH = SH; window.SH3 = SH3; window.SH_WF = SH_WF;
-window.shClamp = shClamp; window.shRr = shRr; window.shFont = shFont; window.shFitPx = shFitPx; window.shWrap = shWrap; window.shCanvasTex = shCanvasTex;
-window.shBasic = shBasic; window.shNum = shNum; window.shPct = shPct; window.shPrice = shPrice; window.shMoney = shMoney; window.shVol = shVol;
-window.shChgColor = shChgColor; window.shInsight = shInsight; window.shMakeWallMats = shMakeWallMats; window.shTickerTexture = shTickerTexture; window.shBox = shBox; window.shPlane = shPlane;
-window.shSolid = shSolid; window.shRound = shRound; window.shTextTex = shTextTex; window.shBuildCorridor = shBuildCorridor; window.shBuildHall = shBuildHall; window.shBuildLift3F = shBuildLift3F;
-window.shBuildWing = shBuildWing; window.SH_PW = SH_PW; window.SH_PH = SH_PH; window.SH_PGAP = SH_PGAP; window.SH_PY = SH_PY; window.SH_SIGN_Y = SH_SIGN_Y;
-window.shStockPlaceholderTex = shStockPlaceholderTex; window.shBuildBooth = shBuildBooth; window.shDrawPanel = shDrawPanel; window.shUpdateActiveTextures = shUpdateActiveTextures; window.shActivateStock = shActivateStock; window.shDeactivateStock = shDeactivateStock;
-window.shEsc = shEsc; window.shInjectDom = shInjectDom; window.shOpenModal = shOpenModal; window.shCloseModal = shCloseModal; window.shStockModalHtml = shStockModalHtml; window.shOpenStockModal = shOpenStockModal;
-window.shOpenInfoModal = shOpenInfoModal; window.shNearest = shNearest; window.shHit = shHit; window.shGo = shGo; window.shTick = shTick; window.shLabBuild = shLabBuild;
-window.shLabBoardHtml = shLabBoardHtml; window.shLabThemeHtml = shLabThemeHtml; window.shLabSlotHtml = shLabSlotHtml; window.shLabToast = shLabToast; window.shLabBind = shLabBind; window.shLabTapAt = shLabTapAt;
-window.shLabTap = shLabTap; window.shLabEnter = shLabEnter; window.shLabOpen = shLabOpen; window.shLabClose = shLabClose; window.shLabFrame = shLabFrame; window.shRectOf = shRectOf;
-window.shInZone = shInZone; window.shClampWorld = shClampWorld; window.shClampCam = shClampCam; window.shGuideArrowTex = shGuideArrowTex; window.shDrawLeftArrow = shDrawLeftArrow; window.shDrawTempleIcon = shDrawTempleIcon;
-window.shBuildWayfinding = shBuildWayfinding; window.shInit = shInit; window.shBuildAll = shBuildAll;
+window.shClamp = shClamp; window.shRr = shRr; window.shFont = shFont; window.shFitPx = shFitPx; window.shFitText = shFitText; window.shWrap = shWrap;
+window.shCanvasTex = shCanvasTex; window.shBasic = shBasic; window.shNum = shNum; window.shPct = shPct; window.shPrice = shPrice; window.shMoney = shMoney;
+window.shVol = shVol; window.shChgColor = shChgColor; window.shInsight = shInsight; window.shMakeWallMats = shMakeWallMats; window.shTickerTexture = shTickerTexture; window.shBox = shBox;
+window.shPlane = shPlane; window.shSolid = shSolid; window.shRound = shRound; window.shTextTex = shTextTex; window.shBuildCorridor = shBuildCorridor; window.shBuildHall = shBuildHall;
+window.shBuildLift3F = shBuildLift3F; window.shBuildWing = shBuildWing; window.SH_PW = SH_PW; window.SH_PH = SH_PH; window.SH_PGAP = SH_PGAP; window.SH_PY = SH_PY;
+window.SH_SIGN_Y = SH_SIGN_Y; window.shStockPlaceholderTex = shStockPlaceholderTex; window.shBuildBooth = shBuildBooth; window.shDrawPanel = shDrawPanel; window.shUpdateActiveTextures = shUpdateActiveTextures; window.shActivateStock = shActivateStock;
+window.shDeactivateStock = shDeactivateStock; window.shEsc = shEsc; window.shInjectDom = shInjectDom; window.shOpenModal = shOpenModal; window.shCloseModal = shCloseModal; window.shStockModalHtml = shStockModalHtml;
+window.shOpenStockModal = shOpenStockModal; window.shOpenInfoModal = shOpenInfoModal; window.shNearest = shNearest; window.shHit = shHit; window.shGo = shGo; window.shTick = shTick;
+window.shLabBuild = shLabBuild; window.shLabBoardHtml = shLabBoardHtml; window.shLabThemeHtml = shLabThemeHtml; window.shLabSlotHtml = shLabSlotHtml; window.shLabToast = shLabToast; window.shLabBind = shLabBind;
+window.shLabTapAt = shLabTapAt; window.shLabTap = shLabTap; window.shLabEnter = shLabEnter; window.shLabOpen = shLabOpen; window.shLabClose = shLabClose; window.shLabFrame = shLabFrame;
+window.shRectOf = shRectOf; window.shInZone = shInZone; window.shClampWorld = shClampWorld; window.shClampCam = shClampCam; window.shGuideArrowTex = shGuideArrowTex; window.shDrawLeftArrow = shDrawLeftArrow;
+window.shDrawTempleIcon = shDrawTempleIcon; window.shBuildWayfinding = shBuildWayfinding; window.shInit = shInit; window.shBuildAll = shBuildAll;
 })();
