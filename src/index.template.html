@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🧱 (?v=192) 해변데크 하얀 외벽 떨림(겹침·깊이 판정) + 오른쪽 버튼 줄 피라미드 교정 — 회장님 실기기 제보(2027-01-02 08:52) "하얀벽이 움직여" + 지시(08:57) "항상 버튼은 작은게 위에 배치해" ① 원인 1 — 1층 외벽 흰 벽면(z=13.25 · x=46.25 · z=-44.25)과 그 앞 장식(석재 파사드 46.45 · 금장 띠 46.55 · 세로 기둥 46.51)의 실제 간격이 0.06~0.2m 뿐인데, 폰 16비트 깊이 버퍼 정밀도는 거리의 제곱으로 나빠져 30m 55mm · 40m 98mm · 60m 220mm → 파사드·기둥·띠·흰 벽이 서로 비집고 나와 깜빡였다 → 파사드에 polygonOffset(-1) · 금장 띠(-2) · 세로 기둥(-3) 레이어를 못박고 실제 간격도 띠 0.10→0.18m · 기둥 0.06→0.17m 돌출 ② 원인 2 — 현황실 북벽 마감판(z=13.27) · 연결 복도 북벽 판(z=13.275) · 복도 남벽 판(z=14.725)이 흰 외벽·영화관 벽과 0.02~0.025m 간격으로 겹쳐 지글거림 → 판마다 polygonOffset(-1/-2) ③ 원인 3 — 난간 기둥이 모서리(46,-43)에서 두 난간에 의해 같은 좌표로 두 번 생성(정확히 겹침) → 중복 기둥 제거 ④ 데크(야외 시야) 카메라 near 0.25→0.42 로 16비트 깊이 정밀도 1.7배 향상(20m 24→14mm · 30m 55→32mm) ⑤ 오른쪽 버튼 줄(#fabs)을 실측 폭 오름차순 피라미드로 고정 — 1인칭(59) → 앉기(76) → DKD(84) → 미래관(90) → ⚔️ 휘두르기(97) → ✨ 독도라이트(102) → 반대 변곡(104) → 경리 장부(105) → 퀘스트(114) → 보물찾기(139) → 인사 줄(166) → 해변데크에서는 1인칭 → 휘두르기 → 독도라이트 ⑥ 다른 구역(중앙홀·2층·3층·독도 섬·해식동굴 · 데이터 JSON 10종) 무변경 · build.py LAZY_VER 191→192 -->
 <!-- 🐉 👾 ⚔️ (?v=190) 독도 해식동굴 대확장 · 자연 동굴 · 몬스터 전투 · 보상 — 회장님 지시(2027-01-01 21:2x): "동굴이 너무 작아 한사람 지나 가기도 어려워 크게 확장 하고 괴물도 등장 시켜서 싸움에서 이기면 보상도 지급 해" · "동굴 모양도 복도 식으로 만들지 말고 자연 동굴로 바꿔" ① 대확장 — 칸 간격 2.4→6.6m(충돌 기준 복도 6.0m · 유기적 벽 굴곡 포함 최소 5.5m) · 천장 3.15→5.9m(요철 최소 5.52m) · 스위치·상자·출구·수정 장벽·수호 수정·미니맵·충돌·레이캐스트 전면 재좌표 · 11×11 BFS 121/121 유지 · 3인칭 카메라 3.6m 뒤·약 2.06m 위 ② 자연 해식동굴 — 소음 변위 유기적 바위 벽(InstancedMesh 2~3종 · 아래 3m 는 충돌면 ±0.22m · 위는 안쪽으로 기우는 둥근 금고) · 위로 퍼지는 자연석 기둥(90° 모서리 필렛) · 곡면 천장 곰면 돔 + 스위치·상자·출구·보스방 그로토 돔 · 종유석(끝 높이 ≥4.55m) · 석순 · 벽 밑동 바위 · 현무석 리브 아치 · 바닥 알은 물결·물웅덩이 반짝임 · 청록빛 동굴 안개 · 벽에 박힌 큰 수정 클러스터(터치 반짝임 유지) — 전부 InstancedMesh 드로우콜 최소·dokdo_low_fx=1 축소 ③ 몬스터 — 수정 골렘 · 해식 슬라임 · 번개 가오리 결정체(HP 90 · +15 DKD 1일 1회) + 수정 드래곤 군주 보스(HP 220 · +50 DKD 1일 1회) · 머리 위 HP 바+이름(14m 안) · 직접 터치 또는 「⚔️ 공격 · Attack」 문맥 단추(5.8m) · 무기 등급 피해 20/32/50/80/120 · 반격 예고 0.55s 고리→타격(일반 8~12 · 보스 16 · 1.8s 간격) · 플레이어 HP 100 바(전투 중에만) · HP 0 → 입구 귀환·100 HP · 처치 연출(무지개·금빛 파편·충격파·차임·토스트) · HUD 「👾 n/4」 · 저장 mos[0..2]·boss · 전투 FX 벽시계 만료·종료 시 정리 · LAZY_VER 189→190 -->
 <!-- ⚔️👁 (?v=189) 검기 잔상 잔류 버그 수정 + 동굴 1인칭↔3인칭 시점 단추 + 동굴 위 본관 HUD 정리 — 회장님 실기기 제보(2027-01-01 17:13·19:38): "검기가 남아 안 없어져" · "시점 버튼 없어" · ① 근본 원인: slashFxBuild 가 만든 그룹(G)을 진행 객체 u 가 몰라(u.g 없음) → slashFxStep 첫 줄 u.g.position 이 매 프레임 TypeError(조용히 삼켜짐)로 검기가 제자리에 얼어붙고, 수명이 끝나도 slashFxDispose 의 u.g.parent.remove 가 건너뛰어져 고아 그룹(초승달·빛기둥·링·별)이 장면에 영구 잔류 → u.g=G(비열거 defineProperty) 연결 + 모든 제거 경로에서 u.g·f.g 그룹을 장면에서 직접 remove(이중 안전) + 동시 검기 3개 상한(넘치면 가장 오래된 것부터 깨끗이 제거) + 벽시계(performance.now) 만료 life+0.25초(탭 숨김·프레임 정지·동굴/분점/미래관/활공 화면 전환으로 slashTick 이 멈춰도 반드시 소멸) + 구역 전환(setActiveZone)·순간이동(teleport)·모달(showOverlay)·탭 숨김(visibilitychange)·동굴 입장 때 즉시 정리(slashPurgeField) + 동굴 검기(caveSlashTick·caveSpawnSlashFx)에도 같은 수정·3개 상한·벽시계 만료·cavePurgeFx ② 동굴 우상단 「🔦 불빛」 아래 「👁 3인칭 · 3rd Person」 ↔ 「👁 1인칭 · 1st Person」 단추 — 입장 기본 1인칭 유지 · 3인칭은 본관 내 아바타(회장님 토끼+신화 성검·오라)를 동굴 씬에 잠시 빌려와 플레이어 뒤 2.45m·위 약 1.7m 추격 카메라(벽 격자 0.20m 여유로 최대 거리 당김 — 벽 밖으로 절대 안 나감) · 걷기 애니메이션(animateFigure)·오라/손 소품 틱(auraTick) 재사용 · 검기 ⚔️ 베기는 양 시점 모두 동작(3인칭은 검기를 0.40배·2.0m 앞으로 키워 보이게) · 동굴을 닫으면 아바타의 원래 부모·위치·회전·크기·보이기를 100% 복원 ③ 동굴이 열려 있는 동안 본관 HUD(#top·#chat·#near·#hint·#zoom-pill·#first-visit·#lcBar 등)를 body.cave-open CSS 로 숨겨 미니맵 뒤 KO·조이스틱 뒤 채팅이 비치지 않게(닫으면 즉시 복원) ④ ?v=188 성검 +z 앞쪽 배치·4단계 스케일업 검기·데이터 JSON 10종 무변경 · build.py LAZY_VER 188→189 -->
 <!-- ⚔️ (?v=188) 성검 앞쪽 배치·동굴 수정 베기·필드 검기 — 회장님 지시(2027-01-01 16:34~16:38): 실기기 캡처(오른손 신화 성검) "칼을 뒤에 두지 말고 앞에 위치 하게해" + "🔥 1번(동굴 베기) + 2번(어디서든 휘두르기) 둘 다 한 번에 넣기!" + "성검 아닌 다른것도 단계별로 기와 임펙트가 휘황찬란하게 커지게 해" ① 왕실 마법 손 소품 4종(실버 완드·골드 셉터·프리즘 수정봉·신화 성검)을 아바타 **앞쪽(+z)** 고정 배치 — AURA_HAND_POSE 를 팔 피벗 기준 rig 오프셋으로 바꾸고 arm 회전의 역회전(auraHandPlace)으로 매 프레임 배치 → 걷기·인사로 팔을 흔들어도 소품은 몸통(앞면 0.175)·머리(0.285)보다 앞 z≈0.22~0.54 에 뜨고, 바깥쪽 x≤−0.34 로 얼굴·선글라스·몸통을 가리지 않는다(신화 성검 잔상·후광 포함) ② 필드 필살기 「⚔️ 휘두르기」(#btn-slash · 오른쪽 단추 줄 맨 위 · body.slash-ready) — 무기를 들고 있을 때만 표시, 모달·동굴·식당 쟁반·탑승·Zen·활공·타워전경·분점·영화관에서는 숨김 · 탭 시 0.55초 쿨타임 · 오른팔 치켜들기→앞으로 크게 내려베기 스윙(slashApplyPose) · 4단계 스케일업 검기(SLASH_TIER): 실버(슬림 청백 초승달 1겹·바닥 링 1·별 8·차임음) → 골드(더 넓은 황금 초승달+잔상·별빛 링·바닥 충격파 2겹·별 14·골드 벨 화음) → 프리즘(큰 무지개 초승달 3장·회전 프리즘 링 2·무지개 프리즘 파동 2·별 24·별똥별 6·아르페지오) → 신화(초대형 무지개·황금 초승달 4장이 전방 9.6m 돌진·프리즘 링 3·프리즘 파동 2+금빛 링 2·천상 빛기둥·별 40·별똥별 14·섬광·화면 진동 120ms·신화 팡파르) · 저사양 dokdo_low_fx=1 은 단계 비율 유지·파티클/광채만 축소 ③ 1층 보물찾기 미수령 보물이 12m 안이면 "근처에 보물 반응! ✨" 토스트 + 보물 자리 빛기둥·링 펄스(slashTreasureSense) ④ 독도 해식동굴(dokdo_cave_maze.js) — 복도에 빛나는 수정 장벽 2곳(수정 기둥 7~9개+봉인 평면+후광 · 통행 차단 · 2.0m 근접 시 문맥 단추 「⚔️ 베기 · Slash」) + 출구 앞 칸에 거대 수호 수정 1개 · 무기 등급(silver/gold/prism/mythic — 없으면 기본 손빛)에 맞춘 같은 4단계 검기 이펙트·파쇄 파편 폭발·효과음 · 수정 장벽은 무기 보유 시 1방(신화는 일격 연출)·무기 없는 방문객도 2방이면 확실히 부서져 막히지 않음 · 거대 수호 수정은 신화 1방·다른 무기 2방·맨손 3방 · 보상 수정 장벽 +10 DKD(개당 1일 1회)·거대 수호 수정 +20 DKD(1일 1회) — localStorage dokdo_cave_maze_v1 의 seal/guard 필드에 날짜별 저장 · 스위치 3·보물상자 3·출구·121/121 BFS 연결성 100% 보존 ⑤ 무변경: 데이터 JSON 10종·fishing_derby.html·?v=184 퀘스트 로직·3층 연구실/미래관·tmp/gallery-pnl-safe · build.py LAZY_VER 187→188 -->
@@ -286,19 +287,23 @@
   body.in-cinema #btn-sit{padding:6px 10px;min-height:32px;font-size:11px;border-radius:12px;opacity:.88;gap:5px}
   #fabs > .fab, #greet > .fab{pointer-events:auto}
   #greet{pointer-events:none}
-  /* (?v=70) 오른쪽 단추 줄은 위에서 아래로 작은 것 → 큰 것 순서(피라미드)로 쌓는다.
-     1인칭(가장 좁음) → 앉기 → DKD → 보물찾기(가장 넓음) → 인사 줄.
-     층·방과 상관없이 같은 순서를 유지해 들쭉날쭉하지 않게 한다. */
+  /* 🧱 (?v=192) 회장님 지시 "항상 버튼은 작은게 위에 배치해" — 오른쪽 단추 줄을 실제 폭 오름차순 피라미드로 고정.
+     (390px 기준 실측: 1인칭 59 < 앉기 76 < DKD 84 < 미래관 90 < 휘두르기 97 < 독도라이트 102 < 반대 변곡 104
+      < 경리 장부 105 < 퀘스트 114 < 보물찾기 139 < 인사 줄 166)
+     → 해변데크에서는 1인칭 → ⚔️ 휘두르기 → ✨ 독도라이트, 중앙홀에서는 1인칭 → (앉기) → DKD → 휘두르기 → 퀘스트 → 보물찾기. */
   #fabs > #btn-view{order:0}
-  /* 🔮 (?v=110) 3F 반대 변곡 단추 — 피라미드 두 번째(1인칭 바로 아래). 3층에서만 보인다. */
-  #fabs > #btn-fi{order:2}
-  /* 🔮 (?v=137) 3F 유리 돔 미래관 단추 — 3층+PIN 인증에서만. 반대 변곡 아래·제일 넓게(피라미드) */
+  #fabs > #btn-sit{order:1}
+  #fabs > #btn-dkd{order:2}
   #fabs > #btn-fh{order:3}
-  #fabs > #btn-dkd{order:4}
-  #fabs > #btn-quest{order:5}   /* 📜 (?v=184) 일일 탐험 퀘스트 — DKD(82px) 아래 · 보물찾기(139px) 위 */
-  #fabs > #btn-sit{order:6}
-  #fabs > #btn-treasure{order:7}
-  #fabs > #greet{order:8}
+  /* ⚔️ (?v=192) 휘두르기(97px) — 1인칭(59) 아래 · 독도라이트(102)·퀘스트(114) 위 (v188 의 order:-1 맨 위를 폭 순서로 교정) */
+  #fabs > #btn-slash{order:4}
+  #fabs > #btn-dokdolight{order:5}
+  /* 🔮 (?v=110) 3F 반대 변곡 단추 — 3층에서만 보인다. */
+  #fabs > #btn-fi{order:6}
+  #fabs > #btn-acct{order:7}
+  #fabs > #btn-quest{order:8}   /* 📜 (?v=184) 일일 탐험 퀘스트 — 1층 중앙홀에서만 */
+  #fabs > #btn-treasure{order:9}
+  #fabs > #greet{order:10}
   .fab{border:0;cursor:pointer;font-family:inherit;font-weight:700;color:var(--ink);
     background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-radius:14px;padding:9px 13px;font-size:12.5px;
     box-shadow:var(--shadow);display:flex;align-items:center;gap:7px;transition:transform .12s ease}
@@ -321,8 +326,7 @@
      (?v=161) 회장님 지시 "화면에 필요없는 단추 독도라이트 삭제" — 1층 실내(중앙홀·전시실)에서는
      숨기고, 200층 타워가 실제로 보이는 야외 해변데크(body.ddl-deck · twOnDeck())에서만 보인다.
      타워 전경(드론 뷰)은 기존 #ddlTv 단추로 그대로 조작한다. */
-  /* (?v=174) 작은 단추 위 · 큰 단추 아래 — 1인칭(59px)이 위(order 0), ✨ 독도라이트(102px)가 맨 아래(order 1) */
-  #fabs > #btn-dokdolight{order:1}
+  /* (?v=174) 작은 단추 위 · 큰 단추 아래 — (?v=192) order 는 위 피라미드 표에서 한 곳으로 모았다(여기서는 모양만). */
   #btn-dokdolight{display:none;pointer-events:auto;border:1.2px solid rgba(201,162,39,.85);background:linear-gradient(140deg,#0c1a2c,#19304a);
     color:#f6e3a3;font-size:11.5px;padding:8px 11px;border-radius:13px;box-shadow:var(--shadow);white-space:nowrap}
   body.ddl-deck #btn-dokdolight{display:flex}
@@ -4960,8 +4964,7 @@
   body.q-lowfx #caveAct, body.q-lowfx #caveWin, body.q-lowfx #caveQuiz, body.q-lowfx #caveVignette.aggro, body.q-lowfx #caveVignette.aggroBoss{animation:none!important}
   body.q-lowfx #caveConfetti{display:none}
   @media (max-width:380px){#caveStick{width:104px;height:104px;left:14px}#caveStickKnob{width:44px;height:44px}#caveMini{width:82px;height:82px}#caveAct{font-size:12px;padding:11px 12px;min-width:112px}}
-  /* ══ ⚔️ (?v=188) 어디서든 휘두르기 필살기 — 오른쪽 단추 줄 맨 위 작은 알약(무기 들었을 때만) ══ */
-  #fabs > #btn-slash{order:-1}
+  /* ══ ⚔️ (?v=188) 어디서든 휘두르기 필살기 — 오른쪽 단추 줄 피라미드의 자기 자리(order:4 · ?v=192 에서 폭 97px 순서로 이동) ══ */
   #btn-slash{display:none;background:linear-gradient(140deg,#2a1b55,#5b2a86 52%,#b8860b);color:#fff7d6;border:1px solid rgba(255,215,120,.92);
     font-weight:900;padding:7px 12px;font-size:12px;line-height:1.2;letter-spacing:-.1px;
     box-shadow:0 0 0 1px rgba(255,215,120,.25),0 4px 14px rgba(0,0,0,.42),0 0 16px rgba(255,190,80,.35)}
@@ -24654,8 +24657,11 @@
     var cam = state.camera;
     /* 🏢 고층(120F·200F) 바닥 지글거림 방지 — 깊이 버퍼 정밀도를 높이기 위해 near 를 올린다.
        (2026-12-06 ?v=69 지시: 713m 높이 바닥이 흔들린다 · 폰 16비트 깊이 버퍼)
-       16비트 기준 20m 거리 정밀도: near 0.1 → 61mm, near 0.7 → 7.6mm 로 좋아진다. */
-    var wantNear = (state.floor === 200) ? 1.3 : ((state.floor === 120) ? 1.15 : 0.25);
+       16비트 기준 20m 거리 정밀도: near 0.1 → 61mm, near 0.7 → 7.6mm 로 좋아진다.
+       (?v=192) 해변 데크(야외 시야)도 near 0.25 → 0.42 — 16비트 정밀도가 거리에 비례해 나빠져 20m 24mm·30m 55mm 로
+       떨어지던 것을 14mm·32mm 로 높인다(1층 건물 외벽·파사드가 20~60m 밖에서 지글거리던 원인 완화). */
+    var wantNear = (state.floor === 200) ? 1.3 : ((state.floor === 120) ? 1.15
+      : (((typeof TW !== 'undefined' && TW.deckMode) ? 0.42 : 0.25)));
     if (Math.abs(cam.near - wantNear) > 0.001) { cam.near = wantNear; cam.updateProjectionMatrix(); }
     /* 🏙️ 타워 외관 전경 시점(검증·관람용) — state.towerCam 이 있으면 그 자리에 고정 */
     if (state.towerCam) {
@@ -45031,6 +45037,12 @@
     var cSouth = new THREE.Mesh(new THREE.PlaneGeometry(southLen, C.h), navy);
     cSouth.position.set(C.x0 + southLen / 2, C.h / 2, C.z1 - 0.025);
     cSouth.rotation.y = Math.PI; scene.add(cSouth);
+    /* 🧱 (?v=192) 마감 판이 흰 외벽·영화관 벽과 0.02~0.025m 간격으로 겹쳐 폰 깊이 버퍼에서 지글거리던 것 —
+       판을 앞으로 미는 polygonOffset(-1/-2)으로 겹침 순서를 못박는다(흰 외벽 0 < 복도 판 -1 < 영화관 벽 앞 판 -2). */
+    cNorth.material = navy.clone();
+    cNorth.material.polygonOffset = true; cNorth.material.polygonOffsetFactor = -1; cNorth.material.polygonOffsetUnits = -1;
+    cSouth.material = navy.clone();
+    cSouth.material.polygonOffset = true; cSouth.material.polygonOffsetFactor = -2; cSouth.material.polygonOffsetUnits = -2;
     /* 영화관 동벽 모서리 틈(x 17.25~17.65) 막이 */
     var cFill = new THREE.Mesh(new THREE.BoxGeometry(0.46, C.h, 0.46), navy);
     cFill.position.set(17.45, C.h / 2, 14.9); scene.add(cFill);
@@ -45048,8 +45060,10 @@
       doors: [{ at: 14.0, w: 1.5, h: R.door.h }] });
     buildWallRun({ axis: 'x', at: R.z1, from: R.x0, to: R.x1, h: R.h, mat: navy, baseMat: goldDeep });
     buildWallRun({ axis: 'z', at: R.x1, from: R.z0, to: R.z1, h: R.h, mat: navy, baseMat: goldDeep });
-    /* 북벽 — 기존 농축산물 전시실 남쪽 벽(z=13 · 안쪽 면 13.25) 앞 네이비 마감 판 */
-    var nWall = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.h), navy);
+    /* 북벽 — 기존 농축산물 전시실 남쪽 벽(z=13 · 안쪽 면 13.25) 앞 네이비 마감 판
+       (?v=192) 흰 외벽면(13.25)과 0.02m 간격 → polygonOffset(-1)으로 판이 항상 앞에 오게 고정 */
+    var nWall = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0 - 0.5, R.h), navy.clone());
+    nWall.material.polygonOffset = true; nWall.material.polygonOffsetFactor = -1; nWall.material.polygonOffsetUnits = -1;
     nWall.position.set((R.x0 + R.x1) / 2, R.h / 2, R.z0 + 0.02); scene.add(nWall);
 
     /* 바닥 (?v=129) — 다크 네이비 무광 매트 타일(roughness 0.88 · metalness 0.04) · 금빛 원형 문장 · 입구 안내 띠

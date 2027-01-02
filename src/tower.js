@@ -2731,6 +2731,7 @@ function buildSeasideDeck() {
   }
 
   /* ③ 유리 난간 — 금장 기둥 + 강화유리 + 금장 손잡이 */
+  var railPostSeen = {};   /* 🧱 (?v=192) 두 난간이 맞닿는 모서리(46,-43)에 같은 기둥을 두 번 세워 정확히 겹치던 중복 제거 */
   function rail(x0, z0, x1, z1) {
     var len = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     var ry = Math.atan2(x1 - x0, z1 - z0);
@@ -2746,6 +2747,9 @@ function buildSeasideDeck() {
     for (var i = 0; i <= n; i++) {
       var t = i / n;
       var px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t;
+      var pkey = px.toFixed(2) + ',' + pz.toFixed(2);
+      if (railPostSeen[pkey]) continue;
+      railPostSeen[pkey] = 1;
       g.add(twBox(0.11, 1.2, 0.11, px, DECK_Y + 0.6, pz, M.brass));
     }
     state.colliders.push({ type: 'box', x: cx, z: cz, hw: Math.abs(x1 - x0) / 2 + 0.12, hd: Math.abs(z1 - z0) / 2 + 0.12, level: 1 });
@@ -4535,6 +4539,15 @@ function buildPodiumFacade() {
   stoneMat.map = stoneTex.clone();
   stoneMat.map.needsUpdate = true;
   stoneMat.map.repeat.set(10, 2);
+  /* 🧱 (?v=192) 회장님 제보 "하얀벽이 움직여" — 폰 16비트 깊이 버퍼에서 0.06~0.2m 차이는 30m 밖에서 깊이 판정이 뒤집혀
+     흰 외벽·금장 띠·기둥·파사드가 서로 비집고 나와 깜빡인다(16비트 정밀도: 30m 55mm · 40m 98mm · 60m 220mm).
+     → 겹침 순서를 polygonOffset 레이어로 못박는다: 흰 외벽(0) < 석재 파사드(-1) < 금장 띠(-2) < 세로 기둥(-3).
+     동시에 실제 간격도 넓힌다 — 띠 0.10→0.18m · 기둥 0.06→0.17m 돌출. */
+  stoneMat.polygonOffset = true; stoneMat.polygonOffsetFactor = -1; stoneMat.polygonOffsetUnits = -1;
+  var bandMat = M.champagne.clone();
+  bandMat.polygonOffset = true; bandMat.polygonOffsetFactor = -2; bandMat.polygonOffsetUnits = -2;
+  var pillarMat = M.brass.clone();
+  pillarMat.polygonOffset = true; pillarMat.polygonOffsetFactor = -3; pillarMat.polygonOffsetUnits = -3;
 
   // 동쪽 면(x=46.2) — 데크 산책로에서 보이는 긴 벽
   var east = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7.6, 57), stoneMat);
@@ -4544,14 +4557,14 @@ function buildPodiumFacade() {
   var north = new THREE.Mesh(new THREE.BoxGeometry(102, 7.6, 0.5), stoneMat);
   north.position.set(-5, 3.8, -44.2);
   g.add(north);
-  // 금장 띠 — 상단 파라펫 · 중간 몰딩
+  // 금장 띠 — 상단 파라펫 · 중간 몰딩 (석재 앞면 46.45·-44.45 보다 0.18m 앞으로)
   [[0.22, 7.4], [0.12, 4.6]].forEach(function (b) {
-    g.add(twBox(0.7, b[0], 57, 46.2, b[1], -15.5, M.champagne));
-    g.add(twBox(102, b[0], 0.7, -5, b[1], -44.2, M.champagne));
+    g.add(twBox(0.7, b[0], 57, 46.28, b[1], -15.5, bandMat));
+    g.add(twBox(102, b[0], 0.7, -5, b[1], -44.28, bandMat));
   });
-  // 동쪽 면 세로 금장 기둥
+  // 동쪽 면 세로 금장 기둥 (석재 앞면보다 0.17m 앞으로)
   for (var z = -42; z <= 11; z += 7.5) {
-    g.add(twBox(0.62, 7.4, 0.24, 46.2, 3.7, z, M.brass));
+    g.add(twBox(0.62, 7.4, 0.24, 46.31, 3.7, z, pillarMat));
   }
   /* 🧱 (?v=189) 회장님 제보 "하얀 벽이 떨리는 현상" — 데크에서 보이는 1층 외벽 파사드 위 은은한 창 불빛 평면이
      벽면과 0.03m 밖에 있어 모바일(16비트 깊이 버퍼)에서 Z-파이팅으로 떨렸다.
