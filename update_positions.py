@@ -33,11 +33,32 @@
   python3 metaverse-gallery/update_positions.py            # 시세·목표 감시 갱신 + 경보 기록
   python3 metaverse-gallery/update_positions.py --ack      # 쌓인 경보를 모두 '확인함'으로 표시
   python3 metaverse-gallery/update_positions.py --reseed-guards   # 목표·손절선을 guardrails 파일 값으로 다시 채움
+
+🛠️ NG·OI 정비 1단계 (2026-12-23)
+- 고정 월물 계약(CONTRACT_YAHOO)은 그 고정 티커 하나만 조회한다. NG=F 같은 연속선(최선월)으로
+  폴백하지 않는다 — 1월물(NGF27) 자리에 2월물(NGG27·3.15)이 들어가던 사고 방지.
+- 조회 실패: price=None, quote_status='missing', 직전 정상값은 last_price/last_asof 에 보존.
+- 만기(CONTRACT_LTD, KST 날짜 > LTD): contract_expired=true·quote_status='expired'·
+  guard_status='expired_hold' — 시세 갱신·목표·손절 경보를 멈추고 마지막 정산가를 고정하며
+  position_alerts.json 에 1회성 만기 경보를 남긴다. 자동 이월은 하지 않는다.
+- 기록 필드: price_source='fixed_contract' / quote_status='ok'|'missing'|'expired' /
+  contract_ltd / contract_expired.
+
+🛠️ 보유 월물 고정 시세 복원 (2027-01-02)
+- HEJ27(돈육 27.04)·GCJ27(골드 27.04)을 CONTRACT_YAHOO 에 등록해 항상 HEJ27.CME·GCJ27.CMX
+  고정 월물만 조회한다. 일시 조회 실패 시 HE=F·GC=F 같은 다른 월물로 폴백하지 않는다.
+
+🗑️ 1층 제외 종목 (2026-12-24 · 회장님 지시)
+- positions.json 상단 `excluded_1f_roots`(예: ["NG"])에 적힌 종목 뿌리는 1층 매매 게시판에서 뺀다.
+  천연가스(NGF27)는 1층 게시판에서 제외하고 3층 연구소(lab_research.json)에서만 추세 추적한다.
+- 매 실행 때 positions.json 에 그 종목이 다시 있으면 지우고, 3F 「회장님 지시」 동기화(labord*)도
+  1층으로 다시 올리지 않는다. 합계·승패·경보 계산에서도 제외된다.
 """
 import argparse
 import json
 import os
 import re
+import sys
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -65,6 +86,33 @@ CONTRACT_YAHOO = {
     "CLF27": "CLF27.NYM",
     "CLG27": "CLG27.NYM",
     "HEG27": "HEG27.CME",
+    # (2027-01-02) 보유 월물 고정 시세 — HEJ27 이 HE=F 근월물(55.70)로 새던 사고 수정.
+    "HEJ27": "HEJ27.CME",
+    # (2027-01-02) GCJ27 도 같은 사고로 GC=F(근월물)로 되돌아가던 것 복원.
+    "GCJ27": "GCJ27.CMX",
+}
+
+# (2026-12-23 · NG·OI 정비) 고정 월물 공식 최종거래일(LTD, 미국 날짜 기준).
+#   KST 날짜가 LTD 다음 날이 되면 그 계약은 만기다 — 시세 갱신을 멈추고 `expired_hold`로 둔다.
+#   1층은 자동 이월하지 않는다(사용자 결정 영역). 어떤 경우에도 다음 월물 시세로 바꾸지 않는다.
+CONTRACT_LTD = {
+    "GCG27": "2027-02-24",
+    "PAH27": "2027-03-29",
+    "NGF27": "2026-12-29",
+    "NGG27": "2027-01-27",
+    "6SH27": "2027-03-15",
+    "6CH27": "2027-03-15",
+    "6AH27": "2027-03-15",
+    "ZNH27": "2027-03-19",
+    "ZWH27": "2027-03-12",
+    "CLF27": "2026-12-21",
+    "CLG27": "2027-01-20",
+    "HEG27": "2027-02-12",
+    "BTCF27": "2027-01-29",
+    "BTCG27": "2027-02-26",
+    "ESH27": "2027-03-19",
+    "GCJ27": "2027-04-28",
+    "HEJ27": "2027-04-14",
 }
 
 GUARD_FIELDS = ("target1", "target2", "stop_loss")
@@ -152,6 +200,30 @@ def lab_root(sym) -> str:
         return t.split("=", 1)[0]
     m = re.match(r"^(.+?)([FGHJKMNQUVXZ])(\d{2})$", t)
     return m.group(1) if m else t
+
+
+def excluded_1f_roots(data):
+    """1층 매매 게시판에서 제외할 종목 뿌리 — positions.json 상단 excluded_1f_roots (예: ["NG"])."""
+    return {str(x).upper().strip() for x in ((data or {}).get("excluded_1f_roots") or []) if str(x).strip()}
+
+
+def filter_excluded_1f(data):
+    """1층 제외 종목(천연가스 NG 등)을 positions 에서 걷어낸다. 걷어낸 id 목록을 돌려준다."""
+    roots = excluded_1f_roots(data)
+    if not roots:
+        return []
+    kept, removed = [], []
+    for p in data.get("positions", []):
+        if not isinstance(p, dict):
+            continue
+        root = lab_root(p.get("contract") or p.get("id") or p.get("ticker"))
+        if root in roots:
+            removed.append(str(p.get("id") or p.get("contract") or root))
+            continue
+        kept.append(p)
+    if removed:
+        data["positions"] = kept
+    return removed
 
 
 def parse_lab_title(title):
@@ -284,6 +356,7 @@ def sync_lab_orders(data: dict, orders: list, slots: dict, now_date: str) -> dic
     """
     notes = {"added": [], "removed": [], "kept": []}
     positions = data.setdefault("positions", [])
+    excluded = excluded_1f_roots(data)
 
     def find(root):
         for p in positions:
@@ -294,6 +367,9 @@ def sync_lab_orders(data: dict, orders: list, slots: dict, now_date: str) -> dic
     for o in orders:
         root = lab_root(o["symbol"])
         if not root:
+            continue
+        if root in excluded:
+            notes["kept"].append(f"{root} 1층 제외 종목 — 3층 연구소에서만 추세 추적")
             continue
         p = find(root)
         if p is not None and is_closed(p):
@@ -347,6 +423,70 @@ def fetch_yahoo_price(symbol: str):
         closes = [c for c in data["chart"]["result"][0]["indicators"]["quote"][0].get("close", []) if c is not None]
         price = closes[-1] if closes else None
     return float(price) if price is not None else None
+
+
+def contract_ltd_of(contract):
+    """고정 월물 공식 최종거래일(미국 날짜 ISO) — 표에 없으면 None."""
+    return CONTRACT_LTD.get(str(contract or "").upper().strip())
+
+
+def is_contract_expired(contract, now_dt):
+    """(2026-12-23) KST 날짜가 LTD 다음 날이면 만기다 — (expired: bool, ltd: str|None)."""
+    ltd = contract_ltd_of(contract)
+    if not ltd:
+        return False, None
+    try:
+        ltd_date = datetime.strptime(ltd, "%Y-%m-%d").date()
+    except ValueError:
+        return False, None
+    return now_dt.date() > ltd_date, ltd
+
+
+def fixed_candidates(contract, pos):
+    """(2026-12-23) 시세 후보 목록.
+
+    · 계약이 CONTRACT_YAHOO 에 있으면 **고정 월물 티커 하나만** 조회한다.
+      price_key/ticker(NG=F 연속 최선월)로 폴백하지 않는다 — 1월물 자리에 2월물이 들어가는 사고 방지.
+    · 그 밖(3F 지시 등)은 기존처럼 price_key → ticker 순서.
+    """
+    c = str(contract or "").upper().strip()
+    if c in CONTRACT_YAHOO:
+        return [CONTRACT_YAHOO[c]]
+    out = []
+    if pos.get("price_key"):
+        out.append(pos["price_key"])
+    if pos.get("ticker"):
+        out.append(pos["ticker"])
+    return out
+
+
+def build_expiry_alert(pos: dict, now_label: str, now_date: str) -> dict:
+    """만기된 1층 고정 월물 포지션 — 1회성 ‘청산/이월 결정 필요’ 경보."""
+    pid = pos.get("id") or pos.get("contract")
+    name = pos.get("name") or pid
+    ltd = contract_ltd_of(pos.get("contract") or pid)
+    return {
+        "id": f"{pid}-contract_expired-{now_date}",
+        "at": now_label,
+        "date": now_date,
+        "position_id": pid,
+        "contract": pos.get("contract"),
+        "name": name,
+        "side": pos.get("side", "buy"),
+        "kind": "contract_expired",
+        "from_status": pos.get("guard_status") or "",
+        "to_status": "expired_hold",
+        "level_name": None,
+        "level": None,
+        "price": pos.get("price"),
+        "entry_price": pos.get("entry_price"),
+        "return_pct": pos.get("return_pct"),
+        "pnl_usd": pos.get("pnl_usd"),
+        "distance_pct": None,
+        "message": (f"1층 {name}({pid}) {pos.get('contract')} 만기(LTD {ltd}) — 청산/이월 결정 필요"
+                    f" (자동 이월 안 함 · 마지막 정산가 {pos.get('price')})"),
+        "ack": False,
+    }
 
 
 def price_decimals(entry_price: float) -> int:
@@ -894,6 +1034,22 @@ def ack_all() -> int:
     return n
 
 
+def _hazard_for_position(pos):
+    """⚠️ (?v=140) 후보 2 위험도 지표(10일 내 반대 변곡 위험률, hazard_10d) — 표시 전용 참고 필드.
+
+    trading/hazard_indicator.py 의 M1_S(2017~2026 적합)로 계산한다.
+    어떤 오류가 나도 None 을 돌려주기만 하고, 시세·수익률·본절 보호·경보 로직은 그대로 진행한다.
+    """
+    try:
+        hz_dir = os.path.join(ROOT, "trading")
+        if hz_dir not in sys.path:
+            sys.path.insert(0, hz_dir)
+        import hazard_indicator  # noqa: E402 — 선택 모듈(실패해도 아래 try/except)
+        return hazard_indicator.estimate_for_position(pos)
+    except Exception:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(description="1층 수익율 판넬 시세·목표/손절선 자동 감시")
     ap.add_argument("--ack", action="store_true", help="쌓인 목표·손절선 경보를 모두 '확인함'으로 표시")
@@ -912,12 +1068,28 @@ def main():
     with open(src, "r", encoding="utf-8") as f:
         data = json.load(f)
 
+    # (2026-12-24) 1층 제외 종목(천연가스 NG) — positions.json 상단 excluded_1f_roots 로 필터
+    removed_excluded = filter_excluded_1f(data)
+
     guardrails = load_guardrails()
     alerts_data = load_alerts()
     existing_alert_keys = {(a.get("id"), a.get("to_status")) for a in alerts_data.get("alerts", [])}
+    # (2026-12-23) 만기 경보는 포지션당 1회만 — 같은 포지션의 contract_expired 경보가 이미 있으면 다시 내지 않는다
+    existing_expiry_ids = {a.get("position_id") for a in alerts_data.get("alerts", [])
+                           if a.get("kind") == "contract_expired"}
 
-    now_label = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
-    now_date = datetime.now(KST).strftime("%Y-%m-%d")
+    now_dt = datetime.now(KST)
+    now_label = now_dt.strftime("%Y-%m-%d %H:%M KST")
+    now_date = now_dt.strftime("%Y-%m-%d")
+
+    # 1층에서 걷어낸 종목의 미확인 경보가 남아 있으면 '자동 확인'으로 닫는다(쌓인 알림 방지)
+    if removed_excluded:
+        removed_set = {str(x).upper() for x in removed_excluded}
+        for a in alerts_data.get("alerts", []):
+            if not a.get("ack") and str(a.get("position_id") or "").upper() in removed_set:
+                a["ack"] = True
+                a["ack_at"] = now_label
+                a["ack_note"] = "1층 제외 종목 — 자동 확인"
 
     # (?v=92) 3F 「👑 회장님 지시」 먼저 반영 — 이번 실행에서 새로 들어온 종목도 바로 시세를 받는다
     lab_orders = fetch_lab_orders()
@@ -935,17 +1107,50 @@ def main():
     new_alerts = []
     seeded = {}
     breakeven_count = 0
+    missing_ids = []
 
     for pos in data.get("positions", []):
         closed_pos = is_closed(pos)          # (?v=128) 수익·손절 종료 종목
         contract = pos.get("contract") or pos.get("id")
-        candidates = []
-        if contract in CONTRACT_YAHOO:
-            candidates.append(CONTRACT_YAHOO[contract])
-        if pos.get("price_key"):
-            candidates.append(pos["price_key"])
-        if pos.get("ticker"):
-            candidates.append(pos["ticker"])
+        c_upper = str(contract or "").upper().strip()
+        fixed_contract = c_upper in CONTRACT_YAHOO
+        expired, ltd = is_contract_expired(contract, now_dt)
+        if fixed_contract and ltd:
+            pos["contract_ltd"] = ltd
+        if fixed_contract:
+            pos["price_source"] = "fixed_contract"
+
+        # (2026-12-23) 만기된 고정 월물 — 시세 갱신·목표·손절 경보 중단, 마지막 정산가 고정.
+        #   1층은 자동 이월하지 않는다(어떤 경우에도 NGG27 같은 다른 월물 시세로 바꾸지 않음).
+        if fixed_contract and expired and not closed_pos:
+            pos["contract_expired"] = True
+            pos["quote_status"] = "expired"
+            if pos.get("price") is not None:
+                pos.setdefault("last_price", pos.get("price"))
+            if pos.get("asof") is not None:
+                pos.setdefault("last_asof", pos.get("asof"))
+            pos["guard_status"] = "expired_hold"
+            pos["guard_detail"] = "만기 — 청산/이월 대기(시세 갱신·목표·손절 경보 중단)"
+            pos["guard_asof"] = now_label
+            pid = pos.get("id") or contract
+            if pid not in existing_expiry_ids:
+                exp_alert = build_expiry_alert(pos, now_label, now_date)
+                new_alerts.append(exp_alert)
+                existing_expiry_ids.add(pid)
+                existing_alert_keys.add((exp_alert["id"], exp_alert["to_status"]))
+            pnl = pos.get("pnl_usd")
+            if pnl is not None:
+                total_pnl += float(pnl)
+                if pnl >= 0:
+                    wins += 1
+                else:
+                    losses += 1
+            continue
+        if fixed_contract:
+            pos["contract_expired"] = False
+
+        # (2026-12-23) 고정 월물은 고정 티커 하나만 후보 — NG=F 같은 연속선으로 폴백하지 않는다
+        candidates = fixed_candidates(contract, pos)
 
         live_price = None
         used_sym = None
@@ -967,10 +1172,23 @@ def main():
             pos["price"] = live_price
             pos["asof"] = now_label
             pos["price_symbol"] = used_sym
+            if fixed_contract:
+                pos["quote_status"] = "ok"
             if not closed_pos:
                 diff = (live_price - ep) if pos.get("side", "buy") == "buy" else (ep - live_price)
                 pos["return_pct"] = round((diff / ep) * 100, 2)
                 pos["pnl_usd"] = round(diff * float(pos.get("multiplier", 1)), 2)
+        elif fixed_contract and not closed_pos:
+            # 고정 월물 조회 실패 — 다른 월물 숫자를 표시하지 않는다. 직전 정상값은 last_price/last_asof 에 보존.
+            if pos.get("price") is not None:
+                pos["last_price"] = pos.get("price")
+            if pos.get("asof") is not None:
+                pos["last_asof"] = pos.get("asof")
+            pos["price"] = None
+            pos["return_pct"] = None
+            pos["pnl_usd"] = None
+            pos["quote_status"] = "missing"
+            missing_ids.append(pos.get("id") or contract)
 
         # (?v=128) 종료 종목 — 현재가·asof 만 최신 시세로 갱신하고, 종료 시점에 저장된
         #   확정 return_pct·pnl_usd·close_type 은 고정 보존한다. 손절·본절 경보와 MFE/MAE,
@@ -1042,12 +1260,22 @@ def main():
                     new_alerts.append(bev_stop)
                     existing_alert_keys.add(key)
 
-        pnl = float(pos.get("pnl_usd", 0.0))
-        total_pnl += pnl
-        if pnl >= 0:
-            wins += 1
-        else:
-            losses += 1
+        # ⚠️ (?v=140) 후보 2 위험도 지표(10일 내 반대 변곡 위험률) — 실보유 참고 필드로만 병기.
+        #   · 계산 오류가 나더라도 기존 positions.json 수익율·본절 보호·경보 로직은 절대 중단되지 않게.
+        try:
+            hz = _hazard_for_position(pos)
+            if hz is not None:
+                pos["hazard_10d"] = hz
+        except Exception:
+            pass
+
+        pnl = pos.get("pnl_usd")
+        if pnl is not None:
+            total_pnl += float(pnl)
+            if float(pnl) >= 0:
+                wins += 1
+            else:
+                losses += 1
 
     data["asof"] = now_label
     data["generated_at"] = now_label
@@ -1096,6 +1324,11 @@ def main():
     )
     if seeded:
         print(f"   seeded guards: {json.dumps(seeded, ensure_ascii=False)}")
+    if removed_excluded:
+        print(f"   🗑️ 1층 제외 종목 필터: {', '.join(removed_excluded)}"
+              f" (excluded_1f_roots={sorted(excluded_1f_roots(data))})")
+    if missing_ids:
+        print(f"   ⚠️ 고정 월물 시세 없음(다른 월물로 폴백 안 함): {', '.join(sorted(set(missing_ids)))}")
     if lab_notes is not None:
         print(f"   3F 지시 동기화: {json.dumps(lab_notes, ensure_ascii=False)}")
     for a in new_alerts:
