@@ -1,8 +1,8 @@
-/* stock_hall.js — ?v=200 1단계-B 지연 로딩 청크 · 원본 src/stock_hall.js · build.py 가 생성(직접 수정하지 말 것) */
+/* stock_hall.js — ?v=201 1단계-B 지연 로딩 청크 · 원본 src/stock_hall.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
-var $ = G.$; var state = G.state; var toast = G.toast; var showOverlay = G.showOverlay; var hideOverlay = G.hideOverlay; var maxAniso = G.maxAniso; var labLocked = G.labLocked; var labRequireAdmin = G.labRequireAdmin; var teleport = G.teleport; var setActiveZone = G.setActiveZone;
+var $ = G.$; var state = G.state; var toast = G.toast; var showOverlay = G.showOverlay; var hideOverlay = G.hideOverlay; var maxAniso = G.maxAniso; var labLocked = G.labLocked; var labRequireAdmin = G.labRequireAdmin; var teleport = G.teleport; var setActiveZone = G.setActiveZone; var animateFigure = G.animateFigure;
 /* ════════════════════════════════════════════════════════════════════════
    🏛️ (?v=196) 독도국제무역 · 국내상품관 (Domestic & Equity Hall)
    ────────────────────────────────────────────────────────────────────────
@@ -81,7 +81,8 @@ var SH3 = {
   built: false, open: false, scene: null, camera: null, pick: [], items: [],
   player: { x: 0, z: 4.6, yaw: Math.PI, pitch: 0.02 },
   stick: { x: 0, y: 0, active: false }, keys: {}, drag: null, bob: 0,
-  elapsed: 0, raycaster: null, ptr: null, domBound: false
+  elapsed: 0, raycaster: null, ptr: null, domBound: false,
+  view: 0, near: null, av: null, avSpeed: 0, avPrevX: 0, avPrevZ: 0, avWalk: 0   /* 👁 (?v=201) 0=1인칭(기본) · 1=3인칭(내 아바타 추격) */
 };
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -299,12 +300,30 @@ function shWrap(c, text, maxW, maxLines) {
   return lines;
 }
 
-function shCanvasTex(w, h, draw, noAniso) {
+/* 🧊 (?v=201) 캔버스 → DataTexture — 안드로이드(삼성 인터넷)가 메모리 압박 때 2D 캔버스 저장소를 비워
+   CanvasTexture 가 새까맣게 변하던 사고(2026-12-09 토끼 얼굴 · 2027-01-02 국내상품관 1F 정전)를 원천 차단한다.
+   픽셀을 한 번 getImageData 로 떠서 DataTexture 로 넘기고 캔버스는 곧바로 버린다 → 캔버스 회수와 무관하게
+   100% 유지 · needsUpdate 재업로드도 같은 픽셀 데이터라 항상 정상.
+   scale(0<k<1) 을 주면 논리 좌표(w×h) 그대로 그리되 실제 픽셀만 줄여 GPU·메모리를 아낀다. */
+function shCanvasTex(w, h, draw, noAniso, scale) {
+  var k = (scale && scale > 0 && scale < 1) ? scale : 1;
+  var aw = Math.max(2, Math.round(w * k)), ah = Math.max(2, Math.round(h * k));
   var cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
+  cv.width = aw; cv.height = ah;
   var c = cv.getContext('2d');
+  if (k !== 1) { try { c.scale(aw / w, ah / h); } catch (eSc) {} }
   draw(c, w, h);
-  var tex = new THREE.CanvasTexture(cv);
+  var tex = null;
+  try {
+    var img = c.getImageData(0, 0, aw, ah);
+    tex = new THREE.DataTexture(new Uint8Array(img.data.buffer), aw, ah, THREE.RGBAFormat);
+    tex.flipY = true;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = true;
+  } catch (eDt) {
+    tex = new THREE.CanvasTexture(cv);
+  }
   tex.encoding = THREE.sRGBEncoding;
   if (!noAniso) { try { tex.anisotropy = maxAniso; } catch (e) {} }
   tex.needsUpdate = true;
@@ -648,7 +667,7 @@ function shTextTex(lines, opt) {
       shFitText(c, L.t, (opt.align === 'left') ? 24 : W / 2, y + px / 2 + 2, px, lim, L.w || 800);
       y += px;
     }
-  });
+  }, false, opt.scale);
 }
 
 /* ── 연결 통로 (본관 1층 ↔ 국내상품관 중앙홀) ──────────────────────────── */
@@ -1989,6 +2008,9 @@ function shInjectDom() {
     '#shLabNav button:active{transform:scale(.96)}',
     '#shLabLift{border-color:rgba(120,220,255,.65)!important;color:#d9f4ff!important}',
     '#shLabMain3F{border-color:rgba(255,215,122,.8)!important;color:#fff3c4!important}',
+    /* 👁 (?v=201) 1인칭/3인칭 전환 단추 — 우측 열 맨 위(가장 좁은 단추) */
+    '#shLabView{min-width:58px;padding:7px 11px!important;font-size:11px!important;border-color:rgba(140,220,180,.7)!important;color:#d8ffe9!important;background:rgba(8,26,22,.86)!important}',
+    '#shLabView.on{border-color:rgba(255,215,122,.9)!important;color:#fff3c4!important}',
     '#shLabStick{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:rgba(14,24,44,.55);border:2px solid rgba(140,180,230,.4);pointer-events:auto;touch-action:none}',
     '#shLabKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(201,162,39,.85);box-shadow:0 4px 14px rgba(0,0,0,.45)}',
     '#shLabHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));font-size:11px;font-weight:800;color:#cfe0f4;background:rgba(8,16,30,.68);border-radius:999px;padding:6px 12px;white-space:nowrap}',
@@ -2010,7 +2032,8 @@ function shInjectDom() {
   var root = document.createElement('div');
   root.id = 'shLabRoot'; root.className = 'hidden';
   root.innerHTML = '<div id="shLabTop"><span class="shl-chip">🔒 회장님 전용 · PIN 인증 기기</span><b>🏛️ 국내상품관 3F · 주식 변곡 연구실</b></div>'
-    + '<div id="shLabNav"><button id="shLabLift" type="button">🛗 엘리베이터</button><button id="shLabMain3F" type="button">← 본관 3F</button><button id="shLabExit" type="button">← 1층 국내상품관으로</button></div>'
+    /* 👁 (?v=201) 우측 단추 열 — 폭 오름차순(맨 위가 제일 작은 단추): 1인칭/3인칭 → ← 본관 3F → 🛗 엘리베이터 → ← 1층 국내상품관으로 */
+    + '<div id="shLabNav"><button id="shLabView" type="button" title="1인칭 ↔ 3인칭 시점 전환">3인칭</button><button id="shLabMain3F" type="button">← 본관 3F</button><button id="shLabLift" type="button">🛗 엘리베이터</button><button id="shLabExit" type="button">← 1층 국내상품관으로</button></div>'
     + '<div id="shLabStick"><div id="shLabKnob"></div></div>'
     + '<button id="shLabAct" type="button"></button>'
     + '<div id="shLabHint">화면을 끌어 둘러보기 · 판넬을 누르면 상세 보기 · 앞쪽 문으로 나가기</div>'
@@ -2018,6 +2041,8 @@ function shInjectDom() {
   document.body.appendChild(root);
   var ex = document.getElementById('shLabExit');
   if (ex) ex.addEventListener('click', function () { shLabClose(); });
+  var vw = document.getElementById('shLabView');
+  if (vw) vw.addEventListener('click', function () { shLabViewToggle(); });
   var lf = document.getElementById('shLabLift');
   if (lf) lf.addEventListener('click', function () {
     shLabClose();
@@ -2218,6 +2243,10 @@ function shLabBuild() {
   SH3.camera.rotation.order = 'YXZ';
   SH3.raycaster = new THREE.Raycaster();
   SH3.ptr = new THREE.Vector2();
+  /* 👁 (?v=201) 3인칭에서 빌려온 내 아바타(로봇·토끼)를 밝히는 3F 전용 조명 — 3F 씬에는 원래 조명이 없어(전부 Basic) 아바타가 검게 보인다 */
+  var hl3 = new THREE.HemisphereLight(0xfff1d8, 0x4a5a78, 0.95); sc.add(hl3);
+  var dl3 = new THREE.DirectionalLight(0xffe9c4, 0.85); dl3.position.set(4, 8, 6); sc.add(dl3);
+  var dl3b = new THREE.DirectionalLight(0x9fd0ff, 0.35); dl3b.position.set(-5, 5, -4); sc.add(dl3b);
 
   var regs = (SH.data && SH.data.regions) || [];
   var gl = null, kr = null;
@@ -2247,7 +2276,7 @@ function shLabBuild() {
         c.fillStyle = 'rgba(120,170,230,.05)'; c.fillRect(x + 10, y + 10, 108, 108);
         c.strokeStyle = 'rgba(201,162,39,.22)'; c.lineWidth = 3; c.strokeRect(x + 8, y + 8, 112, 112);
       }
-    });
+    }, false, 0.5);
     ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(2, 1.6);
     return ct;
   })() }));
@@ -2280,8 +2309,9 @@ function shLabBuild() {
   var lint = new THREE.Mesh(new THREE.PlaneGeometry(2.4, R.h - 3.0), wallMat);
   lint.position.set(0, 3.0 + (R.h - 3.0) / 2, 7); lint.rotation.y = Math.PI; sc.add(lint);
   /* 문(출구) */
-  var doorG = new THREE.Group(); doorG.position.set(0, 0, 6.97); sc.add(doorG);
-  var doorM = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.95), shCanvasTex(384, 512, function (c, W, H) {
+  var doorG = new THREE.Group(); doorG.position.set(0, 0, 6.90); sc.add(doorG);
+  /* 🚪 (?v=201) 출구 문 — 텍스처를 재질 자리에 그대로 넘겨 문이 새까맣게만 보이던 것을 shBasic({map})으로 교체 */
+  var doorTex3 = shCanvasTex(384, 512, function (c, W, H) {
     var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#10233c'); g.addColorStop(1, '#0a1626');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#c9a227'; c.lineWidth = 8; c.strokeRect(8, 8, W - 16, H - 16);
@@ -2291,7 +2321,8 @@ function shLabBuild() {
     shFitText(c, '1층 국내상품관', W / 2, 220, 40, sdMax, 900, 'center');
     c.fillStyle = '#9fd8ff'; shFitText(c, '↑ 나가기 · Exit', W / 2, 290, 26, sdMax, 700, 'center');
     c.fillStyle = '#7f9cc0'; shFitText(c, '회장님 전용 연구실', W / 2, 400, 22, sdMax, 700, 'center');
-  }));
+  }, false, 0.67);
+  var doorM = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.95), shBasic({ map: doorTex3, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, fog: false }));
   doorM.rotation.y = Math.PI; doorM.position.y = 1.48; doorG.add(doorM);
   var doorItem = null; // 문은 자동 퇴장
 
@@ -2306,7 +2337,7 @@ function shLabBuild() {
       var seMax = Math.floor(W * 0.86);
       shFitText(c, 'STOCK INFLECTION LAB', W / 2, 226, 44, seMax, 900, 'center');
       shFitText(c, '국내상품관 3F · 주식 변곡 연구실', W / 2, 286, 34, seMax, 800, 'center');
-    }), transparent: true, depthWrite: false
+    }, false, 0.75), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
   }));
   emb.rotation.x = -Math.PI / 2; emb.position.set(0, 0.02, 1.2); sc.add(emb);
 
@@ -2332,9 +2363,10 @@ function shLabBuild() {
     shFitText(c, names.slice(3).join('  ·  '), W / 2, 394, 28, bdMax, 800, 'center');
     c.fillStyle = '#6f86a8';
     shFitText(c, '기준일 2027-01-02 · 허위 신호 없음 · 참고용 정보 · 투자 권유 아님', W / 2, H - 22, 24, bdMax, 700, 'center');
-  });
-  var board = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.39), shBasic({ map: boardTex }));
-  board.position.set(0, 2.5, -6.9);
+  }, false, 2 / 3);
+  /* 📺 (?v=201) 전광판 — 뒤판(앞면 z=-6.91)과 붙지 않게 앞으로 0.13m(z=-6.78) 띄우고 polygonOffset(-3)·fog:false */
+  var board = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.39), shBasic({ map: boardTex, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, fog: false }));
+  board.position.set(0, 2.5, -6.78);
   add(board, { kind: 'board', title: '📡 3F 주식 변곡 연구실 전광판', html: shLabBoardHtml(themesG, themesK) });
   var bf = new THREE.Mesh(new THREE.BoxGeometry(8.5, 2.68, 0.1), shBasic({ color: 0x0a1220 }));
   bf.position.set(0, 2.5, -6.96); sc.add(bf);
@@ -2361,9 +2393,9 @@ function shLabBuild() {
     c.fillStyle = '#ffe9b0'; shFitText(c, '연구 원칙', W / 2, 46, 40, prMax, 900, 'center');
     c.fillStyle = '#9fd8ff'; shFitText(c, '천장·바닥 변곡점 정확도 · 정보 신뢰성', W / 2, 102, 28, prMax, 800, 'center');
     c.fillStyle = '#ffb15e'; shFitText(c, '주식 변곡 연구: 검증 대기 · 데이터 수집 전 · 신호 없음', W / 2, 156, 24, prMax, 800, 'center');
-  });
-  var dscr = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.66), shBasic({ map: dscrT }));
-  dscr.position.set(0, 1.22, 0.02); dscr.rotation.x = -0.62; desk.add(dscr);
+  }, false, 0.8);
+  var dscr = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.66), shBasic({ map: dscrT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }));
+  dscr.position.set(0, 1.22, 0.04); dscr.rotation.x = -0.62; desk.add(dscr);
   var dscrF = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.74, 0.05), shBasic({ color: 0x0a1322 }));
   dscrF.position.set(0, 1.21, -0.015); dscrF.rotation.x = -0.62; desk.add(dscrF);
   add(dscr, { kind: 'principle', title: '📜 연구 원칙 · 3F 주식 변곡 연구실', html: '<p class="sh-sub">차분한 연구 공간 원칙</p><div class="sh-sec"><h4>📜 연구 원칙</h4><p class="sh-ne">천장·바닥 변곡점 정확도와 정보 신뢰성 극대화 — 0번 북극성.</p><p class="sh-ne">주식 변곡 연구은 데이터 수집·검증 전입니다. 현재는 전 항목 「검증 대기 · 데이터 수집 전」이며, 허위 신호·수익률·확률을 표시하지 않습니다.</p><p class="sh-ne" style="color:#7c8aa5">본관 3F 국제상품 변곡 연구실의 매매 규칙·점수·봉인과는 완전히 분리되어 있습니다. · 기준일 2027-01-02 · 참고용 정보 · 투자 권유 아님</p></div>' });
@@ -2391,11 +2423,13 @@ function shLabBuild() {
       c.fillStyle = '#e6edf7';
       shFitText(c, kS ? (kS.name + ' ' + kS.ticker) : '—', 26, 334, 32, thMax - 26, 800, 'left');
       c.fillStyle = '#ffb15e'; shFitText(c, '● 검증 대기', W - 26, 368, 22, W * 0.40, 800, 'right');
-    });
+    }, false, 0.8);
     var west = t < 3;
     var z = [-3.9, 0, 3.9][t % 3];
-    var m = new THREE.Mesh(new THREE.PlaneGeometry(3.25, 1.95), shBasic({ map: tex }));
-    m.position.set(west ? -8.86 : 8.86, 2.15, z);
+    /* 🖼️ (?v=201) 판넬이 뒤쪽 틀 상자 앞면(x=±8.86)과 정확히 같은 자리에 있어 16비트 깊이 버퍼에서 대각선 빗금·희뿌연 Z-fighting 이 났다
+       → 틀 앞면에서 0.06m·벽에서 0.20m 앞(±8.80)으로 띄우고 polygonOffset(-3)·fog:false */
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(3.25, 1.95), shBasic({ map: tex, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, fog: false }));
+    m.position.set(west ? -8.80 : 8.80, 2.15, z);
     m.rotation.y = west ? Math.PI / 2 : -Math.PI / 2;
     add(m, { kind: 'theme', ti: t, title: (th ? th.emoji + ' ' + th.name : '테마') + ' · 3F 연구 현황', html: shLabThemeHtml(t, gT, kT) });
     var fr = new THREE.Mesh(new THREE.BoxGeometry(west ? 0.08 : 0.08, 2.1, 3.4), shBasic({ color: 0x070d18 }));
@@ -2416,17 +2450,19 @@ function shLabBuild() {
         c.fillStyle = '#7f9cc0';
         shFitText(c, '주식용 변곡 분석', W / 2, 198, 22, slMax, 700, 'center');
         shFitText(c, '자동 연동 예정', W / 2, 228, 22, slMax, 700, 'center');
-      });
-      var m = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.02), shBasic({ map: tex }));
-      m.position.set(slotXs[si], 2.15, 6.9); m.rotation.y = Math.PI;
+      }, false, 0.75);
+      /* 🖼️ (?v=201) 슬롯 판넬 — 남벽(z=7)에서 0.18m 앞(z=6.82) + polygonOffset(-3)·fog:false */
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.02), shBasic({ map: tex, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, fog: false }));
+      m.position.set(slotXs[si], 2.15, 6.82); m.rotation.y = Math.PI;
       add(m, { kind: 'slot', idx: si, title: '🖼️ U자 다이어그램 대기 슬롯 0' + (si + 1), html: shLabSlotHtml(si) });
     })(s);
   }
   /* 출구 위 표지 */
-  var exitSign = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.34), shBasic({ map: shTextTex([{ t: '🛗 1층 국내상품관으로', px: 44, c: '#ffe9b0' }], { W: 640, H: 96, bg: '#0a1526' }) }));
-  exitSign.position.set(0, 3.35, 6.9); exitSign.rotation.y = Math.PI; sc.add(exitSign);
+  var exitSign = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.34), shBasic({ map: shTextTex([{ t: '🛗 1층 국내상품관으로', px: 44, c: '#ffe9b0' }], { W: 640, H: 96, bg: '#0a1526', scale: 0.8 }), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, fog: false }));
+  exitSign.position.set(0, 3.35, 6.84); exitSign.rotation.y = Math.PI; sc.add(exitSign);
 
   SH3.built = true;
+  SH3.near = null;
   void doorItem;
 }
 
@@ -2565,6 +2601,95 @@ function shLabEnter() {
   go();
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   👁 (?v=201) 3F 1인칭 ↔ 3인칭 시점 전환 + 3F 씬 메모리 회수
+   · 우상단 단추 열 맨 위 「3인칭 / 1인칭」 단추(누르면 바뀔 시점을 적는다 — 본관 #btn-view 와 같은 UX).
+   · 3인칭: 본관의 내 아바타(토끼·로봇)를 3F 씬에 잠시 빌려와 플레이어 자리에 세우고 뒤에서 추격한다.
+     닫을 때 아바타의 원래 부모·위치·회전·크기·보이기를 100% 복원한다.
+   · 닫을 때 3F 씬의 재질·지오메트리·텍스처를 전부 dispose 해 GPU·메모리를 즉시 되돌려준다
+     (다시 열면 shLabBuild 가 새로 만든다 — ?v=201 1F 정전 재발 방지).
+   ══════════════════════════════════════════════════════════════════════ */
+function shLabViewLabel() {
+  var el = document.getElementById('shLabView');
+  if (!el) return;
+  el.textContent = SH3.view === 1 ? '1인칭' : '3인칭';
+  if (SH3.view === 1) el.classList.add('on'); else el.classList.remove('on');
+}
+function shLabViewSet(v) {
+  SH3.view = (v === 1) ? 1 : 0;
+  shLabViewLabel();
+  if (SH3.av && SH3.av.grp) SH3.av.grp.visible = (SH3.view === 1);
+  try { SH3.camera.rotation.z = 0; } catch (e0) {}
+  return SH3.view;
+}
+function shLabViewToggle() {
+  var v = shLabViewSet(SH3.view === 1 ? 0 : 1);
+  shLabToast(v === 1 ? '👁 3인칭 시점 — 내 캐릭터를 뒤에서 따라갑니다 · 3rd Person'
+                     : '👁 1인칭 시점 — 내 눈으로 직접 봅니다 · 1st Person', 1700);
+  return v;
+}
+/* 내 아바타를 3F 씬에 잠시 빌려온다 — 3인칭에서만 보인다(원래 상태는 되돌리기용으로 저장) */
+function shLabAvatarBorrow() {
+  if (SH3.av) return SH3.av;
+  var st = state, fig = st && st.fig, grp = fig && fig.group;
+  if (!grp || !SH3.scene) return null;
+  var tags = [];
+  try {
+    grp.traverse(function (o) {
+      if (o && o.userData) o.userData.sharedFx = true;
+      if (o && o.isSprite && o.userData && o.userData.label != null) { tags.push({ sp: o, vis: o.visible }); o.visible = false; }
+    });
+  } catch (e0) {}
+  SH3.av = { grp: grp, fig: fig, parts: st.avatarParts || (fig && fig.parts) || null,
+    parent: grp.parent || st.scene, pos: grp.position.clone(), quat: grp.quaternion.clone(),
+    scale: grp.scale.clone(), visible: grp.visible, tags: tags };
+  try { if (grp.parent) grp.parent.remove(grp); } catch (e1) {}
+  try { SH3.scene.add(grp); } catch (e2) {}
+  grp.position.set(SH3.player.x, 0, SH3.player.z);
+  grp.rotation.set(0, SH3.player.yaw, 0);
+  grp.scale.setScalar(0.85);   /* 👁 (?v=201) 3F 방(층고 4.6m)에 맞춘 아바타 0.85배 — 오라·검까지 화면에 들어오게 */
+  grp.visible = (SH3.view === 1);
+  SH3.avPrevX = SH3.player.x; SH3.avPrevZ = SH3.player.z; SH3.avSpeed = 0;
+  return SH3.av;
+}
+function shLabAvatarRestore() {
+  var av = SH3.av; if (!av) return false;
+  SH3.av = null;
+  try { for (var i = 0; i < av.tags.length; i++) av.tags[i].sp.visible = av.tags[i].vis; } catch (e0) {}
+  try { if (av.grp.parent) av.grp.parent.remove(av.grp); } catch (e1) {}
+  try {
+    av.grp.position.copy(av.pos);
+    av.grp.quaternion.copy(av.quat);
+    av.grp.scale.copy(av.scale);
+    av.grp.visible = av.visible;
+    if (av.parent) av.parent.add(av.grp);
+    else if (state.scene) state.scene.add(av.grp);
+  } catch (e2) {}
+  return true;
+}
+/* 3F 씬 전용 재질·지오메트리·텍스처 회수(공유 아바타는 제외) */
+function shLabDispose() {
+  var sc = SH3.scene; if (!sc) return false;
+  try {
+    sc.traverse(function (o) {
+      if (!o || (o.userData && o.userData.sharedFx)) return;
+      if (o.geometry && o.geometry.dispose) { try { o.geometry.dispose(); } catch (e0) {} }
+      var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i]; if (!m) continue;
+        ['map', 'alphaMap', 'emissiveMap'].forEach(function (k) {
+          var t = m[k];
+          if (t && t.dispose) { try { t.dispose(); } catch (e1) {} try { t.image = null; } catch (e2) {} }
+        });
+        if (m.dispose) { try { m.dispose(); } catch (e3) {} }
+      }
+    });
+  } catch (eD) {}
+  SH3.scene = null; SH3.built = false;
+  SH3.pick = []; SH3.items = []; SH3.near = null;
+  return true;
+}
+
 function shLabOpen() {
   if (SH3.open) return false;
   if (typeof SH3.lockedCheck !== 'function' && typeof labLocked === 'function' && labLocked()) {
@@ -2574,7 +2699,10 @@ function shLabOpen() {
   shInjectDom(); shLabBind(); shLabBuild();
   SH3.open = true;
   SH3.player.x = 0; SH3.player.z = 5.2; SH3.player.yaw = Math.PI; SH3.player.pitch = 0.03;
-  SH3.stick.x = 0; SH3.stick.y = 0; SH3.elapsed = 0;
+  SH3.stick.x = 0; SH3.stick.y = 0; SH3.elapsed = 0; SH3.bob = 0;
+  SH3.view = 0;
+  shLabViewLabel();
+  try { shLabAvatarBorrow(); } catch (eAv) {}
   document.body.classList.add('sh-lab-open');
   var root = document.getElementById('shLabRoot'); if (root) root.classList.remove('hidden');
   try { document.body.classList.remove('modal-open'); } catch (e) {}
@@ -2586,6 +2714,8 @@ function shLabOpen() {
 function shLabClose() {
   if (!SH3.open) return false;
   SH3.open = false;
+  try { shLabAvatarRestore(); } catch (eAvR) {}
+  try { shLabDispose(); } catch (eDs) {}
   document.body.classList.remove('sh-lab-open');
   var root = document.getElementById('shLabRoot'); if (root) root.classList.add('hidden');
   try { shCloseModal(); } catch (e) {}
@@ -2623,11 +2753,46 @@ function shLabFrame(dt) {
     }
   }
   var cam = SH3.camera;
+  var fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+  /* 👁 (?v=201) 3인칭 — 빌려온 내 아바타를 플레이어 자리에 세우고 걷기 애니메이션 */
+  var av = SH3.av;
+  if (av && av.grp) {
+    var grp = av.grp;
+    grp.visible = (SH3.view === 1);
+    if (SH3.view === 1) {
+      grp.position.set(p.x, 0, p.z);
+      grp.rotation.set(0, p.yaw, 0);
+      if (Math.abs(grp.scale.x - 0.85) > 0.001) grp.scale.setScalar(0.85);
+      var pvx = (SH3.avPrevX == null) ? p.x : SH3.avPrevX, pvz = (SH3.avPrevZ == null) ? p.z : SH3.avPrevZ;
+      var mvx = p.x - pvx, mvz = p.z - pvz;
+      SH3.avPrevX = p.x; SH3.avPrevZ = p.z;
+      var spd = dt > 0.0001 ? Math.min(8, Math.hypot(mvx, mvz) / dt) : 0;
+      SH3.avSpeed += (spd - SH3.avSpeed) * Math.min(1, dt * 10);
+      SH3.avWalk += dt * Math.max(0.4, spd) * 1.9;
+      try { if (typeof animateFigure === 'function' && av.fig) animateFigure(av.fig, av.parts || (state && state.avatarParts), dt, SH3.avWalk, SH3.avSpeed, SH3.elapsed); } catch (eAF) {}
+    }
+  }
   var by = Math.sin(SH3.bob) * 0.025;
-  cam.position.set(p.x, 1.62 + by, p.z);
-  cam.rotation.y = p.yaw + Math.PI;
-  cam.rotation.x = p.pitch;
-  cam.rotation.z = 0;
+  if (SH3.view === 1) {
+    /* 3인칭 추격 카메라 — 방 벽(x ±8.55 · z ±6.55) 밖으로 나가지 않게 당긴다 */
+    var elev = shClamp(0.34 - p.pitch * 0.85, 0.08, 0.95);
+    var D = 3.25, backH = Math.cos(elev) * D, camUp = Math.sin(elev) * D;
+    var maxH = backH, BX = 8.55, BZ = 6.55;
+    if (fx > 0.0001) maxH = Math.min(maxH, (BX - p.x) / fx); else if (fx < -0.0001) maxH = Math.min(maxH, (-BX - p.x) / fx);
+    if (fz > 0.0001) maxH = Math.min(maxH, (BZ - p.z) / fz); else if (fz < -0.0001) maxH = Math.min(maxH, (-BZ - p.z) / fz);
+    if (maxH < 0.45) maxH = 0.45;
+    var ratio = backH > 0.01 ? maxH / backH : 1;
+    var camX = p.x - fx * maxH, camZ = p.z - fz * maxH;
+    var camY = 1.22 + camUp * (0.55 + 0.45 * ratio) + by;
+    if (camY > 4.25) camY = 4.25;
+    cam.position.set(camX, camY, camZ);
+    cam.lookAt(p.x + fx * 1.3, Math.max(0.55, Math.min(2.6, 1.08 + p.pitch * 1.6)), p.z + fz * 1.3);
+  } else {
+    cam.position.set(p.x, 1.62 + by, p.z);
+    cam.rotation.y = p.yaw + Math.PI;
+    cam.rotation.x = p.pitch;
+    cam.rotation.z = 0;
+  }
   try { state.renderer.render(SH3.scene, cam); } catch (e) {}
   return true;
 }
@@ -2860,8 +3025,10 @@ window.SH_API = {
     open: shLabOpen,
     close: shLabClose,
     isOpen: function () { return !!SH3.open; },
-    state: function () { return { open: !!SH3.open, built: !!SH3.built, player: { x: SH3.player.x, z: SH3.player.z, yaw: SH3.player.yaw }, items: SH3.items.length, modal: !!(document.getElementById('sh-modal') && !document.getElementById('sh-modal').classList.contains('hidden')) }; },
+    state: function () { return { open: !!SH3.open, built: !!SH3.built, player: { x: SH3.player.x, z: SH3.player.z, yaw: SH3.player.yaw }, items: SH3.items.length, modal: !!(document.getElementById('sh-modal') && !document.getElementById('sh-modal').classList.contains('hidden')), view: SH3.view, avBorrowed: !!SH3.av }; },
     view: function (x, z, yaw, pitch) { SH3.player.x = x; SH3.player.z = z; SH3.player.yaw = yaw; if (pitch != null) SH3.player.pitch = pitch; return true; },
+    viewToggle: shLabViewToggle,
+    viewSet: shLabViewSet,
     tap: function (i) { shLabTap(SH3.items[i]); }
   },
   items: function () { return SH3.items.map(function (it) { return { kind: it.kind, title: it.title, ti: it.ti, idx: it.idx }; }); },
@@ -2892,7 +3059,8 @@ window.shStockPlaceholderTex = shStockPlaceholderTex; window.shBuildBooth = shBu
 window.shEsc = shEsc; window.shInjectDom = shInjectDom; window.shOpenModal = shOpenModal; window.shCloseModal = shCloseModal; window.shStockModalHtml = shStockModalHtml; window.shOpenStockModal = shOpenStockModal;
 window.shOpenInfoModal = shOpenInfoModal; window.shNearest = shNearest; window.shHit = shHit; window.shGo = shGo; window.shTick = shTick; window.shLabBuild = shLabBuild;
 window.shLabBoardHtml = shLabBoardHtml; window.shLabThemeHtml = shLabThemeHtml; window.shLabSlotHtml = shLabSlotHtml; window.shLabToast = shLabToast; window.shLabBind = shLabBind; window.shLabTapAt = shLabTapAt;
-window.shLabTap = shLabTap; window.shLabEnter = shLabEnter; window.shLabOpen = shLabOpen; window.shLabClose = shLabClose; window.shLabFrame = shLabFrame; window.shRectOf = shRectOf;
+window.shLabTap = shLabTap; window.shLabEnter = shLabEnter; window.shLabViewLabel = shLabViewLabel; window.shLabViewSet = shLabViewSet; window.shLabViewToggle = shLabViewToggle; window.shLabAvatarBorrow = shLabAvatarBorrow;
+window.shLabAvatarRestore = shLabAvatarRestore; window.shLabDispose = shLabDispose; window.shLabOpen = shLabOpen; window.shLabClose = shLabClose; window.shLabFrame = shLabFrame; window.shRectOf = shRectOf;
 window.shInZone = shInZone; window.shClampWorld = shClampWorld; window.shClampCam = shClampCam; window.shGuideArrowTex = shGuideArrowTex; window.shDrawLeftArrow = shDrawLeftArrow; window.shDrawTempleIcon = shDrawTempleIcon;
 window.shBuildWayfinding = shBuildWayfinding; window.shInit = shInit; window.shBuildAll = shBuildAll;
 })();

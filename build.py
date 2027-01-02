@@ -61,7 +61,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "200"
+LAZY_VER = "201"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -139,7 +139,7 @@ LAZY_DEPS = {
     "stock_hall": {
         # 🏛️ (?v=196) 국내상품관 — 연결 통로·월가풍 중앙홀·해외/국내주식 6테마방·3F 회장님 전용 연구실
         "main": ["$", "state", "toast", "showOverlay", "hideOverlay", "maxAniso", "labLocked", "labRequireAdmin",
-                 "teleport", "setActiveZone"],
+                 "teleport", "setActiveZone", "animateFigure"],
         "tower": [],
     },
     "fishing": {
