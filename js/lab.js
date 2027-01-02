@@ -1,4 +1,4 @@
-/* lab.js — ?v=192 1단계-B 지연 로딩 청크 · 원본 src/lab.js · build.py 가 생성(직접 수정하지 말 것) */
+/* lab.js — ?v=193 1단계-B 지연 로딩 청크 · 원본 src/lab.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
@@ -5423,6 +5423,121 @@ function labOrderListHtml(d) {
   '</div>';
 }
 
+/* 🧭 (?v=193) 참고용 계기판 — 표시 전용. 값은 lab_research.json slot.ref_gauges 를 그대로 읽는다.
+   · 60·120·240일선 파동 위치(z252·이격도·동조/비동조) · 2년/5년 평균 대비 위치 · 기간구조 · 거시 참고.
+   · v2.1 매매 규칙·점수·entry.on·봉인 원장과는 완전히 분리된 참고 표시입니다. */
+function labRefGaugesHtml(s) {
+  var g = s && s.ref_gauges;
+  if (!g || typeof g !== 'object') return '';
+  function num(v, nd) {
+    if (v == null || v === '' || !isFinite(+v)) return '—';
+    return (+v).toFixed(nd == null ? 2 : nd);
+  }
+  function signed(v, nd) {
+    if (v == null || v === '' || !isFinite(+v)) return '—';
+    var x = +v;
+    return (x > 0 ? '+' : (x < 0 ? '−' : '')) + Math.abs(x).toFixed(nd == null ? 2 : nd);
+  }
+  function pctTxt(v) { return (v == null || !isFinite(+v)) ? '—' : signed(v, 2) + '%'; }
+  function alignPill(a) {
+    var t = a || '관망/중립';
+    var cls = t === '동조' ? 'agree' : (t === '비동조' ? 'dis' : 'neu');
+    var lbl = t === '동조' ? '동조★' : t;
+    return '<span class="lab-refg-pill ' + cls + '">' + labEsc(lbl) + '</span>';
+  }
+  function zoneCls(z) {
+    if (!z) return '';
+    if (z === '상단 과열' || z === '상단 극단') return ' z-hot';
+    if (z === '하단 과매도' || z === '하단 극단') return ' z-cold';
+    return '';
+  }
+  var html = '<div class="lab-card lab-refg">' +
+    '<div class="lab-h"><span>🧭 참고용 계기판</span><span class="lab-refg-badge">표시 전용</span></div>';
+
+  /* ── 60·120·240일선 파동 위치 — 3칸 미니 칩 ── */
+  var w = g.wave_z || null;
+  if (w && w.items) {
+    var ks = [60, 120, 240];
+    var chips = ks.map(function (k) {
+      var it = (w.items || {})[String(k)] || null;
+      if (!it) return '<div class="lab-refg-w"><span class="wk">' + k + '일선</span><span class="wz">—</span><span class="wd">자료 없음</span></div>';
+      var hot = (k === 120) ? ' hot' : '';
+      return '<div class="lab-refg-w' + hot + '">' +
+        '<span class="wk">' + k + '일선' + (k === 120 ? ' <i class="star">★</i>' : '') + '</span>' +
+        '<span class="wz">z ' + signed(it.z252, 2) + (k === 120 ? alignPill(it.align) : '') + '</span>' +
+        '<span class="wd">이격 ' + pctTxt(it.disp_pct) + ' · ' + labEsc(it.zone || '—') + '</span>' +
+      '</div>';
+    }).join('');
+    html += '<div class="lab-refg-wave">' + chips + '</div>' +
+      (w.summary ? '<p class="lab-refg-sum">' + labEsc(w.summary) + '</p>' : '');
+  }
+
+  html += '<div class="lab-refg-rows">';
+  /* ── 120일선 (z120 · 동조/비동조 배지) ── */
+  var z = g.z120 || null;
+  if (z) {
+    html += '<div class="lab-refg-row"><span class="lab-refg-k">120일선</span><div class="lab-refg-v">' +
+      'SMA120 <b>' + num(z.sma, 2) + '</b> · 이격 <b>' + pctTxt(z.disp_pct) + '</b> · z <b>' + signed(z.z252, 2) + '</b>' +
+      (z.pct252 != null ? ' (P' + num(z.pct252, 0) + ')' : '') + ' · ' + labEsc(z.zone || '—') + ' ' + alignPill(z.align) +
+      '</div></div>';
+  }
+  /* ── 평균 위치 (2년 / 5년 평균 대비 SMA60·120·240 이탈률·백분위·존) ── */
+  var mb = g.mean_band || null;
+  if (mb && mb.rows) {
+    function mbLine(lbl, mk) {
+      var parts = ks.map(function (k) {
+        var c = ((mb.rows || {})[String(k)] || {})[mk] || null;
+        if (!c) return '<span class="lab-refg-mbi">' + k + ' —</span>';
+        return '<span class="lab-refg-mbi">' + k + ' <b class="' + zoneCls(c.zone).replace(' ', '') + '">' + pctTxt(c.disp_pct) + '</b>' +
+          (c.pct != null ? ' P' + num(c.pct, 0) : '') + ' <i>' + labEsc(c.zone || '—') + '</i></span>';
+      }).join('');
+      return '<div class="lab-refg-mb-line"><b class="yr">' + lbl + ' 평균</b>' + parts + '</div>';
+    }
+    html += '<div class="lab-refg-row"><span class="lab-refg-k">평균 위치</span><div class="lab-refg-v">' +
+      mbLine('2년', 'm504') + mbLine('5년', 'm1260') + '</div></div>';
+  }
+  /* ── 기간구조 ── */
+  var ts = g.term_structure || null;
+  if (ts) {
+    var bias = ts.bias || 'none';
+    var lblCls = bias === 'tailwind' ? ' good' : (bias === 'headwind' ? ' bad' : ' neutral');
+    var tsTxt;
+    if (ts.applicable === false) {
+      tsTxt = '<b>' + labEsc(ts.label || '해당 없음') + '</b>' + (ts.note ? ' · ' + labEsc(ts.note) : '');
+    } else {
+      tsTxt = '<b class="lab-refg-tl' + lblCls + '">' + labEsc(ts.label || '—') + '</b>' +
+        (ts.carry_pct_yr != null ? ' · 캐리 <b>' + signed(ts.carry_pct_yr, 2) + '%/yr</b>' : '') +
+        (ts.near && ts.next ? ' · ' + labEsc(ts.near) + '/' + labEsc(ts.next) : '') +
+        (ts.thin ? ' <span class="lab-refg-thin">거래량 얇음</span>' : '');
+    }
+    html += '<div class="lab-refg-row"><span class="lab-refg-k">기간구조</span><div class="lab-refg-v">' + tsTxt + '</div></div>';
+  }
+  /* ── 거시 참고 (warn 배지 또는 특이 역풍 없음) ── */
+  var mw = g.macro_warn || null;
+  if (mw) {
+    var items = mw.items || [];
+    var warns = items.filter(function (it) { return it && it.level === 'warn'; });
+    var vals = items.map(function (it) {
+      if (!it) return '';
+      if (it.code === 'US10Y20' && it.value_bp != null) return '미10년물 ' + signed(it.value_bp, 1) + 'bp';
+      if (it.code === 'DXY20' && it.ret_20d_pct != null) return '달러 ' + signed(it.ret_20d_pct, 2) + '%';
+      if (it.code === 'VIX20' && it.vix != null) return 'VIX ' + num(it.vix, 2) + (it.ret_20d_pct != null ? '(' + signed(it.ret_20d_pct, 2) + '%)' : '');
+      return '';
+    }).filter(Boolean).join(' · ');
+    var warnHtml = warns.length
+      ? warns.map(function (it) {
+          return '<span class="lab-refg-mwarn">⚠ ' + labEsc(it.text || '') + ' <i>' + labEsc(it.tier || '') + '</i></span>';
+        }).join('')
+      : '<span class="lab-refg-mok">특이 역풍 없음</span>';
+    html += '<div class="lab-refg-row"><span class="lab-refg-k">거시 참고</span><div class="lab-refg-v">' + warnHtml +
+      (vals ? '<span class="lab-refg-mvals">' + labEsc(vals) + '</span>' : '') + '</div></div>';
+  }
+  html += '</div>';
+  html += '<p class="lab-refg-note">' + labEsc(g.disclaimer || '※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경') + '</p>';
+  html += '</div>';
+  return html;
+}
+
 function labReportHtml(s, d) {
   if (s.status !== 'active') {
     return '<div class="lab-card lab-empty-card">➕ <b>신규 상품 대기 슬롯</b><p>' +
@@ -5436,6 +5551,8 @@ function labReportHtml(s, d) {
     labStagesHtml(s) +
     labCounterHtml(s) +
     labEntryCardHtml(s) +
+    /* 🧭 (?v=193) 참고용 계기판 — 표시 전용(z120·60/120/240 파동·평균 위치·기간구조·거시 참고) */
+    labRefGaugesHtml(s) +
     labContractPnlHtml(s) +
     labGuideHtml(s) +
     labOrderCardHtml(s) +
@@ -5659,6 +5776,6 @@ window.fhSetHorizon = fhSetHorizon; window.fhWarp = fhWarp; window.fhFlash = fhF
 window.fhPortalNear = fhPortalNear; window.fhNearest = fhNearest; window.fhPick2D = fhPick2D; window.fhTrySlot = fhTrySlot; window.fhCloseModal = fhCloseModal; window.fhRenderSlotModal = fhRenderSlotModal;
 window.fhOpenSlot = fhOpenSlot; window.fhRenderBoardModal = fhRenderBoardModal; window.fhOpenBoard = fhOpenBoard; window.fhRepVoiceSupported = fhRepVoiceSupported; window.fhRepKoreanVoice = fhRepKoreanVoice; window.fhRepVoiceLabel = fhRepVoiceLabel;
 window.fhRepVoiceStop = fhRepVoiceStop; window.fhRepVoiceToggle = fhRepVoiceToggle; window.fhRepSelect = fhRepSelect; window.fhOpenReporter = fhOpenReporter; window.fhRenderReporterModal = fhRenderReporterModal; window.fhTick = fhTick;
-window.fhBind = fhBind; window.labOrderCardHtml = labOrderCardHtml; window.labOrderListHtml = labOrderListHtml; window.labReportHtml = labReportHtml; window.labOverviewHtml = labOverviewHtml; window.labBind = labBind;
-window.labOnEnter = labOnEnter; window.labWatchContext = labWatchContext; window.buildLabFloor = buildLabFloor;
+window.fhBind = fhBind; window.labOrderCardHtml = labOrderCardHtml; window.labOrderListHtml = labOrderListHtml; window.labRefGaugesHtml = labRefGaugesHtml; window.labReportHtml = labReportHtml; window.labOverviewHtml = labOverviewHtml;
+window.labBind = labBind; window.labOnEnter = labOnEnter; window.labWatchContext = labWatchContext; window.buildLabFloor = buildLabFloor;
 })();

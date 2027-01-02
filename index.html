@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🧭 (?v=193) 3층 변곡 연구실 「참고용 계기판(표시 전용)」 추가 — 회장님 지시(2027-01-02): "매매 규칙·봉인은 그대로 두고 3층 연구실과 09:30 보고에 참고용 계기판(z120·평균 대비 위치·기간구조·거시 warn)만 표시 전용으로 추가해 줘" + "60·120·240일선 파동 위치도 한 번에 같이" ① 슬롯 상세 리포트(labReportHtml)에 🧭 참고용 계기판(표시 전용) 카드 — 60/120/240일선 파동 3칸 칩(z252·이격%·존, 120일선 동조★/비동조 배지, 한 줄 상태 요약) · 120일선(z120·이격·백분위·존·동조/비동조) · 평균 위치(2년/5년 롤링 평균 대비 SMA60·120·240 이탈률·P백분위·존) · 기간구조(백워데이션 순풍/콘탱고 역풍/중립·캐리 %/yr·thin) · 거시 참고(US10Y ±20bp=핵심 참고 · 달러 20일 방향·VIX=주의 참고 warn 배지 또는 특이 역풍 없음) · 하단 "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경" ② 값은 lab_research.json slot.ref_gauges 를 그대로 읽기만 한다(화면에서 확률·점수 계산 0) ③ 표시 전용 — v2.1 매매 규칙·점수·entry.on·macro_opp·signal_ledger.json·audit_hash_chain.json 100% 불변 · 3층 연구실 외 본관·해변데크·독도 섬·해식동굴·?v=192 버튼 피라미드·외벽 오프셋 무변경 · build.py LAZY_VER 192→193 -->
 <!-- 🧱 (?v=192) 해변데크 하얀 외벽 떨림(겹침·깊이 판정) + 오른쪽 버튼 줄 피라미드 교정 — 회장님 실기기 제보(2027-01-02 08:52) "하얀벽이 움직여" + 지시(08:57) "항상 버튼은 작은게 위에 배치해" ① 원인 1 — 1층 외벽 흰 벽면(z=13.25 · x=46.25 · z=-44.25)과 그 앞 장식(석재 파사드 46.45 · 금장 띠 46.55 · 세로 기둥 46.51)의 실제 간격이 0.06~0.2m 뿐인데, 폰 16비트 깊이 버퍼 정밀도는 거리의 제곱으로 나빠져 30m 55mm · 40m 98mm · 60m 220mm → 파사드·기둥·띠·흰 벽이 서로 비집고 나와 깜빡였다 → 파사드에 polygonOffset(-1) · 금장 띠(-2) · 세로 기둥(-3) 레이어를 못박고 실제 간격도 띠 0.10→0.18m · 기둥 0.06→0.17m 돌출 ② 원인 2 — 현황실 북벽 마감판(z=13.27) · 연결 복도 북벽 판(z=13.275) · 복도 남벽 판(z=14.725)이 흰 외벽·영화관 벽과 0.02~0.025m 간격으로 겹쳐 지글거림 → 판마다 polygonOffset(-1/-2) ③ 원인 3 — 난간 기둥이 모서리(46,-43)에서 두 난간에 의해 같은 좌표로 두 번 생성(정확히 겹침) → 중복 기둥 제거 ④ 데크(야외 시야) 카메라 near 0.25→0.42 로 16비트 깊이 정밀도 1.7배 향상(20m 24→14mm · 30m 55→32mm) ⑤ 오른쪽 버튼 줄(#fabs)을 실측 폭 오름차순 피라미드로 고정 — 1인칭(59) → 앉기(76) → DKD(84) → 미래관(90) → ⚔️ 휘두르기(97) → ✨ 독도라이트(102) → 반대 변곡(104) → 경리 장부(105) → 퀘스트(114) → 보물찾기(139) → 인사 줄(166) → 해변데크에서는 1인칭 → 휘두르기 → 독도라이트 ⑥ 다른 구역(중앙홀·2층·3층·독도 섬·해식동굴 · 데이터 JSON 10종) 무변경 · build.py LAZY_VER 191→192 -->
 <!-- 🐉 👾 ⚔️ (?v=190) 독도 해식동굴 대확장 · 자연 동굴 · 몬스터 전투 · 보상 — 회장님 지시(2027-01-01 21:2x): "동굴이 너무 작아 한사람 지나 가기도 어려워 크게 확장 하고 괴물도 등장 시켜서 싸움에서 이기면 보상도 지급 해" · "동굴 모양도 복도 식으로 만들지 말고 자연 동굴로 바꿔" ① 대확장 — 칸 간격 2.4→6.6m(충돌 기준 복도 6.0m · 유기적 벽 굴곡 포함 최소 5.5m) · 천장 3.15→5.9m(요철 최소 5.52m) · 스위치·상자·출구·수정 장벽·수호 수정·미니맵·충돌·레이캐스트 전면 재좌표 · 11×11 BFS 121/121 유지 · 3인칭 카메라 3.6m 뒤·약 2.06m 위 ② 자연 해식동굴 — 소음 변위 유기적 바위 벽(InstancedMesh 2~3종 · 아래 3m 는 충돌면 ±0.22m · 위는 안쪽으로 기우는 둥근 금고) · 위로 퍼지는 자연석 기둥(90° 모서리 필렛) · 곡면 천장 곰면 돔 + 스위치·상자·출구·보스방 그로토 돔 · 종유석(끝 높이 ≥4.55m) · 석순 · 벽 밑동 바위 · 현무석 리브 아치 · 바닥 알은 물결·물웅덩이 반짝임 · 청록빛 동굴 안개 · 벽에 박힌 큰 수정 클러스터(터치 반짝임 유지) — 전부 InstancedMesh 드로우콜 최소·dokdo_low_fx=1 축소 ③ 몬스터 — 수정 골렘 · 해식 슬라임 · 번개 가오리 결정체(HP 90 · +15 DKD 1일 1회) + 수정 드래곤 군주 보스(HP 220 · +50 DKD 1일 1회) · 머리 위 HP 바+이름(14m 안) · 직접 터치 또는 「⚔️ 공격 · Attack」 문맥 단추(5.8m) · 무기 등급 피해 20/32/50/80/120 · 반격 예고 0.55s 고리→타격(일반 8~12 · 보스 16 · 1.8s 간격) · 플레이어 HP 100 바(전투 중에만) · HP 0 → 입구 귀환·100 HP · 처치 연출(무지개·금빛 파편·충격파·차임·토스트) · HUD 「👾 n/4」 · 저장 mos[0..2]·boss · 전투 FX 벽시계 만료·종료 시 정리 · LAZY_VER 189→190 -->
 <!-- ⚔️👁 (?v=189) 검기 잔상 잔류 버그 수정 + 동굴 1인칭↔3인칭 시점 단추 + 동굴 위 본관 HUD 정리 — 회장님 실기기 제보(2027-01-01 17:13·19:38): "검기가 남아 안 없어져" · "시점 버튼 없어" · ① 근본 원인: slashFxBuild 가 만든 그룹(G)을 진행 객체 u 가 몰라(u.g 없음) → slashFxStep 첫 줄 u.g.position 이 매 프레임 TypeError(조용히 삼켜짐)로 검기가 제자리에 얼어붙고, 수명이 끝나도 slashFxDispose 의 u.g.parent.remove 가 건너뛰어져 고아 그룹(초승달·빛기둥·링·별)이 장면에 영구 잔류 → u.g=G(비열거 defineProperty) 연결 + 모든 제거 경로에서 u.g·f.g 그룹을 장면에서 직접 remove(이중 안전) + 동시 검기 3개 상한(넘치면 가장 오래된 것부터 깨끗이 제거) + 벽시계(performance.now) 만료 life+0.25초(탭 숨김·프레임 정지·동굴/분점/미래관/활공 화면 전환으로 slashTick 이 멈춰도 반드시 소멸) + 구역 전환(setActiveZone)·순간이동(teleport)·모달(showOverlay)·탭 숨김(visibilitychange)·동굴 입장 때 즉시 정리(slashPurgeField) + 동굴 검기(caveSlashTick·caveSpawnSlashFx)에도 같은 수정·3개 상한·벽시계 만료·cavePurgeFx ② 동굴 우상단 「🔦 불빛」 아래 「👁 3인칭 · 3rd Person」 ↔ 「👁 1인칭 · 1st Person」 단추 — 입장 기본 1인칭 유지 · 3인칭은 본관 내 아바타(회장님 토끼+신화 성검·오라)를 동굴 씬에 잠시 빌려와 플레이어 뒤 2.45m·위 약 1.7m 추격 카메라(벽 격자 0.20m 여유로 최대 거리 당김 — 벽 밖으로 절대 안 나감) · 걷기 애니메이션(animateFigure)·오라/손 소품 틱(auraTick) 재사용 · 검기 ⚔️ 베기는 양 시점 모두 동작(3인칭은 검기를 0.40배·2.0m 앞으로 키워 보이게) · 동굴을 닫으면 아바타의 원래 부모·위치·회전·크기·보이기를 100% 복원 ③ 동굴이 열려 있는 동안 본관 HUD(#top·#chat·#near·#hint·#zoom-pill·#first-visit·#lcBar 등)를 body.cave-open CSS 로 숨겨 미니맵 뒤 KO·조이스틱 뒤 채팅이 비치지 않게(닫으면 즉시 복원) ④ ?v=188 성검 +z 앞쪽 배치·4단계 스케일업 검기·데이터 JSON 10종 무변경 · build.py LAZY_VER 188→189 -->
@@ -1952,6 +1953,43 @@
   .lab-corr-row b{font-weight:900;color:#fff}
   .lab-corr-row span{color:#ffd98a}
   .lab-corr-row i{margin-left:auto;font-style:normal;font-weight:800;color:#8fb6c8}
+  /* 🧭 (?v=193) 참고용 계기판 — 표시 전용(z120·60/120/240 파동·평균 위치·기간구조·거시 참고) */
+  .lab-refg{border-color:rgba(140,215,235,.32);background:linear-gradient(160deg,rgba(12,46,58,.5),rgba(8,22,32,.55))}
+  .lab-refg .lab-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#cfeef8;margin-bottom:6px}
+  .lab-refg-badge{font-size:9px;font-weight:900;color:#9fe6f5;border:1px solid rgba(140,215,235,.5);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .lab-refg-wave{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .lab-refg-w{background:rgba(0,0,0,.26);border:1px solid rgba(140,215,235,.18);border-radius:10px;padding:5px 6px;min-width:0;overflow:hidden}
+  .lab-refg-w.hot{border-color:rgba(120,235,205,.6);background:rgba(14,66,58,.4)}
+  .lab-refg-w .wk{display:block;font-size:8.5px;font-weight:800;color:#8fb6c8;line-height:1.35;white-space:nowrap}
+  .lab-refg-w .wk .star{font-style:normal;color:#7ff3ea}
+  .lab-refg-w .wz{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:12.5px;font-weight:900;color:#eafcff;font-variant-numeric:tabular-nums;letter-spacing:-.2px;line-height:1.3;white-space:nowrap}
+  .lab-refg-w .wd{display:block;font-size:8.5px;font-weight:700;color:#9fc2d2;font-variant-numeric:tabular-nums;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .lab-refg-pill{display:inline-block;font-size:7.5px;font-weight:900;border-radius:999px;padding:0 4px;line-height:1.5;white-space:nowrap;letter-spacing:0}
+  .lab-refg-pill.agree{color:#052a1e;background:#6ff0b4}
+  .lab-refg-pill.dis{color:#3a0d0d;background:#ff9a9a}
+  .lab-refg-pill.neu{color:#0b2230;background:#9fc2d2}
+  .lab-refg-sum{margin:6px 0 0;font-size:10px;font-weight:900;color:#c8ecf5;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+  .lab-refg-rows{margin:7px 0 0;display:grid;gap:5px}
+  .lab-refg-row{display:flex;gap:6px;align-items:flex-start;background:rgba(0,0,0,.18);border:1px solid rgba(140,215,235,.12);border-radius:9px;padding:5px 7px;min-width:0}
+  .lab-refg-k{flex:0 0 48px;font-size:9.5px;font-weight:900;color:#8fd0e2;line-height:1.5;word-break:keep-all}
+  .lab-refg-v{flex:1 1 auto;min-width:0;font-size:10px;font-weight:800;color:#d8eef6;line-height:1.5;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+  .lab-refg-v b{color:#fff;font-weight:900}
+  .lab-refg-v .z-hot{color:#ffb08a}
+  .lab-refg-v .z-cold{color:#8fd6ff}
+  .lab-refg-mb-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;line-height:1.55}
+  .lab-refg-mb-line+.lab-refg-mb-line{margin-top:3px;padding-top:3px;border-top:1px dashed rgba(140,215,235,.14)}
+  .lab-refg-mb-line .yr{flex:0 0 40px;font-size:9px;font-weight:900;color:#8fd0e2;white-space:nowrap}
+  .lab-refg-mbi{white-space:nowrap;font-size:9.5px;color:#c4dfea}
+  .lab-refg-mbi i{font-style:normal;font-size:9px;font-weight:800;color:#8fb6c8}
+  .lab-refg-tl.good{color:#7df2b8}
+  .lab-refg-tl.bad{color:#ffa6a0}
+  .lab-refg-tl.neutral{color:#cfe6f0}
+  .lab-refg-thin{display:inline-block;margin-left:3px;font-size:8px;font-weight:900;color:#ffd98a;border:1px solid rgba(255,217,138,.5);border-radius:999px;padding:0 5px;white-space:nowrap}
+  .lab-refg-mwarn{display:block;font-size:9.5px;font-weight:900;color:#ffd38a;line-height:1.5}
+  .lab-refg-mwarn i{font-style:normal;font-size:8px;font-weight:800;color:#c9a76a}
+  .lab-refg-mok{display:block;font-size:10px;font-weight:900;color:#8ff0c8;line-height:1.5}
+  .lab-refg-mvals{display:block;font-size:9px;font-weight:700;color:#8fb6c8;line-height:1.45;white-space:normal}
+  .lab-refg-note{margin:7px 0 0;font-size:9px;font-weight:700;color:#7fa6b3;line-height:1.45;word-break:keep-all}
   /* 🔮 (?v=109) 예상 반대 변곡 창 — 3F 회장님 전용 '참고용' 확률 카드
      네이비 바탕에 보라·틸 포인트. 확률 3칸 · 가격 여력 3칸 · 경쟁 막대 · 승패 누적. */
   .lab-fi-sep{display:flex;align-items:center;gap:9px;margin:16px 0 4px;font-size:10px;font-weight:900;
@@ -45586,7 +45624,7 @@ function labLockBind() {
 }
 
   /* ── 지연 로딩 로더 ─────────────────────────────────────────── */
-  var LAZY = { base: 'js/', ver: '192', single: false, reg: {}, cache: {} };
+  var LAZY = { base: 'js/', ver: '193', single: false, reg: {}, cache: {} };
   var LAZY_FLOOR = { 2: ['accounting'], 3: ['lab'], 27: ['journal27'], 108: ['healing108'], 120: ['paraglide'], 200: ['paraglide'] };
   var LAZY_DECK = ['farm', 'fishing', 'space_branches', 'paraglide', 'dokdo_walk'];
   var LAZY_PRESENT_FN = {
@@ -53623,17 +53661,17 @@ function ddlInfo() {
   return { calls: info ? info.calls : null, triangles: info ? info.triangles : null, state: ddlState() };
 }
 
-/* 🪄 (?v=192) 지연 로딩 청크: js/paraglide.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/paraglide.js */
 
   /* ══════════════════════════════════════════════════════════════
      🌾 1층 해변 농장 (src/farm.js) — 데크 남쪽 섬·부두·상점·논밭과수원
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=192) 지연 로딩 청크: js/farm.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/farm.js */
 
   /* ══════════════════════════════════════════════════════════════
      🎣 1층 해변 데크·농장 부두 낚시터 (src/fishing.js) — 10곳·5어종
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=192) 지연 로딩 청크: js/fishing.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/fishing.js */
 
   /* ══════════════════════════════════════════════════════════════
      🏆 (?v=93) 이번 주 대어왕·농사왕 — 1층 해변 데크 주간 랭킹판
@@ -54269,28 +54307,28 @@ function ddlInfo() {
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=192) 지연 로딩 청크: js/lab.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/lab.js */
 
   /* ══════════════════════════════════════════════════════════════
      💼 (?v=122) 2층 본사 「경리과」 — 실시간 현황판·세리 과장·경리 장부 창 (src/accounting.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=192) 지연 로딩 청크: js/accounting.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/accounting.js */
 
 /* ══════════════════════════════════════════════════════════════
      📜 27F 2027 매매일지 기록관 (src/journal27.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=192) 지연 로딩 청크: js/journal27.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/journal27.js */
 
 /* ══════════════════════════════════════════════════════════════
      🕊️ 108F 독도 마음 수련원 (src/healing108.js)
      — 불교 하늘 암자 · 교회 예배당 · 바닷가 성당 · 별빛 자연 명상실
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=192) 지연 로딩 청크: js/healing108.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/healing108.js */
 
   /* ══════════════════════════════════════════════════════════════
      🚀 (?v=100) 우주 포털 · 달·화성 분점 · 시간 터널 (src/space_branches.js)
      ══════════════════════════════════════════════════════════════ */
-/* 🪄 (?v=192) 지연 로딩 청크: js/space_branches.js */
+/* 🪄 (?v=193) 지연 로딩 청크: js/space_branches.js */
 
   /* ══════════════════════════════════════════════════════════════
      ✨ (?v=161) 중앙홀 「실시간 데이터 시각화」 대형 홀로그램 — 회장님 지시(2026-12-26)

@@ -4,15 +4,15 @@
  "meta": {
   "title": "독도국제무역 매매 정보 연구소",
   "lab": "3F 변곡 연구실",
-  "generated_at": "2027-01-02 11:05 KST",
-  "generated_label": "2027.01.02 11:05 KST",
+  "generated_at": "2027-01-02 13:02 KST",
+  "generated_label": "2027.01.02 13:02 KST",
   "sync": "매일 종가 확정 후 자동 추적 · 매일 09:30 점검",
   "inflection_at": "2027-01-02 11:05 KST",
-  "inflection_source": "live",
+  "inflection_source": "cache",
   "forecast_at": "2027-01-02 09:37:17 KST",
   "forecast_engine": "trading/future_forecast.py v2.2",
   "positions_source": "positions.json (1층 📈 매매중인 상품 수익률 판넬 · 종목방과 같은 원천)",
-  "positions_asof": "2027-01-02 10:59 KST",
+  "positions_asof": "2027-01-02 12:59 KST",
   "positions_count": 8,
   "chairman_orders_source": "chairman_orders.json (3F 전광판 👑 회장님 지시 · 전시관 터치값이 우선)",
   "chairman_orders_count": 1,
@@ -34,6 +34,7 @@
   "short_sector_warning_rule": "🛡 ES=F·^HSI·ZN=F 매도(sell) 판정에만 「구조적 약세 섹터 숏 주의 (2010~26 실측 −0.493R·PF 0.49)」 표시를 entry.sector_warning·entry.note·slot.risks 에 더합니다(표시 전용 — v2.1 규칙·점수·entry.on·봉인 원장 불변).",
   "future_inflection_source": "trading/future_inflection.py (fip-v1.0) — ATR 지그재그 주요 천장·바닥 라벨 · 워크포워드 조건부 분위수 + 동적 해저드 · 봉인 원장 trading/inflection_prediction_ledger.json",
   "future_inflection_note": "🔮 예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다. 3F 회장님 전용 연구실에서만 표시합니다.",
+  "ref_gauges_rule": "🧭 참고용 계기판(표시 전용) — 60·120·240일선 파동 위치(z252·이격도·존·동조/비동조) · 2년/5년 롤링 평균 대비 SMA60·120·240 이탈률·백분위·존 · 기간구조(백워데이션/콘탱고·캐리·thin) · 거시 3종 표시 전용 경고(US10Y ±20bp=핵심 참고 · 달러 20일 방향·VIX=주의 참고). v2.1 매매 규칙·점수·entry.on·macro_opp·봉인 원장은 하나도 바꾸지 않습니다.",
   "high_purity_rule": "★ 고순도 영구 표시 — 한 번 뜬 ★ 고순도는 원장(trading/signal_ledger.json)에 영구 박제되어 시세가 변해 현재 조건이 꺼져도 3F 화면(전광판·벽 판넬·상세)에 「★ 고순도(박제 · 날짜)」로 남습니다. 고순도 승패는 high_purity_accuracy 에 따로 집계합니다.",
   "accuracy_rule": "🛡(?v=130) 성적표 1차 대표 기준 = practical(실전 손절 기준) — 1R=|기준가−손절선|, 손절 선터치 -1.0R 패, 1차 목표 선터치 +목표R 승, 미터치 시 창 종료 종가 R. 기대값(R)·수익계수(PF)·실전 손익비를 summary.accuracy 에 싣고, 7일·30일 종가 방향 승률은 secondary_close_reference(보조 참고)로 내립니다.",
   "disclaimer": "정보 제공용 분석입니다. 매매 권유·수익 보장이 아니며, 확인된 값만 수치로 표시합니다."
@@ -1049,7 +1050,7 @@
   "delay": 12,
   "hold": 1,
   "note": "1종목은 분석을 보류했습니다(월물 교체·자료 없음) — 까닭은 각 종목 배지에, 나머지 0종목은 정상입니다.",
-  "checked_at": "2027-01-02 11:05 KST"
+  "checked_at": "2027-01-02 13:02 KST"
  },
  "signal_ledger": {
   "updated_at": "2027-01-02 09:39 KST",
@@ -1225,7 +1226,7 @@
  },
  "future_inflection": {
   "model": "fip-v1.0",
-  "computed_at": "2027-01-02 11:05 KST",
+  "computed_at": "2027-01-02 13:02 KST",
   "cached": false,
   "slots_filled": 13,
   "ledger": {
@@ -1269,7 +1270,7 @@
  "prediction_ledger": {
   "model": "fip-v1.0",
   "engine": "trading/future_inflection.py v1.0",
-  "updated_at": "2027-01-02 11:05 KST",
+  "updated_at": "2027-01-02 13:02 KST",
   "stats": {
    "sealed": 294,
    "graded": 102,
@@ -3915,7 +3916,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -3929,7 +3930,7 @@
     "return_pct": 1.3,
     "pnl_usd": 4630.0,
     "alert": "12/31 회장님 차트 직접 매수 (GCJ27)",
-    "asof": "2027-01-02 10:59 KST",
+    "asof": "2027-01-02 12:59 KST",
     "unit": "USD/oz",
     "target1": 3788.1,
     "target2": 3881.2,
@@ -3953,7 +3954,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -4101,7 +4102,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -4618,6 +4619,189 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 3596.7,
+     "sma": 4090.53,
+     "disp_pct": -12.07,
+     "z252": -1.068,
+     "pct252": 13.1,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.068,
+     "side": "buy",
+     "align": "동조",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 3596.7,
+       "sma": 3862.9883,
+       "disp_pct": -6.89,
+       "z252": -0.749,
+       "pct252": 23.0,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "동조"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 3596.7,
+       "sma": 4090.53,
+       "disp_pct": -12.07,
+       "z252": -1.068,
+       "pct252": 13.1,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 3596.7,
+       "sma": 4385.2783,
+       "disp_pct": -17.98,
+       "z252": -1.384,
+       "pct252": 4.4,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      }
+     },
+     "z60": -0.749,
+     "z120": -1.068,
+     "z240": -1.384,
+     "summary": "120일선 핵심 · 동조 · 60+120 방어동조 · 240 대추세 동조",
+     "side": "buy",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -1.59,
+        "pct": 6.5,
+        "p10": 0.52,
+        "p90": 32.96,
+        "zone": "하단 과매도",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": 37.85,
+        "pct": 60.0,
+        "p10": 12.59,
+        "p90": 79.84,
+        "zone": "평균 위",
+        "n_hist": 1256
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": 4.21,
+        "pct": 30.6,
+        "p10": -0.2,
+        "p90": 28.47,
+        "zone": "평균 근처",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": 45.97,
+        "pct": 68.9,
+        "p10": 12.28,
+        "p90": 75.27,
+        "zone": "평균 위",
+        "n_hist": 1256
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 11.72,
+        "pct": 67.6,
+        "p10": -0.4,
+        "p90": 18.69,
+        "zone": "평균 위",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": 56.49,
+        "pct": 81.4,
+        "p10": 10.88,
+        "p90": 64.96,
+        "zone": "평균 위",
+        "n_hist": 1256
+       }
+      }
+     },
+     "means": {
+      "m504": 3925.2621,
+      "m1260": 2802.234
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -4.64,
+     "label": "백워데이션 순풍",
+     "bias": "tailwind",
+     "thin": false,
+     "applicable": true,
+     "near": "GCG27.CMX",
+     "next": "GCJ27.CMX",
+     "near_close": 3596.7,
+     "next_close": 3626.3,
+     "as_of": "2027-01-02",
+     "note": ""
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — ±20bp 이내",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "warn",
+       "text": "달러 20일 +2.48% 상승 — 매수 역풍",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 경고선(25 / +30%) 아래",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": true,
+     "warn_count": 1,
+     "warn_codes": [
+      "DXY20"
+     ],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": true,
@@ -4904,7 +5088,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -4924,7 +5108,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5028,7 +5212,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -5451,6 +5635,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 1.154,
+     "sma": 1.2142,
+     "disp_pct": -4.95,
+     "z252": -1.825,
+     "pct252": 2.0,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.825,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 1.154,
+       "sma": 1.1946,
+       "disp_pct": -3.39,
+       "z252": -1.772,
+       "pct252": 2.0,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 1.154,
+       "sma": 1.2142,
+       "disp_pct": -4.95,
+       "z252": -1.825,
+       "pct252": 2.0,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 1.154,
+       "sma": 1.2453,
+       "disp_pct": -7.33,
+       "z252": -1.962,
+       "pct252": 1.2,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": -1.772,
+     "z120": -1.825,
+     "z240": -1.962,
+     "summary": "관망 · 60 -1.77 / 120 -1.82 / 240 -1.96",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -2.85,
+        "pct": 7.7,
+        "p10": -2.23,
+        "p90": 6.95,
+        "zone": "하단 과매도",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 3.5,
+        "pct": 30.0,
+        "p10": -0.79,
+        "p90": 12.27,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -1.26,
+        "pct": 15.6,
+        "p10": -1.78,
+        "p90": 5.99,
+        "zone": "평균 아래",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 5.19,
+        "pct": 47.8,
+        "p10": 0.01,
+        "p90": 11.83,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 1.28,
+        "pct": 48.1,
+        "p10": -1.33,
+        "p90": 3.7,
+        "zone": "평균 위",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 7.89,
+        "pct": 79.2,
+        "p10": 0.53,
+        "p90": 10.41,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      }
+     },
+     "means": {
+      "m504": 1.2296,
+      "m1260": 1.1542
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -4.66,
+     "label": "백워데이션 · 관망",
+     "bias": "neutral",
+     "thin": true,
+     "applicable": true,
+     "near": "6SH27.CME",
+     "next": "6SM27.CME",
+     "near_close": 1.15405,
+     "next_close": 1.16785,
+     "as_of": "2027-01-02",
+     "note": "차월 거래량 얇음 — 캐리 참고만"
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% 상승 — 방향 판정 없음(관망)",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -5740,7 +6105,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -5754,7 +6119,7 @@
     "return_pct": -0.4,
     "pnl_usd": -280.0,
     "alert": "12/21 바닥 매수 3점",
-    "asof": "2027-01-02 10:59 KST",
+    "asof": "2027-01-02 12:59 KST",
     "unit": "USD/CAD",
     "target1": 0.7057,
     "target2": 0.71815,
@@ -5778,7 +6143,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -5882,7 +6247,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -6335,6 +6700,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 0.692,
+     "sma": 0.7093,
+     "disp_pct": -2.44,
+     "z252": -1.408,
+     "pct252": 7.1,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.408,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 0.692,
+       "sma": 0.703,
+       "disp_pct": -1.58,
+       "z252": -1.057,
+       "pct252": 15.9,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 0.692,
+       "sma": 0.7093,
+       "disp_pct": -2.44,
+       "z252": -1.408,
+       "pct252": 7.1,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 0.692,
+       "sma": 0.7173,
+       "disp_pct": -3.53,
+       "z252": -1.809,
+       "pct252": 0.8,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": -1.057,
+     "z120": -1.408,
+     "z240": -1.809,
+     "summary": "관망 · 60 -1.06 / 120 -1.41 / 240 -1.81",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -1.94,
+        "pct": 34.0,
+        "p10": -4.4,
+        "p90": 3.29,
+        "zone": "평균 아래",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": -4.34,
+        "pct": 14.2,
+        "p10": -4.74,
+        "p90": 1.25,
+        "zone": "평균 아래",
+        "n_hist": 1256
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -1.07,
+        "pct": 46.4,
+        "p10": -3.29,
+        "p90": 2.78,
+        "zone": "평균 근처",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": -3.49,
+        "pct": 33.0,
+        "p10": -4.91,
+        "p90": 1.82,
+        "zone": "평균 아래",
+        "n_hist": 1256
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 0.05,
+        "pct": 71.7,
+        "p10": -2.25,
+        "p90": 2.42,
+        "zone": "평균 근처",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": -2.4,
+        "pct": 65.8,
+        "p10": -4.96,
+        "p90": 2.26,
+        "zone": "평균 아래",
+        "n_hist": 1256
+       }
+      }
+     },
+     "means": {
+      "m504": 0.7169,
+      "m1260": 0.7349
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -1.86,
+     "label": "백워데이션 · 관망",
+     "bias": "neutral",
+     "thin": true,
+     "applicable": true,
+     "near": "6CH27.CME",
+     "next": "6CM27.CME",
+     "near_close": 0.6938,
+     "next_close": 0.69705,
+     "as_of": "2027-01-02",
+     "note": "차월 거래량 얇음 — 캐리 참고만"
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% 상승 — 방향 판정 없음(관망)",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -6632,7 +7178,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -6652,7 +7198,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -6757,7 +7303,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -7189,6 +7735,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 104.8594,
+     "sma": 106.7538,
+     "disp_pct": -1.77,
+     "z252": -0.365,
+     "pct252": 28.6,
+     "zone": "중심선 근처",
+     "window": 252,
+     "z120": -0.365,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 104.8594,
+       "sma": 106.025,
+       "disp_pct": -1.1,
+       "z252": -0.439,
+       "pct252": 24.6,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 104.8594,
+       "sma": 106.7538,
+       "disp_pct": -1.77,
+       "z252": -0.365,
+       "pct252": 28.6,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 104.8594,
+       "sma": 108.8559,
+       "disp_pct": -3.67,
+       "z252": -0.987,
+       "pct252": 13.9,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": -0.439,
+     "z120": -0.365,
+     "z240": -0.987,
+     "summary": "관망 · 60 -0.44 / 120 -0.36 / 240 -0.99",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -3.78,
+        "pct": 26.5,
+        "p10": -8.49,
+        "p90": 5.75,
+        "zone": "평균 아래",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": -5.65,
+        "pct": 70.6,
+        "p10": -12.17,
+        "p90": -3.44,
+        "zone": "평균 아래",
+        "n_hist": 1257
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -3.12,
+        "pct": 26.5,
+        "p10": -7.38,
+        "p90": 5.07,
+        "zone": "평균 아래",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": -5.0,
+        "pct": 66.7,
+        "p10": -11.69,
+        "p90": -3.08,
+        "zone": "평균 아래",
+        "n_hist": 1257
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": -1.22,
+        "pct": 39.5,
+        "p10": -5.3,
+        "p90": 4.19,
+        "zone": "평균 근처",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": -3.13,
+        "pct": 72.9,
+        "p10": -11.16,
+        "p90": -0.85,
+        "zone": "평균 아래",
+        "n_hist": 1257
+       }
+      }
+     },
+     "means": {
+      "m504": 110.195,
+      "m1260": 112.3759
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "flat",
+     "structure_ko": "중립(플랫)",
+     "carry_pct_yr": 0.47,
+     "label": "중립",
+     "bias": "neutral",
+     "thin": true,
+     "applicable": true,
+     "near": "ZNH27.CBT",
+     "next": "ZNM27.CBT",
+     "near_close": 104.85938,
+     "next_close": 104.73438,
+     "as_of": "2027-01-02",
+     "note": "차월 거래량 얇음 — 캐리 참고만"
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 방향 판정 없음(관망)",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% 상승 — 방향 판정 없음(관망)",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -7496,7 +8223,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -7516,7 +8243,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -7663,7 +8390,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -8177,6 +8904,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-29",
+     "close": 3.08,
+     "sma": 3.8063,
+     "disp_pct": -19.08,
+     "z252": -2.071,
+     "pct252": 0.8,
+     "zone": "하단 극단",
+     "window": 252,
+     "z120": -2.071,
+     "side": "buy",
+     "align": "동조",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-29",
+       "close": 3.08,
+       "sma": 3.6246,
+       "disp_pct": -15.03,
+       "z252": -2.336,
+       "pct252": 0.8,
+       "zone": "하단 극단",
+       "window": 252,
+       "align": "동조"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-29",
+       "close": 3.08,
+       "sma": 3.8063,
+       "disp_pct": -19.08,
+       "z252": -2.071,
+       "pct252": 0.8,
+       "zone": "하단 극단",
+       "window": 252,
+       "align": "동조"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-29",
+       "close": 3.08,
+       "sma": 4.2651,
+       "disp_pct": -27.79,
+       "z252": -2.284,
+       "pct252": 0.8,
+       "zone": "하단 극단",
+       "window": 252,
+       "align": "동조"
+      }
+     },
+     "z60": -2.336,
+     "z120": -2.071,
+     "z240": -2.284,
+     "summary": "120일선 핵심 · 동조 · 60+120 방어동조 · 240 대추세 동조",
+     "side": "buy",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-29",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -20.86,
+        "pct": 0.0,
+        "p10": -10.82,
+        "p90": 28.1,
+        "zone": "하단 과매도",
+        "n_hist": 2009
+       },
+       "m1260": {
+        "disp_pct": -22.29,
+        "pct": 0.1,
+        "p10": -1.3,
+        "p90": 50.92,
+        "zone": "하단 과매도",
+        "n_hist": 1253
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -16.89,
+        "pct": 0.0,
+        "p10": -8.79,
+        "p90": 23.22,
+        "zone": "하단 과매도",
+        "n_hist": 2009
+       },
+       "m1260": {
+        "disp_pct": -18.39,
+        "pct": 0.1,
+        "p10": 2.52,
+        "p90": 46.53,
+        "zone": "하단 과매도",
+        "n_hist": 1253
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": -6.87,
+        "pct": 5.5,
+        "p10": -5.48,
+        "p90": 16.74,
+        "zone": "하단 과매도",
+        "n_hist": 2009
+       },
+       "m1260": {
+        "disp_pct": -8.56,
+        "pct": 0.1,
+        "p10": 1.43,
+        "p90": 40.22,
+        "zone": "하단 과매도",
+        "n_hist": 1253
+       }
+      }
+     },
+     "means": {
+      "m504": 4.5798,
+      "m1260": 4.6643
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "contango",
+     "structure_ko": "콘탱고",
+     "carry_pct_yr": 1965.13,
+     "label": "콘탱고 역풍",
+     "bias": "headwind",
+     "thin": false,
+     "applicable": true,
+     "near": "NGG27.NYM",
+     "next": "NGH27.NYM",
+     "near_close": 2.689,
+     "next_close": 2.132,
+     "as_of": "2027-01-02",
+     "note": ""
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% — 달러 역상관 종목 외 해당 없음",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 경고선(25 / +30%) 아래",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -8454,7 +9362,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -8468,7 +9376,7 @@
     "return_pct": 0.28,
     "pnl_usd": 77.5,
     "alert": "12/16~17 바닥 매수 3점",
-    "asof": "2027-01-02 10:59 KST",
+    "asof": "2027-01-02 12:59 KST",
     "unit": "¢/bu",
     "target1": 600.25,
     "target2": 729.5,
@@ -8492,7 +9400,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -8596,7 +9504,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -9049,6 +9957,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 547.75,
+     "sma": 640.1125,
+     "disp_pct": -14.43,
+     "z252": -1.966,
+     "pct252": 4.8,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.966,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 547.75,
+       "sma": 589.925,
+       "disp_pct": -7.15,
+       "z252": -1.017,
+       "pct252": 19.4,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 547.75,
+       "sma": 640.1125,
+       "disp_pct": -14.43,
+       "z252": -1.966,
+       "pct252": 4.8,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 547.75,
+       "sma": 615.1479,
+       "disp_pct": -10.96,
+       "z252": -1.869,
+       "pct252": 2.8,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": -1.017,
+     "z120": -1.966,
+     "z240": -1.869,
+     "summary": "관망 · 60 -1.02 / 120 -1.97 / 240 -1.87",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": 3.21,
+        "pct": 51.6,
+        "p10": -19.45,
+        "p90": 20.9,
+        "zone": "평균 근처",
+        "n_hist": 2011
+       },
+       "m1260": {
+        "disp_pct": -9.62,
+        "pct": 47.9,
+        "p10": -21.12,
+        "p90": 46.13,
+        "zone": "평균 근처",
+        "n_hist": 1255
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": 11.99,
+        "pct": 73.6,
+        "p10": -16.65,
+        "p90": 18.48,
+        "zone": "평균 위",
+        "n_hist": 2011
+       },
+       "m1260": {
+        "disp_pct": -1.94,
+        "pct": 61.0,
+        "p10": -21.14,
+        "p90": 52.95,
+        "zone": "평균 근처",
+        "n_hist": 1255
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 7.62,
+        "pct": 77.2,
+        "p10": -12.04,
+        "p90": 13.52,
+        "zone": "평균 위",
+        "n_hist": 2011
+       },
+       "m1260": {
+        "disp_pct": -5.76,
+        "pct": 57.8,
+        "p10": -19.98,
+        "p90": 45.87,
+        "zone": "평균 근처",
+        "n_hist": 1255
+       }
+      }
+     },
+     "means": {
+      "m504": 571.5754,
+      "m1260": 652.7458
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -8.78,
+     "label": "백워데이션 · 관망",
+     "bias": "neutral",
+     "thin": false,
+     "applicable": true,
+     "near": "ZWH27.CBT",
+     "next": "ZWK27.CBT",
+     "near_close": 547.75,
+     "next_close": 556.5,
+     "as_of": "2027-01-02",
+     "note": ""
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% 상승 — 방향 판정 없음(관망)",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -9357,7 +10446,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -9377,7 +10466,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -9525,7 +10614,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10033,6 +11122,189 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 80.87,
+     "sma": 88.0213,
+     "disp_pct": -8.12,
+     "z252": -0.917,
+     "pct252": 10.7,
+     "zone": "중심선 근처",
+     "window": 252,
+     "z120": -0.917,
+     "side": "buy",
+     "align": "동조",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 80.87,
+       "sma": 88.1222,
+       "disp_pct": -8.23,
+       "z252": -0.803,
+       "pct252": 22.6,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "동조"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 80.87,
+       "sma": 88.0213,
+       "disp_pct": -8.12,
+       "z252": -0.917,
+       "pct252": 10.7,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "동조"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 80.87,
+       "sma": 86.1134,
+       "disp_pct": -6.09,
+       "z252": -1.207,
+       "pct252": 7.5,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      }
+     },
+     "z60": -0.803,
+     "z120": -0.917,
+     "z240": -1.207,
+     "summary": "120일선 핵심 · 동조 · 60+120 방어동조 · 240 대추세 동조",
+     "side": "buy",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": 17.81,
+        "pct": 73.8,
+        "p10": -15.68,
+        "p90": 40.9,
+        "zone": "평균 위",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": 10.92,
+        "pct": 41.1,
+        "p10": -13.75,
+        "p90": 53.12,
+        "zone": "평균 근처",
+        "n_hist": 1256
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": 17.67,
+        "pct": 76.1,
+        "p10": -12.92,
+        "p90": 37.71,
+        "zone": "평균 위",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": 10.8,
+        "pct": 39.7,
+        "p10": -14.43,
+        "p90": 51.89,
+        "zone": "평균 근처",
+        "n_hist": 1256
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 15.12,
+        "pct": 82.9,
+        "p10": -13.06,
+        "p90": 24.81,
+        "zone": "평균 위",
+        "n_hist": 2012
+       },
+       "m1260": {
+        "disp_pct": 8.39,
+        "pct": 43.3,
+        "p10": -11.87,
+        "p90": 45.71,
+        "zone": "평균 근처",
+        "n_hist": 1256
+       }
+      }
+     },
+     "means": {
+      "m504": 74.8021,
+      "m1260": 79.445
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "contango",
+     "structure_ko": "콘탱고",
+     "carry_pct_yr": 6.66,
+     "label": "콘탱고 역풍",
+     "bias": "headwind",
+     "thin": false,
+     "applicable": true,
+     "near": "CLG27.NYM",
+     "next": "CLH27.NYM",
+     "near_close": 80.87,
+     "next_close": 80.4,
+     "as_of": "2027-01-02",
+     "note": ""
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "warn",
+       "text": "달러 20일 +2.48% 상승 — 매수 역풍",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 경고선(25 / +30%) 아래",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": true,
+     "warn_count": 1,
+     "warn_codes": [
+      "DXY20"
+     ],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": true,
@@ -10315,7 +11587,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -10329,7 +11601,7 @@
     "return_pct": -1.63,
     "pnl_usd": -1071.0,
     "alert": "12/09 ★ 고순도 상승 신호 4.5점",
-    "asof": "2027-01-02 10:59 KST",
+    "asof": "2027-01-02 12:59 KST",
     "unit": "USD/AUD",
     "target1": 0.665,
     "target2": 0.6715,
@@ -10353,7 +11625,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -10457,7 +11729,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -10909,6 +12181,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 0.6474,
+     "sma": 0.6908,
+     "disp_pct": -6.28,
+     "z252": -1.968,
+     "pct252": 3.6,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.968,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 0.6474,
+       "sma": 0.6748,
+       "disp_pct": -4.05,
+       "z252": -1.51,
+       "pct252": 11.1,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 0.6474,
+       "sma": 0.6908,
+       "disp_pct": -6.28,
+       "z252": -1.968,
+       "pct252": 3.6,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 0.6474,
+       "sma": 0.698,
+       "disp_pct": -7.24,
+       "z252": -2.351,
+       "pct252": 2.8,
+       "zone": "하단 극단",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": -1.51,
+     "z120": -1.968,
+     "z240": -2.351,
+     "summary": "관망 · 60 -1.51 / 120 -1.97 / 240 -2.35",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": 0.59,
+        "pct": 66.8,
+        "p10": -6.36,
+        "p90": 6.65,
+        "zone": "평균 근처",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 0.37,
+        "pct": 82.4,
+        "p10": -8.41,
+        "p90": 4.0,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": 2.98,
+        "pct": 78.2,
+        "p10": -5.47,
+        "p90": 5.97,
+        "zone": "평균 위",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 2.76,
+        "pct": 88.0,
+        "p10": -6.83,
+        "p90": 3.44,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 4.05,
+        "pct": 88.5,
+        "p10": -3.94,
+        "p90": 4.25,
+        "zone": "평균 위",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 3.83,
+        "pct": 97.7,
+        "p10": -6.12,
+        "p90": 1.74,
+        "zone": "상단 과열",
+        "n_hist": 1257
+       }
+      }
+     },
+     "means": {
+      "m504": 0.6708,
+      "m1260": 0.6723
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "flat",
+     "structure_ko": "중립(플랫)",
+     "carry_pct_yr": 0.03,
+     "label": "중립",
+     "bias": "neutral",
+     "thin": true,
+     "applicable": true,
+     "near": "6AH27.CME",
+     "next": "6AM27.CME",
+     "near_close": 0.64705,
+     "next_close": 0.647,
+     "as_of": "2027-01-02",
+     "note": "차월 거래량 얇음 — 캐리 참고만"
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% 상승 — 방향 판정 없음(관망)",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": "buy",
    "contract_pnl": {
     "available": false,
@@ -11216,7 +12669,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": {
@@ -11226,11 +12679,11 @@
     "contract": "BTCG27",
     "entry_date": "2026-12-18",
     "entry_price": 45500.0,
-    "price": 46950.0,
-    "return_pct": 3.19,
-    "pnl_usd": 7250.0,
+    "price": 47235.0,
+    "return_pct": 3.81,
+    "pnl_usd": 8675.0,
     "alert": "12/17 바닥 매수 6점",
-    "asof": "2027-01-02 10:59 KST",
+    "asof": "2027-01-02 12:59 KST",
     "unit": "USD/BTC",
     "target1": 62515.0,
     "target2": 87700.0,
@@ -11254,7 +12707,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -11401,7 +12854,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -11796,11 +13249,11 @@
     "base": null,
     "elapsed": 9,
     "hazard_10d": {
-     "prob_pct": 18.6,
-     "pct_rank": 30.3,
+     "prob_pct": 18.8,
+     "pct_rank": 31.1,
      "level": "safe",
      "label": "🟢 안정",
-     "s_norm": 0.105,
+     "s_norm": 0.1256,
      "hold_days": 9,
      "note": "참고용 지표이며 실제 진입·청산 신호가 아닙니다.",
      "bucket": "0~10일",
@@ -11809,10 +13262,10 @@
      "horizon_days": 10
     },
     "prob": {
-     "5": 0.1496,
-     "10": 0.2727,
-     "20": 0.4794,
-     "30": 0.6163
+     "5": 0.1513,
+     "10": 0.2745,
+     "20": 0.4807,
+     "30": 0.6172
     },
     "prob_base": {
      "5": 0.1736,
@@ -11821,9 +13274,9 @@
      "30": 0.7027
     },
     "upside": {
-     "0.25": 56681.261244,
-     "0.5": 65886.508367,
-     "0.75": 78721.252927
+     "0.25": 56966.261244,
+     "0.5": 66171.508367,
+     "0.75": 79006.252927
     },
     "upside_atr": {
      "0.25": 1.85,
@@ -11838,17 +13291,17 @@
      "p90": 66.1
     },
     "race": {
-     "t1_first": 0.259,
-     "stop_first": 0.741,
+     "t1_first": 0.268,
+     "stop_first": 0.732,
      "n": 2870,
      "dist": {
-      "t1_atr": 2.96,
-      "stop_atr": 0.77
+      "t1_atr": 2.9,
+      "stop_atr": 0.82
      }
     },
     "race2": {
-     "t2_first": 0.179,
-     "stop_first": 0.818
+     "t2_first": 0.185,
+     "stop_first": 0.812
     },
     "levels": {
      "target1": 62515.0,
@@ -11893,6 +13346,187 @@
     "seal_id": "2027-01-02|BTCG27|buy|v1",
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
+   },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2027-01-02",
+     "close": 47235.0,
+     "sma": 69118.3917,
+     "disp_pct": -31.66,
+     "z252": -1.441,
+     "pct252": 7.9,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.441,
+     "side": "buy",
+     "align": "동조",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2027-01-02",
+       "close": 47235.0,
+       "sma": 64502.4333,
+       "disp_pct": -26.77,
+       "z252": -1.447,
+       "pct252": 7.9,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      },
+      "120": {
+       "k": 120,
+       "date": "2027-01-02",
+       "close": 47235.0,
+       "sma": 69118.3917,
+       "disp_pct": -31.66,
+       "z252": -1.441,
+       "pct252": 7.9,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      },
+      "240": {
+       "k": 240,
+       "date": "2027-01-02",
+       "close": 47235.0,
+       "sma": 70296.5583,
+       "disp_pct": -32.81,
+       "z252": -1.035,
+       "pct252": 12.7,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      }
+     },
+     "z60": -1.447,
+     "z120": -1.441,
+     "z240": -1.035,
+     "summary": "120일선 핵심 · 동조 · 60+120 방어동조 · 240 대추세 동조",
+     "side": "buy",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2027-01-02",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -25.6,
+        "pct": 11.3,
+        "p10": -29.37,
+        "p90": 100.51,
+        "zone": "평균 아래",
+        "n_hist": 1771
+       },
+       "m1260": {
+        "disp_pct": 8.63,
+        "pct": 6.7,
+        "p10": 14.63,
+        "p90": 130.76,
+        "zone": "하단 과매도",
+        "n_hist": 1015
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -20.27,
+        "pct": 13.9,
+        "p10": -26.76,
+        "p90": 77.78,
+        "zone": "평균 아래",
+        "n_hist": 1771
+       },
+       "m1260": {
+        "disp_pct": 16.41,
+        "pct": 12.7,
+        "p10": 7.53,
+        "p90": 115.51,
+        "zone": "평균 위",
+        "n_hist": 1015
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": -18.91,
+        "pct": 12.7,
+        "p10": -24.92,
+        "p90": 55.56,
+        "zone": "평균 아래",
+        "n_hist": 1771
+       },
+       "m1260": {
+        "disp_pct": 18.39,
+        "pct": 20.5,
+        "p10": 5.61,
+        "p90": 91.05,
+        "zone": "평균 위",
+        "n_hist": 1015
+       }
+      }
+     },
+     "means": {
+      "m504": 86694.8932,
+      "m1260": 59376.3822
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -14.78,
+     "label": "백워데이션 순풍",
+     "bias": "tailwind",
+     "thin": true,
+     "applicable": true,
+     "near": "BTCF27.CME",
+     "next": "BTCG27.CME",
+     "near_close": 47420.0,
+     "next_close": 48005.0,
+     "as_of": "2027-01-02",
+     "note": "차월 거래량 얇음 — 캐리 참고만"
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — ±20bp 이내",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% — 달러 역상관 종목 외 해당 없음",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 경고선(25 / +30%) 아래",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
    },
    "chairman_order": null,
    "contract_pnl": {
@@ -12194,7 +13828,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "일반 변곡"
    },
    "position": null,
@@ -12214,7 +13848,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -12361,7 +13995,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -12858,6 +14492,189 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 55.65,
+     "sma": 73.4037,
+     "disp_pct": -24.19,
+     "z252": -1.23,
+     "pct252": 17.1,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.23,
+     "side": "buy",
+     "align": "동조",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 55.65,
+       "sma": 59.1071,
+       "disp_pct": -5.85,
+       "z252": -0.174,
+       "pct252": 34.5,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 55.65,
+       "sma": 73.4037,
+       "disp_pct": -24.19,
+       "z252": -1.23,
+       "pct252": 17.1,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 55.65,
+       "sma": 83.0781,
+       "disp_pct": -33.01,
+       "z252": -1.689,
+       "pct252": 13.1,
+       "zone": "하단권",
+       "window": 252,
+       "align": "동조"
+      }
+     },
+     "z60": -0.174,
+     "z120": -1.23,
+     "z240": -1.689,
+     "summary": "120일선 핵심 · 동조 · 60일선 중심선 근처 · 240 대추세 동조",
+     "side": "buy",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -32.57,
+        "pct": 0.0,
+        "p10": -15.46,
+        "p90": 23.32,
+        "zone": "하단 과매도",
+        "n_hist": 2011
+       },
+       "m1260": {
+        "disp_pct": -32.71,
+        "pct": 0.1,
+        "p10": -7.32,
+        "p90": 33.43,
+        "zone": "하단 과매도",
+        "n_hist": 1255
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -16.26,
+        "pct": 1.6,
+        "p10": -12.89,
+        "p90": 17.32,
+        "zone": "하단 과매도",
+        "n_hist": 2011
+       },
+       "m1260": {
+        "disp_pct": -16.43,
+        "pct": 0.1,
+        "p10": -3.33,
+        "p90": 29.42,
+        "zone": "하단 과매도",
+        "n_hist": 1255
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": -5.23,
+        "pct": 20.2,
+        "p10": -7.69,
+        "p90": 15.1,
+        "zone": "평균 아래",
+        "n_hist": 2011
+       },
+       "m1260": {
+        "disp_pct": -5.42,
+        "pct": 0.1,
+        "p10": 0.39,
+        "p90": 27.94,
+        "zone": "하단 과매도",
+        "n_hist": 1255
+       }
+      }
+     },
+     "means": {
+      "m504": 87.6593,
+      "m1260": 87.8399
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -57.9,
+     "label": "백워데이션 순풍",
+     "bias": "tailwind",
+     "thin": false,
+     "applicable": true,
+     "near": "HEG27.CME",
+     "next": "HEJ27.CME",
+     "near_close": 55.65,
+     "next_close": 64.3,
+     "as_of": "2027-01-02",
+     "note": ""
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "warn",
+       "text": "달러 20일 +2.48% 상승 — 매수 역풍",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 경고선(25 / +30%) 아래",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": true,
+     "warn_count": 1,
+     "warn_codes": [
+      "DXY20"
+     ],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": true,
@@ -13149,7 +14966,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "월물 교체 절단 (점수 보류)"
    },
    "position": {
@@ -13163,7 +14980,7 @@
     "return_pct": 7.03,
     "pnl_usd": 6250.0,
     "alert": "12/01 상승 신호 5.5점",
-    "asof": "2027-01-02 10:59 KST",
+    "asof": "2027-01-02 12:59 KST",
     "unit": "USD/oz",
     "target1": 973.0,
     "target2": 1019.0,
@@ -13186,7 +15003,7 @@
      "oi_date": "2026-12-21",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -13290,7 +15107,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -13745,6 +15562,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 945.4,
+     "sma": 1137.8058,
+     "disp_pct": -16.91,
+     "z252": -0.626,
+     "pct252": 28.2,
+     "zone": "중심선 근처",
+     "window": 252,
+     "z120": -0.626,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 945.4,
+       "sma": 975.3283,
+       "disp_pct": -3.07,
+       "z252": 0.235,
+       "pct252": 66.7,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 945.4,
+       "sma": 1137.8058,
+       "disp_pct": -16.91,
+       "z252": -0.626,
+       "pct252": 28.2,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 945.4,
+       "sma": 1325.9458,
+       "disp_pct": -28.7,
+       "z252": -1.009,
+       "pct252": 17.5,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": 0.235,
+     "z120": -0.626,
+     "z240": -1.009,
+     "summary": "관망 · 60 +0.23 / 120 -0.63 / 240 -1.01",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -22.16,
+        "pct": 20.6,
+        "p10": -31.34,
+        "p90": 38.3,
+        "zone": "평균 아래",
+        "n_hist": 2010
+       },
+       "m1260": {
+        "disp_pct": -29.54,
+        "pct": 42.2,
+        "p10": -47.18,
+        "p90": 17.68,
+        "zone": "평균 아래",
+        "n_hist": 1254
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -9.19,
+        "pct": 33.9,
+        "p10": -28.29,
+        "p90": 33.22,
+        "zone": "평균 근처",
+        "n_hist": 2010
+       },
+       "m1260": {
+        "disp_pct": -17.8,
+        "pct": 51.1,
+        "p10": -46.3,
+        "p90": 24.5,
+        "zone": "평균 아래",
+        "n_hist": 1254
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 5.82,
+        "pct": 49.5,
+        "p10": -22.15,
+        "p90": 20.71,
+        "zone": "평균 근처",
+        "n_hist": 2010
+       },
+       "m1260": {
+        "disp_pct": -4.2,
+        "pct": 60.9,
+        "p10": -44.56,
+        "p90": 23.8,
+        "zone": "평균 근처",
+        "n_hist": 1254
+       }
+      }
+     },
+     "means": {
+      "m504": 1252.9925,
+      "m1260": 1384.1435
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -2.77,
+     "label": "백워데이션 · 관망",
+     "bias": "neutral",
+     "thin": false,
+     "applicable": true,
+     "near": "PAH27.NYM",
+     "next": "PAM27.NYM",
+     "near_close": 952.2,
+     "next_close": 958.9,
+     "as_of": "2027-01-02",
+     "note": ""
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% 상승 — 방향 판정 없음(관망)",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -14021,7 +16019,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": null,
@@ -14040,7 +16038,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -14144,7 +16142,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -14582,6 +16580,187 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 7315.5,
+     "sma": 7569.2513,
+     "disp_pct": -3.35,
+     "z252": -1.448,
+     "pct252": 11.1,
+     "zone": "하단권",
+     "window": 252,
+     "z120": -1.448,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 7315.5,
+       "sma": 7468.301,
+       "disp_pct": -2.05,
+       "z252": -0.842,
+       "pct252": 18.7,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 7315.5,
+       "sma": 7569.2513,
+       "disp_pct": -3.35,
+       "z252": -1.448,
+       "pct252": 11.1,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 7315.5,
+       "sma": 7342.4718,
+       "disp_pct": -0.37,
+       "z252": -1.842,
+       "pct252": 7.1,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": -0.842,
+     "z120": -1.448,
+     "z240": -1.842,
+     "summary": "관망 · 60 -0.84 / 120 -1.45 / 240 -1.84",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": 10.13,
+        "pct": 42.4,
+        "p10": -3.22,
+        "p90": 22.1,
+        "zone": "평균 위",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 36.16,
+        "pct": 63.1,
+        "p10": 14.91,
+        "p90": 42.64,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": 11.62,
+        "pct": 52.9,
+        "p10": -1.36,
+        "p90": 18.53,
+        "zone": "평균 위",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 38.0,
+        "pct": 85.6,
+        "p10": 14.14,
+        "p90": 39.84,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 8.28,
+        "pct": 58.7,
+        "p10": -1.26,
+        "p90": 12.45,
+        "zone": "평균 위",
+        "n_hist": 2013
+       },
+       "m1260": {
+        "disp_pct": 33.87,
+        "pct": 83.4,
+        "p10": 13.42,
+        "p90": 34.52,
+        "zone": "평균 위",
+        "n_hist": 1257
+       }
+      }
+     },
+     "means": {
+      "m504": 6781.1082,
+      "m1260": 5484.837
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": "backwardation",
+     "structure_ko": "백워데이션",
+     "carry_pct_yr": -4.05,
+     "label": "백워데이션 · 관망",
+     "bias": "neutral",
+     "thin": false,
+     "applicable": true,
+     "near": "ESH27.CME",
+     "next": "ESM27.CME",
+     "near_close": 7315.5,
+     "next_close": 7391.25,
+     "as_of": "2027-01-02",
+     "note": ""
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 방향 판정 없음(관망)",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% — 달러 역상관 종목 외 해당 없음",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -14837,7 +17016,7 @@
    ],
    "macro_event_guard": null,
    "source": {
-    "filter": "live",
+    "filter": "cache",
     "score_grade": "중립"
    },
    "position": {
@@ -14851,7 +17030,7 @@
     "return_pct": 3.56,
     "pnl_usd": 4999.54,
     "alert": "12/18 바닥 매수 4.5점",
-    "asof": "2027-01-02 10:59 KST",
+    "asof": "2027-01-02 12:59 KST",
     "unit": "pt",
     "target1": 22805.4,
     "target2": 25072.25,
@@ -14874,7 +17053,7 @@
      "oi_date": "",
      "consistency": "ok"
     },
-    "checked_at": "2027-01-02 11:05 KST"
+    "checked_at": "2027-01-02 13:02 KST"
    },
    "stages": {
     "s1_prediction": {
@@ -14978,7 +17157,7 @@
     "ok": true,
     "badge": "✅",
     "label": "일관성 통과",
-    "checked_at": "2027-01-02 11:05 KST",
+    "checked_at": "2027-01-02 13:02 KST",
     "checks": [
      {
       "name": "필수 필드 · symbol",
@@ -15429,6 +17608,184 @@
     "model": "fip-v1.0",
     "note": "예상 반대 변곡 창은 참고용 확률이며 실제 진입·청산 신호가 아닙니다."
    },
+   "ref_gauges": {
+    "disclaimer": "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경",
+    "display_only": true,
+    "z120": {
+     "k": 120,
+     "date": "2026-12-31",
+     "close": 22773.4805,
+     "sma": 24147.5768,
+     "disp_pct": -5.69,
+     "z252": -0.868,
+     "pct252": 22.6,
+     "zone": "중심선 근처",
+     "window": 252,
+     "z120": -0.868,
+     "side": "watch",
+     "align": "관망/중립",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 (W3 참고 라벨)"
+    },
+    "wave_z": {
+     "items": {
+      "60": {
+       "k": 60,
+       "date": "2026-12-31",
+       "close": 22773.4805,
+       "sma": 23107.1021,
+       "disp_pct": -1.44,
+       "z252": 0.017,
+       "pct252": 48.8,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "120": {
+       "k": 120,
+       "date": "2026-12-31",
+       "close": 22773.4805,
+       "sma": 24147.5768,
+       "disp_pct": -5.69,
+       "z252": -0.868,
+       "pct252": 22.6,
+       "zone": "중심선 근처",
+       "window": 252,
+       "align": "관망/중립"
+      },
+      "240": {
+       "k": 240,
+       "date": "2026-12-31",
+       "close": 22773.4805,
+       "sma": 24892.9672,
+       "disp_pct": -8.51,
+       "z252": -1.124,
+       "pct252": 17.9,
+       "zone": "하단권",
+       "window": 252,
+       "align": "관망/중립"
+      }
+     },
+     "z60": 0.017,
+     "z120": -0.868,
+     "z240": -1.124,
+     "summary": "관망 · 60 +0.02 / 120 -0.87 / 240 -1.12",
+     "side": "watch",
+     "rule": "동조: 매수 z≤−0.5 / 매도 z≥+0.5 · 252일 롤링 Z · 표시 전용(W3 참고 라벨)"
+    },
+    "mean_band": {
+     "date": "2026-12-31",
+     "rows": {
+      "60": {
+       "m504": {
+        "disp_pct": -5.36,
+        "pct": 43.0,
+        "p10": -15.29,
+        "p90": 20.52,
+        "zone": "평균 근처",
+        "n_hist": 1958
+       },
+       "m1260": {
+        "disp_pct": 8.16,
+        "pct": 70.0,
+        "p10": -29.21,
+        "p90": 19.04,
+        "zone": "평균 근처",
+        "n_hist": 1202
+       }
+      },
+      "120": {
+       "m504": {
+        "disp_pct": -1.1,
+        "pct": 59.4,
+        "p10": -13.29,
+        "p90": 17.14,
+        "zone": "평균 근처",
+        "n_hist": 1958
+       },
+       "m1260": {
+        "disp_pct": 13.03,
+        "pct": 75.0,
+        "p10": -27.16,
+        "p90": 18.52,
+        "zone": "평균 위",
+        "n_hist": 1202
+       }
+      },
+      "240": {
+       "m504": {
+        "disp_pct": 1.96,
+        "pct": 68.5,
+        "p10": -10.54,
+        "p90": 12.34,
+        "zone": "평균 근처",
+        "n_hist": 1958
+       },
+       "m1260": {
+        "disp_pct": 16.52,
+        "pct": 85.0,
+        "p10": -23.42,
+        "p90": 18.37,
+        "zone": "평균 위",
+        "n_hist": 1202
+       }
+      }
+     },
+     "means": {
+      "m504": 24415.0193,
+      "m1260": 21364.3514
+     },
+     "source_note": "trading/cache 10년 이력 기준(롤링 평균, 미래 누수 0)"
+    },
+    "term_structure": {
+     "structure": null,
+     "carry_pct_yr": null,
+     "label": "해당 없음",
+     "bias": "none",
+     "thin": false,
+     "applicable": false,
+     "near": null,
+     "next": null,
+     "note": "cash index (no futures month on Yahoo)",
+     "as_of": "2027-01-02"
+    },
+    "macro_warn": {
+     "items": [
+      {
+       "code": "US10Y20",
+       "label": "미10년물 ±20bp",
+       "priority": "core",
+       "tier": "핵심 참고",
+       "level": "ok",
+       "text": "미10년물 20일 +12.4bp — 금리 민감 4종목(ZN·GC·ES·BTC) 외 해당 없음",
+       "value_bp": 12.4
+      },
+      {
+       "code": "DXY20",
+       "label": "달러 20일 방향",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "달러 20일 +2.48% — 달러 역상관 종목 외 해당 없음",
+       "ret_20d_pct": 2.48
+      },
+      {
+       "code": "VIX20",
+       "label": "VIX ≥25·20일 +30%",
+       "priority": "caution",
+       "tier": "주의 참고",
+       "level": "ok",
+       "text": "VIX 17.69 · 20일 -3.75% — 매수만 적용(해당 없음)",
+       "vix": 17.69,
+       "ret_20d_pct": -3.75
+      }
+     ],
+     "any_warn": false,
+     "warn_count": 0,
+     "warn_codes": [],
+     "data_as_of": "2026-12-31",
+     "note": "표시 전용 — entry.on 의 macro_opp·거시 체크에는 쓰지 않습니다."
+    }
+   },
    "chairman_order": null,
    "contract_pnl": {
     "available": false,
@@ -15539,6 +17896,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -15605,6 +17963,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -15671,6 +18030,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -15737,6 +18097,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -15803,6 +18164,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -15869,6 +18231,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -15935,6 +18298,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16001,6 +18365,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16067,6 +18432,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16133,6 +18499,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16199,6 +18566,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16265,6 +18633,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16331,6 +18700,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16397,6 +18767,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16463,6 +18834,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16529,6 +18901,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
@@ -16595,6 +18968,7 @@
    "lock": null,
    "signal_aging": null,
    "correlation_warning": null,
+   "ref_gauges": null,
    "high_purity_pinned": false,
    "high_purity_pinned_date": null,
    "high_purity_pinned_side": null,
