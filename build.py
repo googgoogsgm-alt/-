@@ -48,6 +48,8 @@ SPACE = os.path.join(HERE, "src", "space_branches.js")
 PARAGLIDE = os.path.join(HERE, "src", "paraglide.js")
 DOKDO_WALK = os.path.join(HERE, "src", "dokdo_walk.js")
 DOKDO_CAVE = os.path.join(HERE, "src", "dokdo_cave_maze.js")
+STOCK_HALL = os.path.join(HERE, "src", "stock_hall.js")          # 🏛️ (?v=196) 국내상품관
+STOCKS_HALL = os.path.join(HERE, "stocks_hall.json")             # 🏛️ (?v=196) 주식 데이터(데이터 주도형)
 THREE = os.path.join(HERE, "vendor", "three.min.js")
 CSS3D = os.path.join(HERE, "vendor", "CSS3DRenderer.js")
 DATA = os.path.join(HERE, "exhibits.json")
@@ -59,7 +61,7 @@ OUT = os.path.join(HERE, "index.html")
 JS_DIR = os.path.join(HERE, "js")
 
 # ── 🪄 (?v=149) 1단계-B 지연 로딩 청크 설정 ────────────────────────────────────────────
-LAZY_VER = "195"
+LAZY_VER = "196"
 # (모듈 이름, index.template.html 안의 자리표시자, 원본 소스 경로)
 LAZY_MODULES = [
     ("paraglide", "/*__PARAGLIDE_JS__*/", PARAGLIDE),
@@ -72,6 +74,7 @@ LAZY_MODULES = [
     ("space_branches", "/*__SPACE_BRANCHES_JS__*/", SPACE),
     ("dokdo_walk", "/*__DOKDO_WALK_JS__*/", DOKDO_WALK),
     ("dokdo_cave_maze", "/*__DOKDO_CAVE_JS__*/", DOKDO_CAVE),
+    ("stock_hall", "/*__STOCK_HALL_JS__*/", STOCK_HALL),
 ]
 # 각 모듈이 main 스코프에서 읽는 심볼(정적 분석으로 확인한 전수 목록 — window.__G getter 이름과 같다).
 #   main     : index.template.html main IIFE 스코프(템플릿 함수·객체 + 상주 잠금 게이트/헬퍼)
@@ -131,6 +134,12 @@ LAZY_DEPS = {
     "dokdo_cave_maze": {
         # 🕳️ (?v=186) 독도 해식동굴 미로 — 자체 THREE 씬 · window.__G getter(toast·dkdReward·questEvent·trKstDate·maxAniso)만 사용
         "main": [],
+        "tower": [],
+    },
+    "stock_hall": {
+        # 🏛️ (?v=196) 국내상품관 — 연결 통로·월가풍 중앙홀·해외/국내주식 6테마방·3F 회장님 전용 연구실
+        "main": ["$", "state", "toast", "showOverlay", "hideOverlay", "maxAniso", "labLocked", "labRequireAdmin",
+                 "teleport", "setActiveZone"],
         "tower": [],
     },
     "fishing": {
@@ -270,6 +279,18 @@ def main():
         cave_js = f.read()
     if "</script" in cave_js.lower():
         raise SystemExit("src/dokdo_cave_maze.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
+    with open(STOCK_HALL, encoding="utf-8") as f:
+        sh_js = f.read()
+    if "</script" in sh_js.lower():
+        raise SystemExit("src/stock_hall.js 안에 </script> 문자열이 있어 그대로 넣을 수 없습니다.")
+    stocks_hall = None
+    if os.path.exists(STOCKS_HALL):
+        try:
+            stocks_hall = _load_json(STOCKS_HALL)
+            if not stocks_hall.get("regions"):
+                stocks_hall = None
+        except ValueError as e:
+            raise SystemExit(f"stocks_hall.json 을 읽지 못했습니다: {e}")
     with open(PARAGLIDE, encoding="utf-8") as f:
         pg_js = f.read()
     if "</script" in pg_js.lower():
@@ -326,7 +347,7 @@ def main():
     module_src = {
         "paraglide": pg_js, "farm": farm_js, "fishing": fish_js, "lab": lab_js,
         "accounting": acct_js, "journal27": journal_js, "healing108": heal_js, "space_branches": space_js,
-        "dokdo_walk": dkw_js, "dokdo_cave_maze": cave_js,
+        "dokdo_walk": dkw_js, "dokdo_cave_maze": cave_js, "stock_hall": sh_js,
     }
     if not single:
         os.makedirs(JS_DIR, exist_ok=True)
@@ -344,6 +365,7 @@ def main():
             .replace("/*__CATALOG_JSON__*/", _embed(catalog) if catalog else "null")
             .replace("/*__NEWS_JSON__*/", _embed(news) if news else "null")
             .replace("/*__SECRETARY_BRIEF_JSON__*/", _embed(brief) if brief else "null")
+            .replace("/*__STOCKS_HALL_JSON__*/", _embed(stocks_hall) if stocks_hall else "null")
             .replace("__LAZY_VER__", LAZY_VER)
             .replace("__LAZY_SINGLE__", "true" if single else "false"))
     # 8개 모듈 자리표시자 치환
@@ -388,6 +410,14 @@ def main():
     else:
         print("  secretary_brief.json 없음 · 희망이는 뉴스·종목 데이터로만 답합니다"
               "(python3 export_brief.py 로 만들 수 있습니다)")
+    if stocks_hall:
+        n_sr = len(stocks_hall.get("regions", []))
+        n_sth = sum(len(r.get("themes", [])) for r in stocks_hall.get("regions", []))
+        n_sst = sum(len(t.get("stocks", [])) for r in stocks_hall.get("regions", []) for t in r.get("themes", []))
+        print(f"  🏛️ (?v=196) stocks_hall.json 내장 · 국내상품관 {n_sr}개 영역 / 테마 {n_sth}개 / 종목 {n_sst}개"
+              f" (판넬 {n_sst * 5}개) · 기준 {(stocks_hall.get('meta') or {}).get('basis', '')}")
+    else:
+        print("  ⚠️ stocks_hall.json 없음 — 국내상품관은 데이터 대기 상태로 남습니다")
     if treasure_meta:
         print(f"  treasures.json = 💎 반짝이는 보물찾기 설정 메타(외부 이벤트 목록 없음 · 후보 "
               f"{treasure_meta.get('candidate_spots', 87)}곳 중 {treasure_meta.get('count', 20)}곳 랜덤 · "

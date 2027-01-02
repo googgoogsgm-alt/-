@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- 🏛️ (?v=196) 독도국제무역 · 국내상품관(쌍둥이 옆건물) — 회장님 지시(2027-01-02): "독도국제무역 1층은 쌍둥이 인데 통로를 만들어 옆건물 중앙홀로 연결 되게 만들어 거기엔 미국주식 및 외국주식 및 국내주식을 만들어 중앙홀 중앙에 미국 월가처럼 증권가 처럼 꾸며 외국증권 거래는 왼쪽 우리나라는 오른쪽 들어가면 해선 종목방 처럼 큰 분류방을 만들고 종목별로 판넬 5개를 만들어 해외선물방과 똑같이 종목만 틀린거지" + "증권관 보다는 국내상품관으로 해" + "큰 테마로 방산주,원전주,It주,증권주,등등으로 나누면 어때?" + "조선,해운 테마도 넣어" + "연구실도 똑 같은 3층에 만들어 여기도 나만 들어가게 해" ① 연결 통로 — 본관 1층 통화 전시실 북벽 서쪽 끝 문(x=-53.5 · 폭 3.5 · 높이 3.4, 벽 z=-11)에서 북쪽 L자 유리·대리석·금장 통로(폭 4.8m, 바닥 대리석·레드 런웨이·유리벽·금장 몰딩·조명) → 국내상품관 중앙홀 동문(x=-57 · z=-40). 기존 문·벽·전광판·NPC·해변데크·독도 섬 다리·외벽 파사드(z=-44.2)와 겹침 0 ② 중앙홀 — 월가(NYSE) 트레이딩 플로어 스타일 37×24m · 층고 9m: 따뜻한 우드+대리석 바닥 · 원형 트레이딩 포스트 5개(가운데 1 + 주위 4 · 파란 LED 시세 띠 + 모니터 + 상단 큐브 전광판 DSE) · 천장 원형 LED 티커 띠(실제 종가·기준일 표시 + 참고용 시세) · 미국 국기·태극기 배너 · 서벽 엠블럼 · 3F 전용 엘리베이터(회장님 PIN) · 동선 탁 트임(포스트 간 통로 7m+) ③ 왼쪽(남쪽 아치) = 해외주식 Global Stocks — 복도 좌 3·우 3 테마방 6개(💻 IT·AI·반도체 NVDA·AAPL·MSFT / 🛡️ 방산 LMT·RTX / ⚛️ 원전·전력 CEG·GEV / 🏦 금융·증권 JPM·GS / ⚡ 모빌리티·이커머스 TSLA·AMZN / 🚢 조선·해운 MAERSK-B·HII) + 끝쪽 일본·유럽·중국 확장 대기 슬롯 ④ 오른쪽(북쪽 아치) = 국내주식 Korea Stocks — 6 테마방(💻 IT·AI·반도체 005930·000660·035420 / 🛡️ 방산 012450·064350 / ⚛️ 원전·전력 034020·267260 / 🏦 금융·증권 105560·006800 / ⚡ 2차전지·모빌리티 005380·373220 / 🚢 조선·해운 009540·042660·011200) + 확장 대기 슬롯 ⑤ 종목마다 판넬 5개(해외선물 종목방과 같은 1.62×1.215m 5연 판넬: ① 개요·시세 ② 핵심 실적·주요 뉴스 ③ 차트·장기 추세 참고 ④ 투자 포인트·리스크 ⑤ 관련 쇼츠·외부 정보 링크 대기) — stocks_hall.json 데이터 주도형(Yahoo Finance 공개 시세·실적·RSS 헤드라인 실측 · 기준일 명시 · 지어낸 숫자 0) · 판넬 터치→상세 모달(외부 링크 클릭 가능) · 하단 알약/E 키 ⑥ 성능 — 구조물·판넬 전부 MeshBasicMaterial(무조명)·절차적 캔버스 텍스처 · 판넬 상세 텍스처는 가까운 최대 4종목만 생성하고 멀어지면 해제(placeholder) ⑦ 3F 회장님 전용 「주식 변곡 연구실」 — 기존 본관 3F PIN 잠금(labLocked/labRequireAdmin) 그대로 공유(평문 PIN 하드코딩 0) · 별도 3D 씬(본관 렌더러 재사용 · shLabFrame) · 차분한 다크 연구실 · 전광판 + 6테마×해외/국내 대표 종목 현황판(전부 정직하게 「검증 대기 · 데이터 수집 전」·허위 신호/수익률 0) · 좌우 U자 다이어그램 대기 슬롯 6칸 · 자동 퇴장/버튼으로 1층 복귀 ⑧ 본관 1층·2층·3층 변곡 연구실(U자 12패널)·27F·108F·120F·200F·해변데크·독도 섬·해식동굴·데이터 JSON 10종 무변경 · 매수·매도 추천·수익 보장 문구 0 · build.py LAZY_VER 194→196 -->
 <!-- ❓🔇 (?v=195) 해식동굴 상식 제단 자동 선택(터치 통과 ghost click) 버그 + 동굴 밖 동굴 소리 누수 — 근본 수정 — 회장님 실기기 제보(2027-01-02): "내가 답을 선택 하지도 않았는데 스스로 답을 내고 맞았어 틀렸어 판단을 하네"(스크린샷 「2. 2배」 자동 선택·오답) · "동굴 들어 갔다 나온 뒤 나갔다 들어오니 중앙홀에서도 동굴 소리가 나" ① 퀴즈 터치 통과 차단(src/dokdo_cave_maze.js): 3D 제단 탭 pointerup → caveQuizOpen 직후 브라우저가 같은 좌표에 합성하는 click 이 방금 나타난 보기 버튼에 떨어지던 문제 — 모달 열림 시각 기준 450ms quizArmedAt 가드(click·pointerup·touchend 를 capture 단계에서 preventDefault+stopPropagation+stopImmediatePropagation 로 삼킴) · 그동안 #caveQuizOpts pointer-events:none(.cq-locked) → 450ms 뒤 auto · 제단 열기 트리거(3D 탭 pointerup·touchend / #caveAct click)에서 합성 클릭 유출 차단(열린 그 터치의 touchend 는 preventDefault 로 click 합성 취소) · 열린 뒤 새로 시작한 정상 탭(pointerdown→pointerup→click 쌍이 모두 armed 이후)만 정답 선택 · 키보드는 armed 이후+포커스일 때만 · 열 때 이전 포커스 blur() · 닫기 단추도 가드 안에서는 무시 ② 동굴 오디오 생명주기: CAVE.audioActive + caveAudioAlive() 가드(동굴 안·음향 켬·화면 표시·ctx 살아 있음)를 모든 재생 함수(caveSfxStart/Unlock/Tick/Drop/Heart/Noise/Tone/Whoosh/Shatter/Rumble/Quiz/Hit/Victory/Hurt/Tel/GemChime) 맨 앞에 · 살아 있는 모든 노드(owned/nodes/voices)와 setTimeout/setInterval(timers) 추적 · caveSfxStop() 에서 마스터 게인 0 → 전부 stop(0)·disconnect() → AudioContext.close() → ctx=null · visibilitychange(숨김)·pagehide·pageshow·freeze·동굴 퇴장·재입장·teleport·setFloor(층 이동) 에서 즉시 정지, 동굴 밖 복귀 시 절대 재시작 금지(동굴 안에서는 다음 터치로만) · 탭 visibilitychange 핸들러에서도 CAVE_API.audioStop/audioReturn 호출 ③ 무변경: ?v=194 3층 U자 다이어그램 12패널·diagrams/·lab_research.json·positions.json·cave_quiz_bank.json · build.py LAZY_VER 194→195. -->
 <!-- 📊 (?v=194) 3층 변곡 연구실 좌우 황금 패널 U자 다이어그램 자동 게시 + 전체 화면 라이트박스 — 회장님 지시(2027-01-02 실기기 캡처 "신규 대기 슬롯" 패널) + 추가 지시 "옆으로 배치된 판넬도 쓸수 있게" "전부 12개 파넬이 준비 되어 있구먼" "보유 포지션을 판넬에 올려 / 월물도 표기해" ① 3층 안쪽줄 좌우 황금 패널 12개(좌 6 + 우 6 · 전광판 쪽 z 오름차순 · 같은 거리 좌→우)를 lab.js 가 실제로 찾아 매핑 ② diagrams/u_panels_meta.json 을 읽어 보유 8종목(GCJ27·HEJ27·BTCG27·ZWH27·6CH27·PAH27·HSH27·6AH27) U자 다이어그램(u_panel_1..8.png) + 미진입 신규 WTI CLG27(u_panel_9.png · "신규 진입 대기")를 각 패널 텍스처로 입힘 · 남는 10~12번은 기존 "신규 상품 대기 슬롯" 유지 ③ 패널 위 캡션에 번호·종목명·월물코드·한글 월물·보유/신규 진입 대기/손절가 터치 주의 배지 ④ 패널 터치 → 전체 화면 라이트박스(#uModal · object-contain · 상단 ✕ 닫기 · 좌우 ‹ 이전 / 다음 › 로 채워진 패널만 순환 · 배경 탭 닫기 · body.modal-open 으로 카메라 회전·HUD 터치 차단) ⑤ 3층 우하단 #fabs 는 실측 폭 오름차순(1인칭 59 → 휘두르기 97 → 반대 변곡 110 → 미래관 128)으로 floor-3 order 교정 ⑥ 3층 PIN·전광판·ref_gauges·미래관·반대 변곡·v2.1 규칙/점수/entry.on/봉인 원장 무변경 · build.py LAZY_VER 193→194 -->
 <!-- 🧭 (?v=193) 3층 변곡 연구실 「참고용 계기판(표시 전용)」 추가 — 회장님 지시(2027-01-02): "매매 규칙·봉인은 그대로 두고 3층 연구실과 09:30 보고에 참고용 계기판(z120·평균 대비 위치·기간구조·거시 warn)만 표시 전용으로 추가해 줘" + "60·120·240일선 파동 위치도 한 번에 같이" ① 슬롯 상세 리포트(labReportHtml)에 🧭 참고용 계기판(표시 전용) 카드 — 60/120/240일선 파동 3칸 칩(z252·이격%·존, 120일선 동조★/비동조 배지, 한 줄 상태 요약) · 120일선(z120·이격·백분위·존·동조/비동조) · 평균 위치(2년/5년 롤링 평균 대비 SMA60·120·240 이탈률·P백분위·존) · 기간구조(백워데이션 순풍/콘탱고 역풍/중립·캐리 %/yr·thin) · 거시 참고(US10Y ±20bp=핵심 참고 · 달러 20일 방향·VIX=주의 참고 warn 배지 또는 특이 역풍 없음) · 하단 "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경" ② 값은 lab_research.json slot.ref_gauges 를 그대로 읽기만 한다(화면에서 확률·점수 계산 0) ③ 표시 전용 — v2.1 매매 규칙·점수·entry.on·macro_opp·signal_ledger.json·audit_hash_chain.json 100% 불변 · 3층 연구실 외 본관·해변데크·독도 섬·해식동굴·?v=192 버튼 피라미드·외벽 오프셋 무변경 · build.py LAZY_VER 192→193 -->
@@ -6954,6 +6955,7 @@
 <script>window.__NEWS_FALLBACK__ = /*__NEWS_JSON__*/;</script>
 <script>window.__SECRETARY_BRIEF_FALLBACK__ = /*__SECRETARY_BRIEF_JSON__*/;</script>
 <script>window.__LAB_FALLBACK__ = /*__LAB_JSON__*/;</script>
+<script>window.__STOCKS_HALL_FALLBACK__ = /*__STOCKS_HALL_JSON__*/;</script>
 <script>
 (function () {
   'use strict';
@@ -9978,7 +9980,7 @@
       { axis: 'z', at: -13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
       { axis: 'z', at: 13, from: -11, to: 13, h: HALL.h, doors: [-5.5, 6.5] },
       // 통화 (서쪽 · 비트코인 부스 자리만큼 10m 더 길다) · 금속 (서쪽)
-      { axis: 'x', at: -11, from: -56, to: -13, h: 6.2 },
+      { axis: 'x', at: -11, from: -56, to: -13, h: 6.2, doors: [{ at: -53.5, w: 3.5, h: 3.4 }] },   /* 🏛️ (?v=196) 국내상품관 연결 통로 문 — 통화 전시실 북벽 서쪽 끝 */
       { axis: 'z', at: -56, from: -11, to: 0, h: 6.2 },
       { axis: 'x', at: 0, from: -56, to: -13, h: 6.2 },
       { axis: 'z', at: -46, from: 0, to: 13, h: 6.2 },
@@ -24631,7 +24633,9 @@
       if (!touched) break;
     }
     /* 🌉 (?v=162) 독도 다리·섬 탐방로 구역 — WORLD 상자 대신 걷기 네트워크(난간 안쪽)로 가둔다 */
-    if (typeof dkClampWorld === 'function' && dkClampWorld(p)) {
+    if (typeof shClampWorld === 'function' && shClampWorld(p)) {
+      /* 🏛️ (?v=196) 국내상품관(중앙홀·해외주식·국내주식·연결 통로) — 자체 벽 콜라이더 + 구역 경계 */
+    } else if (typeof dkClampWorld === 'function' && dkClampWorld(p)) {
       /* handled by dokdo_walk.js (bridge · dock · loop · stones · lighthouse rock) */
     } else {
       p.x = clamp(p.x, WORLD.x0 + 0.6, WORLD.x1 - 0.6);
@@ -24829,10 +24833,11 @@
       camY + sp * dist * 1.0 + a.y,
       a.z - cosY * cp * dist + rightZ * shoulder
     );
-    if (!(typeof dkInZone === 'function' && dkInZone(a.x, a.z))) {
+    if (!(typeof dkInZone === 'function' && dkInZone(a.x, a.z)) && !(typeof shInZone === 'function' && shInZone(a.x, a.z))) {
       desired.x = clamp(desired.x, WORLD.x0 + 0.6, WORLD.x1 - 0.6);
       desired.z = clamp(desired.z, WORLD.z0 + 0.6, worldZMax(desired.x, desired.z));
     }
+    if (typeof shClampCam === 'function') shClampCam(desired);   /* 🏛️ (?v=196) 국내상품관 카메라 경계 */
     desired.y = clamp(desired.y, camLow, camHigh);
 
     /* 벽 보정은 lerp *이전*에 끝낸다(lerp 후에 다시 덮어쓰면 매 프레임 튄다).
@@ -25029,7 +25034,7 @@
     }
     for (var i = 0; i < state.pickable.length; i++) {
       var m = state.pickable[i];
-      if (m.userData.hit && m.userData.hit.kind === 'slot') {
+      if (m.userData.hit && (m.userData.hit.kind === 'slot' || m.userData.hit.kind === 'stock')) {
         var p = new THREE.Vector3();
         m.getWorldPosition(p);
         consider(p.x, p.y, p.z, m.userData.hit);
@@ -25099,6 +25104,8 @@
     else if (hit.kind === 'h108-church') h108Pick('church');
     else if (hit.kind === 'h108-chapel') h108Pick('chapel');
     else if (hit.kind === 'h108-nature') h108Pick('nature');
+    /* 🏛️ (?v=196) 국내상품관 — 주식 판넬·종목 간판·3F 엘리베이터 */
+    else if (hit.kind === 'stock' && typeof window.shHit === 'function') { try { window.shHit(hit); } catch (eShHit) {} }
     else if (hit.kind === 'slot' && hit.booth) openSlot(hit.booth, hit.slot);
   }
 
@@ -25580,6 +25587,18 @@
       return;
     }
     state.nearTV = null;
+    /* 🏛️ (?v=196) 국내상품관 — 가까이서 바라보는 주식 판넬 · 3F 엘리베이터 알약 */
+    if (typeof shNearest === 'function') {
+      var shN = null;
+      try { shN = shNearest(p, camDir); } catch (eShN) { shN = null; }
+      if (shN) {
+        state.near = null; state.nearStock = shN;
+        if ($('near-text').textContent !== shN.text) $('near-text').textContent = shN.text;
+        el.classList.add('show');
+        return;
+      }
+      state.nearStock = null;
+    }
     if (best === state.near) return;
     state.near = best;
     if (best) {
@@ -34268,6 +34287,7 @@
     // 안내 알약을 탭하면 그 부스의 가장 가까운 판넬(없으면 첫 칸)을 바로 연다
     $('near').addEventListener('click', function () {
       if (state.nearLift) { openTowerLift(); return; }
+      if (state.nearStock) { tryOpen(state.nearStock.hit); return; }
       if (state.nearLaunch) { if (typeof pgStart === 'function') pgStart(); return; }
       if (state.nearMeetJoin) { openMeetingGate(); return; }
       if (state.nearLab != null) { labTrySlot(state.nearLab); return; }
@@ -34612,6 +34632,8 @@
 
     /* 🕳️ (?v=186) 독도 해식동굴 미로 — 동굴이 화면을 맡는 동안 본관 렌더·틱을 멈춘다(모바일 GPU 절약) */
     if (typeof caveMazeFrame === 'function' && caveMazeFrame(dt)) return;
+    /* 🏛️ (?v=196) 국내상품관 3F 회장님 전용 주식 변곡 연구실 — 열려 있는 동안 이 씬이 화면을 맡는다 */
+    if (typeof shLabFrame === 'function' && shLabFrame(dt)) return;
 
     /* ⚡ (?v=179) 구역별 절전 판정 — 탭 숨김이면 7개 구역(+식당) 즉시 정지 */
     try { POWER.tick(); } catch (ePw) {}
@@ -34653,6 +34675,7 @@
     updateArcade(dt);     // 🕹️ 오락실 캐비닛 네온
     updateArtMedia(dt);   // 🎬 미술관 미디어 판넬 자동 재생·소리·반복
     updateHallHologram(dt); // ✨ (?v=161) 중앙홀 대형 실시간 데이터 시각화 홀로그램 — 3D 궤도 링 60fps · 캔버스 약 7fps
+    if (typeof shTick === 'function') { try { shTick(dt); } catch (eShTk) {} }   // 🏛️ (?v=196) 국내상품관 — LED 티커 회전 · 거리별 판넬 텍스처
     updateBistro(dt);       // 🍽️ (?v=178) 바다 위 물개 셰프 식당 — 홀로그램 부유 · 수중 물고기 유영 · 해초 · 기포(caustic · 데크 근처에서만)
     updateWarmFire(dt);   // 🔥 쉼터 벽난로 불꽃·불빛 흔들림
     shelterTick();        // 📚 쉼터 음악 단추 바 표시/숨김 · 방을 나가면 자동 정지
@@ -45451,7 +45474,8 @@ function labLockBind() {
     farm: 'buildDokdoFarm', fishing: 'buildDokdoFishing', space_branches: 'spbInit', paraglide: 'pgInit',
     lab: 'buildLabFloor', accounting: 'acctBuildInterior', journal27: 'buildJournal27Floor', healing108: 'buildHealing108Floor',
     dokdo_walk: 'dkInit',
-    dokdo_cave_maze: 'caveMazeOpen'
+    dokdo_cave_maze: 'caveMazeOpen',
+    stock_hall: 'shInit'
   };
   var lazyDeckP = null, lazyDeckTimer = null, lazyDeckFailAt = 0;
   var lazyDeckBuilt = { farm: false, fishing: false, space: false, pg: false, dk: false };
@@ -45571,6 +45595,7 @@ function labLockBind() {
   LAZY.reg.paraglide = lazyDeckTryBuild;
   LAZY.reg.dokdo_walk = lazyDeckTryBuild;
   LAZY.reg.dokdo_cave_maze = function () {};   /* 🕳️ (?v=186) 동굴 청크 — 도착하면 입장 단추 클릭 콜백(run)이 바로 연다 */
+  LAZY.reg.stock_hall = function () { try { if (typeof shInit === 'function') shInit(); } catch (eShR) {} };   /* 🏛️ (?v=196) 국내상품관 청크 */
   LAZY.reg.lab = function () {
     try { if (typeof buildLabFloor === 'function' && !(LAB && LAB.ext)) buildLabFloor(); } catch (eLb) {}
     try { if (typeof towerApplyFloor === 'function') towerApplyFloor(state.floor); } catch (eLb2) {}
@@ -46337,6 +46362,12 @@ function labLockBind() {
     return g;
   }
 
+
+  /* ══════════════════════════════════════════════════════════════
+     🏛️ (?v=196) 독도국제무역 · 국내상품관 (src/stock_hall.js) — 연결 통로 · 월가풍 중앙홀 ·
+     해외주식/국내주식 6테마방(종목별 5판넬) · 3F 회장님 전용 주식 변곡 연구실
+     ══════════════════════════════════════════════════════════════ */
+/*__STOCK_HALL_JS__*/
 
   /* ══════════════════════════════════════════════════════════════
      🔬 3F 변곡 연구실 (src/lab.js) — 레이더 전광판·연구대 18석·리포트 창
@@ -49087,6 +49118,7 @@ function labLockBind() {
       window.__gallery = {
         state: state,
         data: data,
+        get stockHall() { return window.SH_API || null; },   /* 🏛️ (?v=196) 국내상품관 검증 API */
         /* ⚡ (?v=179) 구역별 절전 상태 — 검증용 읽기 전용(탭 숨김이면 전부 false) */
         powerState: powerState,
         /* 🪄 (?v=149) 1단계-B 지연 로딩 상태 — 검증용 */
@@ -51144,6 +51176,13 @@ function labLockBind() {
         }
       }, 900);
     });
+
+    /* 🏛️ (?v=196) 국내상품관(연결 통로·중앙홀·해외/국내주식 6테마방·3F 연구실) 지연 청크 — 첫 화면 뒤에 미리 불러 둔다 */
+    setTimeout(function () {
+      try {
+        lazyEnsure('stock_hall', function () { try { if (typeof window.shInit === 'function') window.shInit(); } catch (eSh0) {} });
+      } catch (eSh1) {}
+    }, 700);
 
     animate();
   }
