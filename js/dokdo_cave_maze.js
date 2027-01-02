@@ -1,7 +1,36 @@
-/* dokdo_cave_maze.js — ?v=194 1단계-B 지연 로딩 청크 · 원본 src/dokdo_cave_maze.js · build.py 가 생성(직접 수정하지 말 것) */
+/* dokdo_cave_maze.js — ?v=195 1단계-B 지연 로딩 청크 · 원본 src/dokdo_cave_maze.js · build.py 가 생성(직접 수정하지 말 것) */
 (function () {
 'use strict';
 var G = window.__G;
+/* ══════════════════════════════════════════════════════════════════════════
+   ❓🔇 (?v=195) 해식동굴 상식 제단 '자동 선택' 터치 통과 버그 + 동굴 밖 동굴 소리 누수 — 근본 수정
+   ──────────────────────────────────────────────────────────────────────────
+   회장님 실기기 제보(2027-01-02):
+     ① "내가 답을 선택 하지도 않았는데 스스로 답을 내고 맞았어 틀렸어 판단을 하네"
+        (스크린샷: 모달이 열리자마자 「2. 2배」가 골라지고 오답 처리)
+     ② "동굴 들어 갔다 나온 뒤 나갔다 들어오니 중앙홀에서도 동굴 소리가 나"
+   ① 상식 제단 퀴즈 — 터치 통과(ghost click) 차단
+      · 원인: 3D 화면에서 제단을 톡 터치하면 pointerup → caveTapAt → caveQuizOpen 으로 모달이 열리고,
+        그 직후 브라우저가 같은 좌표에 합성하는 click(호환 마우스 이벤트)이 방금 그 자리에 나타난
+        보기 버튼(.cq-opt) 위에 떨어져 사용자가 아무것도 고르지 않았는데 채점됐다.
+      · 수정: ① 모달을 연 순간부터 450ms 동안 quizArmedAt 가드 — 어떤 click/pointerup/touchend 도
+        보기 선택으로 인정하지 않고 preventDefault+stopPropagation(+stopImmediatePropagation)로 삼킨다.
+        ② 그동안 #caveQuizOpts 는 pointer-events:none + .cq-locked, 450ms 뒤에만 auto 로 풀린다.
+        ③ 제단 열기 트리거(3D 탭 pointerup·touchend / #caveAct click)에서 합성 클릭 유출을 끊는다
+           (열린 직후의 같은 터치 touchend 는 preventDefault 로 click 합성 자체를 취소).
+        ④ 열린 뒤 새로 시작하는 정상 탭(pointerdown → pointerup → click 쌍이 모두 armed 이후)만 정답 선택.
+           키보드(Enter/Space, detail 0)는 armed 이후 + 해당 버튼이 포커스일 때만.
+        ⑤ 모달을 열면 이전 포커스(제단 단추 등)를 blur() — 열자마자 Enter/Space 로 눌리는 일 0.
+        ⑥ 닫기 단추(#caveQuizClose)도 450ms 가드 안에서는 무시.
+   ② 동굴 오디오 생명주기(?v=191 Web Audio) — 동굴 밖 100% 무음
+      · 원인: 동굴 AudioContext·노드가 정지 경로 밖에서도 살아남을 수 있었고(재입장 시 이전 ctx 를
+        정지 없이 버림), 하나라도 남으면 중앙홀·백그라운드에서 물방울·바다 럼블이 계속 울렸다.
+      · 수정: CAVE.audioActive 플래그 + caveAudioAlive() 가드(동굴 안·음향 켬·화면 표시·컨텍스트 살아 있음)
+        를 모든 재생 함수 맨 앞에 두고, 살아 있는 모든 노드(owned/nodes/voices)와 타이머를 추적해
+        caveSfxStop() 에서 마스터 게인 0 → 전부 stop(0)·disconnect() → ctx.close() → ctx=null.
+        visibilitychange(숨김)·pagehide·freeze·동굴 퇴장·재입장·층 이동·텔레포트에서 즉시 정지하고
+        동굴 밖으로 돌아오면 절대 재시작하지 않는다. 기존 ?v=194 3층 U자 패널·데이터 JSON 무변경.
+   ══════════════════════════════════════════════════════════════════════════ */
 /* ══════════════════════════════════════════════════════════════════════════
    🐉 (?v=191) 해식동굴 실감 업그레이드 — 몬스터·수정·음향·상식 퀴즈·캐릭터 축소
    ──────────────────────────────────────────────────────────────────────────
@@ -125,7 +154,11 @@ var CAVE = {
   /* ?v=191 — 실감 몬스터·긴장·음향·육각 수정 클러스터·상식 제단 */
   tex: {}, crystalMeshes: [], crystalCore: null, aggro: { on: false, boss: false, dist: 99 }, shakeDur: 0.12,
   sfxOn: true, sfx: null, sfxUnlocked: false, bossHudShown: false, bossHudKey: '',
-  quiz: { bank: null, loading: null, loaded: false, source: '', state: null, cur: null, modalOpen: false, last: null, altars: [] }
+  /* 🔊 (?v=195) 동굴 오디오 생명주기 — audioActive 는 동굴 안에서 실제로 소리가 살아 있을 때만 true */
+  audioActive: false, audioStats: { starts: 0, stops: 0, drops: 0, beats: 0, blocked: 0, timerFires: 0, lastStop: '' },
+  /* ❓ (?v=195) 터치 통과 방지 — armedAt(이 시각 이후에 시작한 탭만 인정) · pressAt/pressUpAt(새 탭의 pointerdown/up) · blocked(삼킨 횟수) · openedBy(연 경로) */
+  quiz: { bank: null, loading: null, loaded: false, source: '', state: null, cur: null, modalOpen: false, last: null, altars: [],
+    armedAt: 0, openedAt: 0, armTimer: null, pressAt: 0, pressUpAt: 0, pressId: null, blocked: 0, openedBy: '', openCount: 0 }
 };
 
 /* ── 브리지 헬퍼 (메인 스코프 window.__G 의 getter) ─────────────────────── */
@@ -2917,24 +2950,100 @@ function caveHitSpark(x, y, z, color, crit) {
    · 첫 터치(제스처)에 잠금 해제 · 🔊/🔇 토글(localStorage 'dokdo_cave_sfx_v1')
    · 동굴을 닫으면 즉시 정지·종료(섬·본관에서 소리 0)
    ══════════════════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════════
+   🔊 (?v=191 → ?v=195) 절차 Web Audio 음향 엔진 — 동굴 전용 · 외부 음원 0
+   · 첫 터치(제스처)에 잠금 해제 · 🔊/🔇 토글(localStorage 'dokdo_cave_sfx_v1')
+   · (?v=195) 회장님 실기기 제보(2027-01-02) "동굴 들어 갔다 나온 뒤 나갔다 들어오니 중앙홀에서도 동굴 소리가 나"
+     → 동굴 오디오 생명주기 전면 재정비:
+       ① 동굴 밖(CAVE.open=false) · 백그라운드(document.hidden) · 음향 끔(CAVE.sfxOn=false) ·
+          정지 상태(CAVE.audioActive=false)에서는 어떤 재생 함수도 소리를 만들지 못한다(caveAudioAlive 가드).
+       ② 살아 있는 모든 오실레이터·버퍼 소스·GainNode·필터·딜레이(owned/nodes/voices)와
+          setTimeout/setInterval(timers)을 추적하고 caveSfxStop() 한 곳에서
+          마스터 게인 0 → 전부 stop(0)·disconnect() → AudioContext.close() → ctx=null 로 끝낸다.
+       ③ visibilitychange(숨김) · pagehide · freeze · 동굴 퇴장에서 즉시 정지.
+          동굴 밖으로 돌아오면 절대 재시작하지 않는다(동굴 안에서는 다음 터치에만 다시 켜진다).
+   ══════════════════════════════════════════════════════════════════════════ */
 function caveSfxPrefRead() { try { return localStorage.getItem(CAVE_SFX_KEY) !== '0'; } catch (e) { return true; } }
 function caveSfxPrefWrite(on) { try { localStorage.setItem(CAVE_SFX_KEY, on ? '1' : '0'); } catch (e) {} }
+function caveAudioStats() { return CAVE.audioStats || (CAVE.audioStats = { starts: 0, stops: 0, drops: 0, beats: 0, blocked: 0, timerFires: 0, lastStop: '' }); }
+/* 🔊 (?v=195) 지금 소리를 내도 되는가 — 동굴 안 + 음향 켬 + 화면 표시 중 + 오디오 활성 + 살아 있는 컨텍스트 */
+function caveAudioAlive() {
+  var s = CAVE.sfx;
+  return !!(CAVE.open && CAVE.sfxOn && !document.hidden && CAVE.audioActive && s && s.ctx && s.ctx.state !== 'closed');
+}
+function caveAudioBlocked(why) { try { caveAudioStats().blocked++; } catch (e) {} return false; }
 function caveSfxState() {
   var s = CAVE.sfx || {};
-  return { pref: caveSfxPrefRead(), on: !!CAVE.sfxOn, started: !!s.started, ctx: s.ctx ? s.ctx.state : 'none', ambient: !!s.amb, tension: s.tension || 0, unlocked: !!CAVE.sfxUnlocked, label: CAVE.el && CAVE.el.sfx ? CAVE.el.sfx.textContent : '', drops: s.drops || 0, beats: s.beats || 0 };
+  return { pref: caveSfxPrefRead(), on: !!CAVE.sfxOn, started: !!s.started, ctx: s.ctx ? s.ctx.state : 'none', ambient: !!s.amb, tension: s.tension || 0, unlocked: !!CAVE.sfxUnlocked, label: CAVE.el && CAVE.el.sfx ? CAVE.el.sfx.textContent : '', drops: s.drops || 0, beats: s.beats || 0,
+    active: !!CAVE.audioActive, alive: caveAudioAlive(), hidden: !!document.hidden, hasCtx: !!s.ctx, voices: s.voices ? s.voices.length : 0, timers: s.timers ? Object.keys(s.timers).length : 0, stats: JSON.parse(JSON.stringify(caveAudioStats())) };
 }
 function caveSfxLabel() {
   var b = CAVE.el && CAVE.el.sfx; if (!b) return;
   b.textContent = CAVE.sfxOn ? CAVE_SFX_ON_LABEL : CAVE_SFX_OFF_LABEL;
   b.classList.toggle('off', !CAVE.sfxOn);
 }
+/* 🔊 (?v=195) 추적 타이머 — 동굴 오디오가 거는 모든 setTimeout/setInterval 은 반드시 이 두 함수를 지난다.
+   콜백이 실행될 때 동굴 밖이면 소리를 내지 않고 버린다(남은 타이머가 밖에서 울리는 일 0). */
+function caveAudioTimer(s, fn, ms, repeat) {
+  if (!s || !s.timers) return 0;
+  var fire = function () {
+    try { caveAudioStats().timerFires++; } catch (e1) {}
+    if (!repeat) { try { delete s.timers[id]; } catch (e0) {} }
+    if (!caveAudioAlive()) { caveAudioBlocked('timer'); if (repeat) caveAudioTimerClear(s); return; }
+    try { fn(); } catch (e2) {}
+  };
+  var id = repeat ? setInterval(fire, ms) : setTimeout(fire, ms);
+  s.timers[id] = repeat ? 'i' : 't';
+  return id;
+}
+function caveAudioTimerClear(s) {
+  if (!s || !s.timers) return 0;
+  var n = 0, k;
+  for (k in s.timers) {
+    if (!Object.prototype.hasOwnProperty.call(s.timers, k)) continue;
+    try { clearTimeout(+k); } catch (e1) {}
+    try { clearInterval(+k); } catch (e2) {}
+    n++;
+  }
+  s.timers = {};
+  return n;
+}
+/* 한 번 울리고 마는 소리(물방울·심장박동·효과음)의 노드 기록 — 정지할 때 전부 stop·disconnect 하기 위해 */
+function caveAudioVoice(s, nodes) {
+  if (!s || !s.voices) return;
+  var now = caveWallNow(), v = s.voices, i;
+  for (i = v.length - 1; i >= 0; i--) { if (now - v[i].at > 8000) v.splice(i, 1); }
+  v.push({ at: now, nodes: nodes });
+}
+function caveAudioCut(n) { try { if (n && n.stop) n.stop(0); } catch (e1) {} try { if (n && n.disconnect) n.disconnect(); } catch (e2) {} }
+/* 🔊 (?v=195) 동굴 오디오 완전 정지 — ctx.close() 가 늦거나 실패해도 소리는 즉시 0 이 되게 못 박는다 */
+function caveAudioStopAll(s) {
+  if (!s) return 0;
+  var n = caveAudioTimerClear(s), i, j, k;
+  try { if (s.master && s.master.gain) { if (s.ctx && s.ctx.currentTime != null) s.master.gain.setValueAtTime(0, s.ctx.currentTime); s.master.gain.value = 0; } } catch (e0) {}
+  try { for (i = 0; i < s.owned.length; i++) caveAudioCut(s.owned[i]); } catch (e1) {}
+  try { for (i = 0; i < s.nodes.length; i++) caveAudioCut(s.nodes[i]); } catch (e3) {}
+  try { for (i = 0; i < s.voices.length; i++) { var vn = s.voices[i].nodes || []; for (j = 0; j < vn.length; j++) caveAudioCut(vn[j]); } } catch (e5) {}
+  try { if (s.amb) { var amb = s.amb; for (k in amb) { if (Object.prototype.hasOwnProperty.call(amb, k)) caveAudioCut(amb[k]); } } } catch (e7) {}
+  try { if (s.droneGain) caveAudioCut(s.droneGain); } catch (e7b) {}
+  try { if (s.echo) caveAudioCut(s.echo); } catch (e8) {}
+  try { if (s.master) caveAudioCut(s.master); } catch (e9) {}
+  try {
+    var ctx = s.ctx; s.ctx = null;
+    if (ctx && ctx.state !== 'closed' && ctx.close) { var pr = ctx.close(); if (pr && pr.catch) pr.catch(function () {}); }
+  } catch (e10) {}
+  s.owned = []; s.nodes = []; s.voices = []; s.amb = null; s.echo = null; s.master = null; s.droneGain = null; s.noiseBuf = null; s.started = false;
+  return n;
+}
 function caveSfxCtxBuild() {
+  /* 🔊 (?v=195) 동굴 밖·백그라운드·음향 끔에서는 AudioContext 를 새로 만들지 않는다 */
+  if (!CAVE.open || !CAVE.sfxOn || document.hidden) { return caveAudioBlocked('ctx'); }
   if (CAVE.sfx && CAVE.sfx.ctx) return CAVE.sfx.ctx;
   try {
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
     var ctx = new AC();
     var master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-    var s = { ctx: ctx, master: master, started: false, nodes: [], amb: null, droneGain: null, tension: 0, dropAt: 1.4, beatAt: 0.5, drops: 0, beats: 0, echo: null, noiseBuf: null };
+    var s = { ctx: ctx, master: master, started: false, nodes: [], owned: [master], voices: [], timers: {}, amb: null, droneGain: null, tension: 0, dropAt: 1.4, beatAt: 0.5, drops: 0, beats: 0, echo: null, noiseBuf: null, bornAt: caveWallNow() };
     /* 2초 브라운 노이즈 버퍼 — 바다 럼블·타격·파쇄 공용 */
     try {
       var len = Math.floor(ctx.sampleRate * 2), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0), last = 0, i;
@@ -2950,7 +3059,7 @@ function caveSfxCtxBuild() {
         var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
         dl.connect(lp); lp.connect(fb); fb.connect(dl);
         var out = ctx.createGain(); out.gain.value = 0.6; lp.connect(out); out.connect(master);
-        s.echo = dl;
+        s.echo = dl; s.owned.push(dl, fb, lp, out);
       }
     } catch (eE) {}
     CAVE.sfx = s;
@@ -2958,11 +3067,11 @@ function caveSfxCtxBuild() {
   } catch (e) { return null; }
 }
 function caveSfxStart() {
-  if (!CAVE.open || !CAVE.sfxOn) return false;
+  if (!CAVE.open || !CAVE.sfxOn || document.hidden) { return caveAudioBlocked('start'); }
   var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-  var s = CAVE.sfx;
+  var s = CAVE.sfx; if (!s || s.ctx !== ctx) return false;
   try { if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } } catch (eR) {}
-  if (s.started) return true;
+  if (s.started) { CAVE.audioActive = true; return true; }
   try {
     /* ① 해저 럼블 — 저역 통과 브라운 노이즈 + 아주 느린 파도 LFO */
     var src = ctx.createBufferSource(); src.buffer = s.noiseBuf; src.loop = true;
@@ -2986,34 +3095,40 @@ function caveSfxStart() {
     for (var k = 0; k < freqs.length; k++) {
       var o = ctx.createOscillator(); o.type = k === 2 ? 'triangle' : 'sine'; o.frequency.value = freqs[k];
       var og = ctx.createGain(); og.gain.value = k === 0 ? 0.6 : (k === 1 ? 0.3 : 0.16);
-      o.connect(og); og.connect(dlp); o.start(0); s.nodes.push(o);
+      o.connect(og); og.connect(dlp); o.start(0); s.nodes.push(o); s.owned.push(og);
     }
     s.droneGain = dg; s.amb = { src: src, src2: src2, lfo: lfo, lfo2: lfo2, g: g };
     s.nodes.push(src, src2, lfo, lfo2);
-    s.started = true; CAVE.sfxUnlocked = true;
+    s.owned.push(lp, g, lfoG, lfo2G, bp, g2, dg, dlp);
+    s.started = true; CAVE.sfxUnlocked = true; CAVE.audioActive = true;
+    caveAudioStats().starts++;
     return true;
   } catch (eS) { return false; }
 }
-function caveSfxStop() {
+function caveSfxStop(why) {
   var s = CAVE.sfx; CAVE.sfx = null;
+  CAVE.audioActive = false; CAVE.sfxUnlocked = false;
+  var st = caveAudioStats(); st.stops++; st.lastStop = String(why || 'stop');
   if (!s) return false;
-  try { for (var i = 0; i < s.nodes.length; i++) { try { s.nodes[i].stop(0); } catch (e1) {} try { s.nodes[i].disconnect(); } catch (e2) {} } } catch (e3) {}
-  try { if (s.ctx) { if (s.ctx.state !== 'closed' && s.ctx.close) { var pr = s.ctx.close(); if (pr && pr.catch) pr.catch(function () {}); } } } catch (e4) {}
+  try { caveAudioStopAll(s); } catch (e0) {}
   return true;
 }
 function caveSfxToggle() {
   CAVE.sfxOn = !CAVE.sfxOn;
   caveSfxPrefWrite(CAVE.sfxOn);
   caveSfxLabel();
-  if (CAVE.sfxOn) { if (CAVE.open) caveSfxStart(); caveToast('🔊 동굴 음향 켬 — 해저 럼블·물방울·전투 효과음 · Sound on', 2000); }
-  else { caveSfxStop(); caveToast('🔇 동굴 음향 끔 · Sound muted', 1800); }
+  if (CAVE.sfxOn) { if (CAVE.open && !document.hidden) { CAVE.sfxUnlocked = false; caveSfxUnlock(); } caveToast('🔊 동굴 음향 켬 — 해저 럼블·물방울·전투 효과음 · Sound on', 2000); }
+  else { caveSfxStop('toggle-off'); caveToast('🔇 동굴 음향 끔 · Sound muted', 1800); }
   return CAVE.sfxOn;
 }
 function caveSfxUnlock() {
-  if (!CAVE.open || !CAVE.sfxOn || CAVE.sfxUnlocked) return;
-  caveSfxStart();
+  if (!CAVE.open || !CAVE.sfxOn || document.hidden) { caveAudioBlocked('unlock'); return false; }
+  if (CAVE.sfxUnlocked && caveAudioAlive()) return true;
+  CAVE.sfxUnlocked = false;
+  return caveSfxStart();
 }
 function caveSfxTick(dt) {
+  if (!CAVE.open || !CAVE.sfxOn || document.hidden) return;
   /* 근접 긴장 — 7m 안 살아 있는 몬스터(보스는 더 멀리·더 깊게) */
   var p = CAVE.player, near = 999, i;
   for (i = 0; i < CAVE.monsters.length; i++) {
@@ -3025,7 +3140,7 @@ function caveSfxTick(dt) {
   var tension = near < 7 ? Math.max(0, Math.min(1, 1 - near / 7)) : 0;
   if (CAVE.sfx) CAVE.sfx.tension = Math.round(tension * 100) / 100;
   var s = CAVE.sfx; if (!s || !s.started || !s.ctx) return;
-  if (!CAVE.sfxOn) return;
+  if (!caveAudioAlive()) return;
   var ctx = s.ctx, now = ctx.currentTime;
   if (s.droneGain) { try { s.droneGain.gain.setTargetAtTime(0.16 * tension, now, 0.35); } catch (e1) {} }
   /* 물방울 — 2.5~6초 간격 */
@@ -3040,7 +3155,7 @@ function caveSfxTick(dt) {
 /* ── 소리 합성 헬퍼 ─────────────────────────────────────────────────────── */
 function caveSfxNoise(ctx, dest, t0, dur, vol, fType, f0, f1, q) {
   try {
-    var s = CAVE.sfx; if (!s || !s.noiseBuf) return;
+    var s = CAVE.sfx; if (!s || !s.noiseBuf || s.ctx !== ctx || !caveAudioAlive()) { caveAudioBlocked('noise'); return; }
     var src = ctx.createBufferSource(); src.buffer = s.noiseBuf; src.loop = true;
     var f = ctx.createBiquadFilter(); f.type = fType || 'lowpass'; f.frequency.setValueAtTime(f0 || 800, t0);
     if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
@@ -3050,11 +3165,12 @@ function caveSfxNoise(ctx, dest, t0, dur, vol, fType, f0, f1, q) {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(f); f.connect(g); g.connect(dest || ctx.destination);
     src.start(t0, Math.random() * 1.4); src.stop(t0 + dur + 0.03);
+    caveAudioVoice(s, [src, f, g]);
   } catch (e) {}
 }
 function caveSfxDrop() {
   try {
-    var s = CAVE.sfx, ctx = s && s.ctx; if (!ctx) return false;
+    var s = CAVE.sfx, ctx = s && s.ctx; if (!ctx || !caveAudioAlive()) { caveAudioBlocked('drop'); return false; }
     var t0 = ctx.currentTime + 0.01;
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(1050 + Math.random() * 420, t0);
@@ -3062,30 +3178,40 @@ function caveSfxDrop() {
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.035, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
     o.connect(g); if (s.echo) g.connect(s.echo); g.connect(s.master);
     o.start(t0); o.stop(t0 + 0.3);
-    s.drops = (s.drops || 0) + 1;
+    caveAudioVoice(s, [o, g]);
+    s.drops = (s.drops || 0) + 1; caveAudioStats().drops++;
     return true;
   } catch (e) { return false; }
 }
 function caveSfxHeart(level) {
   try {
-    var s = CAVE.sfx, ctx = s && s.ctx; if (!ctx) return false;
+    var s = CAVE.sfx, ctx = s && s.ctx; if (!ctx || !caveAudioAlive()) { caveAudioBlocked('heart'); return false; }
     var t0 = ctx.currentTime + 0.005, v = 0.05 + 0.11 * level;
     for (var k = 0; k < 2; k++) {
       var tt = t0 + k * 0.21, o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(k ? 58 : 68, tt); o.frequency.exponentialRampToValueAtTime(k ? 34 : 40, tt + 0.16);
       g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v * (k ? 0.62 : 1), tt + 0.018); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.20);
       o.connect(g); g.connect(s.master); o.start(tt); o.stop(tt + 0.22);
+      caveAudioVoice(s, [o, g]);
     }
-    s.beats = (s.beats || 0) + 1;
+    s.beats = (s.beats || 0) + 1; caveAudioStats().beats++;
     return true;
   } catch (e) { return false; }
 }
+/* 🔊 (?v=195) 일회성 효과음 공통 시작 — 동굴 밖·백그라운드·음향 끔이면 false, 아니면 ctx·s 를 돌려준다 */
+function caveSfxOneShot(why) {
+  if (!CAVE.open || !CAVE.sfxOn || document.hidden) { return caveAudioBlocked(why); }
+  var ctx = caveSfxCtxBuild(); if (!ctx) return false;
+  var s = CAVE.sfx; if (!s || s.ctx !== ctx) return false;
+  if (!s.started) caveSfxStart();
+  if (!caveAudioAlive()) return caveAudioBlocked(why);
+  if (ctx.state === 'suspended' && ctx.resume) { try { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (eR) {} }
+  return { ctx: ctx, s: CAVE.sfx };
+}
 function caveSfxWhoosh(lv) {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('whoosh'); if (!H) return false;
+    var ctx = H.ctx, s = H.s;
     var t0 = ctx.currentTime + 0.005, L = lv || 0;
     caveSfxNoise(ctx, s.master, t0, 0.18 + 0.02 * L, 0.16 + 0.035 * L, 'bandpass', 420 + L * 180, 1500 + L * 420, 1.1);
     caveTone(ctx, 'triangle', 340 + L * 60, 130, t0, 0.16 + 0.03 * L, 0.05 + 0.012 * L);
@@ -3094,10 +3220,8 @@ function caveSfxWhoosh(lv) {
 }
 function caveSfxShatter(mul) {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('shatter'); if (!H) return false;
+    var ctx = H.ctx, s = H.s;
     var t0 = ctx.currentTime + 0.005, m = mul || 1, i;
     caveSfxNoise(ctx, s.master, t0, 0.22, 0.15 * m, 'highpass', 1800, 5200, 0.8);
     for (i = 0; i < 8; i++) {
@@ -3110,10 +3234,8 @@ function caveSfxShatter(mul) {
 }
 function caveSfxRumble() {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('rumble'); if (!H) return false;
+    var ctx = H.ctx, s = H.s;
     var t0 = ctx.currentTime + 0.005;
     caveSfxNoise(ctx, s.master, t0, 0.55, 0.16, 'lowpass', 180, 70, 1.2);
     caveTone(ctx, 'sine', 96, 46, t0, 0.42, 0.10);
@@ -3122,10 +3244,8 @@ function caveSfxRumble() {
 }
 function caveSfxQuiz(ok) {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('quiz'); if (!H) return false;
+    var ctx = H.ctx, s = H.s;
     var t0 = ctx.currentTime + 0.01, i;
     if (ok) {
       var notes = [783.99, 987.77, 1174.66, 1567.98];
@@ -3143,6 +3263,8 @@ function caveSfxQuiz(ok) {
 }
 function caveTone(ctx, type, f0, f1, t0, dur, vol) {
   try {
+    var s = CAVE.sfx;
+    if (!ctx || !caveAudioAlive() || !s || s.ctx !== ctx) { caveAudioBlocked('tone'); return; }
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type || 'sine';
     o.frequency.setValueAtTime(f0, t0);
@@ -3150,16 +3272,15 @@ function caveTone(ctx, type, f0, f1, t0, dur, vol) {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(ctx.destination);
+    o.connect(g); g.connect(s.master || ctx.destination);
     o.start(t0); o.stop(t0 + dur + 0.02);
+    caveAudioVoice(s, [o, g]);
   } catch (e) {}
 }
 function caveHitSound(crit) {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('hit'); if (!H) return false;
+    var ctx = H.ctx, s = H.s;
     var t0 = ctx.currentTime + 0.005;
     /* 묵직한 타격 + 결정 깨지는 금속성 */
     caveSfxNoise(ctx, s.master, t0, 0.11, crit ? 0.20 : 0.15, 'lowpass', crit ? 1400 : 950, 220, 0.9);
@@ -3171,10 +3292,8 @@ function caveHitSound(crit) {
 }
 function caveVictoryChime(boss) {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('victory'); if (!H) return false;
+    var ctx = H.ctx;
     var t0 = ctx.currentTime + 0.01;
     var notes = boss ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093] : [659.25, 830.61, 987.77, 1318.5];
     var gap = boss ? 0.09 : 0.07;
@@ -3189,10 +3308,8 @@ function caveVictoryChime(boss) {
 }
 function caveHurtSound() {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('hurt'); if (!H) return false;
+    var ctx = H.ctx, s = H.s;
     var t0 = ctx.currentTime + 0.005;
     caveSfxNoise(ctx, s.master, t0, 0.14, 0.18, 'lowpass', 420, 120, 1.0);
     caveTone(ctx, 'sawtooth', 220, 70, t0, 0.22, 0.10);
@@ -3202,10 +3319,8 @@ function caveHurtSound() {
 }
 function caveTelSound(boss) {
   try {
-    if (!CAVE.open || !CAVE.sfxOn) return false;
-    var ctx = caveSfxCtxBuild(); if (!ctx) return false;
-    var s = CAVE.sfx; if (!s.started) caveSfxStart();
-    if (ctx.state === 'suspended' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+    var H = caveSfxOneShot('tel'); if (!H) return false;
+    var ctx = H.ctx, s = H.s;
     var t0 = ctx.currentTime + 0.005;
     /* 낮게 으르렁대는 포효 — 톱니파 + 거친 노이즈 */
     caveTone(ctx, 'sawtooth', boss ? 88 : 150, boss ? 190 : 260, t0, 0.30, 0.075);
@@ -3214,6 +3329,20 @@ function caveTelSound(boss) {
     return true;
   } catch (e) { return false; }
 }
+/* 🔊 (?v=195) 동굴 오디오 생명주기 핸들러 — 숨김·이탈 즉시 정지, 동굴 밖 복귀 시 재시작 금지 */
+function caveAudioVisibility() {
+  if (document.hidden) { caveSfxStop('hidden'); return; }
+  /* 동굴 밖에서 화면이 돌아오면 — 남은 동굴 오디오를 한 번 더 정리하고 절대 재시작하지 않는다 */
+  if (!CAVE.open) { caveSfxStop('visible-outside'); return; }
+  /* 동굴 안 — 숨김에서 멈춘 뒤 돌아왔으면 정지 상태를 유지하고 다음 터치에만 다시 켠다(살아 있으면 건드리지 않는다) */
+  if (CAVE.sfx && caveAudioAlive()) return;
+  if (CAVE.sfx) { caveSfxStop('visible-in-cave'); return; }
+  CAVE.sfxUnlocked = false; CAVE.audioActive = false;
+}
+function caveAudioPageHide() { caveSfxStop('pagehide'); }
+function caveAudioPageShow() { if (!CAVE.open) caveSfxStop('pageshow-outside'); }
+function caveAudioFreeze() { caveSfxStop('freeze'); }
+function caveAudioReturn() { caveAudioVisibility(); return caveSfxState(); }
 
 /* ══════════════════════════════════════════════════════════════════════════
    ❓ (?v=191) 국제상품 일반상식 제단 — cave_quiz_bank.json (45문항) · 적응 난이도 · 비반복 · +15 DKD(하루 5회)
@@ -3334,7 +3463,37 @@ function caveQuizRender() {
   var box = el.quiz; if (box) box.classList.remove('hidden');
 }
 function caveEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function caveQuizOpen(idx) {
+/* ❓ (?v=195) 퀴즈 터치 통과(ghost click) 가드 — 열린 직후 450ms 동안은 어떤 입력도 보기 선택으로 인정하지 않는다 */
+var CAVE_QUIZ_ARM_MS = 450;
+function caveQuizGuardActive() { return !!(CAVE.quiz.modalOpen && caveWallNow() < (CAVE.quiz.armedAt || 0)); }
+function caveQuizArmed() { return !!(CAVE.quiz.modalOpen && caveWallNow() >= (CAVE.quiz.armedAt || 0)); }
+function caveQuizGuardRelease() {
+  var qz = CAVE.quiz, el = CAVE.el;
+  if (qz.armTimer) { try { clearTimeout(qz.armTimer); } catch (e0) {} qz.armTimer = null; }
+  if (el && el.quizOpts) {
+    try { el.quizOpts.style.pointerEvents = ''; } catch (e1) {}
+    try { el.quizOpts.classList.remove('cq-locked'); } catch (e2) {}
+  }
+}
+function caveQuizArmGuard() {
+  var qz = CAVE.quiz, el = CAVE.el;
+  qz.openedAt = caveWallNow(); qz.armedAt = qz.openedAt + CAVE_QUIZ_ARM_MS;
+  qz.pressAt = 0; qz.pressUpAt = 0; qz.pressId = null; qz.blocked = 0; qz.openCount = (qz.openCount || 0) + 1;
+  /* ② 보기 영역은 450ms 동안 pointer-events:none — 열자마자 떨어지는 유령 click 이 애초에 닿지 못한다 */
+  if (el && el.quizOpts) { try { el.quizOpts.classList.add('cq-locked'); el.quizOpts.style.pointerEvents = 'none'; } catch (e0) {} }
+  /* ⑤ 이전 포커스(제단 단추·3D 화면)를 해제 — 열린 직후 Enter/Space 로 눌리는 일 0 */
+  try { var ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); } catch (e1) {}
+  if (qz.armTimer) { try { clearTimeout(qz.armTimer); } catch (e2) {} qz.armTimer = null; }
+  function tick() {
+    qz.armTimer = null;
+    if (!qz.modalOpen) { caveQuizGuardRelease(); return; }
+    var left = qz.armedAt - caveWallNow();
+    if (left > 0) { qz.armTimer = setTimeout(tick, left + 30); return; }
+    caveQuizGuardRelease();   /* 450ms 경과 — 보기 영역 pointer-events auto 복귀 */
+  }
+  qz.armTimer = setTimeout(tick, CAVE_QUIZ_ARM_MS + 30);
+}
+function caveQuizOpen(idx, by) {
   if (!CAVE.open || CAVE.won) return false;
   if (CAVE.quiz.modalOpen) return true;
   caveQuizStateLoad();
@@ -3345,8 +3504,10 @@ function caveQuizOpen(idx) {
   var res = caveQuizPick(); if (!res) return false;
   CAVE.quiz.cur = { q: res.q, answered: false, chosen: -1, correct: false, rotated: res.rotated, altarIdx: idx || 0, reward: 0, capped: false };
   CAVE.quiz.modalOpen = true;
+  CAVE.quiz.openedBy = by || 'api';
   CAVE.quiz.last = { id: res.q.id, difficulty: res.q.difficulty, at: Math.round(CAVE.elapsed * 100) / 100, answered: false };
   caveQuizRender();
+  caveQuizArmGuard();   /* ❓ (?v=195) 열림 시각 기준 450ms 가드 시작 · 보기 영역 잠금 */
   CAVE.actKey = '~'; if (CAVE.el.act) CAVE.el.act.classList.add('hidden');
   if (res.rotated) caveToast('📚 문제은행을 한 바퀴 다 풀었어요 — 처음부터 다시 출제! · Question bank rotated', 2400);
   try { caveGemChime(0x33ccff); } catch (e) {}
@@ -3407,6 +3568,8 @@ function caveQuizAnswer(choice) {
 function caveQuizClose() {
   if (!CAVE.quiz.modalOpen) return false;
   CAVE.quiz.modalOpen = false; CAVE.quiz.cur = null;
+  CAVE.quiz.armedAt = 0; CAVE.quiz.pressAt = 0; CAVE.quiz.pressUpAt = 0; CAVE.quiz.pressId = null;
+  caveQuizGuardRelease();
   var el = CAVE.el && CAVE.el.quiz; if (el) el.classList.add('hidden');
   CAVE.actKey = '~';
   return true;
@@ -3688,7 +3851,7 @@ function caveContextAct() {
   if (nr.kind === 'seal') return caveCrystalSlash('seal', nr.idx);
   if (nr.kind === 'guardian') return caveCrystalSlash('guardian', 0);
   if (nr.kind === 'monster') return caveMonsterAttack(nr.idx);
-  if (nr.kind === 'quiz') return caveQuizOpen(nr.idx);
+  if (nr.kind === 'quiz') return caveQuizOpen(nr.idx, 'act');
   if (nr.kind === 'exit') {
     if (!CAVE.doorOpen) {
       caveToast('🔒 황금 문이 잠겨 있어요 — 고대 물개 스위치를 3개 모두 켜세요 (' + CAVE.switchesOn + '/3)', 2800);
@@ -4084,7 +4247,11 @@ function caveOnCvUp(ev) {
   var moved = Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy);
   var held = caveWallNow() - d.t;
   if (!d.moved && moved < CAVE_TAP_MOVE && held < CAVE_TAP_MS) {
-    try { caveTapAt(ev.clientX, ev.clientY); } catch (eT) {}
+    try {
+      var tapRes = caveTapAt(ev.clientX, ev.clientY);
+      /* ❓ (?v=195) 3D 제단 탭으로 퀴즈 모달이 열린 순간 — 이 pointerup 이 브라우저 호환 click 으로 새지 않게 차단 */
+      if (tapRes === 'quiz' || caveQuizGuardActive()) { ev.preventDefault(); ev.stopPropagation(); }
+    } catch (eT) {}
   }
 }
 function caveOnKeyDown(ev) {
@@ -4107,13 +4274,66 @@ function caveBindInput() {
     el.root.addEventListener('pointerdown', caveSfxGesture, true);
     el.root.addEventListener('keydown', caveSfxGesture, true);
     if (el.sfx) el.sfx.addEventListener('click', function (ev) { ev.stopPropagation(); caveSfxGesture(); caveSfxToggle(); });
+    /* ❓ (?v=195) 보기 선택 — ④ 모달이 열린 뒤 새로 시작한 정상 탭(pointerdown → pointerup → click 쌍이 모두 armed 이후)만 인정.
+       열림 직후 450ms 가드 안이거나, 새 탭의 pointerdown 이 보기 위에서 시작되지 않았으면(유령 click) 삼킨다. */
+    if (el.quizOpts) el.quizOpts.addEventListener('pointerdown', function (ev) {
+      var qz = CAVE.quiz;
+      if (!qz.modalOpen || !caveQuizArmed()) { qz.blocked++; qz.pressAt = 0; qz.pressId = null; ev.preventDefault(); ev.stopPropagation(); return; }
+      qz.pressAt = caveWallNow(); qz.pressId = ev.pointerId; qz.pressUpAt = 0;
+    }, true);
+    if (el.quizOpts) el.quizOpts.addEventListener('pointerup', function (ev) {
+      var qz = CAVE.quiz;
+      if (qz.pressAt && qz.pressId === ev.pointerId) qz.pressUpAt = caveWallNow();
+    }, true);
+    if (el.quizOpts) el.quizOpts.addEventListener('pointercancel', function () { CAVE.quiz.pressAt = 0; CAVE.quiz.pressId = null; CAVE.quiz.pressUpAt = 0; }, true);
     if (el.quizOpts) el.quizOpts.addEventListener('click', function (ev) {
       var t = ev.target, guard = 0;
       while (t && t !== el.quizOpts && guard++ < 5) { if (t.getAttribute && t.getAttribute('data-i') != null) break; t = t.parentNode; }
-      if (t && t !== el.quizOpts && t.getAttribute && t.getAttribute('data-i') != null) { ev.stopPropagation(); caveQuizAnswer(+t.getAttribute('data-i')); }
+      if (!t || t === el.quizOpts || !t.getAttribute || t.getAttribute('data-i') == null) return;
+      var qz = CAVE.quiz, now = caveWallNow(), keyboard = (ev.detail === 0);
+      ev.preventDefault(); ev.stopPropagation();
+      if (!qz.modalOpen || !qz.cur) return;
+      if (!caveQuizArmed()) { qz.blocked++; return; }                       /* ① 열림 직후 450ms 가드 */
+      if (keyboard) {
+        /* 키보드(Enter/Space) — armed 이후 + 그 보기에 실제 포커스가 있을 때만 */
+        if (!(document.activeElement === t || (t.contains && t.contains(document.activeElement)))) { qz.blocked++; return; }
+      } else {
+        /* ④ 새 탭 쌍 확인 — pointerdown·pointerup 모두 armed 이후에 보기 위에서 시작·종료했어야 한다 */
+        if (!(qz.pressAt >= qz.armedAt && qz.pressId != null && qz.pressUpAt >= qz.pressAt && qz.pressUpAt <= now + 80)) { qz.blocked++; return; }
+      }
+      qz.pressAt = 0; qz.pressId = null; qz.pressUpAt = 0;
+      /* e.isTrusted 가 아닌 스크립트 합성 클릭은 무시 */
+      if (ev.isTrusted === false) { qz.blocked++; return; }
+      caveQuizAnswer(+t.getAttribute('data-i'));
     });
-    if (el.quizClose) el.quizClose.addEventListener('click', function (ev) { ev.stopPropagation(); caveQuizClose(); });
+    if (el.quizClose) el.quizClose.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (caveQuizGuardActive()) { ev.preventDefault(); CAVE.quiz.blocked++; return; }   /* ⑥ 열리자마자 닫히는 유령 click 도 차단 */
+      caveQuizClose();
+    });
     if (el.quiz) el.quiz.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    /* ❓ (?v=195) 모달 위로 떨어지는 모든 입력 — 가드(450ms) 동안은 capture 단계에서 전부 삼킨다 */
+    if (el.quiz) {
+      ['click', 'pointerup', 'touchend', 'mousedown', 'mouseup'].forEach(function (tp) {
+        el.quiz.addEventListener(tp, function (ev) {
+          if (!caveQuizGuardActive()) return;
+          ev.preventDefault(); ev.stopPropagation();
+          try { ev.stopImmediatePropagation(); } catch (e0) {}
+          CAVE.quiz.blocked++;
+        }, true);
+      });
+    }
+    /* ❓ (?v=195) ③ 3D 제단 탭으로 열린 직후 — 그 터치의 touchend 기본동작(click 합성)을 취소해 유령 click 자체를 막는다.
+       실제 버튼(#caveAct 등)의 touchend 는 건드리지 않는다(버튼 click 이 필요하므로). */
+    el.root.addEventListener('touchend', function (ev) {
+      if (!CAVE.quiz.modalOpen || CAVE.quiz.openedBy !== 'tap') return;
+      if (!caveQuizGuardActive()) return;
+      var t = ev.target;
+      if (!(t === el.root || (t && t.id === 'caveVignette'))) return;
+      ev.preventDefault(); ev.stopPropagation();
+      try { ev.stopImmediatePropagation(); } catch (e1) {}
+      CAVE.quiz.blocked++;
+    }, true);
     el.root.addEventListener('pointerdown', caveOnCvDown);
     el.root.addEventListener('pointermove', caveOnCvMove);
     el.root.addEventListener('pointerup', caveOnCvUp);
@@ -4125,15 +4345,27 @@ function caveBindInput() {
     el.close.addEventListener('click', caveMazeClose);
     el.flash.addEventListener('click', function (ev) { ev.stopPropagation(); caveFlashCycle(); });
     if (el.view) el.view.addEventListener('click', function (ev) { ev.stopPropagation(); caveViewToggle(); });
-    el.act.addEventListener('click', function (ev) { ev.stopPropagation(); caveContextAct(); });
+    el.act.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      caveContextAct();
+      /* ❓ (?v=195) ③ 제단 단추로 모달을 연 click — 같은 click 이 모달 안으로 전파·재합성되지 않게 막고 포커스 해제 */
+      if (CAVE.quiz.modalOpen) { ev.preventDefault(); try { var ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); } catch (e0) {} }
+    });
     if (el.winAgain) el.winAgain.addEventListener('click', function () { caveRunReset(); });
     if (el.winClose) el.winClose.addEventListener('click', caveMazeClose);
     window.addEventListener('keydown', caveOnKeyDown);
     window.addEventListener('keyup', caveOnKeyUp);
+    /* 🔊 (?v=195) 동굴 오디오 생명주기 — 탭 숨김·페이지 이탈에서 즉시 정지, 동굴 밖 복귀 시 재시작 금지 */
+    document.addEventListener('visibilitychange', caveAudioVisibility);
+    window.addEventListener('pagehide', caveAudioPageHide);
+    window.addEventListener('pageshow', caveAudioPageShow);
+    window.addEventListener('freeze', caveAudioFreeze);
   }
 }
 /* 🔊 (?v=191) 첫 사용자 제스처(터치·키)에 동굴 음향 잠금 해제 */
 function caveSfxGesture(ev) {
+  /* 🔊 (?v=195) 동굴 밖·백그라운드에서는 어떤 제스처도 동굴 소리를 켜지 않는다 */
+  if (!CAVE.open || !CAVE.sfxOn || document.hidden) { caveAudioBlocked('gesture'); return; }
   try { caveSfxUnlock(); } catch (e) {}
 }
 function caveFlashCycle() {
@@ -4382,12 +4614,13 @@ function caveSparkleTick(dt) {
 }
 /* 은은한 보석 차임 — 기존 AudioContext 가 있으면 재사용, 없으면 하나만 만들어 재사용 */
 function caveAudioCtx() {
-  /* 🔊 (?v=191) 동굴 전용 음향 컨텍스트 — 동굴이 닫혔거나 음향이 꺼져 있으면 소리 없음 */
-  if (!CAVE.open || !CAVE.sfxOn) return null;
+  /* 🔊 (?v=191 → ?v=195) 동굴 전용 음향 컨텍스트 — 동굴이 닫혔거나 음향이 꺼졌거나 백그라운드면 소리 없음 */
+  if (!CAVE.open || !CAVE.sfxOn || document.hidden) { caveAudioBlocked('gem'); return null; }
   try {
     var c = caveSfxCtxBuild(); if (!c) return null;
     var s = CAVE.sfx;
     if (s && !s.started && CAVE.open) caveSfxStart();
+    if (!caveAudioAlive() || !CAVE.sfx || CAVE.sfx.ctx !== c) { caveAudioBlocked('gem'); return null; }
     if (c.state === 'suspended' && c.resume) { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); }
     return c;
   } catch (e) { return null; }
@@ -4395,6 +4628,7 @@ function caveAudioCtx() {
 function caveGemChime(colorHex) {
   try {
     var ctx = caveAudioCtx(); if (!ctx) return false;
+    var s0 = CAVE.sfx; if (!s0 || s0.ctx !== ctx || !caveAudioAlive()) return false;
     if (ctx.state === 'suspended') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
     var t0 = ctx.currentTime + 0.01, i;
     var freqs = [1568, 2093, 2637, 3136];
@@ -4411,6 +4645,7 @@ function caveGemChime(colorHex) {
       if (ctx.createStereoPanner) { var pn = ctx.createStereoPanner(); pn.pan.value = i ? 0.25 : -0.2; gg.connect(pn); pn.connect(gm); }
       else gg.connect(gm);
       o.start(at); o.stop(at + 0.34);
+      caveAudioVoice(s0, [o, gg]);
     }
     return true;
   } catch (e) { return false; }
@@ -4472,7 +4707,9 @@ function caveTapAt(cx, cy) {
     if (!qal) { CAVE.lastTap.result = 'noop'; return 'noop'; }
     var qd = Math.hypot(qal.x - p.x, qal.z - p.z);
     if (qd > CAVE_TOUCH_REACH) { CAVE.lastTap.result = 'far'; caveToast('조금 더 가까이 다가가서 터치해 주세요! ❓ · Come a little closer', 2000); return 'far'; }
-    var okq = caveQuizOpen(pick.idx); CAVE.lastTap.result = okq === true ? 'quiz' : (okq === 'loading' ? 'loading' : 'noop');
+    var okq = caveQuizOpen(pick.idx, 'tap'); CAVE.lastTap.result = okq === true ? 'quiz' : (okq === 'loading' ? 'loading' : 'noop');
+    /* ❓ (?v=195) 3D 제단 탭 pointerup 으로 열림 — 이 터치의 합성 click 이 모달 보기로 새지 않게 여기서 끊는다 */
+    if (okq === true) CAVE.quiz.tapOpenedAt = caveWallNow();
     return CAVE.lastTap.result;
   }
   if (pick.kind === 'chest') {
@@ -4552,6 +4789,8 @@ function caveResize() {
 function caveMazeOpen() {
   if (CAVE.open) return true;
   if (!window.THREE) { caveToast('⚠️ 3D 엔진을 불러오지 못했어요'); return false; }
+  /* 🔊 (?v=195) 재입장 — 이전 세션의 동굴 오디오가 남아 있으면 정지 없이 버리지 않고 먼저 완전히 끊는다 */
+  try { caveSfxStop('reopen'); } catch (eSx0) {}
   caveBindEls();
   if (!CAVE.el.root) return false;
   caveSaveLoad();
@@ -4574,7 +4813,7 @@ function caveMazeOpen() {
   caveResize();
   caveRunReset();
   /* 🔊 (?v=191) 음향 설정 복원(localStorage 'dokdo_cave_sfx_v1') — 첫 터치에 잠금 해제 */
-  CAVE.sfxOn = caveSfxPrefRead(); CAVE.sfxUnlocked = false; CAVE.sfx = null; caveSfxLabel();
+  CAVE.sfxOn = caveSfxPrefRead(); CAVE.sfxUnlocked = false; CAVE.audioActive = false; CAVE.sfx = null; caveSfxLabel();
   try { caveQuizStateLoad(); caveQuizLoadBank(); } catch (eQz0) {}
   /* 👁 (?v=189) 입장 기본 1인칭 · 내 아바타를 동굴 씬에 잠시 빌려온다(3인칭 전환용 · 1인칭에선 숨김) */
   try { caveViewSet(0); caveAvatarBorrow(); } catch (eAv0) {}
@@ -4588,9 +4827,9 @@ function caveMazeOpen() {
 function caveMazeClose() {
   if (!CAVE.open) return false;
   CAVE.open = false;
-  /* 🔊 (?v=191) 동굴을 나가면 음향 컨텍스트를 즉시 정지·종료(섬·본관에서 소리 0) */
-  try { caveSfxStop(); } catch (eSfxC) {}
-  CAVE.sfxUnlocked = false;
+  /* 🔊 (?v=191 → ?v=195) 동굴을 나가면 모든 노드·타이머·컨텍스트를 즉시 정지·종료(섬·본관·층·중앙홀에서 소리 0) */
+  try { caveSfxStop('close'); } catch (eSfxC) {}
+  CAVE.sfxUnlocked = false; CAVE.audioActive = false;
   try { caveQuizClose(); } catch (eQc) {}
   try { caveAggroPaint(0, false); caveBossHudPaint(null); } catch (eAg) {}
   CAVE.aggro = { on: false, boss: false, dist: 99, level: 0 };
@@ -4789,7 +5028,12 @@ function caveApiObject() {
       return { loaded: !!CAVE.quiz.loaded, source: CAVE.quiz.source || '', count: CAVE.quiz.bank && CAVE.quiz.bank.questions ? CAVE.quiz.bank.questions.length : 0, meta: CAVE.quiz.bank ? CAVE.quiz.bank.meta : null, modalOpen: !!CAVE.quiz.modalOpen, altars: CAVE.quiz.altars.length, state: JSON.parse(JSON.stringify(st)), cur: caveApiState().quiz.cur, last: CAVE.quiz.last || null, lastId: CAVE.quiz.lastId || null };
     },
     quizLoad: function () { return caveQuizLoadBank().then(function (b) { return { count: b.questions.length, source: CAVE.quiz.source }; }); },
-    quizOpen: function (i) { return caveQuizOpen(i || 0); },
+    quizOpen: function (i) { return caveQuizOpen(i || 0, 'api'); },
+    quizGuard: function () { return { armed: caveQuizArmed(), guard: caveQuizGuardActive(), armedAt: CAVE.quiz.armedAt || 0, now: caveWallNow(), armMs: CAVE_QUIZ_ARM_MS, blocked: CAVE.quiz.blocked || 0, openedBy: CAVE.quiz.openedBy || '', openCount: CAVE.quiz.openCount || 0, pressAt: CAVE.quiz.pressAt || 0, pressUpAt: CAVE.quiz.pressUpAt || 0, locked: !!(CAVE.el && CAVE.el.quizOpts && CAVE.el.quizOpts.classList.contains('cq-locked')), pe: CAVE.el && CAVE.el.quizOpts ? (CAVE.el.quizOpts.style.pointerEvents || '') : '' }; },
+    audio: function () { return caveSfxState(); },
+    audioStop: function (why) { return caveSfxStop(why || 'api'); },
+    audioReturn: caveAudioReturn,
+    audioAlive: caveAudioAlive,
     quizAnswer: function (i) { return caveQuizAnswer(i); },
     quizClose: function () { return caveQuizClose(); },
     quizPick: function () { return caveQuizPick(); },
@@ -4821,21 +5065,24 @@ window.cavePlanMonsters = cavePlanMonsters; window.caveCragGeo = caveCragGeo; wi
 window.caveMonBarInit = caveMonBarInit; window.caveMonBarDraw = caveMonBarDraw; window.caveBuildMonsters = caveBuildMonsters; window.caveMonGlow = caveMonGlow; window.caveMonAnim = caveMonAnim; window.caveMonWeaponTier = caveMonWeaponTier;
 window.caveMonsterAttack = caveMonsterAttack; window.caveMonsterDie = caveMonsterDie; window.cavePlayerHurt = cavePlayerHurt; window.cavePlayerDown = cavePlayerDown; window.caveMonsterReset = caveMonsterReset; window.caveAggroPaint = caveAggroPaint;
 window.caveBossHudPaint = caveBossHudPaint; window.caveMonsterTick = caveMonsterTick; window.caveCombatFxTick = caveCombatFxTick; window.caveDamagePopup = caveDamagePopup; window.caveRemovePopup = caveRemovePopup; window.caveRemoveRing = caveRemoveRing;
-window.caveShockRing = caveShockRing; window.caveMonsterBurst = caveMonsterBurst; window.caveHitSpark = caveHitSpark; window.caveSfxPrefRead = caveSfxPrefRead; window.caveSfxPrefWrite = caveSfxPrefWrite; window.caveSfxState = caveSfxState;
-window.caveSfxLabel = caveSfxLabel; window.caveSfxCtxBuild = caveSfxCtxBuild; window.caveSfxStart = caveSfxStart; window.caveSfxStop = caveSfxStop; window.caveSfxToggle = caveSfxToggle; window.caveSfxUnlock = caveSfxUnlock;
-window.caveSfxTick = caveSfxTick; window.caveSfxNoise = caveSfxNoise; window.caveSfxDrop = caveSfxDrop; window.caveSfxHeart = caveSfxHeart; window.caveSfxWhoosh = caveSfxWhoosh; window.caveSfxShatter = caveSfxShatter;
-window.caveSfxRumble = caveSfxRumble; window.caveSfxQuiz = caveSfxQuiz; window.caveTone = caveTone; window.caveHitSound = caveHitSound; window.caveVictoryChime = caveVictoryChime; window.caveHurtSound = caveHurtSound;
-window.caveTelSound = caveTelSound; window.CAVE_QUIZ_FALLBACK = CAVE_QUIZ_FALLBACK; window.caveQuizIconTex = caveQuizIconTex; window.caveQuizLoadBank = caveQuizLoadBank; window.caveQuizStateLoad = caveQuizStateLoad; window.caveQuizStateSave = caveQuizStateSave;
-window.caveQuizPick = caveQuizPick; window.caveQuizBadge = caveQuizBadge; window.caveQuizRender = caveQuizRender; window.caveEsc = caveEsc; window.caveQuizOpen = caveQuizOpen; window.caveQuizShowResult = caveQuizShowResult;
-window.caveQuizAnswer = caveQuizAnswer; window.caveQuizClose = caveQuizClose; window.cavePlanQuiz = cavePlanQuiz; window.caveBuildQuizAltars = caveBuildQuizAltars; window.caveQuizAltarTick = caveQuizAltarTick; window.caveSolidCell = caveSolidCell;
-window.caveHitAt = caveHitAt; window.caveMove = caveMove; window.cavePaintObjects = cavePaintObjects; window.caveFindNear = caveFindNear; window.caveNearChanged = caveNearChanged; window.caveSwitchOn = caveSwitchOn;
-window.caveChestOpen = caveChestOpen; window.caveContextAct = caveContextAct; window.caveConfettiBuild = caveConfettiBuild; window.caveWin = caveWin; window.caveRunReset = caveRunReset; window.caveHudPaint = caveHudPaint;
-window.caveHpPaint = caveHpPaint; window.caveMiniDraw = caveMiniDraw; window.caveMazeFrame = caveMazeFrame; window.caveUpdate = caveUpdate; window.caveStickSet = caveStickSet; window.caveOnStickDown = caveOnStickDown;
-window.caveOnStickMove = caveOnStickMove; window.caveOnStickUp = caveOnStickUp; window.caveOnCvDown = caveOnCvDown; window.caveOnCvMove = caveOnCvMove; window.caveOnCvUp = caveOnCvUp; window.caveOnKeyDown = caveOnKeyDown;
-window.caveOnKeyUp = caveOnKeyUp; window.caveBindInput = caveBindInput; window.caveSfxGesture = caveSfxGesture; window.caveFlashCycle = caveFlashCycle; window.caveWallNow = caveWallNow; window.caveViewLabel = caveViewLabel;
-window.caveViewSet = caveViewSet; window.caveViewToggle = caveViewToggle; window.caveAvatarBorrow = caveAvatarBorrow; window.caveAvatarRestore = caveAvatarRestore; window.caveFxWallCheck = caveFxWallCheck; window.cavePurgeFx = cavePurgeFx;
-window.caveCamBlocked = caveCamBlocked; window.CAVE_TOUCH_REACH = CAVE_TOUCH_REACH; window.CAVE_TAP_MOVE = CAVE_TAP_MOVE; window.CAVE_TAP_MS = CAVE_TAP_MS; window.cavePickAt = cavePickAt; window.caveRemoveSparkle = caveRemoveSparkle;
-window.caveGemSparkle = caveGemSparkle; window.caveSparkleTick = caveSparkleTick; window.caveAudioCtx = caveAudioCtx; window.caveGemChime = caveGemChime; window.caveTapAt = caveTapAt; window.caveUpdateThirdPerson = caveUpdateThirdPerson;
-window.caveBindEls = caveBindEls; window.caveResize = caveResize; window.caveMazeOpen = caveMazeOpen; window.caveMazeClose = caveMazeClose; window.caveApiState = caveApiState; window.caveApiLayout = caveApiLayout;
-window.caveApiGo = caveApiGo; window.caveApiSetPlayer = caveApiSetPlayer; window.caveApiObject = caveApiObject;
+window.caveShockRing = caveShockRing; window.caveMonsterBurst = caveMonsterBurst; window.caveHitSpark = caveHitSpark; window.caveSfxPrefRead = caveSfxPrefRead; window.caveSfxPrefWrite = caveSfxPrefWrite; window.caveAudioStats = caveAudioStats;
+window.caveAudioAlive = caveAudioAlive; window.caveAudioBlocked = caveAudioBlocked; window.caveSfxState = caveSfxState; window.caveSfxLabel = caveSfxLabel; window.caveAudioTimer = caveAudioTimer; window.caveAudioTimerClear = caveAudioTimerClear;
+window.caveAudioVoice = caveAudioVoice; window.caveAudioCut = caveAudioCut; window.caveAudioStopAll = caveAudioStopAll; window.caveSfxCtxBuild = caveSfxCtxBuild; window.caveSfxStart = caveSfxStart; window.caveSfxStop = caveSfxStop;
+window.caveSfxToggle = caveSfxToggle; window.caveSfxUnlock = caveSfxUnlock; window.caveSfxTick = caveSfxTick; window.caveSfxNoise = caveSfxNoise; window.caveSfxDrop = caveSfxDrop; window.caveSfxHeart = caveSfxHeart;
+window.caveSfxOneShot = caveSfxOneShot; window.caveSfxWhoosh = caveSfxWhoosh; window.caveSfxShatter = caveSfxShatter; window.caveSfxRumble = caveSfxRumble; window.caveSfxQuiz = caveSfxQuiz; window.caveTone = caveTone;
+window.caveHitSound = caveHitSound; window.caveVictoryChime = caveVictoryChime; window.caveHurtSound = caveHurtSound; window.caveTelSound = caveTelSound; window.caveAudioVisibility = caveAudioVisibility; window.caveAudioPageHide = caveAudioPageHide;
+window.caveAudioPageShow = caveAudioPageShow; window.caveAudioFreeze = caveAudioFreeze; window.caveAudioReturn = caveAudioReturn; window.CAVE_QUIZ_FALLBACK = CAVE_QUIZ_FALLBACK; window.caveQuizIconTex = caveQuizIconTex; window.caveQuizLoadBank = caveQuizLoadBank;
+window.caveQuizStateLoad = caveQuizStateLoad; window.caveQuizStateSave = caveQuizStateSave; window.caveQuizPick = caveQuizPick; window.caveQuizBadge = caveQuizBadge; window.caveQuizRender = caveQuizRender; window.caveEsc = caveEsc;
+window.CAVE_QUIZ_ARM_MS = CAVE_QUIZ_ARM_MS; window.caveQuizGuardActive = caveQuizGuardActive; window.caveQuizArmed = caveQuizArmed; window.caveQuizGuardRelease = caveQuizGuardRelease; window.caveQuizArmGuard = caveQuizArmGuard; window.caveQuizOpen = caveQuizOpen;
+window.caveQuizShowResult = caveQuizShowResult; window.caveQuizAnswer = caveQuizAnswer; window.caveQuizClose = caveQuizClose; window.cavePlanQuiz = cavePlanQuiz; window.caveBuildQuizAltars = caveBuildQuizAltars; window.caveQuizAltarTick = caveQuizAltarTick;
+window.caveSolidCell = caveSolidCell; window.caveHitAt = caveHitAt; window.caveMove = caveMove; window.cavePaintObjects = cavePaintObjects; window.caveFindNear = caveFindNear; window.caveNearChanged = caveNearChanged;
+window.caveSwitchOn = caveSwitchOn; window.caveChestOpen = caveChestOpen; window.caveContextAct = caveContextAct; window.caveConfettiBuild = caveConfettiBuild; window.caveWin = caveWin; window.caveRunReset = caveRunReset;
+window.caveHudPaint = caveHudPaint; window.caveHpPaint = caveHpPaint; window.caveMiniDraw = caveMiniDraw; window.caveMazeFrame = caveMazeFrame; window.caveUpdate = caveUpdate; window.caveStickSet = caveStickSet;
+window.caveOnStickDown = caveOnStickDown; window.caveOnStickMove = caveOnStickMove; window.caveOnStickUp = caveOnStickUp; window.caveOnCvDown = caveOnCvDown; window.caveOnCvMove = caveOnCvMove; window.caveOnCvUp = caveOnCvUp;
+window.caveOnKeyDown = caveOnKeyDown; window.caveOnKeyUp = caveOnKeyUp; window.caveBindInput = caveBindInput; window.caveSfxGesture = caveSfxGesture; window.caveFlashCycle = caveFlashCycle; window.caveWallNow = caveWallNow;
+window.caveViewLabel = caveViewLabel; window.caveViewSet = caveViewSet; window.caveViewToggle = caveViewToggle; window.caveAvatarBorrow = caveAvatarBorrow; window.caveAvatarRestore = caveAvatarRestore; window.caveFxWallCheck = caveFxWallCheck;
+window.cavePurgeFx = cavePurgeFx; window.caveCamBlocked = caveCamBlocked; window.CAVE_TOUCH_REACH = CAVE_TOUCH_REACH; window.CAVE_TAP_MOVE = CAVE_TAP_MOVE; window.CAVE_TAP_MS = CAVE_TAP_MS; window.cavePickAt = cavePickAt;
+window.caveRemoveSparkle = caveRemoveSparkle; window.caveGemSparkle = caveGemSparkle; window.caveSparkleTick = caveSparkleTick; window.caveAudioCtx = caveAudioCtx; window.caveGemChime = caveGemChime; window.caveTapAt = caveTapAt;
+window.caveUpdateThirdPerson = caveUpdateThirdPerson; window.caveBindEls = caveBindEls; window.caveResize = caveResize; window.caveMazeOpen = caveMazeOpen; window.caveMazeClose = caveMazeClose; window.caveApiState = caveApiState;
+window.caveApiLayout = caveApiLayout; window.caveApiGo = caveApiGo; window.caveApiSetPlayer = caveApiSetPlayer; window.caveApiObject = caveApiObject;
 })();

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1724">
+<!-- ❓🔇 (?v=195) 해식동굴 상식 제단 자동 선택(터치 통과 ghost click) 버그 + 동굴 밖 동굴 소리 누수 — 근본 수정 — 회장님 실기기 제보(2027-01-02): "내가 답을 선택 하지도 않았는데 스스로 답을 내고 맞았어 틀렸어 판단을 하네"(스크린샷 「2. 2배」 자동 선택·오답) · "동굴 들어 갔다 나온 뒤 나갔다 들어오니 중앙홀에서도 동굴 소리가 나" ① 퀴즈 터치 통과 차단(src/dokdo_cave_maze.js): 3D 제단 탭 pointerup → caveQuizOpen 직후 브라우저가 같은 좌표에 합성하는 click 이 방금 나타난 보기 버튼에 떨어지던 문제 — 모달 열림 시각 기준 450ms quizArmedAt 가드(click·pointerup·touchend 를 capture 단계에서 preventDefault+stopPropagation+stopImmediatePropagation 로 삼킴) · 그동안 #caveQuizOpts pointer-events:none(.cq-locked) → 450ms 뒤 auto · 제단 열기 트리거(3D 탭 pointerup·touchend / #caveAct click)에서 합성 클릭 유출 차단(열린 그 터치의 touchend 는 preventDefault 로 click 합성 취소) · 열린 뒤 새로 시작한 정상 탭(pointerdown→pointerup→click 쌍이 모두 armed 이후)만 정답 선택 · 키보드는 armed 이후+포커스일 때만 · 열 때 이전 포커스 blur() · 닫기 단추도 가드 안에서는 무시 ② 동굴 오디오 생명주기: CAVE.audioActive + caveAudioAlive() 가드(동굴 안·음향 켬·화면 표시·ctx 살아 있음)를 모든 재생 함수(caveSfxStart/Unlock/Tick/Drop/Heart/Noise/Tone/Whoosh/Shatter/Rumble/Quiz/Hit/Victory/Hurt/Tel/GemChime) 맨 앞에 · 살아 있는 모든 노드(owned/nodes/voices)와 setTimeout/setInterval(timers) 추적 · caveSfxStop() 에서 마스터 게인 0 → 전부 stop(0)·disconnect() → AudioContext.close() → ctx=null · visibilitychange(숨김)·pagehide·pageshow·freeze·동굴 퇴장·재입장·teleport·setFloor(층 이동) 에서 즉시 정지, 동굴 밖 복귀 시 절대 재시작 금지(동굴 안에서는 다음 터치로만) · 탭 visibilitychange 핸들러에서도 CAVE_API.audioStop/audioReturn 호출 ③ 무변경: ?v=194 3층 U자 다이어그램 12패널·diagrams/·lab_research.json·positions.json·cave_quiz_bank.json · build.py LAZY_VER 194→195. -->
 <!-- 📊 (?v=194) 3층 변곡 연구실 좌우 황금 패널 U자 다이어그램 자동 게시 + 전체 화면 라이트박스 — 회장님 지시(2027-01-02 실기기 캡처 "신규 대기 슬롯" 패널) + 추가 지시 "옆으로 배치된 판넬도 쓸수 있게" "전부 12개 파넬이 준비 되어 있구먼" "보유 포지션을 판넬에 올려 / 월물도 표기해" ① 3층 안쪽줄 좌우 황금 패널 12개(좌 6 + 우 6 · 전광판 쪽 z 오름차순 · 같은 거리 좌→우)를 lab.js 가 실제로 찾아 매핑 ② diagrams/u_panels_meta.json 을 읽어 보유 8종목(GCJ27·HEJ27·BTCG27·ZWH27·6CH27·PAH27·HSH27·6AH27) U자 다이어그램(u_panel_1..8.png) + 미진입 신규 WTI CLG27(u_panel_9.png · "신규 진입 대기")를 각 패널 텍스처로 입힘 · 남는 10~12번은 기존 "신규 상품 대기 슬롯" 유지 ③ 패널 위 캡션에 번호·종목명·월물코드·한글 월물·보유/신규 진입 대기/손절가 터치 주의 배지 ④ 패널 터치 → 전체 화면 라이트박스(#uModal · object-contain · 상단 ✕ 닫기 · 좌우 ‹ 이전 / 다음 › 로 채워진 패널만 순환 · 배경 탭 닫기 · body.modal-open 으로 카메라 회전·HUD 터치 차단) ⑤ 3층 우하단 #fabs 는 실측 폭 오름차순(1인칭 59 → 휘두르기 97 → 반대 변곡 110 → 미래관 128)으로 floor-3 order 교정 ⑥ 3층 PIN·전광판·ref_gauges·미래관·반대 변곡·v2.1 규칙/점수/entry.on/봉인 원장 무변경 · build.py LAZY_VER 193→194 -->
 <!-- 🧭 (?v=193) 3층 변곡 연구실 「참고용 계기판(표시 전용)」 추가 — 회장님 지시(2027-01-02): "매매 규칙·봉인은 그대로 두고 3층 연구실과 09:30 보고에 참고용 계기판(z120·평균 대비 위치·기간구조·거시 warn)만 표시 전용으로 추가해 줘" + "60·120·240일선 파동 위치도 한 번에 같이" ① 슬롯 상세 리포트(labReportHtml)에 🧭 참고용 계기판(표시 전용) 카드 — 60/120/240일선 파동 3칸 칩(z252·이격%·존, 120일선 동조★/비동조 배지, 한 줄 상태 요약) · 120일선(z120·이격·백분위·존·동조/비동조) · 평균 위치(2년/5년 롤링 평균 대비 SMA60·120·240 이탈률·P백분위·존) · 기간구조(백워데이션 순풍/콘탱고 역풍/중립·캐리 %/yr·thin) · 거시 참고(US10Y ±20bp=핵심 참고 · 달러 20일 방향·VIX=주의 참고 warn 배지 또는 특이 역풍 없음) · 하단 "※ 참고용 표시 전용 — v2.1 매매 규칙·점수·봉인 무변경" ② 값은 lab_research.json slot.ref_gauges 를 그대로 읽기만 한다(화면에서 확률·점수 계산 0) ③ 표시 전용 — v2.1 매매 규칙·점수·entry.on·macro_opp·signal_ledger.json·audit_hash_chain.json 100% 불변 · 3층 연구실 외 본관·해변데크·독도 섬·해식동굴·?v=192 버튼 피라미드·외벽 오프셋 무변경 · build.py LAZY_VER 192→193 -->
 <!-- 🧱 (?v=192) 해변데크 하얀 외벽 떨림(겹침·깊이 판정) + 오른쪽 버튼 줄 피라미드 교정 — 회장님 실기기 제보(2027-01-02 08:52) "하얀벽이 움직여" + 지시(08:57) "항상 버튼은 작은게 위에 배치해" ① 원인 1 — 1층 외벽 흰 벽면(z=13.25 · x=46.25 · z=-44.25)과 그 앞 장식(석재 파사드 46.45 · 금장 띠 46.55 · 세로 기둥 46.51)의 실제 간격이 0.06~0.2m 뿐인데, 폰 16비트 깊이 버퍼 정밀도는 거리의 제곱으로 나빠져 30m 55mm · 40m 98mm · 60m 220mm → 파사드·기둥·띠·흰 벽이 서로 비집고 나와 깜빡였다 → 파사드에 polygonOffset(-1) · 금장 띠(-2) · 세로 기둥(-3) 레이어를 못박고 실제 간격도 띠 0.10→0.18m · 기둥 0.06→0.17m 돌출 ② 원인 2 — 현황실 북벽 마감판(z=13.27) · 연결 복도 북벽 판(z=13.275) · 복도 남벽 판(z=14.725)이 흰 외벽·영화관 벽과 0.02~0.025m 간격으로 겹쳐 지글거림 → 판마다 polygonOffset(-1/-2) ③ 원인 3 — 난간 기둥이 모서리(46,-43)에서 두 난간에 의해 같은 좌표로 두 번 생성(정확히 겹침) → 중복 기둥 제거 ④ 데크(야외 시야) 카메라 near 0.25→0.42 로 16비트 깊이 정밀도 1.7배 향상(20m 24→14mm · 30m 55→32mm) ⑤ 오른쪽 버튼 줄(#fabs)을 실측 폭 오름차순 피라미드로 고정 — 1인칭(59) → 앉기(76) → DKD(84) → 미래관(90) → ⚔️ 휘두르기(97) → ✨ 독도라이트(102) → 반대 변곡(104) → 경리 장부(105) → 퀘스트(114) → 보물찾기(139) → 인사 줄(166) → 해변데크에서는 1인칭 → 휘두르기 → 독도라이트 ⑥ 다른 구역(중앙홀·2층·3층·독도 섬·해식동굴 · 데이터 JSON 10종) 무변경 · build.py LAZY_VER 191→192 -->
@@ -4956,6 +4957,7 @@
   #caveQuizQ{margin:11px 0 4px;font-size:15px;font-weight:900;line-height:1.42;color:#fff8e0;word-break:keep-all;text-shadow:0 1px 6px rgba(0,0,0,.5)}
   #caveQuizQEn{margin:0 0 10px;font-size:10.5px;font-weight:700;line-height:1.4;color:#9fd8f2;word-break:keep-all}
   #caveQuizOpts{display:flex;flex-direction:column;gap:7px}
+  #caveQuizOpts.cq-locked,#caveQuizOpts.cq-locked *{pointer-events:none!important}   /* ❓ (?v=195) 열림 직후 450ms 터치 통과(ghost click) 차단 */
   .cq-opt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:10px 12px;border-radius:13px;
     border:1px solid rgba(130,215,255,.4);background:rgba(8,22,42,.86);color:#e8f8ff;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .cq-opt b{font-size:12.5px;font-weight:900;line-height:1.32;word-break:keep-all}
@@ -24402,6 +24404,7 @@
   function teleport(view) {
     if (!view || !state.avatar) return false;
     try { slashPurgeField('teleport'); } catch (eSlt) {}   /* ⚔️ (?v=189) 순간이동(구역 전환) 때 검기 정리 */
+    try { if (window.CAVE_API && window.CAVE_API.audioStop && window.CAVE_API.audio && window.CAVE_API.audio().hasCtx) window.CAVE_API.audioStop('teleport'); } catch (eSlt2) {}   /* 🔊 (?v=195) 구역 이동 — 동굴 오디오 정지 */
     /* (?v=123) 잠긴 층(2F·3F)이면 setFloor 가 false — 좌표를 옮기지 않고 여기서 멈춘다 */
     if (setFloor(towerFloorAtY(towerFloorY(view.floor === 2 || view.floor === 3 || view.floor === 27 || view.floor === 108 || view.floor === 120 || view.floor === 200 ? view.floor : 1))) === false) return false;
     state.avatar.position.set(view.x, state.floorY, view.z);
@@ -24438,6 +24441,7 @@
     var room = f === 2 ? 'meeting' : 'gallery';
     if (VOICE.active && (changed || VOICE.room !== room)) VOICE.leave();   // 층이 바뀌면 음성 자동 퇴장
     if (changed) VOICE.dropAll();                                        // 듣기 전용 연결도 정리 — 이전 층 소리가 섞이지 않게
+    if (changed) { try { if (window.CAVE_API && window.CAVE_API.audioStop && window.CAVE_API.audio && window.CAVE_API.audio().hasCtx) window.CAVE_API.audioStop('floor'); } catch (eCf) {} }   /* 🔊 (?v=195) 층 이동 — 동굴 오디오 정지 */
     state.floor = f;
     state.floorY = y;
     if (document.body) document.body.classList.toggle('floor-2', f === 2);   // 2층에서는 1층 구역 줄 숨김
@@ -34591,6 +34595,11 @@
     if (document.hidden) {
       try { slashPurgeField('hidden'); } catch (eSp1) {}
       try { if (window.CAVE_API && window.CAVE_API.purgeFx) window.CAVE_API.purgeFx('hidden'); } catch (eSp2) {}
+      /* 🔊 (?v=195) 탭 숨김 — 동굴 오디오 즉시 정지(백그라운드에서 동굴 소리 0) */
+      try { if (window.CAVE_API && window.CAVE_API.audioStop) window.CAVE_API.audioStop('hidden'); } catch (eSp3) {}
+    } else {
+      /* 🔊 (?v=195) 탭 복귀 — 동굴 밖이면 남은 동굴 오디오를 정리(재시작 금지) */
+      try { if (window.CAVE_API && window.CAVE_API.audioReturn) window.CAVE_API.audioReturn(); } catch (eSp4) {}
     }
   });
 
