@@ -72,6 +72,8 @@ var LAB = {
      · 0.80 = PANEL_SIZE/2 + 0.05 → 보이는 화면(1.50m)+얇은 금색 테두리(1.575m) 가장자리와 일치.
        이웃 판정 상자는 z 로 0.15m 떨어져 서로 겹치지 않는다. */
   PANEL_SIZE: 1.50, PANEL_Y: 1.66, PANEL_HIT: 0.80,
+  /* 📊 (?v=194) 좌우 황금 패널 U자 다이어그램 — diagrams/u_panels_meta.json + u_panel_N.png */
+  u: { meta: null, loading: false, loaded: false, promise: null, bySlot: {}, imgs: {}, map: [], list: [], idx: 0, open: false, metaAt: 0, bound: false },
   glowMats: []
 };
 
@@ -1481,6 +1483,7 @@ function labBuildStations(g, R, Y, M) {
       idx: i, side: side, z: north ? -6.45 : z, deskX: deskX, panelX: north ? 0 : panelX,
       axis: north ? 'z' : 'x', panelZ: north ? -7.72 : 0,
       group: grp, panel: null, monitor: mon, cv: cv, ctx: cv.getContext('2d'), tex: tex,
+      row: row,   /* 📊 (?v=194) 'in' = 안쪽줄 좌우 황금 패널(12개 · U자 다이어그램 자리) */
       anchor: north ? { x: L.x, z: -4.75 } : { x: inner ? side * 1.85 : side * 5.95, z: z }
     });
   }
@@ -1502,6 +1505,14 @@ function labFitFont(c, text, maxW, weight, size, min) {
 
 /* 연구대 패널 한 장 그리기 */
 function labDrawStation(st) {
+  /* 📊 (?v=194) 안쪽줄 황금 패널에 U자 다이어그램(보유·신규 진입 대기)이 있으면 그 텍스처를 입힌다 */
+  if (st && typeof labUPanelForStation === 'function') {
+    var _up = labUPanelForStation(st.idx);
+    if (_up) {
+      var _uimg = labUImgFor(_up);
+      if (_uimg) { labUDrawStation(st, _up, _uimg); return; }
+    }
+  }
   var slot = labSlotData(st.idx);
   var c = st.ctx, W = st.cv.width, H = st.cv.height;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -2127,6 +2138,11 @@ function labTrySlot(i) {
   if (i == null) return;
   var st = LAB.stations[i];
   if (!st) return;
+  /* 📊 (?v=194) 황금 패널에 U자 다이어그램이 걸려 있으면 터치 시 전체 화면 라이트박스로 크게 본다 */
+  if (typeof labUPanelForStation === 'function') {
+    var _up = labUPanelForStation(i);
+    if (_up && typeof labUOpen === 'function' && labUOpen(_up.slot)) return;
+  }
   if (!state.avatar) { labOpen(i); return; }
   var d = Math.hypot(state.avatar.position.x - st.anchor.x, state.avatar.position.z - st.anchor.z);
   if (d > LAB.REACH) {
@@ -5700,6 +5716,8 @@ function labOnEnter() {
   if (typeof labOrderLoad === 'function') labOrderLoad(true);    // 👑 서버에 공유된 지시도 같이 읽는다
   /* (?v=137) 3층에 들어올 때마다 최신 연구 자료를 다시 읽어 — 새 종목·보유 변화를 미래관에 즉시 반영 */
   try { if (typeof fhReload === 'function' && !labLocked()) fhReload(false); } catch (e) {}
+  /* 📊 (?v=194) 4시간마다 갱신되는 U자 다이어그램도 들어올 때마다 최신으로(바뀐 패널만 이미지 다시 읽기) */
+  try { if (typeof labULoad === 'function') labULoad(); } catch (eU) {}
   labWatchContext();
   setTimeout(labRefreshTextures, 400);
   setTimeout(labRefreshTextures, 1600);
@@ -5719,6 +5737,342 @@ function labWatchContext() {
   });
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   📊 (?v=194) 3F 좌우 황금 패널 — U자 다이어그램 자동 게시 + 전체 화면 라이트박스
+   ──────────────────────────────────────────────────────────────────────
+   · 자리   실제로 존재하는 '안쪽줄(row=in)' 옆면 황금 패널 전부 — 전광판 쪽(z 오름차순)
+            부터, 같은 거리면 좌(side -1) → 우(side +1) 순. 오늘 12개(좌 6 + 우 6)가
+            전부 빈 「신규 상품 대기 슬롯」이라 12개 모두 U자 다이어그램 자리로 쓴다.
+   · 데이터 diagrams/u_panels_meta.json (trading/export_u_diagrams.py 가 생성)
+            panels[slot 1..N] — 1순위 보유 포지션, 2순위 미진입 ENTRY_ON+buy.
+            채워지지 않은 남는 슬롯(예: 10~12)은 기존 「신규 상품 대기 슬롯」 그대로.
+   · 그림   각 패널 캔버스(768×768)에 u_panel_N.png(1080×1920)를 세로 비율 그대로 가운데
+            앉히고 위 캡션에 번호·종목명·월물코드·한글 월물·보유/신규 진입 대기/손절 주의 배지.
+   · 터치   패널을 누르면 labTrySlot → labUOpen(slot) → #uModal 전체 화면 라이트박스
+            (object-contain · ✕ 닫기 · ‹ 이전 / 다음 › · 배경 탭 닫기 · 채워진 패널만 순환).
+            showOverlay 가 body.modal-open 을 켜므로 카메라 회전·HUD 터치가 막힌다.
+   ══════════════════════════════════════════════════════════════════════ */
+var LAB_U_MAX = 12;
+var LAB_U_FAM = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+
+/* 실제 '안쪽줄' 황금 패널 스테이션 인덱스 — 슬롯 1..N 순서 */
+function labUStations() {
+  var arr = [];
+  for (var i = 0; i < LAB.stations.length; i++) {
+    var st = LAB.stations[i];
+    if (!st || st.row !== 'in') continue;
+    arr.push({ idx: i, side: st.side, z: st.z });
+  }
+  arr.sort(function (a, b) { return (a.z - b.z) || (a.side - b.side) || (a.idx - b.idx); });
+  return arr.slice(0, LAB_U_MAX).map(function (a) { return a.idx; });
+}
+
+/* 스테이션 인덱스 → 그 자리의 U자 패널 메타(없으면 null) */
+function labUPanelForStation(stIdx) {
+  var U = LAB.u;
+  if (!U || !U.meta || !U.map || !U.map.length) return null;
+  var k = U.map.indexOf(stIdx);
+  if (k < 0) return null;
+  var slot = k + 1;
+  return U.bySlot[slot] || null;
+}
+
+function labUImgFor(panel) {
+  var rec = LAB.u.imgs['s' + panel.slot];
+  return (rec && rec.ready) ? (rec.small || rec.img) : null;
+}
+
+function labUFmt(v, dec) {
+  if (v == null || !isFinite(+v)) return '—';
+  var d = (dec == null) ? 2 : (+dec);
+  try {
+    var s = (+v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    if (d === 2 && Math.abs(+v) >= 100) s = s.replace(/\.?0+$/, '');
+    return s;
+  } catch (e) { return String(v); }
+}
+
+function labULoad() {
+  var U = LAB.u;
+  if (!U) return Promise.resolve(null);
+  if (U.loading && U.promise) return U.promise;
+  U.loading = true;
+  U.promise = fetch('diagrams/u_panels_meta.json?v=194&t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); })
+    .then(function (m) {
+      U.meta = m;
+      U.loaded = true;
+      U.loading = false;
+      U.metaAt = Date.now();
+      U.map = labUStations();
+      U.bySlot = {};
+      (m.panels || []).forEach(function (p) { if (p && +p.slot >= 1) U.bySlot[+p.slot] = p; });
+      labULoadImages();
+      labUDrawAll();
+      return m;
+    })
+    .catch(function () { U.loading = false; U.promise = null; return null; });
+  return U.promise;
+}
+
+function labULoadImages() {
+  var U = LAB.u;
+  if (!U.meta) return;
+  /* ⚠️ 한 번에 9장을 디코딩하면 소프트웨어 GL 폰에서 메모리·GPU 부담이 커진다 → 한 장씩 차례로
+     내려받아 270×480 캔버스(패널에 그려지는 크기와 거의 같음)로 줄여만 들고, 로드 직후 그 패널만 다시 그린다. */
+  var queue = [];
+  (U.meta.panels || []).forEach(function (p) {
+    var key = 's' + p.slot;
+    var rec = U.imgs[key];
+    if (rec && rec.vers === p.generated_at) return;      // 같은 판이면 그대로
+    if (rec && rec.pendingVers === p.generated_at) return;
+    rec = { ready: false, img: null, small: null, vers: null, pendingVers: p.generated_at };
+    U.imgs[key] = rec;
+    queue.push({ p: p, rec: rec, key: key });
+  });
+  if (!queue.length) return;
+  var next = function () {
+    if (!queue.length) { try { labUDrawAll(); } catch (e) {} return; }
+    var job = queue.shift();
+    var p = job.p, rec = job.rec;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var sc = document.createElement('canvas'); sc.width = 270; sc.height = 480;
+        sc.getContext('2d').drawImage(img, 0, 0, 270, 480);
+        rec.small = sc;
+      } catch (e) {}
+      rec.img = null; rec.ready = true; rec.vers = rec.pendingVers;
+      try {
+        var stIdx = U.map[+p.slot - 1];
+        var st = LAB.stations[stIdx];
+        if (st) { labUDrawStation(st, p, rec.small); }
+      } catch (e) {}
+      setTimeout(next, 60);
+    };
+    img.onerror = function () { rec.failed = true; setTimeout(next, 60); };
+    img.src = (p.image_url || ('diagrams/u_panel_' + p.slot + '.png')) + '?v=194&t=' + encodeURIComponent(p.generated_at || '');
+  };
+  next();
+}
+
+function labURRect(c, x, y, w, h, r) {
+  var rr = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + rr, y);
+  c.lineTo(x + w - rr, y); c.quadraticCurveTo(x + w, y, x + w, y + rr);
+  c.lineTo(x + w, y + h - rr); c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  c.lineTo(x + rr, y + h); c.quadraticCurveTo(x, y + h, x, y + h - rr);
+  c.lineTo(x, y + rr); c.quadraticCurveTo(x, y, x + rr, y);
+  c.closePath();
+}
+
+/* 패널 한 장(768×768) — 위 캡션 + 아래 세로형 U자 다이어그램(비율 유지·가운데) */
+function labUDrawStation(st, p, img) {
+  var cv = st.cv, c = st.ctx, S = 768, PX = 512;   /* 768 좌표계를 512 텍스처에 축소해 그린다(폰 GPU 절약) */
+  if (cv.width !== PX || cv.height !== PX) { cv.width = PX; cv.height = PX; }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, PX, PX);
+  var kk = PX / S;
+  c.setTransform(kk, 0, 0, kk, 0, 0);
+  var held = p.is_holding === true;
+  var stopHit = p.badge_kind === 'stop_hit';
+  c.fillStyle = '#0a111e'; c.fillRect(0, 0, S, S);
+  var CAP = 112;
+  /* 다이어그램 — 멀리서도 파동(곡선)이 보이도록 PNG 의 메인 차트 카드(1080×1920 안 968×978)를
+     세로 비율 그대로 캡션 아래 영역에 꽉 차게 잘라 그린다. (전체 PNG 는 터치 시 모달에서 크게 본다) */
+  var pad = 10, ay = CAP + 8, ah = S - ay - pad, aw = S - 20, ax = pad;
+  if (img) {
+    try {
+      var iw = img.width || 270, ih = img.height || 480;      /* 축소본 270×480 */
+      var cx0 = 40 * iw / 1080, cy0 = 350 * ih / 1920, cw0 = 1000 * iw / 1080, ch0 = 1000 * ih / 1920;
+      var sc = Math.min(aw / cw0, ah / ch0);
+      var dw = cw0 * sc, dh = ch0 * sc, dx = ax + (aw - dw) / 2, dy = ay + (ah - dh) / 2;
+      c.drawImage(img, cx0, cy0, cw0, ch0, dx, dy, dw, dh);
+      c.strokeStyle = 'rgba(216,179,68,.45)'; c.lineWidth = 3;
+      c.strokeRect(dx - 3, dy - 3, dw + 6, dh + 6);
+    } catch (e) {}
+  }
+  /* 바깥 금테 */
+  c.strokeStyle = 'rgba(216,179,68,.55)'; c.lineWidth = 4;
+  c.strokeRect(8, 8, S - 16, S - 16);
+  /* 캡션 띠 */
+  var accent = stopHit ? '#ff6b6b' : (held ? '#34d399' : '#fbbf24');
+  c.fillStyle = '#0d1a2c'; c.fillRect(10, 10, S - 20, CAP - 6);
+  c.fillStyle = accent; c.fillRect(10, CAP + 2, S - 20, 4);
+  /* 번호 원 */
+  c.beginPath(); c.arc(52, 58, 30, 0, Math.PI * 2); c.fillStyle = accent; c.fill();
+  c.fillStyle = '#06121f'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '900 34px ' + LAB_U_FAM;
+  c.fillText(String(p.slot), 52, 60);
+  /* 상태 배지(오른쪽 위) */
+  var badge = stopHit ? '손절 주의' : (held ? '보유' : '신규 진입 대기');
+  c.font = '900 24px ' + LAB_U_FAM;
+  var bw = c.measureText(badge).width + 28;
+  var bx = S - 18 - bw, by = 20, bh = 38;
+  labURRect(c, bx, by, bw, bh, 19);
+  c.fillStyle = accent; c.fill();
+  c.fillStyle = '#06121f'; c.textAlign = 'center';
+  c.font = '900 22px ' + LAB_U_FAM;
+  c.fillText(badge, bx + bw / 2, by + bh / 2 + 1);
+  /* 1줄: 번호 · 종목명 월물코드 */
+  c.textAlign = 'left';
+  var l1 = p.slot + ' · ' + (p.name || '') + ' ' + (p.contract || '');
+  var max1 = bx - 104;
+  var fs = 40;
+  c.font = '900 ' + fs + 'px ' + LAB_U_FAM;
+  while (fs > 22 && c.measureText(l1).width > max1) { fs -= 2; c.font = '900 ' + fs + 'px ' + LAB_U_FAM; }
+  c.fillStyle = '#ffffff'; c.fillText(l1, 96, 36);
+  /* 2줄: 한글 월물 + 상태 + 현재가(실시간) — 멀리서도 현재가가 먼저 읽히게 */
+  var curPx = (p.current_price != null) ? p.current_price : p.close;
+  var curDs = (Math.abs(+curPx) < 1) ? 5 : ((Math.abs(+curPx) >= 10000) ? 0 : ((Math.abs(+curPx) >= 1000) ? 1 : ((Math.abs(+curPx) >= 100) ? 1 : ((Math.abs(+curPx) >= 10 && Math.abs(+curPx - Math.round(+curPx * 100) / 100) > 1e-9) ? 3 : 2))));
+  var curTxt = labUFmt(curPx, curDs);
+  var pnlTxt = (p.pnl_pct != null && isFinite(+p.pnl_pct)) ? ' (' + ((+p.pnl_pct >= 0 ? '+' : '') + (+p.pnl_pct).toFixed(2) + '%)') : '';
+  var l2 = (p.contract_label || p.contract || '') + ' · ' + curTxt + pnlTxt + ' · ' + (stopHit ? '손절가 터치 주의' : (held ? '보유' : '신규 진입 대기'));
+  var fs2 = 27;
+  c.font = '800 ' + fs2 + 'px ' + LAB_U_FAM;
+  while (fs2 > 16 && c.measureText(l2).width > (S - 116)) { fs2 -= 1; c.font = '800 ' + fs2 + 'px ' + LAB_U_FAM; }
+  c.fillStyle = accent; c.fillText(l2, 96, 84);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  if (st.tex) st.tex.needsUpdate = true;
+}
+
+/* 매핑된 12개 패널 다시 그리기(이미지 로드 완료 때마다) */
+function labUDrawAll() {
+  var map = LAB.u.map || [];
+  if (!map.length) return;
+  for (var k = 0; k < map.length; k++) {
+    var st = LAB.stations[map[k]];
+    if (!st) continue;
+    try { labDrawStation(st); } catch (e) {}
+  }
+}
+
+/* ── 전체 화면 라이트박스 모달 ─────────────────────────────── */
+function labUList() {
+  var U = LAB.u, out = [];
+  if (!U.meta || !U.map) return out;
+  (U.meta.panels || []).forEach(function (p) {
+    var slot = +p.slot;
+    if (slot >= 1 && slot <= U.map.length) out.push(p);
+  });
+  out.sort(function (a, b) { return (+a.slot) - (+b.slot); });
+  return out;
+}
+
+function labULiveDec(v) {
+  if (v == null || !isFinite(+v)) return 2;
+  var s = (+v).toFixed(5).replace(/0+$/, '').replace(/\.$/, '');
+  if (s.indexOf('.') < 0) return 0;
+  return Math.min(5, s.split('.')[1].length);
+}
+
+function labUSubText(p) {
+  var d = (p.decimals == null) ? 2 : +p.decimals;
+  var cur = (p.current_price != null) ? p.current_price : p.close;
+  var cd = labULiveDec(cur);
+  var pnl = (p.pnl_pct != null && isFinite(+p.pnl_pct)) ? ((+p.pnl_pct >= 0 ? '+' : '') + (+p.pnl_pct).toFixed(2) + '%') : '';
+  var parts = [];
+  if (p.badge_kind === 'stop_hit') parts.push('⚠ 손절가 터치 주의');
+  parts.push((p.is_holding ? '진입 ' : '진입 기준 ') + labUFmt(p.entry_price, d));
+  parts.push('현재 ' + labUFmt(cur, cd) + (pnl ? ' (' + pnl + ')' : ''));
+  parts.push('1차 ' + labUFmt(p.target1, d) + ' / 2차 ' + labUFmt(p.target2, d));
+  parts.push('손절 ' + labUFmt(p.stop_loss, d));
+  if (p.price_asof) parts.push(String(p.price_asof).replace(' KST', ' KST'));
+  if (p.research_contract_label && p.research_contract && p.research_contract !== p.contract) {
+    parts.push('연구 기준 ' + p.research_contract_label);
+  }
+  return parts.join(' · ');
+}
+
+function labURender() {
+  var U = LAB.u, L = U.list || [];
+  if (!L.length) return false;
+  U.idx = ((U.idx % L.length) + L.length) % L.length;
+  var p = L[U.idx];
+  var img = $('u-lb-img');
+  if (img) {
+    var src = (p.image_url || ('diagrams/u_panel_' + p.slot + '.png')) + '?v=194&t=' + encodeURIComponent(p.generated_at || '');
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    img.alt = (p.name || '') + ' ' + (p.contract_label || p.contract || '') + ' U자 다이어그램';
+  }
+  var t = $('u-modal-title');
+  if (t) t.textContent = (p.name || '') + ' · ' + (p.contract_label || p.contract || '');
+  var sub = $('u-lb-sub'); if (sub) sub.textContent = labUSubText(p);
+  var b = $('u-lb-badge');
+  if (b) {
+    b.textContent = (p.badge_kind === 'stop_hit') ? '손절가 터치 주의' : (p.is_holding ? '보유' : '신규 진입 대기');
+    b.className = 'u-lb-badge ' + (p.badge_kind === 'stop_hit' ? 'stop' : (p.is_holding ? 'hold' : 'pending'));
+  }
+  var cnt = $('u-lb-count');
+  if (cnt) cnt.textContent = (U.idx + 1) + ' / ' + L.length + ' · ' + (p.name || '') + ' ' + (p.contract || '') + ' (' + (p.contract_label || '') + ')';
+  var prev = $('u-lb-prev'), next = $('u-lb-next');
+  if (prev) { prev.style.display = (L.length > 1 ? '' : 'none'); prev.disabled = (L.length < 2); }
+  if (next) { next.style.display = (L.length > 1 ? '' : 'none'); next.disabled = (L.length < 2); }
+  return true;
+}
+
+function labUOpen(slot) {
+  if (typeof labLocked === 'function' && labLocked()) {
+    if (typeof labRequireAdmin === 'function') labRequireAdmin('3F U자 다이어그램');
+    return false;
+  }
+  var U = LAB.u;
+  if (!U.meta) { labULoad(); return false; }
+  var L = labUList();
+  if (!L.length) return false;
+  U.list = L;
+  var k = 0;
+  for (var i = 0; i < L.length; i++) if (+L[i].slot === +slot) { k = i; break; }
+  U.idx = k; U.open = true;
+  labURender();
+  showOverlay('uModal');
+  return true;
+}
+
+function labUNav(dir) {
+  var U = LAB.u, L = labUList();
+  if (!L.length) return;
+  U.idx = ((U.idx + dir) % L.length + L.length) % L.length;
+  labURender();
+}
+
+function labUClose() {
+  LAB.u.open = false;
+  hideOverlay('uModal');
+  /* 뒤에 연구 리포트가 남아 있으면 그 창의 스크롤 잠금을 되돌린다 */
+  var m = $('labModal');
+  if (m && !m.classList.contains('hidden')) document.body.classList.add('modal-open');
+}
+
+function labUBind() {
+  var m = $('uModal');
+  if (!m || m.__uBound) return;
+  m.__uBound = true;
+  LAB.u.bound = true;
+  var cl = $('u-lb-close'); if (cl) cl.addEventListener('click', function (e) { e.preventDefault(); labUClose(); });
+  var pv = $('u-lb-prev'); if (pv) pv.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); labUNav(-1); });
+  var nx = $('u-lb-next'); if (nx) nx.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); labUNav(1); });
+  var stg = $('u-lb-stage');
+  if (stg) stg.addEventListener('click', function (e) {
+    /* 배경(빈 곳) 탭 → 닫기 · 이미지·버튼 탭은 유지 */
+    if (e.target === stg) { if (performance.now() - state.modalOpenedAt > 250) labUClose(); }
+  });
+  /* 모달 안 터치는 카메라·HUD 로 새지 않게 */
+  ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel'].forEach(function (ev) {
+    m.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: ev.indexOf('touch') === 0 || ev === 'wheel' });
+  });
+  /* 좌우 스와이프로도 넘기기 */
+  var tx0 = null, ty0 = null;
+  m.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length === 1) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; } }, { passive: true });
+  m.addEventListener('touchend', function (e) {
+    if (tx0 == null || !e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0;
+    tx0 = ty0 = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) labUNav(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
 function buildLabFloor() {
   if (LAB.ext) return LAB.group;
   LAB.BOOTHS = 30;                 // (?v=137) 연구대 18석 → 30석
@@ -5728,6 +6082,8 @@ function buildLabFloor() {
   labBind();
   labLockBind();
   labFiBind();
+  labUBind();                      // 📊 (?v=194) U자 다이어그램 전체 화면 라이트박스
+  labULoad();                      // 📊 (?v=194) diagrams/u_panels_meta.json → 황금 패널 12개
   if (typeof fhBind === 'function') fhBind();
   labWatchContext();
   labLoadData();
